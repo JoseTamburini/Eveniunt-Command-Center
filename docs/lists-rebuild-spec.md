@@ -450,3 +450,35 @@ Records in `docs/STATE.md` and the ship decision are the orchestrator's and the 
   C202 not yet in it). The five data files are at the pinned commit on `raw.githubusercontent.com` (recipes 13.6 MB,
   reduction, drop, venture and voyage sources). The CDN does not serve the plain files by name; `current` therefore
   reads the repository's default branch at a recorded commit (section 3 amended).
+
+## 11. After triage (P3, 2026-11-30): amendments and the recipe-choice item
+
+**Owner decision, several recipes:** when an item has more than one recipe, Lists shows all of them and the player
+chooses; neither a fixed first-recipe rule (Teamcraft) nor a fixed lowest-level rule (ours) is right. Until the player
+chooses, the lowest-level recipe stays the default. The save already holds the choice (`targets[].recipe` for a wanted
+item, `ways[].recipe` per owner and item for an intermediate; `tracker/src/core/save.js` 144 to 145), so `save.js` does
+not change.
+
+**P3 result:** 658 differences, ours 400 (all P4: seller positions 220, missing source kinds 168, fish facts 10, FATE
+2), teamcraft 52 (node kind), choice 206 (workshop parts as projects 82, trade-currency lines 33, the merchant-first
+default 20, merged unnamed nodes 71), age 0.
+
+**P4 additions:** a `fate: [[name, zone, level]...]` source kind from `fate-sources`; per fish also hookset and tug,
+and for spearfishing speed and shadow size where the pinned files have them; and **verify the 52 `teamcraft` node-kind
+entries against the game's own gathering-point sheets** (not only Teamcraft's files): an entry stays `teamcraft` only
+with a sheet row cited in `proof`; otherwise it becomes `ours` and is fixed in P4.
+
+**P4b, project totals (Sonnet builder; S), after P4:** a parity test LP-15: for each workshop part in the set, the sum of
+our project phases' materials (empty stock, every phase) equals Teamcraft's total for the part's recipe. If it does not,
+the `choice` entries for that part become `ours` and are fixed. Files: `lists-parity.test.js`, `engine.js` only if a fix
+is needed.
+
+**P5a, recipe choice (Sonnet builder; M), after P5:** engine: `LISTS.recipesFor(data, item)` returns every recipe with job,
+level, yield and ingredients, and a flag for recipes whose ingredients equal another's; `LISTS.plan` uses
+`targets[].recipe` for a wanted item and `ways[owner.item].recipe` for an intermediate when set, else the lowest level.
+Screen (in P8 to P12, drawn in P6): a row whose item has more than one recipe shows "N recipes" and a picker (job, level,
+ingredients, "same ingredients as …"); the choice is saved per owner as above and the whole list updates at once.
+Tests: add Titanium Ingot, Titanium Nugget and Darksteel Nugget (several recipes, seen live in P2) to the parity set;
+LE-RC1: choosing each recipe in turn changes the totals to that recipe's walk; LE-RC2: an unknown or removed recipe id
+falls back to the default and is kept as stored (never deleted). A browser check in P13 picks a recipe and reads the
+totals.
