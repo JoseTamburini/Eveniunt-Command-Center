@@ -85,3 +85,27 @@ account in the way of a local list.
   unsynced Lists, Atelier and Submersibles changes with the cloud's (`tracker/command-center/src/settings.js` 294,
   `tracker/src/core/merge.js` 38 to 40). If it happens, a player's ticked progress disappears, which would make Lists
   feel unusable on its own.
+
+## The owner's answer (2026-11-30)
+
+**What stopped the owner:** "Information was wrong, things were not connected between each other. ... I was expecting a
+Teamcraft-like usability, with a revamped UI (which you def delivered) but it's clunky and no idea how it is supposed to
+work because for me it does not." This is more than the slowdowns above: the first-time test did not hit wrong
+information beyond L6 (the route claim) and one source choice (Sungilt Aethersand offered as a scrip trade where
+Teamcraft shows a timed node), and it did not judge whether the parts read as connected.
+
+**Decision: fold the fixes into the look moves.** Each module's fixes go into its own look-move pull request, in the
+owner's order: Lists first (L1 to L8, plus the owner's points), then the Atelier (A1 to A7), then the Tracker, Home and
+Settings, and Submersibles. The Atelier's lost-stats fault (A1) stays in the live app until its move.
+
+**What the Lists move must answer, from the owner's words:**
+1. **A Teamcraft-like way of working.** A player who knows Teamcraft can use it without instructions: add items, see
+   everything to gather, buy and craft at once, type amounts on the row, and watch the rest of the list follow.
+2. **Connected.** Every row shows what it feeds and what it needs: an intermediate links to its materials and to the item
+   it is for; typing what you have, gathered or crafted updates every row it touches, visibly; a finished item says so
+   and its rows follow.
+3. **Right information.** Before the move, collect the owner's examples of wrong information and check every source
+   choice and every claim the screens make (route, windows, prices, sources) against the game data and Teamcraft; each
+   one found gets a test.
+4. **Says how it works.** The first screen says in one or two lines what the list does and what to do next; nothing
+   needs guessing.
