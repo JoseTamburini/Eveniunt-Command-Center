@@ -1,8 +1,19 @@
 # Where the Command Center stands
 
-Last updated: 2026-11-28.
+Last updated: 2026-11-30.
 
 ## Recently shipped
+
+- **One look, step 4: look B written into the house rules** (shipped 2026-11-30, owner's `ship`; pull request 14,
+  squash merge `153e0db`). `docs/design-rules.md` carries look B, Atelier-led: C6 restated with its limits (book
+  chapters, never a dark capital bar; the owner confirmed on 2026-11-28 that the round-three dark bars were withdrawn
+  with look B), C7 one ledger per section with leaders, C8 the answer band and its blocks, T7 figures at reading size (a
+  small display-face tag such as "HQ" allowed, as drawn on the approved Profit page), K9 Submersibles' state colours in
+  every module, and the phone exception P3a (with the answer band's blocks: first row at most 273 px under the header,
+  3 rows in view). Browser checks C197 to C202 measure the approved look-B pages (`docs/bourse/mock/`) at 1440 and 360 in
+  two themes, and each fails a deliberately broken copy; a unit test in `tracker/tests/one-look.test.js` ties each rule
+  to its check and the shared stylesheet to the limits. No module screen changed. Checks green at `c30deb4` before the
+  merge (full check run included); the website published from `153e0db`. **Not tested:** Firefox, Safari, a real phone; not reviewed by a separate agent.
 
 - **The Bourse plan (blueprint phase 4; shipped 2026-11-28, owner's `ship`; pull request 10, squash merge `b4a8490`).**
   Documents, static mock-ups and saved price-site replies with their test (`tracker/tests/bourse-replies.test.js`,
@@ -169,17 +180,10 @@ Nothing.
    with the cloud's; mechanism confirmed in `settings.js` 294 and `merge.js` 38 to 40, not run), offered as its own fix.
    The earlier history of this item is in this file's history and in `docs/bourse-review-adjudication.md` to `-7.md`.
 
-0. **One look, step 4: look B written into the house rules (pull request on `claude/one-look-rules`, 2026-11-28;
-   waiting for the owner's `ship`).** `docs/design-rules.md` now carries look B, Atelier-led: C6 restated with its limits
-   (book chapters, never a dark capital bar; the owner confirmed on 2026-11-28 that the round-three dark bars were
-   withdrawn with look B), C7 one ledger per section with leaders, C8 the answer band and its blocks, T7 figures at
-   reading size, K9 Submersibles' state colours in every module, and the phone exception P3a (with the answer band's
-   blocks: first row at most 273 px under the header, 3 rows in view). Browser checks C197 to C202 measure the approved
-   look-B pages (`docs/bourse/mock/`) at 1440 and 360 in two themes and must each fail a deliberately broken copy; a unit
-   test in `tracker/tests/one-look.test.js` ties each rule to its check and the shared stylesheet to the limits. No
-   module screen changed. Open for the Submersibles move: whether the Board's timeline lanes become ledgers (asked in its
-   look spec). Next, in the owner's order: Lists, Atelier, Tracker, Home and Settings, Submersibles (one pull request
-   each; each adds its screens to C197 to C202), then the Bourse build (item 0a).
+0. **One look, step 5: move Lists into look B (next, in the owner's order).** The house rules for look B shipped on
+   2026-11-30 (see Recently shipped). Next: Lists in its own pull request, then the Atelier, the Tracker, Home and
+   Settings, and Submersibles (one pull request each; each adds its screens to checks C197 to C202), then the Bourse build
+   (item 0a). Open for the Submersibles move: whether the Board's timeline lanes become ledgers (asked in its look spec).
    Earlier history of this item follows.
    **One look for the whole app: step 3, settle the one look (owner, 2026-11-25).** The owner sees every module still
    looking like a different app (the bodies never moved after the shared foundation). Decided: pause the Bourse; draw screens both ways for the owner to pick from (done: `docs/one-look/v3/`, four
