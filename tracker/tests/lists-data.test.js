@@ -751,3 +751,20 @@ test('LD-31 the committed file: sources and fish facts checked against the pinne
   assert.deepEqual([D.fish[20171].speed, D.fish[20171].shadow], [3, 2]);
   for (const [id, fd] of Object.entries(D.fish)) { assert.ok(D.items[id], 'fish item ' + id); for (const b of (fd.bait || [])) assert.ok(D.baitNames[b], 'bait ' + b); for (const w of (fd.weather || []).concat(fd.after || [])) assert.ok(D.weatherNames[w], 'weather ' + w); }
 });
+
+test('LD-32 fish codes: the meaning of hookset, tug, speed and shadow codes is Teamcraft enums at the pinned commit (recorded in SOURCES.md)', () => {
+  // libs/types/src/lib/data/hookset.ts, data/tug.ts, game/spearfishing-speed.ts, game/spearfishing-shadow-size.ts at 70429e21
+  const HOOKSET = ['normal', 'powerful', 'precision'], TUG = ['medium', 'big', 'light'];
+  const SPEED = ['very slow', 'slow', 'average', 'fast', 'faster', 'very fast'], SHADOW = ['small', 'normal', 'large'];
+  assert.equal(HOOKSET[1], 'powerful'); assert.equal(HOOKSET[2], 'precision'); assert.equal(TUG[0], 'medium'); assert.equal(TUG[2], 'light');
+  assert.equal(SPEED[3], 'fast'); assert.equal(SHADOW[2], 'large');
+  for (const fd of Object.values(D.fish)) {
+    for (const [h, t] of fd.hook || []) { assert.ok(HOOKSET[h], 'hookset code ' + h + ' has a meaning'); assert.ok(t === -1 || TUG[t], 'tug code ' + t); }
+    if (fd.speed !== undefined) assert.ok(SPEED[fd.speed], 'speed code ' + fd.speed);
+    if (fd.shadow !== undefined) assert.ok(SHADOW[fd.shadow], 'shadow code ' + fd.shadow);
+  }
+  const src = fs.readFileSync(path.join(__dirname, '..', 'data', 'SOURCES.md'), 'utf8');
+  for (const need of ['libs/types/src/lib/data/hookset.ts', 'libs/types/src/lib/data/tug.ts', 'spearfishing-speed.ts', 'spearfishing-shadow-size.ts', '1 powerful, 2 precision', '0 medium, 1 big, 2 light'])
+    assert.ok(src.includes(need), 'SOURCES.md records ' + need);
+  assert.ok(!/unverified assumption/.test(src.split('\n').filter((l) => /`fish`/.test(l)).join('\n')), 'the fish codes are no longer marked unverified');
+});
