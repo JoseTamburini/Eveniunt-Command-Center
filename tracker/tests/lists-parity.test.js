@@ -1,6 +1,6 @@
 'use strict';
 // The Lists parity harness (work item P1 of docs/lists-rebuild-spec.md, section 3): LP-1 to LP-13. Offline: it reads the committed
-// fixtures in tests/fixtures/teamcraft/ and data/lists.json only. LP-14 (the live cross-check) is work item P2.
+// fixtures in tests/fixtures/teamcraft/ and data/lists.json only. LP-14 is the live cross-check (work item P2).
 // Run: node tests/lists-parity.test.js   (or: node --test tests/lists-parity.test.js)
 // The ledger (differences.json) is rewritten, keeping classes, by: node tools/lists-parity.js report --write
 const test = require('node:test');
@@ -199,4 +199,62 @@ test('LP-13 the ledger: nothing unlisted, nothing stale, every teamcraft entry h
   // control: a doctored ledger is refused (an entry removed, one invented)
   const fewer = new Set([...keys].slice(1));
   assert.ok([...found.diffs.keys()].some((k) => !fewer.has(k)), 'the control would not see a removed ledger entry');
+});
+
+// LP-14 the live cross-check (work item P2): the list Teamcraft's own site made from six items, as a guest, against the walk of
+// `current.json`. The walk takes the first recipe in the file when an item has several (confirmed 2026-11-30: the last recipe gives
+// other crystal totals than the live list). Several wanted items share one walk, so amounts add up before crafts are rounded up.
+function walkMany(fx, targets) {
+  const ix = P.theirIndex(fx), pick = (id) => (ix.byResult.get(id) || [])[0] || null, order = [], state = new Map();
+  const visit = (id) => { state.set(id, 1); const r = pick(id); if (r) for (const g of r.ingredients) if (g.id !== 1 && !state.has(g.id)) visit(g.id); state.set(id, 2); order.push(id); };
+  targets.forEach((t) => { if (!state.has(t.id)) visit(t.id); });
+  const need = new Map(), crafted = new Set();
+  targets.forEach((t) => need.set(t.id, (need.get(t.id) || 0) + t.amount));
+  for (const id of order.reverse()) {
+    const r = pick(id); if (!r) continue;
+    crafted.add(id);
+    const c = Math.ceil((need.get(id) || 0) / r.yields);
+    for (const g of r.ingredients) if (g.id !== 1) need.set(g.id, (need.get(g.id) || 0) + c * g.amount);
+  }
+  return { need, crafted };
+}
+function liveProblems(live, fx) {
+  const out = [], w = walkMany(fx, live.wanted), isCrystal = (id) => id >= 2 && id <= 19;
+  const rows = new Map(live.rows.map((r) => [r.id, r]));
+  if (rows.size !== live.rows.length) out.push('an item sits in two rows');
+  for (const [id, a] of w.need) {
+    if (isCrystal(id)) { const c = live.crystals.find((x) => x.id === id); if (!c || c.amount !== a) out.push('crystal ' + id + ': walk ' + a + ', live ' + (c ? c.amount : 'none')); continue; }
+    const r = rows.get(id);
+    if (!r) out.push('item ' + id + ': walk ' + a + ', not in the live list'); else if (r.amount !== a) out.push('item ' + id + ': walk ' + a + ', live ' + r.amount);
+  }
+  for (const r of live.rows) if (!w.need.has(r.id)) out.push('item ' + r.id + ' is in the live list only');
+  for (const c of live.crystals) if (!w.need.has(c.id)) out.push('crystal ' + c.id + ' is in the live list only');
+  const wanted = new Set(live.wanted.map((t) => t.id));
+  for (const r of live.rows) { // the panel: wanted items in Items, nothing else there; Pre crafts only for crafted items (Teamcraft also lists some crafted items under Vendors, where they can be bought)
+    if (wanted.has(r.id)) { if (r.panel !== 'Items') out.push('item ' + r.id + ' is wanted but sits in ' + r.panel); }
+    else if (r.panel === 'Items') out.push('item ' + r.id + ' is not wanted but sits in Items');
+    else if (r.panel === 'Pre crafts' && !w.crafted.has(r.id)) out.push('item ' + r.id + ' is not crafted but sits in Pre crafts');
+  }
+  return out;
+}
+test('LP-14 the live cross-check: Teamcraft\'s own list of six items equals the walk of current.json', () => {
+  const files = fs.readdirSync(P.FIX).filter((f) => /^live-\d{4}-\d{2}-\d{2}\.json$/.test(f)).sort();
+  assert.ok(files.length > 0, 'no live-<date>.json in the fixtures');
+  const live = read(files[files.length - 1]);
+  assert.equal(live.wanted.length, 6);
+  assert.ok(live.rows.length >= 20, 'the live list is too small to prove anything');
+  const kinds = new Set(live.rows.map((r) => r.panel));
+  for (const k of ['Timed nodes', 'Vendors', 'Gathering', 'Pre crafts', 'Items']) assert.ok(kinds.has(k), 'no row in the ' + k + ' panel');
+  assert.deepEqual(liveProblems(live, current), []);
+  assert.deepEqual(Object.keys(live).sort(), ['about', 'captured', 'comparedWithCommit', 'crystals', 'rows', 'wanted']);
+  assert.ok(!/@|\/home\/|\/tmp\//.test(JSON.stringify(live)), 'personal data or a private path');
+  // controls: a changed amount, a missing row and a wrong panel are each found
+  const a = clone(live); a.rows[0].amount += 1;
+  assert.ok(liveProblems(a, current).length > 0, 'a doctored live amount went unnoticed');
+  const b = clone(live); b.rows.pop();
+  assert.ok(liveProblems(b, current).length > 0, 'a missing live row went unnoticed');
+  const c = clone(live); c.crystals[0].amount += 1;
+  assert.ok(liveProblems(c, current).length > 0, 'a doctored crystal amount went unnoticed');
+  const d = clone(live); d.rows.find((r) => r.panel === 'Items').panel = 'Vendors';
+  assert.ok(liveProblems(d, current).length > 0, 'a wrong panel went unnoticed');
 });
