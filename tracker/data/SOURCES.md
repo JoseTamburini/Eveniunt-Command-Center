@@ -253,3 +253,4 @@ node tests/lists-data.test.js
 ```
 
 - Market replies (Universalis public API v2, `universalis.app/api/v2`, 2026-11-25): saved once each, names of retainers, buyers and creators removed and trimmed, in `tests/fixtures/universalis/` (see its `README.md`); read only by `tests/bourse-replies.test.js`, never by the app.
+- Teamcraft parity fixtures (FFXIV Teamcraft, MIT, `libs/data/src/lib/json/*.json` on `raw.githubusercontent.com`, 2026-11-30): its recipe, shop, npc, node, fishing and source files at two commits, `70429e21` (our data stamp) and `10df8f61` (head of its default branch that day), rows trimmed to the items of a chosen set, saved once in `tests/fixtures/teamcraft/` (see its `README.md`); read only by `tests/lists-parity.test.js` and `tools/lists-parity.js`, never by the app; no claim of parity is made anywhere in the app.
