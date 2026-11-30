@@ -92,11 +92,14 @@ reason it is in the set.
 | Named in the documents | Archeo Kingdom Partisan, Rarefied Claro Walnut Fishing Rod, Wind Crystal, Sungilt Aethersand, Skysteel Ingot, Shark-class Bow, Adamantite Ore, Mythril Bolt, Carnage Sword (each only if its name is in `lists.json`; a missing one is reported, never replaced by a guess) | up to 9 |
 
 **Teamcraft's side.** `tracker/tools/lists-parity.js fetch` (run by hand, needs the network; the test never does) reads,
-for the closure of the item set only, from the Teamcraft repository at commit `70429e21` (`pinned`) and from
-`cdn.ffxivteamcraft.com` on the day (`current`): `recipes`, `shops`, `npcs`, `nodes`, `gathering-items`,
+for the closure of the item set only, from the Teamcraft repository through `raw.githubusercontent.com`, at commit `70429e21` (`pinned`) and at the
+head of Teamcraft's default branch `staging` on the capture day (`current`; the commit is recorded, `10df8f61` on
+2026-11-30, found with `git ls-remote`): `recipes`, `shops`, `npcs`, `nodes`, `gathering-items`,
 `fishing-spots`, `fishing-sources`, `spearfishing-sources`, `aetherytes`, `reduction`, `drop-sources`, `monsters`,
 `venture-sources`, `desynth`, `instance-sources`, `voyage-sources`, `fate-sources`, `quest-sources`, and Teamcraft's
-per-item source summary ("extracts") if P0 finds it. It writes `pinned.json` and `current.json` (rows trimmed to the
+per-item source summary ("extracts") only if the live site's hashed CDN file can be named reliably (P0: the site
+loads `cdn.ffxivteamcraft.com/assets/extracts/extracts.<hash>.json`, 28 MB, hash changing per release; the plain data
+files are not on the CDN under their names, so the repository is the source). It writes `pinned.json` and `current.json` (rows trimmed to the
 closure, keys kept as Teamcraft names them, the commit or the capture date and each file's address inside), at most
 600 kB together. A file that cannot be fetched is recorded as absent with its address; the test then reports that field
 as "not compared", never as equal.
@@ -433,3 +436,17 @@ Records in `docs/STATE.md` and the ship decision are the orchestrator's and the 
 - Recommendation: A.
 
 **First item to run:** P0.
+
+## 10. Owner decisions and amendments (2026-11-30)
+
+- **Q1:** A, three views (To get, To craft, Wanted), opening on To get, linked between rows. Both layouts are not drawn;
+  the mock-ups show A.
+- **Q2 to Q7:** the owner accepted every recommendation: Q2 A (open; 40 rows per section, then "Show all N"; rule P6
+  reads "long means more than 40 rows" for Lists); Q3 A (the phone row's have figure is the box; "Have all" in the
+  opened row; rule A2 amended for Lists rows); Q4 B (countdown and an Alarm switch, tone and flash while Lists is open,
+  device-only); Q5 A (a drawn zone grid, offline); Q6 A (reduction planned as gathering, the scrip trade one tap away);
+  Q7 A (a data refresh, if needed, in a separate pull request after this one).
+- **P0 result:** build twice clean, unit tests pass, C150 to C196, DR1 and LV2 pass in the committed evidence (C197 to
+  C202 not yet in it). The five data files are at the pinned commit on `raw.githubusercontent.com` (recipes 13.6 MB,
+  reduction, drop, venture and voyage sources). The CDN does not serve the plain files by name; `current` therefore
+  reads the repository's default branch at a recorded commit (section 3 amended).
