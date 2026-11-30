@@ -180,7 +180,14 @@ Nothing.
    with the cloud's; mechanism confirmed in `settings.js` 294 and `merge.js` 38 to 40, not run), offered as its own fix.
    The earlier history of this item is in this file's history and in `docs/bourse-review-adjudication.md` to `-7.md`.
 
-0. **One look, step 5: move Lists into look B (next, in the owner's order).** The house rules for look B shipped on
+0. **Usability review (2026-11-30; `docs/usability-review-2026-11-30.md`, pull request 16).** The Atelier against Raphael
+   and Lists against Teamcraft, hands-on. The Atelier's solver matches Raphael, but its form loses typed stats (A1, a
+   macro for the wrong stats without warning); Lists opens closed, drops the cursor, hides prices and makes a wrong route
+   claim. The owner: information wrong, parts not connected, expected Teamcraft-like usability. **Owner's decision:
+   fold each module's fixes into its look move**, so the Lists move below is a usability rebuild (the review's last
+   section lists what it must answer, including collecting the owner's examples of wrong information first), and the
+   Atelier move carries A1 to A7; A1 stays live until then.
+   **One look, step 5: move Lists into look B (next, in the owner's order).** The house rules for look B shipped on
    2026-11-30 (see Recently shipped). Next: Lists in its own pull request, then the Atelier, the Tracker, Home and
    Settings, and Submersibles (one pull request each; each adds its screens to checks C197 to C202), then the Bourse build
    (item 0a). Open for the Submersibles move: whether the Board's timeline lanes become ledgers (asked in its look spec).
