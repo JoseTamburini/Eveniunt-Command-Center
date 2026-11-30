@@ -413,9 +413,25 @@ function computeDifferences(pinned, current, items, D, L) {
     return [...k].sort();
   };
   for (const id of S) {
-    const o = L.waysFor(D, id, 'normal').filter((w) => w !== 'market').sort(), t = kindsTheirs(id);
+    const src = (D.sources || {})[id] || {}; // the P4 table: reduce, drop, venture, desynth, duty, fate, voyage
+    const o = [...new Set(L.waysFor(D, id, 'normal').filter((w) => w !== 'market').concat(Object.keys(src).filter((k) => k !== 'more').map((k) => (k === 'reduce' ? 'reduction' : k))))].sort(), t = kindsTheirs(id);
     if (!same(o, t)) put('LP-4|' + id, 'LP-4', id, 'kinds of source', o, t);
   }
+
+  // LP-6 fish facts of a rod fish: hookset and tug (the pairs over its spots), the baits it is caught with, and, where Teamcraft's rows hold one, the window and weather
+  const factsDiff = (id, src) => {
+    const f = (D.fish || {})[id] || {};
+    const hook = [...new Set(src.map((s) => s.hookset + ':' + s.tug))].sort(), bait = sorted([...new Set(src.filter((s) => s.bait).map((s) => s.bait))]);
+    const ourHook = (f.hook || []).map((h) => h[0] + ':' + h[1]).sort();
+    if (!same(ourHook, hook) || !same(f.bait || [], bait)) put('LP-6|' + id + '|bait', 'LP-6', id, 'bait, hookset and tug', { hook: ourHook, bait: f.bait || [] }, { hook, bait });
+    const sp = src.find((s) => s.spawn !== undefined);
+    if (sp) {
+      const t = f.time || null, want = [sp.spawn, (sp.spawn + (sp.duration || 0)) % 24];
+      if (!same(t, want)) put('LP-6|' + id + '|time', 'LP-6', id, 'time window of the fish (start and end hour)', t, want);
+    }
+    const w = src.find((s) => s.weathers && s.weathers.length);
+    if (w && !same(sorted(f.weather || []), sorted(w.weathers))) put('LP-6|' + id + '|weather', 'LP-6', id, 'weather of the fish', sorted(f.weather || []), sorted(w.weathers));
+  };
 
   // LP-5 gathering spots, LP-6 fishing
   const zonePairs = [];
@@ -452,10 +468,13 @@ function computeDifferences(pinned, current, items, D, L) {
         else usedF.add(hit);
       }
       tspots.forEach((t, i) => { if (!usedF.has(i)) put('LP-6|' + id + '|spot' + t.spot.id, 'LP-6', id, 'fishing spot ' + t.spot.id + ' (level ' + t.spot.level + ')', 'ours has none that matches', 'Teamcraft has it'); });
-      if (src.length) put('LP-6|' + id + '|bait', 'LP-6', id, 'bait, hookset and tug per spot', null, src.map((s) => ({ spot: s.spot, bait: s.bait, hookset: s.hookset, tug: s.tug })));
+      if (src.length) factsDiff(id, src);
     }
     const spear = (ix.d['spearfishing-sources'] || {})[id];
-    if (spear) put('LP-6|' + id + '|spear', 'LP-6', id, 'spearfishing speed and shadow size', null, spear.map((s) => ({ speed: s.speed, shadowSize: s.shadowSize })));
+    if (spear) {
+      const f = (D.fish || {})[id], a = f && f.speed !== undefined ? [{ speed: f.speed, shadowSize: f.shadow }] : null, b = spear.map((s) => ({ speed: s.speed, shadowSize: s.shadowSize }));
+      if (!same(a, b)) put('LP-6|' + id + '|spear', 'LP-6', id, 'spearfishing speed and shadow size', a, b);
+    }
   }
   // zone names: no place-name table is in the fetched files, so a Teamcraft zone id is checked to always read as one of our names
   const byZone = new Map();
@@ -466,7 +485,7 @@ function computeDifferences(pinned, current, items, D, L) {
   }
   notCompared.push('LP-5 zone names: Teamcraft gives zone ids and the fetched files hold no place-name table; only the consistency of the names is checked');
   notCompared.push('LP-5 folklore book names: Teamcraft gives an item id; only whether a book is needed is compared');
-  notCompared.push('LP-6 time, weather: neither our data nor the fetched Teamcraft files hold a fishing window or weather');
+  notCompared.push('LP-6 time and weather: compared only where Teamcraft\'s fishing row has a spawn hour or weathers (most rows have none)');
 
   // LP-7 gil sellers
   const npcsSeen = new Set();
@@ -483,7 +502,8 @@ function computeDifferences(pinned, current, items, D, L) {
     const on = o ? o[0] : null, tn = t && t.en ? t.en : null;
     if ((on || null) !== tn) put('LP-7|npc' + n + '|name', 'LP-7', 0, 'name of seller ' + n, on, tn);
     const pos = t && t.position ? { zone: t.position.zoneid, x: t.position.x, y: t.position.y } : null;
-    if (pos) put('LP-7|npc' + n + '|position', 'LP-7', 0, 'position of seller ' + n, o ? 'zone name ' + o[1] + ', no position' : null, pos);
+    const have = o && (o[2] || o[3]) ? { x: o[2], y: o[3] } : null;
+    if (pos && !(have && Math.abs(have.x - pos.x) <= 0.1 && Math.abs(have.y - pos.y) <= 0.1)) put('LP-7|npc' + n + '|position', 'LP-7', 0, 'position of seller ' + n, o ? (have ? 'x ' + have.x + ', y ' + have.y : 'zone name ' + o[1] + ', no position') : null, pos);
   }
 
   // LP-8 trades

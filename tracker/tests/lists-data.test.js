@@ -39,8 +39,8 @@ function recipeRow(id, result, ings, yld) {
   for (let n = 0; n < 8; n++) { r['Ingredient[' + n + ']'] = n < ings.length ? ings[n][0] : -1; r['AmountIngredient[' + n + ']'] = n < ings.length ? ings[n][1] : 0; }
   return r;
 }
-// items: 1 Gil, 10 Top, 11 Plank, 12 Nail, 13 Ore, 14 Token, 20 Gadget (five offers)
-const ITEMS = [[1, 'Gil'], [10, 'Top'], [11, 'Plank'], [12, 'Nail'], [13, 'Ore'], [14, 'Token'], [20, 'Gadget']];
+// items: 1 Gil, 10 Top, 11 Plank, 12 Nail, 13 Ore, 14 Token, 20 Gadget (five offers), 30 Spare (in no recipe or offer: not in the file)
+const ITEMS = [[1, 'Gil'], [10, 'Top'], [11, 'Plank'], [12, 'Nail'], [13, 'Ore'], [14, 'Token'], [20, 'Gadget'], [30, 'Spare']];
 function writeCache(dir, o) {
   fs.mkdirSync(path.join(dir, DM), { recursive: true });
   fs.mkdirSync(path.join(dir, TCF), { recursive: true });
@@ -80,7 +80,14 @@ function writeCache(dir, o) {
   w(TCF + '/gathering-items.json', '{}');
   w(TCF + '/fishing-sources.json', JSON.stringify(W.sources || {}));
   w(TCF + '/fishing-spots.json', JSON.stringify(W.spots || []));
-  w(TCF + '/npcs.json', JSON.stringify({ 500: { en: 'test merchant', position: { zoneid: 5 } } }));
+  // P4 (sources, fish facts): the made-up cache holds no source rows unless a test gives them
+  const X = o.extra || {};
+  for (const n of ['reduction', 'drop-sources', 'monsters', 'venture-sources', 'desynth', 'instance-sources', 'voyage-sources', 'fate-sources', 'fates', 'spearfishing-sources']) w(TCF + '/' + n + '.json', JSON.stringify(X[n] || {}));
+  w(DM + '/BNpcName.csv', csv(['#', 'Singular'], X.bnpc || []));
+  w(DM + '/RetainerTask.csv', csv(['#', 'Task'], X.rtask || []));
+  w(DM + '/RetainerTaskRandom.csv', csv(['#', 'Name'], X.rrand || []));
+  w(DM + '/ContentFinderCondition.csv', csv(['#', 'Name', 'ContentLinkType', 'Content'], X.cfc || []));
+  w(TCF + '/npcs.json', JSON.stringify({ 500: { en: 'test merchant', position: { zoneid: 5, x: 12.34, y: 30.06 } } }));
 }
 const GOOD = () => [recipeRow(1, 10, [[11, 2], [12, 1], [20, 1]], 3), recipeRow(2, 11, [[13, 1]], 1)];
 const SHOPS = () => [
@@ -113,7 +120,7 @@ test('LD-1 every ingredient, result and currency is in items; every currency has
   assert.ok([...currencies].some((c) => D.trades[c]), 'a currency with offers of its own is kept');
   assert.ok([...currencies].some((c) => made.has(c)), 'a currency with a recipe of its own is kept');
   for (const [id, it] of Object.entries(D.items)) assert.ok(typeof it[0] === 'string' && Number.isInteger(it[1]) && Number.isInteger(it[2]), 'item ' + id);
-  for (const n of Object.values(D.npcs)) assert.equal(n.length, 2);
+  for (const n of Object.values(D.npcs)) assert.equal(n.length, 4);
 });
 
 test('LD-2 five recipes checked by hand against the pinned sheet rows', () => {
@@ -301,7 +308,7 @@ test('LD-10 an item with more than four offers keeps every distinct one; only ex
   assert.equal(single.length, 1, 'the exact duplicates merged into one');
   assert.equal(single[0][4], 500, 'the lowest seller id is kept');
   assert.ok(offers.slice(0, 3).every((o) => o[1][0][0] === 1), 'gil offers first');
-  assert.deepEqual(L.npcs[500], ['test merchant', 'Test Town']);
+  assert.deepEqual(L.npcs[500], ['test merchant', 'Test Town', 12.3, 30.1]);
   // the real data: items with more than four offers keep every distinct one
   let many = 0;
   for (const lst of Object.values(D.trades)) {
@@ -651,4 +658,96 @@ test('LD-27 the tool stops when a part\'s phases cannot be read, or the part cou
   writeCache(cache, { recipes: GOOD(), shops: SHOPS() });
   const r = run(cache, f, 2, [40, 1]);
   assert.notEqual(r.status, 0); assert.match(r.stderr, /1 submarine parts, expected 40/); assert.ok(!fs.existsSync(f));
+});
+
+// ---------------------------------------------------------------- P4: sources, seller positions, fish facts
+const RUN = (extra, shops, recipes) => { // the tool on a made-up cache with source rows; returns {r, out}
+  const cache = tmp(), f = path.join(tmp(), 'l.json');
+  writeCache(cache, { recipes: recipes || GOOD(), shops: shops || SHOPS(), extra });
+  const r = run(cache, f, (recipes || GOOD()).length, [1, 1]);
+  return { r, out: r.status === 0 ? JSON.parse(fs.readFileSync(f, 'utf8')) : null, f };
+};
+const EXTRA = () => ({
+  reduction: { 10: [11, 12, 13, 14, 20, 1, 30] }, 'drop-sources': { 11: [900] }, monsters: { 900: { baseid: 1, positions: [{ zoneid: 5 }, { zoneid: 6 }, { zoneid: 6 }] } },
+  'venture-sources': { 12: [1, 2] }, desynth: { 13: [11, 30] }, 'instance-sources': { 14: [53, -7] }, 'voyage-sources': { 20: [{ type: 1, id: 3 }] },
+  'fate-sources': { 10: [999999] }, fates: { 999999: { name: { en: 'Test Fate' }, level: 50 } },
+  bnpc: [{ '#': 900, Singular: 'test sprite' }], rtask: [{ '#': 1, Task: 30001 }, { '#': 2, Task: 30002 }],
+  rrand: [{ '#': 30001, Name: 'Field Exploration I' }, { '#': 30002, Name: 'Quick Exploration' }],
+  cfc: [{ '#': 240, Name: "the Test Dungeon", ContentLinkType: 1, Content: 53 }]
+});
+
+test('LD-28 the made-up cache gives each source kind: names, cap of six with a count of the rest, desynth only for items in the file', () => {
+  const { r, out } = RUN(EXTRA());
+  assert.equal(r.status, 0, r.stderr);
+  const S = out.sources;
+  assert.deepEqual(S[11].drop, [['Test Sprite', 'Test Zone']], 'the monster and its most common zone');
+  assert.deepEqual(S[12].venture, ['Field Exploration I', 'Quick Exploration']);
+  assert.deepEqual(S[13].desynth, [11], 'a desynthesis source that is not in the file (30) is only counted');
+  assert.deepEqual(S[13].more, { desynth: 1 });
+  assert.deepEqual(S[14].duty, ['The Test Dungeon'], 'the duty name has its first letter in capitals');
+  assert.deepEqual(S[14].more, { duty: 1 }, 'a negative instance id is counted, not named');
+  assert.equal(S[20].voyage, 1);
+  assert.deepEqual(S[10].fate, [['Test Fate', '', 50]]);
+  assert.equal(S[10].reduce.length, 6); assert.deepEqual(S[10].more, { reduce: 1 }, 'six named, the rest counted');
+});
+
+test('LD-29 the tool stops on a source it cannot name', () => {
+  const cases = {
+    'a monster with no name': [(x) => { x.bnpc = []; }, /BNpcName with a name/],
+    'a venture task that is no RetainerTask': [(x) => { x.rtask = []; }, /RetainerTask with a RetainerTaskRandom name/],
+    'an instance with no duty row': [(x) => { x.cfc = []; }, /no ContentFinderCondition row/],
+    'a FATE with no name': [(x) => { x.fates = { 999999: { name: { en: '' }, level: 50 } }; }, /fates\.json with a name/],
+    'a reduction source that is not an item': [(x) => { x.reduction = { 10: [99999] }; }, /is not in Item/]
+  };
+  for (const [name, [mut, re]] of Object.entries(cases)) {
+    const x = EXTRA(); mut(x);
+    const { r, f } = RUN(x);
+    assert.notEqual(r.status, 0, name); assert.match(r.stderr, re, name); assert.ok(!fs.existsSync(f), name);
+  }
+});
+
+test('LD-30 fish facts: hookset, tug and baits from the fishing rows, speed and shadow from the spearfishing rows; a spearfishing item with two sizes stops the tool', () => {
+  const x = EXTRA();
+  x['spearfishing-sources'] = { 12: [{ speed: 3, shadowSize: 2 }] };
+  const W = { sources: { 11: [{ spot: 1, hookset: 2, tug: 2, bait: 13 }, { spot: 2, hookset: 1, tug: 0, bait: 14 }, { spot: 3, hookset: 2, tug: 2, bait: 13 }] } };
+  const cache = tmp(), f = path.join(tmp(), 'l.json');
+  writeCache(cache, { recipes: GOOD(), shops: SHOPS(), extra: x, world: W });
+  const r = run(cache, f, 2, [1, 1]);
+  assert.equal(r.status, 0, r.stderr);
+  const out = JSON.parse(fs.readFileSync(f, 'utf8'));
+  assert.deepEqual(out.fish[11], { hook: [[1, 0], [2, 2]], bait: [13, 14] });
+  assert.deepEqual(out.fish[12], { speed: 3, shadow: 2 });
+  assert.equal(out.baitNames[13], 'Ore');
+  x['spearfishing-sources'] = { 12: [{ speed: 3, shadowSize: 2 }, { speed: 1, shadowSize: 0 }] };
+  const c2 = tmp(), f2 = path.join(tmp(), 'l.json');
+  writeCache(c2, { recipes: GOOD(), shops: SHOPS(), extra: x });
+  const r2 = run(c2, f2, 2, [1, 1]);
+  assert.notEqual(r2.status, 0); assert.match(r2.stderr, /several speeds or shadow sizes/); assert.ok(!fs.existsSync(f2));
+});
+
+test('LD-31 the committed file: sources and fish facts checked against the pinned Teamcraft rows and game sheets quoted here', () => {
+  const nameOf = (id) => D.items[id][0];
+  // reduction.json "10" (Wind Crystal) lists ten items; six are named, four counted
+  assert.equal(D.sources[10].reduce.length, 6); assert.equal(D.sources[10].more.reduce, 4);
+  assert.ok(D.sources[10].reduce.includes(23220) && nameOf(23220) === 'Yanxian Soil', 'reduction.json 10 holds 23220');
+  // reduction.json 44035 (Sungilt Aethersand): five items, all in the file with their own nodes
+  assert.deepEqual(D.sources[44035].reduce, [43714, 43731, 43829, 43931, 43933]); assert.equal(nameOf(44035), 'Sungilt Aethersand');
+  for (const it of D.sources[44035].reduce) assert.ok(D.gather[it] && D.gather[it].length, 'the reduced item ' + nameOf(it) + ' has a node');
+  // drop-sources 44106: monster 12991, BNpcName row "rroneek", monsters.json zone 4508 = PlaceName "Shaaloani"
+  assert.deepEqual(D.sources[44106].drop, [['Rroneek', 'Shaaloani']]);
+  // venture-sources 44027: RetainerTask 1051, Task 30116 = RetainerTaskRandom "Field Exploration XXXI"
+  assert.deepEqual(D.sources[44027].venture, ['Field Exploration XXXI']);
+  // instance-sources 10 holds InstanceContent 53 = ContentFinderCondition row 240 "Bardam's Mettle"
+  assert.ok(D.sources[10].duty.includes("Bardam's Mettle")); assert.equal(D.sources[10].voyage, 1, 'voyage-sources 10 is not empty');
+  // fate-sources 6164 (Odin's Mantle) = FATE 196 "Steel Reign", level 50, in the zone the Tracker lists it under
+  assert.deepEqual(D.sources[6164].fate.map((f) => [f[0], f[2]]), [['Steel Reign', 50]]); assert.ok(D.sources[6164].fate[0][1]);
+  for (const v of Object.values(D.sources)) for (const [k, list] of Object.entries(v)) if (Array.isArray(list)) assert.ok(list.length <= 6, k + ' is capped at six');
+  // npcs.json 1000185: Tanie, zone 52, position x 11.07, y 11.2
+  assert.deepEqual(D.npcs[1000185].slice(2), [11.1, 11.2]);
+  // fishing-sources 4898 (Fullmoon Sardine): hookset 2, tug 2, bait 2596 at spot 51, spawn 18 for 12 hours; fish tracker: 18 to 6
+  assert.deepEqual(D.fish[4898].hook, [[2, 2]]); assert.ok(D.fish[4898].bait.includes(2596)); assert.deepEqual(D.fish[4898].time, [18, 6]);
+  assert.ok(D.baitNames[2596], 'bait 2596 is named');
+  // spearfishing-sources 20171 (Corpse-eater): speed 3, shadowSize 2
+  assert.deepEqual([D.fish[20171].speed, D.fish[20171].shadow], [3, 2]);
+  for (const [id, fd] of Object.entries(D.fish)) { assert.ok(D.items[id], 'fish item ' + id); for (const b of (fd.bait || [])) assert.ok(D.baitNames[b], 'bait ' + b); for (const w of (fd.weather || []).concat(fd.after || [])) assert.ok(D.weatherNames[w], 'weather ' + w); }
 });
