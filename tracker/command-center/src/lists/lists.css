@@ -502,7 +502,7 @@
 @media (max-width: 700px) {
   .rst-dsk { display: none; }
   .bk-l3 { display: block; }
-  .craft-row .opener.has3 .l3 { margin-right: -80px; } /* the short book warning runs on under the primary (76 px and its 8 px padding), so it is whole on one line */
+  .craft-row .opener.has3 .l3 { margin-right: 0; } /* a phone's closed craft row has no button: the short book warning is the row's last line, the width of the facts */
   .drawer .inl .lk { min-height: 40px; display: inline-flex; align-items: center; }
 }
 

@@ -1192,13 +1192,17 @@
     var l2 = '<span class="w-count"><span class="w-need">' + x.crafts + ' craft' + (x.crafts === 1 ? '' : 's') + ', </span>makes ' + x.makes + '</span>' + (spare ? ' · spare: ' + spare : '') + (mp ? '<span class="cr"> · ' + mp.crafted + ' of ' + mp.qty + ' crafted</span>' : '') + ' · level ' + DATA.recipes[ln.recipe][3];
     var bar = mp ? '<span class="prog"><span class="bar" aria-hidden="true"><i style="width:' + Math.round(100 * Math.min(1, mp.crafted / Math.max(1, mp.qty))) + '%"></i></span><span class="fig"><span class="ol-fig">' + mp.crafted + '</span> of <span class="ol-fig">' + mp.qty + '</span> crafted</span></span>' : '';
     return rowHtml({ st: matsInHand(V, ln) ? 'act' : 'wait', cls: 'line-row craft-row', attrs: rowAttrs(V, key, ln, q), role: warn ? 'ol-r-locked' : matsInHand(V, ln) ? 'ol-r-back' : 'ol-r-idle', rk: 'c|' + key, fig: x.crafts, word: 'crafts', name: name, stamps: (V.combined ? wayPill(ln, true) : '') + stamp(ln) + (rst || warn ? '<span class="rst-dsk">' + rst + (warn ? ' <span class="lstamp warn">Book not ticked</span>' : '') + '</span>' : ''), icons: iconSet(jobs), l2: l2 + updMark('l|' + key), link: factsLink(V, key, V.sums), l3: warn ? '<span class="bk-l3">Book not ticked: ' + esc(warn.name) + '</span>' : '', ocls: warn ? 'bk' : '',
-      mid: bar, prim: x.crafts > 0 ? rb(x.crafts > 1 ? 'Made all' : 'Made 1', 'made', ' data-crafts="' + x.crafts + '"', 'lbtn-r') : '',
+      mid: bar, prim: x.crafts > 0 && !NARROW.matches ? rb(x.crafts > 1 ? 'Made all' : 'Made 1', 'made', ' data-crafts="' + x.crafts + '"', 'lbtn-r') : '', // a phone's closed row has no button: "Made all" and the quality are in the opened row's second fold ("More for this craft"), so the name and the facts get the width
       drawer: function () {
         var atelier = !(DATA.noHandOver || []).some(function (r) { return r === ln.recipe; });
-        var why = reasonOf(V, ln, x);
-        return why + detailsHtml(V, key, V.sums) + recipeFacts(ln.recipe, warn) + crafterBlock(ln) +
-          (mqs.length > 1 ? '<label class="lfld"><span class="lab">Quality made</span><select data-f="madeq">' + mqs.map(function (m) { return '<option value="' + m + '"' + (m === q ? ' selected' : '') + '>' + qWord(m) + '</option>'; }).join('') + '</select></label>' : '') +
-          boughtBox(V, rowKey, x.short, q) + wayBlock(V, ln, hqBlock(V, ln)) + wayActs(V, ln, (x.crafts > 1 ? rb('Made 1', 'made', ' data-crafts="1"', 'lbtn-o') : '') + rb('Bought it', 'ask-bought', ' data-mode="bought"', 'lbtn-o'), lk('Got it another way', 'ask-bought', ' data-mode="other"') + (atelier ? '<a class="lk" href="../atelier/#recipe=' + ln.recipe + '">Solve in the Atelier</a>' : ''));
+        var why = reasonOf(V, ln, x), phone = NARROW.matches, mk = 'm|' + key, more = phone && !!SH.view.edit[mk];
+        var madeSel = mqs.length > 1 ? '<label class="lfld"><span class="lab">Quality made</span><select data-f="madeq">' + mqs.map(function (m) { return '<option value="' + m + '"' + (m === q ? ' selected' : '') + '>' + qWord(m) + '</option>'; }).join('') + '</select></label>' : '';
+        var madeBtns = x.crafts > 1 ? rb('Made 1', 'made', ' data-crafts="1"', 'lbtn-o') : '', boughtBtn = rb('Bought it', 'ask-bought', ' data-mode="bought"', 'lbtn-o'), otherLk = lk('Got it another way', 'ask-bought', ' data-mode="other"');
+        // on a phone the second fold ("More for this craft") holds the quality boxes, the actions that record stock ("Made all", "Made 1", "Bought it", "Got it another way") and the "Get it by" choice; the crafters, Used in, Made from and the price stay in view
+        var fold = phone ? (more ? '<div class="w-made">' + madeSel + '<p class="acts-row">' + (x.crafts > 0 ? rb(x.crafts > 1 ? 'Made all' : 'Made 1', 'made', ' data-crafts="' + x.crafts + '"', 'lbtn-r') : '') + madeBtns + boughtBtn + otherLk + '</p>' + wayBlock(V, ln, hqBlock(V, ln)) + '</div>' : '') : madeSel;
+        var moreLink = phone ? lk(more ? 'Fewer options for this craft' : 'More for this craft', 'edit', ' data-k="' + esc(mk) + '" aria-expanded="' + (more ? 'true' : 'false') + '"') : '';
+        return why + detailsHtml(V, key, V.sums) + recipeFacts(ln.recipe, warn) + crafterBlock(ln) + fold +
+          boughtBox(V, rowKey, x.short, q) + (phone ? '' : wayBlock(V, ln, hqBlock(V, ln))) + wayActs(V, ln, phone ? '' : madeBtns + boughtBtn, moreLink + (phone ? '' : otherLk) + (atelier ? '<a class="lk" href="../atelier/#recipe=' + ln.recipe + '">Solve in the Atelier</a>' : ''));
       } });
   }
   function leftEntries(V) {

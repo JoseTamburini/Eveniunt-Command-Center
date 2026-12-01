@@ -7769,8 +7769,9 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       await lSeedLists(page, [{ name: 'Bought', items: [[100, 2]], have: { 103: 6 } }]);
       await lOpenList(page, 'Bought', 'craft');
       const row = page.locator('.craft-row[data-item="100"]');
-      await (await lOpen(row)).locator('[data-act=made][data-crafts="1"]').click(); await lSettle(page);
-      await (await lOpen(row)).locator('[data-act=ask-bought][data-mode=bought]').click(); await (await lOpen(row)).locator('[data-act=bought]').click(); await lSettle(page);
+      const lMore = async (loc) => { const m = loc.locator('[data-act=edit][aria-expanded=false]'); if (await m.count()) await m.first().click(); return loc; }; // on a phone "Made" and "Bought it" are in the opened craft row's second fold ("More for this craft")
+      await (await lMore(await lOpen(row))).locator('[data-act=made][data-crafts="1"]').click(); await lSettle(page);
+      await (await lMore(await lOpen(row))).locator('[data-act=ask-bought][data-mode=bought]').click(); await (await lOpen(row)).locator('[data-act=bought]').click(); await lSettle(page);
       await lTab(page, 'get'); await lOpenAll(page);
       out.left = await page.locator('.left-row').count(); await shot('left');
       await lSeedLists(page, [{ name: 'Plan', items: [[130, 3], [120, 9], [140, 2], [170, 1], [100, 2]] }]);
@@ -8374,6 +8375,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       await page.click('[data-act=sheet]'); await page.waitForSelector('.lsheet', { state: 'detached' });
       await page.click('[data-act=back]'); await page.waitForSelector('.list-card'); const ticks = page.locator('[data-f=tick]:not([disabled])'); for (let i = 0; i < await ticks.count(); i++) await ticks.nth(i).check(); await lSettle(page);
       await page.click('[data-act=combined]'); await page.waitForSelector('.lhead.combined'); await lOpenAll(page); await look('combined', { first: true });
+      if (phone) { await lOpen(page.locator('.get-row').first()); out.combinedOpenStamps = await page.evaluate(() => [...document.querySelectorAll('.lr.open .wp2 .role')].filter((e) => e.getBoundingClientRect().width > 0).length); await lCloseRows(page); } // item 1: on a phone a combined row's way stamp is in the facts line of the opened row (a closed row's facts line stays within 96 px)
       await lTab(page, 'craft'); await look('combined-craft', { first: true });
       out.errs = real(c.errors); await c.ctx.close();
       return out;
@@ -8414,7 +8416,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       RULES.forEach((r) => { ck[r] = w.every((x) => !(x.problems[r] || []).length); });
       ck.screens = w.every((x) => x.screens.length === 21 && x.screens.includes('combined-craft'));
       ck.notVacuous = w.every((x) => x.screens.reduce((n, s) => n + (x.fig[s].icons || 0), 0) >= 40 && x.screens.reduce((n, s) => n + (x.fig[s].rows || 0), 0) >= 150);
-      ck.stampsWhereSectionsAreNotByWay = w.every((x) => x.fig.combined.stamps > 0 && x.fig['wanted'].stamps > 0);
+      ck.stampsWhereSectionsAreNotByWay = w.every((x) => (/^phone/.test(x.tag) ? x.combinedOpenStamps > 0 : x.fig.combined.stamps > 0) && x.fig['wanted'].stamps > 0);
       ck.noErrors = w.every((x) => x.errs.length === 0 && x.external.every((u) => u.startsWith('https://universalis.app/')));
       // the self-test, at 360 px on To get: break each rule on purpose, the helper must see exactly that rule
       const seen = {};
@@ -9643,17 +9645,19 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       ck.openedAtMost480 = opened.every((o) => o.h <= 480); // Lists amendment (owner, 2026-12-01): 480 px opened on a phone (was 360)
       ck.priceAlwaysShown = opened.every((o) => o.price); ck.noDetailsLink = opened.every((o) => !o.details);
       ck.connectedShownWhereTheyExist = opened.every((o) => o.link === o.used || o.used || !o.link);
-      // a craft row (it has materials): opened, its link, Used in, Made from and price are shown and it is at most 360 px
+      // a craft row (it has materials): opened, its link, Used in, Made from and price are shown and it is at most 480 px
       await lTab(page, 'craft');
       const clks = await page.locator('.craft-row').evaluateAll((a) => a.slice(0, 8).map((e) => e.dataset.lk)), crafts = [];
       for (const k of clks) {
         const li = page.locator('.craft-row[data-lk="' + k + '"]').first(); await li.scrollIntoViewIfNeeded(); await li.locator('.l1 .w-name').click(); await page.waitForTimeout(60);
-        crafts.push(await li.evaluate((e) => ({ name: e.querySelector('.w-name').textContent.trim(), h: Math.round(e.getBoundingClientRect().height), link: !!e.querySelector('.l2 .lfor') && e.querySelector('.l2 .lfor').offsetParent !== null, used: [...e.querySelectorAll('[data-conn=used]')].some((x) => x.offsetParent !== null), made: [...e.querySelectorAll('[data-conn=made]')].some((x) => x.offsetParent !== null) })));
+        crafts.push(await li.evaluate((e) => ({ name: e.querySelector('.w-name').textContent.trim(), h: Math.round(e.getBoundingClientRect().height), link: !!e.querySelector('.l2 .lfor') && e.querySelector('.l2 .lfor').offsetParent !== null, used: [...e.querySelectorAll('[data-conn=used]')].some((x) => x.offsetParent !== null), made: [...e.querySelectorAll('[data-conn=made]')].some((x) => x.offsetParent !== null), price: [...e.querySelectorAll('.price-open')].some((x) => x.offsetParent !== null), madeShown: [...e.querySelectorAll('[data-act=made]')].some((x) => x.offsetParent !== null), quality: !!e.querySelector('[data-f=madeq]'), more: !!e.querySelector('[data-act=edit][aria-expanded=false]'), closedBtn: !!e.querySelector('.lr .pc [data-act=made]') })));
+        if (crafts[crafts.length - 1].more) { await li.locator('[data-act=edit]').click(); await page.waitForTimeout(60); crafts[crafts.length - 1].afterMore = await li.evaluate((e) => ({ made: [...e.querySelectorAll('[data-act=made]')].some((x) => x.offsetParent !== null && x.getBoundingClientRect().height >= 39.5), h: Math.round(e.getBoundingClientRect().height) })); }
         await li.locator('.l1 .w-name').click();
       }
       seen.crafts = crafts;
       ck.craftRows = crafts.length >= 4 && crafts.every((o) => o.link && o.made) && crafts.some((o) => o.used);
-      // not asserted: a craft row's drawer (recipe facts, crafter, quality, bought box, way) is 430 to 550 px with or without the lists; reported in the hand-back (the brief asks for the opened merchant row only)
+      ck.craftsAtMost480 = crafts.every((o) => o.h <= 480); // Lists amendment (owner, 2026-12-01)
+      ck.craftMadeInSecondFold = crafts.every((o) => !o.madeShown && !o.closedBtn && o.more) && crafts.every((o) => o.afterMore && o.afterMore.made); // item 2: a phone's closed row has no "Made" button and the opened row shows it only behind "More for this craft"
       errs.push(...real(c.errors)); await c.ctx.close(); ck.noErrors = errs.length === 0;
       record('C213', 'Lists page, the phone as drawn in the approved mock-ups (real data, the stand-in price service, 360 px): every closed row at most 96 px with its facts-line link visible, an opened merchant row at most 480 px with its price visible and no "Details" link; Used in and Made from are shown where the row has them',
         Object.values(ck).every(Boolean), { ck, seen, errors: errs });
