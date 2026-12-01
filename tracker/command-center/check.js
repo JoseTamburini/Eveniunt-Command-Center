@@ -8303,7 +8303,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         names.forEach((j) => { if (!all('img.jicon', li).some((i) => i.getAttribute('alt') === j || (i.getAttribute('alt') === '' && (i.nextSibling && String(i.nextSibling.textContent).indexOf(j) === 0 || i.parentElement.textContent.indexOf(j) >= 0)))) add('iconName', j + ' is named without its icon in item ' + it); });
       });
       all('.hit').forEach((li) => { JN.concat(GN).filter((j) => new RegExp('\\b' + j + '\\b').test(li.textContent)).forEach((j) => { if (!all('img.jicon', li).some((i) => i.getAttribute('alt') === j || (i.nextSibling && String(i.nextSibling.textContent).indexOf(j) === 0))) add('iconName', j + ' is named without its icon in a search result'); }); });
-      all('.cblock:not(.cdone) .ol-chap h2').forEach((h) => { if (!all('img.jicon', h).length) add('iconName', 'a job head without its icon: ' + nm(h)); });
+      all('.cblock:not(.cdone) .ol-chap h2').forEach((h) => { if (all('img.jicon, .jt', h).length || /\b[A-Z]{3}\b/.test(h.textContent)) add('iconName', 'a job head with an icon or a job code (batch D2, V14: the title only, as drawn): ' + nm(h)); }); // was: a job head without its icon
       // F2: no way stamp inside the section of the same way (To get), none of "Craft" inside To craft
       // the combined view draws the stamps (F2: its sections are by way, but its rows come from several lists)
       const WORD = { vendor: 'Merchant', trade: 'Trade', gather: 'Gather', market: 'Market' };
@@ -8471,7 +8471,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         await c.ctx.close();
       }
       ck.eachRuleSeenFailing = RULES.every((r) => (seen[r] || []).length > 0 && seen[r].every(Boolean));
-      record('DR1', 'Lists design rules (docs/design-rules.md) measured on every list screen at 1,440 px light and 360 px dark with the real game data: at most 3 controls per row at rest on desktop and 2 on a phone, never more than two bordered buttons side by side outside a sheet footer, at most one primary per row, card, sheet and notice and one filled primary per screen outside sheets and notices, rows at most 64 px at rest (a phone: 96 px, or 140 px for a row with five or more crafters, R5; an opened phone row: 600 px with its fold closed (batch D: a phone lists the crafters of an opened craft row in its fold, so that rule is read on a craft-open-fold screen)), on a phone the first row at most 273 px below the header (330 px while the "Timed now and next" line shows, P3b; 313 px with the patch notice, P3c; P3a) with 3 rows wholly in view, and 8 rows in view on desktop, the data face only on digits and never on a label, button, select or heading, the status line is a role=status line with links and no button border, no text box or select at rest but the purpose fields, 40 px tap targets on a phone, every crafter and gatherer has its icon with no "+N", no way stamp inside its own section, no sideways scroll; and each rule was broken on purpose once and seen',
+      record('DR1', 'Lists design rules (docs/design-rules.md) measured on every list screen at 1,440 px light and 360 px dark with the real game data: at most 3 controls per row at rest on desktop and 2 on a phone, never more than two bordered buttons side by side outside a sheet footer, at most one primary per row, card, sheet and notice and one filled primary per screen outside sheets and notices, rows at most 64 px at rest (a phone: 96 px, or 140 px for a row with five or more crafters, R5; an opened phone row: 600 px with its fold closed (batch D: a phone lists the crafters of an opened craft row in its fold, so that rule is read on a craft-open-fold screen)), on a phone the first row at most 273 px below the header (330 px while the "Timed now and next" line shows, P3b; 313 px with the patch notice, P3c; P3a) with 3 rows wholly in view, and 8 rows in view on desktop, the data face only on digits and never on a label, button, select or heading, the status line is a role=status line with links and no button border, no text box or select at rest but the purpose fields, 40 px tap targets on a phone, every crafter and gatherer has its icon in a row (a craft chapter head is the name of the job only, no icon or code: batch D2, V14) with no "+N", no way stamp inside its own section, no sideways scroll; and each rule was broken on purpose once and seen',
         Object.values(ck).every(Boolean), { ck, problems: w.map((x) => Object.fromEntries(Object.entries(x.problems).map(([k, v]) => [k, v.slice(0, 6)]))), seen, figures: w.map((x) => x.fig), errors: w.map((x) => x.errs), external: w.map((x) => x.external) });
       void server;
     });
@@ -10121,7 +10121,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         await page.evaluate(() => document.querySelectorAll('.w-window').forEach((e) => { e.appendChild(document.createTextNode(', Teamcraft')); }));
         ck['brokenTeamcraftSeen' + tag] = !okRows(await rows(page), scr);
         await p12Reload(page);
-        await page.evaluate(() => document.querySelectorAll('.who .l2').forEach((e) => { e.innerHTML = e.innerHTML.replace(/\d+(\.\d)?, \d+(\.\d)?/g, ''); })); // the coordinates taken out of every facts line
+        await page.evaluate(() => document.querySelectorAll('.who .l2').forEach((e) => { e.innerHTML = e.innerHTML.replace(/<span class="ol-fig">\d+(\.\d)?,<\/span> <span class="ol-fig">\d+(\.\d)?<\/span>/g, '').replace(/\d+(\.\d)?, \d+(\.\d)?/g, ''); })); // the coordinates taken out of every facts line (since batch D2 they are two figures, V4)
         ck['brokenXySeen' + tag] = !okRows(await rows(page), scr);
         await p12Reload(page);
         // the Undo line: it comes with a change, stays while hovered or focused, fades without either, and Undo stays in List settings
@@ -10681,35 +10681,40 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
               return { h: Math.round(li.getBoundingClientRect().height), outside: li.querySelectorAll('.drawer .lm-l .rfacts, .drawer .lm-l .w-crafters').length, pos: a ? { open: a.getAttribute('aria-expanded') === 'true', box: li.querySelectorAll('.drawer .posbox').length } : null }; }, rk);
           };
           const closeOne = (rk) => page.locator('[data-act=row][data-rk="' + rk + '"]').click({ position: { x: 6, y: 6 } });
-          const heights = [], outsideRows = [], posRows = []; let firstCraft = null;
+          const heights = [], outsideRows = [], posRows = [], closed = []; let firstCraft = null;
+          // batch D2 (P2b): EVERY To get, To craft and Wanted row of every list of the seed is opened one by one with the fold closed (D1 measured the craft and wanted rows only, and the To get rows of one list for the grid)
           for (const name of ['Plan', 'Bought', 'Weaving']) {
             await lOpenList(page, name, 'craft');
-            for (const tb of ['craft', 'wanted']) {
+            for (const tb of ['get', 'craft', 'wanted']) {
               await lTab(page, tb); await lSettled(page);
+              if (tb === 'get') { await lOpenAll(page); await lSettled(page); }
               for (let i = 0; i < 6 && (await page.locator('[data-act=showall]').count()); i++) { await page.locator('[data-act=showall]').first().click(); await page.waitForTimeout(80); }
-              const rks = await page.evaluate((s) => [...document.querySelectorAll(s + ' [data-act=row]')].map((o) => o.dataset.rk), tb === 'craft' ? '.craft-row' : '.wanted-row');
+              const sel = tb === 'get' ? '.get-row' : tb === 'craft' ? '.craft-row' : '.wanted-row';
+              const rks = await page.evaluate((s0) => [...document.querySelectorAll(s0 + ' [data-act=row]')].map((o) => o.dataset.rk), sel);
+              (await page.evaluate((s0) => [...document.querySelectorAll(s0 + ' .lr:not(.open)')].map((e) => Math.round(e.getBoundingClientRect().height)), sel)).forEach((h) => closed.push({ list: name, tab: tb, h }));
               if (name === 'Plan' && tb === 'craft') firstCraft = rks[0];
-              for (const rk of rks) { const r = await openOne(rk); heights.push({ list: name, tab: tb, rk, h: r.h }); outsideRows.push({ rk, n: r.outside }); await closeOne(rk); }
-            }
-            if (name === 'Plan') {
-              await lTab(page, 'get'); await lOpenAll(page); await lSettled(page);
-              const rks = await page.evaluate(() => [...document.querySelectorAll('.get-row [data-act=row]')].map((o) => o.dataset.rk));
               for (const rk of rks) {
-                const r = await openOne(rk);
-                if (r.pos) { const e = { rk, open: r.pos.open, box: r.pos.box, h: r.h }; if (phone && !r.pos.open) { await page.locator('li.open .drawer [data-act=pos]').click(); await page.waitForTimeout(60); e.hOpened = await page.evaluate(() => Math.round(document.querySelector('li.open').getBoundingClientRect().height)); } posRows.push(e); }
+                const r = await openOne(rk); heights.push({ list: name, tab: tb, rk, h: r.h }); if (tb !== 'get') outsideRows.push({ rk, n: r.outside });
+                if (tb === 'get' && r.pos) { const e = { rk, open: r.pos.open, box: r.pos.box, h: r.h }; if (phone && !r.pos.open) { await page.locator('li.open .drawer [data-act=pos]').click(); await page.waitForTimeout(60); e.hOpened = await page.evaluate(() => Math.round(document.querySelector('li.open').getBoundingClientRect().height)); } posRows.push(e); }
                 await closeOne(rk);
               }
             }
           }
+          const tallestOf = (arr, tb) => arr.filter((x) => x.tab === tb).reduce((a, x) => (x.h > a.h ? x : a), { h: 0 });
+          out.tallestOpened = { get: tallestOf(heights, 'get'), craft: tallestOf(heights, 'craft'), wanted: tallestOf(heights, 'wanted') }; out.tallestClosed = { get: tallestOf(closed, 'get').h, craft: tallestOf(closed, 'craft').h, wanted: tallestOf(closed, 'wanted').h };
+          out.rowsByTab = { get: heights.filter((x) => x.tab === 'get').length, craft: heights.filter((x) => x.tab === 'craft').length, wanted: heights.filter((x) => x.tab === 'wanted').length };
           const tallest = heights.reduce((a, x) => (x.h > a.h ? x : a), { h: 0 });
           out.rows = heights.length; out.tallest = tallest; out.over560 = heights.filter((x) => x.h > 560).length; out.posRows = posRows; out.outside = outsideRows.filter((x) => x.n > 0).length;
           const okH = (hs) => hs.length >= 12 && hs.every((x) => x.h <= 600);
-          ck['rowsSeen' + tag] = heights.length >= 12 && new Set(heights.map((x) => x.list)).size === 3 && heights.some((x) => x.tab === 'craft') && heights.some((x) => x.tab === 'wanted');
+          ck['rowsSeen' + tag] = heights.length >= 12 && new Set(heights.map((x) => x.list)).size === 3 && ['get', 'craft', 'wanted'].every((tb) => heights.some((x) => x.tab === tb && x.list === 'Plan')) && out.rowsByTab.get >= 15; // every row of the three lists: To get too
           ck['openedRowsAtMost600' + tag] = !phone || okH(heights);
           ck['openedRowsAtMost560' + tag] = !phone || out.over560 === 0;
           // broken copy: one opened row made 700 px tall
           { await lOpenList(page, 'Plan', 'craft'); await lTab(page, 'craft'); await lSettled(page); await openOne(firstCraft); await page.evaluate(() => { document.querySelector('li.open .drawer').style.minHeight = '700px'; });
             const h = await page.evaluate(() => Math.round(document.querySelector('li.open').getBoundingClientRect().height)); ck['openedRowsSeenFailing' + tag] = okH(heights.map((x, i) => (i === 0 ? { h } : x))) === false && h > 600; }
+          // broken copy (P2b): one To get row made 700 px tall is seen by the same rule, whichever tab it is on
+          { await lOpenList(page, 'Plan', 'get'); await lOpenAll(page); await lSettled(page); const g0 = heights.find((x) => x.tab === 'get' && x.list === 'Plan'); await openOne(g0.rk); await page.evaluate(() => { document.querySelector('li.open .drawer').style.minHeight = '700px'; });
+            const h = await page.evaluate(() => Math.round(document.querySelector('li.open').getBoundingClientRect().height)); ck['openedGetRowSeenFailing' + tag] = okH(heights.map((x) => (x === g0 ? { h } : x))) === false && h > 600; await closeOne(g0.rk); }
           // R2: the recipe's facts and the crafters are in the fold on a phone, in the row from 701 px; broken copy: the facts put back into the row (phone) or taken out of it (1,440)
           const okFacts = (n) => (phone ? n === 0 : n >= 1);
           const withFacts = outsideRows.find((x) => x.n > 0);
@@ -10818,7 +10823,144 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         }
       }
       ck.noErrors = errs.length === 0;
-      record('C225', 'Lists, batch D1 of the match-the-mock-ups work (R2, R4 to R7, R9, V10, V11, V13, V19, V20; real data, 1,440 and 360 px): every craft and wanted row of the three lists of the DR1 seed, opened one by one with the fold closed, stays within 600 px on a phone (the tallest is recorded; none is above 560 px) and the recipe facts and crafters are in the fold on a phone and in the row from 701 px; the position grid is open as drawn from 701 px and on a phone opens only where the row stays within 560 px; the header add box says a wrong amount and keeps the typed name, and clears it only after a right amount adds; the name and facts are not a pointer from 701 px and a phone\'s row button covers them; the alarm is a switch (role, aria-checked, the stored value) and a row names its shown spot with the others behind "N more spots"; a craft row has the have box that is the item\'s stock ("Made" adds to it), a must-craft row keeps its crafted bar; a row with the recipe picker shows the picker alone with the rest in the fold; the rows that followed an edit carry "updated" (those the status line names, not the row typed on); each assertion was broken once on purpose and seen failing',
+      record('C225', 'Lists, batch D1 of the match-the-mock-ups work (R2, R4 to R7, R9, V10, V11, V13, V19, V20; real data, 1,440 and 360 px): every To get, To craft and Wanted row of the three lists of the DR1 seed (batch D2: To get too, every list), opened one by one with the fold closed, stays within 600 px on a phone (the tallest per screen is recorded; none is above 560 px; a To get row made 700 px tall is seen failing too) and the recipe facts and crafters are in the fold on a phone and in the row from 701 px; the position grid is open as drawn from 701 px and on a phone opens only where the row stays within 560 px; the header add box says a wrong amount and keeps the typed name, and clears it only after a right amount adds; the name and facts are not a pointer from 701 px and a phone\'s row button covers them; the alarm is a switch (role, aria-checked, the stored value) and a row names its shown spot with the others behind "N more spots"; a craft row has the have box that is the item\'s stock ("Made" adds to it), a must-craft row keeps its crafted bar; a row with the recipe picker shows the picker alone with the rest in the fold; the rows that followed an edit carry "updated" (those the status line names, not the row typed on); each assertion was broken once on purpose and seen failing',
+        Object.values(ck).every(Boolean), { ck, seen, errors: errs });
+      void server;
+    });
+
+    // ── C226 (batch D2 of the match-the-mock-ups work: V1 to V9, V12, V14 to V18) The look of the rows and the band, as drawn in the approved mock-ups (real data, 1,440 and 360 px). Each assertion is broken once on a real edited copy of the page and must fail. ──
+    await guard('C226', async () => {
+      const server = await start(PORT5), ck = {}, seen = {}, errs = [];
+      const DAYN = 4200000, HOURN = 175000, fixed = 400000 * DAYN + 14 * HOURN;
+      const sung = +Object.keys(LD.items).filter((i) => LD.items[i][0] === 'Sungilt Aethersand')[0], fish = LD.sources[sung].reduce[0];
+      ck.picked = !!sung && !!fish;
+      for (const [tag, vp, scheme] of [['1440', { width: 1440, height: 1000 }, 'light'], ['360', { width: 360, height: 800 }, 'dark']]) {
+        const phone = tag === '360', out = seen[tag] = {};
+        const { c, page } = await dr1Page(vp, scheme, null, fixed);
+        await dr1Seed(page); await page.waitForSelector('.list-card');
+        const broke = async (fn) => { await page.evaluate(fn); }; // a real edit of the page's own DOM or style; the same predicate is read after it
+        // ---- V17 (Your lists): "Open" in the seal colour and not filled; on a phone the small chevron stands between the name and the figure ----
+        const listM = () => page.evaluate(() => { const b = document.querySelector('.lcard .rt .open'), p = document.createElement('i'); p.style.color = 'var(--seal)'; document.body.appendChild(p); const seal = getComputedStyle(p).color; p.remove();
+          const cv = document.querySelector('.lcard .lcv'), cr = cv && cv.getBoundingClientRect(), mid = document.querySelector('.lcard .mid').getBoundingClientRect(), fg = document.querySelector('.lcard .lfig').getBoundingClientRect(), svg = cv && cv.querySelector('svg');
+          return { seal: getComputedStyle(b).color === seal && getComputedStyle(b).borderTopColor === seal, filled: document.querySelectorAll('.lcard .lbtn-p').length, cv: !!cv && cr.width > 0 && !!svg && svg.getBoundingClientRect().width > 0 && cr.left >= mid.left && cr.right <= fg.left + 2, btnChev: [...b.querySelectorAll('.lchev')].some((e) => e.getBoundingClientRect().width > 0) }; });
+        const okList = (m) => m.seal && m.filled === 0 && (phone ? m.cv && !m.btnChev : !m.cv);
+        const l0 = await listM(); out.list = l0; ck['openIsSeal' + tag] = okList(l0);
+        await broke(() => { document.querySelector('.lcard .rt .open').style.color = 'rgb(0, 0, 255)'; document.querySelector('.lcard .rt .open').style.borderColor = 'rgb(0, 0, 255)'; });
+        ck['openIsSealSeenFailing' + tag] = okList(await listM()) === false;
+        if (phone) { await page.evaluate(() => window.__lists.reload()); await page.waitForSelector('.list-card'); await broke(() => { document.querySelector('.lcard .lcv').style.display = 'none'; }); ck['openChevronSeenFailing' + tag] = okList(await listM()) === false; }
+        // ---- the To get screen ----
+        await lOpenList(page, 'Plan', 'get'); await lOpenAll(page); await lSettled(page);
+        // V1: the state word is the shared face (condensed display, upper case), 18 px (a phone 15 px), clear of the block's edge
+        const wordM = () => page.evaluate(() => [...document.querySelectorAll('.get-row .lr > .ol-sb')].filter((e) => e.offsetParent).map((sb) => { const w = sb.querySelector('b.ol-w'), cs = getComputedStyle(w), rg = document.createRange(); rg.selectNodeContents(w); const r = rg.getBoundingClientRect(), lr = sb.closest('.lr').getBoundingClientRect(); return { face: cs.fontFamily, tt: cs.textTransform, fs: parseFloat(cs.fontSize), l: Math.round(r.left - lr.left) }; }));
+        const okWord = (m) => m.length >= 8 && m.every((x) => /Big Shoulders/.test(x.face) && x.tt === 'uppercase' && x.fs === (phone ? 15 : 18) && x.l >= 4);
+        const w0 = await wordM(); out.word = { n: w0.length, minLeft: Math.min(...w0.map((x) => x.l)), face: (w0[0] || {}).face }; ck['stateWordFace' + tag] = okWord(w0);
+        await broke(() => { const w = document.querySelector('.get-row .lr > .ol-sb b.ol-w'); w.style.fontFamily = 'Arial, sans-serif'; w.style.textTransform = 'none'; }); ck['stateWordFaceSeenFailing' + tag] = okWord(await wordM()) === false;
+        await page.evaluate(() => window.__lists.reload()); await lOpenAll(page); await lSettled(page);
+        await broke(() => { document.querySelector('.get-row .lr > .ol-sb b.ol-w').style.fontSize = '60px'; }); ck['stateWordEdgeSeenFailing' + tag] = okWord(await wordM()) === false;
+        await page.evaluate(() => window.__lists.reload()); await lOpenAll(page); await lSettled(page);
+        // V8 (from 701 px): a closed row is about 52 px
+        const hM = () => page.evaluate(() => [...document.querySelectorAll('.get-row .lr:not(.open)')].map((e) => Math.round(e.getBoundingClientRect().height)));
+        const okH = (hs) => hs.length >= 15 && hs.every((h) => (phone ? h <= 96 : h >= 50 && h <= 54));
+        const h0 = await hM(); out.rowH = { min: Math.min(...h0), max: Math.max(...h0) }; ck['rowHeight' + tag] = okH(h0);
+        await broke(() => { document.querySelectorAll('.get-row .lr:not(.open)')[2].style.minHeight = '100px'; }); ck['rowHeightSeenFailing' + tag] = okH(await hM()) === false;
+        await page.evaluate(() => window.__lists.reload()); await lOpenAll(page); await lSettled(page);
+        // V3: the have box is in one column (an "of N" of two or more digits does not move it) with room between "Have" and the box
+        const boxM = () => page.evaluate(() => { const rows = [...document.querySelectorAll('.get-row .lr:not(.open)')].filter((r) => r.querySelector('.hv .stepper')); const L = rows.map((r) => Math.round(r.querySelector('.hv .stepper').getBoundingClientRect().left)), lab = rows.filter((r) => r.querySelector('.hv-lab') && r.querySelector('.hv-lab').offsetParent).map((r) => Math.round(r.querySelector('.hv .stepper').getBoundingClientRect().left - r.querySelector('.hv-lab').getBoundingClientRect().right)); return { n: rows.length, cols: new Set(L).size, gap: lab.length ? Math.min(...lab) : null }; });
+        const okBox = (m) => m.n >= 15 && m.cols === 1 && (phone || (m.gap !== null && m.gap >= 8));
+        await broke(() => { document.querySelector('.get-row .lr .hv .of .ol-fig').textContent = '18'; }); // a two-digit "of N" in the first row
+        const b0 = await boxM(); out.box = b0; ck['haveBoxColumn' + tag] = okBox(b0);
+        await broke(() => { document.querySelectorAll('.get-row .lr .hv .of').forEach((e, i) => { e.style.width = 'auto'; if (i === 0) e.querySelector('.ol-fig').textContent = '188888888888'; }); }); ck['haveBoxColumnSeenFailing' + tag] = okBox(await boxM()) === false;
+        await page.evaluate(() => window.__lists.reload()); await lOpenAll(page); await lSettled(page);
+        // V4: prices, levels and coordinates are figures (bold, the data face)
+        const factsM = () => page.evaluate(() => { const o = { bad: [], gil: 0, lvl: 0, xy: 0, weak: 0 }; document.querySelectorAll('.get-row .who .l2, .craft-row .who .l2, .wanted-row .who .l2').forEach((e) => { const cl = e.cloneNode(true); cl.querySelectorAll('.ol-fig').forEach((f) => f.replaceWith('[' + f.textContent + ']')); const t = cl.textContent;
+            if (/(^|[^\[\d,])\d[\d,]* gil/.test(t)) o.bad.push('gil: ' + t.slice(0, 50)); if (/\b(Miner|Botanist|Fisher|Carpenter|Blacksmith|Armorer|Goldsmith|Leatherworker|Weaver|Alchemist|Culinarian) \d/.test(t)) o.bad.push('level: ' + t.slice(0, 50)); if (/(^|[^\[\d])\d+\.\d, \d+\.\d/.test(t)) o.bad.push('xy: ' + t.slice(0, 50));
+            o.gil += (t.match(/\[[\d,]+\] gil/g) || []).length; o.lvl += (t.match(/[a-z] \[\d+\]/g) || []).length; o.xy += (t.match(/\[\d+\.\d,\] \[\d+\.\d\]/g) || []).length;
+            e.querySelectorAll('.ol-fig').forEach((f) => { const cs = getComputedStyle(f); if (!(+cs.fontWeight >= 600 && /Plex Mono/.test(cs.fontFamily))) o.weak++; }); }); return o; });
+        const okFacts = (m, need) => m.bad.length === 0 && m.weak === 0 && m.gil >= need.gil && m.lvl >= need.lvl && m.xy >= need.xy;
+        const f0 = await factsM(); out.facts = { gil: f0.gil, lvl: f0.lvl, xy: f0.xy }; ck['factsFigures' + tag] = okFacts(f0, { gil: 3, lvl: 1, xy: 1 });
+        await broke(() => { const f = document.querySelector('.get-row .who .l2 .ol-fig'); f.replaceWith(document.createTextNode(f.textContent)); }); ck['factsFiguresSeenFailing' + tag] = okFacts(await factsM(), { gil: 3, lvl: 1, xy: 1 }) === false;
+        await page.evaluate(() => window.__lists.reload()); await lOpenAll(page); await lSettled(page);
+        // V2: the opener is a bordered 40 px box with a down chevron that turns up when the row is open (a phone: the small chevron at the end of the name, left of the have box, and no box)
+        const chevM = (open) => page.evaluate((op) => { const li = document.querySelector(op ? '.get-row.open' : '.get-row:not(.open)'), b = li.querySelector('.rowbtn'), bc = getComputedStyle(b), sv = li.querySelector('.lr .' + (innerWidth < 701 ? 'lc-m' : 'lc-d')), cs = getComputedStyle(sv), r = sv.getBoundingClientRect(), w = li.querySelector('.who').getBoundingClientRect(), hv = li.querySelector('.hv input').getBoundingClientRect(), br = b.getBoundingClientRect(), m = /matrix\(([-\d.e]+),/.exec(cs.transform);
+          return { box: bc.borderTopWidth === '2px' && Math.round(br.width) === 40 && Math.round(br.height) === 40, down: sv.querySelector('path').getAttribute('d') === 'm6 9 6 6 6-6', turned: m ? +m[1] < -0.99 : false, vis: r.width > 0, atEnd: r.right > w.right - 30 && r.right <= hv.left, nobox: bc.borderTopWidth === '0px' }; }, open);
+        const okChev = (m, open) => m.vis && m.down && m.turned === open && (phone ? m.atEnd && m.nobox : m.box);
+        const c0 = await chevM(false); out.chevron = c0; ck['openerClosed' + tag] = okChev(c0, false);
+        await broke(() => { const s = document.createElement('style'); s.setAttribute('data-broke', '1'); s.textContent = innerWidth < 701 ? '.lc-m { right: auto !important; left: 2px !important; }' : '.rowbtn { border: 0 !important; }'; document.head.appendChild(s); }); ck['openerClosedSeenFailing' + tag] = okChev(await chevM(false), false) === false; await page.evaluate(() => document.querySelectorAll('style[data-broke]').forEach((e) => e.remove()));
+        await page.evaluate(() => window.__lists.reload()); await lOpenAll(page); await lSettled(page);
+        // V9 and V18 (the opened row): "Have all" is the primary-role button (filled), "Show position" a bordered button; the Buy line's price is a figure
+        const rowBtn = page.locator('.get-row [data-act=row]').first(), reopen = async () => { await page.evaluate(() => window.__lists.reload()); await lOpenAll(page); await lSettled(page); if (!(await page.locator('.get-row.open').count())) { await rowBtn.scrollIntoViewIfNeeded(); await rowBtn.click({ position: { x: 6, y: 6 } }); } await page.waitForTimeout(150); }; // a reload keeps the open row
+        await rowBtn.scrollIntoViewIfNeeded(); await rowBtn.click({ position: { x: 6, y: 6 } }); await page.waitForTimeout(150);
+        const c1 = await chevM(true); out.chevronOpen = c1; ck['openerOpen' + tag] = okChev(c1, true);
+        const actM = () => page.evaluate(() => { const ha = document.querySelector('li.open [data-act=haveall]'), ps = document.querySelector('li.open [data-act=pos]'), hc = ha && getComputedStyle(ha), pc = ps && getComputedStyle(ps), fill = (cs) => cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transparent';
+          return { have: !!ha && ha.classList.contains('lbtn-p') && fill(hc), pos: !!ps && ps.tagName === 'BUTTON' && ps.classList.contains('lbtn-o') && pc.borderTopWidth === '2px' && !fill(pc), one: document.querySelectorAll('.lbtn-p:not(.lsheet .lbtn-p)').length === 1, buy: document.querySelectorAll('li.open .drawer .buy .ol-fig').length }; });
+        const okAct = (m) => m.have && m.pos && m.one && m.buy >= 1;
+        const a0 = await actM(); out.acts = a0; ck['haveAllPrimaryPositionBordered' + tag] = okAct(a0);
+        await broke(() => { document.querySelector('li.open [data-act=haveall]').className = 'lbtn-r'; }); ck['haveAllSeenFailing' + tag] = okAct(await actM()) === false;
+        await reopen();
+        await broke(() => { document.querySelector('li.open [data-act=pos]').className = 'lk'; }); ck['positionBorderedSeenFailing' + tag] = okAct(await actM()) === false;
+        await reopen();
+        await broke(() => { document.querySelectorAll('li.open .drawer .buy .ol-fig').forEach((e) => e.replaceWith(document.createTextNode(e.textContent))); }); ck['buyFiguresSeenFailing' + tag] = okAct(await actM()) === false;
+        await page.evaluate(() => window.__lists.reload()); await lOpenAll(page); await lSettled(page);
+        // V7: the timed line's names are underlined links that open their rows
+        const timedM = () => page.evaluate(() => { const es = [...document.querySelectorAll('.lists-timed .lt-e')]; return { n: es.length, ok: es.length >= 2 && es.every((e) => { const a = e.querySelector('button.lfor'); if (!a) return false; const cs = getComputedStyle(a); return a.dataset.act === 'goto' && /underline/.test(cs.textDecorationLine) && +cs.fontWeight >= 700 && a.getBoundingClientRect().height >= (innerWidth < 701 ? 39 : 10); }) }; });
+        const t0 = await timedM(); out.timed = t0; ck['timedNamesAreLinks' + tag] = t0.ok;
+        const lk0 = page.locator('.lists-timed button.lfor').first(), nmT = (await lk0.textContent()).trim(); await lk0.click(); await page.waitForTimeout(250);
+        ck['timedLinkOpensRow' + tag] = (await page.evaluate(() => { const o = document.querySelector('li.open .nm'); return o ? o.textContent.trim() : ''; })) === nmT;
+        await page.evaluate(() => window.__lists.reload()); await lOpenAll(page); await lSettled(page);
+        await broke(() => { const a = document.querySelector('.lists-timed button.lfor'); const b = document.createElement('b'); b.textContent = a.textContent; a.replaceWith(b); }); ck['timedNamesSeenFailing' + tag] = (await timedM()).ok === false;
+        // V15: an inactive rail or bar icon is the tab's own ink, not its role's tone
+        const railM = () => page.evaluate(() => [...document.querySelectorAll('.lists-tabs .ltab')].map((t) => getComputedStyle(t.querySelector('svg')).color === getComputedStyle(t).color));
+        const okRail = (m) => m.length >= 4 && m.every(Boolean);
+        out.rail = await railM(); ck['railIconsUntinted' + tag] = okRail(out.rail);
+        await broke(() => { document.querySelector('.lists-tabs .ltab:not([aria-selected=true]) svg').style.color = 'rgb(220, 20, 60)'; }); ck['railIconsSeenFailing' + tag] = okRail(await railM()) === false;
+        // V5, V6: the answer band (the figure above the blocks on a phone, the labels on one line, the whole italic line with the game data)
+        const bandM = () => page.evaluate(() => { const hu = document.querySelector('.lh-huge').getBoundingClientRect(), an = document.querySelector('.lh-ans').getBoundingClientRect(), band = document.querySelector('.lhead').getBoundingClientRect(), st = document.querySelector('.lhead .state'), cs = getComputedStyle(st), gd = st.querySelector('.gdv'), labs = [...document.querySelectorAll('.lhead .ol-sb i')].map((i) => Math.round(i.getBoundingClientRect().height));
+          return { above: hu.bottom <= an.top + 1, full: an.width >= band.width - 24, lab1: Math.max(...labs), whole: cs.display !== 'none' && st.scrollHeight <= st.clientHeight + 1 && cs.overflow === 'visible' && (!cs.webkitLineClamp || cs.webkitLineClamp === 'none') && !!gd && getComputedStyle(gd).display !== 'none' && /game data/.test(st.textContent), n: labs.length }; });
+        const okBand = (m) => m.n >= 3 && m.whole && (!phone || (m.above && m.full && m.lab1 <= 14));
+        const bd0 = await bandM(); out.band = bd0; ck['bandAsDrawn' + tag] = okBand(bd0);
+        await broke(() => { document.querySelector('.lhead .state .gdv').style.display = 'none'; }); ck['bandLineSeenFailing' + tag] = okBand(await bandM()) === false;
+        if (phone) {
+          await page.evaluate(() => window.__lists.reload()); await lOpenAll(page); await lSettled(page);
+          await broke(() => { const h = document.querySelector('.lhead'); h.style.gridTemplateColumns = 'auto minmax(0, 1fr)'; h.style.gridTemplateAreas = '"id id" "huge ans"'; }); ck['bandFigureAboveSeenFailing' + tag] = okBand(await bandM()) === false;
+          await page.evaluate(() => window.__lists.reload()); await lOpenAll(page); await lSettled(page);
+          await broke(() => { document.querySelectorAll('.lhead .ol-sb i').forEach((i) => { i.style.maxWidth = '26px'; }); }); ck['bandLabelsSeenFailing' + tag] = okBand(await bandM()) === false;
+        }
+        // ---- To craft: V14 the chapter heads are the job's name only; V4 levels ----
+        await page.evaluate(() => window.__lists.reload()); await lTab(page, 'craft'); await lSettled(page);
+        const headM = () => page.evaluate(() => { const hs = [...document.querySelectorAll('.cblock:not(.cdone) .ol-chap h2')]; return { n: hs.length, ok: hs.every((h) => !h.querySelector('img.jicon, .jt') && !/\b[A-Z]{3}\b/.test(h.textContent) && /^[A-Za-z]+$/.test(h.textContent.trim())), names: hs.map((h) => h.textContent.trim()) }; });
+        const hd0 = await headM(); out.heads = hd0.names; ck['craftHeadsPlain' + tag] = hd0.n >= 1 && hd0.ok;
+        await broke(() => { const h = document.querySelector('.cblock:not(.cdone) .ol-chap h2'); h.insertAdjacentHTML('afterbegin', '<span class="jt big" data-abbr="BSM"><img class="jicon" alt="" width="32" height="32"></span>'); }); const hd1 = await headM(); ck['craftHeadsSeenFailing' + tag] = hd1.n >= 1 && hd1.ok === false;
+        const fc = await factsM(); ck['craftLevelFigures' + tag] = okFacts(fc, { gil: 0, lvl: 1, xy: 0 });
+        // ---- Wanted: V16 a ready row is a filled slate block and the row is muted ----
+        await page.evaluate(() => window.__lists.reload()); await lTab(page, 'wanted'); await lSettled(page);
+        const hv = page.locator('.wanted-row input[data-f=have]').first(); await hv.fill('99'); await hv.press('Tab'); await lSettle(page); await lSettled(page);
+        const rdyM = () => page.evaluate(() => { const li = document.querySelector('.wanted-row.wready'), lr = li && li.querySelector('.lr'), sb = li && li.querySelector('.lr > .ol-sb'); return li ? { word: sb.textContent.trim(), outline: sb.classList.contains('ol-outline'), opacity: getComputedStyle(lr).opacity, others: document.querySelectorAll('.wanted-row:not(.wready):not(.done) .lr').length } : null; });
+        const okRdy = (m) => !!m && m.word === 'Ready' && !m.outline && m.opacity === '0.8' && m.others >= 5;
+        const rd0 = await rdyM(); out.ready = rd0; ck['readyRowAsDrawn' + tag] = okRdy(rd0);
+        await broke(() => { document.querySelector('.wanted-row.wready .lr > .ol-sb').classList.add('ol-outline'); }); ck['readyBlockSeenFailing' + tag] = okRdy(await rdyM()) === false;
+        await page.evaluate(() => { document.querySelector('.wanted-row.wready .lr > .ol-sb').classList.remove('ol-outline'); document.querySelector('.wanted-row.wready .lr').style.opacity = '1'; }); ck['readyMutedSeenFailing' + tag] = okRdy(await rdyM()) === false;
+        out.errs = real(c.errors); errs.push(...out.errs); await c.ctx.close();
+        // ---- V12: the opened reduction row says "Planned as gathering" once, and a reduced item that has a row is a link to it ----
+        {
+          const q = await p10Page(vp, null, { time: fixed }), pg = q.page;
+          await lSeedLists(pg, [{ name: 'Red', items: [[sung, 30], [fish, 1]] }]); await p10Open(pg, 'Red'); await lOpenAll(pg); await lSettled(pg);
+          const sl = pg.locator('.get-row[data-item="' + sung + '"]').first(); await sl.scrollIntoViewIfNeeded(); await sl.locator('[data-act=row]').first().click({ position: { x: 6, y: 6 } }); await pg.waitForTimeout(250);
+          const redM = () => pg.evaluate((fname) => { const li = document.querySelector('li.open'), t = li.textContent, links = [...li.querySelectorAll('.drawer .src[data-src=reduce] button.lk')]; return { planned: (t.match(/Planned as gathering/g) || []).length, links: links.map((a) => a.textContent.trim()), fishLink: links.some((a) => a.textContent.trim() === fname && a.dataset.act === 'goto'), names: li.querySelectorAll('.drawer .src[data-src=reduce] .src-n').length }; }, LD.items[fish][0]);
+          const okRed = (m) => m.planned === 1 && m.fishLink && m.names >= (phone ? 1 : 2); // a phone's row shows the first entry of each source and "and N more" (P2)
+          const r0 = await redM(); seen[tag].reduce = r0; ck['reductionOnce' + tag] = okRed(r0);
+          await pg.evaluate(() => { const p = document.createElement('span'); p.textContent = 'Planned as gathering: you gather what is reduced.'; document.querySelector('li.open .who .l2').appendChild(p); }); ck['reductionOnceSeenFailing' + tag] = okRed(await redM()) === false;
+          await pg.reload(); await lReady(pg); await p10Open(pg, 'Red'); await lOpenAll(pg); await lSettled(pg);
+          const sl2 = pg.locator('.get-row[data-item="' + sung + '"]').first(); await sl2.scrollIntoViewIfNeeded(); await sl2.locator('[data-act=row]').first().click({ position: { x: 6, y: 6 } }); await pg.waitForTimeout(250);
+          await pg.evaluate(() => { document.querySelectorAll('li.open .drawer .src[data-src=reduce] button.lk').forEach((a) => { const s = document.createElement('span'); s.className = 'src-n'; s.textContent = a.textContent; a.replaceWith(s); }); }); ck['reductionLinksSeenFailing' + tag] = okRed(await redM()) === false;
+          await pg.reload(); await lReady(pg); await p10Open(pg, 'Red'); await lOpenAll(pg); await lSettled(pg);
+          const sl3 = pg.locator('.get-row[data-item="' + sung + '"]').first(); await sl3.scrollIntoViewIfNeeded(); await sl3.locator('[data-act=row]').first().click({ position: { x: 6, y: 6 } }); await pg.waitForTimeout(250);
+          await pg.locator('li.open .drawer .src[data-src=reduce] button.lk').first().click(); await pg.waitForTimeout(300);
+          ck['reductionLinkOpensRow' + tag] = (await pg.evaluate(() => { const o = document.querySelector('li.open .nm'); return o ? o.textContent.trim() : ''; })) === LD.items[fish][0];
+          errs.push(...real(q.errors)); await q.ctx.close();
+        }
+      }
+      ck.noErrors = errs.length === 0;
+      record('C226', 'Lists, batch D2 of the match-the-mock-ups work (V1 to V9, V12, V14 to V18; real data, 1,440 and 360 px; where the mock-up and a rule disagree the rule stands: Your lists "Open" is seal-coloured but not filled, one filled primary a screen): the state word is the shared condensed face (18 px, a phone 15 px) and stands clear of the block\'s edge; a closed row is about 52 px from 701 px; the have box is in one column whatever "of N" says, with room after "Have"; prices, levels and coordinates in the facts are bold figures in the data face; the opener is a bordered 40 px box, down closed and up open (a phone: the small chevron at the end of the name, no box); "Have all" is the filled primary and "Show position" a bordered button, the Buy line\'s price a figure; the timed line\'s names are underlined links that open their rows; the rail\'s inactive icons carry the tab\'s own ink; the phone\'s band has the figure above the blocks across the whole width, the labels on one line and the whole italic line with the game data; the To craft chapter heads are the job\'s name only (no icon, no code); a ready Wanted row is a filled slate block and muted; the opened reduction row says "Planned as gathering" once and a reduced item that has a row is a link to it; Your lists "Open" is in the seal colour with the phone\'s chevron between the name and the figure; each assertion was broken once on a real edited copy of the page and seen failing',
         Object.values(ck).every(Boolean), { ck, seen, errors: errs });
       void server;
     });

@@ -115,6 +115,9 @@
     return diff === 0 ? hm : diff === -1 ? 'yesterday ' + hm : d.getDate() + ' ' + MON[d.getMonth()] + ' ' + hm;
   }
   function gilText(n) { return Number(n).toLocaleString('en-US') + ' gil'; }
+  // V4: a price, a level or a coordinate in a facts line is a figure of the mock-up's data style (bold, the data face)
+  function figHtml(n) { return '<span class="ol-fig">' + esc(typeof n === 'number' ? Number(n).toLocaleString('en-US') : n) + '</span>'; }
+  function gilFig(n) { return figHtml(n) + ' gil'; }
   // What one item's price is, case by case (spec section 6; unknown is never 0): { text, gil (counted price or null), seen (fetch time or 0), kept }
   // q: the quality of the row. The shared price service asks for one price per item (the listings of every quality, the first one counted), so it cannot tell a high-quality
   // price from an ordinary one: a high-quality row never shows or adds the ordinary price (it says so, and is left out of the subtotal).
@@ -137,7 +140,7 @@
   function priceRow(ln, now) {
     var pi = priceInfo(ln.item, now, ln.quality);
     var t = pi.text, i = t.indexOf(' before tax'), head = i >= 0 ? t.slice(0, i + 11) : t, more = i >= 0 ? t.slice(i + 11) : ''; // a phone shows the price; the place and the time are in the opened row
-    return '<span class="price-line" data-price="' + (pi.gil || '') + '">' + esc(head) + (more ? '<span class="pl-more">' + esc(more) + '</span>' : '') + '</span>';
+    return '<span class="price-line" data-price="' + (pi.gil || '') + '">' + esc(head).replace(/^([\d,]+) gil/, function (m, n) { return figHtml(n) + ' gil'; }) + (more ? '<span class="pl-more">' + esc(more) + '</span>' : '') + '</span>';
   }
   // "about N gil for M items; K items without a price" over the market rows the chosen lists share (spec section 6)
   function priceTotal(V, keys, sums, now) {
@@ -765,11 +768,12 @@
     return (GATHER_JOBS[s[0]] || 'Gatherer') + ' ' + s[2] + (s[3] ? ', ' + s[3] : '') + (s[4] > 0 || s[5] > 0 ? ' (X ' + +s[4] + ', Y ' + +s[5] + ')' : '') + (t ? ', ' + t : s[7] && s[7].length ? '' : ', always up');
   }
   // one line per kind: { kind, label, entries: [html...], more: n (the rest the data counts), tail: html after the entries }
-  function sourceLines(item, now) {
+  // V12: a reduced item that has a row in the plan is a link to that row; one the plan has no row for stays a name (there is nowhere to go)
+  function sourceLines(item, now, V) {
     var o = srcOf(item), out = [];
     if (!o) return out;
     function rest(k) { return o.more && o.more[k] ? o.more[k] : 0; }
-    if (o.reduce && o.reduce.length) out.push({ kind: 'reduce', label: 'Reduce', entries: o.reduce.map(function (i) { return '<span class="src-n">' + esc(itemName(i)) + '</span> <span class="src-d">(' + esc(spotWords(i, now)) + ')</span>'; }), more: rest('reduce'), tail: ' <span class="src-d">amount per reduction varies</span>' });
+    if (o.reduce && o.reduce.length) out.push({ kind: 'reduce', label: 'Reduce', entries: o.reduce.map(function (i) { var rk = V && V.plan.items[i] && V.plan.items[i][0], rl = rk && V.plan.lines[rk]; return (rl ? goLink(itemName(i), rk, viewOfLine(rl), true).replace('class="lk"', 'class="lk src-n"') : '<span class="src-n">' + esc(itemName(i)) + '</span>') + ' <span class="src-d">(' + esc(spotWords(i, now)) + ')</span>'; }), more: rest('reduce'), tail: ' <span class="src-d">amount per reduction varies</span>' });
     if (o.drop && o.drop.length) out.push({ kind: 'drop', label: 'Drops', entries: o.drop.map(function (d) { return esc(d[0]) + (d[1] ? ' in ' + esc(d[1]) : ' <span class="src-d">(zone not known)</span>'); }), more: rest('drop'), tail: '' });
     if (o.venture && o.venture.length) out.push({ kind: 'venture', label: 'Venture', entries: o.venture.map(function (v) { return esc(v) + ' <span class="src-d">(retainer venture)</span>'; }), more: rest('venture'), tail: ' <span class="src-d">amount varies</span>' });
     if (o.desynth && (o.desynth.length || rest('desynth'))) out.push({ kind: 'desynth', label: 'Desynth', entries: o.desynth.map(function (i) { return esc(itemName(i)); }), more: rest('desynth'), tail: ' <span class="src-d">desynthesising them gives it; amount varies</span>' });
@@ -781,7 +785,7 @@
   // The opened row's sources, each kind on a line of its own. On a phone, a row that would pass its 360 px budget (P2) with them (SH.srcFold, found after the drawing) shows
   // the first entry of each kind and "and N more" (the pattern of "N more spots"); the links and the price are never folded.
   function sourcesHtml(V, key, ln) {
-    var lines = sourceLines(ln.item, Date.now());
+    var lines = sourceLines(ln.item, Date.now(), V);
     if (!lines.length) return '';
     var fold = NARROW.matches && SH.srcFold && SH.srcFold[key] && !SH.view.srcAll[key] ? SH.srcFold[key] : 0; // 1: the first entry of each kind, 2: the first line only
     if (fold === 2) {
@@ -856,7 +860,7 @@
   function positionLink(V, key, ln, cs) {
     if (!positionOf(V, ln, cs)) return '';
     var on = posOn(key);
-    return lk(on ? 'Hide position' : 'Show position', 'pos', ' data-k="' + esc(key) + '" aria-expanded="' + (on ? 'true' : 'false') + '"');
+    return rb(on ? 'Hide position' : 'Show position', 'pos', ' data-k="' + esc(key) + '" aria-expanded="' + (on ? 'true' : 'false') + '"', 'lbtn-o'); // V9: a bordered button, as drawn
   }
   function positionBlock(V, key, ln, cs) {
     var pt = positionOf(V, ln, cs);
@@ -883,8 +887,8 @@
   function buyLine(V, ln, x) {
     var off = ln.offer; if ((ln.by !== 'vendor' && ln.by !== 'trade') || !off) return '';
     var npc = ln.by === 'vendor' ? shownNpc(V, ln) : off.npc, sl = seller(npc), n = DATA.npcs && DATA.npcs[npc], pos = n && (n[2] > 0 || n[3] > 0), list = (ln.by === 'vendor' && DATA.sellers && DATA.sellers[ln.item]) || [];
-    var price = ln.by === 'vendor' ? (off.gives === 1 ? gilText(off.cur[0][1]) + ' each' : off.gives + ' for ' + gilText(off.cur[0][1])) : curText(off.cur) + (off.gives === 1 ? ' each' : ' for ' + off.gives);
-    return '<p class="why conn buy"><span class="cn-h">Buy</span> ' + esc(sl.name) + (sl.zone ? ', ' + esc(sl.zone) + (pos ? ' ' + +n[2] + ', ' + +n[3] : '') : '') + ' · ' + esc(price) + ' · ' + x.trades + ' purchase' + (x.trades === 1 ? '' : 's') + (list.length > 1 ? ' · ' + (list.length - 1) + ' more seller' + (list.length === 2 ? '' : 's') : '') + '</p>';
+    var price = ln.by === 'vendor' ? (off.gives === 1 ? gilFig(off.cur[0][1]) + ' each' : off.gives + ' for ' + gilFig(off.cur[0][1])) : esc(curText(off.cur) + (off.gives === 1 ? ' each' : ' for ' + off.gives)); // V18: the price and the position are figures, as drawn
+    return '<p class="why conn buy"><span class="cn-h">Buy</span> ' + esc(sl.name) + (sl.zone ? ', ' + esc(sl.zone) + (pos ? ' ' + figHtml(+n[2] + ',') + ' ' + figHtml(+n[3]) : '') : '') + ' · ' + price + ' · ' + x.trades + ' purchase' + (x.trades === 1 ? '' : 's') + (list.length > 1 ? ' · ' + (list.length - 1) + ' more seller' + (list.length === 2 ? '' : 's') : '') + '</p>';
   }
   // ---- time: the countdown is the row's window text (it moves on the 15-second tick); the line at the top of To get; the alarm ----
   var ALARM = { open: {}, fired: [] };
@@ -893,7 +897,7 @@
     (V.plan.shop.gather || []).forEach(function (k) {
       var ln = V.plan.lines[k], x = sums[k]; if (!x || !(x.short > 0) || ln.by !== 'gather') return;
       var cs = spotsOf(ln.item).length ? chosenSpot(ln.item, V) : null, t = cs ? chosenTimed(cs) : ln.timed; if (!t) return;
-      out.push({ item: ln.item, name: itemName(ln.item), hours: t.hours, minutes: t.minutes });
+      out.push({ item: ln.item, key: k, name: itemName(ln.item), hours: t.hours, minutes: t.minutes });
     });
     return out;
   }
@@ -915,7 +919,7 @@
     var ws = list.map(function (e) { var w = E.nextWindow(e.hours, e.minutes, now); return w ? { e: e, w: w } : null; }).filter(Boolean);
     if (!ws.length) return '';
     ws.sort(function (a, b) { return (a.w.open ? 0 : 1) - (b.w.open ? 0 : 1) || (a.w.open ? a.w.closesAt - b.w.closesAt : a.w.opensAt - b.w.opensAt) || (a.e.name < b.e.name ? -1 : 1); });
-    var one = function (r) { return '<span class="lt-e" data-item="' + r.e.item + '"><b>' + esc(r.e.name) + '</b> ' + (r.w.open ? 'open, closes in ' + esc(realDur(r.w.closesAt - now)) : 'opens in ' + esc(realDur(r.w.opensAt - now))) + '</span>'; };
+    var one = function (r) { return '<span class="lt-e" data-item="' + r.e.item + '">' + goLink(r.e.name, r.e.key, 'get', 'fact') + ' ' + (r.w.open ? 'open, closes in ' + esc(realDur(r.w.closesAt - now)) : 'opens in ' + esc(realDur(r.w.opensAt - now))) + '</span>'; };
     var cap = NARROW.matches ? 2 : 3, show = ws.slice(0, cap), more = ws.length - show.length; // a phone shows two (its first row stays within 330 px, P3b)
     return '<p class="lists-timed" role="group" aria-label="Timed now and next" data-n="' + ws.length + '"><span class="lt-lab">Timed now and next</span><span class="lt-txt">' + show.map(one).join('<span class="lt-sep" aria-hidden="true"> · </span>') + (more > 0 ? '<span class="lt-more"> · +' + more + '</span>' : '') + '</span><span class="lt-clk">Eorzea ' + etClock(now) + '</span></p>';
   }
@@ -931,7 +935,7 @@
   function alarmBlock(ln, tm) {
     if (!tm) return '';
     var on = !!UI.alarms[ln.item];
-    return '<p class="why conn alarm"><span class="cn-h">Alarm</span> <label class="alarm-sw"><input type="checkbox" role="switch" aria-checked="' + (on ? 'true' : 'false') + '" data-f="alarm" data-item="' + ln.item + '"' + (on ? ' checked' : '') + '> <span class="al-sw" aria-hidden="true"></span><span>Tone and flash when it opens (this device only, while Lists is open)</span></label></p>';
+    return '<p class="why conn alarm"><span class="cn-h">Alarm</span> <label class="alarm-sw"><input type="checkbox" role="switch" aria-checked="' + (on ? 'true' : 'false') + '" data-f="alarm" data-item="' + ln.item + '"' + (on ? ' checked' : '') + '> <span class="al-sw" aria-hidden="true"></span><span>Tone and flash when it opens<span class="al-note"> (this device only, while Lists is open)</span></span></label></p>';
   }
   function setAlarm(item, on) {
     if (on) UI.alarms[item] = 1; else delete UI.alarms[item];
@@ -1017,6 +1021,7 @@
 
   // ---- the row kit (docs/lists-look-spec.md section 3): icons, spots, the stepper and one row shell shared by To get, To craft and Wanted ----
   var CHEV = '<svg class="lchev" viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M4 2l5 5-5 5"/></svg>';
+  var CHEV_DOWN = '<svg class="lchev" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg>'; // V2: the row's opener, as drawn: down when closed, up when open
   function rb(label, act, extra, cls) { return '<button type="button" class="' + (cls || 'lbtn-o') + '" data-act="' + act + '"' + (extra || '') + '>' + esc(label) + '</button>'; }
   // D-C1, D-G1: a job's picture; the name is the picture's alt text where no name is written beside it
   var JOB_ABBR = { Carpenter: 'CRP', Blacksmith: 'BSM', Armorer: 'ARM', Goldsmith: 'GSM', Leatherworker: 'LTW', Weaver: 'WVR', Alchemist: 'ALC', Culinarian: 'CUL', Miner: 'MIN', Botanist: 'BTN', Fisher: 'FSH' };
@@ -1062,8 +1067,8 @@
     if (!sp.length) return '';
     if (cs && cs.index) sp = [cs.spot].concat(sp.slice(0, cs.index), sp.slice(cs.index + 1)); // the shown spot first; every spot stays listed
     var h = '<ul class="spots">' + (all ? sp : sp.slice(0, lim)).map(function (s, i) {
-      var x = spotExtras(s, now, false); // a phone's row already says the shown spot's window on its last line
-      return '<li>' + (jobTag(GATHER_JOBS[s[0]], 'jd') || '') + '<span>' + esc(spotText(s)) + (x ? ' <span class="sx">' + esc(x) + '</span>' : '') + (i === 0 && plink ? ' <span class="pos-lk">' + plink + '</span>' : '') + '</span></li>';
+      var x = spotExtras(s, now, NARROW.matches && i === 0 && !!chosenTimed({ spot: s })); // a phone's opened row says the shown spot's window once, on its "Opens" line (P2b)
+      return '<li>' + (jobTag(GATHER_JOBS[s[0]], 'jd') || '') + '<span>' + esc(spotText(s)) + (x ? ' <span class="sx">' + esc(x) + '</span>' : '') + (i === 0 && (plink || (NARROW.matches && spotsLink(ln))) ? ' <span class="pos-lk">' + (plink || spotsLink(ln)) + '</span>' : '') + '</span></li>';
     }).join('') + '</ul>';
     return h;
   }
@@ -1085,18 +1090,18 @@
   // a phone's opened row: minus and plus (a larger one) with the row's primary beside them
   function stepperBlock(name, typed, q, extra) { return NARROW.matches ? '<div class="inl"><span class="lab sr">One more or less</span>' + stepperHtml(name, typed, q, true) + (extra || '') + '</div>' : ''; }
   // U5: a job in words ("Blacksmith 50") with its small icon beside them (owner, 2026-12-01: both); every crafter stays listed in the opened row and the recipe picker
-  function jobFacts(job, level, cls) { return job ? '<span class="' + (cls || 'fx-j') + '">' + jobImg(job, false, 'jf') + esc(job + ' ' + level) + '</span>' : ''; }
+  function jobFacts(job, level, cls) { return job ? '<span class="' + (cls || 'fx-j') + '">' + jobImg(job, false, 'jf') + esc(job + ' ') + figHtml(level) + '</span>' : ''; }
   // a facts-line link or the opened row's link: a real button (D3), the name and facts are not inside the row's button
   function flink(label, act, extra) { return '<button type="button" class="lfor lfb" data-act="' + act + '"' + (extra || '') + '>' + esc(label) + '</button>'; }
-  var CHEV_M = CHEV.replace('class="lchev"', 'class="lchev lc-m"'), CHEV_D = CHEV.replace('class="lchev"', 'class="lchev lc-d"');
+  var CHEV_M = CHEV.replace('class="lchev"', 'class="lchev lc-m"'), CHEV_RM = CHEV_DOWN.replace('class="lchev"', 'class="lchev lc-m"'), CHEV_RD = CHEV_DOWN.replace('class="lchev"', 'class="lchev lc-d"');
   // o: cls, attrs, role (the row's one shared state role, K9), st ('act', 'wait', 'done' or empty), p (0 to 1 or null: the part typed), rk, word (the one word of the state block, U3), name, upd ("updated", after the name), stamps, l2 (the facts), link (P9: the facts line's one link, last on the line), l3, mid (the have group), done, drawer() (drawn only for the one open row, so closed rows stay cheap)
   // The row is a block / name and facts (a div: its links are real buttons) / leader / have group / the one [data-act=row] button (a chevron from 701 px, the whole name and facts on a phone, D2)
   function rowHtml(o) {
     var open = SH.view.row === o.rk, who = '<div class="who' + (o.l3 ? ' has3' : '') + (o.ocls ? ' ' + o.ocls : '') + '"><span class="l1"><span class="nm w-name">' + esc(o.name) + '</span>' + (o.upd || '') + (o.stamps || '') + '</span><span class="l2' + (o.link ? ' hasfor' : '') + '">' +
-      (o.link ? '<span class="l2t">' + o.l2 + '</span><span class="lforw">' + (o.l2 ? '<span class="lsep"> · </span>' : '') + o.link + '</span>' : o.l2) + '</span>' + (o.l3 ? '<span class="l3">' + o.l3 + '</span>' : '') + CHEV_M + '</div>';
+      (o.link ? '<span class="l2t">' + o.l2 + '</span><span class="lforw">' + (o.l2 ? '<span class="lsep"> · </span>' : '') + o.link + '</span>' : o.l2) + '</span>' + (o.l3 ? '<span class="l3">' + o.l3 + '</span>' : '') + CHEV_RM + '</div>';
     return '<li class="' + o.cls + ' ' + o.role + (open ? ' open' : '') + '"' + o.attrs + '><div class="lr' + (open ? ' open' : '') + (o.done ? ' done' : '') + '"' + (o.st ? ' data-st="' + o.st + '"' : '') + (o.p > 0 ? ' data-have="some" style="--p:' + Math.min(1, o.p).toFixed(2) + '"' : '') + '>' + sbHtml(o.role, o.word, '', { wordOnly: true, outline: o.done || o.outline, cls: 'cnt' }) +
       who + '<span class="lead" aria-hidden="true"></span><span class="st-col">' + (o.mid || '') + '</span>' +
-      '<button type="button" class="rowbtn" data-act="row" data-rk="' + esc(o.rk) + '" aria-expanded="' + (open ? 'true' : 'false') + '" aria-label="' + (open ? 'Close ' : 'Open ') + esc(o.name) + '">' + CHEV_D + '</button></div>' + (open ? '<div class="drawer">' + o.drawer() + '</div>' : '') + '</li>';
+      '<button type="button" class="rowbtn" data-act="row" data-rk="' + esc(o.rk) + '" aria-expanded="' + (open ? 'true' : 'false') + '" aria-label="' + (open ? 'Close ' : 'Open ') + esc(o.name) + '">' + CHEV_RD + '</button></div>' + (open ? '<div class="drawer">' + o.drawer() + '</div>' : '') + '</li>';
   }
   // U10: the opened row; o: top (the recipe picker, outside the fold), left and right (the two columns), mid (a phone's minus and plus line), prim (Have all, Show position, Trade instead), fold (itemFold)
   function drawerHtml(o) {
@@ -1165,13 +1170,13 @@
     if (ln.by === 'vendor' && off) {
       var sl = seller(shownNpc(V, ln)), g = off.cur[0][1];
       parts.push('<span class="fx-n">' + esc(sl.name) + (sl.zone ? ', ' : '') + '</span>' + esc(sl.zone));
-      parts.push(off.gives === 1 ? gilText(g) + '<span class="fx-e"> each</span>' : off.gives + ' for ' + gilText(g));
+      parts.push(off.gives === 1 ? gilFig(g) + '<span class="fx-e"> each</span>' : off.gives + ' for ' + gilFig(g));
     } else if (ln.by === 'trade' && off) parts.push(esc(curText(off.cur)) + (off.gives === 1 ? ' each' : ' for ' + off.gives));
     else if (cs) {
       var s = cs.spot, pos = s[4] > 0 || s[5] > 0;
-      parts.push(jobFacts(GATHER_JOBS[s[0]], s[2], 'fx-j fx-gj'), esc(s[3] || 'No zone in the game data') + (pos ? ' ' + +s[4] + ', ' + +s[5] : ''), windowRow(ln, now, chosenTimed(cs)));
+      parts.push(jobFacts(GATHER_JOBS[s[0]], s[2], 'fx-j fx-gj'), esc(s[3] || 'No zone in the game data') + (pos ? ' ' + figHtml(+s[4] + ',') + ' ' + figHtml(+s[5]) : ''), windowRow(ln, now, chosenTimed(cs)));
     } else if (ln.by === 'market') parts.push(priceRow(ln, now));
-    else if (ln.by === 'gather') parts.push(windowRow(ln, now), '<span class="dsk">' + esc(firstSentence(reasonText(V, ln, x))) + '</span>');
+    else if (ln.by === 'gather') parts.push(windowRow(ln, now), '<span class="dsk">' + (!ln.node && reduceOf(ln.item).length ? 'Reduction of fish and items you gather · amount per reduction varies' : esc(firstSentence(reasonText(V, ln, x)))) + '</span>'); // V12: the opened row says "Planned as gathering" once (its first line); the row's own line says what the reduction is
     else if (ln.by === 'other') parts.push('<span class="dsk">' + esc(reasonText(V, ln, x)) + '</span>');
     else if (ln.by === 'have') parts.push('<span class="dsk">' + esc(firstSentence(reasonText(V, ln, x))) + '</span>');
     if (held.length) parts.push('<span class="held">' + esc(held.join(', ')) + '</span>');
@@ -1184,9 +1189,9 @@
         var pl = positionLink(V, key, ln, cs), phone = NARROW.matches, rest = vt || cs ? reasonRest(V, ln, x) : '', canAll = !outside && !covered;
         var left = (tm ? opensLine(ln, now, tm) : '') + alarmBlock(ln, tm) + (vt || cs ? '' : reasonOf(V, ln, x)) + tradeAlt(V, ln) + fishHtml(ln) + (ln.by === 'gather' ? spotsBlock(ln, cs, '') : '') + connectHtml(V, key, V.sums) + buyLine(V, ln, x);
         var right = priceOpen(ln) + (ln.by === 'market' ? '<p class="why">' + esc(priceInfo(ln.item, now, ln.quality).text) + (ln.quality === 'hq' ? '. The market service gives the price of the ordinary item only, so none is shown or added to the subtotal.' : '') + '</p>' : '') + sourcesHtml(V, key, ln) + cheaperLine(ln) + positionBlock(V, key, ln, cs);
-        var fold = itemFold('m|' + key, rest + wayBlock(V, ln, hqBlock(V, ln)) + wayActs(V, ln, '', ''));
-        return drawerHtml({ left: left, right: right, mid: stepperBlock(name, typed, q, canAll ? rb('Have all', 'haveall', ' data-n="' + x.short + '"', 'lbtn-r') : ''), fold: fold,
-          prim: (canAll && !phone ? rb('Have all', 'haveall', ' data-n="' + x.short + '"', 'lbtn-r') : '') + pl + tradeBtn(ln) + (ln.by === 'gather' ? spotsLink(ln) : '') });
+        var fold = itemFold('m|' + key, rest + (tm && phone ? '<p class="fine al-fine">The alarm tones and flashes on this device only, while Lists is open.</p>' : '') + wayBlock(V, ln, hqBlock(V, ln)) + wayActs(V, ln, '', ''));
+        return drawerHtml({ left: left, right: right, mid: stepperBlock(name, typed, q, canAll ? rb('Have all', 'haveall', ' data-n="' + x.short + '"', 'lbtn-p') : ''), fold: fold,
+          prim: (canAll && !phone ? rb('Have all', 'haveall', ' data-n="' + x.short + '"', 'lbtn-p') : '') + pl + tradeBtn(ln) + (ln.by === 'gather' && !phone ? spotsLink(ln) : '') });
       } });
   }
   function makeProgress(V, item, recipe) {
@@ -1367,7 +1372,7 @@
       if (room <= 0) return;
       g = { job: g.job, keys: allKeys.slice(0, room) }; room -= g.keys.length; listed += g.keys.length;
       var n = allKeys.length, nm = JOBS[g.job] || 'Crafter'; // U12: the chapter block counts rows left ("3 Left", amber; ink when none); later chapters say how many crafts they hold
-      h += '<section class="cblock ol-chap-wrap" data-job="' + g.job + '">' + chapHtml({ num: i + 1, titleHtml: (JOBS[g.job] ? jobIcon(JOBS[g.job], 32) : '') + esc(nm), n: n, role: n ? 'ol-r-idle' : 'ol-r-slab', word: 'Left', outline: !n, instr: i === 0 ? 'craft' : '', sub: i === 0 ? '' : '<p class="ol-sub">' + n + ' craft' + (n === 1 ? '' : 's') + ' for the ' + esc(nm.toLowerCase()) + ', after what they need.</p>' }) +
+      h += '<section class="cblock ol-chap-wrap" data-job="' + g.job + '">' + chapHtml({ num: i + 1, titleHtml: esc(nm), n: n, role: n ? 'ol-r-idle' : 'ol-r-slab', word: 'Left', outline: !n, instr: i === 0 ? 'craft' : '', sub: i === 0 ? '' : '<p class="ol-sub">' + n + ' craft' + (n === 1 ? '' : 's') + ' for the ' + esc(nm.toLowerCase()) + ', after what they need.</p>' }) +
         ledgerHtml(g.keys.map(function (k) { return craftRow(V, k, sums[k]); }).join('')) + '</section>';
     });
     h += moreHtml('craft', listed, total);
@@ -1390,7 +1395,6 @@
   };
   function svg(d, size) { var vb = d === ICO.close ? 18 : d === ICO.chev ? 14 : d === ICO.up || d === ICO.down || d === ICO.minus || d === ICO.plus ? 16 : 24; return '<svg viewBox="0 0 ' + vb + ' ' + vb + '" width="' + (size || vb) + '" height="' + (size || vb) + '" aria-hidden="true" focusable="false">' + d + '</svg>'; }
   // D-C2: the game's job icon beside the job's name (the name is written next to it, so the picture has an empty alt)
-  function jobIcon(name, px) { return '<span class="jt big" data-abbr="' + (JOB_ABBR[name] || '') + '"><img class="jicon" src="classjob/' + name.toLowerCase() + '.png" alt="" width="' + px + '" height="' + px + '"></span>'; }
   function lk(label, act, extra) { return '<button type="button" class="lk" data-act="' + act + '"' + (extra || '') + '>' + esc(label) + '</button>'; }
   // ---- look B (docs/design-rules.md C6 to C8, K9, T7): book chapters, one ledger per section, state blocks that take one shared state role ----
   function roman(n) { var m = [[10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']], o = ''; m.forEach(function (p) { while (n >= p[0]) { o += p[1]; n -= p[0]; } }); return o || 'I'; }
@@ -1763,7 +1767,7 @@
         var l = lists[id], r = ready[id] || { ready: 0, total: 0 }, nm = l.name || 'Untitled list', lr = ROLE_L[kind(id)], changed = l.data && DATA.stamp && l.data !== DATA.stamp;
         return '<article class="list-card lcard ' + lr[0] + '" data-list="' + esc(id) + '">' + sbHtml(lr[0], lr[1], '', { wordOnly: true, outline: lr[0] === 'ol-r-slab', cls: 'cnt' }) +
           '<div class="mid"><h3><span class="nm lnm">' + esc(nm) + '</span>' + (changed ? '<span class="lstamp r-short">Game data changed</span>' : '') + projectStamp(l) + '</h3><p class="lfacts"><span class="ol-fig">' + r.total + '</span> item' + (r.total === 1 ? '' : 's') + ' wanted, <span class="ol-fig">' + r.ready + '</span> ready' + (l.made ? ' · made ' + dayMonth(l.made) : '') + '</p></div>' +
-          '<span class="lead" aria-hidden="true"></span><span class="lfig"><span class="ol-fig">' + rows[id] + '</span><small>to get</small></span>' +
+          '<span class="lead" aria-hidden="true"></span><span class="lcv" aria-hidden="true">' + CHEV_DOWN + '</span><span class="lfig"><span class="ol-fig">' + rows[id] + '</span><small>to get</small></span>' +
           '<div class="rt"><button type="button" class="lbtn-r open" data-act="open" title="' + esc(nm) + '" aria-label="Open ' + esc(nm) + '"><span class="ot">Open</span>' + CHEV_M + '</button></div></article>';
       }).join('') + '</div></section>';
     }).join('');
@@ -1806,8 +1810,8 @@
     var gone = !DATA.items[t.item] || (t.make && !recs.length);
     var l2 = [rr ? jobFacts(JOBS[rr[2]], rr[3]) : 'Not crafted', t.coll ? '<span class="fq">Collectable</span>' : t.hq ? '<span class="fq">High quality</span>' : '', t.make ? '<span class="fq">Must craft</span>' : '', gone ? '<span class="fq gone">no longer in the game data</span>' : '', mp ? '<span class="cr">' + mp.crafted + ' of ' + mp.qty + ' crafted</span>' : '', stepName ? '<span class="stepn">' + esc(stepName) + '</span>' : ''].filter(Boolean).join(' · ');
     var link = (picker ? recipeLink(t.item, rk) : '') + (ready && !t.done ? (picker ? '<span class="lsep"> · </span>' : '') + flink('Mark done', 'done') : '');
-    return rowHtml({ cls: 'wanted-row' + (t.done ? ' done' : ''), attrs: ' data-key="' + esc(key) + '" data-item="' + t.item + '" data-q="' + q + '" data-owner="' + esc(owner) + '"', role: t.done || ready ? 'ol-r-slab' : 'ol-r-out', rk: rk, word: t.done ? 'Done' : ready ? 'Ready' : 'To do',
-      name: name, upd: updTag('w|' + key), l2: l2, link: link, done: t.done, outline: ready, st: t.done ? 'done' : '', p: !t.done && t.make && t.crafted > 0 && t.qty > 0 ? t.crafted / t.qty : null,
+    return rowHtml({ cls: 'wanted-row' + (t.done ? ' done' : '') + (ready && !t.done ? ' wready' : ''), attrs: ' data-key="' + esc(key) + '" data-item="' + t.item + '" data-q="' + q + '" data-owner="' + esc(owner) + '"', role: t.done || ready ? 'ol-r-slab' : 'ol-r-out', rk: rk, word: t.done ? 'Done' : ready ? 'Ready' : 'To do',
+      name: name, upd: updTag('w|' + key), l2: l2, link: link, done: t.done, outline: false, st: t.done ? 'done' : '', p: !t.done && t.make && t.crafted > 0 && t.qty > 0 ? t.crafted / t.qty : null,
       mid: t.done ? '' : mp ? progHtml(mp) : haveGroup(name, typed, q, ln ? ln.need : t.qty),
       drawer: function () {
         var left = '';

@@ -6,7 +6,7 @@
 .lists-layout { flex: 1; display: grid; grid-template-columns: 88px minmax(0, 1fr); width: 100%; max-width: 1440px; margin: 0 auto; }
 .lists-tabs { display: flex; flex-direction: column; gap: 2px; padding: 12px 6px; border-right: var(--edge) solid var(--ink); background: var(--paper-2); }
 .ltab { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 56px; padding: 9px 2px 8px; border: 0; border-radius: 0; background: transparent; color: var(--ink-2); font: inherit; cursor: pointer; }
-.ltab svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; color: var(--g); }
+.ltab svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; } /* V15: an inactive icon is the muted ink, not its role's tone */
 .ltab .tl { font: 700 12px/1 var(--f-body); letter-spacing: .06em; text-transform: uppercase; }
 .ltab .tn { font: 600 11px/1 var(--f-data); }
 @media (max-width: 700px) { .ltab .tn { display: none; } } /* a phone's bar shows the words only; the counts are on the rail from 701 px */
@@ -84,7 +84,7 @@
 .who { cursor: default; } /* R9b: the name and facts do not open the row from 701 px (the chevron does); a phone's row button lies over them and has its own pointer */
 .opener:focus-visible { outline-offset: -3px; }
 .lchev { width: 14px; height: 14px; fill: none; stroke: var(--ink-2); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-.lr.open .lchev { transform: rotate(90deg); }
+.lr.open .lchev { transform: rotate(180deg); } /* V2: the opener's chevron is down when closed and up when open, as drawn */
 .lr.open .lchev { stroke: var(--ink); }
 .stepper { display: inline-flex; align-items: stretch; height: 40px; border: 2px solid var(--ink); background: var(--paper); justify-self: center; }
 .stepper button { width: 40px; background: transparent; border: 0; border-radius: 0; font: 700 18px/1 var(--f-body); cursor: pointer; }
@@ -415,7 +415,7 @@
   .drawer .lab { margin: 4px 0 3px; }
   .drawer .inl { margin: 2px 0 4px; }
   .drawer .acts-row { gap: 0 10px; margin: 4px 0 0; }
-  .drawer .acts-row .lbtn-o { margin: 4px 0; }
+  .drawer .acts-row .lbtn-o { margin: 2px 0; }
   .drawer .acts-row .lk { min-height: 40px; display: inline-flex; align-items: center; font-size: 12px; }
 
   .drawer .fine { font-size: 12px; margin: 3px 0 4px; }
@@ -631,18 +631,18 @@
 
 @media (max-width: 700px) {
   .lists-main { gap: 6px; }
-  .ol-slab.lhead, .ol-slab.lists-band { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "id id" "huge ans"; gap: 2px var(--s3); padding-top: 6px; align-items: stretch; }
+  .ol-slab.lhead, .ol-slab.lists-band { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "id huge" "ans ans"; gap: 2px var(--s3); padding-top: 6px; align-items: stretch; } /* V6: the figure above the state blocks, the blocks across the whole width; the figure stands at the right of the name, not under it, to keep P3a to P3c */
   .lhead .ol-sl-id, .lists-band .ol-sl-id { grid-area: id; }
-  .lh-huge { grid-area: huge; margin: 0; align-self: end; }
+  .lh-huge { grid-area: huge; margin: 0; align-self: start; text-align: right; justify-items: end; }
+  .lh-huge { gap: 0; }
   .lh-huge > b { font-size: 52px; }
-  .lh-huge > small { margin-top: 2px; font-size: 11px; letter-spacing: .08em; }
-  .lh-ans { grid-area: ans; margin: 0 calc(-1 * var(--s3)) calc(-1 * var(--s2)) 0; }
-  .lists-band > .ol-sl-ans.ol-blocks { grid-area: ans; margin: 0 calc(-1 * var(--s3)) calc(-1 * var(--s2)) 0; }
+  .lh-huge > small { margin-top: 0; font-size: 11px; letter-spacing: .08em; max-width: 9ch; line-height: 1.1; }
+  .lh-ans { grid-area: ans; margin: 0 calc(-1 * var(--s3)) calc(-1 * var(--s2)); }
+  .lists-band > .ol-sl-ans.ol-blocks { grid-area: ans; margin: 0 calc(-1 * var(--s3)) calc(-1 * var(--s2)); }
   .lh-ans .ol-sl-ans.ol-blocks .ol-sb, .lists-band > .ol-sl-ans.ol-blocks .ol-sb { flex: 1; min-width: 0; padding: 4px 6px; }
   .lhead .ol-sl-id, .lists-band .ol-sl-id { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; align-items: center; }
   .lh-meta { display: block; margin-top: 0; }
   .lhead h1, .lists-band h1 { font-size: 22px; white-space: normal; overflow-wrap: anywhere; }
-  .lhead:not(.combined) .state .gdv { display: none; } /* the italic line keeps to one line on a phone (P3a to P3c); the mock-ups hide the whole line there */
   .lhead.combined .st-lead { display: none; }
   .lhead.combined .state .lk { margin-top: -8px; margin-bottom: -8px; } /* the links stay 40 px high but overlap the line above and below, so the band keeps its height */ /* the combined view's links need the line; its lists are named by the title */
   .lhead .lh-name { gap: 8px; margin: -4px 0 -12px; } /* the tap box stays 40 px high and reaches down over the state line (no control), so the band keeps its height (P3a to P3c) */
@@ -698,7 +698,7 @@
 @media (max-width: 700px) {
   .lists-main { gap: 4px; }
   .lists-panel { gap: 4px; }
-  .ol-slab.lhead, .ol-slab.lists-band { gap: 4px var(--s3); padding-top: 6px; }
+  .ol-slab.lhead, .ol-slab.lists-band { gap: 2px var(--s3); padding-top: 4px; } /* V5, V6: the stacked band and the whole italic line cost 66 px; the gaps are taken back here (P3a to P3c) */
   .ol-chap-wrap { gap: 2px; }
 }
 
@@ -740,6 +740,7 @@
 .stepper.btns .stp { width: 52px; }
 .stepper.btns .stp + .stp { border-left: 1px solid var(--ink-3); }
 .line-row.done .stepper, .get-row .lr.done .stepper { opacity: .85; }
+.wanted-row.wready > .lr:not(.open) { opacity: .8; } /* V16: a ready Wanted row is a filled slate block and the row is muted, as drawn */
 .showall { margin: 6px 0 0; }
 
 /* U1, U15: the add box lives in the page header's tool slot (index.html), as drawn: a label and a box each, an amount, "Add"; a phone: one row under the mark (box, 76 px amount, Add) */
@@ -784,7 +785,7 @@
   .who .sp-n { display: none; } /* the node's kind (Unspoiled Rocky Outcrop) is in the opened row's spot list; the closed row keeps the level, the zone and the link */
   .drawer .conn { position: relative; padding-left: 74px; margin-bottom: 0; } /* as drawn: the label stands in a column at the left, the entries beside it (saves a line per list) */
   .drawer .conn .cn-h { position: absolute; left: 0; top: 0; min-width: 0; font-size: 11px; line-height: 18px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
-  .drawer .conn .cn-e { display: block; padding: 3px 0; } /* a pitch of 24 px: each link's 40 px hit area overlaps the next one's only outside its own line of text */
+  .drawer .conn .cn-e { display: block; padding: 1px 0; } /* a pitch of 20 px (P2b): each link's 40 px hit area lies over the lines next to it, and the later entry's is on top */
   .drawer .conn .cn-e + .cn-e::before { content: none; }
   .drawer .conn .lk { display: inline-block; min-height: 0; line-height: 18px; padding: 11px 2px; margin: -11px 0; font-size: 13px; vertical-align: baseline; } /* a 40 px hit area through padding (as .pn-line .lk), so the list costs one line per entry, as drawn, not 40 px */
 }
@@ -805,6 +806,8 @@
 .lists-timed .lt-lab { font: 700 11px/1.2 var(--f-body); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
 .lists-timed .lt-txt { flex: 1 1 auto; min-width: 0; }
 .lists-timed .lt-e b { font-weight: 700; }
+.lists-timed .lfor.lfb { display: inline; padding: 0; margin: 0; background: none; border: 0; border-radius: 0; font: inherit; font-weight: 700; text-align: left; } /* V7: the names are links, ink, bold, a 2 px seal underline, as drawn */
+.lists-timed .lfor.lfb:focus-visible { outline: 3px solid var(--seal); outline-offset: 2px; }
 .lists-timed .lt-clk { margin-left: auto; font-size: 12px; color: var(--ink-2); white-space: nowrap; }
 .lists-timed .alarm-flash, .lr.alarm-flash { outline: 3px solid var(--ink); outline-offset: -3px; }
 .drawer .src-d { color: var(--ink-2); }
@@ -828,8 +831,10 @@
 .pos-grid .pg-s { fill: currentColor; stroke: none; }
 .pos-txt { display: flex; flex-direction: column; gap: 2px; font: 13px/1.35 var(--f-body); color: var(--ink); min-width: 0; }
 @media (max-width: 700px) {
+  .drawer .alarm .al-note { display: none; } /* P2b: the caveat is in the fold on a phone */
   .lists-timed { margin-top: 6px; padding: 5px 10px; border-left-width: 6px; font-size: 12px; line-height: 1.3; }
   .lists-timed .lt-clk { display: none; }
+  .lists-timed .lfor.lfb { display: inline-block; line-height: 18px; padding: 11px 0; margin: -11px 0; vertical-align: baseline; } /* a 40 px hit area through padding, the line keeps its height */
   .lists-timed .lt-txt { flex-basis: 100%; }
   .pos-grid { width: 96px; height: 96px; }
   .drawer .src .cn-e { display: inline; padding: 0; }
@@ -878,18 +883,19 @@
 /* ---- batch B (U3, U4, U5, U10): the row at rest and the opened row ----
    A row: state word (96 px; phone 52 px) / name and facts / leader / have group / one chevron button. The button is a 40 px chevron from 701 px; on a phone it covers the name and facts (D2).
    The have group is "Have", the box with minus and plus (from 701 px) and "of N"; a phone shows the box with "of N" under it. */
-.lines .lr { grid-template-columns: 96px minmax(0, 1.5fr) minmax(24px, .6fr) auto 40px; min-height: 56px; }
+.lines .lr { grid-template-columns: 96px minmax(0, 1.5fr) minmax(24px, .6fr) auto 44px; min-height: 52px; } /* V8: about 52 px a row at rest, as drawn */
 .lines .lr > .ol-sb { width: 96px; }
-.lines .lr > .ol-sb b.ol-w { font: 700 18px/1.1 var(--f-body); letter-spacing: .03em; text-transform: uppercase; }
+.lines .lr > .ol-sb b.ol-w { font-size: 18px; } /* V1: the shared state-block part gives the face, the case and the spacing (one-look.css); only the size is set, as the mock-up does (M6) */
 .lines .lr .lead { display: block; }
 .lines .lr .st-col { display: flex; justify-content: flex-end; padding: 0 10px 0 0; }
-.lines .lr .rowbtn { align-self: center; justify-self: center; width: 40px; height: 40px; padding: 0; display: grid; place-items: center; background: transparent; border: 0; border-radius: 0; color: var(--ink); cursor: pointer; }
-.lines .lr .rowbtn .lchev { width: 18px; height: 18px; margin: 0; stroke: currentColor; stroke-width: 2.6; }
+.lines .lr .rowbtn { align-self: center; justify-self: center; width: 40px; height: 40px; padding: 0; display: grid; place-items: center; background: transparent; border: 2px solid var(--ink); border-radius: 0; color: var(--ink); cursor: pointer; box-sizing: border-box; } /* V2: the bordered 40 px box of the mock-up (the phone's row button covers the whole row and has no box) */
+.lines .lr .rowbtn .lchev { width: 20px; height: 20px; margin: 0; stroke: currentColor; stroke-width: 2.5; }
 .lines .lr .lc-m { display: none; }
 .lines .lr .rowbtn:focus-visible { outline: 3px solid var(--seal); outline-offset: -3px; }
 .lr .hv { display: inline-flex; align-items: center; gap: 8px; }
 .lr .hv .hv-lab { font: 700 11px/1 var(--f-body); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); }
 .lr .hv .of { font: 400 13px/1 var(--f-body); color: var(--ink-2); white-space: nowrap; }
+@media (min-width: 701px) { .lr .hv { gap: 12px; } .lr .hv .of { flex: none; width: 64px; } } /* V3: "of N" has one width, so the box lines up from row to row; room between "Have" and the box */
 .lr .hv .of .ol-fig { font-size: 15px; color: var(--ink); }
 .lr .hv .stepper .fld { width: 64px; background: var(--paper); border-left: 2px solid var(--ink); border-right: 2px solid var(--ink); }
 .lr[data-have="some"] .hv .stepper .fld { background: var(--w); }
@@ -901,6 +907,7 @@
 .who .l1 .upd { display: inline-block; margin-left: 8px; font: 700 11px/1 var(--f-body); letter-spacing: .1em; text-transform: uppercase; color: var(--s); border: 1px solid var(--g); padding: 2px 5px; vertical-align: 2px; }
 .who .l2 { display: block; }
 .who .fx-j { white-space: nowrap; }
+.who .l2 .ol-fig { font-size: 12px; color: var(--ink); } /* V4: prices, levels and coordinates in the mock-up's data style (bold, the data face) */
 .who .jicon.jf { width: 16px; height: 16px; margin: 0 4px 0 0; vertical-align: -3px; }
 .who .w-window .et, .who .w-window .cl, .who .w-window .ab { display: none; } /* the facts line says "open now, closes in N min"; the opened row's "Opens" line has the whole text */
 .who .lfor.lfb { display: inline; padding: 0; margin: 0; background: none; border: 0; border-radius: 0; font: inherit; font-weight: 700; text-align: left; position: relative; z-index: 2; }
@@ -919,8 +926,8 @@
 @media (max-width: 700px) {
   .lines .lr { grid-template-columns: 52px minmax(0, 1fr) auto; min-height: 64px; }
   .lines .lr > .ol-sb { width: 52px; padding-right: 8px; }
-  .lines .lr > .ol-sb { padding: 0 6px 0 0; }
-  .lines .lr > .ol-sb b.ol-w { font-size: 12px; letter-spacing: 0; }
+  .lines .lr > .ol-sb { padding: 0 2px 0 0; } /* V1: 52 px as drawn; the word is centred in 50 px, so "Gather" in the shared face stands clear of the edge */
+  .lines .lr > .ol-sb b.ol-w { font-size: 15px; }
   .lines .lr .lead { display: none; }
   .lines .lr .st-col { display: flex; padding: 0 6px 0 0; position: relative; z-index: 2; }
   .craft-row .who .l2 { -webkit-line-clamp: 4; } /* V13: the have box takes width from the facts, which may run to four lines (a row is still within 96 px) */
@@ -931,7 +938,7 @@
   .lr .hv .stepper .fld { width: 56px; border-left: 0; border-right: 0; }
   .lr .hv .of { font-size: 11px; }
   .lr .hv .stepper { height: 44px; }
-  .lines .lr .rowbtn { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; justify-self: stretch; }
+  .lines .lr .rowbtn { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; justify-self: stretch; border: 0; }
   .lines .lr .rowbtn .lchev { display: none; }
   .lines .lr .lc-m { display: block; position: absolute; right: 2px; top: 50%; margin-top: -9px; width: 18px; height: 18px; stroke: currentColor; stroke-width: 2.6; }
   .lines .lr .who { padding: 2px 24px 2px 18px; }
@@ -943,14 +950,15 @@
   .who .l2.hasfor .l2t, .who .l2.hasfor .lforw { display: inline; height: auto; line-height: 14px; }
   .who .lfor.lfb { z-index: 2; }
   .drawer .lm-cols { grid-template-columns: minmax(0, 1fr); gap: 0; }
-  .drawer .conn { padding-left: 74px; }
+  .drawer .conn { padding-left: 74px; margin-bottom: 4px; }
   .lr .who .upd { margin-left: 6px; }
 }
 
 /* ---- U14: Your lists as drawn: a row is its word, the name with "{n} items wanted, {r} ready", the rows to get and "Open"; links and the one seal under the ledgers; "Manage lists" is a sheet ---- */
 .lcard .mid h3 .lnm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
 .lcard .lfacts .ol-fig { font-size: 13px; color: var(--ink); }
-.lcard .rt .open { position: static; min-width: 96px; }
+.lcard .rt .open { position: static; min-width: 96px; color: var(--seal); border-color: var(--seal); } /* V17: "Open" in the seal colour, as drawn; unfilled, since one filled primary a screen is the rule (F1) */
+.lcv { display: none; }
 .lcard .rt .open .lchev { display: none; }
 .lcard .rt .open:focus-visible { outline: 3px solid var(--seal); outline-offset: -3px; }
 .lh-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); flex-wrap: wrap; }
@@ -972,7 +980,10 @@
   .lcard .rt { position: static; padding: 0; }
   .lcard .rt .open { position: absolute; inset: 0; z-index: 1; width: 100%; height: auto; min-width: 0; padding: 0; background: none; border: 0; }
   .lcard .rt .open .ot { display: none; }
-  .lcard .rt .open .lchev { display: block; position: absolute; right: 4px; top: 50%; margin: -9px 0 0; width: 18px; height: 18px; stroke: var(--ink); stroke-width: 2.6; }
+  .lcard .rt .open .lchev { display: none; }
+  .lcard { grid-template-columns: 76px minmax(0, 1fr) 22px auto auto; }
+  .lcv { display: grid; place-items: center; }
+  .lcv .lchev { width: 18px; height: 18px; margin: 0; stroke: var(--ink); stroke-width: 2.6; } /* V17: the small down chevron between the name and the figure, as drawn */
   .lh-bar { justify-content: flex-start; }
 }
 /* the facts line with its link (from 701 px) when the facts are a sentence (a row with no way, a source, a reason): the sentence shrinks with an ellipsis and the link stays whole at the end, so a long line never runs past the row (".who .l2" above makes the line a block, so its facts and link would run on) */
