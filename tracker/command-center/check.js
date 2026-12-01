@@ -7907,7 +7907,10 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       ck.routeSpot = /Lv\. 20 [^·]*· Lower La Noscea \(X/.test(crab.text) && /Chosen: on your route in Lower La Noscea/.test(crab.text) && !/Lv\. 15 [^·]*· Western La Noscea \(X[^)]*\) · [^·]*· Chosen/.test(crab.text);
       ck.drawerSays = /Lv\. 20 [^]*Chosen: on your route in Lower La Noscea\./.test(crab.text); // batch B: the spot list with the shown spot first, then (in the fold) the sentence that says why
       ck.otherRowPlain = /Lower La Noscea/.test(pars.text) && !/Chosen:/.test(pars.text);
-      ck.everySpotListed = /Salt Strand[^]*Brewer's Beacon/.test(crab.text.slice(0, crab.text.indexOf('Chosen: on your route in Lower La Noscea.')));
+      // V10 (batch D): the row names its shown spot and keeps the others behind "N more spots"; every spot is listed once that link is opened
+      const crabRow = page.locator('.get-row[data-item="4880"]'); await lMore(crabRow); ck.oneSpotFirst = (await crabRow.locator('.drawer .spots li').count()) === 1; await crabRow.locator('[data-act=spots]').first().click(); await page.waitForTimeout(100);
+      const crabAll = (await crabRow.textContent()).replace(/\s+/g, ' ');
+      ck.everySpotListed = /Salt Strand[^]*Brewer's Beacon/.test(crabAll.slice(0, crabAll.indexOf('Chosen: on your route in Lower La Noscea.')));
       await show('Crab');
       const alone = await rowText(4880);
       ck.aloneLowest = /Lv\. 15 [^·]*· Western La Noscea \(X/.test(alone.text) && !/Chosen:/.test(alone.text);
@@ -8236,7 +8239,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
           if (h > (phone ? (many ? 140.5 : 96.5) : 64.5)) add('p2Rest', Math.round(h) + ' px at rest: ' + nm(r));
         } else {
           const li = r.closest('li'), t = li ? li.getBoundingClientRect().height : h;
-          if (phone && t > 600.5) add('p2Open', Math.round(t) + ' px opened: ' + nm(r));
+          if (phone && t > 600.5 && !(li && li.querySelector('.w-made'))) add('p2Open', Math.round(t) + ' px opened: ' + nm(r)); // with the fold closed (an opened fold is the player's own choice)
         }
       });
       ['.lr', '.lcard', '.rcard', '.lsheet', '.patch-notice', '.empty-state', '.answer'].forEach((s) => all(s).forEach((c) => { const n = all('.lbtn-r, .lbtn-p', c).length; if (n > 1) add('a1Primary', n + ' primaries in ' + nm(c)); }));
@@ -8293,7 +8296,8 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         const have = all('.who .jicon.jf', li.querySelector('.lr')).length, expect = want.length && !(phone && li.classList.contains('get-row')) ? 1 : 0; // a phone's gather row drops the job and level (and its icon)
         fig.icons += have;
         if (have !== expect) add('icons', have + ' icons at rest but ' + expect + ' expected for item ' + it);
-        if (li.classList.contains('open') && !li.classList.contains('get-row')) want.forEach((j) => { if (!li.textContent.includes(j)) add('icons', j + ' is not listed in the opened row of item ' + it); });
+        // batch D (R2): on a phone the crafters are in the fold ("More for this item"), so they are looked for in an opened row whose fold is open (the walk opens it on 'craft-open-fold'); from 701 px they are in the row itself
+        if (li.classList.contains('open') && !li.classList.contains('get-row') && (!phone || li.querySelector('.w-made'))) want.forEach((j) => { if (!li.textContent.includes(j)) add('icons', j + ' is not listed in the opened row of item ' + it); });
         if (all('.jmore, .jset .more', li).length || /\+\d/.test(all('.fx-j', li).map((j) => j.textContent).join(''))) add('noMore', 'a "+N" in the strip of item ' + it);
         const names = JN.concat(GN).filter((j) => new RegExp('\\b' + j + '\\b').test(li.textContent.replace(/\s+/g, ' ')));
         names.forEach((j) => { if (!all('img.jicon', li).some((i) => i.getAttribute('alt') === j || (i.getAttribute('alt') === '' && (i.nextSibling && String(i.nextSibling.textContent).indexOf(j) === 0 || i.parentElement.textContent.indexOf(j) >= 0)))) add('iconName', j + ' is named without its icon in item ' + it); });
@@ -8386,6 +8390,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       await lTab(page, 'craft'); await look('craft', { first: true });
       const many = await page.evaluate(() => { const rs = [...document.querySelectorAll('.craft-row')]; let b = 0; rs.forEach((r, i) => { if (r.querySelectorAll('.jset img').length > rs[b].querySelectorAll('.jset img').length) b = i; }); return b; });
       await page.locator('.craft-row [data-act=row]').nth(many).click({ position: { x: 6, y: 6 } }); await look('craft-open');
+      await page.locator('.craft-row.open [data-act=edit]').click(); await look('craft-open-fold'); // batch D (R2): the fold open, where a phone lists the crafters
       await page.locator('.craft-row.open [data-act=row]').click({ position: { x: 6, y: 6 } });
       await lTab(page, 'wanted'); await page.fill('[data-f=search]', 'cloud c'); await look('wanted-search'); await page.fill('[data-f=search]', ''); await look('wanted', { first: true });
       await page.locator('.wanted-row [data-act=row]').nth(1).click({ position: { x: 6, y: 6 } }); await look('wanted-open');
@@ -8446,7 +8451,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       const RULES = ['p1Sideways', 'a2Controls', 'a2Bordered', 'a1Primary', 'f1Filled', 'p2Rest', 'p2Open', 'p3First', 'p3Rows', 't2Digit', 't2Label', 's1Status', 'f1Fields', 'a6Taps', 'icons', 'noMore', 'iconName', 'f2Stamps', 'clipped', 'focus', 'subHeads', 'noStrayCircle'];
       const ck = {};
       RULES.forEach((r) => { ck[r] = w.every((x) => !(x.problems[r] || []).length); });
-      ck.screens = w.every((x) => x.screens.length === 21 && x.screens.includes('combined-craft'));
+      ck.screens = w.every((x) => x.screens.length === 22 && x.screens.includes('combined-craft') && x.screens.includes('craft-open-fold'));
       ck.notVacuous = w.every((x) => x.screens.reduce((n, s) => n + (x.fig[s].icons || 0), 0) >= 20 /* was 40: a closed row now draws one icon (owner ruling Q2); 30 are drawn on a phone, 100 at 1,440 px */ && x.screens.reduce((n, s) => n + (x.fig[s].rows || 0), 0) >= 150);
       ck.stampsWhereSectionsAreNotByWay = w.every((x) => (/^phone/.test(x.tag) ? x.combinedOpenStamps > 0 : x.fig.combined.stamps > 0) && x.fig['wanted'].stamps === 0); // batch C (U13): a Wanted row carries no way pill beside its name (the way is in the opened row); the combined view still draws them
       ck.noErrors = w.every((x) => x.errs.length === 0 && x.external.every((u) => u.startsWith('https://universalis.app/')));
@@ -8466,7 +8471,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         await c.ctx.close();
       }
       ck.eachRuleSeenFailing = RULES.every((r) => (seen[r] || []).length > 0 && seen[r].every(Boolean));
-      record('DR1', 'Lists design rules (docs/design-rules.md) measured on every list screen at 1,440 px light and 360 px dark with the real game data: at most 3 controls per row at rest on desktop and 2 on a phone, never more than two bordered buttons side by side outside a sheet footer, at most one primary per row, card, sheet and notice and one filled primary per screen outside sheets and notices, rows at most 64 px at rest (a phone: 96 px, or 140 px for a row with five or more crafters, R5; an opened phone row: 600 px with its fold closed), on a phone the first row at most 273 px below the header (330 px while the "Timed now and next" line shows, P3b; 313 px with the patch notice, P3c; P3a) with 3 rows wholly in view, and 8 rows in view on desktop, the data face only on digits and never on a label, button, select or heading, the status line is a role=status line with links and no button border, no text box or select at rest but the purpose fields, 40 px tap targets on a phone, every crafter and gatherer has its icon with no "+N", no way stamp inside its own section, no sideways scroll; and each rule was broken on purpose once and seen',
+      record('DR1', 'Lists design rules (docs/design-rules.md) measured on every list screen at 1,440 px light and 360 px dark with the real game data: at most 3 controls per row at rest on desktop and 2 on a phone, never more than two bordered buttons side by side outside a sheet footer, at most one primary per row, card, sheet and notice and one filled primary per screen outside sheets and notices, rows at most 64 px at rest (a phone: 96 px, or 140 px for a row with five or more crafters, R5; an opened phone row: 600 px with its fold closed (batch D: a phone lists the crafters of an opened craft row in its fold, so that rule is read on a craft-open-fold screen)), on a phone the first row at most 273 px below the header (330 px while the "Timed now and next" line shows, P3b; 313 px with the patch notice, P3c; P3a) with 3 rows wholly in view, and 8 rows in view on desktop, the data face only on digits and never on a label, button, select or heading, the status line is a role=status line with links and no button border, no text box or select at rest but the purpose fields, 40 px tap targets on a phone, every crafter and gatherer has its icon with no "+N", no way stamp inside its own section, no sideways scroll; and each rule was broken on purpose once and seen',
         Object.values(ck).every(Boolean), { ck, problems: w.map((x) => Object.fromEntries(Object.entries(x.problems).map(([k, v]) => [k, v.slice(0, 6)]))), seen, figures: w.map((x) => x.fig), errors: w.map((x) => x.errs), external: w.map((x) => x.external) });
       void server;
     });
@@ -9484,7 +9489,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       return out;
     });
     const p9Land = (pg) => pg.evaluate(() => { const o = document.querySelector('li.open [data-act=row]'), a = document.activeElement, li = o && o.closest('li'); return { tab: (document.querySelector('.tab[aria-selected=true]') || {}).dataset ? document.querySelector('.tab[aria-selected=true]').dataset.tab : '', item: li ? +li.dataset.item || +(li.dataset.key ? li.dataset.item : 0) : 0, focus: !!o && a === o, open: document.querySelectorAll('li.open').length, wanted: !!(li && li.classList.contains('wanted-row')) }; });
-    const p9Row = async (pg, tab, item, kind) => { await lTab(pg, tab); const li = pg.locator((tab === 'craft' ? '.craft-row' : tab === 'wanted' ? '.wanted-row' : '.get-row') + '[data-item="' + item + '"]').first(); await li.scrollIntoViewIfNeeded(); if (!(await li.evaluate((e) => e.classList.contains('open')))) await li.locator('[data-act=row]').first().click({ position: { x: 6, y: 6 } }); return li; };
+    const p9Row = async (pg, tab, item, kind) => { await lTab(pg, tab); const li = pg.locator((tab === 'craft' ? '.craft-row' : tab === 'wanted' ? '.wanted-row' : '.get-row') + '[data-item="' + item + '"]').first(); await li.scrollIntoViewIfNeeded(); if (!(await li.evaluate((e) => e.classList.contains('open')))) await li.locator('[data-act=row]').first().click({ position: { x: 6, y: 6 } }); if ((await li.locator('.lm-pick').count()) && !(await li.locator('.w-made').count())) await lMore(li); /* V20 (batch D): a row with the recipe picker shows the picker alone, Used in and Made from are in its fold */ return li; };
     const p9Heights = (pg, phone) => pg.evaluate((ph) => {
       const bad = [], rows = [...document.querySelectorAll('.get-row, .craft-row, .wanted-row')];
       rows.forEach((li) => { const lr = li.querySelector('.lr'), h = lr.getBoundingClientRect().height; if (h > (ph ? 96 : 64) + 0.5) bad.push(['rest', li.querySelector('.w-name').textContent.trim(), Math.round(h)]); });
@@ -9844,10 +9849,13 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         li = await p11Open(page, eater); const sp = await p11Text(li, '.drawer .fishf[data-fish=shadow]'); out.eater = sp;
         ck['spearfishing' + tag] = /large shadow, fast swimmer/.test(sp);
         // the merchant's position
-        const grid = async (item) => { const l = await p11Open(page, item); const b = l.locator('.drawer [data-act=pos]'); if (!(await b.count())) return null; await b.first().click(); await page.waitForTimeout(100); const lab = await l.locator('.drawer svg.pos-grid').getAttribute('aria-label').catch(() => null); const vis = await l.locator('.drawer svg.pos-grid').isVisible().catch(() => false); return { lab, vis, txt: await p11Text(l, '.drawer .posbox') }; };
+        const grid = async (item) => { const l = await p11Open(page, item); const b = l.locator('.drawer [data-act=pos]'); if (!(await b.count())) return null; if (!(await l.locator('.drawer svg.pos-grid').count())) { await b.first().click(); await page.waitForTimeout(100); } /* V11 (batch D): from 701 px the grid is open as drawn, so it is opened here only when it is closed */ const lab = await l.locator('.drawer svg.pos-grid').getAttribute('aria-label').catch(() => null); const vis = await l.locator('.drawer svg.pos-grid').isVisible().catch(() => false); return { lab, vis, txt: await p11Text(l, '.drawer .posbox') }; };
         const near = (npc) => { let best = null; Object.keys(LD.aetherytePos).forEach((id) => { const a = LD.aetherytePos[id]; if (a[2] !== npc[1]) return; const d = (a[0] - npc[2]) ** 2 + (a[1] - npc[3]) ** 2; if (!best || d < best.d || (d === best.d && +id < best.id)) best = { d, id: +id, a }; }); return best; };
         const n1 = npcOf(vAe), b1 = near(n1);
-        { const lv = await p11Open(page, vAe), pl = await lv.locator('.drawer .posline').count(); // the position as words: a line of the row from 701 px, behind "Show position" on a phone (the opened row is at its 360 px budget; the position is not connected content)
+        { const lv = await p11Open(page, vAe);
+          // V11 (batch D): from 701 px the grid is open as drawn ("Hide position" is offered); "Hide position" leaves the position as words, a line of the row; a phone has no such line
+          if (tag === '1440') { ck['positionOpenAsDrawn1440'] = (await lv.locator('.drawer svg.pos-grid').count()) === 1 && (await lv.locator('.drawer .posline').count()) === 0 && /Hide position/.test(await p11Text(lv, '.drawer [data-act=pos]')); await lv.locator('.drawer [data-act=pos]').first().click(); await page.waitForTimeout(100); }
+          const pl = await lv.locator('.drawer .posline').count();
           ck['positionLine' + tag] = tag === '1440' ? pl === 1 && (await p11Text(lv, '.drawer .posline')).includes(n1[0] + ' ' + n1[2] + ', ' + n1[3] + ' in ' + n1[1]) && (await p11Text(lv, '.drawer .posline')).includes(b1.a[3]) : pl === 0; }
         const g1 = await grid(vAe); out.vAe = g1;
         ck['gridText' + tag] = !!g1 && g1.txt.includes(n1[2] + ', ' + n1[3]) && g1.txt.includes(n1[1]) && g1.txt.includes(b1.a[3]);
@@ -9875,12 +9883,12 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
           const na = await p11Open(page, A).then((l) => l.locator('.drawer .spots li').count());
           const lb = await p11Open(page, B), nb = await lb.locator('.drawer .spots li').count();
           out.spots = [na, nb, LD.gather[A].length, LD.gather[B].length];
-          ck.moreSpotsOneRow = na === LD.gather[A].length && nb === 3 && na > 3;
+          ck.moreSpotsOneRow = na === LD.gather[A].length && nb === 1 && na > 3; // V10 (batch D): a row names its shown spot and keeps the other spots behind "N more spots" (was the first three)
         }
         seen[tag] = out; errs.push(...real(c.errors)); await c.ctx.close();
       }
       ck.noErrors = errs.length === 0;
-      record('C215', 'Lists page, spots (real data, 1,440 and 360 px): a fish row reads its time, weather, bait, hookset and tug in words (a code with no meaning is not shown; spearfishing says shadow and speed), "Show position" draws a grid with the spot or the merchant and the nearest aetheryte of the zone (or says none is known) and is absent where a coordinate is missing, Sungilt Aethersand is planned as gathering with "Trade instead" moving it to the trade section, and "N more spots" opens only its own row',
+      record('C215', 'Lists page, spots (batch D: from 701 px the position grid is open as drawn and "Hide position" leaves the words, a row names its shown spot and keeps the others behind "N more spots"; real data, 1,440 and 360 px): a fish row reads its time, weather, bait, hookset and tug in words (a code with no meaning is not shown; spearfishing says shadow and speed), "Show position" draws a grid with the spot or the merchant and the nearest aetheryte of the zone (or says none is known) and is absent where a coordinate is missing, Sungilt Aethersand is planned as gathering with "Trade instead" moving it to the trade section, and "N more spots" opens only its own row',
         Object.values(ck).every(Boolean), { ck, seen, errors: errs });
       void server;
     });
@@ -10250,6 +10258,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
           rail: [...document.querySelectorAll('.ltab')].map((b) => [t(b.querySelector('.tl')), t(b.querySelector('.tn')), vis(b.querySelector('.tn'))]), tabCount: (l) => null,
           titles: [...document.querySelectorAll('.sec-title')].map(t), chev: [...document.querySelectorAll('.ol-chap')].map((c) => [c.classList.contains('ol-closed'), c.querySelectorAll('.ol-chev').length, !!c.querySelector('.ol-num .ol-chev')]),
           rows: { get: document.querySelectorAll('.get-row').length, craft: document.querySelectorAll('.craft-row').length, wanted: document.querySelectorAll('.wanted-row').length },
+          chapSum: [...document.querySelectorAll('.cblock:not(.cdone) .ol-sum b')].reduce((n, b) => n + (+b.textContent || 0), 0),
           text: (q('main') || document.body).innerText + ' ' + (hdr ? hdr.innerText : '')
         };
       });
@@ -10265,7 +10274,9 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         await p10Open(page, LONG); await lOpenAll(page); await lSettled(page);
         const okAdd = (m) => !!m.add && m.add.inHeader && !m.add.inBand && m.add.shown && m.add.count === 1 && m.add.label === 'Add an item' && m.add.amtLabel === 'Amount to add' && m.add.button === 'Add' && (!phone || (m.add.top >= m.add.markBottom - 1 && Math.abs(m.add.amtW - 76) <= 2));
         const okBand = (m, tb) => m.kick === KICK[tb] && !!m.h1 && m.h1.text === LONG && m.h1.fits && m.h1.overflow !== 'ellipsis' && /^\d+ wanted items? · /.test(m.state) && /prices: /.test(m.state) && /game data /.test(m.state) && !/…|\.\.\./.test(m.h1.text);
-        const okBlocks = (m, tb) => { const w = m.blocks.map((b) => b[0]); return JSON.stringify(w.filter((x) => WORDS[tb].includes(x))) === JSON.stringify(w) && WORDS[tb].slice(0, tb === 'get' ? 3 : 3).every((x) => w.includes(x)) && (tb !== 'get' || !w.includes('No way') || m.blocks.find((b) => b[0] === 'No way')[1] > 0) && sumOf(m, tb === 'get' ? ['Open now', 'Later', 'No way'] : tb === 'craft' ? ['Can make now', 'Waiting'] : ['Ready', 'To do']) === m.huge; };
+        // R1, R7 (batch D): the blocks count rows and add up to the rows figure of the screen, which is also the number of rows drawn and the rail's count (To get: Open now + Later + No way; To craft: Can make now + Waiting = rows left to craft;
+        // Wanted: Ready + To do + Done = every wanted item, a done one included); changed: To craft was crafts against the huge figure of crafts, Wanted was Ready + To do against the huge figure, which a done item broke
+        const okBlocks = (m, tb) => { const w = m.blocks.map((b) => b[0]); return JSON.stringify(w.filter((x) => WORDS[tb].includes(x))) === JSON.stringify(w) && WORDS[tb].slice(0, tb === 'get' ? 3 : 3).every((x) => w.includes(x)) && (tb !== 'get' || !w.includes('No way') || m.blocks.find((b) => b[0] === 'No way')[1] > 0) && sumOf(m, tb === 'get' ? ['Open now', 'Later', 'No way'] : tb === 'craft' ? ['Can make now', 'Waiting'] : ['Ready', 'To do', 'Done']) === m.huge && (tb === 'get' || m.huge === m.rows[tb]) && (tb !== 'craft' || m.chapSum === m.huge); };
         const okRail = (m, tb) => JSON.stringify(m.rail.map((r) => r[0])) === JSON.stringify(['Your lists', 'To get', 'To craft', 'Wanted']) && m.rail.every((r) => /^\d+$/.test(r[1] || '')) && (phone ? m.rail.every((r) => r[2] === false) : m.rail.every((r) => r[2] === true));
         const mm = {};
         for (const tb of ['get', 'craft', 'wanted']) {
@@ -10277,7 +10288,25 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         }
         const rc = (m, l) => +(m.rail.filter((r) => r[0] === l)[0] || [])[1];
         ck['railCounts' + tag] = rc(mm.get, 'To get') === mm.get.huge && rc(mm.get, 'Your lists') === 2 && rc(mm.craft, 'To craft') === mm.craft.rows.craft && rc(mm.wanted, 'Wanted') === mm.wanted.huge && mm.wanted.huge === mm.wanted.rows.wanted;
-        out.get = { kick: mm.get.kick, state: mm.get.state, blocks: mm.get.blocks, huge: mm.get.huge, rail: mm.get.rail }; out.craft = { blocks: mm.craft.blocks, huge: mm.craft.huge }; out.wanted = { blocks: mm.wanted.blocks, huge: mm.wanted.huge };
+        out.get = { kick: mm.get.kick, state: mm.get.state, blocks: mm.get.blocks, huge: mm.get.huge, rail: mm.get.rail }; out.craft = { blocks: mm.craft.blocks, huge: mm.craft.huge, chapSum: mm.craft.chapSum, rows: mm.craft.rows.craft }; out.wanted = { blocks: mm.wanted.blocks, huge: mm.wanted.huge };
+        ck['railAgreesWithBand' + tag] = rc(mm.craft, 'To craft') === mm.craft.huge && rc(mm.get, 'To get') === mm.get.huge && rc(mm.wanted, 'Wanted') === mm.wanted.huge;
+        // R1: To craft broken once (Can make now one too high), R7: Wanted with a done item (Ready + To do alone is short of the figure) and broken (the Done block read 0)
+        await lTab(page, 'craft'); await lSettled(page); await page.evaluate(() => { const b = document.querySelector('.lhead .ol-sl-ans .ol-sb b'); b.textContent = String(+b.textContent + 1); });
+        ck['craftBlocksSeenFailing' + tag] = okBlocks(await measure(page), 'craft') === false;
+        await lTab(page, 'wanted'); await lSettled(page);
+        { const row = page.locator('.wanted-row[data-item="' + timed2[1][0] + '"]'); await (await lMore(row)).locator('.w-made [data-act=done]').click(); await lSettle(page); await lSettled(page); }
+        const wd = await measure(page); out.wantedDone = { blocks: wd.blocks, huge: wd.huge, rows: wd.rows.wanted };
+        ck['wantedBlocksWithDone' + tag] = okBlocks(wd, 'wanted') && wd.blocks.find((b) => b[0] === 'Done')[1] >= 1 && sumOf(wd, ['Ready', 'To do']) < wd.huge;
+        await page.evaluate(() => { const b = [...document.querySelectorAll('.lhead .ol-sl-ans .ol-sb')].find((x) => /Done/.test(x.textContent)).querySelector('b'); b.textContent = '0'; });
+        ck['wantedBlocksSeenFailing' + tag] = okBlocks(await measure(page), 'wanted') === false;
+        await page.reload(); await lReady(page); await page.waitForSelector('.lhead h1'); await lOpenAll(page);
+        // R4: the name button reads "List settings for <name>" and the heading still gives the list's name
+        const okName = async () => (await page.getByRole('button', { name: 'List settings for ' + LONG, exact: true }).count()) === 1 && (await page.getByRole('heading', { level: 1, name: LONG, exact: true }).count()) === 1;
+        ck['settingsButtonNamed' + tag] = await okName();
+        await page.evaluate(() => { document.querySelector('.lhead h1 [data-act=settings]').setAttribute('aria-label', 'List settings'); }); ck['settingsButtonNamedSeenFailing' + tag] = (await okName()) === false;
+        await page.reload(); await lReady(page); await page.waitForSelector('.lhead h1');
+        await page.evaluate(() => { document.querySelector('.lhead h1').removeAttribute('aria-label'); }); ck['headingNamedSeenFailing' + tag] = (await okName()) === false;
+        await page.reload(); await lReady(page); await page.waitForSelector('.lhead h1');
         // Q1: the list's name, with a small gear, is the control that opens List settings (no bordered button)
         const q1 = () => page.evaluate(() => ({ gear: document.querySelectorAll('.lhead h1 [data-act=settings] svg').length, bordered: document.querySelectorAll('.lhead .lbtn-o, .lhead [data-act=settings].lbtn-o').length, others: document.querySelectorAll('[data-act=settings]').length }));
         const okQ1 = (g) => g.gear === 1 && g.bordered === 0 && g.others === 1;
@@ -10343,7 +10372,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         errs.push(...real(c.errors)); await c.ctx.close();
       }
       ck.noErrors = errs.length === 0;
-      record('C222', 'Lists page, as drawn in the approved mock-ups (real data, 1,440 and 360 px; owner rulings Q1, Q3 and Q6 of 2026-12-01): the add box is in the page header with its labels "Add an item" and "Amount to add" and "Add" (on a phone one row under the mark, amount 76 px) over To get, To craft and Wanted and absent on Your lists, the combined view and the log; the list\'s name with a small gear is the one control for List settings (no bordered button; the sheet holds the unit totals line); the band names its screen ("Still to get:", "Still to craft:", "Wanted on this list:"), shows the whole list name without "..." and the italic line, and its blocks add up to the huge figure (To get: Open now, Later, No way = rows left; To craft: Can make now + Waiting; Wanted: Ready + To do); the rail reads Your lists, To get, To craft, Wanted with row counts (a phone: words only); chapter titles have no "(gil)", a closed chapter holds its chevron left of the numeral; no summed "to earn" figure anywhere and every currency figure is the engine\'s own; on a phone the status bar sits 10 px above the bottom bar and clear of an opened row\'s action line; each assertion was broken once on purpose and seen failing',
+      record('C222', 'Lists page, as drawn in the approved mock-ups (batch D: the blocks count rows and add up to the screen\'s rows figure, a done wanted item included, the name button reads "List settings for <name>"; real data, 1,440 and 360 px; owner rulings Q1, Q3 and Q6 of 2026-12-01): the add box is in the page header with its labels "Add an item" and "Amount to add" and "Add" (on a phone one row under the mark, amount 76 px) over To get, To craft and Wanted and absent on Your lists, the combined view and the log; the list\'s name with a small gear is the one control for List settings (no bordered button; the sheet holds the unit totals line); the band names its screen ("Still to get:", "Still to craft:", "Wanted on this list:"), shows the whole list name without "..." and the italic line, and its blocks add up to the huge figure (To get: Open now, Later, No way = rows left; To craft: Can make now + Waiting; Wanted: Ready + To do); the rail reads Your lists, To get, To craft, Wanted with row counts (a phone: words only); chapter titles have no "(gil)", a closed chapter holds its chevron left of the numeral; no summed "to earn" figure anywhere and every currency figure is the engine\'s own; on a phone the status bar sits 10 px above the bottom bar and clear of an opened row\'s action line; each assertion was broken once on purpose and seen failing',
         Object.values(ck).every(Boolean), { ck, seen, errors: errs });
       void server;
     });
@@ -10375,7 +10404,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       const okFacts = (m, phone) => { const v = m.facts.filter((f) => /get-row/.test(f.cls) && / gil( each)?( · |$)/.test(f.t)); return v.length >= 1 && v.every((f) => (phone ? /^.+ · [\d,]+ gil( · for .+)?$|^[\d,]+ gil( · for .+)?$/ : /^.+ · [\d,]+ gil each( · for .+)?$/).test(f.t.replace(/\s+/g, ' ').trim()) && !/need|purchase/.test(f.t)) && m.link.length > 0 && m.link.every((x) => x === '2px'); };
       for (const [tag, vp] of [['1440', { width: 1440, height: 1000 }], ['360', { width: 360, height: 800 }]]) {
         const phone = tag === '360', c = await p10Page(vp, null, { time: baseN + 14 * HOURN }), page = c.page, out = seen[tag] = {};
-        await p10Seed(page, 'Probe', [[5357, 2], [14268, 2], [44141, 2], [1602, 1], [49294, 1], ...timed2]);
+        await p10Seed(page, 'Probe', [[5357, 2], [14268, 2], [44141, 2], [1602, 1], [49294, 1], [5061, 1], ...timed2]); // 5061 (Darksteel Nugget) has two recipes: the picker row below must exist
         await p10Open(page, 'Probe'); await lOpenAll(page); await lSettled(page);
         const g = await measure(page); out.get = g;
         ck['oneWordBlock' + tag] = okWords(g); ck['haveOfN' + tag] = okHave(g); ck['noButtonsAtRest' + tag] = okNoBtn(g, phone); ck['factsWords' + tag] = okFacts(g, phone); ck['oneRowButton' + tag] = g.one;
@@ -10404,8 +10433,10 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         await lTab(page, 'craft'); await lSettled(page);
         const cm = await measure(page); ck['crafterWordsAndIcon' + tag] = cm.facts.filter((x) => /craft-row/.test(x.cls)).every((x) => /^[A-Z][a-z]+ \d+ · \d+ crafts?/.test(x.t.replace(/\s+/g, ' ').trim())) && cm.icon.length > 0 && cm.icon.every((w) => w >= 12 && w <= 20);
         const multi = page.locator('.craft-row:has([data-act=recipes])').first();
-        if (await multi.count()) { await lOpen(multi); await lSettled(page); ck['pickerListsCrafters' + tag] = (await multi.locator('.lm-rc-opt').count()) >= 2; await lOpen(multi); }
-        else ck['pickerListsCrafters' + tag] = true;
+        // batch D (R3): the seed holds a multi-recipe row, and the check fails when it does not (it used to pass on no row at all); broken copy: the last recipe taken out of the picker
+        const pickerOk = async () => (await multi.count()) >= 1 && (await multi.locator('.lm-rc-opt').count()) >= 2;
+        if (await multi.count()) { await lOpen(multi); await lSettled(page); ck['pickerListsCrafters' + tag] = await pickerOk(); await multi.locator('.lm-rc-opt').last().evaluate((e) => e.remove()); ck['pickerListsCraftersSeenFailing' + tag] = (await pickerOk()) === false; await page.evaluate(() => window.__lists.reload()); await lSettle(page); await lOpen(page.locator('.craft-row:has([data-act=recipes])').first()); }
+        else { ck['pickerListsCrafters' + tag] = false; ck['pickerListsCraftersSeenFailing' + tag] = false; }
         // the opened craft and wanted rows hold Made all / Mark done / Remove in their fold
         const cr = page.locator('.craft-row').first(); await lMore(cr); await lSettled(page);
         ck['craftFold' + tag] = (await cr.locator('.w-made [data-act=made]').count()) >= 1 && (await cr.locator('.w-made [data-act=copy]').count()) === 1 && (await cr.locator('.lr .lbtn-r').count()) === 0;
@@ -10417,7 +10448,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         errs.push(...real(c.errors)); await c.ctx.close();
       }
       ck.noErrors = errs.length === 0;
-      record('C223', 'Lists rows as drawn in the approved mock-ups (real data, 1,440 and 360 px; owner rulings Q2 and Q4 of 2026-12-01): a closed row is the state block with one word and no figure (Buy, Trade, Gather, Open, Later, Done, Market, Earn, Not typed, Other, None, Make, Wait, Book, To do, Ready), the name with the facts in words (merchant "seller, zone · price gil each · for X", never "need N, have M" or "(N purchases)"; the link ink, bold, 2 px underline; a crafter as "Blacksmith 50" with its small icon), the have group "Have", box, "of N" (N is the line\'s need) with minus and plus from 701 px and the box only on a phone, one [data-act=row] button, no Have all / Made / Mark done button at rest, at most 64 px (a phone 96 px); the opened row has two columns from 701 px (Used in left of Price, same top), a phone at most 600 px with the fold closed, Have all, the position button and Trade instead outside the fold and Get it by, the order of ways, Copy name, Made all, Mark done, the amount and Remove inside "More for this item"; each assertion was broken once on purpose and seen failing',
+      record('C223', 'Lists rows as drawn in the approved mock-ups (batch D: the seed holds a row with two recipes, and the picker check fails without one; real data, 1,440 and 360 px; owner rulings Q2 and Q4 of 2026-12-01): a closed row is the state block with one word and no figure (Buy, Trade, Gather, Open, Later, Done, Market, Earn, Not typed, Other, None, Make, Wait, Book, To do, Ready), the name with the facts in words (merchant "seller, zone · price gil each · for X", never "need N, have M" or "(N purchases)"; the link ink, bold, 2 px underline; a crafter as "Blacksmith 50" with its small icon), the have group "Have", box, "of N" (N is the line\'s need) with minus and plus from 701 px and the box only on a phone, one [data-act=row] button, no Have all / Made / Mark done button at rest, at most 64 px (a phone 96 px); the opened row has two columns from 701 px (Used in left of Price, same top), a phone at most 600 px with the fold closed, Have all, the position button and Trade instead outside the fold and Get it by, the order of ways, Copy name, Made all, Mark done, the amount and Remove inside "More for this item"; each assertion was broken once on purpose and seen failing',
         Object.values(ck).every(Boolean), { ck, seen, errors: errs });
       void server;
     });
@@ -10495,23 +10526,41 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         ck['manageTickStoredSeenFailing' + tag] = (await nTicked()) !== 2;
         await brio.locator('.mg-list', { hasText: 'Beta' }).locator('[data-f=tick]').check(); await lSettle(page); await brio.locator('.mg-list', { hasText: 'Gamma' }).locator('[data-f=tick]').check(); await lSettle(page);
         ck['manageTickStored' + tag] = Object.keys((await lStored(page)).prefs.combined || {}).length === 2 && /Combined view \(2\)/.test(await brio.locator('[data-act=combined]').textContent());
-        ck['manageCombinedByKeyboardSeenFailing' + tag] = (await page.locator('.lhead.combined').count()) === 0;
+        // batch D (R3): each of these four assertions is seen failing on a real edited copy of the page (not the same predicate read before the action)
+        const combinedOk = async () => (await page.locator('.lhead.combined').count()) === 1 && (await page.locator('.lsheet').count()) === 0;
+        await brio.locator('[data-act=combined]').evaluate((b) => { b.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); } }, true); }); // broken copy: Enter does nothing on the button
+        await brio.locator('[data-act=combined]').focus(); await page.keyboard.press('Enter'); await page.waitForTimeout(500);
+        ck['manageCombinedByKeyboardSeenFailing' + tag] = (await combinedOk()) === false && (await page.locator('.lsheet.manage-sheet').count()) === 1;
+        await page.evaluate(() => window.__lists.reload()); await lSettle(page); await page.waitForSelector('.manage-sheet [data-f=tick]');
         await brio.locator('[data-act=combined]').focus(); await page.keyboard.press('Enter'); await page.waitForSelector('.lhead.combined', { timeout: 8000 }).catch(() => {});
-        ck['manageCombinedByKeyboard' + tag] = (await page.locator('.lhead.combined').count()) === 1 && (await page.locator('.lsheet').count()) === 0;
+        ck['manageCombinedByKeyboard' + tag] = await combinedOk();
         await page.click('[data-act=back]'); await page.waitForSelector('.list-card');
         await page.click('[data-act=manage]'); await page.waitForSelector('.lsheet.manage-sheet');
-        ck['manageEscapeClosesSeenFailing' + tag] = (await page.locator('.lsheet').count()) === 1;
+        const escOk = async () => (await page.locator('.lsheet').count()) === 0 && (await page.evaluate(() => document.activeElement && document.activeElement.getAttribute('data-act'))) === 'manage';
+        await page.evaluate(() => { window.__noEsc = (e) => { if (e.key === 'Escape') e.stopImmediatePropagation(); }; window.addEventListener('keydown', window.__noEsc, true); }); // broken copy: a capture-phase listener swallows Escape
+        await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+        ck['manageEscapeClosesSeenFailing' + tag] = (await escOk()) === false && (await page.locator('.lsheet').count()) === 1;
+        await page.evaluate(() => window.removeEventListener('keydown', window.__noEsc, true));
         await page.keyboard.press('Escape'); await page.waitForSelector('.lsheet', { state: 'detached' }).catch(() => {});
-        ck['manageEscapeCloses' + tag] = (await page.locator('.lsheet').count()) === 0 && (await page.evaluate(() => document.activeElement && document.activeElement.getAttribute('data-act'))) === 'manage';
+        ck['manageEscapeCloses' + tag] = await escOk();
         await page.click('[data-act=manage]'); await page.waitForSelector('.lsheet.manage-sheet');
         const nLists = async () => Object.keys((await lStored(page)).lists).length;
-        const askOnly = async (name) => { const li = page.locator('.manage-sheet .mg-list', { hasText: name }); const before = await nLists(); await li.locator('button.lk.bad').click(); await page.waitForTimeout(150); return (await li.locator('.ask').count()) === 1 && (await nLists()) === before; };
+        const li = (n) => page.locator('.manage-sheet .mg-list', { hasText: n });
+        const askOnly = async (name) => { const l = li(name), before = await nLists(); await l.locator('button.lk.bad').click(); await page.waitForTimeout(150); return (await l.locator('.ask').count()) === 1 && (await nLists()) === before; };
+        const keepOk = async () => (await nLists()) === 4 && (await li('Beta').count()) === 1;
+        const removeOk = async () => (await nLists()) === 3 && (await li('Beta').count()) === 0;
         ck['removeAsksFirst' + tag] = await askOnly('Beta');
-        ck['removeKeepKeepsSeenFailing' + tag] = (await page.locator('.manage-sheet .ask').count()) === 1;
-        await page.locator('.manage-sheet .mg-list', { hasText: 'Beta' }).locator('[data-act=keep]').click(); ck['removeKeepKeeps' + tag] = (await nLists()) === 4 && (await page.locator('.manage-sheet .mg-list', { hasText: 'Beta' }).count()) === 1;
-        await askOnly('Beta'); ck['removeRemovesSeenFailing' + tag] = (await nLists()) !== 3;
-        await page.locator('.manage-sheet .mg-list', { hasText: 'Beta' }).locator('[data-act=remove-list]').click(); await lSettle(page);
-        ck['removeRemoves' + tag] = (await nLists()) === 3 && (await page.locator('.manage-sheet .mg-list', { hasText: 'Beta' }).count()) === 0;
+        // broken copy of Keep: its button removes the list (tried on Gamma, which is made again afterwards)
+        await askOnly('Gamma'); await li('Gamma').locator('.cfoot .lk').evaluate((b) => b.setAttribute('data-act', 'remove-list')); await li('Gamma').locator('.cfoot .lk').click(); await lSettle(page); await page.waitForTimeout(150);
+        ck['removeKeepKeepsSeenFailing' + tag] = (await keepOk()) === false && (await nLists()) === 3;
+        await lSeedLists(page, [{ name: 'Gamma', charId: 'c2', items: [[5056, 1]] }]); await page.waitForSelector('.manage-sheet .mg-list:has-text("Gamma")');
+        await askOnly('Beta'); await li('Beta').locator('.cfoot .lk').click(); await page.waitForTimeout(150);
+        ck['removeKeepKeeps' + tag] = await keepOk();
+        // broken copy of Remove: its button only keeps
+        await askOnly('Beta'); await li('Beta').locator('button.lbtn-o.bad').evaluate((b) => b.setAttribute('data-act', 'keep')); await li('Beta').locator('button.lbtn-o.bad').click(); await lSettle(page); await page.waitForTimeout(150);
+        ck['removeRemovesSeenFailing' + tag] = (await removeOk()) === false && (await nLists()) === 4;
+        await askOnly('Beta'); await li('Beta').locator('button.lbtn-o.bad').click(); await lSettle(page);
+        ck['removeRemoves' + tag] = await removeOk();
         // broken copy: the question removed (the button removes at once) is seen failing
         await page.evaluate(() => { [...document.querySelectorAll('.manage-sheet .mg-list')].find((l) => /Gamma/.test(l.textContent)).querySelector('button.lk.bad').setAttribute('data-act', 'remove-list'); });
         ck['removeAsksFirstSeenFailing' + tag] = (await askOnly('Gamma')) === false;
@@ -10572,6 +10621,11 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         const ready = page.locator('.wanted-row[data-item="5056"][data-q="nq"]'), readyKey = await ready.getAttribute('data-key');
         const doneKeys = async () => Object.entries((await lStored(page)).targets).filter(([, t]) => t.done).map(([k]) => k);
         ck['markDoneLinkSeenFailing' + tag] = !(await doneKeys()).includes(readyKey);
+        // R5: "Mark done" is also in the fold of a ready row; broken copy: the fold's button taken out
+        await lMore(ready); const foldDone = () => ready.locator('.w-made [data-act=done]').count();
+        ck['markDoneInFoldWhenReady' + tag] = (await foldDone()) === 1 && (await ready.locator('.lr .who [data-act=done]').count()) === 1;
+        await ready.locator('.w-made [data-act=done]').evaluate((b) => b.remove()); ck['markDoneInFoldWhenReadySeenFailing' + tag] = (await foldDone()) !== 1;
+        await page.evaluate(() => window.__lists.reload()); await lSettle(page);
         await ready.locator('.lr .who [data-act=done]').click(); await lSettle(page);
         ck['markDoneLink' + tag] = (await doneKeys()).includes(readyKey) && (await page.locator('.wanted-row[data-key="' + readyKey + '"] .lr > .ol-sb').textContent()).trim() === 'Done';
         const todo = page.locator('.wanted-row[data-item="5357"]'), todoKey = await todo.getAttribute('data-key');
@@ -10591,11 +10645,180 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         ck['mustCraftStockEditsSeenFailing' + tag] = ((await lStored(page)).have['c1.5061'] || {}).nq !== 3;
         await must.locator('.w-made [data-f=have]').fill('3'); await must.locator('.w-made [data-f=have]').press('Tab'); await lSettle(page);
         ck['mustCraftStockEdits' + tag] = ((await lStored(page)).have['c1.5061'] || {}).nq === 3;
+        // R6: the stock in the fold is minus, box, plus at every width; plus and minus change the stored count by one; broken copy: the minus taken out
+        const stp = (a) => must.locator('.w-made .stepper [data-act=' + a + ']');
+        const stored5061 = async () => ((await lStored(page)).have['c1.5061'] || {}).nq;
+        const stepOk = async () => { const before = await stored5061(); if ((await stp('plus').count()) !== 1 || (await stp('minus').count()) !== 1) return false; await stp('plus').click(); await lSettle(page); const up = await stored5061(); await stp('minus').click(); await lSettle(page); return up === before + 1 && (await stored5061()) === before; };
+        ck['mustCraftStockSteps' + tag] = await stepOk();
+        await page.evaluate(() => { document.querySelector('.wanted-row[data-item="5061"] .w-made [data-act=minus]').remove(); }); ck['mustCraftStockStepsSeenFailing' + tag] = (await stepOk()) === false;
         await page.evaluate(() => { document.querySelector('.wanted-row[data-item="5061"] .w-made [data-f=have]').remove(); }); ck['mustCraftStockSeenFailing' + tag] = (await inFold()) === 0;
         errs.push(...real(c.errors)); await c.ctx.close();
       }
       ck.noErrors = errs.length === 0;
-      record('C224', 'Lists To craft, Wanted and Your lists as drawn in the approved mock-ups (batch C: U12, U13, U14; owner rulings Q2, Q4, Q5; real data, 1,440 and 360 px): To craft rows read Make, Wait, Done or Book only (a row whose materials are all typed reads Make), a chapter block says "N Left" and a later chapter "N crafts for the job, after what they need.", no book, Expert, Specialist or stars stamp beside a name and a master book not ticked is the block "Book" with the facts beginning "Book not ticked: <book>"; Wanted rows read To do, Ready or Done with no way pill, the quality words in the facts, "Mark done" a link on a ready row only (and it works), a to-do row marked done through the fold, the chapter block "N To do"; the typed stock of a must-craft wanted item (its row shows a crafted bar) is edited in the opened row\'s fold and saved; Your lists: each row a word, "{n} items wanted, {r} ready · made <date>", the rows to get (the figure of that list\'s To get), "Open" (one button, opening on To get), the band "Left on every list:" with the sum of the rows and Ready, Going, Done, a chapter block "N Lists", one "New list" seal with the links "From the crafting log" and "Manage lists", every ledger reaching the content width at 1,440 px; the "Manage lists" sheet has Combined view (by keyboard too), In combined view and Remove list, which asks first, and Escape closes it; each assertion was broken once on purpose and seen failing',
+      record('C224', 'Lists To craft, Wanted and Your lists as drawn in the approved mock-ups (batch C: U12, U13, U14; owner rulings Q2, Q4, Q5; batch D: "Mark done" also in the fold of a ready row, a must-craft row\'s stock in the fold is minus, box, plus, the manage sheet\'s Escape, Keep, Remove and Combined view by keyboard are each seen failing on a real edited copy; real data, 1,440 and 360 px): To craft rows read Make, Wait, Done or Book only (a row whose materials are all typed reads Make), a chapter block says "N Left" and a later chapter "N crafts for the job, after what they need.", no book, Expert, Specialist or stars stamp beside a name and a master book not ticked is the block "Book" with the facts beginning "Book not ticked: <book>"; Wanted rows read To do, Ready or Done with no way pill, the quality words in the facts, "Mark done" a link on a ready row only (and it works), a to-do row marked done through the fold, the chapter block "N To do"; the typed stock of a must-craft wanted item (its row shows a crafted bar) is edited in the opened row\'s fold and saved; Your lists: each row a word, "{n} items wanted, {r} ready · made <date>", the rows to get (the figure of that list\'s To get), "Open" (one button, opening on To get), the band "Left on every list:" with the sum of the rows and Ready, Going, Done, a chapter block "N Lists", one "New list" seal with the links "From the crafting log" and "Manage lists", every ledger reaching the content width at 1,440 px; the "Manage lists" sheet has Combined view (by keyboard too), In combined view and Remove list, which asks first, and Escape closes it; each assertion was broken once on purpose and seen failing',
+        Object.values(ck).every(Boolean), { ck, seen, errors: errs });
+      void server;
+    });
+
+    // ── C225 (match-the-mock-ups batch D1: R2, R4, R5 to R7, R9a, R9b, V10, V11, V13, V19, V20; R1 and R7 are in C222, R3 in C223 and C224) Opened rows over every list of the DR1 seed, the header add box, the cursor, the alarm switch, the position grid, the craft row's have box,
+    //    the "updated" tag and the recipe picker row, real data, 1,440 and 360 px. Each assertion is shown failing on a broken copy made in the page. ──
+    await guard('C225', async () => {
+      const server = await start(PORT5), ck = {}, seen = {}, errs = [];
+      const DAYN = 4200000, HOURN = 175000, baseN = 400000 * DAYN, fixed = baseN + 14 * HOURN;
+      const timed1 = Object.keys(LD.gather).map(Number).filter((i) => LDplain(i) && !LD.sellers[i] && !LD.trades[i] && LD.gather[i][0][0] !== 2 && LD.gather[i].length === 1 && LD.gather[i][0][7].length && LD.gather[i][0][8] > 0 && !(LD.items[i][1] & 8))[0];
+      const manySpots = Object.keys(LD.gather).map(Number).filter((i) => LDplain(i) && !LD.sellers[i] && !LD.trades[i] && LD.gather[i].length >= 4 && LD.gather[i][0][0] !== 2)[0];
+      const nuggetRec = Object.keys(LD.recipes).filter((k) => LD.recipes[k][0] === 5061).sort((a, b) => LD.recipes[a][3] - LD.recipes[b][3] || a - b)[0], ore = LD.recipes[nuggetRec][5][0][0];
+      ck.picked = !!timed1 && !!manySpots && !!ore && LD.items[5061][0] === 'Darksteel Nugget';
+      for (const [tag, vp, scheme] of [['1440', { width: 1440, height: 1000 }, 'light'], ['360', { width: 360, height: 800 }, 'dark']]) {
+        const phone = tag === '360', out = seen[tag] = {};
+        // ---- R2 and V11 over every list of the DR1 seed: each craft and wanted row opened one by one (fold closed), the tallest reported; the position grid as drawn ----
+        {
+          const { c, page } = await dr1Page(vp, scheme, null, fixed);
+          await dr1Seed(page); await page.waitForSelector('.list-card');
+          const openOne = async (rk) => {
+            const b = page.locator('[data-act=row][data-rk="' + rk + '"]'); await b.scrollIntoViewIfNeeded(); await b.click({ position: { x: 6, y: 6 } }); await page.waitForTimeout(40);
+            return page.evaluate((k) => { const li = [...document.querySelectorAll('[data-act=row]')].find((x) => x.dataset.rk === k).closest('li'), a = li.querySelector('.drawer [data-act=pos]');
+              return { h: Math.round(li.getBoundingClientRect().height), outside: li.querySelectorAll('.drawer .lm-l .rfacts, .drawer .lm-l .w-crafters').length, pos: a ? { open: a.getAttribute('aria-expanded') === 'true', box: li.querySelectorAll('.drawer .posbox').length } : null }; }, rk);
+          };
+          const closeOne = (rk) => page.locator('[data-act=row][data-rk="' + rk + '"]').click({ position: { x: 6, y: 6 } });
+          const heights = [], outsideRows = [], posRows = []; let firstCraft = null;
+          for (const name of ['Plan', 'Bought', 'Weaving']) {
+            await lOpenList(page, name, 'craft');
+            for (const tb of ['craft', 'wanted']) {
+              await lTab(page, tb); await lSettled(page);
+              for (let i = 0; i < 6 && (await page.locator('[data-act=showall]').count()); i++) { await page.locator('[data-act=showall]').first().click(); await page.waitForTimeout(80); }
+              const rks = await page.evaluate((s) => [...document.querySelectorAll(s + ' [data-act=row]')].map((o) => o.dataset.rk), tb === 'craft' ? '.craft-row' : '.wanted-row');
+              if (name === 'Plan' && tb === 'craft') firstCraft = rks[0];
+              for (const rk of rks) { const r = await openOne(rk); heights.push({ list: name, tab: tb, rk, h: r.h }); outsideRows.push({ rk, n: r.outside }); await closeOne(rk); }
+            }
+            if (name === 'Plan') {
+              await lTab(page, 'get'); await lOpenAll(page); await lSettled(page);
+              const rks = await page.evaluate(() => [...document.querySelectorAll('.get-row [data-act=row]')].map((o) => o.dataset.rk));
+              for (const rk of rks) {
+                const r = await openOne(rk);
+                if (r.pos) { const e = { rk, open: r.pos.open, box: r.pos.box, h: r.h }; if (phone && !r.pos.open) { await page.locator('li.open .drawer [data-act=pos]').click(); await page.waitForTimeout(60); e.hOpened = await page.evaluate(() => Math.round(document.querySelector('li.open').getBoundingClientRect().height)); } posRows.push(e); }
+                await closeOne(rk);
+              }
+            }
+          }
+          const tallest = heights.reduce((a, x) => (x.h > a.h ? x : a), { h: 0 });
+          out.rows = heights.length; out.tallest = tallest; out.over560 = heights.filter((x) => x.h > 560).length; out.posRows = posRows; out.outside = outsideRows.filter((x) => x.n > 0).length;
+          const okH = (hs) => hs.length >= 12 && hs.every((x) => x.h <= 600);
+          ck['rowsSeen' + tag] = heights.length >= 12 && new Set(heights.map((x) => x.list)).size === 3 && heights.some((x) => x.tab === 'craft') && heights.some((x) => x.tab === 'wanted');
+          ck['openedRowsAtMost600' + tag] = !phone || okH(heights);
+          ck['openedRowsAtMost560' + tag] = !phone || out.over560 === 0;
+          // broken copy: one opened row made 700 px tall
+          { await lOpenList(page, 'Plan', 'craft'); await lTab(page, 'craft'); await lSettled(page); await openOne(firstCraft); await page.evaluate(() => { document.querySelector('li.open .drawer').style.minHeight = '700px'; });
+            const h = await page.evaluate(() => Math.round(document.querySelector('li.open').getBoundingClientRect().height)); ck['openedRowsSeenFailing' + tag] = okH(heights.map((x, i) => (i === 0 ? { h } : x))) === false && h > 600; }
+          // R2: the recipe's facts and the crafters are in the fold on a phone, in the row from 701 px; broken copy: the facts put back into the row (phone) or taken out of it (1,440)
+          const okFacts = (n) => (phone ? n === 0 : n >= 1);
+          const withFacts = outsideRows.find((x) => x.n > 0);
+          ck['factsInFold' + tag] = phone ? outsideRows.every((x) => x.n === 0) : outsideRows.some((x) => x.n > 0) && okFacts(withFacts.n);
+          {
+            const rk = phone ? firstCraft : (withFacts || {}).rk;
+            await lOpenList(page, 'Plan', 'craft'); await lTab(page, 'craft'); await lSettled(page); const r0 = await openOne(rk);
+            const n1 = await page.evaluate((ph) => { const l = document.querySelector('li.open .drawer .lm-l'); if (ph) { const p = document.createElement('p'); p.className = 'why rfacts'; p.textContent = 'Needs Master Blacksmith I.'; l.appendChild(p); } else l.querySelectorAll('.rfacts, .w-crafters').forEach((e) => e.remove()); return document.querySelectorAll('li.open .drawer .lm-l .rfacts, li.open .drawer .lm-l .w-crafters').length; }, phone);
+            ck['factsInFoldSeenFailing' + tag] = okFacts(r0.outside) === true && okFacts(n1) === false;
+          }
+          const okPos = (rows) => rows.length >= 3 && (phone ? rows.every((r) => (r.open ? r.h <= 560 && r.box === 1 : r.hOpened > 560 && r.box === 0)) && rows.some((r) => r.open) : rows.every((r) => r.open && r.box === 1));
+          ck['positionAsDrawn' + tag] = okPos(posRows);
+          // broken copy: a row with its grid open made too tall (a phone), the grid taken out of a row (from 701 px)
+          {
+            await lOpenList(page, 'Plan', 'get'); await lOpenAll(page); await lSettled(page);
+            const ex = posRows.find((r) => r.open); const r1 = await openOne(ex.rk);
+            const e2 = await page.evaluate((ph) => { if (ph) document.querySelector('li.open .drawer').style.minHeight = '700px'; else document.querySelectorAll('li.open .posbox').forEach((e) => e.remove()); return { h: Math.round(document.querySelector('li.open').getBoundingClientRect().height), box: document.querySelectorAll('li.open .drawer .posbox').length }; }, phone);
+            ck['positionAsDrawnSeenFailing' + tag] = r1.pos.open === true && okPos(posRows.map((r) => (r.rk === ex.rk ? Object.assign({}, r, { h: e2.h, box: e2.box }) : r))) === false;
+          }
+          out.errs = real(c.errors); errs.push(...out.errs); await c.ctx.close();
+        }
+        // ---- one page of its own: the header add box, the cursor, the alarm switch, the spots, the craft row's have box, the "updated" tag, the recipe picker row ----
+        {
+          const c = await p10Page(vp, null, { time: fixed }), page = c.page;
+          await p10Seed(page, 'Adder', [[5357, 1]]); await p10Seed(page, 'Probe', [[timed1, 1], [manySpots, 1], [5357, 1]]); await lSeedLists(page, [{ name: 'Craft', items: [[5061, 40], [5061, 2, { make: true }]] }]);
+          const nTargets = async () => Object.keys((await lStored(page)).targets).length;
+          const addState = () => page.evaluate(() => ({ q: document.getElementById('addq').value, note: document.getElementById('lstatus').textContent, focus: document.activeElement === document.getElementById('addq') }));
+          // R9a: a wrong amount is said and the typed name stays; a right amount adds and clears the name (and keeps the cursor)
+          await p10Open(page, 'Adder'); await lSettled(page);
+          let n0 = await nTargets();
+          await page.fill('#addq', 'Mythril Ingot'); await page.fill('#addn', 'abc'); await page.press('#addq', 'Enter'); await page.waitForTimeout(300);
+          const okBad = async () => { const s2 = await addState(); return (await nTargets()) === n0 && s2.q === 'Mythril Ingot' && /amount can be 1 to 99,999/.test(s2.note); };
+          ck['addWrongAmountKeepsName' + tag] = await okBad();
+          await page.evaluate(() => { document.getElementById('addq').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.target.value = ''; e.target.dispatchEvent(new Event('input')); } }, true); }); // broken copy: the box is emptied before the amount is judged
+          await page.press('#addq', 'Enter'); await page.waitForTimeout(300);
+          ck['addWrongAmountSeenFailing' + tag] = (await okBad()) === false;
+          await page.reload(); await lReady(page); await page.waitForSelector('#addq:visible');
+          n0 = await nTargets();
+          const okGood = async () => { const s2 = await addState(); return (await nTargets()) === n0 + 1 && s2.q === '' && s2.focus; };
+          await page.fill('#addq', 'Mythril Ingot'); await page.fill('#addn', '2'); await page.evaluate(() => { document.getElementById('addq').addEventListener('keydown', (e) => { if (e.key === 'Enter') e.stopImmediatePropagation(); }, true); }); // broken copy: Enter does nothing
+          await page.press('#addq', 'Enter'); await page.waitForTimeout(400); ck['addRightAmountSeenFailing' + tag] = (await okGood()) === false;
+          await page.reload(); await lReady(page); await page.waitForSelector('#addq:visible');
+          await page.fill('#addq', 'Mythril Ingot'); await page.fill('#addn', '2'); await page.press('#addq', 'Enter'); await lSettle(page); await page.waitForTimeout(300);
+          ck['addRightAmountClearsName' + tag] = await okGood();
+          // R9b: the name and facts are not a pointer from 701 px (the chevron is); on a phone the row's own button lies over them
+          await p10Open(page, 'Probe'); await lOpenAll(page); await lSettled(page);
+          const cur = () => page.evaluate(() => { const li = document.querySelector('.get-row'); li.scrollIntoView({ block: 'center' }); const w = li.querySelector('.who'), r = w.querySelector('.nm').getBoundingClientRect(), top = document.elementFromPoint(r.left + 4, r.top + r.height / 2); return { who: getComputedStyle(w).cursor, top: top ? getComputedStyle(top).cursor : null, topIsRowBtn: !!top && !!top.closest('[data-act=row]'), btn: getComputedStyle(li.querySelector('[data-act=row]')).cursor }; });
+          const okCur = (m) => (phone ? m.top === 'pointer' && m.topIsRowBtn : m.who !== 'pointer' && m.btn === 'pointer');
+          const cur0 = await cur(); out.cursor = cur0; ck['cursorWhereItOpens' + tag] = okCur(cur0);
+          await page.evaluate((ph) => { const s = document.createElement('style'); s.textContent = ph ? '.lines .lr .rowbtn { pointer-events: none !important; }' : '.who { cursor: pointer !important; }'; document.head.appendChild(s); }, phone); ck['cursorSeenFailing' + tag] = okCur(await cur()) === false;
+          await page.reload(); await lReady(page); await page.waitForSelector('.tab-get'); await lOpenAll(page); await lSettled(page);
+          // V10: the alarm is a switch (role, aria-checked, the stored value); a row names its shown spot and keeps the other spots behind "N more spots"
+          await p11Open(page, timed1);
+          const sw = () => page.evaluate((it) => { const i = document.querySelector('.drawer input[data-f=alarm][data-item="' + it + '"]'), t = document.querySelector('.drawer .alarm-sw .al-sw'), r = t && t.getBoundingClientRect();
+            return i ? { role: i.getAttribute('role'), aria: i.getAttribute('aria-checked'), checked: i.checked, w: r ? Math.round(r.width) : 0, h: r ? Math.round(r.height) : 0, on: !!__lists.alarms().on[it], stored: (() => { try { return !!JSON.parse(localStorage.getItem('eveniunt-lists-ui')).alarms[it]; } catch (e) { return false; } })() } : null; }, timed1);
+          const okSw = (m, on) => !!m && m.role === 'switch' && m.aria === String(on) && m.checked === on && m.w === 44 && m.h === 24 && m.on === on && m.stored === on;
+          ck['alarmSwitchOff' + tag] = okSw(await sw(), false);
+          await page.locator('.drawer input[data-f=alarm]').click(); await page.waitForTimeout(150); ck['alarmSwitchOn' + tag] = okSw(await sw(), true);
+          await page.evaluate(() => document.querySelector('.drawer input[data-f=alarm]').removeAttribute('aria-checked')); ck['alarmSwitchSeenFailing' + tag] = okSw(await sw(), true) === false; // broken copy: no aria-checked
+          await page.locator('.drawer input[data-f=alarm]').click(); await page.waitForTimeout(150); ck['alarmSwitchOffAgain' + tag] = okSw(await sw(), false); // off again: aria-checked and the stored value follow
+          const lm = await p11Open(page, manySpots);
+          const spots = () => lm.locator('.drawer .spots li').count();
+          const okSpots = async () => (await spots()) === 1 && /^\d+ more spots?$/.test((await lm.locator('.drawer [data-act=spots]').first().textContent()).trim());
+          ck['oneNodeLine' + tag] = await okSpots();
+          await lm.locator('.drawer [data-act=spots]').first().click(); await page.waitForTimeout(100); out.spotsAll = await spots(); ck['moreSpotsLink' + tag] = out.spotsAll === LD.gather[manySpots].length;
+          ck['oneNodeLineSeenFailing' + tag] = (await okSpots()) === false; // the link opened: every node is listed again, so the one-line predicate fails
+          // V13, V20, V19 on the list "Craft": Darksteel Nugget (two recipes) wanted 40 and must-craft 2
+          await p10Open(page, 'Craft'); await lTab(page, 'craft'); await lSettled(page);
+          const row = page.locator('.craft-row[data-item="5061"]:has(.hv)').first(), lkey = await row.getAttribute('data-lk');
+          const boxOf = () => row.locator('.lr .hv input[data-f=have]'), stock = async () => ((await lStored(page)).have['u.5061'] || {}).nq || 0;
+          const need = await page.evaluate((k) => __lists.plan('u').lines[k].need, lkey);
+          out.box = { n: await boxOf().count(), vis: await boxOf().isVisible(), of: (await row.locator('.lr .hv .of').textContent()).trim(), need, progHave: await page.locator('.craft-row:has(.prog) .lr [data-f=have]').count(), prog: await page.locator('.craft-row:has(.prog)').count() };
+          ck['craftRowHasBox' + tag] = out.box.n === 1 && out.box.vis && out.box.of === 'of ' + need && out.box.progHave === 0 && out.box.prog >= 1;
+          await boxOf().fill('2'); await boxOf().press('Tab'); await lSettle(page); const s2 = await stock();
+          await lMore(row); await row.locator('.w-made [data-act=made][data-crafts="1"]').click(); await lSettle(page); await lSettled(page);
+          const s3 = await stock(), okBox = async () => (await boxOf().inputValue()) === String(await stock());
+          out.stock = [s2, s3]; ck['craftBoxIsTheStock' + tag] = s2 === 2 && s3 > 2 && (await okBox());
+          await boxOf().evaluate((e) => { e.value = '999'; }); ck['craftBoxIsTheStockSeenFailing' + tag] = (await okBox()) === false;
+          // V20: a row with the recipe picker shows the picker alone; the rest is in the fold (craft and wanted rows)
+          const pickerAlone = async (r) => r.evaluate((li) => { const d = li.querySelector('.drawer'), loose = [...d.querySelectorAll('.lm-cols .why, .lm-cols [data-conn], .lm-cols .price-open, .lm-cols .rfacts')].filter((e) => !e.closest('.w-made')); return { pick: d.querySelectorAll('.lm-pick').length, recipes: d.querySelectorAll('.lm-rc-opt').length, loose: loose.length, cols: (d.querySelector('.lm-cols').textContent || '').trim().length }; });
+          const okPick = (m) => m.pick === 1 && m.recipes >= 2 && m.loose === 0 && m.cols === 0;
+          const pr = page.locator('.craft-row[data-item="5061"]:has([data-act=recipes])').first(); await lOpen(pr); await lSettled(page);
+          const pm = await pickerAlone(pr); out.pick = pm; ck['pickerRowAlone' + tag] = okPick(pm);
+          await lMore(pr); const foldTxt = await pr.locator('.w-made').textContent(); ck['pickerRowRestInFold' + tag] = /Crafted by/.test(foldTxt) && (await pr.locator('.w-made [data-conn]').count()) >= 1 && (await pr.locator('.w-made [data-act=made]').count()) >= 1;
+          await page.evaluate(() => { const p = document.createElement('p'); p.className = 'why'; p.textContent = 'Crafted by Blacksmith, level 50.'; document.querySelector('li.open .lm-l').appendChild(p); }); ck['pickerRowAloneSeenFailing' + tag] = okPick(await pickerAlone(pr)) === false;
+          await lTab(page, 'wanted'); await lSettled(page);
+          const wr = page.locator('.wanted-row[data-item="5061"]:has([data-act=recipes])').first(); await lOpen(wr); await lSettled(page);
+          const wm = await pickerAlone(wr); ck['wantedPickerRowAlone' + tag] = okPick(wm);
+          await lMore(wr); ck['wantedPickerRowRestInFold' + tag] = /Crafted by/.test(await wr.locator('.w-made').textContent());
+          await page.evaluate(() => { const p = document.createElement('p'); p.className = 'why'; p.textContent = 'Crafted by Blacksmith, level 50.'; document.querySelector('li.open .lm-l').appendChild(p); }); ck['wantedPickerRowAloneSeenFailing' + tag] = okPick(await pickerAlone(wr)) === false;
+          // V19: an edit marks every row that followed it with "updated" (the rows the status line names), on the other tab too, and not the row that was typed on
+          await page.reload(); await lReady(page); await page.waitForSelector('.tab-wanted, .tab-get, .tab-craft');
+          await lTab(page, 'get'); await lOpenAll(page); await lSettled(page);
+          const orow = page.locator('.get-row[data-item="' + ore + '"]').first(); const ob = orow.locator('.lr input[data-f=have]').first();
+          await ob.fill('999'); await ob.press('Tab'); await lSettle(page); await lSettled(page);
+          const tagged = async () => { const r = {}; for (const tb of ['get', 'craft', 'wanted']) { await lTab(page, tb); await lSettled(page); r[tb] = await page.evaluate(() => [...document.querySelectorAll('.get-row, .craft-row, .wanted-row')].filter((li) => li.querySelector('.who .upd')).map((li) => (li.querySelector('.who .nm').textContent.trim() + (li.classList.contains('wanted-row') ? ' (wanted)' : '')))); } return r; };
+          const follow = await page.evaluate(() => { const e = document.querySelector('#lstatus .follow'); return e ? e.textContent : ''; });
+          const tg = await tagged(), named = (/followed: (.*)\.$/.exec(follow) || [])[1] ? /followed: (.*)\.$/.exec(follow)[1].split(', ') : [];
+          out.updated = { follow, tg };
+          const okUpd = (t, nm) => { const all = [...new Set([].concat(t.get, t.craft, t.wanted))]; return nm.length >= 1 && !/ more$/.test(nm[nm.length - 1]) && nm.every((x) => all.includes(x)) && all.every((x) => nm.includes(x)) && !all.includes(LD.items[ore][0]); };
+          ck['updatedTagsFollowedRows' + tag] = okUpd(tg, named) && tg.craft.includes('Darksteel Nugget');
+          await lTab(page, 'craft'); await lSettled(page); await page.evaluate(() => { document.querySelectorAll('.craft-row .who .upd').forEach((e) => e.remove()); }); // broken copy: the tags taken off the To craft rows (read on that screen, with no redraw in between)
+          const craftNow = await page.evaluate(() => [...document.querySelectorAll('.craft-row')].filter((li) => li.querySelector('.who .upd')).map((li) => li.querySelector('.who .nm').textContent.trim())), tg2 = Object.assign({}, tg, { craft: craftNow });
+          ck['updatedTagsSeenFailing' + tag] = (okUpd(tg2, named) && tg2.craft.includes('Darksteel Nugget')) === false;
+          errs.push(...real(c.errors)); await c.ctx.close();
+        }
+      }
+      ck.noErrors = errs.length === 0;
+      record('C225', 'Lists, batch D1 of the match-the-mock-ups work (R2, R4 to R7, R9, V10, V11, V13, V19, V20; real data, 1,440 and 360 px): every craft and wanted row of the three lists of the DR1 seed, opened one by one with the fold closed, stays within 600 px on a phone (the tallest is recorded; none is above 560 px) and the recipe facts and crafters are in the fold on a phone and in the row from 701 px; the position grid is open as drawn from 701 px and on a phone opens only where the row stays within 560 px; the header add box says a wrong amount and keeps the typed name, and clears it only after a right amount adds; the name and facts are not a pointer from 701 px and a phone\'s row button covers them; the alarm is a switch (role, aria-checked, the stored value) and a row names its shown spot with the others behind "N more spots"; a craft row has the have box that is the item\'s stock ("Made" adds to it), a must-craft row keeps its crafted bar; a row with the recipe picker shows the picker alone with the rest in the fold; the rows that followed an edit carry "updated" (those the status line names, not the row typed on); each assertion was broken once on purpose and seen failing',
         Object.values(ck).every(Boolean), { ck, seen, errors: errs });
       void server;
     });

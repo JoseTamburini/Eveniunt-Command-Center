@@ -79,7 +79,9 @@
 /* ---- the ledger row of the kit (rows themselves are drawn by the screens; a row has a rest and an opened state) ---- */
 .lr { position: relative; overflow: hidden; display: grid; grid-template-columns: 88px minmax(0, 1fr) 176px 140px; align-items: center; min-height: 56px; background: var(--slip); border-bottom: 1px dashed var(--ink-3); }
 .lr.open { border-bottom: 0; background: var(--w); }
-.opener, .who { position: relative; display: block; width: 100%; min-width: 0; align-self: stretch; padding: 4px 12px 4px 14px; font: inherit; color: inherit; background: transparent; border: 0; text-align: left; cursor: pointer; }
+.opener, .who { position: relative; display: block; width: 100%; min-width: 0; align-self: stretch; padding: 4px 12px 4px 14px; font: inherit; color: inherit; background: transparent; border: 0; text-align: left; }
+.opener { cursor: pointer; }
+.who { cursor: default; } /* R9b: the name and facts do not open the row from 701 px (the chevron does); a phone's row button lies over them and has its own pointer */
 .opener:focus-visible { outline-offset: -3px; }
 .lchev { width: 14px; height: 14px; fill: none; stroke: var(--ink-2); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .lr.open .lchev { transform: rotate(90deg); }
@@ -810,7 +812,13 @@
 .drawer .src .cn-e + .cn-e::before { content: ", "; }
 .drawer .fishf .cn-h, .drawer .alarm .cn-h, .drawer .trade-alt .cn-h, .drawer .src .cn-h { min-width: 76px; }
 .drawer .alarm-sw { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
-.drawer .alarm-sw input { width: 22px; height: 22px; margin: 0; flex: none; }
+.drawer .alarm-sw { position: relative; min-height: 36px; }
+.drawer .alarm-sw input { position: absolute; z-index: 1; left: 0; top: 50%; width: 44px; height: 24px; margin: -12px 0 0; opacity: 0; cursor: pointer; } /* V10: a switch as drawn; the box is the track's own size and lies over it, so it keeps its tap area */
+.drawer .alarm-sw .al-sw { position: relative; flex: none; width: 44px; height: 24px; border: 2px solid var(--ink); background: var(--paper); box-sizing: border-box; }
+.drawer .alarm-sw .al-sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; background: var(--ink); }
+.drawer .alarm-sw input:checked + .al-sw { background: var(--seal); }
+.drawer .alarm-sw input:checked + .al-sw::after { left: 22px; background: var(--on-seal); }
+.drawer .alarm-sw input:focus-visible + .al-sw { outline: 3px solid var(--seal); outline-offset: 2px; }
 .posbox { display: flex; gap: 12px; align-items: flex-start; margin: 0 0 8px; }
 .pos-grid { width: 120px; height: 120px; flex: none; color: var(--ink); }
 .pos-grid .pg-b { fill: none; stroke: currentColor; stroke-width: 1.2; }
@@ -915,7 +923,9 @@
   .lines .lr > .ol-sb b.ol-w { font-size: 12px; letter-spacing: 0; }
   .lines .lr .lead { display: none; }
   .lines .lr .st-col { display: flex; padding: 0 6px 0 0; position: relative; z-index: 2; }
-  .craft-row .lr .st-col, .wanted-row .lr .st-col:has(.prog) { display: none; }
+  .craft-row .who .l2 { -webkit-line-clamp: 4; } /* V13: the have box takes width from the facts, which may run to four lines (a row is still within 96 px) */
+  .craft-row .lr .who.bk ~ .st-col { display: none; } /* a Book row (a master book not ticked) cannot be made: its warning and facts keep the whole width of a phone's row, so it has no have box there */
+  .craft-row .lr .st-col:has(.prog), .wanted-row .lr .st-col:has(.prog) { display: none; } /* V13: a craft row has its have box on a phone too, as drawn; a crafted bar (must craft) has no room */
   .lr .hv { flex-direction: column; align-items: center; gap: 2px; }
   .lr .hv .hv-lab, .lr .hv .stepper .stp { display: none; }
   .lr .hv .stepper .fld { width: 56px; border-left: 0; border-right: 0; }
@@ -956,7 +966,8 @@
 .mg-list .ltick { margin: 0; min-height: 40px; display: flex; flex-direction: row; align-items: center; gap: 6px; font: 700 12px/1.2 var(--f-body); }
 .mg-list .lk { min-height: 40px; display: inline-flex; align-items: center; }
 .mg-list .cfoot { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 4px 0 8px; }
-.hv-fold { max-width: 160px; }
+.drawer .w-edit .hv-fold { display: flex; align-items: center; gap: 10px; max-width: none; grid-column: 1 / -1; } /* R6: the must-craft row's stock is minus, box, plus (the row itself shows the crafted bar) */
+.drawer .w-edit .hv-fold .stepper { justify-self: start; }
 @media (max-width: 700px) {
   .lcard .rt { position: static; padding: 0; }
   .lcard .rt .open { position: absolute; inset: 0; z-index: 1; width: 100%; height: auto; min-width: 0; padding: 0; background: none; border: 0; }
