@@ -8204,11 +8204,11 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         if (!open) {
           const ctl = all('button, a[href], select, input, textarea', r).filter((c) => !c.closest('.stepper')).length + (all('.stepper', r).length ? 1 : 0);
           if (ctl > (phone ? 2 : 3)) add('a2Controls', ctl + ' controls at rest in ' + nm(r));
-          const many = all('.jset img.jicon', r).length >= 5; // R5 (owner ruling 2026-11-23): a phone row with 5 or more crafters may be 140 px at rest; every other row keeps 96; Lists amendment (owner, 2026-12-01): an opened Lists row on a phone may be up to 480 px (was 360, or 430 with 5 or more crafters)
+          const many = all('.jset img.jicon', r).length >= 5; // R5 (owner ruling 2026-11-23): a phone row with 5 or more crafters may be 140 px at rest; every other row keeps 96; Lists amendment (owner, 2026-12-01): an opened Lists row on a phone may be up to 600 px (owner, 2026-12-01; was 480, before that 360, or 430 with 5 or more crafters)
           if (h > (phone ? (many ? 140.5 : 96.5) : 64.5)) add('p2Rest', Math.round(h) + ' px at rest: ' + nm(r));
         } else {
           const li = r.closest('li'), t = li ? li.getBoundingClientRect().height : h;
-          if (phone && t > 480.5) add('p2Open', Math.round(t) + ' px opened: ' + nm(r));
+          if (phone && t > 600.5) add('p2Open', Math.round(t) + ' px opened: ' + nm(r));
         }
       });
       ['.lr', '.lcard', '.rcard', '.lsheet', '.patch-notice', '.empty-state', '.answer'].forEach((s) => all(s).forEach((c) => { const n = all('.lbtn-r, .lbtn-p', c).length; if (n > 1) add('a1Primary', n + ' primaries in ' + nm(c)); }));
@@ -8387,7 +8387,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       ['a1Primary', "const p = document.querySelectorAll('.get-row .lr:not(.open) .pc')[2]; ['Second', 'Third'].forEach((t) => { const b = document.createElement('button'); b.className = 'lbtn-r'; b.textContent = t; p.appendChild(b); });"], // P8: a phone's row has no primary at rest, so the broken copy adds two
       ['f1Filled', "['One', 'Two'].forEach((t) => { const b = document.createElement('button'); b.className = 'lbtn-p'; b.textContent = t; document.querySelector('.tab-get').prepend(b); });"],
       ['p2Rest', "document.querySelectorAll('.get-row .lr:not(.open)')[3].style.minHeight = '140px';"],
-      ['p2Open', "document.querySelector('.get-row.open .drawer').style.minHeight = '560px';"],
+      ['p2Open', "document.querySelector('.get-row.open .drawer').style.minHeight = '700px';"],
       ['p3First', "const d = document.createElement('div'); d.style.height = '320px'; document.querySelector('.lists-steps').before(d);"],
       ['p3First', "document.querySelectorAll('.patch-notice, .lists-timed').forEach((n) => n.remove()); const r0 = document.querySelector('.lr'), d = document.createElement('div'); d.style.height = Math.max(0, 297 - (r0.getBoundingClientRect().top - document.querySelector('header.ol-hdr').getBoundingClientRect().bottom)) + 'px'; r0.parentElement.before(d);"], // P3c: a notice-less screen whose first row starts at 297 px still fails
       ['p3Rows', "document.querySelector('.tab-get').style.paddingTop = '330px';"],
@@ -8434,7 +8434,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         await c.ctx.close();
       }
       ck.eachRuleSeenFailing = RULES.every((r) => (seen[r] || []).length > 0 && seen[r].every(Boolean));
-      record('DR1', 'Lists design rules (docs/design-rules.md) measured on every list screen at 1,440 px light and 360 px dark with the real game data: at most 3 controls per row at rest on desktop and 2 on a phone, never more than two bordered buttons side by side outside a sheet footer, at most one primary per row, card, sheet and notice and one filled primary per screen outside sheets and notices, rows at most 64 px (96 px on a phone, 480 px opened), the first row within 200 px of the masthead (256 with the steps) and 4 rows in view on a phone (3 with the steps, 8 on desktop), the data face only on digits and never on a label, button, select or heading, the status line is a role=status line with links and no button border, no text box or select at rest but the purpose fields, 40 px tap targets on a phone, every crafter and gatherer has its icon with no "+N", no way stamp inside its own section, no sideways scroll; and each rule was broken on purpose once and seen',
+      record('DR1', 'Lists design rules (docs/design-rules.md) measured on every list screen at 1,440 px light and 360 px dark with the real game data: at most 3 controls per row at rest on desktop and 2 on a phone, never more than two bordered buttons side by side outside a sheet footer, at most one primary per row, card, sheet and notice and one filled primary per screen outside sheets and notices, rows at most 64 px (96 px on a phone, 600 px opened), the first row within 200 px of the masthead (256 with the steps) and 4 rows in view on a phone (3 with the steps, 8 on desktop), the data face only on digits and never on a label, button, select or heading, the status line is a role=status line with links and no button border, no text box or select at rest but the purpose fields, 40 px tap targets on a phone, every crafter and gatherer has its icon with no "+N", no way stamp inside its own section, no sideways scroll; and each rule was broken on purpose once and seen',
         Object.values(ck).every(Boolean), { ck, problems: w.map((x) => Object.fromEntries(Object.entries(x.problems).map(([k, v]) => [k, v.slice(0, 6)]))), seen, figures: w.map((x) => x.fig), errors: w.map((x) => x.errs), external: w.map((x) => x.external) });
       void server;
     });
@@ -9450,12 +9450,12 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
     const p9Heights = (pg, phone) => pg.evaluate((ph) => {
       const bad = [], rows = [...document.querySelectorAll('.get-row, .craft-row, .wanted-row')];
       rows.forEach((li) => { const lr = li.querySelector('.lr'), h = lr.getBoundingClientRect().height; if (h > (ph ? 96 : 64) + 0.5) bad.push(['rest', li.querySelector('.w-name').textContent.trim(), Math.round(h)]); });
-      const op = document.querySelector('li.open'); if (op && ph && op.getBoundingClientRect().height > 480.5) bad.push(['open', op.querySelector('.w-name').textContent.trim(), Math.round(op.getBoundingClientRect().height)]);
+      const op = document.querySelector('li.open'); if (op && ph && op.getBoundingClientRect().height > 600.5) bad.push(['open', op.querySelector('.w-name').textContent.trim(), Math.round(op.getBoundingClientRect().height)]);
       const clipped = [...document.querySelectorAll('.l2 .lfor')].filter((e) => e.offsetParent !== null).filter((e) => { const r = e.getBoundingClientRect(), p = e.closest('.opener').getBoundingClientRect(); return r.width < 20 || r.right > p.right + 1 || r.left < p.left; }).map((e) => e.textContent);
       return { bad, clipped, rows: rows.length };
     }, phone);
 
-    // ── C209 (P9) Connected rows, at 1,440 and 360 px: the facts line ends with its one link ("for Cobalt Ingot", "for 3 crafts", "2 of 5 materials ready", each as the engine's links say); typing stock on a material changes its craft's figures and the wanted item's, with no reload, the status line names the rows that followed and those rows carry "updated" until the next edit (which moves the marks); every "Used in" and "Made from" link of three opened rows lands on its row (switching view) with the keyboard focus on it; rows stay within P2 (96 px phone, 480 px opened) and P4 (64 px). ──
+    // ── C209 (P9) Connected rows, at 1,440 and 360 px: the facts line ends with its one link ("for Cobalt Ingot", "for 3 crafts", "2 of 5 materials ready", each as the engine's links say); typing stock on a material changes its craft's figures and the wanted item's, with no reload, the status line names the rows that followed and those rows carry "updated" until the next edit (which moves the marks); every "Used in" and "Made from" link of three opened rows lands on its row (switching view) with the keyboard focus on it; rows stay within P2 (96 px phone, 600 px opened) and P4 (64 px). ──
     await guard('C209', async () => {
       const server = await start(PORT5), ck = {}, seen = {}, errs = [];
       for (const [tag, vp] of [['1440', { width: 1440, height: 1000 }], ['360', { width: 360, height: 800 }]]) {
@@ -9527,7 +9527,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         errs.push(...real(c.errors)); await c.ctx.close();
       }
       ck.noErrors = errs.length === 0;
-      record('C209', 'Lists page, connected rows (real data, 1,440 and 360 px wide): the facts line ends with the engine\'s link ("for Cobalt Ingot", "for 3 crafts", "2 of 5 materials ready"), typing stock on a material moves its craft\'s figure with no reload, the status line names the rows that followed and they carry "updated" until the next edit moves the marks, every "Used in" and "Made from" link of three opened rows lands on its row (switching view) with the focus on it, and rows keep P2 (96 px phone, 480 px opened, owner 2026-12-01) and P4 (64 px) with the link whole',
+      record('C209', 'Lists page, connected rows (real data, 1,440 and 360 px wide): the facts line ends with the engine\'s link ("for Cobalt Ingot", "for 3 crafts", "2 of 5 materials ready"), typing stock on a material moves its craft\'s figure with no reload, the status line names the rows that followed and they carry "updated" until the next edit moves the marks, every "Used in" and "Made from" link of three opened rows lands on its row (switching view) with the focus on it, and rows keep P2 (96 px phone, 600 px opened, owner 2026-12-01) and P4 (64 px) with the link whole',
         Object.values(ck).every(Boolean), { ck, seen, errors: errs });
       void server;
     });
@@ -9643,10 +9643,10 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       }
       seen.opened = opened;
       ck.merchantRows = opened.length >= 4 && opened.every((o) => o.used); // a merchant row has no materials, so no 'Made from'; a craft row is measured below
-      ck.openedAtMost480 = opened.every((o) => o.h <= 480); // Lists amendment (owner, 2026-12-01): 480 px opened on a phone (was 360)
+      ck.openedAtMost600 = opened.every((o) => o.h <= 600); // Lists amendment (owner, 2026-12-01): 600 px opened on a phone (was 360)
       ck.priceAlwaysShown = opened.every((o) => o.price); ck.noDetailsLink = opened.every((o) => !o.details);
       ck.connectedShownWhereTheyExist = opened.every((o) => o.link === o.used || o.used || !o.link);
-      // a craft row (it has materials): opened, its link, Used in, Made from and price are shown and it is at most 480 px
+      // a craft row (it has materials): opened, its link, Used in, Made from and price are shown and it is at most 600 px
       await lTab(page, 'craft');
       const clks = await page.locator('.craft-row').evaluateAll((a) => a.slice(0, 8).map((e) => e.dataset.lk)), crafts = [];
       for (const k of clks) {
@@ -9657,10 +9657,60 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       }
       seen.crafts = crafts;
       ck.craftRows = crafts.length >= 4 && crafts.every((o) => o.link && o.made) && crafts.some((o) => o.used);
-      ck.craftsAtMost480 = crafts.every((o) => o.h <= 480); // Lists amendment (owner, 2026-12-01)
+      ck.craftsAtMost600 = crafts.every((o) => o.h <= 600); // Lists amendment (owner, 2026-12-01)
       ck.craftMadeInSecondFold = crafts.every((o) => !o.madeShown && !o.closedBtn && o.more) && crafts.every((o) => o.afterMore && o.afterMore.made); // item 2: a phone's closed row has no "Made" button and the opened row shows it only behind "More for this craft"
+      // owner, 2026-12-01: Used in and Made from show 3 names then "and N more"; "Show fewer" returns; the two longest real rows fit 600 px opened with every part in view; "More for this item" holds "Get it by"
+      {
+        const ids = await page.evaluate(() => { const D = __lists.data(), f = (n) => Object.keys(D.items).map(Number).find((i) => D.items[i][0] === n) || 0; return [f('Windspath Water'), f('Mastodon Leather')]; });
+        ck.namedItemsExist = ids.every(Boolean);
+        const state = (li) => li.evaluate((e) => { const u = e.querySelector('[data-conn=used]'), b = u && [...u.querySelectorAll('[data-act=uses]')].find((x) => /^and \d+ more$/.test(x.textContent.trim())); return { names: u ? u.querySelectorAll('.cn-e').length : 0, more: b ? b.textContent.trim() : '', fewer: [...e.querySelectorAll('[data-act=uses]')].some((x) => x.textContent.trim() === 'Show fewer'), h: Math.round(e.getBoundingClientRect().height) }; });
+        const atRestOk = (st) => st.names === 3 && /^and \d+ more$/.test(st.more); // the rule: at rest exactly 3 names and the "and N more" button
+        const capped = { rows: [], long: null };
+        for (const tab of ['get', 'craft']) {
+          await lTab(page, tab);
+          const lks = await page.locator(tab === 'get' ? '.get-row' : '.craft-row').evaluateAll((a) => a.map((e) => e.dataset.lk));
+          for (const k of lks) {
+            if (capped.long) break;
+            const li = page.locator('.' + (tab === 'get' ? 'get-row' : 'craft-row') + '[data-lk="' + k + '"]').first(); await li.scrollIntoViewIfNeeded(); await li.locator('.l1 .w-name').click(); await page.waitForTimeout(60);
+            const st = await state(li);
+            if (st.more) { capped.long = { tab, k, rest: st }; }
+            else await li.locator('.l1 .w-name').click();
+          }
+          if (capped.long) break;
+        }
+        ck.usedCappedRowFound = !!capped.long; seen.capped = capped;
+        if (capped.long) {
+          const li = page.locator('.' + (capped.long.tab === 'get' ? 'get-row' : 'craft-row') + '[data-lk="' + capped.long.k + '"]').first(), n = +capped.long.rest.more.replace(/\D/g, '');
+          ck.usedThreePlusMore = atRestOk(capped.long.rest);
+          await li.locator('[data-conn=used] [data-act=uses]').click(); await page.waitForTimeout(60);
+          const open = await state(li); seen.capped.open = open;
+          ck.usedAllShownGrows = open.names === 3 + n && open.h > capped.long.rest.h && open.fewer;
+          ck.brokenCopyFailsRule = !atRestOk(open); // the broken copy (all names shown at rest) must fail the rule
+          await li.locator('[data-act=uses]', { hasText: 'Show fewer' }).first().click(); await page.waitForTimeout(60);
+          const back = await state(li); seen.capped.back = back; ck.showFewerReturnsToThree = atRestOk(back) && !back.fewer;
+          await li.locator('.l1 .w-name').click();
+        }
+        await p10Seed(page, 'Long rows', ids.filter(Boolean).map((i) => [i, 2])); await p10Open(page, 'Long rows'); await lOpenAll(page); await lSettled(page);
+        // the two long rows, opened, on the phone
+        seen.long = {};
+        for (const nm of ['Windspath Water', 'Mastodon Leather']) {
+          let hit = null;
+          for (const tab of ['get', 'craft']) { await lTab(page, tab); const l = page.locator('.' + (tab === 'get' ? 'get-row' : 'craft-row'), { hasText: nm }).first(); if (await l.count()) { hit = l; break; } }
+          if (!hit) { ck['row ' + nm] = false; continue; }
+          await hit.scrollIntoViewIfNeeded(); if (!(await hit.evaluate((e) => e.classList.contains('open')))) await hit.locator('.l1 .w-name').click(); await page.waitForTimeout(80);
+          const m = await hit.evaluate((e) => { const vis = (x) => !!x && x.offsetParent !== null && x.getBoundingClientRect().height > 0; return { h: Math.round(e.getBoundingClientRect().height), price: vis(e.querySelector('.price-open')), box: vis(e.querySelector('.stepper input[data-f=have]')), alarm: vis(e.querySelector('input[data-f=alarm]')), used: vis(e.querySelector('[data-conn=used]')), gather: e.classList.contains('get-row') }; });
+          seen.long[nm] = m; ck['atMost600 ' + nm] = m.h <= 600; ck['price ' + nm] = m.price; ck['used ' + nm] = m.used;
+          if (m.gather) { ck['box ' + nm] = m.box; ck['alarm ' + nm] = m.alarm; }
+          if (m.gather && nm === 'Windspath Water') {
+            // the fold: closed it hides "Get it by", opened it shows it
+            ck.getByHiddenClosed = !(await hit.locator('.w-made').count());
+            await hit.locator('[data-act=edit]', { hasText: 'More for this item' }).first().click(); await page.waitForTimeout(80);
+            ck.getByInFold = /Get it by/.test(await hit.locator('.w-made').first().textContent());
+          }
+        }
+      }
       errs.push(...real(c.errors)); await c.ctx.close(); ck.noErrors = errs.length === 0;
-      record('C213', 'Lists page, the phone as drawn in the approved mock-ups (real data, the stand-in price service, 360 px): every closed row at most 96 px with its facts-line link visible, an opened merchant row at most 480 px with its price visible and no "Details" link; Used in and Made from are shown where the row has them',
+      record('C213', 'Lists page, the phone as drawn in the approved mock-ups (real data, the stand-in price service, 360 px): every closed row at most 96 px with its facts-line link visible, an opened merchant row at most 600 px with its price visible and no "Details" link; Used in and Made from are shown where the row has them',
         Object.values(ck).every(Boolean), { ck, seen, errors: errs });
       void server;
     });
