@@ -503,3 +503,4 @@ Stored in ways[owner.item].recipe only (decided 2026-12-01): one recipe per owne
   the Lists data so the position grid marks the real aetheryte; until then the grid is not shown.
 - **Wording:** a gatherable node that is always up reads "Gather"; a timed node open now reads "Open"; one word each,
   same green role (P12).
+- **Phone exception P3c (owner, 2026-12-01):** while Lists shows its patch notice (once per game patch, until "OK, noted"), the phone's first row may start up to 313 px below the header, with 3 rows at rest in view. Check: DR1, which applies 313 px only on a screen where the `.patch-notice` element is shown and fails a notice-less screen whose first row starts at 297 px.

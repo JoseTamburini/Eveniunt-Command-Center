@@ -8215,7 +8215,8 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         const strip = all('.lists-steps').length > 0, top = rows[0].getBoundingClientRect().top - mast.bottom, need = Math.min(3, rows.length); // look B, P3a: 273 px and 3 rows in view (the old figures were 200 or 256 px and 4 or 3 rows)
         const inView = rows.filter((r) => { const b = r.getBoundingClientRect(); return b.top >= 0 && b.bottom <= window.innerHeight - 64; }).length;
         fig.first = Math.round(top); fig.inView = inView;
-        if (top > 273) add('p3First', 'the first row starts ' + Math.round(top) + ' px under the masthead');
+        const lim = all('.patch-notice').length ? 313 : 273; // P3c (owner, 2026-12-01): while Lists shows its patch notice the first row may start up to 313 px below the header; a screen without the notice keeps 273
+        if (top > lim) add('p3First', 'the first row starts ' + Math.round(top) + ' px under the masthead');
         if (inView < need) add('p3Rows', inView + ' rows in view, need ' + need);
       }
       if (!phone && o.first && rows.length) { const need = Math.min(8, rows.length), inView = rows.filter((r) => { const b = r.getBoundingClientRect(); return b.top >= 0 && b.bottom <= window.innerHeight; }).length; fig.inView = inView; if (inView < need) add('p3Rows', inView + ' rows in view, need ' + need); }
@@ -8379,6 +8380,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       ['p2Rest', "document.querySelectorAll('.get-row .lr:not(.open)')[3].style.minHeight = '140px';"],
       ['p2Open', "document.querySelector('.get-row.open .drawer').style.minHeight = '420px';"],
       ['p3First', "const d = document.createElement('div'); d.style.height = '320px'; document.querySelector('.lists-steps').before(d);"],
+      ['p3First', "document.querySelectorAll('.patch-notice').forEach((n) => n.remove()); const r0 = document.querySelector('.lr'), d = document.createElement('div'); d.style.height = Math.max(0, 297 - (r0.getBoundingClientRect().top - document.querySelector('header.ol-hdr').getBoundingClientRect().bottom)) + 'px'; r0.parentElement.before(d);"], // P3c: a notice-less screen whose first row starts at 297 px still fails
       ['p3Rows', "document.querySelector('.tab-get').style.paddingTop = '330px';"],
       ['t2Digit', "const e = document.querySelector('.cnt i'); e.style.fontFamily = '\"IBM Plex Mono\", monospace';"],
       ['t2Label', "const e = document.querySelector('.sec-toggle'); e.style.fontFamily = '\"IBM Plex Mono\", monospace';"],
