@@ -833,3 +833,25 @@
   .add-bar:not(.ab-wanted) .lfld .lab { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); border: 0; white-space: nowrap; }
   .lh-meta .add-bar .lfld .lab { color: var(--on-slab); }
 }
+
+/* ---- P9 Connected rows (spec section 4): the facts line's one link, "updated", "Used in" and "Made from" ---- */
+@media (min-width: 701px) {
+  .l2.hasfor { display: flex; align-items: flex-start; line-height: 17px; height: 17px; }
+  .l2.hasfor .l2t, .l2.hasfor .lforw { line-height: 17px; height: 17px; }
+  .l2.hasfor .l2t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .l2.hasfor .lforw { flex: none; white-space: nowrap; margin-left: .35em; }
+}
+.lfor { color: var(--seal); text-decoration: underline; font-weight: 600; cursor: pointer; }
+.l2 .upd { color: var(--ink); font-weight: 700; }
+.drawer .conn { display: block; }
+.drawer .conn .cn-h { display: inline-block; min-width: 76px; font-weight: 700; }
+.drawer .conn .cn-e + .cn-e::before { content: "; "; }
+.drawer .conn .lk { font-weight: 600; }
+@media (max-width: 700px) {
+  .l2.hasfor .lforw { display: none; } /* a phone row stays within 96 px (P2): the link is in the opened row (Connected rows); the spec's escalation, see the pull request */
+  .drawer .conn .cn-h { display: block; min-width: 0; }
+  .drawer .conn .cn-e { display: block; }
+  .drawer .conn .cn-e + .cn-e::before { content: none; }
+  .drawer .cn-t .lk { display: inline-block; min-height: 0; line-height: 18px; padding: 11px 0; margin: -11px 0 -11px 8px; vertical-align: baseline; font-size: 13px; white-space: nowrap; } /* an inline link keeps its 40 px hit area through its padding (as .pn-line .lk); no side padding, so it shares the sentence's line */
+  .drawer .conn .lk { display: inline-flex; align-items: center; min-height: 40px; padding: 0 2px; font-size: 13px; } /* a tap target of 40 px on its own line: entries do not overlap each other's hit area */
+}

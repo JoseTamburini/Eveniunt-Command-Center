@@ -7889,7 +7889,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       await show('Route');
       const crab = await rowText(4880), pars = await rowText(4784);
       ck.routeSpot = /Lv\. 20 [^·]*· Lower La Noscea \(X/.test(crab.text) && /Chosen: on your route in Lower La Noscea/.test(crab.text) && !/Lv\. 15 [^·]*· Western La Noscea \(X[^)]*\) · [^·]*· Chosen/.test(crab.text);
-      ck.drawerSays = /haveHave allChosen: on your route in Lower La Noscea\.Lv\. 20 /.test(crab.text); // the opened row's first line, then the spot list with the shown spot first
+      ck.drawerSays = /haveHave allChosen: on your route in Lower La Noscea\.(Used in .*?wants \d+)?Lv\. 20 /.test(crab.text); // the opened row's first line, (P9: its "Used in" line,) then the spot list with the shown spot first
       ck.otherRowPlain = /Lower La Noscea/.test(pars.text) && !/Chosen:/.test(pars.text);
       ck.everySpotListed = /Salt Strand[^]*Brewer's Beacon/.test(crab.text.slice(crab.text.indexOf('Chosen: on your route in Lower La Noscea.')));
       await show('Crab');
@@ -9421,6 +9421,113 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       record('C208', 'Lists page, redraws (real data): after a redraw the focused have box keeps its row, its unsaved text and the scroll position, and the add box keeps its text and caret',
         Object.values(ck).every(Boolean), { ck, before, after, b2, a2, errors: real(c.errors) });
       await c.ctx.close(); void server;
+    });
+
+
+    // ── P9 "Connected rows" (docs/lists-rebuild-spec.md section 4 and section 7 P9), real data, real mouse and keyboard: C209 ──
+    const p9Seed = (pg) => lSeed(pg, new Function('S', 'sec', 'DATA', 'let r = S.newList(sec, { name: "Connected", stamp: DATA.stamp }, { now: 7000 }); sec = r.section; const id = r.id, by = {};' +
+      'Object.keys(DATA.items).forEach((i) => { by[DATA.items[i][0]] = +i; });' +
+      '[["Cobalt Rivets", 3], ["Cobalt Knuckles", 1]].forEach((t, i) => { const rid = Object.keys(DATA.recipes).filter((k) => DATA.recipes[k][0] === by[t[0]]).sort((a, b) => DATA.recipes[a][3] - DATA.recipes[b][3] || a - b)[0]; r = S.addTarget(sec, id, { item: by[t[0]], recipe: +rid, qty: t[1] }, { now: 8000 + i }); sec = r.section; }); return sec;'));
+    const p9Open = async (pg) => { await p8Home(pg); await pg.locator('.list-card', { hasText: 'Connected' }).first().locator('[data-act=open]').click(); await pg.waitForSelector('.tab-get'); };
+    // the facts-line link of every drawn row, as the page draws it: { rk: { name, item, text } }
+    const p9Facts = (pg) => pg.evaluate(() => Object.fromEntries([...document.querySelectorAll('.get-row, .craft-row')].map((li) => [li.dataset.lk, { name: li.querySelector('.w-name').textContent.trim(), item: +li.dataset.item, text: ((li.querySelector('.lfor') || {}).textContent || '').trim(), upd: !!li.querySelector('.l2 .upd'), has: !!li.querySelector('.l2 .lfor') }])));
+    // what the facts line should say, worked out from the engine's own links and plan (never from the page)
+    const p9Expect = (pg) => pg.evaluate(() => {
+      const D = __lists.data(), P = __lists.plan('u'), L = LISTS.links(D, P), nm = (i) => D.items[i][0], out = {};
+      Object.keys(P.lines).forEach((k) => {
+        const ln = P.lines[k], l = L[k];
+        if (ln.by === 'craft') { const nd = l.needs.filter((n) => n.kind === 'material'); out[k] = nd.length ? nd.filter((n) => P.lines[n.key].by === 'have' || P.lines[n.key].short === 0).length + ' of ' + nd.length + ' material' + (nd.length === 1 ? '' : 's') + ' ready' : ''; return; }
+        const cr = l.feeds.filter((f) => f.kind === 'craft'), w = l.feeds.some((f) => f.kind === 'wanted');
+        out[k] = !cr.length && !w ? '' : cr.length === 1 && !w ? 'for ' + nm(cr[0].item) : !cr.length ? 'for the wanted item' : 'for ' + (cr.length === 1 ? nm(cr[0].item) : cr.length + ' crafts') + (w ? ' and the wanted item' : '');
+      });
+      return out;
+    });
+    const p9Land = (pg) => pg.evaluate(() => { const o = document.querySelector('li.open [data-act=row]'), a = document.activeElement, li = o && o.closest('li'); return { tab: (document.querySelector('.tab[aria-selected=true]') || {}).dataset ? document.querySelector('.tab[aria-selected=true]').dataset.tab : '', item: li ? +li.dataset.item || +(li.dataset.key ? li.dataset.item : 0) : 0, focus: !!o && a === o, open: document.querySelectorAll('li.open').length, wanted: !!(li && li.classList.contains('wanted-row')) }; });
+    const p9Row = async (pg, tab, item, kind) => { await lTab(pg, tab); const li = pg.locator((tab === 'craft' ? '.craft-row' : tab === 'wanted' ? '.wanted-row' : '.get-row') + '[data-item="' + item + '"]').first(); await li.scrollIntoViewIfNeeded(); if (!(await li.evaluate((e) => e.classList.contains('open')))) await li.locator('[data-act=row]').click(); return li; };
+    const p9Heights = (pg, phone) => pg.evaluate((ph) => {
+      const bad = [], rows = [...document.querySelectorAll('.get-row, .craft-row, .wanted-row')];
+      rows.forEach((li) => { const lr = li.querySelector('.lr'), h = lr.getBoundingClientRect().height; if (h > (ph ? 96 : 64) + 0.5) bad.push(['rest', li.querySelector('.w-name').textContent.trim(), Math.round(h)]); });
+      const op = document.querySelector('li.open'); if (op && ph && op.getBoundingClientRect().height > 360.5) bad.push(['open', op.querySelector('.w-name').textContent.trim(), Math.round(op.getBoundingClientRect().height)]);
+      const clipped = [...document.querySelectorAll('.l2 .lfor')].filter((e) => e.offsetParent !== null).filter((e) => { const r = e.getBoundingClientRect(), p = e.closest('.opener').getBoundingClientRect(); return r.width < 20 || r.right > p.right + 1 || r.left < p.left; }).map((e) => e.textContent);
+      return { bad, clipped, rows: rows.length };
+    }, phone);
+
+    // ── C209 (P9) Connected rows, at 1,440 and 360 px: the facts line ends with its one link ("for Cobalt Ingot", "for 3 crafts", "2 of 5 materials ready", each as the engine's links say); typing stock on a material changes its craft's figures and the wanted item's, with no reload, the status line names the rows that followed and those rows carry "updated" until the next edit (which moves the marks); every "Used in" and "Made from" link of three opened rows lands on its row (switching view) with the keyboard focus on it; rows stay within P2 (96 px phone, 360 px opened) and P4 (64 px). ──
+    await guard('C209', async () => {
+      const server = await start(PORT5), ck = {}, seen = {}, errs = [];
+      for (const [tag, vp] of [['1440', { width: 1440, height: 1000 }], ['360', { width: 360, height: 800 }]]) {
+        const phone = tag === '360', c = await p8Page(vp), page = c.page;
+        await p9Seed(page); await p9Open(page); await lTab(page, 'get');
+        // the facts line, every row of To get and To craft against the engine
+        const want = await p9Expect(page), facts = {}, nameKey = {};
+        for (const t of ['get', 'craft']) { await lTab(page, t); Object.assign(facts, await p9Facts(page)); }
+        Object.keys(facts).forEach((k) => { nameKey[facts[k].name] = k; });
+        ck['factsAll' + tag] = Object.keys(facts).length >= 8 && Object.keys(facts).every((k) => facts[k].text === want[k] && (want[k] === '') === !facts[k].has);
+        const oreK = nameKey['Cobalt Ore'], ingK = nameKey['Cobalt Ingot'], fireK = nameKey['Fire Shard'];
+        ck['singleCraft' + tag] = !!oreK && facts[oreK].text === 'for Cobalt Ingot';
+        await lTab(page, 'get');
+        ck['linkShown' + tag] = await page.evaluate((ph) => { const e = document.querySelector('.get-row .l2 .lfor'); return !!e && (e.offsetParent !== null) === !ph; }, phone); // a phone's closed row hides it (P2, 96 px): the same link is in the opened row
+        ck['manyCrafts' + tag] = !!fireK && /^for \d+ crafts$/.test(facts[fireK].text);
+        ck['materialsReady' + tag] = !!ingK && /^\d of \d materials ready$/.test(facts[ingK].text);
+        seen[tag] = { facts: Object.values(facts).slice(0, 6).map((f) => f.name + ': ' + f.text) };
+        // heights and a link that is whole, at rest and with a row open
+        await lTab(page, 'get'); let hh = await p9Heights(page, phone);
+        await (await p9Row(page, 'get', facts[oreK].item)); hh.open = await p9Heights(page, phone);
+        ck['heights' + tag] = hh.bad.length === 0 && hh.open.bad.length === 0 && hh.clipped.length === 0 && hh.open.clipped.length === 0 && hh.rows >= 6;
+        seen[tag].heights = hh;
+        // an edit: the full need of Cobalt Ore typed with the keyboard; no reload, the craft's figure and the status line follow
+        await lTab(page, 'craft');
+        const navs0 = page.__navs.length, before = await p9Facts(page);
+        await lTab(page, 'get');
+        const need = await page.evaluate((k) => +(/need (\d+)/.exec(document.querySelector('.get-row[data-lk="' + k + '"] .w-need').textContent) || [0, 0])[1], oreK);
+        const box = page.locator('.get-row[data-lk="' + oreK + '"] input[data-f=have]'); await box.scrollIntoViewIfNeeded(); await box.click(); await page.keyboard.type(String(need)); await page.keyboard.press('Enter'); await lSettle(page); await page.waitForTimeout(300);
+        const status = (await page.textContent('#lstatus')).replace(/\s+/g, ' ');
+        ck['statusNames' + tag] = /^Changed what you have of Cobalt Ore\. \d+ rows? followed: .*Cobalt Ingot.*\./.test(status);
+        await lTab(page, 'craft'); const after = await p9Facts(page);
+        ck['craftFigureMoved' + tag] = !!ingK && after[ingK].text !== before[ingK].text && after[ingK].upd && !before[ingK].upd;
+        ck['noReload' + tag] = page.__navs.length === navs0;
+        ck['onlyFollowersMarked' + tag] = Object.keys(after).filter((k) => after[k].upd).every((k) => status.indexOf(after[k].name) >= 0);
+        seen[tag].status = status;
+        // the next edit moves the marks: Alumen's row changes another craft only
+        await lTab(page, 'get');
+        const alK = (await p9Facts(page)); const alumen = Object.keys(alK).find((k) => alK[k].name === 'Alumen');
+        if (alumen) { const b2 = page.locator('.get-row[data-lk="' + alumen + '"] input[data-f=have]'); await b2.scrollIntoViewIfNeeded(); await b2.click(); await page.keyboard.type('1'); await page.keyboard.press('Enter'); await lSettle(page); await page.waitForTimeout(300); }
+        await lTab(page, 'craft'); const after2 = await p9Facts(page);
+        ck['marksMove' + tag] = !!alumen && !after2[ingK].upd && Object.values(after2).some((f) => f.upd);
+        // the links: each "Used in" of the opened Cobalt Ore, Cobalt Ingot and Cobalt Rivets rows lands on its row with the focus there; "Made from" goes back
+        const landed = [];
+        const walk = async (tab, item) => {
+          let n = 0;
+          for (let i = 0; i < 6; i++) {
+            const li = await p9Row(page, tab, item);
+            if (phone && !(await li.locator('[data-conn=used]').count())) { await li.locator('.drawer [data-act=uses]').first().click(); await page.waitForTimeout(100); }
+            const links = li.locator('[data-conn=used] [data-act=goto]');
+            if (i >= (await links.count())) break;
+            const lbl = await links.nth(i).textContent(), dest = await links.nth(i).evaluate((b) => [b.dataset.view, b.dataset.to]);
+            await links.nth(i).evaluate((e) => e.scrollIntoView({ block: 'center' })); try { await links.nth(i).click({ timeout: 4000 }); } catch (e) { landed.push({ from: tab + ':' + item, link: lbl, why: e.message.slice(0, 700), ok: false }); break; } await page.waitForTimeout(150);
+            const L = await p9Land(page), wantItem = dest[0] === 'wanted' ? (await page.evaluate(() => 0)) : +dest[1].split('|')[0];
+            landed.push({ from: tab + ':' + item, link: lbl, dest, L, ok: L.focus && L.open === 1 && L.tab === dest[0] && (dest[0] === 'wanted' ? L.wanted : L.item === wantItem) });
+            n++;
+          }
+          return n;
+        };
+        await lTab(page, 'get'); const itemOf = (k) => facts[k].item;
+        const n1 = await walk('get', itemOf(oreK)), n2 = await walk('craft', itemOf(ingK)), rivK = nameKey['Cobalt Rivets'], n3 = await walk('craft', itemOf(rivK));
+        ck['usedInLinks' + tag] = n1 >= 1 && n2 >= 2 && n3 >= 1 && landed.every((x) => x.ok) && landed.some((x) => x.dest[0] === 'wanted') && landed.some((x) => x.dest[0] === 'craft');
+        // "Made from" of the Cobalt Ingot row goes back to its materials, with the focus
+        const ing = await p9Row(page, 'craft', itemOf(ingK));
+        if (phone && !(await ing.locator('[data-conn=made]').count())) { await ing.locator('.drawer [data-act=uses]').first().click(); await page.waitForTimeout(100); }
+        const mf = ing.locator('[data-conn=made] [data-act=goto]');
+        ck['madeFromLinks' + tag] = (await mf.count()) >= 1;
+        if (await mf.count()) { await mf.first().evaluate((e) => e.scrollIntoView({ block: 'center' })); await mf.first().click(); await page.waitForTimeout(150); const L = await p9Land(page); landed.push({ from: 'madefrom', L }); ck['madeFromLands' + tag] = L.focus && L.open === 1; }
+        seen[tag].landed = landed.map((x) => [x.from, x.link, x.dest, x.ok, x.why]);
+        // a row of another list is untouched: the follow sentence goes with the next open of the list
+        errs.push(...real(c.errors)); await c.ctx.close();
+      }
+      ck.noErrors = errs.length === 0;
+      record('C209', 'Lists page, connected rows (real data, 1,440 and 360 px wide): the facts line ends with the engine\'s link ("for Cobalt Ingot", "for 3 crafts", "2 of 5 materials ready"), typing stock on a material moves its craft\'s figure with no reload, the status line names the rows that followed and they carry "updated" until the next edit moves the marks, every "Used in" and "Made from" link of three opened rows lands on its row (switching view) with the focus on it, and rows keep P2 (96 px phone, 360 px opened) and P4 (64 px) with the link whole',
+        Object.values(ck).every(Boolean), { ck, seen, errors: errs });
+      void server;
     });
 
 
