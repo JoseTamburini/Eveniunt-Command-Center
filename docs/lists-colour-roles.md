@@ -811,5 +811,5 @@ The selectors of `lists.css` that read a token of the role, outside the token bl
 - **merchant**: `.r-merchant`, `.role-merchant`
 - **market**: `.r-market`, `.role-market`, `.es-ledger .dm`
 - **ready**: `.r-ready`, `.role-ready`, `.empty-line .ring`
-- **short**: `.r-short`, `.role-short`, `.lk.bad`, `.lists-status.err`, `.lbtn-o.bad`, `.rcard`, `.which-row .n`, `.lstamp.warn`, `.bk-l2`, `.drawer .why.bookwarn`, `.lcard .cfoot`
+- **short**: `.r-short`, `.role-short`, `.lk.bad`, `.lists-status.err`, `.lbtn-o.bad`, `.rcard`, `.which-row .n`, `.lstamp.warn`, `.bk-l3`, `.drawer .why.bookwarn`, `.lcard .cfoot`
 - **shared**: `.r-craft`, `.r-gather`, `.r-merchant`, `.r-market`, `.r-ready`, `.r-short`, `.role`

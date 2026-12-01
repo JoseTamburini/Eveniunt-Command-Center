@@ -493,7 +493,7 @@
 /* ---- R3 (docs/lists-redteam.md): zone and city heads inside Gather and Buy from a merchant, the book warning, the high-quality choice ---- */
 .zc { font: 600 12px/1.5 var(--f-data); color: var(--ink-2); }
 .lstamp.warn { color: var(--lr-short-ink); }
-.bk-l2 { display: none; color: var(--lr-short-ink); font-weight: 700; }
+.bk-l3 { display: none; color: var(--lr-short-ink); font-weight: 700; }
 .drawer .why.bookwarn { padding-left: 8px; border-left: 3px solid var(--lr-short-edge); }
 .w-way .selrow { display: flex; align-items: flex-end; gap: 12px; }
 .w-way .selrow .lfld { flex: 1 1 0; min-width: 0; }
@@ -501,7 +501,8 @@
 
 @media (max-width: 700px) {
   .rst-dsk { display: none; }
-  .bk-l2 { display: inline; }
+  .bk-l3 { display: block; }
+  .craft-row .opener.has3 .l3 { margin-right: -80px; } /* the short book warning runs on under the primary (76 px and its 8 px padding), so it is whole on one line */
   .drawer .inl .lk { min-height: 40px; display: inline-flex; align-items: center; }
 }
 
@@ -518,7 +519,9 @@
 }
 
 .wp2 { display: none; }
-@media (max-width: 700px) { .wp2 { display: inline; } .wp2 .role { margin-right: 4px; } }
+/* a combined row's way stamp is in the facts line of the opened row on a phone (a closed row's facts line stays within 96 px) */
+@media (max-width: 700px) { .lr.open .wp2 { display: inline; } .wp2 .role { margin-right: 4px; } }
+@media (min-width: 701px) { .opener.has3.bk { display: block; } }
 
 .w-way .fine-in { font-weight: 400; color: var(--ink-2); }
 
