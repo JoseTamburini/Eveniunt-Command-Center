@@ -9265,7 +9265,8 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         await page.keyboard.type('4'); await page.keyboard.press('Enter');
         const second = await page.evaluate((it) => { const a = document.activeElement; return a && a.getAttribute('data-f') === 'have' && a.closest('li').dataset.item + '|' + a.closest('li').dataset.q; }, null);
         await page.keyboard.type('5'); await page.keyboard.press('Enter'); await page.keyboard.type('6');
-        await page.locator('.lhead .kick').click({ force: true }); await lSettle(page); await page.waitForTimeout(300);
+        // the one click away at the end is a real mouse click at the heading's place, not a click on a resolved node: a re-render (the commit of the second Enter, the Tracker reader or the prices arriving) replaces the header's nodes between Playwright resolving '.lhead .kick' and acting on it, and a forced click then fails with "Element is not visible" (cause of the C203 full-suite failures, shown with the page re-rendered every millisecond); a player's click lands on whatever is under the pointer
+        await page.evaluate(() => window.scrollTo(0, 0)); const kk = await page.evaluate(() => { const r = document.querySelector('.lhead .kick').getBoundingClientRect(); return [r.left + Math.min(20, r.width / 2), r.top + r.height / 2]; }); await page.mouse.click(kk[0], kk[1]); await lSettle(page); await page.waitForTimeout(300);
         const have = await p8Have(page), shown = await page.evaluate((its) => its.map((x) => { const e = document.querySelector('.get-row[data-item="' + x.split('|')[0] + '"] input[data-f=have]'); return e ? e.value : null; }), items);
         const want = items.map((x) => x.split('|')[0]);
         ck['saved' + tag] = items.length === 3 && want.every((it, i) => have['u.' + it] === 4 + i) && second === items[1];
