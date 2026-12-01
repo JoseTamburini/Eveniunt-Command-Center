@@ -484,3 +484,22 @@ falls back to the default and is kept as stored (never deleted). A browser check
 totals.
 
 Stored in ways[owner.item].recipe only (decided 2026-12-01): one recipe per owner and item across lists; targets[].recipe unchanged.
+
+## 12. Mock-ups approved (owner, 2026-12-01)
+
+- **The P6 mock-ups are approved** (`docs/lists-rebuild/mock/`, pictures in `docs/lists-rebuild/pictures/`). P7 on may
+  start. Where a picture shows a section closed, that was only to bring an example row into view: in the app every
+  section opens by default (Q2).
+- **Phone exception P3b (owner):** on a 360 x 800 phone, Lists' To get with the "Timed now and next" line may start its
+  first row up to 330 px below the header, with 3 rows at rest in view; without the line, P3a (273 px) applies. P7 writes
+  P3b into `docs/design-rules.md` beside P3a and makes check C202 apply 330 px to that screen only when the line is
+  shown; C202's broken copy must still fail.
+- **The chapters' instruction line on the phone** (P6 finding 2): the shared stylesheet hides a chapter's italic line on
+  phones, and restyling it from Lists would break rule M6. Decided: Lists shows its one-line instruction as its own
+  module element directly under the first chapter head on the phone (layout, not a restyle of a shared part); the
+  shared `ol-chap` stays unchanged.
+- **Zone and seller sub-heads** (finding 3): rows are sorted by zone with the zone in the facts line, as drawn.
+- **Aetheryte positions** (finding 4): P11 adds the aetheryte coordinates from Teamcraft's pinned `aetherytes.json` to
+  the Lists data so the position grid marks the real aetheryte; until then the grid is not shown.
+- **Wording:** a gatherable node that is always up reads "Gather"; a timed node open now reads "Open"; one word each,
+  same green role (P12).
