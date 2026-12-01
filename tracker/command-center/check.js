@@ -6129,7 +6129,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       await lOpen(mk());
       ck.makeRow = /0 of 3 crafted/.test(await mk().textContent()) && /Must be crafted by me/.test(await mk().textContent()) && (await (await lOpen(mk())).locator('[data-act=made]').count()) === 2 && (await (await lOpen(mk())).locator('[data-f=way]').count()) === 0;
       await (await lOpen(mk())).locator('[data-act=made][data-crafts="1"]').click(); await lSettle(page);
-      ck.shortLine = (await lNote(page)).includes('You recorded more than the materials typed here cover. Those materials were not taken from what your other lists are counting on; check what you have.');
+      ck.shortLine = (await lNote(page)).includes('You recorded more crafts than the materials you typed cover. Check what you have.');
       ck.oneOfThree = /1 of 3 crafted/.test(await mk().textContent()) && lTargets(await lStored(page)).filter((t) => t.item === 130)[0].crafted === 1 && (await lHave(page))['u.130'].nq === 1;
       await (await lOpen(mk())).locator('[data-act=made][data-crafts="1"]').click(); await lSettle(page);
       ck.twoOfThree = /2 of 3 crafted/.test(await mk().textContent());
@@ -9991,6 +9991,33 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       }
       ck.noErrors = errs.length === 0;
       record('C218', 'Lists page, done states (L4, real data, 1,440, 360 and 390 px): a covered material reads "done" in the ink role, a covered wanted item reads "ready" with a "Mark done" button and never "WANTED" (an uncovered one still reads wanted), a marked item reads "done" and offers "Not done" (which brings "ready" back), and "Hide completed" hides the ready item, the done material and the marked item; a broken copy saying "wanted" and one with the button hidden are each seen failing',
+        Object.values(ck).every(Boolean), { ck, seen, errors: errs });
+      void server;
+    });
+
+    // ── C219 (P12, L7) The uncovered-craft sentence: recording a craft whose materials are not typed shows exactly "You recorded more crafts than the materials you typed cover. Check what you have." (and none of the old jargon). 1,440, 360 and 390 px, real data. Broken copies: the old sentence; the line hidden. ──
+    await guard('C219', async () => {
+      const server = await start(PORT5), ck = {}, seen = {}, errs = [];
+      const WANT = 'You recorded more crafts than the materials you typed cover. Check what you have.';
+      const note = (pg) => pg.evaluate(() => { const e = document.querySelector('.lists-status .sent.note'); return e ? { txt: e.textContent.trim(), vis: e.offsetParent !== null && e.getClientRects().length > 0 && getComputedStyle(document.querySelector('.lists-status')).visibility !== 'hidden' } : null; });
+      const okNote = (n) => !!n && n.txt === WANT && n.vis;
+      for (const [tag, vp] of P12_VP) {
+        const c = await p10Page(vp), page = c.page;
+        await p10Seed(page, 'Record', [[5061, 3]]); await p10Open(page, 'Record'); await lTab(page, 'craft'); await lSettled(page);
+        const row = page.locator('.craft-row[data-item="5061"]').first(); await lOpen(row);
+        if (!(await row.locator('[data-act=made]:visible').count())) await row.locator('[data-act=edit]').first().click();
+        await row.locator('[data-act=made]:visible').first().click(); await lSettle(page); await page.waitForTimeout(150);
+        const n = await note(page); seen[tag] = n;
+        ck['sentence' + tag] = okNote(n) && !/typed here|taken from/.test(n.txt);
+        ck['stored' + tag] = lTargets(await lStored(page)).length === 1 && Object.keys((await lStored(page)).have || {}).length >= 1;
+        await page.evaluate(() => { document.querySelector('.lists-status .sent.note').textContent = 'You recorded more than the materials typed here cover. Those materials were not taken from what your other lists are counting on; check what you have.'; });
+        ck['brokenWordsSeen' + tag] = !okNote(await note(page));
+        await page.evaluate(() => { document.querySelector('.lists-status .sent.note').textContent = 'You recorded more crafts than the materials you typed cover. Check what you have.'; document.querySelector('.lists-status').style.display = 'none'; });
+        ck['brokenHiddenSeen' + tag] = !okNote(await note(page));
+        errs.push(...real(c.errors)); await c.ctx.close();
+      }
+      ck.noErrors = errs.length === 0;
+      record('C219', 'Lists page, an uncovered craft (L7, real data, 1,440, 360 and 390 px): "Made all" on Darksteel Nugget with no materials typed shows exactly "You recorded more crafts than the materials you typed cover. Check what you have." and none of the old words; a broken copy with the old sentence and one with the line hidden are each seen failing',
         Object.values(ck).every(Boolean), { ck, seen, errors: errs });
       void server;
     });

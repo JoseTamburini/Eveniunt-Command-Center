@@ -926,3 +926,9 @@
   .tab-wanted .lists-instr { font-size: 11.5px; line-height: 1.05; }
   .tab-wanted .ol-chap-wrap { gap: 0; }
 }
+
+/* P3a on Wanted (P12): its instruction ("What this list is for. Add items above; mark one done when you hold it.") wraps to two lines on a phone; its type and the gap under it are a little tighter there so the first row still starts within 273 px */
+@media (max-width: 700px) {
+  .tab-wanted .lists-instr { font-size: 11.5px; line-height: 1.05; }
+  .tab-wanted .ol-chap-wrap { gap: 0; }
+}

@@ -464,7 +464,7 @@
   // R3: Crystals (shards, crystals and clusters that are gathered) before Gather; Currencies to earn (a display group of the way "other") before Other
   var SECTIONS = [['vendor', 'Buy from a merchant (gil)'], ['crystal', 'Crystals'], ['gather', 'Gather'], ['trade', 'Trade for other currencies'], ['market', 'Buy on the market'], ['earn', 'Currencies to earn'], ['other', 'Other'], ['have', 'Not in your typed stock'], ['left', 'Left over']];
   var CUR_LINE = 'This is a currency: it is earned, not bought';
-  var RECORD_LINE = 'You recorded more than the materials typed here cover. Those materials were not taken from what your other lists are counting on; check what you have.';
+  var RECORD_LINE = 'You recorded more crafts than the materials you typed cover. Check what you have.';
   var QFIELDS = ['need', 'given', 'outside', 'short', 'crafts', 'trades', 'got', 'makes'];
 
   function orderOf(sc, owner) {
