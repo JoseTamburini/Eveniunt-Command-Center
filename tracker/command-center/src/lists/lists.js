@@ -754,9 +754,9 @@
       if (!items.length) return '';
       var show = all ? items : items.slice(0, usesCap());
       return '<p class="why conn" data-conn="' + tag + '"><span class="cn-h">' + label + '</span> ' + show.map(function (e) { return '<span class="cn-e">' + e + '</span>'; }).join('') +
-        (items.length > usesCap() && !all ? ' ' + lk((items.length - usesCap()) + ' more', 'uses', ' data-k="' + esc(key) + '" aria-expanded="false"') : '') + '</p>';
+        (items.length > usesCap() && !all ? ' ' + lk('and ' + (items.length - usesCap()) + ' more', 'uses', ' data-k="' + esc(key) + '" aria-expanded="false"') : '') + '</p>';
     }
-    return part('Used in', used, 'used') + part('Made from', made, 'made') + (all && !NARROW.matches && (used.length > usesCap() || made.length > usesCap()) ? '<p class="acts-row">' + lk('Show fewer', 'uses', ' data-k="' + esc(key) + '" aria-expanded="true"') + '</p>' : '');
+    return part('Used in', used, 'used') + part('Made from', made, 'made') + (all && (used.length > usesCap() || made.length > usesCap()) ? '<p class="acts-row">' + lk('Show fewer', 'uses', ' data-k="' + esc(key) + '" aria-expanded="true"') + '</p>' : '');
   }
 
   // ================================================================================================ P11 Sources, spots and time (docs/lists-rebuild-spec.md section 7)
@@ -1108,6 +1108,12 @@
     var craftIt = ln && !isCrafted(ln) && ln.by === 'vendor' && ln.why === 'order' && waysOf(V, ln.item, qWayOf(ln)).indexOf('craft') >= 0 ? rb('Craft it instead', 'setway', ' data-by="craft"', 'lbtn-o') : '';
     return '<p class="acts-row">' + (btns || '') + craftIt + lk('Order of ways', 'order-open') + (noCopy ? '' : lk('Copy name', 'copy')) + (links || '') + '</p>';
   }
+  // owner, 2026-12-01: on a phone every opened row has one second fold, "More for this item", for the less-used actions (Made all, the quality boxes, Bought it,
+  // Got it another way, Get it by); the link is returned for the row's action line, the fold's content (when it is open) for the drawer; no content, no fold
+  function itemFold(mk, content) {
+    var more = !!SH.view.edit[mk];
+    return { link: content ? lk(more ? 'Fewer options for this item' : 'More for this item', 'edit', ' data-k="' + esc(mk) + '" aria-expanded="' + (more ? 'true' : 'false') + '"') : '', html: content && more ? '<div class="w-made">' + content + '</div>' : '' };
+  }
   function boughtBox(V, rowKey, need, q) {
     if (SH.view.bought !== rowKey) return '';
     var other = SH.view.mode === 'other', earned = SH.view.mode === 'earned';
@@ -1142,7 +1148,7 @@
     return rowHtml({ st: covered ? 'done' : nw ? (nw.open ? 'act' : 'wait') : '', p: x.given > 0 && x.need > 0 ? x.given / x.need : null, cls: 'line-row get-row', attrs: rowAttrs(V, key, ln, q), role: covered ? 'ol-r-slab' : getRole(ln, nw, earn, outside, now), rk: 'g|' + key, fig: covered ? x.need : outside ? x.outside : x.got || x.short, word: covered ? 'done' : outside ? 'not typed' : earn ? 'to earn' : ln.by === 'gather' ? (nw ? (nw.open ? 'Open' : 'Later') : 'Gather') : 'to get', wcls: covered ? 'role role-ready' : outside || earn ? '' : 'role role-short', done: covered, outline: covered,
       name: name, stamps: (V.combined ? '<span class="wp1">' + wayPill(ln, false) + '</span>' : '') + stamp(ln), icons: iconSet(jobs), l2: l2 + updMark('l|' + key), link: factsLink(V, key, V.sums), l3: l3, win: ln.by === 'gather' && !!l3,
       mid: stepperHtml(name, typed, q, false), prim: outside || covered || NARROW.matches ? '' : rb('Have all', 'haveall', ' data-n="' + x.short + '"', 'lbtn-r'),
-      drawer: function () { var pl = positionLink(V, key, ln, cs), inSpots = NARROW.matches && pl && ln.by === 'gather' && sp.length; return (NARROW.matches && pl && !inSpots ? withPosLink(sp.length ? reasonRest(V, ln, x) : reasonOf(V, ln, x), pl) : (sp.length ? reasonRest(V, ln, x) : reasonOf(V, ln, x))) + detailsHtml(V, key, V.sums) + (ln.by === 'market' ? '<p class="why">' + esc(priceInfo(ln.item, now, ln.quality).text) + (ln.quality === 'hq' ? '. The market service gives the price of the ordinary item only, so none is shown or added to the subtotal.' : '') + '</p>' : '') + (ln.by === 'gather' ? spotsBlock(ln, cs, inSpots ? pl : '') : '') + alarmBlock(ln, tm) + tradeInstead(V, ln) + positionBlock(V, key, ln, cs) + stepperBlock(name, typed, q, NARROW.matches && !outside && !covered ? rb('Have all', 'haveall', ' data-n="' + x.short + '"', 'lbtn-r') : '') + wayBlock(V, ln, hqBlock(V, ln)) + wayActs(V, ln, '', (ln.by === 'gather' ? spotsLink(ln) : '') + (NARROW.matches ? '' : pl), MIDLESS.matches); } }); // Q3: on a phone the row's have figure is the box and "Have all" is in the opened row
+      drawer: function () { var pl = positionLink(V, key, ln, cs), mf = NARROW.matches ? itemFold('m|' + key, wayBlock(V, ln, hqBlock(V, ln))) : null, inSpots = NARROW.matches && pl && ln.by === 'gather' && sp.length; return (NARROW.matches && pl && !inSpots ? withPosLink(sp.length ? reasonRest(V, ln, x) : reasonOf(V, ln, x), pl) : (sp.length ? reasonRest(V, ln, x) : reasonOf(V, ln, x))) + detailsHtml(V, key, V.sums) + (ln.by === 'market' ? '<p class="why">' + esc(priceInfo(ln.item, now, ln.quality).text) + (ln.quality === 'hq' ? '. The market service gives the price of the ordinary item only, so none is shown or added to the subtotal.' : '') + '</p>' : '') + (ln.by === 'gather' ? spotsBlock(ln, cs, inSpots ? pl : '') : '') + alarmBlock(ln, tm) + tradeInstead(V, ln) + positionBlock(V, key, ln, cs) + stepperBlock(name, typed, q, NARROW.matches && !outside && !covered ? rb('Have all', 'haveall', ' data-n="' + x.short + '"', 'lbtn-r') : '') + (NARROW.matches ? mf.html : wayBlock(V, ln, hqBlock(V, ln))) + wayActs(V, ln, '', (ln.by === 'gather' ? spotsLink(ln) : '') + (NARROW.matches ? mf.link : pl), MIDLESS.matches); } }); // Q3: on a phone the row's have figure is the box and "Have all" is in the opened row
   }
   function makeProgress(V, item, recipe) {
     var c = 0, q = 0;
@@ -1192,15 +1198,15 @@
     var l2 = '<span class="w-count"><span class="w-need">' + x.crafts + ' craft' + (x.crafts === 1 ? '' : 's') + ', </span>makes ' + x.makes + '</span>' + (spare ? ' · spare: ' + spare : '') + (mp ? '<span class="cr"> · ' + mp.crafted + ' of ' + mp.qty + ' crafted</span>' : '') + ' · level ' + DATA.recipes[ln.recipe][3];
     var bar = mp ? '<span class="prog"><span class="bar" aria-hidden="true"><i style="width:' + Math.round(100 * Math.min(1, mp.crafted / Math.max(1, mp.qty))) + '%"></i></span><span class="fig"><span class="ol-fig">' + mp.crafted + '</span> of <span class="ol-fig">' + mp.qty + '</span> crafted</span></span>' : '';
     return rowHtml({ st: matsInHand(V, ln) ? 'act' : 'wait', cls: 'line-row craft-row', attrs: rowAttrs(V, key, ln, q), role: warn ? 'ol-r-locked' : matsInHand(V, ln) ? 'ol-r-back' : 'ol-r-idle', rk: 'c|' + key, fig: x.crafts, word: 'crafts', name: name, stamps: (V.combined ? wayPill(ln, true) : '') + stamp(ln) + (rst || warn ? '<span class="rst-dsk">' + rst + (warn ? ' <span class="lstamp warn">Book not ticked</span>' : '') + '</span>' : ''), icons: iconSet(jobs), l2: l2 + updMark('l|' + key), link: factsLink(V, key, V.sums), l3: warn ? '<span class="bk-l3">Book not ticked: ' + esc(warn.name) + '</span>' : '', ocls: warn ? 'bk' : '',
-      mid: bar, prim: x.crafts > 0 && !NARROW.matches ? rb(x.crafts > 1 ? 'Made all' : 'Made 1', 'made', ' data-crafts="' + x.crafts + '"', 'lbtn-r') : '', // a phone's closed row has no button: "Made all" and the quality are in the opened row's second fold ("More for this craft"), so the name and the facts get the width
+      mid: bar, prim: x.crafts > 0 && !NARROW.matches ? rb(x.crafts > 1 ? 'Made all' : 'Made 1', 'made', ' data-crafts="' + x.crafts + '"', 'lbtn-r') : '', // a phone's closed row has no button: "Made all" and the quality are in the opened row's second fold ("More for this item"), so the name and the facts get the width
       drawer: function () {
         var atelier = !(DATA.noHandOver || []).some(function (r) { return r === ln.recipe; });
         var why = reasonOf(V, ln, x), phone = NARROW.matches, mk = 'm|' + key, more = phone && !!SH.view.edit[mk];
         var madeSel = mqs.length > 1 ? '<label class="lfld"><span class="lab">Quality made</span><select data-f="madeq">' + mqs.map(function (m) { return '<option value="' + m + '"' + (m === q ? ' selected' : '') + '>' + qWord(m) + '</option>'; }).join('') + '</select></label>' : '';
         var madeBtns = x.crafts > 1 ? rb('Made 1', 'made', ' data-crafts="1"', 'lbtn-o') : '', boughtBtn = rb('Bought it', 'ask-bought', ' data-mode="bought"', 'lbtn-o'), otherLk = lk('Got it another way', 'ask-bought', ' data-mode="other"');
-        // on a phone the second fold ("More for this craft") holds the quality boxes, the actions that record stock ("Made all", "Made 1", "Bought it", "Got it another way") and the "Get it by" choice; the crafters, Used in, Made from and the price stay in view
+        // on a phone the second fold ("More for this item") holds the quality boxes, the actions that record stock ("Made all", "Made 1", "Bought it", "Got it another way") and the "Get it by" choice; the crafters, Used in, Made from and the price stay in view
         var fold = phone ? (more ? '<div class="w-made">' + madeSel + '<p class="acts-row">' + (x.crafts > 0 ? rb(x.crafts > 1 ? 'Made all' : 'Made 1', 'made', ' data-crafts="' + x.crafts + '"', 'lbtn-r') : '') + madeBtns + boughtBtn + otherLk + '</p>' + wayBlock(V, ln, hqBlock(V, ln)) + '</div>' : '') : madeSel;
-        var moreLink = phone ? lk(more ? 'Fewer options for this craft' : 'More for this craft', 'edit', ' data-k="' + esc(mk) + '" aria-expanded="' + (more ? 'true' : 'false') + '"') : '';
+        var moreLink = phone ? lk(more ? 'Fewer options for this item' : 'More for this item', 'edit', ' data-k="' + esc(mk) + '" aria-expanded="' + (more ? 'true' : 'false') + '"') : '';
         return why + detailsHtml(V, key, V.sums) + recipeFacts(ln.recipe, warn) + crafterBlock(ln) + fold +
           boughtBox(V, rowKey, x.short, q) + (phone ? '' : wayBlock(V, ln, hqBlock(V, ln))) + wayActs(V, ln, phone ? '' : madeBtns + boughtBtn, moreLink + (phone ? '' : otherLk) + (atelier ? '<a class="lk" href="../atelier/#recipe=' + ln.recipe + '">Solve in the Atelier</a>' : ''));
       } });
@@ -1670,11 +1676,13 @@
         if (stepIds.length) ed += '<label class="lfld"><span class="lab">Step</span><select data-f="step"><option value="">' + esc(steps[stepIds[0]].name) + ' (first)</option>' + stepIds.slice(1).map(function (s) {
           return '<option value="' + esc(s) + '"' + (t.step === s ? ' selected' : '') + '>' + esc(steps[s].name) + '</option>'; }).join('') + '</select></label>';
         ed += '</div>'; if (!fold) d += ed;
-        if (shown && !isCrafted(ln)) d += wayBlock(V, ln);
+        var wmf = NARROW.matches && !t.done ? itemFold('m|' + key, (shown && !isCrafted(ln) ? wayBlock(V, ln) : '') + (isCurrency(t.item) ? '' : '<p class="acts-row">' + rb('Bought it', 'ask-bought', '', 'lbtn-o') + '</p>')) : null;
+        if (shown && !isCrafted(ln)) d += wmf ? '' : wayBlock(V, ln);
+        if (wmf) d += wmf.html;
         d += stepperBlock(name, typed, q, NARROW.matches && !t.done ? rb('Finished', 'done', '', 'lbtn-r') : '');
         if (SH.view.bought === key && !t.done) d += boughtBox(V, key, need, q);
-        d += wayActs(V, shown ? ln : null, t.done ? rb('Not finished', 'done', '', 'lbtn-o') : (isCurrency(t.item) ? rb('Earned it', 'ask-bought', ' data-mode="earned"', 'lbtn-o') : rb('Bought it', 'ask-bought', '', 'lbtn-o')),
-          (fold ? lk('Amount, quality and step', 'edit', ' data-k="' + esc(key) + '"') + ' ' : '') + (SH.view.confirm === key ? '<span class="ask">Remove this wanted item?</span> ' + rb('Remove', 'remove', '', 'lbtn-o bad') + ' ' + lk('Keep', 'keep') : '<button type="button" class="lk bad" data-act="ask-remove">Remove</button>'), MIDLESS.matches);
+        d += wayActs(V, shown ? ln : null, t.done ? rb('Not finished', 'done', '', 'lbtn-o') : (isCurrency(t.item) ? rb('Earned it', 'ask-bought', ' data-mode="earned"', 'lbtn-o') : wmf ? '' : rb('Bought it', 'ask-bought', '', 'lbtn-o')),
+          (wmf ? wmf.link + ' ' : '') + (fold ? lk('Amount, quality and step', 'edit', ' data-k="' + esc(key) + '"') + ' ' : '') + (SH.view.confirm === key ? '<span class="ask">Remove this wanted item?</span> ' + rb('Remove', 'remove', '', 'lbtn-o bad') + ' ' + lk('Keep', 'keep') : '<button type="button" class="lk bad" data-act="ask-remove">Remove</button>'), MIDLESS.matches);
         return d;
       } });
   }
