@@ -12,7 +12,7 @@ shell, Submersibles, the Tracker and the Atelier, the approved Submersibles pict
 was built or run. Pixel figures about the Lists pictures were read off the pictures and are approximate.
 
 **Amended 2026-11-28 for the one look (look B, Atelier-led; owner, rounds four to six of `docs/bourse-questions.md`):**
-rules C6 (restated with its limits), C7, C8, T7, K9 and the phone exception P3a, each checked by a browser check named in
+rules C6 (restated with its limits), C7, C8, T7, K9 and the phone exceptions P3a and P3b, each checked by a browser check named in
 the rule (C197 to C202, `tracker/command-center/check.js`) that is shown failing on a deliberately broken copy of the
 approved look-B pages before it is trusted. The limits were measured on the approved look-B pictures
 (`docs/bourse/mock/`, look v3). The owner confirmed on 2026-11-28 that section heads stay book-style chapters (the dark
@@ -32,7 +32,7 @@ bold test of section 12.
 | M5 | Icons are drawn for the app: stroked SVG, no fill, round caps. Never a Unicode symbol or an emoji. An icon that navigates always has its word beside it. | Symbols are drawn by whatever font the device has. | Submersibles look, 2026-11-18; main menu round, 2026-11-12 |
 | M6 | Shared parts come from the shared stylesheet: section title, main-action seal, fields, secondary and quiet buttons, state block, index line, answer band. A module adds layout only; it never restyles a shared part or defines a shared token. Check: the drift check. | A part restyled in one module is the drift the one look removes. | one look, 2026-11-24 |
 
-**Who it binds (one look, 2026-11-24; look B, 2026-11-28):** M1 and M3 bind every page now. C6, C7, C8, M6, T7, K9, P3a
+**Who it binds (one look, 2026-11-24; look B, 2026-11-28):** M1 and M3 bind every page now. C6, C7, C8, M6, T7, K9, P3a, P3b
 and the T1 and T5 changes bind every new module now (the Bourse is built straight into them) and each existing screen from
 its move, one pull request per module in the owner's order (Lists, Atelier, Tracker, Home and Settings, Submersibles);
 until then its body keeps its look. A module's move adds its screens to the pages that checks C197 to C202 measure.
@@ -126,6 +126,7 @@ Budgets P2 to P4 are **new** (2026-11-23). They answer "phone rows a screen tall
 | P2a | **Exception (2026-11-23, owner requirement "every crafter shown"):** on a phone, a craft or wanted row whose crafter strip holds 5 or more crafters may be up to 140 px at rest and 430 px opened; every other row keeps 96 px and 360 px. The icons keep their abbreviations. | The owner asked for all the crafters to be shown; eight of them in labelled icons cannot fit one 150 px line. | Lists, 2026-11-23 (R5 ruling) |
 | P3 | On a 360 × 800 phone the first row starts at most 200 px below the masthead (256 px when the screen has a strip of steps or filters), and at least four rows at rest are in view (three with the strip). | The answer must be on the first screen. | Lists, 2026-11-23 (**new**) |
 | P3a | **Exception (owner, rounds three and six, 2026-11-25): the answer band's blocks on the phone.** On a 360 × 800 phone, a screen that opens with the answer band and its blocks (C8) may start its first row up to 273 px below the header and show 3 rows at rest in view (counted wholly between the header and the first fixed bar at the bottom). A screen without the answer band keeps P3. Check: C202, at 360 × 800. | The owner kept the blocks on the phone; with them the first row starts at 257 to 273 px on the approved pages. | Bourse rounds three and six, 2026-11-25 (look v3 measures) |
+| P3b | **Exception (owner, 2026-12-01): Lists' To get with the "Timed now and next" line.** On a 360 × 800 phone, Lists' To get, when it shows the "Timed now and next" line, may start its first row up to 330 px below the header and show 3 rows at rest in view (counted as in P3a). Without the line, P3a (273 px) applies. No other screen takes this exception. Check: C202, at 360 × 800, which applies 330 px only to a page that shows the line and is shown failing on a copy whose first row starts past 330 px with the line shown. | The line is the one new answer the Lists rebuild adds above the rows; the owner accepted the extra 57 px and kept 3 rows in view. | Lists rebuild spec section 12 (owner, 2026-12-01) |
 | P4 | At 1440 px a list row at rest is at most 64 px high and at least eight are in view at 1440 × 1000. | The Board holds 32 submarines on one screen; density is a feature here. | Submersibles design, 2026-11-10; Lists, 2026-11-23 (**new** as a figure) |
 | P5 | Where columns would overlap on a phone, show one thing at a time with a one-tap picker; stack, and place nothing wider than its container. | "On the phone the 1–8 columns overlapped." | Tracker phone layout, 2026-11-10 |
 | P6 | Long content is closed at first and only open sections are drawn; a closed head is at least 44 px and says its count (C4). | Speed on large data, and a short first screen. | Lists spec, 2026-11-22 |

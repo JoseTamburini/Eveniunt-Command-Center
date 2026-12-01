@@ -5980,7 +5980,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       if (tab) await lTab(pg, tab);
     };
     const lSecs = (pg) => pg.evaluate(() => Object.fromEntries([...document.querySelectorAll('.gsec')].map((s) => [s.dataset.sec, [...s.querySelectorAll('.line-row, .left-row')].map((r) => ({ item: +r.dataset.item, q: r.dataset.q, text: r.textContent.replace(/\s+/g, ' ').trim() }))])));
-    const lBlocks = (pg) => pg.evaluate(() => [...document.querySelectorAll('.cblock')].map((b) => ({ job: b.querySelector('h3').textContent, rows: [...b.querySelectorAll('.line-row')].map((r) => ({ item: +r.dataset.item, q: r.dataset.q, text: r.textContent.replace(/\s+/g, ' ').trim() })) })));
+    const lBlocks = (pg) => pg.evaluate(() => [...document.querySelectorAll('.cblock')].map((b) => ({ job: b.querySelector('h2').textContent, rows: [...b.querySelectorAll('.line-row')].map((r) => ({ item: +r.dataset.item, q: r.dataset.q, text: r.textContent.replace(/\s+/g, ' ').trim() })) })));
     const lTotals = (pg) => pg.evaluate(() => { const e = document.querySelector('.lists-totals'); return e ? { get: +e.dataset.get, craft: +e.dataset.craft } : null; });
     const lSteps = (pg) => pg.evaluate(() => [...document.querySelectorAll('.step-tab')].map((e) => ({ name: e.querySelector('.st-name').textContent, get: +e.querySelector('.st-fig').dataset.get, craft: +e.querySelector('.st-fig').dataset.craft, on: e.getAttribute('aria-selected') === 'true' })));
     const lItemsIn = (secs, sec) => (secs[sec] || []).map((r) => r.item);
@@ -6943,7 +6943,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       await lTab(page, 'get'); await lOpenAll(page);
       let secs = await lSecs(page), crafts = await lBlocks(page);
       const ingot = (secs.vendor || []).filter((r) => r.item === 101)[0];
-      ck.merchant = !!ingot && /Sold by Fenn in Test Town for 50 gil each/.test(ingot.text) && (await page.locator('.gsec[data-sec=vendor] h3').textContent()).includes('Buy from a merchant (gil)');
+      ck.merchant = !!ingot && /Sold by Fenn in Test Town for 50 gil each/.test(ingot.text) && (await page.locator('.gsec[data-sec=vendor] h2').textContent()).includes('Buy from a merchant (gil)');
       await lTab(page, 'craft');
       crafts = await lBlocks(page);
       const craftItems = crafts.flatMap((b) => b.rows.map((r) => r.item));
@@ -7721,7 +7721,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         const px = (col) => { if (memo.has(col)) return memo.get(col); cx.clearRect(0, 0, 1, 1); cx.fillStyle = '#000'; cx.fillStyle = col; cx.fillRect(0, 0, 1, 1); const d = cx.getImageData(0, 0, 1, 1).data, r = [d[0], d[1], d[2], d[3] / 255]; memo.set(col, r); return r; };
         const probe = (t) => { const i = document.createElement('i'); i.style.cssText = 'position:absolute;width:1px;height:1px;background:var(' + t + ')'; document.body.appendChild(i); const v = px(getComputedStyle(i).backgroundColor); i.remove(); return v; };
         // the allowed tones: the theme's page, panel, text and accent tokens and every tone of the six roles in docs/lists-colour-roles.md (fill, edge, ink, wash; look v2 draws the edge on sub-heads and the wash under rows that can be done now)
-        const toks = ['--paper', '--paper-2', '--paper-3', '--slip', '--ink', '--ink-2', '--ink-3', '--rule', '--seal', '--on-seal', '--ochre'], roles = ['craft', 'gather', 'merchant', 'market', 'ready', 'short'];
+        const toks = ['--paper', '--paper-2', '--paper-3', '--slip', '--ink', '--ink-2', '--ink-3', '--rule', '--seal', '--on-seal', '--ochre', '--on-slab', '--hi'].concat(['back', 'out', 'idle', 'bad'].flatMap((r) => ['--' + r, '--on-' + r, '--' + r + '-s', '--' + r + '-bg'])), roles = ['craft', 'gather', 'merchant', 'market', 'ready', 'short']; // K9: the four shared state roles (green, blue, amber, red) with their text, ink and wash tones
         const allowed = toks.concat(roles.flatMap((r) => ['--lr-' + r + '-fill', '--lr-' + r + '-edge', '--lr-' + r + '-ink', '--lr-' + r + '-wash'])).map(probe);
         const miss = new Map(); let n = 0;
         const hex = (r) => '#' + r.slice(0, 3).map((x) => x.toString(16).padStart(2, '0')).join('');
@@ -7746,7 +7746,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       const measure = () => page.evaluate(() => {
         const vis = (e) => { const r = e.getBoundingClientRect(), cs = getComputedStyle(e); return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none'; };
         const taps = [...document.querySelectorAll('.lists-main .btn, .lists-main select, .lists-main input:not([type=checkbox]), .lists-main label.tick, .lists-main label.chk, .lists-main [role=tab]')].filter(vis).map((e) => ({ h: e.getBoundingClientRect().height, what: e.tagName.toLowerCase() + '.' + String(e.getAttribute('class') || '').split(' ')[0] + ' ' + String(e.textContent || e.name || '').trim().slice(0, 24) }));
-        const clipped = [...document.querySelectorAll('.lists-main *')].filter((e) => vis(e) && !/^(INPUT|SELECT|TEXTAREA|OPTION)$/.test(e.tagName) && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflowX !== 'visible').map((e) => e.tagName.toLowerCase() + '.' + String(e.getAttribute('class') || '').split(' ')[0]);
+        const clipped = [...document.querySelectorAll('.lists-main *')].filter((e) => vis(e) && !e.matches('.ol-slab') && !/^(INPUT|SELECT|TEXTAREA|OPTION)$/.test(e.tagName) && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflowX !== 'visible').map((e) => e.tagName.toLowerCase() + '.' + String(e.getAttribute('class') || '').split(' ')[0]);
         return { wide: document.documentElement.scrollWidth - window.innerWidth, taps, clipped };
       });
       const shot = async (name) => {
@@ -7846,7 +7846,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       await lOpenList(page, 'Crafters', 'craft');
       const row = (it) => page.locator('.craft-row[data-item="' + it + '"]');
       const read = async (it) => ({ opened: await lOpen(row(it)), text: (await row(it).textContent()).replace(/\s+/g, ' '), opts: await row(it).locator('[data-f=countrecipe] option').allTextContents(), n: await row(it).locator('[data-f=countrecipe]').count(),
-        job: await page.evaluate((i) => document.querySelector('.craft-row[data-item="' + i + '"]').closest('.cblock').querySelector('h3').textContent, it) });
+        job: await page.evaluate((i) => document.querySelector('.craft-row[data-item="' + i + '"]').closest('.cblock').querySelector('h2').textContent, it) });
       const a0 = await read(5056);
       ck.bothCrafters = /Crafters: Blacksmith, level 1; Armorer, level 1\./.test(a0.text);
       ck.differLine = a0.text.includes('Materials differ by crafter; counted for Blacksmith.');
@@ -8212,10 +8212,10 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       lines.forEach((m, p) => m.forEach((n) => { if (n > 2) add('a2Bordered', n + ' bordered buttons side by side in ' + nm(p)); }));
       // P3: the first row on a phone (only the screens asked for)
       if (phone && o.first && rows.length) {
-        const strip = all('.lists-steps').length > 0, top = rows[0].getBoundingClientRect().top - mast.bottom, need = Math.min(strip ? 3 : 4, rows.length);
+        const strip = all('.lists-steps').length > 0, top = rows[0].getBoundingClientRect().top - mast.bottom, need = Math.min(3, rows.length); // look B, P3a: 273 px and 3 rows in view (the old figures were 200 or 256 px and 4 or 3 rows)
         const inView = rows.filter((r) => { const b = r.getBoundingClientRect(); return b.top >= 0 && b.bottom <= window.innerHeight - 64; }).length;
         fig.first = Math.round(top); fig.inView = inView;
-        if (top > (strip ? 256 : 200)) add('p3First', 'the first row starts ' + Math.round(top) + ' px under the masthead');
+        if (top > 273) add('p3First', 'the first row starts ' + Math.round(top) + ' px under the masthead');
         if (inView < need) add('p3Rows', inView + ' rows in view, need ' + need);
       }
       if (!phone && o.first && rows.length) { const need = Math.min(8, rows.length), inView = rows.filter((r) => { const b = r.getBoundingClientRect(); return b.top >= 0 && b.bottom <= window.innerHeight; }).length; fig.inView = inView; if (inView < need) add('p3Rows', inView + ' rows in view, need ' + need); }
@@ -8260,7 +8260,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         names.forEach((j) => { if (!all('img.jicon', li).some((i) => i.getAttribute('alt') === j || (i.getAttribute('alt') === '' && (i.nextSibling && String(i.nextSibling.textContent).indexOf(j) === 0 || i.parentElement.textContent.indexOf(j) >= 0)))) add('iconName', j + ' is named without its icon in item ' + it); });
       });
       all('.hit').forEach((li) => { JN.concat(GN).filter((j) => new RegExp('\\b' + j + '\\b').test(li.textContent)).forEach((j) => { if (!all('img.jicon', li).some((i) => i.getAttribute('alt') === j || (i.nextSibling && String(i.nextSibling.textContent).indexOf(j) === 0))) add('iconName', j + ' is named without its icon in a search result'); }); });
-      all('.job-head h3').forEach((h) => { if (!all('img.jicon', h).length) add('iconName', 'a job head without its icon: ' + nm(h)); });
+      all('.cblock:not(.cdone) .ol-chap h2').forEach((h) => { if (!all('img.jicon', h).length) add('iconName', 'a job head without its icon: ' + nm(h)); });
       // F2: no way stamp inside the section of the same way (To get), none of "Craft" inside To craft
       // the combined view draws the stamps (F2: its sections are by way, but its rows come from several lists)
       const WORD = { vendor: 'Merchant', trade: 'Trade', gather: 'Gather', market: 'Market' };
@@ -8269,7 +8269,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       fig.stamps = all('.l1 .role, .wp2 .role').length;
       // B7: no clipped text (an ellipsis or a line clamp is a chosen cut and is the one allowed), and a keyboard focus that is drawn and not cut off by a box that clips
       all('.lists-main *, .lists-tabs *, #lstatus *').forEach((e) => {
-        if (/^(INPUT|SELECT|TEXTAREA|OPTION|SVG|PATH|IMG)$/i.test(e.tagName)) return;
+        if (/^(INPUT|SELECT|TEXTAREA|OPTION|SVG|PATH|IMG)$/i.test(e.tagName) || e.matches('.ol-slab')) return; // look B: the answer band's blocks bleed to its edge by design (shared part)
         const cs = getComputedStyle(e); if (cs.overflowX === 'visible' && cs.overflowY === 'visible') return;
         if (cs.textOverflow === 'ellipsis' || /clamp|box/.test(cs.webkitLineClamp + cs.display) && cs.webkitLineClamp !== 'none') return;
         if (e.scrollWidth > e.clientWidth + 1 && cs.overflowX !== 'auto' && cs.overflowX !== 'scroll') add('clipped', 'text cut at the side: ' + nm(e));
@@ -8392,7 +8392,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       ['f2Stamps', "const l = document.querySelector('.gsec[data-sec=gather] .get-row .l1'); const s = document.createElement('span'); s.className = 'role role-gather'; s.textContent = 'Gather'; l.appendChild(s);"],
       ['clipped', "const e = document.querySelector('.get-row .lr .opener'); e.style.overflow = 'hidden'; e.style.whiteSpace = 'nowrap'; e.style.width = '60px'; e.style.display = 'block';"],
       ['focus', "const b = document.querySelector('.get-row .pc .lbtn-r'); b.style.outline = '0';"],
-      ['subHeads', "const h = document.querySelector('.zone-head'); h.style.minHeight = '0'; h.style.height = '14px'; h.style.padding = '0 16px';"],
+      ['subHeads', "const h = document.querySelector('.zone-head'); h.style.display = 'flex'; h.style.minHeight = '0'; h.style.height = '14px'; h.style.padding = '0 16px';"],
       ['p1Sideways', "document.documentElement.style.minWidth = '700px';"]
     ];
     await guard('DR1', async () => {
@@ -8450,7 +8450,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         await lCloseRows(page); await lTab(page, 'craft'); await page.waitForSelector('.craft-row .lstamp.warn', { state: 'attached' }); await look('craft', { first: true });
         await lOpen(page.locator('.craft-row', { hasText: 'Mastodon Leather' }).first()); await look('craft-open');
         await lCloseRows(page); await lSet(page); await look('settings'); await lSetDone(page);
-        await lOpenList(page, 'Vendors', 'get'); await lOpenAll(page); await page.waitForSelector('.gsec[data-sec=vendor] .zone-head'); await look('vendors', { first: true });
+        await lOpenList(page, 'Vendors', 'get'); await lOpenAll(page); await page.waitForSelector('.gsec[data-sec=vendor] .zone-head', { state: 'attached' }); await look('vendors', { first: true });
         errs.push(...real(c.errors)); external.push(...c.external);
         await c.ctx.close();
       }
@@ -8672,11 +8672,12 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       const DAY = 4200000, HOUR = 175000, CLOCK = 400000 * DAY + 12 * HOUR, ETMIN = HOUR / 60; // 12:00 Eorzea time on a fixed day, as C186
       const ck = {}, seen = {}, errs = [], external = [], problems = {}, figs = {};
       const probe = (page, pre) => page.evaluate((pre) => {
-        if (pre === 'red') { const e = document.querySelector('.sec-toggle'); e.style.transition = 'none'; e.style.background = 'rgb(255, 0, 0)'; } // a transition would still report the old colour
+        if (pre === 'red') { const e = document.querySelector('.ol-chap'); e.style.transition = 'none'; e.style.background = 'rgb(255, 0, 0)'; } // a transition would still report the old colour
         if (pre === 'filled') ['One', 'Two'].forEach((t) => { const b = document.createElement('button'); b.className = 'lbtn-p'; b.textContent = t; document.querySelector('.tab-get').prepend(b); });
         const slab = (() => { const d = document.createElement('div'); d.style.background = 'var(--slab)'; document.body.appendChild(d); const v = getComputedStyle(d).backgroundColor; d.remove(); return v; })();
-        const lbs = (e) => getComputedStyle(e).backgroundColor, heads = [...document.querySelectorAll('.sec-toggle, .job-head')];
-        return { slab, heads: heads.length, headsOnSlab: heads.length > 0 && heads.every((e) => lbs(e) === slab), filled: [...document.querySelectorAll('.lbtn-p')].filter((b) => !b.closest('.lsheet, .patch-notice')).length };
+        // look B (C6): a section and a job head is a book chapter, ruled 2 px under and with no fill; it was the slab colour in the old look
+        const lbs = (e) => getComputedStyle(e).backgroundColor, bk = (e) => { const c = getComputedStyle(e); return lbs(e) === 'rgba(0, 0, 0, 0)' && c.borderBottomStyle === 'solid' && parseFloat(c.borderBottomWidth) >= 2; }, heads = [...document.querySelectorAll('.ol-chap')];
+        return { slab, heads: heads.length, headsOnSlab: heads.length > 0 && heads.every(bk), filled: [...document.querySelectorAll('.lbtn-p')].filter((b) => !b.closest('.lsheet, .patch-notice')).length };
       }, pre || null);
       const gatherState = (page) => page.evaluate(() => {
         const rows = [...document.querySelectorAll('.gsec[data-sec=gather] .lr[data-st], .gsec[data-sec=crystal] .lr[data-st]')];
@@ -8749,7 +8750,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       ck.noProblems = Object.keys(problems).length === 0;
       ck.eachSeenFailing = ['haveSome', 'fill', 'line3', 'slab', 'filled', 'dr1', 'flip'].every((k) => seen[k] === true);
       ck.noErrors = errs.length === 0 && external.every((u) => u.startsWith('https://universalis.app/'));
-      record('LV2', 'Lists look v2 (real data, 1,440 px light and 360 px dark): one typed item gives its row a progress line of that part, timed gather rows say "open now" or "opens" with their state, a window that opens while the page is up turns its row without a reload, the section and job heads are the slab colour, at most one filled primary, no rule of DR1\'s helper broken; each assertion was broken on purpose once and seen',
+      record('LV2', 'Lists look v2 (real data, 1,440 px light and 360 px dark): one typed item gives its row a progress line of that part, timed gather rows say "open now" or "opens" with their state, a window that opens while the page is up turns its row without a reload, the section and job heads are book chapters (no fill, ruled 2 px under), at most one filled primary, no rule of DR1\'s helper broken; each assertion was broken on purpose once and seen',
         Object.values(ck).every(Boolean), { ck, seen, problems: Object.fromEntries(Object.entries(problems).map(([k, v]) => [k, v.slice(0, 8)])), figs, errors: errs, external });
       void server;
     });
@@ -9021,7 +9022,41 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
     const PORT6 = PORT + 5, ROOT6 = 'http://127.0.0.1:' + PORT6 + '/';
     const LOOKB_PAGES = ['trip', 'item', 'profit', 'watch'].map((n) => [n, ROOT6 + 'docs/bourse/mock/' + n + '.html', { ledger: '.bm-lanes', row: '.bm-lane', fig: '.bm-ans', lead: '.bm-mid', huge: '.bm-huge > b' }]);
     // Each module move adds [name, url, map] for its moved screens (the same layout classes under the module's own names); they are measured like the mock pages.
-    const LOOKB_MOVED = [];
+    // The Lists screens (P7): the same layout under Lists' own names. A moved screen may carry a setup (the 4th entry) that makes the page show it: the real game data, two characters,
+    // three lists, every section open; the rows are every ledger row of the screen.
+    const LB_LISTS = ROOT6 + 'tracker/command-center/site/lists/index.html';
+    const LB_MAP = { ledger: '.lines.ledger, .lists-cards.ledger', row: '.lines.ledger > li:not(.zone-head):not(.ae-head), .lists-cards.ledger > .lcard', fig: '.lfig, .st-col', lead: '.lead', huge: '.lh-huge > b' };
+    const lbSeed = async (page) => {
+      await lReady(page);
+      await page.evaluate(async () => { await CC.transact((raw) => { const d = raw ? CC.checkDoc(raw) : CC.emptyDoc(); d.chars = [{ id: 'c1', name: 'Tamsin Reed', lodestone: null, cls: null, gc: 1 }, { id: 'c2', name: 'Joss Marlowe', lodestone: null, cls: null, gc: 1 }]; d.updated = Date.now(); return d; }); await window.__lists.reload(); });
+      await page.evaluate(async (plan) => {
+        const S = LISTS.store, D = window.__lists.data(), r = await CC.read();
+        let sec = S.emptySection(), t = 5000; const ctx = () => ({ now: t++ }), nm = {};
+        Object.keys(D.items).forEach((id) => { if (!(D.items[id][0] in nm)) nm[D.items[id][0]] = +id; });
+        const mk = (name, charId, want) => {
+          let x = S.newList(sec, { name, charId, stamp: D.stamp }, ctx()); sec = x.section; const id = x.id;
+          want.forEach((w) => { const it = nm[w[0]]; if (!it) return; const rec = Object.keys(D.recipes).filter((k) => D.recipes[k][0] === it).sort((a, b) => D.recipes[a][3] - D.recipes[b][3] || a - b)[0] || 0; x = S.addTarget(sec, id, Object.assign({ item: it, recipe: rec, qty: w[1] }, w[2] || {}), ctx()); if (x.section) sec = x.section; });
+        };
+        mk('Plan', 'c1', plan.concat([['Bronze Ingot', 2], ['Mythril Ingot', 2], ['Darksteel Ingot', 2], ['Silver Ingot', 2]])); mk('Bought', 'c1', [['Rubber', 1]]); mk('Weaving', 'c2', [['Bronze Ingot', 2], ['Rubber', 1]]);
+        await CC.writeSection('lists', sec, { rev: r.rev, base: null }); await window.__lists.reload();
+      }, DR1_PLAN);
+      await page.waitForSelector('.list-card');
+    };
+    const lbScreen = (name) => async (page) => {
+      await lbSeed(page);
+      if (name === 'lists') return;
+      if (name === 'combined' || name === 'combined-craft') {
+        const ticks = page.locator('[data-f=tick]:not([disabled])'); for (let i = 0; i < await ticks.count(); i++) await ticks.nth(i).check(); await lSettle(page);
+        await page.reload(); await lReady(page); await page.waitForSelector('.list-card'); // the ticks are saved; the status line of the change is gone
+        await page.click('[data-act=combined]'); await page.waitForSelector('.lhead.combined');
+        if (name === 'combined-craft') await lTab(page, 'craft'); else await lOpenAll(page);
+        return;
+      }
+      if (name === 'log') { const ids = await page.evaluate(() => window.__lists.data().log[2][0][1]); await page.goto('about:blank'); await page.goto(LB_LISTS + '#from=2.' + ids[0] + '&char=c1'); await lReady(page); await page.waitForSelector('.log-count'); return; }
+      await lOpenList(page, 'Plan', name === 'wanted' ? 'wanted' : name);
+      if (name === 'get') await lOpenAll(page);
+    };
+    const LOOKB_MOVED = ['lists', 'get', 'craft', 'wanted', 'combined', 'combined-craft', 'log'].map((n) => ['lists-' + n, LB_LISTS, LB_MAP, lbScreen(n)]);
     const LOOKB_CHOICES = [['default light', null, 'light'], ['azure-dragoon dark', { theme: 'dark', look: { shared: { theme: 'azure-dragoon' } } }, 'dark']];
     const LOOKB_BROKEN = [
       { rule: 'C6', width: 1440, css: '.ol-chap{background:var(--slab)!important;color:var(--on-slab)!important}.ol-chap h2{font-family:var(--f-disp)!important;text-transform:uppercase!important}' },
@@ -9032,7 +9067,9 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       { rule: 'K9', width: 1440, css: '.ol-sb{--f:#ff00ff!important}' },
       { rule: 'C8', width: 360, css: '.ol-slab .ol-sb{display:none!important}' },
       { rule: 'C8', width: 1440, css: '.bm-huge>b{font-size:48px!important}' },
-      { rule: 'P3a', width: 360, css: '.ol-slab{margin-bottom:60px!important}' }
+      { rule: 'P3a', width: 360, css: '.ol-slab{margin-bottom:60px!important}' },
+      // the timed line raises the limit to 330 px and no further: with the line shown and the first row pushed past 330 px the check still fails
+      { rule: 'P3a', width: 360, css: '.ol-slab{margin-bottom:150px!important}', dom: () => { const p = document.createElement('p'); p.className = 'lists-timed'; p.textContent = 'Timed now and next'; document.querySelector('.ol-slab').after(p); } }
     ];
     const lookbMeter = (map) => {
       const V = { C6: [], C7: [], T7: [], K9: [], C8: [], P3a: [] }, cs = (el, pseudo) => getComputedStyle(el, pseudo), px = (v) => parseFloat(v) || 0;
@@ -9128,7 +9165,9 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         if (!wide && sbs.length) {
           if (rows.length) {
             const first = rows[0].getBoundingClientRect().top - hb;
-            if (first > 273) V.P3a.push('first row starts ' + Math.round(first) + ' px under the header');
+            // P3b (owner, 2026-12-01): Lists' To get with the "Timed now and next" line shown may start its first row up to 330 px below the header; everywhere else P3a's 273 px holds
+            const lim = all('.lists-timed').length ? 330 : 273;
+            if (first > lim) V.P3a.push('first row starts ' + Math.round(first) + ' px under the header (limit ' + lim + ')');
           } else V.P3a.push('no row');
           const fixedTops = all('*').filter((e) => cs(e).position === 'fixed').map((e) => e.getBoundingClientRect().top).filter((t) => t > innerHeight / 2);
           const limit = fixedTops.length ? Math.min(...fixedTops) : innerHeight;
@@ -9149,18 +9188,19 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       });
       await new Promise((ok, no) => { srv.once('error', no); srv.listen(PORT6, '127.0.0.1', ok); });
       openServers.push(srv);
-      const open = async (url, w, h, stored, scheme) => {
+      const open = async (url, w, h, stored, scheme, setup) => {
         const { errors, page } = await r3Page({ viewport: { width: w, height: h }, colorScheme: scheme });
         if (stored) await page.context().addInitScript((v) => { try { localStorage.setItem('eveniunt-tracker-ui', JSON.stringify(v)); } catch (e) { /* none */ } }, stored);
         await page.goto(url);
         await page.waitForSelector('.ol-hdr', { timeout: 30000 });
+        if (setup) await setup(page);
         await page.evaluate(() => document.fonts.ready);
         return { errors, page };
       };
       const real = [], broken = [], errs = [];
-      for (const [pname, url, map] of [...LOOKB_PAGES, ...LOOKB_MOVED]) for (const [cname, stored, scheme] of LOOKB_CHOICES) for (const [w, h] of [[1440, 1000], [360, 800]]) {
-        const { errors, page } = await open(url, w, h, stored, scheme);
-        await page.waitForTimeout(100);
+      for (const [pname, url, map, setup] of [...LOOKB_PAGES, ...LOOKB_MOVED]) for (const [cname, stored, scheme] of LOOKB_CHOICES) for (const [w, h] of [[1440, 1000], [360, 800]]) {
+        const { errors, page } = await open(url, w, h, stored, scheme, setup);
+        await page.waitForTimeout(150);
         real.push({ page: pname, choice: cname, width: w, V: await page.evaluate(lookbMeter, map) });
         errs.push(...errors.filter((e) => !/Failed to load resource|favicon|net::ERR/.test(e)));
         await page.context().close();
