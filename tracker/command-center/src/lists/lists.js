@@ -1651,18 +1651,25 @@
   }
   function flagBox(key, flag, label, on) { return '<label class="chk ltick"><input type="checkbox" data-f="flag" data-flag="' + flag + '"' + (on ? ' checked' : '') + '> ' + esc(label) + '</label>'; }
   // a row of Wanted: the amount asked for on the slab, the facts, every crafter's icon, the stepper (desktop) and "Finished"; the rest in the opened row
+  // L4: a wanted item the typed stock covers (or crafted in full) is ready, not wanted: it reads "ready" and offers "Mark done" (the engine's own rule, as the list cards count it)
+  function wantedCovered(V, t, ln) {
+    if (t.done) return false;
+    if (t.make) return (t.crafted || 0) >= t.qty;
+    var x = ln && V.sums && V.sums[ln.key];
+    return !!ln && (x ? x.short === 0 : ln.short === 0);
+  }
   function renderRow(V, listId, h, key) {
     var sc = V.sc, plan = V.plan, t = sc.targets[key], owner = S.ownerOf(h), ln = t.done ? null : lineFor(plan, t), q = qualityOf(t, ln);
     var have = sc.have[owner + '.' + t.item], typed = (have && have[q]) || 0, name = itemName(t.item), recs = recipesOf(t.item), rk = 'w|' + key;
     var need = ln ? (ln.part === 'make' ? ln.need : ln.short) : 0, steps = h.steps || {}, stepIds = stepIdsOf(h), shown = ln && !(t.make && ln.part !== 'make');
-    var stepName = stepIds.length ? (steps[t.step] || steps[stepIds[0]] || {}).name : '';
-    var l2 = '<span class="w-count">' + (t.done ? 'Finished' : t.make && !ln ? 'crafted ' + Math.min(t.crafted || 0, t.qty) + ' of ' + t.qty + ', have ' + typed : 'need ' + (ln ? ln.need : t.qty) + ', have ' + typed) + (q === 'nq' ? '' : ' <span class="w-q">(' + qWord(q) + ')</span>') + '</span>' +
+    var stepName = stepIds.length ? (steps[t.step] || steps[stepIds[0]] || {}).name : '', ready = wantedCovered(V, t, ln);
+    var l2 = '<span class="w-count">' + (t.done ? 'Done' : t.make && !ln ? 'crafted ' + Math.min(t.crafted || 0, t.qty) + ' of ' + t.qty + ', have ' + typed : 'need ' + (ln ? ln.need : t.qty) + ', have ' + typed) + (q === 'nq' ? '' : ' <span class="w-q">(' + qWord(q) + ')</span>') + '</span>' +
       (t.make && ln ? ' · ' + (t.crafted || 0) + ' of ' + t.qty + ' crafted' : '') + (stepName ? '<span class="stepn"> · ' + esc(stepName) + '</span>' : '') + updMark('w|' + key);
     var stamps = (ln ? wayPill(ln, ln.by === 'craft') : '') + (t.coll ? ' <span class="lstamp plain">Collectable</span>' : t.hq ? ' <span class="lstamp plain">High quality</span>' : '') + (t.make ? ' <span class="lstamp plain">Must craft</span>' : '') +
       (!DATA.items[t.item] || (t.make && !recs.length) ? ' <span class="lstamp plain gone">no longer in the game data</span>' : '');
-    return rowHtml({ cls: 'wanted-row' + (t.done ? ' done' : ''), attrs: ' data-key="' + esc(key) + '" data-item="' + t.item + '" data-q="' + q + '" data-owner="' + esc(owner) + '"', role: 'ol-r-slab', rk: rk, fig: t.qty, word: t.done ? 'finished' : 'wanted', wcls: t.done ? 'role role-ready' : '',
-      name: name, stamps: stamps, icons: iconSet(crafterJobs(t.item).map(function (j) { return JOBS[j]; })), l2: l2, done: t.done, st: t.done ? 'done' : '', p: !t.done && t.make && t.crafted > 0 && t.qty > 0 ? t.crafted / t.qty : null,
-      mid: t.done ? '' : stepperHtml(name, typed, q, false), prim: t.done || NARROW.matches ? '' : rb('Finished', 'done', '', 'lbtn-r'),
+    return rowHtml({ cls: 'wanted-row' + (t.done ? ' done' : ''), attrs: ' data-key="' + esc(key) + '" data-item="' + t.item + '" data-q="' + q + '" data-owner="' + esc(owner) + '"', role: 'ol-r-slab', rk: rk, fig: t.qty, word: t.done ? 'done' : ready ? 'ready' : 'wanted', wcls: t.done || ready ? 'role role-ready' : '',
+      name: name, stamps: stamps, icons: iconSet(crafterJobs(t.item).map(function (j) { return JOBS[j]; })), l2: l2, done: t.done, outline: ready, st: t.done ? 'done' : '', p: !t.done && t.make && t.crafted > 0 && t.qty > 0 ? t.crafted / t.qty : null,
+      mid: t.done ? '' : stepperHtml(name, typed, q, false), prim: t.done || NARROW.matches ? '' : rb('Mark done', 'done', '', ready ? 'lbtn-r' : 'lbtn-o'),
       drawer: function () {
         var d = '';
         if (shown) d += reasonOf(V, ln, null);
@@ -1679,9 +1686,9 @@
         var wmf = NARROW.matches && !t.done ? itemFold('m|' + key, (shown && !isCrafted(ln) ? wayBlock(V, ln) : '') + (isCurrency(t.item) ? '' : '<p class="acts-row">' + rb('Bought it', 'ask-bought', '', 'lbtn-o') + '</p>')) : null;
         if (shown && !isCrafted(ln)) d += wmf ? '' : wayBlock(V, ln);
         if (wmf) d += wmf.html;
-        d += stepperBlock(name, typed, q, NARROW.matches && !t.done ? rb('Finished', 'done', '', 'lbtn-r') : '');
+        d += stepperBlock(name, typed, q, NARROW.matches && !t.done ? rb('Mark done', 'done', '', 'lbtn-r') : '');
         if (SH.view.bought === key && !t.done) d += boughtBox(V, key, need, q);
-        d += wayActs(V, shown ? ln : null, t.done ? rb('Not finished', 'done', '', 'lbtn-o') : (isCurrency(t.item) ? rb('Earned it', 'ask-bought', ' data-mode="earned"', 'lbtn-o') : wmf ? '' : rb('Bought it', 'ask-bought', '', 'lbtn-o')),
+        d += wayActs(V, shown ? ln : null, t.done ? rb('Not done', 'done', '', 'lbtn-o') : (isCurrency(t.item) ? rb('Earned it', 'ask-bought', ' data-mode="earned"', 'lbtn-o') : wmf ? '' : rb('Bought it', 'ask-bought', '', 'lbtn-o')),
           (wmf ? wmf.link + ' ' : '') + (fold ? lk('Amount, quality and step', 'edit', ' data-k="' + esc(key) + '"') + ' ' : '') + (SH.view.confirm === key ? '<span class="ask">Remove this wanted item?</span> ' + rb('Remove', 'remove', '', 'lbtn-o bad') + ' ' + lk('Keep', 'keep') : '<button type="button" class="lk bad" data-act="ask-remove">Remove</button>'), MIDLESS.matches);
         return d;
       } });
@@ -1717,9 +1724,9 @@
     act(function (s) { return labeled(S.addTarget(s, listId, { item: item, recipe: rid, qty: qty }, CTX()), 'Added ' + itemName(item)); });
   }
   function wantedTab(V, id, h, keys) {
-    var shown = keys.filter(function (k) { var t = V.sc.targets[k]; return !(SH.view.hide && (t.done || (t.make && (t.crafted || 0) >= t.qty))); }), left = keys.filter(function (k) { return !V.sc.targets[k].done; }).length, lim = capOf('wanted');
+    var shown = keys.filter(function (k) { var t = V.sc.targets[k]; return !(SH.view.hide && (t.done || wantedCovered(V, t, t.done ? null : lineFor(V.plan, t)))); }), left = keys.filter(function (k) { return !V.sc.targets[k].done; }).length, lim = capOf('wanted');
     return '<section class="lists-panel tab-wanted">' +
-      (shown.length ? '<div class="ol-chap-wrap">' + chapHtml({ num: 1, titleHtml: 'Wanted', n: shown.length, role: 'ol-r-slab', word: shown.length === 1 ? 'item' : 'items', outline: true, instr: 'wanted', sub: curTotalsHtml(V, V.sums, 'first') }) + ledgerHtml(shown.slice(0, lim).map(function (k) { return renderRow(V, id, h, k); }).join(''), 'wanted') + moreHtml('wanted', Math.min(lim, shown.length), shown.length) + '</div>' : '<p class="muted empty-line"><span class="ring" aria-hidden="true"></span>' + (keys.length ? 'Everything here is finished or crafted.' : 'Add the first item.') + '</p>') +
+      (shown.length ? '<div class="ol-chap-wrap">' + chapHtml({ num: 1, titleHtml: 'Wanted', n: shown.length, role: 'ol-r-slab', word: shown.length === 1 ? 'item' : 'items', outline: true, instr: 'wanted', sub: curTotalsHtml(V, V.sums, 'first') }) + ledgerHtml(shown.slice(0, lim).map(function (k) { return renderRow(V, id, h, k); }).join(''), 'wanted') + moreHtml('wanted', Math.min(lim, shown.length), shown.length) + '</div>' : '<p class="muted empty-line"><span class="ring" aria-hidden="true"></span>' + (keys.length ? 'Everything here is done or ready.' : 'Add the first item.') + '</p>') +
       '<p class="muted fine">You type what you have. This app never reads the game. Clearing an amount keeps the old amount; only Remove removes.</p></section>';
   }
   function renderList() {
@@ -1905,7 +1912,7 @@
         break;
       }
       case 'addstep': { var sn = main.querySelector('[data-f=stepname]').value, dk = draftKey('stepname'); act(function (s) { return S.addStep(s, listId, sn, CTX()); }, { after: function () { delete SH.drafts[dk]; } }); break; }
-      case 'done': { var t = sec().targets[r.key]; act(function (s) { return labeled(S.setDone(s, r.list, r.tid, !(t && t.done)), (t && t.done ? 'Marked not finished: ' : 'Finished: ') + itemName(r.item)); }); break; }
+      case 'done': { var t = sec().targets[r.key]; act(function (s) { return labeled(S.setDone(s, r.list, r.tid, !(t && t.done)), (t && t.done ? 'Marked not done: ' : 'Marked done: ') + itemName(r.item)); }); break; }
       case 'ask-remove': SH.view.confirm = r.key; render(); break;
       case 'remove': SH.view.confirm = null; act(function (s) { return labeled(S.removeTarget(s, r.list, r.tid), 'Removed ' + itemName(r.item)); }); break;
       case 'minus': case 'plus': act(function (s) { return labeled(S.adjustHave(s, c.owner, c.item, c.q, a === 'plus' ? 1 : -1), 'Changed what you have of ' + itemName(c.item)); }, { item: c.item }); break;

@@ -9940,6 +9940,61 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       void server;
     });
 
+    // ── C218 (P12, L4) Done states: a covered material row reads "done" (ink role), a covered wanted item reads "ready" with a "Mark done" button and no "WANTED", a marked item reads "done" and offers "Not done", and "Hide completed" hides all of them. 1,440, 360 and 390 px, real data. Broken copies: a ready row that says "wanted"; its "Mark done" button hidden. ──
+    await guard('C218', async () => {
+      const server = await start(PORT5), ck = {}, seen = {}, errs = [];
+      const wst = (pg, id) => pg.evaluate((id) => {
+        const li = document.querySelector('.wanted-row[data-item="' + id + '"]'); if (!li) return null;
+        const i = li.querySelector('.lr > .ol-sb i'), vis = (e) => e.offsetParent !== null && e.getClientRects().length;
+        return { word: i ? i.textContent.trim().toLowerCase() : '', slab: li.querySelector('.lr > .ol-sb').textContent.trim().toLowerCase(), btns: [...li.querySelectorAll('[data-act=done]')].filter(vis).map((b) => b.textContent.trim()), done: li.querySelector('.lr').classList.contains('done') };
+      }, id);
+      const okReady = (m) => !!m && m.word === 'ready' && !/wanted/.test(m.slab) && m.btns.includes('Mark done') && !m.btns.includes('Not done');
+      const okDone = (m) => !!m && m.word === 'done' && m.btns.includes('Not done') && !/wanted/.test(m.slab);
+      const hide = async (pg) => { await lSet(pg); await pg.click('.lsheet [data-act=hide]'); await lSettle(pg); await lSetDone(pg); };
+      for (const [tag, vp] of P12_VP) {
+        const c = await p10Page(vp), page = c.page, out = {};
+        await p10Seed(page, 'Done', [[5061, 2], [12525, 1]]); await p10Open(page, 'Done'); await lOpenAll(page); await lSettled(page);
+        // a covered material: type what the row asks for, it reads done in the ink role
+        const g0 = page.locator('.get-row:not([data-item="5061"]):not([data-item="12525"])').first(), mat = await g0.getAttribute('data-item'), need = await g0.locator('.lr > .ol-sb b').first().textContent();
+        const bx = g0.locator('input[data-f=have]').first(); await bx.fill(need.trim()); await bx.press('Enter'); await lSettle(page);
+        const mrow = page.locator('.get-row[data-item="' + mat + '"]').first();
+        out.mat = await mrow.evaluate((e) => ({ word: e.querySelector('.lr > .ol-sb i').textContent.trim(), ink: e.classList.contains('ol-r-slab'), done: e.querySelector('.lr').classList.contains('done') }));
+        ck['materialDone' + tag] = out.mat.word === 'done' && out.mat.ink && out.mat.done;
+        // the wanted item: wanted first, ready once what is typed covers it
+        await lTab(page, 'wanted');
+        out.before = await wst(page, 5061); ck['wantedWord' + tag] = out.before.word === 'wanted' && out.before.btns.length >= 0;
+        const wb = lRow(page, 5061).locator('input[data-f=have]').first(); await wb.fill('2'); await wb.press('Enter'); await lSettle(page);
+        await lOpen(lRow(page, 5061)); await page.waitForTimeout(100);
+        out.ready = await wst(page, 5061); ck['ready' + tag] = okReady(out.ready);
+        ck['otherStillWanted' + tag] = (await wst(page, 12525)).word === 'wanted';
+        // broken copies of the ready row
+        await page.evaluate(() => { document.querySelector('.wanted-row[data-item="5061"] .lr > .ol-sb i').textContent = 'wanted'; });
+        ck['brokenWordSeen' + tag] = !okReady(await wst(page, 5061));
+        await p12Reload(page); await lOpen(lRow(page, 5061));
+        const sty = await page.addStyleTag({ content: '.wanted-row[data-item="5061"] [data-act=done] { display: none !important; }' });
+        ck['brokenButtonSeen' + tag] = !okReady(await wst(page, 5061));
+        await sty.evaluate((e) => e.remove()); await p12Reload(page); await lOpen(lRow(page, 5061));
+        // Mark done, then Not done
+        await lRow(page, 5061).locator('[data-act=done]:visible').first().click(); await lSettle(page); await lOpen(lRow(page, 5061)); await page.waitForTimeout(100);
+        out.done = await wst(page, 5061); ck['done' + tag] = okDone(out.done) && lTargets(await lStored(page)).filter((t) => t.item === 5061)[0].done === true;
+        await lRow(page, 5061).locator('[data-act=done]:visible').first().click(); await lSettle(page); await lOpen(lRow(page, 5061)); await page.waitForTimeout(100);
+        ck['notDone' + tag] = okReady(await wst(page, 5061)) && lTargets(await lStored(page)).filter((t) => t.item === 5061)[0].done !== true;
+        // Hide completed hides the ready item and the done material, then the marked item too
+        await hide(page);
+        ck['hidesReady' + tag] = (await lRow(page, 5061).count()) === 0 && (await lRow(page, 12525).count()) === 1;
+        await lTab(page, 'get'); ck['hidesMaterial' + tag] = (await page.locator('.get-row[data-item="' + mat + '"]').count()) === 0;
+        await hide(page); await lTab(page, 'wanted');
+        await lOpen(lRow(page, 5061)); await lRow(page, 5061).locator('[data-act=done]:visible').first().click(); await lSettle(page);
+        await hide(page); ck['hidesDone' + tag] = (await lRow(page, 5061).count()) === 0 && (await lRow(page, 12525).count()) === 1;
+        await hide(page); ck['shownAgain' + tag] = (await lRow(page, 5061).count()) === 1;
+        seen[tag] = out; errs.push(...real(c.errors)); await c.ctx.close();
+      }
+      ck.noErrors = errs.length === 0;
+      record('C218', 'Lists page, done states (L4, real data, 1,440, 360 and 390 px): a covered material reads "done" in the ink role, a covered wanted item reads "ready" with a "Mark done" button and never "WANTED" (an uncovered one still reads wanted), a marked item reads "done" and offers "Not done" (which brings "ready" back), and "Hide completed" hides the ready item, the done material and the marked item; a broken copy saying "wanted" and one with the button hidden are each seen failing',
+        Object.values(ck).every(Boolean), { ck, seen, errors: errs });
+      void server;
+    });
+
     // ── C211 (P10) Three trade items in three currencies show three figures (Storm Seal, Allagan Tomestone of Poetics, Allagan Tomestone of Mathematics) under the answer band and on the "Currencies to earn" head, each the engine's figure and none a sum; a list without a trade shows none; at 1,440 and 360 px. ──
     await guard('C211', async () => {
       const server = await start(PORT5), ck = {}, seen = {}, errs = [];
