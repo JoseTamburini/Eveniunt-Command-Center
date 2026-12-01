@@ -152,6 +152,25 @@
     return '<p class="price-total"' + attrs + '>Buying on the market, before tax: about ' + gilText(gil) + ' for ' + n + ' item' + (n === 1 ? '' : 's') +
       (none.length ? '; ' + none.length + ' item' + (none.length === 1 ? '' : 's') + ' without a price (' + esc(none.join(', ')) + ')' : '') + (oldest ? ' (prices seen ' + esc(fmtClock(oldest, now)) + ')' : '') + '.' + esc(part) + '</p>';
   }
+  // P10: the price service is asked for every row of the shown plan that can be sold on the market (not only the market section: the opened row of a gather, merchant,
+  // trade or craft row shows the price too), whatever its section is showing (closed, or past the 40 rows shown). The service makes its own batches of 100 and keeps its
+  // 15-minute rule. A high-quality row is left out (the service cannot tell its price from the ordinary one); a currency is earned, not bought.
+  function wantPrices(V, sums) {
+    var seen = {}, out = PR.want;
+    out.forEach(function (i) { seen[i] = 1; });
+    function add(item) { if (!seen[item] && (itemFlags(item) & 1) && !isCurrency(item)) { seen[item] = 1; out.push(item); } }
+    var mk = (V.plan.shop && V.plan.shop.market) || [], order = mk.filter(function (k) { return sums[k]; }).concat(Object.keys(sums).filter(function (k) { return mk.indexOf(k) < 0; }));
+    order.forEach(function (k) {
+      var ln = V.plan.lines[k], x = sums[k];
+      if (!ln || !(x.need > 0) || isEarn(ln)) return;
+      if (ln.quality !== 'hq') add(ln.item);
+      // #543 (the line in the opened row) compares a merchant's price with the cost of the materials: the materials of a merchant-sold item that can also be crafted are asked for too
+      if (ln.part === 'normal' && (ln.by === 'vendor' || ln.by === 'craft') && unitGil(ln.item) !== null) {
+        var r = DATA.recipes[ln.by === 'craft' ? ln.recipe : recipesOf(ln.item)[0]];
+        if (r) r[5].forEach(function (g) { add(g[0]); });
+      }
+    });
+  }
   function placeSelect() {
     var cur = (SH.sec && SH.sec.prefs && SH.sec.prefs.priceWorld) || '';
     return '<label class="lfield"><span>Market prices from</span><select data-f="priceWorld"><option value="">' + esc(placeText(priceScope())) + ' (shared place setting)</option>' +
@@ -488,6 +507,14 @@
     return '<div class="ol-sl-ans ol-blocks tallies' + (f.earn ? ' three' : '') + (cls ? ' ' + cls : '') + '" role="group" aria-label="Totals for ' + esc(who) + ': ' + f.get + ' to get, ' + f.craft + ' to craft' + (f.earn ? ', ' + f.earn + ' to earn' : '') + '." data-get="' + f.get + '" data-craft="' + f.craft + '" data-earn="' + f.earn + '">' +
       sbHtml(f.get ? 'ol-r-back' : 'ol-r-slab', f.get, 'to get', { wcls: 'role role-short', outline: !f.get }) + sbHtml(f.craft ? 'ol-r-out' : 'ol-r-slab', f.craft, 'to craft', { outline: !f.craft }) + (f.earn ? sbHtml('ol-r-slab', f.earn, 'to earn', { outline: true }) : '') + '</div>';
   }
+  // P10: what the trades of the shown lists ask for, one figure per currency (LISTS.currencyTotals), never a sum across currencies; in the first chapter head right under the answer band (from 1,101 px: a phone's first row stays within P3a, 273 px) and on the "Currencies to earn" head
+  function curTotalsHtml(V, sums, where) {
+    var t = E.currencyTotals(DATA, V.plan, sums), ids = Object.keys(t).sort(function (a, b) { return a - b; });
+    if (!ids.length) return '';
+    return '<p class="cur-totals" data-where="' + where + '"><span class="cur-lab">Trades need</span> ' + ids.map(function (i) {
+      return '<span class="cur" data-cur="' + i + '" data-amount="' + t[i].amount + '"><b class="ol-fig">' + Number(t[i].amount).toLocaleString('en-US') + '</b> ' + esc(itemName(+i)) + '</span>';
+    }).join('<span class="cur-sep" aria-hidden="true"> · </span>') + '</p>';
+  }
   // stock the plan gave to lists served before the chosen ones and not chosen: "4 held for “Other list”" (E16)
   function heldFor(V, key) {
     var last = -1, by = {}, names = [];
@@ -682,16 +709,44 @@
   // text link in the row's links line ("Connected rows") and show whole when it is open (as "N more spots" does).
   function usesCap() { return 3; }
   function connLink(V, key) {
-    var L = linksOf(V)[key];
-    if (!NARROW.matches || !L || (!L.feeds.length && !L.needs.length)) return '';
+    var L = linksOf(V)[key], ln = V.plan.lines[key];
+    if (!NARROW.matches || !ln || ((!L || (!L.feeds.length && !L.needs.length)) && !priceOpen(ln) && !cheaperLine(ln))) return '';
     var on = !!SH.view.uses[key];
-    return lk(on ? 'Hide links' : 'Links', 'uses', ' data-k="' + esc(key) + '" aria-label="' + (on ? 'Hide the links to connected rows' : 'Links to connected rows') + '" aria-expanded="' + (on ? 'true' : 'false') + '"'); // short, so that it shares a line with the sentence it follows
+    return lk(on ? 'Hide details' : 'Details', 'uses', ' data-k="' + esc(key) + '" aria-label="' + (on ? 'Hide the price and connected rows' : 'The price and connected rows') + '" aria-expanded="' + (on ? 'true' : 'false') + '"'); // short, so that it shares a line with the sentence it follows
   }
   // "Used in" and "Made from" of the opened row: each entry a text link with its figures and state
+  // P10: the price of a row that is not a market row (a market row says its own), in the opened row: "Price: 120 gil before tax, North America (cheapest on Maduin), fetched 14:02"
+  function priceOpen(ln) {
+    if (ln.by === 'market' || isEarn(ln) || !(itemFlags(ln.item) & 1)) return '';
+    var pi = priceInfo(ln.item, Date.now(), ln.quality);
+    return '<p class="why conn price-open" data-price="' + (pi.gil || '') + '"><span class="cn-h">Price</span> ' + esc(pi.text) + '</p>';
+  }
+  // #543 (docs/lists-research.md): a merchant who sells the item for gil for less than its materials cost. The merchant price is exact; a material costs what its cheapest
+  // merchant asks, else its cheapest market listing; one material without a price and no line is said (never a guess).
+  function unitGil(item) { var o = offersFor(item, 'normal').gil, best = null; o.forEach(function (x) { var u = x.cur[0][1] / x.gives; if (best === null || u < best) best = u; }); return best; }
+  function cheaperLine(ln) {
+    if (ln.part !== 'normal' || ln.by === 'have') return '';
+    var v = unitGil(ln.item), rid = ln.by === 'craft' ? ln.recipe : recipesOf(ln.item)[0], r = rid && DATA.recipes[rid];
+    if (v === null || !r) return '';
+    var pm = priceMap() || {}, cost = 0, i;
+    for (i = 0; i < r[5].length; i++) {
+      var m = r[5][i][0], u = unitGil(m), mk = pm[m], p = u !== null && (mk === undefined || u <= mk) ? u : mk;
+      if (p === undefined) return '';
+      cost += r[5][i][1] * p;
+    }
+    cost = cost / r[1];
+    if (!(v < cost)) return '';
+    return '<p class="why conn cheaper" data-vendor="' + Math.round(v) + '" data-craft="' + Math.round(cost) + '"><span class="cn-h">Cheaper</span> A merchant sells this for ' + gilText(Math.round(v)) + ' each; crafting it costs about ' + gilText(Math.round(cost)) + ' each in materials at the prices known now.</p>';
+  }
+  // the opened row's extra lines: on a phone behind the "Details" link (the opened row is at its 360 px budget, P2)
+  function detailsHtml(V, key, sums) {
+    var ln = V.plan.lines[key];
+    if (NARROW.matches && !SH.view.uses[key]) return '';
+    return priceOpen(ln) + cheaperLine(ln) + connectHtml(V, key, sums);
+  }
   function connectHtml(V, key, sums) {
     var ln = V.plan.lines[key], L = linksOf(V)[key]; if (!L) return '';
     var all = !!SH.view.uses[key];
-    if (NARROW.matches && !all) return '';
     function state(key) { var x = sums && sums[key], t = V.plan.lines[key]; return !t ? '' : t.by === 'craft' ? ((x ? x.crafts : t.crafts) > 0 ? 'to craft' : 'done') : t.by === 'have' ? 'not typed' : lineReady(V, sums, key) ? 'done' : isEarn(t) ? 'to earn' : 'to get'; }
     var used = L.feeds.map(function (f) {
       if (f.kind === 'wanted') { var wk = wantedKeyFor(V, ln); return goLink('The wanted item', wk, 'wanted', true) + ', wants ' + f.amount; }
@@ -906,7 +961,7 @@
     return rowHtml({ st: covered ? 'done' : nw ? (nw.open ? 'act' : 'wait') : '', p: x.given > 0 && x.need > 0 ? x.given / x.need : null, cls: 'line-row get-row', attrs: rowAttrs(V, key, ln, q), role: covered ? 'ol-r-slab' : getRole(ln, nw, earn, outside, now), rk: 'g|' + key, fig: covered ? x.need : outside ? x.outside : x.got || x.short, word: covered ? 'done' : outside ? 'not typed' : earn ? 'to earn' : 'to get', wcls: covered ? 'role role-ready' : outside || earn ? '' : 'role role-short', done: covered, outline: covered,
       name: name, stamps: (V.combined ? '<span class="wp1">' + wayPill(ln, false) + '</span>' : '') + stamp(ln), icons: iconSet(jobs), l2: l2 + updMark('l|' + key), link: factsLink(V, key, V.sums), l3: l3, win: ln.by === 'gather' && !!l3,
       mid: stepperHtml(name, typed, q, false), prim: outside || covered || NARROW.matches ? '' : rb('Have all', 'haveall', ' data-n="' + x.short + '"', 'lbtn-r'),
-      drawer: function () { return (sp.length ? reasonRest(V, ln, x) : reasonOf(V, ln, x)) + connectHtml(V, key, V.sums) + (ln.by === 'market' ? '<p class="why">' + esc(priceInfo(ln.item, now, ln.quality).text) + (ln.quality === 'hq' ? '. The market service gives the price of the ordinary item only, so none is shown or added to the subtotal.' : '') + '</p>' : '') + (ln.by === 'gather' ? spotsBlock(ln, cs) : '') + stepperBlock(name, typed, q, NARROW.matches && !outside && !covered ? rb('Have all', 'haveall', ' data-n="' + x.short + '"', 'lbtn-r') : '') + wayBlock(V, ln, hqBlock(V, ln)) + wayActs(V, ln, '', (ln.by === 'gather' ? spotsLink(ln) : '') + connLink(V, key), MIDLESS.matches); } }); // Q3: on a phone the row's have figure is the box and "Have all" is in the opened row
+      drawer: function () { return (sp.length ? reasonRest(V, ln, x) : reasonOf(V, ln, x)) + detailsHtml(V, key, V.sums) + (ln.by === 'market' ? '<p class="why">' + esc(priceInfo(ln.item, now, ln.quality).text) + (ln.quality === 'hq' ? '. The market service gives the price of the ordinary item only, so none is shown or added to the subtotal.' : '') + '</p>' : '') + (ln.by === 'gather' ? spotsBlock(ln, cs) : '') + stepperBlock(name, typed, q, NARROW.matches && !outside && !covered ? rb('Have all', 'haveall', ' data-n="' + x.short + '"', 'lbtn-r') : '') + wayBlock(V, ln, hqBlock(V, ln)) + wayActs(V, ln, '', (ln.by === 'gather' ? spotsLink(ln) : '') + connLink(V, key), MIDLESS.matches); } }); // Q3: on a phone the row's have figure is the box and "Have all" is in the opened row
   }
   function makeProgress(V, item, recipe) {
     var c = 0, q = 0;
@@ -961,7 +1016,7 @@
         var atelier = !(DATA.noHandOver || []).some(function (r) { return r === ln.recipe; });
         var why = reasonOf(V, ln, x), cl = connLink(V, key); // a phone's craft row keeps its links line as it is (P2): the "Connected" link ends the first sentence
         if (cl) why = why ? why.replace(/<\/p>$/, ' <span class="cn-t">' + cl + '</span></p>') : '<p class="why"><span class="cn-t">' + cl + '</span></p>';
-        return why + connectHtml(V, key, V.sums) + recipeFacts(ln.recipe, warn) + crafterBlock(ln) +
+        return why + detailsHtml(V, key, V.sums) + recipeFacts(ln.recipe, warn) + crafterBlock(ln) +
           (mqs.length > 1 ? '<label class="lfld"><span class="lab">Quality made</span><select data-f="madeq">' + mqs.map(function (m) { return '<option value="' + m + '"' + (m === q ? ' selected' : '') + '>' + qWord(m) + '</option>'; }).join('') + '</select></label>' : '') +
           boughtBox(V, rowKey, x.short, q) + wayBlock(V, ln, hqBlock(V, ln)) + wayActs(V, ln, (x.crafts > 1 ? rb('Made 1', 'made', ' data-crafts="1"', 'lbtn-o') : '') + rb('Bought it', 'ask-bought', ' data-mode="bought"', 'lbtn-o'), lk('Got it another way', 'ask-bought', ' data-mode="other"') + (atelier ? '<a class="lk" href="../atelier/#recipe=' + ln.recipe + '">Solve in the Atelier</a>' : ''));
       } });
@@ -1041,10 +1096,9 @@
         if (!all.length) return;
         shown += n;
         if (open) { rows = (id === 'market' ? '<div class="market-line">' + priceTotal(V, keys, sums, Date.now()) + lk('Refresh prices', 'prices') + '</div>' : '') + ledgerHtml(routeRows(V, id, all, sums, lim)); more = moreHtml(id, Math.min(lim, all.length), all.length); }
-        if (open && id === 'market') keys.forEach(function (k) { if (V.plan.lines[k].quality !== 'hq' && PR.want.indexOf(V.plan.lines[k].item) < 0) PR.want.push(V.plan.lines[k].item); });
       }
       num++;
-      blocks += '<section class="gsec ol-chap-wrap" data-sec="' + id + '">' + chapHtml({ num: num, id: id, label: def[1], open: open, n: n, role: SEC_ROLE[id], word: id === 'left' ? 'Left over' : 'Left', outline: id === 'earn' || id === 'have' || id === 'left', instr: num === 1 ? 'get' : '' }) + (open ? (id === 'left' ? ledgerHtml(rows) : rows) + more : '') + '</section>';
+      blocks += '<section class="gsec ol-chap-wrap" data-sec="' + id + '">' + chapHtml({ num: num, id: id, label: def[1], open: open, n: n, role: SEC_ROLE[id], word: id === 'left' ? 'Left over' : 'Left', outline: id === 'earn' || id === 'have' || id === 'left', instr: num === 1 ? 'get' : '', sub: id === 'earn' ? curTotalsHtml(V, sums, 'head') : num === 1 ? curTotalsHtml(V, sums, 'first') : '' }) + (open ? (id === 'left' ? ledgerHtml(rows) : rows) + more : '') + '</section>';
     });
     if (!shown) h += '<p class="muted empty-line"><span class="ring" aria-hidden="true"></span>Nothing left to get.</p>';
     return h + blocks + '<p class="muted fine">You type what you have. This app never reads the game.</p>';
@@ -1065,7 +1119,7 @@
       if (room <= 0) return;
       g = { job: g.job, keys: allKeys.slice(0, room) }; room -= g.keys.length; listed += g.keys.length;
       var n = allKeys.reduce(function (t, k) { return t + sums[k].crafts; }, 0), nm = JOBS[g.job] || 'Crafter', now = g.keys.some(function (k) { return matsInHand(V, V.plan.lines[k]); });
-      h += '<section class="cblock ol-chap-wrap" data-job="' + g.job + '">' + chapHtml({ num: i + 1, titleHtml: (JOBS[g.job] ? jobIcon(JOBS[g.job], 32) : '') + esc(nm), n: n, role: now ? 'ol-r-back' : 'ol-r-idle', word: n === 1 ? 'craft' : 'crafts', instr: i === 0 ? 'craft' : '' }) +
+      h += '<section class="cblock ol-chap-wrap" data-job="' + g.job + '">' + chapHtml({ num: i + 1, titleHtml: (JOBS[g.job] ? jobIcon(JOBS[g.job], 32) : '') + esc(nm), n: n, role: now ? 'ol-r-back' : 'ol-r-idle', word: n === 1 ? 'craft' : 'crafts', instr: i === 0 ? 'craft' : '', sub: i === 0 ? curTotalsHtml(V, sums, 'first') : '' }) +
         ledgerHtml(g.keys.map(function (k) { return craftRow(V, k, sums[k]); }).join('')) + '</section>';
     });
     h += moreHtml('craft', listed, total);
@@ -1104,7 +1158,7 @@
   // o: num, id (a section that folds has a toggle), label, titleHtml, open, n, role, word, instr (the screen's key, on the first chapter only)
   function chapHtml(o) {
     var toggle = !!o.id, title = toggle ? '<button type="button" class="sec-toggle" data-act="sec" data-sec="' + o.id + '" aria-expanded="' + (o.open ? 'true' : 'false') + '"><span class="sec-title">' + esc(o.label) + '</span><span class="count sr">' + o.n + '</span></button>' : o.titleHtml;
-    return '<div class="ol-chap' + (toggle && !o.open ? ' ol-closed' : '') + '"><span class="ol-num" aria-hidden="true">' + roman(o.num) + '</span><div class="ol-ct"><h2 class="gsec-h">' + title + '</h2>' + (o.instr ? '<p class="ol-sub">' + esc(INSTR[o.instr]) + '</p>' : '') + '</div>' +
+    return '<div class="ol-chap' + (toggle && !o.open ? ' ol-closed' : '') + '"><span class="ol-num" aria-hidden="true">' + roman(o.num) + '</span><div class="ol-ct"><h2 class="gsec-h">' + title + '</h2>' + (o.instr ? '<p class="ol-sub">' + esc(INSTR[o.instr]) + '</p>' : '') + (o.sub || '') + '</div>' +
       '<div class="ol-sum"' + (toggle ? ' aria-hidden="true"' : '') + '>' + (o.role ? sbHtml(o.role, o.n, o.word, { sm: true, outline: o.outline, wcls: o.wcls }) : '') + (toggle ? CHEV_B : '') + '</div></div>' + (o.instr ? '<p class="lists-instr">' + esc(INSTR[o.instr]) + '</p>' : '');
   }
   // one ledger: rows touching, dashed between them; the first row is marked so that its top rule is dropped
@@ -1472,7 +1526,7 @@
   function wantedTab(V, id, h, keys) {
     var shown = keys.filter(function (k) { var t = V.sc.targets[k]; return !(SH.view.hide && (t.done || (t.make && (t.crafted || 0) >= t.qty))); }), left = keys.filter(function (k) { return !V.sc.targets[k].done; }).length, lim = capOf('wanted');
     return '<section class="lists-panel tab-wanted">' +
-      (shown.length ? '<div class="ol-chap-wrap">' + chapHtml({ num: 1, titleHtml: 'Wanted', n: shown.length, role: 'ol-r-slab', word: shown.length === 1 ? 'item' : 'items', outline: true, instr: 'wanted' }) + ledgerHtml(shown.slice(0, lim).map(function (k) { return renderRow(V, id, h, k); }).join(''), 'wanted') + moreHtml('wanted', Math.min(lim, shown.length), shown.length) + '</div>' : '<p class="muted empty-line"><span class="ring" aria-hidden="true"></span>' + (keys.length ? 'Everything here is finished or crafted.' : 'Add the first item.') + '</p>') +
+      (shown.length ? '<div class="ol-chap-wrap">' + chapHtml({ num: 1, titleHtml: 'Wanted', n: shown.length, role: 'ol-r-slab', word: shown.length === 1 ? 'item' : 'items', outline: true, instr: 'wanted', sub: curTotalsHtml(V, V.sums, 'first') }) + ledgerHtml(shown.slice(0, lim).map(function (k) { return renderRow(V, id, h, k); }).join(''), 'wanted') + moreHtml('wanted', Math.min(lim, shown.length), shown.length) + '</div>' : '<p class="muted empty-line"><span class="ring" aria-hidden="true"></span>' + (keys.length ? 'Everything here is finished or crafted.' : 'Add the first item.') + '</p>') +
       '<p class="muted fine">You type what you have. This app never reads the game. Clearing an amount keeps the old amount; only Remove removes.</p></section>';
   }
   function renderList() {
@@ -1480,7 +1534,7 @@
     if (!h) { SH.view.list = null; return renderHome(); }
     var owner = S.ownerOf(h), V = buildV([id], owner), keys = targetsOf(sc, id), sids = stepIdsOf(h), steps = h.steps || {};
     if (SH.view.step !== null && !steps[SH.view.step]) SH.view.step = null;
-    var sums = V.sums = sumShares(V.plan, V.ids, SH.view.step), tab = SH.view.tab;
+    var sums = V.sums = sumShares(V.plan, V.ids, SH.view.step), tab = SH.view.tab; wantPrices(V, sums);
     var f0 = figures(V.plan, V.plan.lines);
     RAIL = { kind: 'list', get: f0.get, craft: f0.craft, wanted: keys.length };
     var huge = tab === 'craft' ? [f0.craft, 'crafts left'] : tab === 'get' ? [rowsLeft(V, sums), 'rows left to get'] : [keys.length, keys.length === 1 ? 'item wanted' : 'items wanted'];
@@ -1494,7 +1548,7 @@
   function renderCombined() {
     var sc = sec(), owner = SH.view.combinedOwner, ids = S.combined(sc).filter(function (i) { return S.ownerOf(sc.lists[i]) === owner; });
     if (ids.length < 2) { RAIL = { kind: 'home' }; main.innerHTML = '<p class="muted empty-line lists-empty"><span class="ring" aria-hidden="true"></span>Tick two or more lists of one character.</p><p class="muted fine">Each character has its own stock.</p>'; return; }
-    var V = buildV(ids, owner), sums = (V.combined = true, V.sums = sumShares(V.plan, ids, null)), tab = SH.view.tab === 'craft' ? 'craft' : 'get', f0 = figures(V.plan, V.plan.lines);
+    var V = buildV(ids, owner), sums = (V.combined = true, V.sums = sumShares(V.plan, ids, null)), wp = wantPrices(V, sums), tab = SH.view.tab === 'craft' ? 'craft' : 'get', f0 = figures(V.plan, V.plan.lines);
     RAIL = { kind: 'combined', get: f0.get, craft: f0.craft };
     main.innerHTML = headHtml(V, { combined: true, huge: tab === 'craft' ? [f0.craft, 'crafts left'] : [rowsLeft(V, sums), 'rows left to get'] }) + '<section class="lists-panel tab-' + tab + '">' + (tab === 'craft' ? craftTab(V, sums) : getTab(V, sums)) + '</section>' + sheetFor(V, null, null);
   }

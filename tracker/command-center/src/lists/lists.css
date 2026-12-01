@@ -855,3 +855,14 @@
   .drawer .cn-t .lk { display: inline-block; min-height: 0; line-height: 18px; padding: 11px 0; margin: -11px 0 -11px 8px; vertical-align: baseline; font-size: 13px; white-space: nowrap; } /* an inline link keeps its 40 px hit area through its padding (as .pn-line .lk); no side padding, so it shares the sentence's line */
   .drawer .conn .lk { display: inline-flex; align-items: center; min-height: 40px; padding: 0 2px; font-size: 13px; } /* a tap target of 40 px on its own line: entries do not overlap each other's hit area */
 }
+
+/* ---- P10 Prices and currencies (spec section 7): one figure per currency under the answer band and on the currencies head; the opened row's price and #543 lines ---- */
+.cur-totals { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 0; margin: 8px 2px 0; font: 13px/1.4 var(--f-body); color: var(--ink); }
+.cur-totals .cur-lab { margin-right: 8px; font-weight: 700; }
+.cur-totals .cur b { font: 700 14px/1.2 var(--f-body); }
+.cur-totals .cur-sep { margin: 0 6px; color: var(--ink-2); }
+.cur-totals[data-where="head"] { margin: 2px 0 0; font-size: 12px; }
+.ol-ct { position: relative; }
+.cur-totals[data-where="first"] { position: absolute; right: 0; top: 4px; margin: 0; max-width: 56%; justify-content: flex-end; text-align: right; }
+@media (max-width: 1100px) { .cur-totals[data-where="first"] { display: none; } } /* no height: the first row of a phone stays within P3a and eight rows stay in view at 1,440 (P4); the head of "Currencies to earn" says it too */
+.drawer .conn.price-open, .drawer .conn.cheaper { display: block; }

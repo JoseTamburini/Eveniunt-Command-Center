@@ -6368,7 +6368,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       delete f.recipes['1002']; f.stamp = T3;
       f.changes = [{ from: T1, to: T2, recipes: { 1000: [r1, r2] }, gone: { 1002: gone1002 } }, { from: T2, to: T3, recipes: { 1000: [r2, now1000] }, gone: {} }];
       const ck = {};
-      const c = await context({ serviceWorkers: 'block' }); const page = await c.ctx.newPage();
+      const c = await context({ serviceWorkers: 'block' }); await quietPrices(c.ctx); const page = await c.ctx.newPage(); // P10: every sellable row now asks the price service; this check is not about prices, so it is answered with nothing
       await c.ctx.route('**/lists/data.js', (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: 'window.LISTS_DATA = ' + JSON.stringify(f) + ';' }));
       await page.goto(ROOT5 + 'lists/'); await lReady(page);
       await lSeedLists(page, [{ name: 'Behind', items: [[100, 1], [130, 2]], have: { 103: 5 } }, { name: 'Unknown', items: [[100, 1]] }, { name: 'Ahead', items: [[100, 1]] }, { name: 'Current', items: [[100, 1]] }]);
@@ -6800,7 +6800,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
     // ── C158 (Lists, W10) From the crafting log, with the real data and seeded ticks: the new list holds exactly the unticked, applicable recipes of that page, each a wanted item with "Must be crafted by me" and no stored way, each planned as a craft although a gil merchant sells it, an entry that is another entry's material is crafted once for itself and bought as a material; opened with the Tracker's link (with and without a character) the job, page and character are chosen and the hash is removed; nothing is saved before Create; an unknown recipe opens the screen unfilled. ──
     await guard('C158', async () => {
       const server = await start(PORT5);
-      const { ctx, errors, external } = await context({ serviceWorkers: 'block' });
+      const { ctx, errors, external } = await context({ serviceWorkers: 'block' }); await quietPrices(ctx); // P10: every sellable row now asks the price service; this check is not about prices, so it is answered with nothing
       const page = await ctx.newPage();
       await page.goto(ROOT5 + 'lists/'); await lReady(page);
       const ck = {}, data = await page.evaluate(() => { const d = window.__lists.data(); return { log: d.log[0][0], recipes: Object.fromEntries(d.log[0][0][1].map((i) => [i, d.recipes[i]])), trades: d.trades, stamp: d.stamp }; });
@@ -6857,7 +6857,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
     await guard('C159', async () => {
       const server = await start(PORT5);
       const ck = {};
-      const c = await context({ serviceWorkers: 'block' }); const page = await c.ctx.newPage();
+      const c = await context({ serviceWorkers: 'block' }); await quietPrices(c.ctx); const page = await c.ctx.newPage(); // P10: every sellable row now asks the price service; this check is not about prices, so it is answered with nothing
       await page.goto(ROOT5 + 'lists/'); await lReady(page);
       const rec = await page.evaluate(() => { const d = window.__lists.data(), id = d.log[7][0][1][0]; return { id, job: d.recipes[id][2], item: d.recipes[id][0] }; });
       await lSeedLists(page, [{ name: 'Atelier link', items: [[rec.item, 1, { make: true }]] }]);
@@ -6876,7 +6876,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       ck.listsUntouched = after === JSON.stringify(JSON.parse(before).modules.lists);
       // a recipe the Atelier lacks (the build lists it in noHandOver) has no link
       const f = JSON.parse(LISTS_FIXTURE); f.noHandOver = [1000];
-      const c2 = await context({ serviceWorkers: 'block' }); const p2 = await c2.ctx.newPage();
+      const c2 = await context({ serviceWorkers: 'block' }); await quietPrices(c2.ctx); const p2 = await c2.ctx.newPage();
       await c2.ctx.route('**/lists/data.js', (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: 'window.LISTS_DATA = ' + JSON.stringify(f) + ';' }));
       await p2.goto(ROOT5 + 'lists/'); await lReady(p2);
       await lSeedLists(p2, [{ name: 'No link', items: [[100, 1, { make: true }], [102, 1, { make: true }]] }]);
@@ -6894,7 +6894,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       const server = await start(PORT5);
       const ck = {}, all = [];
       const openGroup = async (n) => {
-        const c = await context({ serviceWorkers: 'block' }); all.push(c);
+        const c = await context({ serviceWorkers: 'block' }); await quietPrices(c.ctx); all.push(c);
         const page = await c.ctx.newPage();
         await page.goto(ROOT5 + 'tracker/');
         await page.waitForSelector('#dlg[open]', { timeout: 30000 });
@@ -7879,7 +7879,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
     // ── C178 (Lists, R2) The chosen spot, the real data: a two-item route (Helmet Crab, lowest spot Lv. 15 Western La Noscea, and Highland Parsley, only in Lower La Noscea) shows the crab at its Lower La Noscea spot and says why, while the crab alone keeps its lowest spot and says nothing; Fire Cluster (Mor Dhona 13, 17 and 21, Mor Dhona 1, 5 and 9 and Middle La Noscea 19) alone shows the window of its own node (Eorzea 13, 17 and 21, not the merged "open now" all day), and with a Middle La Noscea item on the list it shows that zone's node (19). ──
     await guard('C178', async () => {
       const server = await start(PORT5);
-      const { ctx, errors, external } = await context({ serviceWorkers: 'block' });
+      const { ctx, errors, external } = await context({ serviceWorkers: 'block' }); await quietPrices(ctx); // P10: every sellable row now asks the price service; this check is not about prices, so it is answered with nothing
       const page = await ctx.newPage();
       await page.goto(ROOT5 + 'lists/'); await lReady(page);
       const ck = {};
@@ -7889,7 +7889,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       await show('Route');
       const crab = await rowText(4880), pars = await rowText(4784);
       ck.routeSpot = /Lv\. 20 [^·]*· Lower La Noscea \(X/.test(crab.text) && /Chosen: on your route in Lower La Noscea/.test(crab.text) && !/Lv\. 15 [^·]*· Western La Noscea \(X[^)]*\) · [^·]*· Chosen/.test(crab.text);
-      ck.drawerSays = /haveHave allChosen: on your route in Lower La Noscea\.(Used in .*?wants \d+)?Lv\. 20 /.test(crab.text); // the opened row's first line, (P9: its "Used in" line,) then the spot list with the shown spot first
+      ck.drawerSays = /haveHave allChosen: on your route in Lower La Noscea\.(Price .*?)?(Used in .*?wants \d+)?Lv\. 20 /.test(crab.text); // the opened row's first line, (P9, P10: its price and "Used in" lines,) then the spot list with the shown spot first
       ck.otherRowPlain = /Lower La Noscea/.test(pars.text) && !/Chosen:/.test(pars.text);
       ck.everySpotListed = /Salt Strand[^]*Brewer's Beacon/.test(crab.text.slice(crab.text.indexOf('Chosen: on your route in Lower La Noscea.')));
       await show('Crab');
@@ -9526,6 +9526,153 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       }
       ck.noErrors = errs.length === 0;
       record('C209', 'Lists page, connected rows (real data, 1,440 and 360 px wide): the facts line ends with the engine\'s link ("for Cobalt Ingot", "for 3 crafts", "2 of 5 materials ready"), typing stock on a material moves its craft\'s figure with no reload, the status line names the rows that followed and they carry "updated" until the next edit moves the marks, every "Used in" and "Made from" link of three opened rows lands on its row (switching view) with the focus on it, and rows keep P2 (96 px phone, 360 px opened) and P4 (64 px) with the link whole',
+        Object.values(ck).every(Boolean), { ck, seen, errors: errs });
+      void server;
+    });
+
+
+    // ── P10 "Prices and currencies" (docs/lists-rebuild-spec.md section 7 P10), real data and the stand-in price service of listsCtx (a request is answered here, never sent): C210 to C212 ──
+    const p10Page = async (viewport, reply) => {
+      const c = await context({ serviceWorkers: 'block', viewport }), stand = { asked: [], reply: reply || null };
+      await c.ctx.route('https://universalis.app/**', (r) => {
+        const u = new URL(r.request().url()), ids = u.pathname.split('/').pop().split(','), cors = { 'access-control-allow-origin': '*' };
+        stand.asked.push(u.pathname.split('/')[3] + ':' + ids.join(',') + u.search);
+        const x = stand.reply ? stand.reply(ids) : null, items = {};
+        ids.forEach((id) => { if (!x) items[id] = { itemID: +id, listings: [{ pricePerUnit: 100, worldName: 'Test' }], averagePrice: 100 }; else if (x[id] !== undefined) items[id] = Object.assign({ itemID: +id }, x[id]); });
+        r.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: JSON.stringify(ids.length === 1 ? (items[ids[0]] || {}) : { items }) });
+      });
+      const page = await c.ctx.newPage(); await page.goto(ROOT5 + 'lists/'); await lReady(page);
+      return Object.assign(c, { page, stand });
+    };
+    const p10Asked = (stand) => stand.asked.reduce((a, q) => a.concat(q.split(':')[1].split('?')[0].split(',').map(Number)), []);
+    const p10Seed = (pg, name, items) => lSeed(pg, new Function('S', 'sec', 'DATA', 'const items = ' + JSON.stringify(items) + '; let r = S.newList(sec, { name: ' + JSON.stringify(name) + ', stamp: DATA.stamp }, { now: 7000 }); sec = r.section; const id = r.id;' +
+      'items.forEach((t, i) => { const rid = Object.keys(DATA.recipes).filter((k) => DATA.recipes[k][0] === t[0]).sort((a, b) => DATA.recipes[a][3] - DATA.recipes[b][3] || a - b)[0] || 0; r = S.addTarget(sec, id, { item: t[0], recipe: +rid, qty: t[1] }, { now: 8000 + i }); sec = r.section; }); return sec;'));
+    const p10Open = async (pg, name) => { await p8Home(pg); await pg.locator('.list-card', { hasText: name }).first().locator('[data-act=open]').click(); await pg.waitForSelector('.tab-get'); };
+    // what the page should ask for: every line of the plan with something to get, not high quality, not a currency, that the game lets players sell on the market (worked out here from the plan and the data flags)
+    const p10Expect = (pg) => pg.evaluate(() => {
+      const D = __lists.data(), P = __lists.plan('u'), cur = new Set(D.currencies || []), out = new Set(), sell = (i) => ((D.items[i] || [0, 0])[1] & 1) && !cur.has(i);
+      Object.values(P.lines).forEach((l) => {
+        if (!(l.need > 0) || (l.by === 'other' && cur.has(l.item))) return;
+        if (l.quality !== 'hq' && sell(l.item)) out.add(l.item);
+        // #543: the materials of a merchant-sold item that can be crafted (the line compares the merchant's price with them)
+        if (l.part === 'normal' && (l.by === 'vendor' || l.by === 'craft') && LISTS.offersFor(D, l.item, 'normal').gil.length) { const rid = l.by === 'craft' ? l.recipe : Object.keys(D.recipes).filter((k) => D.recipes[k][0] === l.item).sort((a, b) => D.recipes[a][3] - D.recipes[b][3] || a - b)[0]; if (rid && D.recipes[rid]) D.recipes[rid][5].forEach((g) => { if (sell(g[0])) out.add(g[0]); }); }
+      });
+      return [...out].sort((a, b) => a - b);
+    });
+    const p10OpenRow = async (pg, loc) => { await loc.scrollIntoViewIfNeeded(); if (!(await loc.evaluate((e) => e.classList.contains('open')))) await loc.locator('[data-act=row]').click(); if (await loc.locator('.drawer [data-act=uses][aria-expanded=false]').count()) await loc.locator('.drawer [data-act=uses]').first().click(); };
+    const PRICE_RE = /^Price 100 gil before tax, North America \(cheapest on Test\), fetched \d\d:\d\d$/;
+
+    // ── C210 (P10) The price service is asked for every sellable row of the shown plan, in batches of 100 (at most 10 here), whatever its section shows (open, closed, past the 40 rows): a gather row, a merchant row and a craft row each show their price in the opened row (on a phone behind "Details"); the price is asked once (the 15-minute rule), a reload asks nothing; market rows keep their price at rest. ──
+    await guard('C210', async () => {
+      const server = await start(PORT5), ck = {}, seen = {}, errs = [];
+      for (const [tag, vp] of [['1440', { width: 1440, height: 1000 }], ['360', { width: 360, height: 800 }]]) {
+        const phone = tag === '360', c = await p10Page(vp), page = c.page;
+        const items = []; { const D = await page.evaluate(() => { const D = __lists.data(), o = [], seen = {}; Object.keys(D.recipes).forEach((k) => { const it = D.recipes[k][0]; if (o.length < 60 && !seen[it] && D.recipes[k][3] >= 20 && D.recipes[k][3] % 7 === 0) { seen[it] = 1; o.push([it, 1 + (o.length % 3)]); } }); return o; }); items.push(...D); }
+        await p10Seed(page, 'Entry', items); await p10Open(page, 'Entry'); await page.waitForFunction(() => !__lists.prices().busy && !!__lists.prices().cache, null, { timeout: 20000 }); await lSettled(page);
+        const want = await p10Expect(page), asked = p10Asked(c.stand);
+        ck['askedAll' + tag] = want.length >= 100 && JSON.stringify([...new Set(asked)].sort((a, b) => a - b)) === JSON.stringify(want);
+        ck['batches' + tag] = c.stand.asked.length === Math.ceil(want.length / 100) && c.stand.asked.length <= 10 && c.stand.asked.every((q) => q.split(':')[1].split('?')[0].split(',').length <= 100);
+        seen[tag] = { wanted: want.length, requests: c.stand.asked.length };
+        // a gather row, a merchant row and a craft row, each in its opened row
+        await lTab(page, 'get');
+        const gatherRow = page.locator('.get-row:has(.lr[data-st]) , .gsec[data-sec=gather] .get-row, .gsec[data-sec=crystal] .get-row').filter({ has: page.locator('.w-name') }).first();
+        const g = page.locator('.gsec[data-sec=gather] .get-row, .gsec[data-sec=crystal] .get-row').first();
+        const gItem = await g.getAttribute('data-item');
+        ck['gatherTradable' + tag] = want.includes(+gItem);
+        await p10OpenRow(page, g);
+        ck['gatherPrice' + tag] = PRICE_RE.test((await g.locator('.drawer .price-open').textContent()).replace(/\s+/g, ' ').trim().replace(/^Price /, 'Price '));
+        const sec0 = await g.evaluate((e) => e.closest('.gsec').dataset.sec);
+        // every section state: the section closed and opened again shows the same price with no new request
+        const n0 = c.stand.asked.length;
+        await page.click('.sec-toggle[data-sec="' + sec0 + '"]'); await page.click('.sec-toggle[data-sec="' + sec0 + '"]');
+        const g2 = page.locator('.get-row[data-item="' + gItem + '"]').first(); await p10OpenRow(page, g2);
+        ck['afterToggle' + tag] = PRICE_RE.test((await g2.locator('.drawer .price-open').textContent()).replace(/\s+/g, ' ').trim()) && c.stand.asked.length === n0;
+        // the section closed from the start: all sections closed, the saved prices and the attempt record forgotten, a reload asks again for the same rows
+        for (let i = 0; i < 12; i++) { const o = page.locator('.sec-toggle[aria-expanded=true]'); if (!(await o.count())) break; await o.first().click(); }
+        await page.evaluate(() => { localStorage.removeItem('eveniunt-lists-prices'); localStorage.removeItem('eveniunt-lists-prices-tried'); });
+        c.stand.asked.length = 0; await page.reload(); await lReady(page); await page.waitForSelector('.lhead h1');
+        await page.waitForFunction(() => !__lists.prices().busy && !!__lists.prices().cache, null, { timeout: 20000 }); await lSettled(page);
+        ck['askedWhileClosed' + tag] = (await page.locator('.sec-toggle[aria-expanded=true]').count()) === 0 && JSON.stringify([...new Set(p10Asked(c.stand))].sort((a, b) => a - b)) === JSON.stringify(want);
+        // the 15-minute rule: another reload asks nothing; the sections open again and the price is there
+        c.stand.asked.length = 0; await page.reload(); await lReady(page); await page.waitForSelector('.lhead h1'); await lSettled(page);
+        ck['rule15' + tag] = c.stand.asked.length === 0;
+        await lOpenAll(page);
+        const g3 = page.locator('.get-row[data-item="' + gItem + '"]').first(); await p10OpenRow(page, g3);
+        ck['priceAfterReopen' + tag] = PRICE_RE.test((await g3.locator('.drawer .price-open').textContent()).replace(/\s+/g, ' ').trim());
+        // a merchant row and a craft row
+        const v = page.locator('.gsec[data-sec=vendor] .get-row').filter({ hasNot: page.locator('.lr.done') }).first();
+        if (await v.count()) { const vi = +(await v.getAttribute('data-item')); if (want.includes(vi)) { await p10OpenRow(page, v); ck['vendorPrice' + tag] = PRICE_RE.test((await v.locator('.drawer .price-open').textContent()).replace(/\s+/g, ' ').trim()); } }
+        await lTab(page, 'craft');
+        const cr = page.locator('.craft-row').first(), ci = +(await cr.getAttribute('data-item'));
+        if (want.includes(ci)) { await p10OpenRow(page, cr); ck['craftPrice' + tag] = PRICE_RE.test((await cr.locator('.drawer .price-open').textContent()).replace(/\s+/g, ' ').trim()); }
+        if (phone) { await lTab(page, 'get'); ck.phoneBehindDetails = (await page.locator('.get-row:not(.open) .price-open').count()) === 0; }
+        errs.push(...real(c.errors)); seen[tag].asked = c.stand.asked.length; await c.ctx.close();
+      }
+      // the market rows keep their price at rest (C166 and C155 read it; here one row of the real data)
+      {
+        const c = await p10Page({ width: 1440, height: 1000 }), page = c.page;
+        await lSeed(page, new Function('S', 'sec', 'DATA', 'let r = S.newList(sec, { name: "Market", stamp: DATA.stamp }, { now: 7000 }); sec = r.section; const id = r.id; r = S.addTarget(sec, id, { item: 5057, recipe: 0, qty: 2 }, { now: 8000 }); sec = r.section; return S.setWay(sec, "u", 5057, { by: "market" }).section;'));
+        await p10Open(page, 'Market'); await lSecOpen(page, 'market'); await page.waitForFunction(() => /fetched \d\d:\d\d$/.test((document.querySelector('.gsec[data-sec=market] .price-line') || {}).textContent || ''), null, { timeout: 15000 });
+        ck.marketAtRest = /^100 gil before tax, North America \(cheapest on Test\), fetched \d\d:\d\d$/.test(await page.textContent('.gsec[data-sec=market] .price-line'));
+        errs.push(...real(c.errors)); await c.ctx.close();
+      }
+      ck.noErrors = errs.length === 0;
+      record('C210', 'Lists page, prices on every sellable row (real data, the stand-in price service, 1,440 and 360 px): the service is asked once for every row of the shown plan that can be sold on the market (batches of 100, at most 10) whether its section is open, closed or past the 40 rows; a gather, a merchant and a craft row show the price in the opened row (a phone: behind "Details"); a section closed and opened again, and a reload inside 15 minutes, ask nothing more; a market row keeps its price at rest',
+        Object.values(ck).every(Boolean), { ck, seen, errors: errs });
+      void server;
+    });
+
+    // ── C211 (P10) Three trade items in three currencies show three figures (Storm Seal, Allagan Tomestone of Poetics, Allagan Tomestone of Mathematics) under the answer band and on the "Currencies to earn" head, each the engine's figure and none a sum; a list without a trade shows none; at 1,440 and 360 px. ──
+    await guard('C211', async () => {
+      const server = await start(PORT5), ck = {}, seen = {}, errs = [];
+      for (const [tag, vp] of [['1440', { width: 1440, height: 1000 }], ['360', { width: 360, height: 800 }]]) {
+        const c = await p8Page(vp), page = c.page;
+        await p10Seed(page, 'Trades', [[5357, 2], [14268, 2], [44141, 2]]); await p10Seed(page, 'Plain', [[5099, 1]]);
+        await p10Open(page, 'Trades');
+        const exp = await page.evaluate(() => { const P = __lists.plan('u'), out = {}; Object.values(P.lines).forEach((l) => { if (l.by === 'trade' && l.offer) l.offer.cur.forEach((c) => { if (c[0] !== 1) out[c[0]] = (out[c[0]] || 0) + l.trades * c[1]; }); }); const eng = LISTS.currencyTotals(__lists.data(), P); return { out, eng: Object.fromEntries(Object.keys(eng).map((k) => [k, eng[k].amount])), names: Object.fromEntries(Object.keys(out).map((k) => [k, __lists.data().items[k][0]])) }; });
+        const shown = async (where) => page.evaluate((w) => [...document.querySelectorAll('.cur-totals[data-where=' + w + '] .cur')].filter((e) => e.offsetParent !== null).map((e) => [e.dataset.cur, +e.dataset.amount, e.textContent.trim()]), where);
+        const band = await shown('first'), head = await shown('head');
+        const ids = Object.keys(exp.out);
+        ck['threeCurrencies' + tag] = ids.length === 3 && JSON.stringify(exp.out) === JSON.stringify(exp.eng);
+        const fig = (rows) => rows.length === 3 && rows.every((r) => exp.out[r[0]] === r[1] && r[2] === Number(r[1]).toLocaleString('en-US') + ' ' + exp.names[r[0]]);
+        ck['band' + tag] = tag === '1440' ? fig(band) : band.length === 0; ck['head' + tag] = fig(head);
+        const sum = Object.values(exp.out).reduce((a, b) => a + b, 0), txt = await page.evaluate(() => [...document.querySelectorAll('.cur-totals')].map((e) => e.textContent).join(' | '));
+        ck['noSum' + tag] = !txt.replace(/,/g, '').split(/\D+/).includes(String(sum)) && head.length === 3;
+        ck['underBand' + tag] = tag === '360' || await page.evaluate(() => { const b = document.querySelector('.cur-totals[data-where=first]'), h = document.querySelector('.lhead'), c = b && b.closest('.ol-chap'); return !!b && !!h && !!c && h.getBoundingClientRect().bottom <= c.getBoundingClientRect().top + 1 && c.getBoundingClientRect().top - h.getBoundingClientRect().bottom < 40 && b.getBoundingClientRect().top >= c.getBoundingClientRect().top - 1 && b.getBoundingClientRect().bottom <= c.getBoundingClientRect().bottom + 1; });
+        ck['noSideways' + tag] = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
+        seen[tag] = { exp: exp.out, band: band.map((r) => r[2]) };
+        // a list with no trade shows no currency figure
+        await p8Home(page);
+        await p10Open(page, 'Plain');
+        ck['plainNone' + tag] = (await page.locator('.cur-totals').count()) === 0;
+        errs.push(...real(c.errors)); await c.ctx.close();
+      }
+      ck.noErrors = errs.length === 0;
+      record('C211', 'Lists page, currency totals (real data, 1,440 and 360 px): three trade items in Storm Seal, Allagan Tomestone of Poetics and Allagan Tomestone of Mathematics give three figures right under the answer band (in the first chapter head, from 1,101 px) and the same three on the "Currencies to earn" head, each the engine\'s figure (LISTS.currencyTotals) and equal to trades times the price; no figure is the sum of them; a list with no trade shows none',
+        Object.values(ck).every(Boolean), { ck, seen, errors: errs });
+      void server;
+    });
+
+    // ── C212 (P10, #543) The line "A merchant sells this for N gil each; crafting it costs about M gil each in materials" appears in the opened row of a merchant-sold craftable item only when the merchant's price is below the materials' cost at the known prices (Bronze Bastard Sword, 151 gil: with its two shards at 100 gil the materials cost 223, at 10 gil they cost 43), never when a material has no price. ──
+    await guard('C212', async () => {
+      const server = await start(PORT5), ck = {}, seen = {}, errs = [];
+      for (const [tag, reply, expectLine] of [['dear', null, 223], ['cheap', (ids) => Object.fromEntries(ids.map((i) => [i, { listings: [{ pricePerUnit: 10, worldName: 'Test' }], averagePrice: 10 }])), null], ['unknown', () => ({}), null]]) {
+        for (const [wtag, vp] of [['1440', { width: 1440, height: 1000 }], ['360', { width: 360, height: 800 }]]) {
+          const c = await p10Page(vp, reply), page = c.page;
+          await p10Seed(page, 'Sword', [[1602, 1]]); await p10Open(page, 'Sword');
+          await page.waitForFunction(() => !__lists.prices().busy && !!__lists.prices().cache, null, { timeout: 20000 }); await lSettled(page);
+          const row = page.locator('.get-row[data-item="1602"]').first();
+          ck['isVendorRow' + tag + wtag] = (await row.count()) === 1 && (await page.locator('.gsec[data-sec=vendor] .get-row[data-item="1602"]').count()) === 1;
+          await p10OpenRow(page, row);
+          const line = row.locator('.drawer .cheaper');
+          if (expectLine) {
+            ck['line' + tag + wtag] = (await line.count()) === 1 && (await line.getAttribute('data-vendor')) === '151' && +(await line.getAttribute('data-craft')) === expectLine && /A merchant sells this for 151 gil each; crafting it costs about 223 gil each in materials/.test(await line.textContent());
+          } else ck['noLine' + tag + wtag] = (await line.count()) === 0;
+          errs.push(...real(c.errors)); await c.ctx.close();
+        }
+      }
+      ck.noErrors = errs.length === 0;
+      record('C212', 'Lists page, #543 (real data, the stand-in price service, 1,440 and 360 px): a merchant-sold craftable item says what the merchant asks and what crafting costs in materials only when the merchant is cheaper at the known prices; none when crafting is cheaper or a material has no price',
         Object.values(ck).every(Boolean), { ck, seen, errors: errs });
       void server;
     });
