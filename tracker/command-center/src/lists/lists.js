@@ -222,6 +222,7 @@
   }
   function tickWindows() {
     var now = Date.now();
+    SH.timed = currentTimed(); // the timed rows of the screen on view, whichever step it is on (To get, To craft, Wanted)
     alarmTick(now);
     [].forEach.call(main.querySelectorAll('.w-window'), function (el) {
       var hrs = el.getAttribute('data-hours').split(',').map(Number), mins = +el.getAttribute('data-mins'), t = windowText(hrs, mins, now);
@@ -897,6 +898,20 @@
     });
     return out;
   }
+  // the timed gather rows of the open list or combined view (empty on Your lists, the crafting log or a problem); with V and sums given they are the screen's own
+  function currentTimed(V, sums) {
+    try {
+      if (SH.problem || SH.view.log) return [];
+      if (!V) {
+        var sc = sec(), ids, owner, h;
+        if (SH.view.combined) { owner = SH.view.combinedOwner; ids = S.combined(sc).filter(function (i) { return S.ownerOf(sc.lists[i]) === owner; }); if (ids.length < 2) return []; }
+        else if (SH.view.list && sc.lists[SH.view.list]) { h = sc.lists[SH.view.list]; owner = S.ownerOf(h); ids = [SH.view.list]; }
+        else return [];
+        V = buildV(ids, owner); sums = sumShares(V.plan, ids, SH.view.combined ? null : SH.view.step);
+      }
+      return timedNow(V, sums, Date.now());
+    } catch (e) { return []; }
+  }
   function timedLineHtml(list, now) {
     var ws = list.map(function (e) { var w = E.nextWindow(e.hours, e.minutes, now); return w ? { e: e, w: w } : null; }).filter(Boolean);
     if (!ws.length) return '';
@@ -925,10 +940,12 @@
     ALARM.open[item] = !!(w && w.open); // switched on while the window is open: no tone for a window that is already open
     saveUi();
   }
+  var AUDIO = null; // one AudioContext for the page, made on first use and reused for every tone
   function tone() {
     try {
       var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
-      var ac = new AC(), o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.value = 880; g.gain.value = 0.15; o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + 0.35);
+      var ac = AUDIO || (AUDIO = new AC()); if (ac.state === 'suspended' && ac.resume) ac.resume();
+      var o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.value = 880; g.gain.value = 0.15; o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + 0.35);
       return true;
     } catch (e) { return false; }
   }
@@ -1294,7 +1311,7 @@
   var SEC_ROLE = { vendor: 'ol-r-back', crystal: 'ol-r-back', gather: 'ol-r-back', trade: 'ol-r-back', market: 'ol-r-back', earn: 'ol-r-slab', other: 'ol-r-locked', have: 'ol-r-slab', left: 'ol-r-slab' };
   function getTab(V, sums) {
     var h = '', shown = 0, blocks = '', num = 0;
-    SH.timed = timedNow(V, sums, Date.now()); if (!V.noticeShown) h += timedLineHtml(SH.timed, Date.now());
+    SH.timed = currentTimed(V, sums); if (!V.noticeShown) h += timedLineHtml(SH.timed, Date.now());
     SECTIONS.forEach(function (def) {
       var id = def[0], open = secOpen(id), n, rows = '', more = '', lim = capOf(id);
       if (id === 'left') {
@@ -1515,6 +1532,7 @@
     return loadCore().then(function () { openLog(o); render(); }, function (e) { SH.note = e.message; render(); });
   }
   function renderLog() {
+    SH.timed = []; ALARM.open = {};
     var V = SH.view.log, chars = SH.chars || [], job = V.job, pages = job != null ? logPages(job) : [], pg = V.page != null ? pages[V.page] : null;
     var kc = pg && V.char ? logCounts(V.char, job, V.page) : null;
     var band = '<section class="ol-slab lists-band log-band"><div class="ol-sl-id"><p class="ol-kick kick">Crafting log</p><h1>From the crafting log</h1><div class="lh-meta"><p class="state' + (kc && kc.missing.length ? ' log-count' : '') + '">' + (kc && kc.missing.length ? kc.missing.length + ' of ' + kc.total + ' not ticked in the Tracker' : pg ? esc(LOG_JOBS[job] + ': ' + pg[0]) : 'Choose a job and a page') + '</p></div></div><div class="lh-huge"><b>' + (kc ? kc.missing.length : '–') + '</b><small>recipes missing</small></div>' +
@@ -1649,6 +1667,7 @@
       (steps ? '<ol class="es-steps">' + steps.map(function (s, i) { return '<li class="es-step"><b class="' + ['r-craft', 'r-gather', 'r-market'][i] + '">' + (i + 1) + '</b><span><strong>' + esc(s[0]) + '</strong>' + esc(s[1]) + '</span></li>'; }).join('') + '</ol>' : '') + '<div class="es-act">' + acts + '</div></div>' + deco + '</section>';
   }
   function renderHome() {
+    SH.timed = []; ALARM.open = {};
     var sc = sec(), lists = sc.lists, ids = sortedIds(lists), restored = orphansHtml(sc), sheet = SH.view.sheet === 'new' ? newSheet() : '';
     RAIL = { kind: 'home', lists: ids.length };
     if (!ids.length) {
@@ -1814,7 +1833,7 @@
     if (sh && ae && sh.contains(ae)) keep = { f: ae.getAttribute('data-f'), act: ae.getAttribute('data-act'), way: ae.getAttribute('data-way'), at: ae.selectionStart, end: ae.selectionEnd, val: ae.value };
     var top = sh ? sh.scrollTop : 0, wasSheet = sh ? SH.view.sheet : null;
     paintStatus();
-    if (SH.problem) { RAIL = { kind: 'home' }; tabsEl.innerHTML = railHtml(); tabsEl.parentNode.classList.add('solo'); main.innerHTML = '<div class="lists-note"><b>The save cannot be used here.</b> ' + esc(SH.problem) + ' Nothing has been written over it.' + (SH.note ? ' ' + esc(SH.note) : '') + '</div>'; return; }
+    if (SH.problem) { SH.timed = []; ALARM.open = {}; RAIL = { kind: 'home' }; tabsEl.innerHTML = railHtml(); tabsEl.parentNode.classList.add('solo'); main.innerHTML = '<div class="lists-note"><b>The save cannot be used here.</b> ' + esc(SH.problem) + ' Nothing has been written over it.' + (SH.note ? ' ' + esc(SH.note) : '') + '</div>'; return; }
     if (!SH.view.sheet) SH.drafts = {}; // no sheet open, nothing kept
     PR.want = []; PR.dirty = false;
     RAIL = { kind: 'home' };
@@ -2068,7 +2087,7 @@
     if (SH.busy || SH.queue.length) { SH.reloadLater = true; return Promise.resolve(); }
     return loadSave().then(function () { if (SH.view.list && !sec().lists[SH.view.list]) SH.view.list = null; render(); });
   }
-  window.__lists = { reload: reload, state: SH, data: function () { return DATA; }, section: function () { return SH.sec; }, hold: function (on) { SH.hold = !!on; }, combined: function () { return S.combined(sec()); }, plan: function (owner, noPrices) { return planOf(sec(), owner, noPrices); }, prices: function () { return { place: priceScope(), cache: cache(), error: failNow(), busy: PR.busy }; }, alarms: function () { return { on: UI.alarms, fired: ALARM.fired }; } };
+  window.__lists = { timed: currentTimed, reload: reload, state: SH, data: function () { return DATA; }, section: function () { return SH.sec; }, hold: function (on) { SH.hold = !!on; }, combined: function () { return S.combined(sec()); }, plan: function (owner, noPrices) { return planOf(sec(), owner, noPrices); }, prices: function () { return { place: priceScope(), cache: cache(), error: failNow(), busy: PR.busy }; }, alarms: function () { return { on: UI.alarms, fired: ALARM.fired }; } };
   setInterval(tickWindows, 15000); // the minutes to a timed node's window move on without a redraw
   window.addEventListener('hashchange', function () { if (DATA && !SH.problem) readHash(); });
   if (NARROW.addEventListener) NARROW.addEventListener('change', function () { if (DATA && !SH.problem) render(); });

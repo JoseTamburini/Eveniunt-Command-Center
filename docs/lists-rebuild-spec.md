@@ -507,3 +507,16 @@ Stored in ways[owner.item].recipe only (decided 2026-12-01): one recipe per owne
 - **Opened Lists row on a phone up to 480 px (owner, 2026-12-01):** amends P2 and P2a for Lists (written as P2b in `docs/design-rules.md`): an opened row may be up to 480 px (was 360; P2a's 430 px for 5 or more crafters is superseded); P2a's 140 px at rest stays. DR1, C186, C209 and C213 measure 480 px; DR1's broken copy fails above it.
 - **Opened Lists row on a phone raised to 600 px (owner, 2026-12-01):** raised from 480 after the fold and 3-name cap left Mastodon Leather at 583 px and Windspath Water at 485 px; every phone row type has the 'More for this item' fold; Used in and Made from show 3 names then 'and N more'. DR1, C186, C209 and C213 measure 600 px; DR1's broken copy pushes a drawer past 600 px and must still fail.
 - **P13 result (2026-12-01):** "no open `ours` entry" is switched on and passes: open `ours` = 0 (261 ledger entries, 209 `choice`, 52 `teamcraft`), and the parity tool re-run leaves `differences.json` unchanged. `npm run build` twice changed nothing; `npm run test:unit` passes (parity test included); `npm run test:browser` passes (36, 22 and 9 tests, 0 failing); `npm run check` 228 of 228 passed, 1 not run (C26b, the browser's push service cannot be reached from the session). The built screens were shot against all 11 mock-ups at 1440 px light and 360 px dark (`docs/lists-rebuild/built/`, with `notes.md`): 15 unintended differences (U1 to U15) are listed there and none is fixed.
+- **Rulings on the built screens against the mock-ups (2026-12-01).** Four are the owner's, two the orchestrator's.
+  - Q1, List settings (owner): the list's name is the control, with a small gear after it, at every width; the bordered
+    "List settings" button goes.
+  - Q2, crafters (owner): both. Job and level in words at rest ("Blacksmith 50", as drawn) and the small job icon beside
+    the words at rest. Every crafter stays listed in the opened row and in the picker. Closed phone rows stay at most 96 px.
+  - Q3, "Trades need" line (orchestrator ruling): shown only on the "Trade for a currency" and "Currencies to earn" chapter heads.
+  - Q4, minus and plus (owner): kept at rest on desktop rows (from 701 px), beside the single have box with "of N". A phone
+    shows the box only, with minus / plus and "Have all" in the opened row. "Have all" leaves the closed desktop row (it
+    goes in the opened row), as drawn. Rule F5 stands, no amendment.
+  - Q5, "last opened" on Your lists rows (orchestrator ruling): keep "made <date>" from the save; the save is not changed.
+  - Q6, totals (owner): the band and the rail count rows, as drawn; unit totals ("383 to get, 49 to craft") move to each
+    view's tab line and to List settings. The summed "to earn" figure is removed everywhere; each currency is one figure.
+  These replace the recommendations of the match-the-mock-ups spec, section 6, where they differ.
