@@ -3,8 +3,8 @@
   "browser": "chromium 158.0.8127.36",
   "playwright": "1.63.0",
   "node": "v22.23.5",
-  "passed": 220,
-  "total": 223,
+  "passed": 228,
+  "total": 228,
   "notRun": [
     "C26b: the browser's push service (run by the browser maker) cannot be reached from the session; the helper's encryption and signature are checked by tests/helper.test.js, and the owner's \"Send a test\" button checks a real delivery"
   ],
@@ -69,7 +69,7 @@
           "error": null,
           "quality": 19710,
           "steps": 34,
-          "seconds": 18.4,
+          "seconds": 19.5,
           "threads": 4,
           "wantQuality": 19710
         },
@@ -317,7 +317,7 @@
           ],
           "ticks": 2,
           "moved": {
-            "at": 1796112453231,
+            "at": 1796136247338,
             "from": "indexeddb",
             "check": {
               "chars": 2,
@@ -390,7 +390,7 @@
           "back": "http://127.0.0.1:8418/Eveniunt-Command-Center/",
           "notice": false,
           "device": {
-            "handoverSeen": 1796112457870
+            "handoverSeen": 1796136252489
           }
         },
         "afterGotIt": {
@@ -398,14 +398,14 @@
             "back": "http://127.0.0.1:8418/Eveniunt-Command-Center/",
             "notice": false,
             "device": {
-              "handoverSeen": 1796112457870
+              "handoverSeen": 1796136252489
             }
           },
           "atelier": {
             "back": "http://127.0.0.1:8418/Eveniunt-Command-Center/",
             "notice": false,
             "device": {
-              "handoverSeen": 1796112457870
+              "handoverSeen": 1796136252489
             }
           }
         },
@@ -424,14 +424,14 @@
             "back": "http://127.0.0.1:8418/Eveniunt-Command-Center/",
             "notice": false,
             "device": {
-              "installed": 1796112459879
+              "installed": 1796136254278
             }
           },
           "atelier": {
             "back": "http://127.0.0.1:8418/Eveniunt-Command-Center/",
             "notice": false,
             "device": {
-              "installed": 1796112459879
+              "installed": 1796136254278
             }
           }
         },
@@ -601,8 +601,8 @@
       "title": "The published layout (gate 1E): the repository's files and the Pages workflow's own assemble step put the shell at the root with its worker, the modules at their addresses, the four Cosmic pages and the fresh-list paths; every home-page link resolves and the Tracker opens from it",
       "pass": true,
       "detail": {
-        "scratch": "cc-publish-E9Rd24",
-        "copied": "1081",
+        "scratch": "cc-publish-SLi9M3",
+        "copied": "1062",
         "freshLists": {
           "workflowWrites": true,
           "trackerWorkerServes": true
@@ -670,11 +670,11 @@
             "authorization_code"
           ],
           "navs": [
-            "http://127.0.0.1:8421/Eveniunt-Command-Center/tracker/oauth.html?code=code1&state=s8DiusczufPlrdT8mp8q3A",
+            "http://127.0.0.1:8421/Eveniunt-Command-Center/tracker/oauth.html?code=code1&state=XckYiXwotbM625GmKNzu0Q",
             "http://127.0.0.1:8421/Eveniunt-Command-Center/tracker/"
           ],
-          "status": "Synced 08:07 AM",
-          "device": "2b153a7d…"
+          "status": "Synced 02:44 PM",
+          "device": "9f07504b…"
         },
         "leaks": {
           "backup": false,
@@ -881,9 +881,9 @@
           ]
         ],
         "oneVoyage": {
-          "sentAt": 1794506401211,
+          "sentAt": 1794506401228,
           "route": [],
-          "returnAt": 1794604321211,
+          "returnAt": 1794604321228,
           "gameSaid": "1d 3h 12m"
         },
         "board": [
@@ -907,24 +907,24 @@
         "wantSecs": 54250,
         "quickLabel": "Send ▸ Deep-sea Site: H → I → E · back tomorrow 15:11",
         "afterQuick": {
-          "sentAt": 1794560717350,
+          "sentAt": 1794560717598,
           "route": [
             8,
             9,
             5
           ],
-          "returnAt": 1794669095350,
-          "calcAt": 1794669095350
+          "returnAt": 1794669095598,
+          "calcAt": 1794669095598
         },
         "checked": {
-          "sentAt": 1794560717350,
+          "sentAt": 1794560717598,
           "route": [
             8,
             9,
             5
           ],
-          "returnAt": 1794669258030,
-          "calcAt": 1794669095350,
+          "returnAt": 1794669258277,
+          "calcAt": 1794669095598,
           "gameSaid": "30h 9m"
         },
         "accuracy": " Check against the game. After 10 checks within a minute, the label says confirmed.SubWorked outGameDifferenceSub Twotomorrow 15:11tomorrow 15:14 (30h 9m)+3 min",
@@ -934,12 +934,12 @@
           10610
         ],
         "sent": {
-          "sentAt": 1794506402830,
+          "sentAt": 1794506403094,
           "route": [
             1
           ],
-          "returnAt": 1794560652830,
-          "calcAt": 1794560652830
+          "returnAt": 1794560653094,
+          "calcAt": 1794560653094
         },
         "beforeBack": [],
         "atBack": [
@@ -949,41 +949,41 @@
         "afterReload": [],
         "reloadRow": "back",
         "picked": [
-          "s4ru4pgtp",
-          "sn6y4skl4"
+          "sr9ga2d6g",
+          "sv75dmmim"
         ],
         "allOk": true,
         "sentAll": [
           {
-            "sentAt": 1794560718798,
+            "sentAt": 1794560719045,
             "route": [
               9,
               7,
               8
             ],
-            "returnAt": 1794663240798,
-            "calcAt": 1794663240798
+            "returnAt": 1794663241045,
+            "calcAt": 1794663241045
           },
           {
-            "sentAt": 1794560718798,
+            "sentAt": 1794560719045,
             "route": [
               7,
               5,
               3
             ],
-            "returnAt": 1794657594798,
-            "calcAt": 1794657594798
+            "returnAt": 1794657595045,
+            "calcAt": 1794657595045
           }
         ],
         "trips": [
           {
-            "s": "sgogu4epd",
-            "t": 1794506402830,
+            "s": "s5fs10xn2",
+            "t": 1794506403094,
             "r": [
               1
             ],
-            "back": 1794560652830,
-            "calc": 1794560652830,
+            "back": 1794560653094,
+            "calc": 1794560653094,
             "items": [],
             "newSectors": [],
             "rankAfter": 40,
@@ -993,25 +993,25 @@
         ],
         "typed": [
           {
-            "sentAt": 1794560718798,
+            "sentAt": 1794560719045,
             "route": [
               9,
               7,
               8
             ],
-            "returnAt": 1794563465187,
-            "calcAt": 1794663240798,
+            "returnAt": 1794563465196,
+            "calcAt": 1794663241045,
             "gameSaid": "45m"
           },
           {
-            "sentAt": 1794560718798,
+            "sentAt": 1794560719045,
             "route": [
               7,
               5,
               3
             ],
-            "returnAt": 1794563465907,
-            "calcAt": 1794657594798,
+            "returnAt": 1794563465895,
+            "calcAt": 1794657595045,
             "gameSaid": "45m"
           }
         ],
@@ -1183,7 +1183,7 @@
         ],
         "firstPanel": true,
         "duringWizard": true,
-        "status": "Off for this device. 0 devices turned on. 3 alerts scheduled, next 09:38.",
+        "status": "Off for this device. 0 devices turned on. 3 alerts scheduled, next 16:14.",
         "nowLine": "Now: Alpha Company: per submarine (still unlocking) · Bravo Company: per free company (farming gil). In the grouped modes, a sub back more than 30 minutes before the rest of its group still gets its own alert.",
         "perSub": [
           "Alpha Company · Sub A1 is back",
@@ -1230,7 +1230,7 @@
           "modules": {
             "submersibles": {
               "fcs": {
-                "f0f6sigjj": {
+                "fd3sps1d8": {
                   "charId": "c2",
                   "discovered": [
                     1,
@@ -1240,7 +1240,7 @@
                   "order": 1,
                   "unlockedSlots": 1
                 },
-                "f9z5a45rk": {
+                "flxlbh2hr": {
                   "charId": "c1",
                   "discovered": [
                     1,
@@ -1299,7 +1299,7 @@
           "modules": {
             "submersibles": {
               "fcs": {
-                "f0f6sigjj": {
+                "fd3sps1d8": {
                   "charId": "c2",
                   "discovered": [
                     1,
@@ -1309,7 +1309,7 @@
                   "order": 1,
                   "unlockedSlots": 1
                 },
-                "f9z5a45rk": {
+                "flxlbh2hr": {
                   "charId": "c1",
                   "discovered": [
                     1,
@@ -1369,7 +1369,7 @@
           "modules": {
             "submersibles": {
               "fcs": {
-                "fnnyxxeq6": {
+                "f5tim4znq": {
                   "charId": "c1",
                   "discovered": [
                     1,
@@ -1418,7 +1418,7 @@
           "modules": {
             "submersibles": {
               "fcs": {
-                "fnnyxxeq6": {
+                "f5tim4znq": {
                   "charId": "c1",
                   "discovered": [
                     1,
@@ -1482,7 +1482,7 @@
           "modules": {
             "submersibles": {
               "fcs": {
-                "f1c3p9048": {
+                "fg91u4lta": {
                   "charId": "c1",
                   "discovered": [
                     1,
@@ -1541,7 +1541,7 @@
           "modules": {
             "submersibles": {
               "fcs": {
-                "f1c3p9048": {
+                "fg91u4lta": {
                   "charId": "c1",
                   "discovered": [
                     1,
@@ -1621,7 +1621,7 @@
           "modules": {
             "submersibles": {
               "fcs": {
-                "f1c3p9048": {
+                "fg91u4lta": {
                   "charId": "c1",
                   "discovered": [
                     1,
@@ -1681,7 +1681,7 @@
           "modules": {
             "submersibles": {
               "fcs": {
-                "f8qgmzs7z": {
+                "fkcum6kwc": {
                   "charId": null,
                   "discovered": [
                     1,
@@ -1695,8 +1695,8 @@
               },
               "settings": {},
               "subs": {
-                "shcibgr8w": {
-                  "fcId": "f8qgmzs7z",
+                "s5udi1svb": {
+                  "fcId": "fkcum6kwc",
                   "name": "Sub Two",
                   "parts": [
                     3,
@@ -1708,8 +1708,21 @@
                   "slot": 2,
                   "voyage": null
                 },
-                "sj15qzb5v": {
-                  "fcId": "f8qgmzs7z",
+                "sgk8zuy58": {
+                  "fcId": "fkcum6kwc",
+                  "name": "Sub Four",
+                  "parts": [
+                    3,
+                    4,
+                    1,
+                    2
+                  ],
+                  "rank": 12,
+                  "slot": 4,
+                  "voyage": null
+                },
+                "shycupxbo": {
+                  "fcId": "fkcum6kwc",
                   "name": "Sub One",
                   "parts": [
                     3,
@@ -1721,8 +1734,8 @@
                   "slot": 1,
                   "voyage": null
                 },
-                "sjdptr5nb": {
-                  "fcId": "f8qgmzs7z",
+                "ssu6wj79f": {
+                  "fcId": "fkcum6kwc",
                   "name": "Sub Three",
                   "parts": [
                     3,
@@ -1732,19 +1745,6 @@
                   ],
                   "rank": 30,
                   "slot": 3,
-                  "voyage": null
-                },
-                "suowaiqby": {
-                  "fcId": "f8qgmzs7z",
-                  "name": "Sub Four",
-                  "parts": [
-                    3,
-                    4,
-                    1,
-                    2
-                  ],
-                  "rank": 12,
-                  "slot": 4,
                   "voyage": null
                 }
               },
@@ -1784,7 +1784,7 @@
           "modules": {
             "submersibles": {
               "fcs": {
-                "f8qgmzs7z": {
+                "fkcum6kwc": {
                   "charId": null,
                   "discovered": [
                     1,
@@ -1798,8 +1798,8 @@
               },
               "settings": {},
               "subs": {
-                "shcibgr8w": {
-                  "fcId": "f8qgmzs7z",
+                "s5udi1svb": {
+                  "fcId": "fkcum6kwc",
                   "name": "Sub Two",
                   "parts": [
                     3,
@@ -1811,8 +1811,21 @@
                   "slot": 2,
                   "voyage": null
                 },
-                "sj15qzb5v": {
-                  "fcId": "f8qgmzs7z",
+                "sgk8zuy58": {
+                  "fcId": "fkcum6kwc",
+                  "name": "Sub Four",
+                  "parts": [
+                    3,
+                    4,
+                    1,
+                    2
+                  ],
+                  "rank": 12,
+                  "slot": 4,
+                  "voyage": null
+                },
+                "shycupxbo": {
+                  "fcId": "fkcum6kwc",
                   "name": "Sub One",
                   "parts": [
                     3,
@@ -1824,8 +1837,8 @@
                   "slot": 1,
                   "voyage": null
                 },
-                "sjdptr5nb": {
-                  "fcId": "f8qgmzs7z",
+                "ssu6wj79f": {
+                  "fcId": "fkcum6kwc",
                   "name": "Sub Three",
                   "parts": [
                     3,
@@ -1835,19 +1848,6 @@
                   ],
                   "rank": 30,
                   "slot": 3,
-                  "voyage": null
-                },
-                "suowaiqby": {
-                  "fcId": "f8qgmzs7z",
-                  "name": "Sub Four",
-                  "parts": [
-                    3,
-                    4,
-                    1,
-                    2
-                  ],
-                  "rank": 12,
-                  "slot": 4,
                   "voyage": null
                 }
               },
@@ -1895,7 +1895,7 @@
           "modules": {
             "submersibles": {
               "fcs": {
-                "f4ky8scpx": {
+                "fn5if3wwm": {
                   "charId": "c1",
                   "discovered": [
                     1,
@@ -1944,7 +1944,7 @@
           "modules": {
             "submersibles": {
               "fcs": {
-                "f4ky8scpx": {
+                "fn5if3wwm": {
                   "charId": "c1",
                   "discovered": [
                     1,
@@ -2393,7 +2393,7 @@
           "modules": {
             "submersibles": {
               "fcs": {
-                "f2sjzbyhi": {
+                "fih6vbfdz": {
                   "charId": "c1",
                   "discovered": [
                     1,
@@ -2442,7 +2442,7 @@
           "modules": {
             "submersibles": {
               "fcs": {
-                "f2sjzbyhi": {
+                "fih6vbfdz": {
                   "charId": "c1",
                   "discovered": [
                     1,
@@ -2853,7 +2853,7 @@
       "detail": {
         "shown": true,
         "added": [
-          "ff8olb27s"
+          "f4qpd8qje"
         ],
         "got": {
           "chars": [
@@ -2875,7 +2875,7 @@
           "modules": {
             "submersibles": {
               "fcs": {
-                "ff8olb27s": {
+                "f4qpd8qje": {
                   "charId": "c1",
                   "discovered": [
                     1,
@@ -2909,11 +2909,11 @@
                   "rank": 5,
                   "slot": 1,
                   "voyage": {
-                    "returnAt": 1796116146592,
+                    "returnAt": 1796139942454,
                     "route": [
                       1
                     ],
-                    "sentAt": 1796112546592
+                    "sentAt": 1796136342454
                   }
                 }
               },
@@ -2972,7 +2972,7 @@
                   "order": 0,
                   "unlockedSlots": 1
                 },
-                "ff8olb27s": {
+                "f4qpd8qje": {
                   "charId": "c1",
                   "discovered": [
                     1,
@@ -2997,11 +2997,11 @@
                   "rank": 5,
                   "slot": 1,
                   "voyage": {
-                    "returnAt": 1796116146592,
+                    "returnAt": 1796139942454,
                     "route": [
                       1
                     ],
-                    "sentAt": 1796112546592
+                    "sentAt": 1796136342454
                   }
                 }
               },
@@ -3462,7 +3462,7 @@
           "modules": {
             "submersibles": {
               "fcs": {
-                "fgadkafyw": {
+                "fraraz8uz": {
                   "charId": "c1",
                   "discovered": [
                     1,
@@ -3543,7 +3543,7 @@
             },
             "submersibles": {
               "fcs": {
-                "fgadkafyw": {
+                "fraraz8uz": {
                   "charId": "c1",
                   "discovered": [
                     1,
@@ -3565,7 +3565,7 @@
           "c2": "Brio Elsewhere",
           "fc": "Alpha Company"
         },
-        "msgAfter": "Synced 08:09 AM.",
+        "msgAfter": "Synced 02:46 PM.",
         "cloudSays": {
           "names": [
             [
@@ -3628,7 +3628,7 @@
             "modules": {
               "submersibles": {
                 "fcs": {
-                  "fbwukppay": {
+                  "f3trjt4el": {
                     "charId": "c1",
                     "discovered": [
                       1,
@@ -3706,7 +3706,7 @@
           "modules": {
             "submersibles": {
               "fcs": {
-                "fbwukppay": {
+                "f3trjt4el": {
                   "charId": "c1",
                   "discovered": [
                     1,
@@ -3768,7 +3768,7 @@
             "modules": {
               "submersibles": {
                 "fcs": {
-                  "fbwukppay": {
+                  "f3trjt4el": {
                     "charId": "c1",
                     "discovered": [
                       1,
@@ -3827,7 +3827,7 @@
           }
         },
         "r3": {
-          "msg": "Synced 08:09 AM.",
+          "msg": "Synced 02:46 PM.",
           "etag": "e8",
           "got": {
             "chars": [
@@ -3849,7 +3849,7 @@
             "modules": {
               "submersibles": {
                 "fcs": {
-                  "fbwukppay": {
+                  "f3trjt4el": {
                     "charId": "c1",
                     "discovered": [
                       1,
@@ -4107,7 +4107,7 @@
           ]
         },
         "r3": {
-          "msg": "Synced 08:09 AM.",
+          "msg": "Synced 02:46 PM.",
           "cloud": [
             [
               "c1",
@@ -4291,7 +4291,7 @@
       "pass": true,
       "detail": {
         "left": "http://127.0.0.1:8421/login/authorize",
-        "took": 6546,
+        "took": 6539,
         "begins": "1",
         "got": {
           "chars": [
@@ -4400,7 +4400,7 @@
       "pass": true,
       "detail": {
         "left": "http://127.0.0.1:8421/login/authorize",
-        "took": 5031,
+        "took": 5049,
         "got": {
           "chars": [
             {
@@ -4486,11 +4486,11 @@
           {
             "i": 0,
             "names": [
-              "Delta A 0"
+              "Delta B 0"
             ],
             "shown": {
-              "a": "Delta A 0",
-              "b": "Delta A 0"
+              "a": "Delta B 0",
+              "b": "Delta B 0"
             },
             "ok": true,
             "errors": []
@@ -4498,11 +4498,11 @@
           {
             "i": 1,
             "names": [
-              "Delta A 1"
+              "Delta B 1"
             ],
             "shown": {
-              "a": "Delta A 1",
-              "b": "Delta A 1"
+              "a": "Delta B 1",
+              "b": "Delta B 1"
             },
             "ok": true,
             "errors": []
@@ -4522,11 +4522,11 @@
           {
             "i": 3,
             "names": [
-              "Delta A 3"
+              "Delta B 3"
             ],
             "shown": {
-              "a": "Delta A 3",
-              "b": "Delta A 3"
+              "a": "Delta B 3",
+              "b": "Delta B 3"
             },
             "ok": true,
             "errors": []
@@ -4534,11 +4534,11 @@
           {
             "i": 4,
             "names": [
-              "Delta A 4"
+              "Delta B 4"
             ],
             "shown": {
-              "a": "Delta A 4",
-              "b": "Delta A 4"
+              "a": "Delta B 4",
+              "b": "Delta B 4"
             },
             "ok": true,
             "errors": []
@@ -4558,13 +4558,13 @@
         "onA": 1,
         "ids": {
           "a": [
-            "fivl1v282"
+            "f3047xzci"
           ],
           "b": [
-            "fivl1v282"
+            "f3047xzci"
           ],
           "cloud": [
-            "fivl1v282"
+            "f3047xzci"
           ]
         },
         "errors": []
@@ -4917,26 +4917,26 @@
         "s0": {
           "same": true,
           "boxes": 1,
-          "decoded": "{\"chars\":[[\"c1\",\"Character 1\"],[\"c2\",\"Character 2\"]],\"fcs\":[[\"f4z70gxff\",\"Mike Company\",\"c1\"]]}",
-          "stored": "{\"chars\":[[\"c1\",\"Character 1\"],[\"c2\",\"Character 2\"]],\"fcs\":[[\"f4z70gxff\",\"Mike Company\",\"c1\"]]}"
+          "decoded": "{\"chars\":[[\"c1\",\"Character 1\"],[\"c2\",\"Character 2\"]],\"fcs\":[[\"fo1q7z7gx\",\"Mike Company\",\"c1\"]]}",
+          "stored": "{\"chars\":[[\"c1\",\"Character 1\"],[\"c2\",\"Character 2\"]],\"fcs\":[[\"fo1q7z7gx\",\"Mike Company\",\"c1\"]]}"
         },
         "s1": {
           "same": true,
           "boxes": 1,
-          "decoded": "{\"chars\":[[\"c1\",\"Alba Coded\"],[\"c2\",\"Character 2\"]],\"fcs\":[[\"f4z70gxff\",\"Mike Company\",\"c1\"]]}",
-          "stored": "{\"chars\":[[\"c1\",\"Alba Coded\"],[\"c2\",\"Character 2\"]],\"fcs\":[[\"f4z70gxff\",\"Mike Company\",\"c1\"]]}"
+          "decoded": "{\"chars\":[[\"c1\",\"Alba Coded\"],[\"c2\",\"Character 2\"]],\"fcs\":[[\"fo1q7z7gx\",\"Mike Company\",\"c1\"]]}",
+          "stored": "{\"chars\":[[\"c1\",\"Alba Coded\"],[\"c2\",\"Character 2\"]],\"fcs\":[[\"fo1q7z7gx\",\"Mike Company\",\"c1\"]]}"
         },
         "s2": {
           "same": true,
           "boxes": 1,
-          "decoded": "{\"chars\":[[\"c1\",\"Alba Coded\"],[\"c2\",\"Character 2\"]],\"fcs\":[[\"f4z70gxff\",\"Mike Company\",\"c1\"],[\"fnov\",\"November Company\",\"c2\"]]}",
-          "stored": "{\"chars\":[[\"c1\",\"Alba Coded\"],[\"c2\",\"Character 2\"]],\"fcs\":[[\"f4z70gxff\",\"Mike Company\",\"c1\"],[\"fnov\",\"November Company\",\"c2\"]]}"
+          "decoded": "{\"chars\":[[\"c1\",\"Alba Coded\"],[\"c2\",\"Character 2\"]],\"fcs\":[[\"fnov\",\"November Company\",\"c2\"],[\"fo1q7z7gx\",\"Mike Company\",\"c1\"]]}",
+          "stored": "{\"chars\":[[\"c1\",\"Alba Coded\"],[\"c2\",\"Character 2\"]],\"fcs\":[[\"fnov\",\"November Company\",\"c2\"],[\"fo1q7z7gx\",\"Mike Company\",\"c1\"]]}"
         },
         "s3": {
           "same": true,
           "boxes": 1,
-          "decoded": "{\"chars\":[[\"c1\",\"Alba Coded Twice\"],[\"c2\",\"Character 2\"]],\"fcs\":[[\"f4z70gxff\",\"Mike Company\",\"c1\"],[\"fnov\",\"November Company\",\"c2\"]]}",
-          "stored": "{\"chars\":[[\"c1\",\"Alba Coded Twice\"],[\"c2\",\"Character 2\"]],\"fcs\":[[\"f4z70gxff\",\"Mike Company\",\"c1\"],[\"fnov\",\"November Company\",\"c2\"]]}"
+          "decoded": "{\"chars\":[[\"c1\",\"Alba Coded Twice\"],[\"c2\",\"Character 2\"]],\"fcs\":[[\"fnov\",\"November Company\",\"c2\"],[\"fo1q7z7gx\",\"Mike Company\",\"c1\"]]}",
+          "stored": "{\"chars\":[[\"c1\",\"Alba Coded Twice\"],[\"c2\",\"Character 2\"]],\"fcs\":[[\"fnov\",\"November Company\",\"c2\"],[\"fo1q7z7gx\",\"Mike Company\",\"c1\"]]}"
         },
         "gone": true,
         "errors": []
@@ -4965,7 +4965,7 @@
         "startupStalled": true,
         "gets": 1,
         "left": true,
-        "took": 41,
+        "took": 35,
         "errors": []
       }
     },
@@ -4985,7 +4985,7 @@
           "Alba Test",
           "Brio Newer Cloud"
         ],
-        "msg": "Synced 08:10 AM.",
+        "msg": "Synced 02:47 PM.",
         "errors": []
       }
     },
@@ -5018,8 +5018,8 @@
       "detail": {
         "blockedEarly": true,
         "synced": true,
-        "msg": "Synced 08:11 AM.",
-        "msgAfter": "Synced 08:11 AM.",
+        "msg": "Synced 02:47 PM.",
+        "msgAfter": "Synced 02:47 PM.",
         "same": true,
         "cloudSame": true,
         "late": [],
@@ -5047,7 +5047,7 @@
           }
         ],
         "subIds": [
-          "s9ers182g"
+          "sxyekbp5j"
         ],
         "before": {
           "chars": [
@@ -5141,7 +5141,7 @@
               },
               "settings": {},
               "subs": {
-                "s9ers182g": {
+                "sxyekbp5j": {
                   "fcId": "fz",
                   "name": "Sub 1",
                   "rank": 1,
@@ -5364,10 +5364,10 @@
           ]
         },
         "a": [
-          "s6v651oxa"
+          "sq0d2e7ur"
         ],
         "b": [
-          "s6v651oxa"
+          "sq0d2e7ur"
         ],
         "board": 1,
         "errors": []
@@ -5474,7 +5474,7 @@
           "modules": {
             "submersibles": {
               "fcs": {
-                "f288cyhco": {
+                "ffyw5h79p": {
                   "charId": "c1",
                   "discovered": [
                     1,
@@ -5523,7 +5523,7 @@
           "modules": {
             "submersibles": {
               "fcs": {
-                "f288cyhco": {
+                "ffyw5h79p": {
                   "charId": "c1",
                   "discovered": [
                     1,
@@ -5598,7 +5598,7 @@
           "modules": {
             "submersibles": {
               "fcs": {
-                "f8cot1ouj": {
+                "fec4ydse9": {
                   "charId": "c1",
                   "discovered": [
                     1,
@@ -5647,7 +5647,7 @@
           "modules": {
             "submersibles": {
               "fcs": {
-                "f8cot1ouj": {
+                "fec4ydse9": {
                   "charId": "c1",
                   "discovered": [
                     1,
@@ -5956,7 +5956,7 @@
           "modules": {
             "submersibles": {
               "fcs": {
-                "f59gom7ys": {
+                "fj63aubev": {
                   "charId": "c1",
                   "discovered": [
                     1,
@@ -6046,12 +6046,12 @@
         "repeat": true,
         "trip": {
           "s": "a1",
-          "t": 1796004758465,
+          "t": 1796028558218,
           "r": [
             1,
             2
           ],
-          "back": 1796109158465,
+          "back": 1796132958218,
           "items": [
             [
               10099,
@@ -6111,12 +6111,12 @@
         },
         "t1": {
           "s": "b1",
-          "t": 1796004763125,
+          "t": 1796028563050,
           "r": [
             1,
             2
           ],
-          "back": 1796109163125,
+          "back": 1796132963050,
           "items": [],
           "newSectors": [],
           "rankAfter": 10,
@@ -6133,12 +6133,12 @@
         "refusedTop": "The rank is a whole number from 1 to 145.",
         "t3": {
           "s": "b3",
-          "t": 1796004763125,
+          "t": 1796028563050,
           "r": [
             1,
             2
           ],
-          "back": 1796109163125,
+          "back": 1796132963050,
           "items": [],
           "newSectors": [],
           "rankAfter": 10,
@@ -6177,12 +6177,12 @@
         },
         "t2": {
           "s": "b2",
-          "t": 1796004763125,
+          "t": 1796028563050,
           "r": [
             1,
             2
           ],
-          "back": 1796109163125,
+          "back": 1796132963050,
           "items": [],
           "newSectors": [],
           "rankAfter": 10,
@@ -6209,12 +6209,12 @@
         "implausible": "That would mean this voyage gave 1,000 experience; this route gives about 21,220 or more. Check the rank and experience the game shows.",
         "t1": {
           "s": "d1",
-          "t": 1796004767622,
+          "t": 1796028567605,
           "r": [
             1,
             2
           ],
-          "back": 1796109167622,
+          "back": 1796132967605,
           "items": [],
           "newSectors": [],
           "rankAfter": 10,
@@ -6325,12 +6325,12 @@
         },
         "t3": {
           "s": "d3",
-          "t": 1796004767622,
+          "t": 1796028567605,
           "r": [
             1,
             2
           ],
-          "back": 1796109167622,
+          "back": 1796132967605,
           "items": [],
           "newSectors": [],
           "rankAfter": 12,
@@ -6413,7 +6413,7 @@
               "3 of 10 voyages"
             ]
           ],
-          "text": "EarningsEstimated value of what you logged: the better of the merchant price (game data) and the market price after the 5% tax (Universalis, Aether, prices seen 08:12). Not yet sold; market prices are community reports, never a promise. 23 of 24 voyages logged.Today0 gilThis week1,900 gilThis month0 gilAll time62,700 gilMarket prices from Aether (shared place setting)JapanElementalGaiaManaMeteorNorth-AmericaAetherCrystalDynamisPrimalEuropeChaosLightShadowOceaniaMateriaRefresh pricesExport the log (CSV)Gil per hour by route (from your own log)Logged gil divided by logged hours at sea, at the prices shown above.RankedBars run from 0 to 200 gil an hourPositionRouteGil per hourGil per voyageVoyages1ABDeep-sea Site: A → B190 gil3,800 gil10Community average for this route: about 1,900 gil a voyage at merchant prices (what the community's submarines brought back; at least 474,656 surveys per sector). Your own log: about 0 gil a voyage at merchant prices over 10 voyages.1CDeep-sea Site: C190 gil1,900 gil10Community average for this route: about 900 gil a voyage at merchant prices (what the community's submarines brought back; at least 824,533 surveys per sector). Your own log: about 0 gil a voyage at merchant prices over 10 voyages.Not enough data yetRouteGil per hourVoyagesBDeep-sea Site: B190 gil3 of 10 voyagesCommunity average for this route: about 900 gil a voyage at merchant prices (what the community's submarines brought back; at least 474,656 surveys per sector). Your own log: about 0 gil a voyage at merchant prices over 3 voyages.How this is estimatedFor each sector on the route, the app takes the community's drop records and the thresholds the community worked out. A submarine whose surveillance reaches a sector's threshold is counted in the higher tier band, and one whose retrieval reaches it in the better quantity; that stat is counted the same however far above the threshold it is. The tier odds are the share of surveys of that band that landed in each tier. The odds of an item inside a tier are what the community recorded, and its quantity is the recorded range for this submarine's retrieval, scaled so the community's own average comes out. A second item is counted as often as the community recorded it when the favor is enough. Merchant prices are the game's. An estimate, not a promise.What the second item is, is not in the records; the estimate assumes it is drawn like the first. Between 38% and 42% of the gil figures shown here rest on that assumption.By free companyBars run from 0 to 100,000 gilGolf Company62,700 gilBy submarineBars run from 0 to 100,000 gilGolf Company · Sub G1 23 voyages logged62,700 gilTop itemsItemQuantityValuePriced byUnaspected Crystal3362,700 gilmarket"
+          "text": "EarningsEstimated value of what you logged: the better of the merchant price (game data) and the market price after the 5% tax (Universalis, Aether, prices seen 14:49). Not yet sold; market prices are community reports, never a promise. 23 of 24 voyages logged.Today0 gilThis week1,900 gilThis month0 gilAll time62,700 gilMarket prices from Aether (shared place setting)JapanElementalGaiaManaMeteorNorth-AmericaAetherCrystalDynamisPrimalEuropeChaosLightShadowOceaniaMateriaRefresh pricesExport the log (CSV)Gil per hour by route (from your own log)Logged gil divided by logged hours at sea, at the prices shown above.RankedBars run from 0 to 200 gil an hourPositionRouteGil per hourGil per voyageVoyages1ABDeep-sea Site: A → B190 gil3,800 gil10Community average for this route: about 1,900 gil a voyage at merchant prices (what the community's submarines brought back; at least 474,656 surveys per sector). Your own log: about 0 gil a voyage at merchant prices over 10 voyages.1CDeep-sea Site: C190 gil1,900 gil10Community average for this route: about 900 gil a voyage at merchant prices (what the community's submarines brought back; at least 824,533 surveys per sector). Your own log: about 0 gil a voyage at merchant prices over 10 voyages.Not enough data yetRouteGil per hourVoyagesBDeep-sea Site: B190 gil3 of 10 voyagesCommunity average for this route: about 900 gil a voyage at merchant prices (what the community's submarines brought back; at least 474,656 surveys per sector). Your own log: about 0 gil a voyage at merchant prices over 3 voyages.How this is estimatedFor each sector on the route, the app takes the community's drop records and the thresholds the community worked out. A submarine whose surveillance reaches a sector's threshold is counted in the higher tier band, and one whose retrieval reaches it in the better quantity; that stat is counted the same however far above the threshold it is. The tier odds are the share of surveys of that band that landed in each tier. The odds of an item inside a tier are what the community recorded, and its quantity is the recorded range for this submarine's retrieval, scaled so the community's own average comes out. A second item is counted as often as the community recorded it when the favor is enough. Merchant prices are the game's. An estimate, not a promise.What the second item is, is not in the records; the estimate assumes it is drawn like the first. Between 38% and 42% of the gil figures shown here rest on that assumption.By free companyBars run from 0 to 100,000 gilGolf Company62,700 gilBy submarineBars run from 0 to 100,000 gilGolf Company · Sub G1 23 voyages logged62,700 gilTop itemsItemQuantityValuePriced byUnaspected Crystal3362,700 gilmarket"
         },
         "errors": []
       }
@@ -6428,12 +6428,12 @@
         "itemId": 12923,
         "trip": {
           "s": "h1",
-          "t": 1796004778612,
+          "t": 1796028578711,
           "r": [
             1,
             2
           ],
-          "back": 1796109178612,
+          "back": 1796132978711,
           "items": [
             [
               12923,
@@ -6480,16 +6480,16 @@
       "pass": true,
       "detail": {
         "before": {
-          "text": "Send ▸ Deep-sea Site: J → O → R → Z · back tomorrow 14:28",
+          "text": "Send ▸ Deep-sea Site: J → O → R → Z · back tomorrow 21:05",
           "title": "Community gil route Fight Club - JORZ: about 210,100 gil a voyage at merchant prices (about 6,940 an hour for this submarine): an estimate from community drop records (at least 14.4 million surveys per sector on this route), not a promise. Your own log on this route: 9 of 10 logged voyages; the estimate decides until then. The best of the 10 community gil routes this submarine can run. Skipped Unlocking Routes: every sector is found. Skipped Leveling Submersible Rank: this submarine is at rank 145, the top rank."
         },
         "after": {
-          "text": "Send ▸ Deep-sea Site: J → O → R → Z · back tomorrow 14:28",
+          "text": "Send ▸ Deep-sea Site: J → O → R → Z · back tomorrow 21:05",
           "title": "Community gil route Fight Club - JORZ: about 210,100 gil a voyage at merchant prices (about 6,940 an hour for this submarine): an estimate from community drop records (at least 14.4 million surveys per sector on this route), not a promise. Your own log on this route: about 113,990 gil an hour at merchant prices over 10 logged voyages (this submarine is back in 30.3 hours); the community estimate is about 6,940 an hour. Your own log decided, because the route has 10 or more logged voyages. The best of the 10 community gil routes this submarine can run. Skipped Unlocking Routes: every sector is found. Skipped Leveling Submersible Rank: this submarine is at rank 145, the top rank."
         },
         "communityRoute": "Deep-sea Site: J → O → R → Z",
         "jorzText": "Deep-sea Site: J → O → R → Z",
-        "sheetAdvice": "Suggested · step 3 of 3: Farm gil (gil)Deep-sea Site: J → O → R → Z Send on this route Change it firstCommunity gil route Fight Club - JORZ: about 210,100 gil a voyage at merchant prices (about 6,940 an hour for this submarine): an estimate from community drop records (at least 14.4 million surveys per sector on this route), not a promise. Your own log on this route: about 113,990 gil an hour at merchant prices over 10 logged voyages (this submarine is back in 30.3 hours); the community estimate is about 6,940 an hour. Your own log decided, because the route has 10 or more logged voyages. The best of the 10 community gil routes this submarine can run. Skipped Unlocking Routes: every sector is found. Skipped Leveling Submersible Rank: this submarine is at rank 145, the top rank.Show moreBack tomorrow 14:29 (in 1 d 6 h 16 min) calculatedrange 136 of 165 calculated21 tanks game dataat least 1,111,120 exp game dataGil an hour: about 6,940 community estimate · about 113,990 learned, 10 voyagesnow+12 h+24 h+36 h+48 hJORZOther routesMROJZDeep-sea Site: M → R → O → J → Z back tomorrow 17:56 Community route about 6,870 gil an hour (estimate) community estimate1% less gil an hour, back 3.5 h later (tomorrow 17:56)Community gil route Fight Club - MROJZ: about 231,800 gil a voyage at merchant prices (about 6,870 an hour for this submarine): an estimate from community drop records (at least 8.5 million surveys per sector on this route), not a promise. One of the 10 community gil routes this submarine can run.MROJDeep-sea Site: M → R → O → J back tomorrow 11:34 Community route about 6,580 gil an hour (estimate) community estimate5% less gil an hour, back 2.9 h sooner (tomorrow 11:34)Community gil route Fight Club - MROJ: about 179,900 gil a voyage at merchant prices (about 6,580 an hour for this submarine): an estimate from community drop records (at least 8.5 million surveys per sector on this route), not a promise. One of the 10 community gil routes this submarine can run.",
+        "sheetAdvice": "Suggested · step 3 of 3: Farm gil (gil)Deep-sea Site: J → O → R → Z Send on this route Change it firstCommunity gil route Fight Club - JORZ: about 210,100 gil a voyage at merchant prices (about 6,940 an hour for this submarine): an estimate from community drop records (at least 14.4 million surveys per sector on this route), not a promise. Your own log on this route: about 113,990 gil an hour at merchant prices over 10 logged voyages (this submarine is back in 30.3 hours); the community estimate is about 6,940 an hour. Your own log decided, because the route has 10 or more logged voyages. The best of the 10 community gil routes this submarine can run. Skipped Unlocking Routes: every sector is found. Skipped Leveling Submersible Rank: this submarine is at rank 145, the top rank.Show moreBack tomorrow 21:05 (in 1 d 6 h 16 min) calculatedrange 136 of 165 calculated21 tanks game dataat least 1,111,120 exp game dataGil an hour: about 6,940 community estimate · about 113,990 learned, 10 voyagesnow+12 h+24 h+36 h+48 hJORZOther routesMROJZDeep-sea Site: M → R → O → J → Z back Thu 00:33 Community route about 6,870 gil an hour (estimate) community estimate1% less gil an hour, back 3.5 h later (Thu 00:33)Community gil route Fight Club - MROJZ: about 231,800 gil a voyage at merchant prices (about 6,870 an hour for this submarine): an estimate from community drop records (at least 8.5 million surveys per sector on this route), not a promise. One of the 10 community gil routes this submarine can run.MROJDeep-sea Site: M → R → O → J back tomorrow 18:11 Community route about 6,580 gil an hour (estimate) community estimate5% less gil an hour, back 2.9 h sooner (tomorrow 18:11)Community gil route Fight Club - MROJ: about 179,900 gil a voyage at merchant prices (about 6,580 an hour for this submarine): an estimate from community drop records (at least 8.5 million surveys per sector on this route), not a promise. One of the 10 community gil routes this submarine can run.",
         "trips": 10,
         "noNew": true,
         "requests": [],
@@ -6502,13 +6502,13 @@
       "pass": true,
       "detail": {
         "weak": {
-          "text": "Suggested · step 3 of 3: Farm gil (gil)Deep-sea Site: J → O → R → Z Send on this route Change it firstCommunity gil route Fight Club - JORZ: about 210,100 gil a voyage at merchant prices (about 5,920 an hour for this submarine): an estimate from community drop records (at least 14.4 million surveys per sector on this route), not a promise. The best of the 10 community gil routes this submarine can run. Skipped Unlocking Routes: every sector is found. Skipped Leveling Submersible Rank: this submarine is at rank 145, the top rank.Show moreBack tomorrow 19:42 (in 1 d 11 h 30 min) calculatedrange 136 of 200 calculated21 tanks game dataat least 1,111,120 exp game dataGil an hour: about 5,920 community estimatenow+12 h+24 h+36 h+48 hJORZOther routesMROJZDeep-sea Site: M → R → O → J → Z back Thu 00:08 Community route about 5,800 gil an hour (estimate) community estimate2% less gil an hour, back 4.5 h later (Thu 00:08)Community gil route Fight Club - MROJZ: about 231,800 gil a voyage at merchant prices (about 5,800 an hour for this submarine): an estimate from community drop records (at least 8.5 million surveys per sector on this route), not a promise. One of the 10 community gil routes this submarine can run.JOZDeep-sea Site: J → O → Z back tomorrow 13:50 Community route about 5,690 gil an hour (estimate) community estimate4% less gil an hour, back 5.9 h sooner (tomorrow 13:50)Community gil route Fight Club - JOZ: about 168,500 gil a voyage at merchant prices (about 5,690 an hour for this submarine): an estimate from community drop records (at least 14.4 million surveys per sector on this route), not a promise. One of the 10 community gil routes this submarine can run.Swapping the hull for Modified Whale-class Pressure Hull is estimated to give about +360 gil an hour on this route (estimate from community drop records, at merchant prices): 2 hours 3 minutes faster; surveillance, retrieval and favor stay above every threshold of this route. Above a threshold, extra surveillance, retrieval or favor is counted as worth nothing: the community's reading, not confirmed. Only if you already have the part or plan to craft it.",
+          "text": "Suggested · step 3 of 3: Farm gil (gil)Deep-sea Site: J → O → R → Z Send on this route Change it firstCommunity gil route Fight Club - JORZ: about 210,100 gil a voyage at merchant prices (about 5,920 an hour for this submarine): an estimate from community drop records (at least 14.4 million surveys per sector on this route), not a promise. The best of the 10 community gil routes this submarine can run. Skipped Unlocking Routes: every sector is found. Skipped Leveling Submersible Rank: this submarine is at rank 145, the top rank.Show moreBack Thu 02:18 (in 1 d 11 h 30 min) calculatedrange 136 of 200 calculated21 tanks game dataat least 1,111,120 exp game dataGil an hour: about 5,920 community estimatenow+12 h+24 h+36 h+48 hJORZOther routesMROJZDeep-sea Site: M → R → O → J → Z back Thu 06:45 Community route about 5,800 gil an hour (estimate) community estimate2% less gil an hour, back 4.5 h later (Thu 06:45)Community gil route Fight Club - MROJZ: about 231,800 gil a voyage at merchant prices (about 5,800 an hour for this submarine): an estimate from community drop records (at least 8.5 million surveys per sector on this route), not a promise. One of the 10 community gil routes this submarine can run.JOZDeep-sea Site: J → O → Z back tomorrow 20:26 Community route about 5,690 gil an hour (estimate) community estimate4% less gil an hour, back 5.9 h sooner (tomorrow 20:26)Community gil route Fight Club - JOZ: about 168,500 gil a voyage at merchant prices (about 5,690 an hour for this submarine): an estimate from community drop records (at least 14.4 million surveys per sector on this route), not a promise. One of the 10 community gil routes this submarine can run.Swapping the hull for Modified Whale-class Pressure Hull is estimated to give about +360 gil an hour on this route (estimate from community drop records, at merchant prices): 2 hours 3 minutes faster; surveillance, retrieval and favor stay above every threshold of this route. Above a threshold, extra surveillance, retrieval or favor is counted as worth nothing: the community's reading, not confirmed. Only if you already have the part or plan to craft it.",
           "notes": [
             "Swapping the hull for Modified Whale-class Pressure Hull is estimated to give about +360 gil an hour on this route (estimate from community drop records, at merchant prices): 2 hours 3 minutes faster; surveillance, retrieval and favor stay above every threshold of this route. Above a threshold, extra surveillance, retrieval or favor is counted as worth nothing: the community's reading, not confirmed. Only if you already have the part or plan to craft it."
           ]
         },
         "goodBuild": {
-          "text": "Suggested · step 3 of 3: Farm gil (gil)Deep-sea Site: J → O → R → Z Send on this route Change it firstCommunity gil route Fight Club - JORZ: about 210,100 gil a voyage at merchant prices (about 6,940 an hour for this submarine): an estimate from community drop records (at least 14.4 million surveys per sector on this route), not a promise. The best of the 10 community gil routes this submarine can run. Skipped Unlocking Routes: every sector is found. Skipped Leveling Submersible Rank: this submarine is at rank 145, the top rank.Show moreBack tomorrow 14:29 (in 1 d 6 h 16 min) calculatedrange 136 of 165 calculated21 tanks game dataat least 1,111,120 exp game dataGil an hour: about 6,940 community estimatenow+12 h+24 h+36 h+48 hJORZOther routesMROJZDeep-sea Site: M → R → O → J → Z back tomorrow 17:56 Community route about 6,870 gil an hour (estimate) community estimate1% less gil an hour, back 3.5 h later (tomorrow 17:56)Community gil route Fight Club - MROJZ: about 231,800 gil a voyage at merchant prices (about 6,870 an hour for this submarine): an estimate from community drop records (at least 8.5 million surveys per sector on this route), not a promise. One of the 10 community gil routes this submarine can run.MROJDeep-sea Site: M → R → O → J back tomorrow 11:34 Community route about 6,580 gil an hour (estimate) community estimate5% less gil an hour, back 2.9 h sooner (tomorrow 11:34)Community gil route Fight Club - MROJ: about 179,900 gil a voyage at merchant prices (about 6,580 an hour for this submarine): an estimate from community drop records (at least 8.5 million surveys per sector on this route), not a promise. One of the 10 community gil routes this submarine can run.",
+          "text": "Suggested · step 3 of 3: Farm gil (gil)Deep-sea Site: J → O → R → Z Send on this route Change it firstCommunity gil route Fight Club - JORZ: about 210,100 gil a voyage at merchant prices (about 6,940 an hour for this submarine): an estimate from community drop records (at least 14.4 million surveys per sector on this route), not a promise. The best of the 10 community gil routes this submarine can run. Skipped Unlocking Routes: every sector is found. Skipped Leveling Submersible Rank: this submarine is at rank 145, the top rank.Show moreBack tomorrow 21:05 (in 1 d 6 h 16 min) calculatedrange 136 of 165 calculated21 tanks game dataat least 1,111,120 exp game dataGil an hour: about 6,940 community estimatenow+12 h+24 h+36 h+48 hJORZOther routesMROJZDeep-sea Site: M → R → O → J → Z back Thu 00:33 Community route about 6,870 gil an hour (estimate) community estimate1% less gil an hour, back 3.5 h later (Thu 00:33)Community gil route Fight Club - MROJZ: about 231,800 gil a voyage at merchant prices (about 6,870 an hour for this submarine): an estimate from community drop records (at least 8.5 million surveys per sector on this route), not a promise. One of the 10 community gil routes this submarine can run.MROJDeep-sea Site: M → R → O → J back tomorrow 18:11 Community route about 6,580 gil an hour (estimate) community estimate5% less gil an hour, back 2.9 h sooner (tomorrow 18:11)Community gil route Fight Club - MROJ: about 179,900 gil a voyage at merchant prices (about 6,580 an hour for this submarine): an estimate from community drop records (at least 8.5 million surveys per sector on this route), not a promise. One of the 10 community gil routes this submarine can run.",
           "notes": []
         },
         "stages": {
@@ -6612,7 +6612,7 @@
         "same": true,
         "outBtn": {
           "disabled": true,
-          "text": "Send Sub L2 on this route… Out: back 09:13"
+          "text": "Send Sub L2 on this route… Out: back 15:49"
         },
         "wideDesktop": 0,
         "errors": []
@@ -6705,8 +6705,8 @@
             ]
           }
         },
-        "boardDefault": "Send ▸ Deep-sea Site: B · back tomorrow 00:17",
-        "boardGil": "Send ▸ Deep-sea Site: A → B · back tomorrow 02:42",
+        "boardDefault": "Send ▸ Deep-sea Site: B · back tomorrow 06:54",
+        "boardGil": "Send ▸ Deep-sea Site: A → B · back tomorrow 09:18",
         "sheetRoute": "Deep-sea Site: A → B",
         "sheetHead": "Suggested · Gil Farming (slot 2)",
         "unchanged": true,
@@ -6999,14 +6999,14 @@
           2
         ],
         "reach": {
-          "btn": "Send ▸ Deep-sea Site: B · back tomorrow 00:18",
-          "sheet": "Suggested · Loot Farming (slot 2)Deep-sea Site: B Send on this route Change it firstExpected: about 0.27 Battledance Materia II an hour (estimate from community drop records, at least 463,538 surveys per sector). What the second item of a survey is, is not in the records; the estimate assumes it is drawn like the first.Show moreBack tomorrow 00:18 (in 16 h 5 min) calculatedrange 22 of 70 calculated1 tank game dataat least 10,610 exp game datarank at least 2 calculatednow+6 h+12 h+18 h+24 hBOther routesABDeep-sea Site: A → B back tomorrow 02:4213% less loot an hour, back 2.4 h later (tomorrow 02:42)Expected: about 0.24 Battledance Materia II an hour (estimate from community drop records, at least 463,538 surveys per sector).",
+          "btn": "Send ▸ Deep-sea Site: B · back tomorrow 06:54",
+          "sheet": "Suggested · Loot Farming (slot 2)Deep-sea Site: B Send on this route Change it firstExpected: about 0.27 Battledance Materia II an hour (estimate from community drop records, at least 463,538 surveys per sector). What the second item of a survey is, is not in the records; the estimate assumes it is drawn like the first.Show moreBack tomorrow 06:54 (in 16 h 5 min) calculatedrange 22 of 70 calculated1 tank game dataat least 10,610 exp game datarank at least 2 calculatednow+6 h+12 h+18 h+24 hBOther routesABDeep-sea Site: A → B back tomorrow 09:1913% less loot an hour, back 2.4 h later (tomorrow 09:19)Expected: about 0.24 Battledance Materia II an hour (estimate from community drop records, at least 463,538 surveys per sector).",
           "head": "Suggested · Loot Farming (slot 2)",
           "route": "Deep-sea Site: B"
         },
         "far": {
-          "btn": "Send ▸ Deep-sea Site: B · back tomorrow 00:18",
-          "sheet": "Suggested · step 1 of 3: Unlock all four submarines (slot 2)Deep-sea Site: B Send on this route Change it firstOn the way to Deep-sea Site J, which grants slot 2: surveying Deep-sea Site B can reveal Deep-sea Site E. Skipped Loot Farming: none of your chosen items has a recorded drop this submarine can reach now.Show moreBack tomorrow 00:18 (in 16 h 5 min) calculatedrange 22 of 70 calculated1 tank game dataat least 10,610 exp game datarank at least 2 calculatednow+6 h+12 h+18 h+24 hBOther routesABDeep-sea Site: A → B back tomorrow 02:4213% less slot chances an hour, back 2.4 h later (tomorrow 02:42)On the way to Deep-sea Site J, which grants slot 2: surveying Deep-sea Site B can reveal Deep-sea Site E.",
+          "btn": "Send ▸ Deep-sea Site: B · back tomorrow 06:54",
+          "sheet": "Suggested · step 1 of 3: Unlock all four submarines (slot 2)Deep-sea Site: B Send on this route Change it firstOn the way to Deep-sea Site J, which grants slot 2: surveying Deep-sea Site B can reveal Deep-sea Site E. Skipped Loot Farming: none of your chosen items has a recorded drop this submarine can reach now.Show moreBack tomorrow 06:54 (in 16 h 5 min) calculatedrange 22 of 70 calculated1 tank game dataat least 10,610 exp game datarank at least 2 calculatednow+6 h+12 h+18 h+24 hBOther routesABDeep-sea Site: A → B back tomorrow 09:1913% less slot chances an hour, back 2.4 h later (tomorrow 09:19)On the way to Deep-sea Site J, which grants slot 2: surveying Deep-sea Site B can reveal Deep-sea Site E.",
           "head": "Suggested · step 1 of 3: Unlock all four submarines (slot 2)",
           "route": "Deep-sea Site: B"
         },
@@ -7065,7 +7065,7 @@
         },
         "bestText": "Deep-sea Site: J → O → R → Z",
         "btn": {
-          "text": "Send ▸ Deep-sea Site: J → O → R → Z · back tomorrow 14:29",
+          "text": "Send ▸ Deep-sea Site: J → O → R → Z · back tomorrow 21:06",
           "title": "Community gil route Fight Club - JORZ: about 210,100 gil a voyage at merchant prices (about 6,940 an hour for this submarine): an estimate from community drop records (at least 14.4 million surveys per sector on this route), not a promise. The best of the 10 community gil routes this submarine can run. Skipped Unlocking Routes: every sector is found. Skipped Leveling Submersible Rank: this submarine is at rank 145, the top rank."
         },
         "sheet": {
@@ -7084,7 +7084,7 @@
       "detail": {
         "plain": {
           "btn": {
-            "text": "Send ▸ Deep-sea Site: A → B → C → E · back tomorrow 10:29",
+            "text": "Send ▸ Deep-sea Site: A → B → C → E · back tomorrow 17:05",
             "title": "No community gil route can be run by this submarine now (sectors not found). Found by the app from community drop rates: about 3,400 gil a voyage at merchant prices (about 130 an hour for this submarine): an estimate from community drop records (at least 463,538 surveys per sector on this route), not a promise. Then Unlocking Routes: it can reveal 1 new sector."
           },
           "sheet": {
@@ -7095,7 +7095,7 @@
         },
         "logged": {
           "btn": {
-            "text": "Send ▸ Deep-sea Site: A → B → C → E · back tomorrow 10:29",
+            "text": "Send ▸ Deep-sea Site: A → B → C → E · back tomorrow 17:05",
             "title": "No community gil route can be run by this submarine now (sectors not found). Found by the app from community drop rates: about 3,400 gil a voyage at merchant prices (about 130 an hour for this submarine): an estimate from community drop records (at least 463,538 surveys per sector on this route), not a promise. Your own log on this route: about 7,620 gil an hour at merchant prices over 10 logged voyages (this submarine is back in 26.3 hours); the community estimate is about 130 an hour. Your own log decided, because the route has 10 or more logged voyages."
           },
           "sheet": {
@@ -7163,7 +7163,7 @@
           "why": "Expected: about 0.038 Extravagant Salvaged Necklace an hour (estimate from community drop records, at least 14.4 million surveys per sector). Then Gil Farming: about 6,940 gil an hour at merchant prices (estimate from community drop records)."
         },
         "btn": {
-          "text": "Send ▸ Deep-sea Site: J → O → R → Z · back tomorrow 14:29",
+          "text": "Send ▸ Deep-sea Site: J → O → R → Z · back tomorrow 21:06",
           "title": "Expected: about 0.038 Extravagant Salvaged Necklace an hour (estimate from community drop records, at least 14.4 million surveys per sector). Then Gil Farming: about 6,940 gil an hour at merchant prices (estimate from community drop records)."
         },
         "notes": [
@@ -7299,7 +7299,7 @@
             "status": "out"
           },
           "fast": {
-            "p": 0.4012,
+            "p": 0.4015,
             "text": "Voyage 40 percent done",
             "hidden": "true",
             "status": "out"
@@ -7316,8 +7316,8 @@
           "tr": "0s",
           "h": 6
         },
-        "fastP": 0.4012,
-        "followed": 0.4113,
+        "fastP": 0.4015,
+        "followed": 0.4115,
         "after": {
           "fast": {
             "none": true,
@@ -7367,8 +7367,8 @@
           },
           "more": false,
           "labels": [
-            "Sub O1, Out, route Deep-sea Site: A → B; back in 6 h · 14:14. Press Enter to open it.",
-            "Sub O2, Out, route Deep-sea Site: A → B; back in 20 h · tomorrow 04:14. Press Enter to open it."
+            "Sub O1, Out, route Deep-sea Site: A → B; back in 6 h · 20:51. Press Enter to open it.",
+            "Sub O2, Out, route Deep-sea Site: A → B; back in 20 h · tomorrow 10:51. Press Enter to open it."
           ]
         },
         "off": [
@@ -7397,7 +7397,7 @@
           "overIsOut": false,
           "more": "and 2 more within 10 minutes",
           "sideways": 0,
-          "when": "back in 5 dSun 08:14"
+          "when": "back in 5 dSun 14:51"
         },
         "errors": []
       }
@@ -7560,10 +7560,10 @@
     },
     {
       "id": "C99",
-      "title": "First Board draw (review fix 1): 8 free companies x 4 submarines at rank 145 with every sector found and Gil first render all 32 submarines within 3 seconds of loading the page (748 ms here)",
+      "title": "First Board draw (review fix 1): 8 free companies x 4 submarines at rank 145 with every sector found and Gil first render all 32 submarines within 3 seconds of loading the page (733 ms here)",
       "pass": true,
       "detail": {
-        "ms": 748,
+        "ms": 733,
         "subs": 32,
         "errors": []
       }
@@ -7806,12 +7806,12 @@
           "g4": {
             "alts": [
               {
-                "vs": "10% more gil an hour, back 7 h sooner (tomorrow 04:46)",
+                "vs": "10% more gil an hour, back 7 h sooner (tomorrow 11:23)",
                 "fig": "about 2,840 gil an hour (estimate)",
                 "tag": "community estimate"
               },
               {
-                "vs": "21% less gil an hour, back 16.9 h later (Thu 04:38)",
+                "vs": "21% less gil an hour, back 16.9 h later (Thu 11:15)",
                 "fig": "about 2,040 gil an hour (estimate)",
                 "tag": "community estimate"
               }
@@ -8062,12 +8062,12 @@
           "g4": {
             "alts": [
               {
-                "vs": "10% more gil an hour, back 7 h sooner (tomorrow 04:46)",
+                "vs": "10% more gil an hour, back 7 h sooner (tomorrow 11:23)",
                 "fig": "about 2,840 gil an hour (estimate)",
                 "tag": "community estimate"
               },
               {
-                "vs": "21% less gil an hour, back 16.9 h later (Thu 04:38)",
+                "vs": "21% less gil an hour, back 16.9 h later (Thu 11:15)",
                 "fig": "about 2,040 gil an hour (estimate)",
                 "tag": "community estimate"
               }
@@ -10362,9 +10362,9 @@
           "shown": 0,
           "rows": [
             {
-              "visible": "Send\n· back tomorrow 01:18",
-              "full": "Send ▸ Deep-sea Site: C · back tomorrow 01:18",
-              "text": "Send ▸ Deep-sea Site: C · back tomorrow 01:18",
+              "visible": "Send\n· back tomorrow 07:55",
+              "full": "Send ▸ Deep-sea Site: C · back tomorrow 07:55",
+              "text": "Send ▸ Deep-sea Site: C · back tomorrow 07:55",
               "route": "none",
               "verbFits": true,
               "timeShown": false,
@@ -10373,9 +10373,9 @@
               "h": 26
             },
             {
-              "visible": "Send\n· back tomorrow 01:13",
-              "full": "Send ▸ Deep-sea Site: C · back tomorrow 01:13",
-              "text": "Send ▸ Deep-sea Site: C · back tomorrow 01:13",
+              "visible": "Send\n· back tomorrow 07:49",
+              "full": "Send ▸ Deep-sea Site: C · back tomorrow 07:49",
+              "text": "Send ▸ Deep-sea Site: C · back tomorrow 07:49",
               "route": "none",
               "verbFits": true,
               "timeShown": false,
@@ -10384,9 +10384,9 @@
               "h": 26
             },
             {
-              "visible": "Send\n· back tomorrow 01:08",
-              "full": "Send ▸ Deep-sea Site: C · back tomorrow 01:08",
-              "text": "Send ▸ Deep-sea Site: C · back tomorrow 01:08",
+              "visible": "Send\n· back tomorrow 07:45",
+              "full": "Send ▸ Deep-sea Site: C · back tomorrow 07:45",
+              "text": "Send ▸ Deep-sea Site: C · back tomorrow 07:45",
               "route": "none",
               "verbFits": true,
               "timeShown": false,
@@ -10603,19 +10603,19 @@
         },
         "E": {
           "before": {
-            "text": "Keep: back 10:17",
+            "text": "Keep: back 16:53",
             "checked": true,
             "focus": "voy0",
             "y": 307
           },
           "after": {
-            "text": "Keep: back 13:17",
+            "text": "Keep: back 19:53",
             "checked": true,
             "focus": "voy0",
             "y": 307
           },
-          "newReturn": 1796131025016,
-          "saved": 1796131025016,
+          "newReturn": 1796154828950,
+          "saved": 1796154828950,
           "errors": []
         }
       }
@@ -10891,7 +10891,7 @@
           "rec": {
             "name": "Typed Two",
             "rank": 40,
-            "returnAt": 1796131054027
+            "returnAt": 1796154858832
           },
           "all": [
             "a1",
@@ -10899,7 +10899,7 @@
           ],
           "status": "Slot 2 already held “Saved Two”, saved in another tab or on another device while this form was open; what you typed here was applied to it.",
           "deaf": false,
-          "returnAt": 1796131054027,
+          "returnAt": 1796154858832,
           "errors": []
         },
         "B": {
@@ -10909,7 +10909,7 @@
           "rec": {
             "name": "Typed Two",
             "rank": 40,
-            "returnAt": 1796131058114
+            "returnAt": 1796154862846
           },
           "all": [
             "a1",
@@ -10917,7 +10917,7 @@
           ],
           "status": "Slot 2 already held “Saved Two”, saved in another tab or on another device while this form was open; what you typed here was applied to it.",
           "deaf": true,
-          "returnAt": 1796131058114,
+          "returnAt": 1796154862846,
           "errors": []
         },
         "RA": {
@@ -10929,13 +10929,13 @@
             1,
             2
           ],
-          "returnAt": 1796131060985,
+          "returnAt": 1796154865725,
           "all": [
             "a1",
             "a2"
           ],
           "status": "Slot 2 already held “Saved Two”, saved in another tab or on another device while this form was open; what you typed here was applied to it.",
-          "elsewhereAt": 1796131060985,
+          "elsewhereAt": 1796154865725,
           "errors": []
         },
         "RK": {
@@ -10950,7 +10950,7 @@
           "returnAt": null,
           "all": [
             "a1",
-            "smwzfes0v"
+            "sx0k0fkhu"
           ],
           "status": "",
           "elsewhereAt": null,
@@ -10990,7 +10990,7 @@
                 },
                 {
                   "id": "a2",
-                  "text": "“Second Sub”, rank 30, out, back 12:17",
+                  "text": "“Second Sub”, rank 30, out, back 18:54",
                   "button": "Keep this one"
                 }
               ]
@@ -11286,7 +11286,7 @@
         "fcs": [
           "fa",
           "fq",
-          "fmnfauwly"
+          "fyfnasg9q"
         ],
         "subs": {
           "s1": {
@@ -11303,8 +11303,8 @@
             "rank": 30,
             "voyage": null
           },
-          "szf62k53r": {
-            "fcId": "fmnfauwly",
+          "s7s20eqc9": {
+            "fcId": "fyfnasg9q",
             "slot": 1,
             "name": "New Sub",
             "rank": 1,
@@ -11478,7 +11478,7 @@
           "state": {
             "ready": true,
             "problem": "The saved data could not be reloaded after a refused save; reload the page to continue.",
-            "rev": "mx4fdul4c0t4cf"
+            "rev": "mx4tk3o371yyae"
           }
         },
         "later": [
@@ -11952,10 +11952,28 @@
     },
     {
       "id": "C148",
-      "title": "check block stopped by an error before it finished (the run continues)",
-      "pass": false,
+      "title": "Lists page: a new list, wanted items added and removed, amounts changed, a cleared amount keeps the item, stock typed with I have, plus and minus, flags kept together, Undo, and a reload shows all of it",
+      "pass": true,
       "detail": {
-        "error": "page.click: Timeout 30000ms exceeded. | Call log: | \u001b[2m  - waiting for locator('.list-card [data-act=open]')\u001b[22m | "
+        "ck": {
+          "listOpen": true,
+          "rows": true,
+          "qty2": true,
+          "qty5": true,
+          "clearedKeeps": true,
+          "have4": true,
+          "plusMinus": true,
+          "zeroRemoves": true,
+          "flagsTogether": true,
+          "removed": true,
+          "undoShown": true,
+          "undoneBack": true,
+          "reloadSame": true,
+          "reloadShows": true,
+          "noErrors": true
+        },
+        "errors": [],
+        "external": []
       }
     },
     {
@@ -12148,8 +12166,8 @@
         "wanted": 500,
         "measured": {
           "elements": 267,
-          "closed": 46.79999999701977,
-          "opened": 24.600000001490116,
+          "closed": 41.799999999813735,
+          "opened": 37.59999999962747,
           "big": {
             "sec": "vendor",
             "n": 436
@@ -12412,8 +12430,8 @@
           "otherRow": true,
           "noErrors": true
         },
-        "own": "wanted 1Iron Ingot Must craft crafted 1 of 1, have 0haveFinishedCrafted by Blacksmith, level 10.Amount High quality Must be crafted by meBought itOrder of waysCopy nameRemove",
-        "other": "wanted 3Iron Ingot Craft Must craft need 3, have 0 · 0 of 3 craftedhaveFinishedCrafted by Blacksmith, level 20. You marked this as “Must be crafted by me”.Amount High quality Must be crafted by meBought itOrder of waysCopy nameRemove",
+        "own": "ready 1Iron Ingot Must craft crafted 1 of 1, have 0haveMark doneCrafted by Blacksmith, level 10.Amount High quality Must be crafted by meBought itOrder of waysCopy nameRemove",
+        "other": "wanted 3Iron Ingot Craft Must craft need 3, have 0 · 0 of 3 craftedhaveMark doneCrafted by Blacksmith, level 20. You marked this as “Must be crafted by me”.Amount High quality Must be crafted by meBought itOrder of waysCopy nameRemove",
         "errors": [],
         "external": []
       }
@@ -12453,8 +12471,8 @@
           "noErrors": true
         },
         "tx": {
-          "103": "100 gil before tax, North America (cheapest on Test), fetched 08:22",
-          "104": "100 gil before tax, North America (cheapest on Test), fetched 08:22"
+          "103": "100 gil before tax, North America (cheapest on Test), fetched 14:58",
+          "104": "100 gil before tax, North America (cheapest on Test), fetched 14:58"
         },
         "errors": [],
         "external": []
@@ -12488,7 +12506,7 @@
           "flagKept": true,
           "noErrors": true
         },
-        "row": "wanted 2Test Ore Gather Must craft no longer in the game dataneed 2, have 0 · 0 of 2 craftedhaveFinished",
+        "row": "wanted 2Test Ore Gather Must craft no longer in the game dataneed 2, have 0 · 0 of 2 craftedhaveMark done",
         "errors": [],
         "external": []
       }
@@ -12864,7 +12882,7 @@
               "loot": "#26b5ac",
               "route": "#ee5ec7"
             },
-            "ms": 2.68,
+            "ms": 3.26,
             "supportsPalette": true,
             "follow": {
               "changed": 7,
@@ -12885,7 +12903,7 @@
               "loot": "#29c3b9",
               "route": "#fb6ed3"
             },
-            "ms": 3.41,
+            "ms": 4.06,
             "supportsPalette": true
           },
           {
@@ -12913,7 +12931,7 @@
               "loot": "#26b5ac",
               "route": "#ee5ec7"
             },
-            "ms": 2.68,
+            "ms": 3.09,
             "supportsPalette": true
           }
         ],
@@ -16476,7 +16494,7 @@
         },
         "audited": [
           1852,
-          1349
+          1387
         ],
         "miss": [
           [],
@@ -16547,12 +16565,12 @@
     {
       "id": "L2",
       "title": "Lists look evidence: the nine screens (empty, lists, To get with every section open, To craft, Wanted, the Order of ways sheet, a list with a Left over line, the combined view, from the crafting log) at 1,440 px light and 360 px dark as evidence/lists-*.png (Chromium): no sideways page scroll, every button, select, field and tab at least 40 px high at 360 px, no clipped text, no page errors",
-      "pass": false,
+      "pass": true,
       "detail": {
         "ck": {
           "noSideways": true,
           "taps40": true,
-          "noClipped": false,
+          "noClipped": true,
           "leftOver": true,
           "log": true,
           "pictures": true,
@@ -16585,17 +16603,8 @@
         ],
         "taps": [],
         "clipped": [
-          [
-            "get: span.l2t",
-            "sheet: span.l2t",
-            "combined: span.l2t"
-          ],
-          [
-            "left: p.ol-kick",
-            "get: p.ol-kick",
-            "craft: p.ol-kick",
-            "sheet: p.ol-kick"
-          ]
+          [],
+          []
         ],
         "shots": [
           9,
@@ -16613,7 +16622,7 @@
     },
     {
       "id": "C177",
-      "title": "Lists page, every crafter (real data): an item whose materials differ between Blacksmith and Armorer shows both crafters, \"Materials differ by crafter; counted for Blacksmith\" and \"Count materials for\"; switching changes the materials and the job head, is saved and can be undone; an item with identical ingredients shows both crafters and no choice",
+      "title": "Lists page, every crafter (real data): an item whose materials differ between Blacksmith and Armorer shows both crafters in the recipe picker (P5a: \"2 recipes. You choose; until you do, the lowest level is used.\"); choosing the Armorer recipe changes the materials and the job head, is saved and can be undone; an item with identical ingredients lists both crafters and says \"Same ingredients as\"",
       "pass": true,
       "detail": {
         "ck": {
@@ -16632,16 +16641,17 @@
             "_apiName": "Locator",
             "_frame": {
               "_type": "Frame",
-              "_guid": "frame@a31ee7efac0971ab62e65b329537565d"
+              "_guid": "frame@94bb974ac300cc0a3171878eb5053564"
             },
             "_selector": ".craft-row[data-item=\"5056\"]"
           },
-          "text": "crafts 1Bronze Ingot 1 craft, makes 1 · level 1 · 0 of 3 materials readyMade 1Crafted by Blacksmith, level 1. You chose this.Price Price not fetched. Market prices could not be fetched; showing no market prices.Used in The wanted item, wants 1Made from Fire Shard ×1, need 1, have 0, to getCopper Ore ×2, need 2, have 0, to getTin Ore ×1, need 1, have 0, to getCrafters: Blacksmith, level 1; Armorer, level 1.Materials differ by crafter; counted for Blacksmith.Count materials forBlacksmith, level 1Armorer, level 1Get it by · applies wherever No character needs this itemUse the usual orderBuy from a merchant (gil)Craft itBuy on the market boardI have enough of this (do not count it)Bought itOrder of waysCopy nameGot it another waySolve in the Atelier",
+          "text": "crafts 1Bronze Ingot 1 craft, makes 1 · level 1 · 0 of 3 materials ready · 2 recipesMade 12 recipes. You choose; until you do, the lowest level is used.Blacksmith level 1 defaultCopper Ore ×2, Tin Ore ×1, Fire Shard ×1Armorer level 1Copper Ore ×2, Tin Ore ×1, Ice Shard ×1The choice is kept for this item on every list, and the whole list updates at once.Crafted by Blacksmith, level 1. You chose this.Price Price not fetched. Market prices could not be fetched; showing no market prices.Used in The wanted item, wants 1Made from Fire Shard ×1, need 1, have 0, to getCopper Ore ×2, need 2, have 0, to getTin Ore ×1, need 1, have 0, to getGet it by · applies wherever No character needs this itemUse the usual orderBuy from a merchant (gil)Craft itBuy on the market boardI have enough of this (do not count it)Bought itOrder of waysCopy nameGot it another waySolve in the Atelier",
           "opts": [
-            "Blacksmith, level 1",
-            "Armorer, level 1"
+            "Blacksmith level 1 default",
+            "Armorer level 1"
           ],
-          "n": 1,
+          "n": 2,
+          "pick": "2 recipes. You choose; until you do, the lowest level is used.Blacksmith level 1 defaultCopper Ore ×2, Tin Ore ×1, Fire Shard ×1Armorer level 1Copper Ore ×2, Tin Ore ×1, Ice Shard ×1The choice is kept for this item on every list, and the whole list updates at once.",
           "job": "Blacksmith"
         },
         "a1": {
@@ -16649,16 +16659,17 @@
             "_apiName": "Locator",
             "_frame": {
               "_type": "Frame",
-              "_guid": "frame@a31ee7efac0971ab62e65b329537565d"
+              "_guid": "frame@94bb974ac300cc0a3171878eb5053564"
             },
             "_selector": ".craft-row[data-item=\"5056\"]"
           },
-          "text": "crafts 1Bronze Ingot 1 craft, makes 1 · level 1 · 0 of 3 materials readyMade 1Crafted by Armorer, level 1. You chose this.Price Price not fetched. Market prices could not be fetched; showing no market prices.Used in The wanted item, wants 1Made from Ice Shard ×1, need 1, have 0, to getCopper Ore ×2, need 2, have 0, to getTin Ore ×1, need 1, have 0, to getCrafters: Blacksmith, level 1; Armorer, level 1.Materials differ by crafter; counted for Armorer.Count materials forBlacksmith, level 1Armorer, level 1Get it by · applies wherever No character needs this itemUse the usual orderBuy from a merchant (gil)Craft itBuy on the market boardI have enough of this (do not count it)Bought itOrder of waysCopy nameGot it another waySolve in the Atelier",
+          "text": "crafts 1Bronze Ingot 1 craft, makes 1 · level 1 · 0 of 3 materials ready · 2 recipesMade 12 recipes. You chose one; it is counted for this item.Blacksmith level 1 defaultCopper Ore ×2, Tin Ore ×1, Fire Shard ×1Armorer level 1Copper Ore ×2, Tin Ore ×1, Ice Shard ×1The choice is kept for this item on every list, and the whole list updates at once.Crafted by Armorer, level 1. You chose this.Price Price not fetched. Market prices could not be fetched; showing no market prices.Used in The wanted item, wants 1Made from Ice Shard ×1, need 1, have 0, to getCopper Ore ×2, need 2, have 0, to getTin Ore ×1, need 1, have 0, to getGet it by · applies wherever No character needs this itemUse the usual orderBuy from a merchant (gil)Craft itBuy on the market boardI have enough of this (do not count it)Bought itOrder of waysCopy nameGot it another waySolve in the Atelier",
           "opts": [
-            "Blacksmith, level 1",
-            "Armorer, level 1"
+            "Blacksmith level 1 default",
+            "Armorer level 1"
           ],
-          "n": 1,
+          "n": 2,
+          "pick": "2 recipes. You chose one; it is counted for this item.Blacksmith level 1 defaultCopper Ore ×2, Tin Ore ×1, Fire Shard ×1Armorer level 1Copper Ore ×2, Tin Ore ×1, Ice Shard ×1The choice is kept for this item on every list, and the whole list updates at once.",
           "job": "Armorer"
         },
         "a2": {
@@ -16666,16 +16677,17 @@
             "_apiName": "Locator",
             "_frame": {
               "_type": "Frame",
-              "_guid": "frame@a31ee7efac0971ab62e65b329537565d"
+              "_guid": "frame@94bb974ac300cc0a3171878eb5053564"
             },
             "_selector": ".craft-row[data-item=\"5056\"]"
           },
-          "text": "crafts 1Bronze Ingot 1 craft, makes 1 · level 1 · 0 of 3 materials readyMade 1Crafted by Blacksmith, level 1. You chose this.Price Price not fetched. Market prices could not be fetched; showing no market prices.Used in The wanted item, wants 1Made from Fire Shard ×1, need 1, have 0, to getCopper Ore ×2, need 2, have 0, to getTin Ore ×1, need 1, have 0, to getCrafters: Blacksmith, level 1; Armorer, level 1.Materials differ by crafter; counted for Blacksmith.Count materials forBlacksmith, level 1Armorer, level 1Get it by · applies wherever No character needs this itemUse the usual orderBuy from a merchant (gil)Craft itBuy on the market boardI have enough of this (do not count it)Bought itOrder of waysCopy nameGot it another waySolve in the Atelier",
+          "text": "crafts 1Bronze Ingot 1 craft, makes 1 · level 1 · 0 of 3 materials ready · 2 recipesMade 12 recipes. You choose; until you do, the lowest level is used.Blacksmith level 1 defaultCopper Ore ×2, Tin Ore ×1, Fire Shard ×1Armorer level 1Copper Ore ×2, Tin Ore ×1, Ice Shard ×1The choice is kept for this item on every list, and the whole list updates at once.Crafted by Blacksmith, level 1. You chose this.Price Price not fetched. Market prices could not be fetched; showing no market prices.Used in The wanted item, wants 1Made from Fire Shard ×1, need 1, have 0, to getCopper Ore ×2, need 2, have 0, to getTin Ore ×1, need 1, have 0, to getGet it by · applies wherever No character needs this itemUse the usual orderBuy from a merchant (gil)Craft itBuy on the market boardI have enough of this (do not count it)Bought itOrder of waysCopy nameGot it another waySolve in the Atelier",
           "opts": [
-            "Blacksmith, level 1",
-            "Armorer, level 1"
+            "Blacksmith level 1 default",
+            "Armorer level 1"
           ],
-          "n": 1,
+          "n": 2,
+          "pick": "2 recipes. You choose; until you do, the lowest level is used.Blacksmith level 1 defaultCopper Ore ×2, Tin Ore ×1, Fire Shard ×1Armorer level 1Copper Ore ×2, Tin Ore ×1, Ice Shard ×1The choice is kept for this item on every list, and the whole list updates at once.",
           "job": "Blacksmith"
         },
         "b0": {
@@ -16683,13 +16695,17 @@
             "_apiName": "Locator",
             "_frame": {
               "_type": "Frame",
-              "_guid": "frame@a31ee7efac0971ab62e65b329537565d"
+              "_guid": "frame@94bb974ac300cc0a3171878eb5053564"
             },
             "_selector": ".craft-row[data-item=\"36122\"]"
           },
-          "text": "crafts 1Paladin's Mighty Levin Arms Master Blacksmith II 4 stars 1 craft, makes 1 · level 50 · 0 of 6 materials readyMade 1Crafted by Blacksmith, level 50. You chose this.Price Price not fetched. Market prices could not be fetched; showing no market prices.Used in The wanted item, wants 1Made from Lightning Cluster ×4, need 4, have 0, to getGold Ingot ×1, need 1, have 0, to craftAncient Lumber ×1, need 1, have 0, to craft 3 moreNeeds Master Blacksmith II. 4 stars.Crafters: Blacksmith, level 50; Armorer, level 50.Get it by · applies wherever No character needs this itemUse the usual orderCraft itBuy on the market boardI have enough of this (do not count it)Bought itOrder of waysCopy nameGot it another waySolve in the Atelier",
-          "opts": [],
-          "n": 0,
+          "text": "crafts 1Paladin's Mighty Levin Arms Master Blacksmith II 4 stars 1 craft, makes 1 · level 50 · 0 of 6 materials ready · 2 recipesMade 12 recipes. You choose; until you do, the lowest level is used.Blacksmith level 50 defaultWolfram Ingot ×3, Ancient Lumber ×1, Gold Ingot ×1, Large Levin Orb ×1, Battlecraft Demimateria III ×5, Lightning Cluster ×4Same ingredients as Armorer level 50Armorer level 50Wolfram Ingot ×3, Ancient Lumber ×1, Gold Ingot ×1, Large Levin Orb ×1, Battlecraft Demimateria III ×5, Lightning Cluster ×4Same ingredients as Blacksmith level 50The choice is kept for this item on every list, and the whole list updates at once.Crafted by Blacksmith, level 50. You chose this.Price Price not fetched. Market prices could not be fetched; showing no market prices.Used in The wanted item, wants 1Made from Lightning Cluster ×4, need 4, have 0, to getGold Ingot ×1, need 1, have 0, to craftAncient Lumber ×1, need 1, have 0, to craft and 3 moreNeeds Master Blacksmith II. 4 stars.Get it by · applies wherever No character needs this itemUse the usual orderCraft itBuy on the market boardI have enough of this (do not count it)Bought itOrder of waysCopy nameGot it another waySolve in the Atelier",
+          "opts": [
+            "Blacksmith level 50 default",
+            "Armorer level 50"
+          ],
+          "n": 2,
+          "pick": "2 recipes. You choose; until you do, the lowest level is used.Blacksmith level 50 defaultWolfram Ingot ×3, Ancient Lumber ×1, Gold Ingot ×1, Large Levin Orb ×1, Battlecraft Demimateria III ×5, Lightning Cluster ×4Same ingredients as Armorer level 50Armorer level 50Wolfram Ingot ×3, Ancient Lumber ×1, Gold Ingot ×1, Large Levin Orb ×1, Battlecraft Demimateria III ×5, Lightning Cluster ×4Same ingredients as Blacksmith level 50The choice is kept for this item on every list, and the whole list updates at once.",
           "job": "Blacksmith"
         },
         "m0": [
@@ -16755,29 +16771,29 @@
           "noErrors": true
         },
         "crab": {
-          "text": "Gather 1Helmet Crab need 1, have 0 · Lv. 20 The Salt Strand · Lower La Noscea (X 17.4, Y 36.1) · Moraby Drydocks · Chosen: on your route in Lower La Noscea · for the wanted itemhaveHave allChosen: on your route in Lower La Noscea.Price No market data for this itemBait Rat TailHookset Precision hookset, light tugUsed in The wanted item, wants 1Lv. 20 The Salt Strand · Lower La Noscea (X 17.4, Y 36.1) · Moraby DrydocksLv. 15 The Brewer's Beacon · Western La Noscea (X 30.1, Y 30.6) · SwiftperchSpot 17.4, 36.1 in Lower La Noscea · Aetheryte Moraby Drydocks (24.6, 35.1)Get it by · applies wherever Character c1 needs this itemUse the usual orderGather itBuy on the market boardI have enough of this (do not count it)Order of waysCopy nameShow position",
+          "text": "Gather 1Helmet Crab need 1, have 0 · Lv. 20 The Salt Strand · Lower La Noscea (X 17.4, Y 36.1) 17.4, 36.1 · Moraby Drydocks · Chosen: on your route in Lower La Noscea · for the wanted itemhaveHave allChosen: on your route in Lower La Noscea.Price No market data for this itemBait Rat TailHookset Precision hookset, light tugUsed in The wanted item, wants 1Lv. 20 The Salt Strand · Lower La Noscea (X 17.4, Y 36.1) · Moraby DrydocksLv. 15 The Brewer's Beacon · Western La Noscea (X 30.1, Y 30.6) · SwiftperchSpot 17.4, 36.1 in Lower La Noscea · Aetheryte Moraby Drydocks (24.6, 35.1)Get it by · applies wherever Character c1 needs this itemUse the usual orderGather itBuy on the market boardI have enough of this (do not count it)Order of waysCopy nameShow position",
           "hours": null,
           "win": ""
         },
         "pars": {
-          "text": "Gather 1Highland Parsley need 1, have 0 · Lv. 15 Lush Vegetation Patch · Lower La Noscea (X 26.7, Y 22.3) · Moraby Drydocks · for the wanted itemhaveHave allPrice No market data for this itemUsed in The wanted item, wants 1Lv. 15 Lush Vegetation Patch · Lower La Noscea (X 26.7, Y 22.3) · Moraby DrydocksSpot 26.7, 22.3 in Lower La Noscea · Aetheryte Moraby Drydocks (24.6, 35.1)Get it by · applies wherever Character c1 needs this itemUse the usual orderGather itBuy on the market boardI have enough of this (do not count it)Order of waysCopy nameShow position",
+          "text": "Gather 1Highland Parsley need 1, have 0 · Lv. 15 Lush Vegetation Patch · Lower La Noscea (X 26.7, Y 22.3) 26.7, 22.3 · Moraby Drydocks · for the wanted itemhaveHave allPrice No market data for this itemUsed in The wanted item, wants 1Lv. 15 Lush Vegetation Patch · Lower La Noscea (X 26.7, Y 22.3) · Moraby DrydocksSpot 26.7, 22.3 in Lower La Noscea · Aetheryte Moraby Drydocks (24.6, 35.1)Get it by · applies wherever Character c1 needs this itemUse the usual orderGather itBuy on the market boardI have enough of this (do not count it)Order of waysCopy nameShow position",
           "hours": null,
           "win": ""
         },
         "alone": {
-          "text": "Gather 1Helmet Crab need 1, have 0 · Lv. 15 The Brewer's Beacon · Western La Noscea (X 30.1, Y 30.6) · Swiftperch · for the wanted itemhaveHave allPrice No market data for this itemBait Rat TailHookset Precision hookset, light tugUsed in The wanted item, wants 1Lv. 15 The Brewer's Beacon · Western La Noscea (X 30.1, Y 30.6) · SwiftperchLv. 20 The Salt Strand · Lower La Noscea (X 17.4, Y 36.1) · Moraby DrydocksSpot 30.1, 30.6 in Western La Noscea · Aetheryte Swiftperch (34.5, 31.6)Get it by · applies wherever Character c2 needs this itemUse the usual orderGather itBuy on the market boardI have enough of this (do not count it)Order of waysCopy nameShow position",
+          "text": "Gather 1Helmet Crab need 1, have 0 · Lv. 15 The Brewer's Beacon · Western La Noscea (X 30.1, Y 30.6) 30.1, 30.6 · Swiftperch · for the wanted itemhaveHave allPrice No market data for this itemBait Rat TailHookset Precision hookset, light tugUsed in The wanted item, wants 1Lv. 15 The Brewer's Beacon · Western La Noscea (X 30.1, Y 30.6) · SwiftperchLv. 20 The Salt Strand · Lower La Noscea (X 17.4, Y 36.1) · Moraby DrydocksSpot 30.1, 30.6 in Western La Noscea · Aetheryte Swiftperch (34.5, 31.6)Get it by · applies wherever Character c2 needs this itemUse the usual orderGather itBuy on the market boardI have enough of this (do not count it)Order of waysCopy nameShow position",
           "hours": null,
           "win": ""
         },
         "c1": {
-          "text": "Later 1Fire Cluster need 1, have 0 · Lv. 50 Unspoiled Rocky Outcrop · Mor Dhona (X 27.8, Y 10.9) · Revenant's Toll · for the wanted itemopens 13:00 Eorzea time, in 31 minhaveHave allPrice Price not fetchedReduce Fire Moraine (Miner 60, The Dravanian Forelands (X 25.7, Y 21.6), opens 04:00 Eorzea time, in 5 min)Radiant Fire Moraine (Miner 60, The Dravanian Forelands (X 25.7, Y 21.6), opens 04:00 Eorzea time, in 5 min)Bright Fire Rock (Miner 60, The Dravanian Forelands (X 25.7, Y 21.6), opens 04:00 Eorzea time, in 5 min)Shade Quartz (Miner 80, Kholusia (X 33, Y 18.5), opens 16:00 Eorzea time, in 40 min)Rhodolite (Miner 70, The Lochs (X 13.3, Y 27.4), open now, closes 04:00 Eorzea time, in about 5 min, Teamcraft)Palm Chippings (Botanist 90, Thavnair (X 26.8, Y 15.7), opens 12:00 Eorzea time, in 28 min) and 3 more amount per reduction variesVoyage voyages amount variesUsed in The wanted item, wants 1Lv. 50 Unspoiled Rocky Outcrop · Mor Dhona (X 27.8, Y 10.9) · Revenant's Toll opens 13:00 Eorzea time, in 31 minLv. 50 Unspoiled Rocky Outcrop · Middle La Noscea (X 24.3, Y 27) · Summerford Farms opens 19:00 Eorzea time, in 49 minLv. 50 Unspoiled Mature Tree · Mor Dhona (X 32.1, Y 13.6) · Revenant's Toll open now, closes 04:00 Eorzea time, in about 5 min, TeamcraftAlarm Tone and flash when it opens (this device only, while Lists is open)Spot 27.8, 10.9 in Mor Dhona · Aetheryte Revenant's Toll (22.4, 8.1)Get it by · applies wherever Character c3 needs this itemUse the usual orderGather itBuy on the market boardI have enough of this (do not count it)Order of waysCopy name3 more spotsShow position",
+          "text": "Open 1Fire Cluster need 1, have 0 · Lv. 50 Unspoiled Rocky Outcrop · Mor Dhona (X 27.8, Y 10.9) 27.8, 10.9 · Revenant's Toll · for the wanted itemopen now, closes 20:00 Eorzea time, in about 5 minhaveHave allPrice Price not fetchedReduce Fire Moraine (Miner 60, The Dravanian Forelands (X 25.7, Y 21.6), opens 04:00 Eorzea time, in 29 min)Radiant Fire Moraine (Miner 60, The Dravanian Forelands (X 25.7, Y 21.6), opens 04:00 Eorzea time, in 29 min)Bright Fire Rock (Miner 60, The Dravanian Forelands (X 25.7, Y 21.6), opens 04:00 Eorzea time, in 29 min)Shade Quartz (Miner 80, Kholusia (X 33, Y 18.5), open now, closes 20:00 Eorzea time, in about 5 min)Rhodolite (Miner 70, The Lochs (X 13.3, Y 27.4), opens 00:00 Eorzea time, in 17 min)Palm Chippings (Botanist 90, Thavnair (X 26.8, Y 15.7), opens 12:00 Eorzea time, in 52 min) and 3 more amount per reduction variesVoyage voyages amount variesUsed in The wanted item, wants 1Lv. 50 Unspoiled Rocky Outcrop · Mor Dhona (X 27.8, Y 10.9) · Revenant's Toll open now, closes 20:00 Eorzea time, in about 5 minLv. 50 Unspoiled Rocky Outcrop · Middle La Noscea (X 24.3, Y 27) · Summerford Farms opens 19:00 Eorzea time, in 2 minLv. 50 Unspoiled Mature Tree · Mor Dhona (X 32.1, Y 13.6) · Revenant's Toll opens 01:00 Eorzea time, in 20 minAlarm Tone and flash when it opens (this device only, while Lists is open)Spot 27.8, 10.9 in Mor Dhona · Aetheryte Revenant's Toll (22.4, 8.1)Get it by · applies wherever Character c3 needs this itemUse the usual orderGather itBuy on the market boardI have enough of this (do not count it)Order of waysCopy name3 more spotsShow position",
           "hours": "13,17,21",
-          "win": "opens 13:00 Eorzea time, in 31 min"
+          "win": "open now, closes 20:00 Eorzea time, in about 5 min"
         },
         "c2": {
-          "text": "Later 1Fire Cluster need 1, have 0 · Lv. 50 Unspoiled Rocky Outcrop · Middle La Noscea (X 24.3, Y 27) · Summerford Farms · Chosen: on your route in Middle La Noscea · for the wanted itemopens 19:00 Eorzea time, in 49 minhaveHave allChosen: on your route in Middle La Noscea.Price Price not fetchedReduce Fire Moraine (Miner 60, The Dravanian Forelands (X 25.7, Y 21.6), opens 04:00 Eorzea time, in 5 min)Radiant Fire Moraine (Miner 60, The Dravanian Forelands (X 25.7, Y 21.6), opens 04:00 Eorzea time, in 5 min)Bright Fire Rock (Miner 60, The Dravanian Forelands (X 25.7, Y 21.6), opens 04:00 Eorzea time, in 5 min)Shade Quartz (Miner 80, Kholusia (X 33, Y 18.5), opens 16:00 Eorzea time, in 40 min)Rhodolite (Miner 70, The Lochs (X 13.3, Y 27.4), open now, closes 04:00 Eorzea time, in about 5 min, Teamcraft)Palm Chippings (Botanist 90, Thavnair (X 26.8, Y 15.7), opens 12:00 Eorzea time, in 28 min) and 3 more amount per reduction variesVoyage voyages amount variesUsed in The wanted item, wants 1Lv. 50 Unspoiled Rocky Outcrop · Middle La Noscea (X 24.3, Y 27) · Summerford Farms opens 19:00 Eorzea time, in 49 minLv. 50 Unspoiled Rocky Outcrop · Mor Dhona (X 27.8, Y 10.9) · Revenant's Toll opens 13:00 Eorzea time, in 31 minLv. 50 Unspoiled Mature Tree · Mor Dhona (X 32.1, Y 13.6) · Revenant's Toll open now, closes 04:00 Eorzea time, in about 5 min, TeamcraftAlarm Tone and flash when it opens (this device only, while Lists is open)Spot 24.3, 27 in Middle La Noscea · Aetheryte Summerford Farms (26, 16.3)Get it by · applies wherever Character c4 needs this itemUse the usual orderGather itBuy on the market boardI have enough of this (do not count it)Order of waysCopy name3 more spotsShow position",
+          "text": "Later 1Fire Cluster need 1, have 0 · Lv. 50 Unspoiled Rocky Outcrop · Middle La Noscea (X 24.3, Y 27) 24.3, 27 · Summerford Farms · Chosen: on your route in Middle La Noscea · for the wanted itemopens 19:00 Eorzea time, in 2 minhaveHave allChosen: on your route in Middle La Noscea.Price Price not fetchedReduce Fire Moraine (Miner 60, The Dravanian Forelands (X 25.7, Y 21.6), opens 04:00 Eorzea time, in 29 min)Radiant Fire Moraine (Miner 60, The Dravanian Forelands (X 25.7, Y 21.6), opens 04:00 Eorzea time, in 29 min)Bright Fire Rock (Miner 60, The Dravanian Forelands (X 25.7, Y 21.6), opens 04:00 Eorzea time, in 29 min)Shade Quartz (Miner 80, Kholusia (X 33, Y 18.5), open now, closes 20:00 Eorzea time, in about 5 min)Rhodolite (Miner 70, The Lochs (X 13.3, Y 27.4), opens 00:00 Eorzea time, in 17 min)Palm Chippings (Botanist 90, Thavnair (X 26.8, Y 15.7), opens 12:00 Eorzea time, in 52 min) and 3 more amount per reduction variesVoyage voyages amount variesUsed in The wanted item, wants 1Lv. 50 Unspoiled Rocky Outcrop · Middle La Noscea (X 24.3, Y 27) · Summerford Farms opens 19:00 Eorzea time, in 2 minLv. 50 Unspoiled Rocky Outcrop · Mor Dhona (X 27.8, Y 10.9) · Revenant's Toll open now, closes 20:00 Eorzea time, in about 5 minLv. 50 Unspoiled Mature Tree · Mor Dhona (X 32.1, Y 13.6) · Revenant's Toll opens 01:00 Eorzea time, in 20 minAlarm Tone and flash when it opens (this device only, while Lists is open)Spot 24.3, 27 in Middle La Noscea · Aetheryte Summerford Farms (26, 16.3)Get it by · applies wherever Character c4 needs this itemUse the usual orderGather itBuy on the market boardI have enough of this (do not count it)Order of waysCopy name3 more spotsShow position",
           "hours": "19",
-          "win": "opens 19:00 Eorzea time, in 49 min"
+          "win": "opens 19:00 Eorzea time, in 2 min"
         },
         "errors": [],
         "external": []
@@ -17165,7 +17181,7 @@
     },
     {
       "id": "DR1",
-      "title": "Lists design rules (docs/design-rules.md) measured on every list screen at 1,440 px light and 360 px dark with the real game data: at most 3 controls per row at rest on desktop and 2 on a phone, never more than two bordered buttons side by side outside a sheet footer, at most one primary per row, card, sheet and notice and one filled primary per screen outside sheets and notices, rows at most 64 px (96 px on a phone, 480 px opened), the first row within 200 px of the masthead (256 with the steps) and 4 rows in view on a phone (3 with the steps, 8 on desktop), the data face only on digits and never on a label, button, select or heading, the status line is a role=status line with links and no button border, no text box or select at rest but the purpose fields, 40 px tap targets on a phone, every crafter and gatherer has its icon with no \"+N\", no way stamp inside its own section, no sideways scroll; and each rule was broken on purpose once and seen",
+      "title": "Lists design rules (docs/design-rules.md) measured on every list screen at 1,440 px light and 360 px dark with the real game data: at most 3 controls per row at rest on desktop and 2 on a phone, never more than two bordered buttons side by side outside a sheet footer, at most one primary per row, card, sheet and notice and one filled primary per screen outside sheets and notices, rows at most 64 px (96 px on a phone, 600 px opened), the first row within 200 px of the masthead (256 with the steps) and 4 rows in view on a phone (3 with the steps, 8 on desktop), the data face only on digits and never on a label, button, select or heading, the status line is a role=status line with links and no button border, no text box or select at rest but the purpose fields, 40 px tap targets on a phone, every crafter and gatherer has its icon with no \"+N\", no way stamp inside its own section, no sideways scroll; and each rule was broken on purpose once and seen",
       "pass": true,
       "detail": {
         "ck": {
@@ -17449,7 +17465,7 @@
               "rows": 11,
               "icons": 22,
               "stamps": 11,
-              "first": 263,
+              "first": 270,
               "inView": 6
             },
             "wanted-open": {
@@ -17568,7 +17584,7 @@
               "rows": 11,
               "icons": 22,
               "stamps": 11,
-              "first": 263,
+              "first": 270,
               "inView": 6
             },
             "wanted-open": {
@@ -17687,7 +17703,7 @@
               "rows": 11,
               "icons": 22,
               "stamps": 11,
-              "first": 263,
+              "first": 270,
               "inView": 6
             },
             "wanted-open": {
@@ -17806,7 +17822,7 @@
               "rows": 11,
               "icons": 22,
               "stamps": 11,
-              "first": 263,
+              "first": 270,
               "inView": 6
             },
             "wanted-open": {
@@ -17925,7 +17941,7 @@
               "rows": 11,
               "icons": 22,
               "stamps": 11,
-              "first": 263,
+              "first": 270,
               "inView": 6
             },
             "wanted-open": {
@@ -18002,20 +18018,15 @@
     {
       "id": "C186",
       "title": "Lists design rules on the R3 screens (real data, 1,440 px light and 360 px dark): crystals, Gather by zone, Currencies to earn, book stamps and warning, the high-quality choice, Copy name, vendors by city and the settings sheet break no rule of DR1's helper",
-      "pass": false,
+      "pass": true,
       "detail": {
         "ck": {
           "clockFixed": true,
-          "noProblems": false,
+          "noProblems": true,
           "pictures": true,
           "noErrors": true
         },
-        "problems": {
-          "p2Open": [
-            "360-dark get-open: 550 px opened: div.lr \"Later 18Windspath Water \"",
-            "360-dark craft-open: 583 px opened: div.lr \"crafts 14Mastodon Leathe\""
-          ]
-        },
+        "problems": {},
         "figs": {
           "1440-light get": {
             "rows": 30,
@@ -18055,7 +18066,7 @@
             "icons": 31,
             "stamps": 0,
             "first": 277,
-            "inView": 4
+            "inView": 5
           },
           "360-dark get-open": {
             "rows": 30,
@@ -18320,10 +18331,10 @@
               "size": 12
             },
             "spots": [
-              "Lv. 60 Unspoiled Mineral Deposit · Azys Lla (X 23.8, Y 5.9) · Helix opens 12:00 Eorzea time, in 27 min Show position",
-              "Lv. 60 Unspoiled Mineral Deposit · No map position in the game data open now, closes 04:00 Eorzea time, in about 4 min, Teamcraft",
-              "Lv. 60 Unspoiled Mineral Deposit · No map position in the game data opens 06:00 Eorzea time, in 10 min",
-              "Lv. 60 Unspoiled Mineral Deposit · No map position in the game data opens 10:00 Eorzea time, in 21 min"
+              "Lv. 60 Unspoiled Mineral Deposit · Azys Lla (X 23.8, Y 5.9) · Helix opens 00:00 Eorzea time, in 16 min Show position",
+              "Lv. 60 Unspoiled Mineral Deposit · No map position in the game data opens 02:00 Eorzea time, in 22 min",
+              "Lv. 60 Unspoiled Mineral Deposit · No map position in the game data open now, closes 20:00 Eorzea time, in about 4 min",
+              "Lv. 60 Unspoiled Mineral Deposit · No map position in the game data opens 22:00 Eorzea time, in 10 min"
             ]
           },
           "1440": {
@@ -18338,10 +18349,10 @@
               "size": 13
             },
             "spots": [
-              "Lv. 60 Unspoiled Mineral Deposit · Azys Lla (X 23.8, Y 5.9) · Helix opens 12:00 Eorzea time, in 27 min",
-              "Lv. 60 Unspoiled Mineral Deposit · No map position in the game data open now, closes 04:00 Eorzea time, in about 4 min, Teamcraft",
-              "Lv. 60 Unspoiled Mineral Deposit · No map position in the game data opens 06:00 Eorzea time, in 10 min",
-              "Lv. 60 Unspoiled Mineral Deposit · No map position in the game data opens 10:00 Eorzea time, in 21 min"
+              "Lv. 60 Unspoiled Mineral Deposit · Azys Lla (X 23.8, Y 5.9) · Helix opens 00:00 Eorzea time, in 16 min",
+              "Lv. 60 Unspoiled Mineral Deposit · No map position in the game data opens 02:00 Eorzea time, in 22 min",
+              "Lv. 60 Unspoiled Mineral Deposit · No map position in the game data open now, closes 20:00 Eorzea time, in about 4 min",
+              "Lv. 60 Unspoiled Mineral Deposit · No map position in the game data opens 22:00 Eorzea time, in 10 min"
             ]
           }
         },
@@ -18573,7 +18584,7 @@
               },
               {
                 "q": "nq",
-                "text": "to get 1Bronze Ingotneed 1, have 0 · Bought on the market board. · for the wanted item100 gil before tax, North America (cheapest on Test), fetched 08:29have",
+                "text": "to get 1Bronze Ingotneed 1, have 0 · Bought on the market board. · for the wanted item100 gil before tax, North America (cheapest on Test), fetched 15:05have",
                 "price": "100"
               }
             ],
@@ -18581,7 +18592,7 @@
               "gil": 100,
               "priced": 1,
               "unpriced": 1,
-              "text": "Buying on the market, before tax: about 100 gil for 1 item; 1 item without a price (Bronze Ingot (high quality)) (prices seen 08:29)."
+              "text": "Buying on the market, before tax: about 100 gil for 1 item; 1 item without a price (Bronze Ingot (high quality)) (prices seen 15:05)."
             }
           },
           "1440": {
@@ -18593,7 +18604,7 @@
               },
               {
                 "q": "nq",
-                "text": "to get 1Bronze Ingotneed 1, have 0 · Bought on the market board. · for the wanted item100 gil before tax, North America (cheapest on Test), fetched 08:29haveHave all",
+                "text": "to get 1Bronze Ingotneed 1, have 0 · Bought on the market board. · for the wanted item100 gil before tax, North America (cheapest on Test), fetched 15:05haveHave all",
                 "price": "100"
               }
             ],
@@ -18601,7 +18612,7 @@
               "gil": 100,
               "priced": 1,
               "unpriced": 1,
-              "text": "Buying on the market, before tax: about 100 gil for 1 item; 1 item without a price (Bronze Ingot (high quality)) (prices seen 08:29)."
+              "text": "Buying on the market, before tax: about 100 gil for 1 item; 1 item without a price (Bronze Ingot (high quality)) (prices seen 15:05)."
             }
           }
         },
@@ -18624,14 +18635,14 @@
         },
         "seen": {
           "360": {
-            "alone": "Gather 1Helmet Crab need 1, have 0 · Lv. 15 The Brewer's Beacon · Western La Noscea (X 30.1, Y 30.6) · Swiftperch · for the wanted itemhavePrice Price not fetched. Market prices could not be fetched; showing no market prices.Bait Rat TailHookset Precision hookset, light tugUsed in The wanted item, w",
-            "both": "Gather 1Helmet Crab need 1, have 0 · Lv. 20 The Salt Strand · Lower La Noscea (X 17.4, Y 36.1) · Moraby Drydocks · Chosen: on your route in Lower La Noscea · for the wanted itemhaveChosen: on your route in Lower La Noscea.Price Price not fetched. Market prices could not be fetched; showing no market",
-            "comb": "Gather 1Helmet Crab Gather Gatherneed 1, have 0 · Lv. 20 The Salt Strand · Lower La Noscea (X 17.4, Y 36.1) · Moraby Drydocks · Chosen: on your route in Lower La Noscea · for the wanted itemhaveChosen: on your route in Lower La Noscea.Price Price not fetched. Market prices could not be fetched; show"
+            "alone": "Gather 1Helmet Crab need 1, have 0 · Lv. 15 The Brewer's Beacon · Western La Noscea (X 30.1, Y 30.6) 30.1, 30.6 · Swiftperch · for the wanted itemhavePrice Price not fetched. Market prices could not be fetched; showing no market prices.Bait Rat TailHookset Precision hookset, light tugUsed in The wan",
+            "both": "Gather 1Helmet Crab need 1, have 0 · Lv. 20 The Salt Strand · Lower La Noscea (X 17.4, Y 36.1) 17.4, 36.1 · Moraby Drydocks · Chosen: on your route in Lower La Noscea · for the wanted itemhaveChosen: on your route in Lower La Noscea.Price Price not fetched. Market prices could not be fetched; showin",
+            "comb": "Gather 1Helmet Crab Gather Gatherneed 1, have 0 · Lv. 20 The Salt Strand · Lower La Noscea (X 17.4, Y 36.1) 17.4, 36.1 · Moraby Drydocks · Chosen: on your route in Lower La Noscea · for the wanted itemhaveChosen: on your route in Lower La Noscea.Price Price not fetched. Market prices could not be fe"
           },
           "1440": {
-            "alone": "Gather 1Helmet Crab need 1, have 0 · Lv. 15 The Brewer's Beacon · Western La Noscea (X 30.1, Y 30.6) · Swiftperch · for the wanted itemhaveHave allPrice Price not fetched. Market prices could not be fetched; showing no market prices.Bait Rat TailHookset Precision hookset, light tugUsed in The wanted",
-            "both": "Gather 1Helmet Crab need 1, have 0 · Lv. 20 The Salt Strand · Lower La Noscea (X 17.4, Y 36.1) · Moraby Drydocks · Chosen: on your route in Lower La Noscea · for the wanted itemhaveHave allChosen: on your route in Lower La Noscea.Price Price not fetched. Market prices could not be fetched; showing n",
-            "comb": "Gather 1Helmet Crab Gather Gatherneed 1, have 0 · Lv. 20 The Salt Strand · Lower La Noscea (X 17.4, Y 36.1) · Moraby Drydocks · Chosen: on your route in Lower La Noscea · for the wanted itemhaveHave allChosen: on your route in Lower La Noscea.Price Price not fetched. Market prices could not be fetch"
+            "alone": "Gather 1Helmet Crab need 1, have 0 · Lv. 15 The Brewer's Beacon · Western La Noscea (X 30.1, Y 30.6) 30.1, 30.6 · Swiftperch · for the wanted itemhaveHave allPrice Price not fetched. Market prices could not be fetched; showing no market prices.Bait Rat TailHookset Precision hookset, light tugUsed in",
+            "both": "Gather 1Helmet Crab need 1, have 0 · Lv. 20 The Salt Strand · Lower La Noscea (X 17.4, Y 36.1) 17.4, 36.1 · Moraby Drydocks · Chosen: on your route in Lower La Noscea · for the wanted itemhaveHave allChosen: on your route in Lower La Noscea.Price Price not fetched. Market prices could not be fetched",
+            "comb": "Gather 1Helmet Crab Gather Gatherneed 1, have 0 · Lv. 20 The Salt Strand · Lower La Noscea (X 17.4, Y 36.1) 17.4, 36.1 · Moraby Drydocks · Chosen: on your route in Lower La Noscea · for the wanted itemhaveHave allChosen: on your route in Lower La Noscea.Price Price not fetched. Market prices could n"
           }
         },
         "errors": []
@@ -18655,9 +18666,9 @@
             "teeming": 20176,
             "shadows": 21180
           },
-          "t": "Gather 1Gauntlet Crab need 1, have 0 · Lv. 65 Teeming Waters · Yanxia (X 15, Y 37.9) · Namai · for the wanted itemhaveHave allPrice Price not fetched. Market prices could not be fetched; showing no market prices.Shadow small shadow, average swimmerUsed in The ",
-          "w": "Gather 1Snailfish need 1, have 0 · Lv. 70 Swimming Shadows · The Ruby Sea (X 39.6, Y 2.5) · Tamamizu · for the wanted itemhaveHave allPrice Price not fetched. Market prices could not be fetched; showing no market prices.Shadow normal shadow, fast swimmerUsed i",
-          "r": "Gather 1Malm Kelp need 1, have 0 · Lv. 1 Limsa Lominsa Lower Decks · Limsa Lominsa Lower Decks (X 7.7, Y 12.2) · Limsa Lominsa Lower Decks · for the wanted itemhaveHave allPrice Price not fetched. Market prices could not be fetched; showing no market prices.Ba"
+          "t": "Gather 1Gauntlet Crab need 1, have 0 · Lv. 65 Teeming Waters · Yanxia (X 15, Y 37.9) 15, 37.9 · Namai · for the wanted itemhaveHave allPrice Price not fetched. Market prices could not be fetched; showing no market prices.Shadow small shadow, average swimmerUse",
+          "w": "Gather 1Snailfish need 1, have 0 · Lv. 70 Swimming Shadows · The Ruby Sea (X 39.6, Y 2.5) 39.6, 2.5 · Tamamizu · for the wanted itemhaveHave allPrice Price not fetched. Market prices could not be fetched; showing no market prices.Shadow normal shadow, fast swi",
+          "r": "Gather 1Malm Kelp need 1, have 0 · Lv. 1 Limsa Lominsa Lower Decks · Limsa Lominsa Lower Decks (X 7.7, Y 12.2) 7.7, 12.2 · Limsa Lominsa Lower Decks · for the wanted itemhaveHave allPrice Price not fetched. Market prices could not be fetched; showing no market"
         },
         "errors": []
       }
@@ -18694,8 +18705,8 @@
             "hqLeft": 130
           },
           "note": "Earned 5 Skybuilders' Scrip. 2 rows followed: Skybuilders' Scrip, Skybuilders' Scrip (wanted).UndoEarlier changes (1)Added a step to “Gear” Undo",
-          "nq": "wanted 1Bronze Ingot Merchant need 1, have 0 · FirsthaveFinished",
-          "hqTxt": "wanted 1Bronze Ingot Craft High quality need 1, have 0 (high quality) · FirsthaveFinished",
+          "nq": "wanted 1Bronze Ingot Merchant need 1, have 0 · First · 2 recipeshaveMark done",
+          "hqTxt": "wanted 1Bronze Ingot Craft High quality need 1, have 0 (high quality) · First · 2 recipeshaveMark done",
           "trade": "Traded by Ixali vendor in North Shroud: 1 Ixali Oaknot for 2 Coke. You chose this.Price Price not fetched. Market prices could not be fetched; showing no market prices.Used in The wanted item, wants 2Made from Ixali Oaknot ×1, need 1, have 0, to earnPosition Ixali vendor 25, 22.8 in North Shroud · A",
           "tally": {
             "First": "1of 1 ready",
@@ -19309,7 +19320,7 @@
             "true"
           ]
         ],
-        "stored": "{\"v\":1,\"closed\":{\"53irrkp5h66z\":{\"vendor\":1}},\"last\":{\"list\":\"53irrkp5h66z\",\"tab\":\"get\",\"step\":\"cb43tavtq24q\"},\"alarms\":{}}",
+        "stored": "{\"v\":1,\"closed\":{\"rrddoeezk2e6\":{\"vendor\":1}},\"last\":{\"list\":\"rrddoeezk2e6\",\"tab\":\"get\",\"step\":\"xd6ys7a02lz0\"},\"alarms\":{}}",
         "errors": []
       }
     },
@@ -19370,8 +19381,8 @@
           "noErrors": true
         },
         "measured": {
-          "ms": 57.399999998509884,
-          "elements": 5503,
+          "ms": 90.80000000074506,
+          "elements": 5570,
           "secs": [
             {
               "sec": "vendor",
@@ -19464,7 +19475,7 @@
     },
     {
       "id": "C209",
-      "title": "Lists page, connected rows (real data, 1,440 and 360 px wide): the facts line ends with the engine's link (\"for Cobalt Ingot\", \"for 3 crafts\", \"2 of 5 materials ready\"), typing stock on a material moves its craft's figure with no reload, the status line names the rows that followed and they carry \"updated\" until the next edit moves the marks, every \"Used in\" and \"Made from\" link of three opened rows lands on its row (switching view) with the focus on it, and rows keep P2 (96 px phone, 480 px opened, owner 2026-12-01) and P4 (64 px) with the link whole",
+      "title": "Lists page, connected rows (real data, 1,440 and 360 px wide): the facts line ends with the engine's link (\"for Cobalt Ingot\", \"for 3 crafts\", \"2 of 5 materials ready\"), typing stock on a material moves its craft's figure with no reload, the status line names the rows that followed and they carry \"updated\" until the next edit moves the marks, every \"Used in\" and \"Made from\" link of three opened rows lands on its row (switching view) with the focus on it, and rows keep P2 (96 px phone, 600 px opened, owner 2026-12-01) and P4 (64 px) with the link whole",
       "pass": true,
       "detail": {
         "ck": {
@@ -19555,7 +19566,7 @@
                 "The wanted item",
                 [
                   "wanted",
-                  "ypspm0ou01hf.18a49b35jrtq"
+                  "4i5ynpz03yhs.939s7g293bky"
                 ],
                 true,
                 null
@@ -19625,7 +19636,7 @@
                 "The wanted item",
                 [
                   "wanted",
-                  "6jl0dd9kbndm.1619td85qwnp"
+                  "iv9j0rmgpgty.halk180ipd4p"
                 ],
                 true,
                 null
@@ -19694,33 +19705,51 @@
     },
     {
       "id": "C213",
-      "title": "Lists page, the phone as drawn in the approved mock-ups (real data, the stand-in price service, 360 px): every closed row at most 96 px with its facts-line link visible, an opened merchant row at most 480 px with its price visible and no \"Details\" link; Used in and Made from are shown where the row has them",
+      "title": "Lists page, the phone as drawn in the approved mock-ups (real data, the stand-in price service, 360 px): every closed row at most 96 px with its facts-line link visible, an opened merchant row at most 600 px with its price visible and no \"Details\" link; Used in and Made from are shown where the row has them",
       "pass": true,
       "detail": {
         "ck": {
           "closedAtMost96": true,
           "linksVisible": true,
           "merchantRows": true,
-          "openedAtMost480": true,
+          "openedAtMost600": true,
           "priceAlwaysShown": true,
           "noDetailsLink": true,
           "connectedShownWhereTheyExist": true,
           "craftRows": true,
-          "craftsAtMost480": true,
+          "craftsAtMost600": true,
           "craftMadeInSecondFold": true,
+          "namedItemsExist": true,
+          "usedCappedRowFound": true,
+          "usedThreePlusMore": true,
+          "usedAllShownGrows": true,
+          "brokenCopyFailsRule": true,
+          "showFewerReturnsToThree": true,
+          "atMost600 Windspath Water": true,
+          "price Windspath Water": true,
+          "used Windspath Water": true,
+          "box Windspath Water": true,
+          "alarm Windspath Water": true,
+          "getByHiddenClosed": true,
+          "getByInFold": true,
+          "atMost600 Mastodon Leather": true,
+          "price Mastodon Leather": true,
+          "used Mastodon Leather": true,
+          "box Mastodon Leather": true,
+          "alarm Mastodon Leather": true,
           "noErrors": true
         },
         "seen": {
           "closed": {
             "rows": 58,
-            "max": 76,
+            "max": 72,
             "withLink": 58,
             "hidden": 0
           },
           "opened": [
             {
               "name": "Boarskin Crakows",
-              "h": 358,
+              "h": 333,
               "link": true,
               "used": true,
               "made": false,
@@ -19729,7 +19758,7 @@
             },
             {
               "name": "Boarskin Crakows of Gathering",
-              "h": 371,
+              "h": 342,
               "link": true,
               "used": true,
               "made": false,
@@ -19738,7 +19767,7 @@
             },
             {
               "name": "Boarskin Workboots",
-              "h": 359,
+              "h": 334,
               "link": true,
               "used": true,
               "made": false,
@@ -19747,7 +19776,7 @@
             },
             {
               "name": "Cobalt Mesail",
-              "h": 359,
+              "h": 334,
               "link": true,
               "used": true,
               "made": false,
@@ -19756,7 +19785,7 @@
             },
             {
               "name": "Cotton Dress Gloves",
-              "h": 359,
+              "h": 334,
               "link": true,
               "used": true,
               "made": false,
@@ -19765,7 +19794,7 @@
             },
             {
               "name": "Heavy Steel Flanchard",
-              "h": 371,
+              "h": 342,
               "link": true,
               "used": true,
               "made": false,
@@ -19774,7 +19803,7 @@
             },
             {
               "name": "Initiate's Thighboots",
-              "h": 359,
+              "h": 334,
               "link": true,
               "used": true,
               "made": false,
@@ -19783,7 +19812,7 @@
             },
             {
               "name": "Iron Vambraces",
-              "h": 359,
+              "h": 334,
               "link": true,
               "used": true,
               "made": false,
@@ -19792,7 +19821,7 @@
             },
             {
               "name": "Linen Doublet",
-              "h": 359,
+              "h": 334,
               "link": true,
               "used": true,
               "made": false,
@@ -19801,7 +19830,7 @@
             },
             {
               "name": "Linen Robe",
-              "h": 359,
+              "h": 334,
               "link": true,
               "used": true,
               "made": false,
@@ -19810,7 +19839,7 @@
             },
             {
               "name": "Linen Slops",
-              "h": 359,
+              "h": 334,
               "link": true,
               "used": true,
               "made": false,
@@ -19819,7 +19848,7 @@
             },
             {
               "name": "Linen Tights",
-              "h": 359,
+              "h": 334,
               "link": true,
               "used": true,
               "made": false,
@@ -19956,7 +19985,50 @@
                 "h": 530
               }
             }
-          ]
+          ],
+          "capped": {
+            "rows": [],
+            "long": {
+              "tab": "get",
+              "k": "2|normal|0",
+              "rest": {
+                "names": 3,
+                "more": "and 2 more",
+                "fewer": false,
+                "h": 451
+              }
+            },
+            "open": {
+              "names": 5,
+              "more": "",
+              "fewer": true,
+              "h": 562
+            },
+            "back": {
+              "names": 3,
+              "more": "and 2 more",
+              "fewer": false,
+              "h": 451
+            }
+          },
+          "long": {
+            "Windspath Water": {
+              "h": 358,
+              "price": true,
+              "box": true,
+              "alarm": true,
+              "used": true,
+              "gather": true
+            },
+            "Mastodon Leather": {
+              "h": 469,
+              "price": true,
+              "box": true,
+              "alarm": true,
+              "used": true,
+              "gather": true
+            }
+          }
         },
         "errors": []
       }
@@ -20000,12 +20072,12 @@
             "noZone": "Drops Alpha Golem (zone not known)",
             "venture": "Venture Highland Exploration IX (retainer venture) amount varies",
             "fate": "FATE He Taketh It with His Eyes, Coerthas Central Highlands (level 50)",
-            "duty": "Duty Bardam's Mettle and 6 more",
+            "duty": "Duty Bardam's Mettle and 5 more",
             "voyage": "Voyage voyages amount varies",
-            "desynth": "Desynth Oasis Cottage Roof (Composite) and 4 more"
+            "desynth": "Desynth Oasis Cottage Roof (Composite) and 3 more desynthesising them gives it; amount varies"
           },
           "1440": {
-            "reduce": "Reduce Shovelnose Catfish (Fisher 95, Kozama'uka (X 25.8, Y 31.6), always up)Horned Frog (Fisher 94, Yak T'el (X 33.3, Y 16.6), always up)Sunlit Prism (Fisher 100, Yak T'el (X 28.8, Y 4.7), always up)Electrocoal (Miner 100, Heritage Found (X 26.7, Y 12.2), opens 20:00 Eorzea time, in 48 min)Goldbranch (Botanist 100, Shaaloani (X 16.3, Y 10.4), opens 04:00 Eorzea time, in 2 min) amount per reduction varies",
+            "reduce": "Reduce Shovelnose Catfish (Fisher 95, Kozama'uka (X 25.8, Y 31.6), always up)Horned Frog (Fisher 94, Yak T'el (X 33.3, Y 16.6), always up)Sunlit Prism (Fisher 100, Yak T'el (X 28.8, Y 4.7), always up)Electrocoal (Miner 100, Heritage Found (X 26.7, Y 12.2), opens 20:00 Eorzea time, in 2 min)Goldbranch (Botanist 100, Shaaloani (X 16.3, Y 10.4), opens 04:00 Eorzea time, in 25 min) amount per reduction varies",
             "drop": "Drops Wind Sprite in The Sea of Clouds",
             "noZone": "Drops Alpha Golem (zone not known)",
             "venture": "Venture Highland Exploration IX (retainer venture) amount varies",
@@ -20082,7 +20154,7 @@
         },
         "seen": {
           "360": {
-            "fish": "Price 100 gil before tax, North America (cheapest on Test), fetched 08:30Time 00:00 to 06:00 Eorzea timeWeather Dust Storms, Clouds and FogBait Blueclaw ShrimpHookset Powerful hookset, medium tugUsed in The wanted item, wants 1Lv. 52 Whilom River · The Dravanian Forelands (X 30.6, Y 14.8) · Tailfeather Show positionOne more or lessHave allCopy nameGet it by · applies wherever No character needs this itemUse the usual orderGather itBuy on the market boardI have enough of this (do not count it)Order of ways",
+            "fish": "Price 100 gil before tax, North America (cheapest on Test), fetched 15:07Time 00:00 to 06:00 Eorzea timeWeather Dust Storms, Clouds and FogBait Blueclaw ShrimpHookset Powerful hookset, medium tugUsed in The wanted item, wants 1Lv. 52 Whilom River · The Dravanian Forelands (X 30.6, Y 14.8) · Tailfeather Show positionOne more or lessHave allCopy nameOrder of waysMore for this item",
             "marimo": "Hookset Normal hookset",
             "eater": "Shadow large shadow, fast swimmer",
             "vAe": {
@@ -20100,10 +20172,10 @@
               "vis": true,
               "txt": "Spot 26.7, 22.3 in Lower La NosceaAetheryte Moraby Drydocks (24.6, 35.1)The grid is drawn from the zone's map coordinates, not a picture of the map."
             },
-            "sung": "Planned as gathering: you gather what is reduced. Amount per reduction varies, so the plan cannot count how many.Price 100 gil before tax, North America (cheapest on Test), fetched 08:30Reduce Shovelnose Catfish (Fisher 95, Kozama'uka (X 25.8, Y 31.6), always up) and 4 more amount per reduction variesUsed in The wanted item, wants 1Or trade 100 Orange Gatherers' Scrip each at scrip exchange, Ul'dah - Steps of ThalTrade insteadOne more or lessHave allCopy nameGet it by · applies wherever No character needs this itemUse the usual orderGather itTrade for other currenciesBuy on the market boardI have enough of this (do not count it)Order of ways"
+            "sung": "Planned as gathering: you gather what is reduced. Amount per reduction varies, so the plan cannot count how many.Price 100 gil before tax, North America (cheapest on Test), fetched 15:07Reduce Shovelnose Catfish (Fisher 95, Kozama'uka (X 25.8, Y 31.6), always up) and 4 more amount per reduction variesUsed in The wanted item, wants 1Or trade 100 Orange Gatherers' Scrip each at scrip exchange, Ul'dah - Steps of ThalTrade insteadOne more or lessHave allCopy nameOrder of waysMore for this item"
           },
           "1440": {
-            "fish": "Price 100 gil before tax, North America (cheapest on Test), fetched 08:30Time 00:00 to 06:00 Eorzea timeWeather Dust Storms, Clouds and FogBait Blueclaw ShrimpHookset Powerful hookset, medium tugUsed in The wanted item, wants 1Lv. 52 Whilom River · The Dravanian Forelands (X 30.6, Y 14.8) · TailfeatherSpot 30.6, 14.8 in The Dravanian Forelands · Aetheryte Tailfeather (33.5, 23.2)Get it by · applies wherever No character needs this itemUse the usual orderGather itBuy on the market boardI have enough of this (do not count it)Order of waysCopy nameShow position",
+            "fish": "Price 100 gil before tax, North America (cheapest on Test), fetched 15:07Time 00:00 to 06:00 Eorzea timeWeather Dust Storms, Clouds and FogBait Blueclaw ShrimpHookset Powerful hookset, medium tugUsed in The wanted item, wants 1Lv. 52 Whilom River · The Dravanian Forelands (X 30.6, Y 14.8) · TailfeatherSpot 30.6, 14.8 in The Dravanian Forelands · Aetheryte Tailfeather (33.5, 23.2)Get it by · applies wherever No character needs this itemUse the usual orderGather itBuy on the market boardI have enough of this (do not count it)Order of waysCopy nameShow position",
             "marimo": "Hookset Normal hookset",
             "eater": "Shadow large shadow, fast swimmer",
             "vAe": {
@@ -20121,7 +20193,7 @@
               "vis": true,
               "txt": "Spot 26.7, 22.3 in Lower La NosceaAetheryte Moraby Drydocks (24.6, 35.1)The grid is drawn from the zone's map coordinates, not a picture of the map."
             },
-            "sung": "Planned as gathering: you gather what is reduced. Amount per reduction varies, so the plan cannot count how many.Price 100 gil before tax, North America (cheapest on Test), fetched 08:30Reduce Shovelnose Catfish (Fisher 95, Kozama'uka (X 25.8, Y 31.6), always up)Horned Frog (Fisher 94, Yak T'el (X 33.3, Y 16.6), always up)Sunlit Prism (Fisher 100, Yak T'el (X 28.8, Y 4.7), always up)Electrocoal (Miner 100, Heritage Found (X 26.7, Y 12.2), opens 20:00 Eorzea time, in 48 min)Goldbranch (Botanist 100, Shaaloani (X 16.3, Y 10.4), opens 04:00 Eorzea time, in 2 min) amount per reduction variesUsed in The wanted item, wants 1Or trade 100 Orange Gatherers' Scrip each at scrip exchange, Ul'dah - Steps of ThalTrade insteadGet it by · applies wherever No character needs this itemUse the usual orderGather itTrade for other currenciesBuy on the market boardI have enough of this (do not count it)Order of waysCopy name",
+            "sung": "Planned as gathering: you gather what is reduced. Amount per reduction varies, so the plan cannot count how many.Price 100 gil before tax, North America (cheapest on Test), fetched 15:07Reduce Shovelnose Catfish (Fisher 95, Kozama'uka (X 25.8, Y 31.6), always up)Horned Frog (Fisher 94, Yak T'el (X 33.3, Y 16.6), always up)Sunlit Prism (Fisher 100, Yak T'el (X 28.8, Y 4.7), always up)Electrocoal (Miner 100, Heritage Found (X 26.7, Y 12.2), opens 20:00 Eorzea time, in 1 min)Goldbranch (Botanist 100, Shaaloani (X 16.3, Y 10.4), opens 04:00 Eorzea time, in 25 min) amount per reduction variesUsed in The wanted item, wants 1Or trade 100 Orange Gatherers' Scrip each at scrip exchange, Ul'dah - Steps of ThalTrade insteadGet it by · applies wherever No character needs this itemUse the usual orderGather itTrade for other currenciesBuy on the market boardI have enough of this (do not count it)Order of waysCopy name",
             "spots": [
               6,
               3,
@@ -20194,15 +20266,15 @@
               "vis": true,
               "label": "Timed now and next"
             },
-            "first": 277,
+            "first": 289,
             "count": [
-              "open now, closes 16:00 Eorzea time, in about 6 min, Teamcraft",
-              "open now, closes 16:00 Eorzea time, in about 1 min, Teamcraft"
+              "open now, closes 16:00 Eorzea time, in about 6 min",
+              "open now, closes 16:00 Eorzea time, in about 1 min"
             ],
             "fired": [
               {
                 "item": 5147,
-                "at": 1680004910093,
+                "at": 1680004910100,
                 "tone": true
               }
             ]
@@ -20220,15 +20292,661 @@
               "label": "Timed now and next"
             },
             "count": [
-              "open now, closes 16:00 Eorzea time, in about 6 min, Teamcraft",
-              "open now, closes 16:00 Eorzea time, in about 1 min, Teamcraft"
+              "open now, closes 16:00 Eorzea time, in about 6 min",
+              "open now, closes 16:00 Eorzea time, in about 1 min"
             ],
             "fired": [
               {
                 "item": 5147,
-                "at": 1680004910077,
+                "at": 1680004910082,
                 "tone": true
               }
+            ]
+          }
+        },
+        "errors": []
+      }
+    },
+    {
+      "id": "C217",
+      "title": "Lists page, one instruction per view and the gather words (real data, set clock, 1,440, 360 and 390 px): To get, To craft and Wanted each show exactly one visible instruction, word for word (from 701 px the first chapter's line, on a phone Lists' own line directly under the first chapter head), and a gather row reads \"Gather\" (always up), \"Open\" (timed, open now) or \"Later\" (timed, closed); a broken copy with the line hidden and one with \"Open\" changed are each seen failing",
+      "pass": true,
+      "detail": {
+        "ck": {
+          "picked": true,
+          "getLine1440": true,
+          "words1440": true,
+          "craftLine1440": true,
+          "wantedLine1440": true,
+          "brokenLineSeen1440": true,
+          "brokenWordSeen1440": true,
+          "getLine360": true,
+          "words360": true,
+          "craftLine360": true,
+          "wantedLine360": true,
+          "brokenLineSeen360": true,
+          "brokenWordSeen360": true,
+          "getLine390": true,
+          "words390": true,
+          "craftLine390": true,
+          "wantedLine390": true,
+          "brokenLineSeen390": true,
+          "brokenWordSeen390": true,
+          "noErrors": true
+        },
+        "seen": {
+          "360": {
+            "get": [
+              {
+                "cls": "lists-instr",
+                "txt": "Type what you have on a row; everything that needs it follows.",
+                "under": true
+              }
+            ],
+            "words": [
+              {
+                "word": "Later",
+                "win": "opens 04:00 Eorzea time, in 41 min"
+              },
+              {
+                "word": "Later",
+                "win": "opens 04:00 Eorzea time, in 41 min"
+              },
+              {
+                "word": "Gather",
+                "win": ""
+              },
+              {
+                "word": "Later",
+                "win": "opens 18:00 Eorzea time, in 12 min"
+              },
+              {
+                "word": "Gather",
+                "win": ""
+              },
+              {
+                "word": "Later",
+                "win": "opens 01:00 Eorzea time, in 33 min"
+              },
+              {
+                "word": "Later",
+                "win": "opens 18:00 Eorzea time, in 12 min"
+              },
+              {
+                "word": "Open",
+                "win": "open now, closes 16:00 Eorzea time, in about 6 min"
+              },
+              {
+                "word": "Later",
+                "win": "opens 03:00 Eorzea time, in 38 min"
+              }
+            ],
+            "craft": [
+              {
+                "cls": "lists-instr",
+                "txt": "In order: each craft comes after the crafts that make its materials.",
+                "under": true
+              }
+            ],
+            "wanted": [
+              {
+                "cls": "lists-instr",
+                "txt": "What this list is for. Add items above; mark one done when you hold it.",
+                "under": true
+              }
+            ]
+          },
+          "390": {
+            "get": [
+              {
+                "cls": "lists-instr",
+                "txt": "Type what you have on a row; everything that needs it follows.",
+                "under": true
+              }
+            ],
+            "words": [
+              {
+                "word": "Later",
+                "win": "opens 04:00 Eorzea time, in 41 min"
+              },
+              {
+                "word": "Later",
+                "win": "opens 04:00 Eorzea time, in 41 min"
+              },
+              {
+                "word": "Gather",
+                "win": ""
+              },
+              {
+                "word": "Later",
+                "win": "opens 18:00 Eorzea time, in 12 min"
+              },
+              {
+                "word": "Gather",
+                "win": ""
+              },
+              {
+                "word": "Later",
+                "win": "opens 01:00 Eorzea time, in 33 min"
+              },
+              {
+                "word": "Later",
+                "win": "opens 18:00 Eorzea time, in 12 min"
+              },
+              {
+                "word": "Open",
+                "win": "open now, closes 16:00 Eorzea time, in about 6 min"
+              },
+              {
+                "word": "Later",
+                "win": "opens 03:00 Eorzea time, in 38 min"
+              }
+            ],
+            "craft": [
+              {
+                "cls": "lists-instr",
+                "txt": "In order: each craft comes after the crafts that make its materials.",
+                "under": true
+              }
+            ],
+            "wanted": [
+              {
+                "cls": "lists-instr",
+                "txt": "What this list is for. Add items above; mark one done when you hold it.",
+                "under": true
+              }
+            ]
+          },
+          "1440": {
+            "get": [
+              {
+                "cls": "ol-sub",
+                "txt": "Type what you have on a row; everything that needs it follows.",
+                "under": false
+              }
+            ],
+            "words": [
+              {
+                "word": "Later",
+                "win": "opens 04:00 Eorzea time, in 41 min"
+              },
+              {
+                "word": "Later",
+                "win": "opens 04:00 Eorzea time, in 41 min"
+              },
+              {
+                "word": "Gather",
+                "win": ""
+              },
+              {
+                "word": "Later",
+                "win": "opens 18:00 Eorzea time, in 12 min"
+              },
+              {
+                "word": "Gather",
+                "win": ""
+              },
+              {
+                "word": "Later",
+                "win": "opens 01:00 Eorzea time, in 33 min"
+              },
+              {
+                "word": "Later",
+                "win": "opens 18:00 Eorzea time, in 12 min"
+              },
+              {
+                "word": "Open",
+                "win": "open now, closes 16:00 Eorzea time, in about 6 min"
+              },
+              {
+                "word": "Later",
+                "win": "opens 03:00 Eorzea time, in 38 min"
+              }
+            ],
+            "craft": [
+              {
+                "cls": "ol-sub",
+                "txt": "In order: each craft comes after the crafts that make its materials.",
+                "under": false
+              }
+            ],
+            "wanted": [
+              {
+                "cls": "ol-sub",
+                "txt": "What this list is for. Add items above; mark one done when you hold it.",
+                "under": false
+              }
+            ]
+          }
+        },
+        "errors": []
+      }
+    },
+    {
+      "id": "C218",
+      "title": "Lists page, done states (L4, real data, 1,440, 360 and 390 px): a covered material reads \"done\" in the ink role, a covered wanted item reads \"ready\" with a \"Mark done\" button and never \"WANTED\" (an uncovered one still reads wanted), a marked item reads \"done\" and offers \"Not done\" (which brings \"ready\" back), and \"Hide completed\" hides the ready item, the done material and the marked item; a broken copy saying \"wanted\" and one with the button hidden are each seen failing",
+      "pass": true,
+      "detail": {
+        "ck": {
+          "materialDone1440": true,
+          "wantedWord1440": true,
+          "ready1440": true,
+          "otherStillWanted1440": true,
+          "brokenWordSeen1440": true,
+          "brokenButtonSeen1440": true,
+          "done1440": true,
+          "notDone1440": true,
+          "hidesReady1440": true,
+          "hidesMaterial1440": true,
+          "hidesDone1440": true,
+          "shownAgain1440": true,
+          "materialDone360": true,
+          "wantedWord360": true,
+          "ready360": true,
+          "otherStillWanted360": true,
+          "brokenWordSeen360": true,
+          "brokenButtonSeen360": true,
+          "done360": true,
+          "notDone360": true,
+          "hidesReady360": true,
+          "hidesMaterial360": true,
+          "hidesDone360": true,
+          "shownAgain360": true,
+          "materialDone390": true,
+          "wantedWord390": true,
+          "ready390": true,
+          "otherStillWanted390": true,
+          "brokenWordSeen390": true,
+          "brokenButtonSeen390": true,
+          "done390": true,
+          "notDone390": true,
+          "hidesReady390": true,
+          "hidesMaterial390": true,
+          "hidesDone390": true,
+          "shownAgain390": true,
+          "noErrors": true
+        },
+        "seen": {
+          "360": {
+            "mat": {
+              "word": "done",
+              "ink": true,
+              "done": true
+            },
+            "before": {
+              "word": "wanted",
+              "slab": "wanted 2",
+              "btns": [],
+              "done": false
+            },
+            "ready": {
+              "word": "ready",
+              "slab": "ready 2",
+              "btns": [
+                "Mark done"
+              ],
+              "done": false
+            },
+            "done": {
+              "word": "done",
+              "slab": "done 2",
+              "btns": [
+                "Not done"
+              ],
+              "done": true
+            }
+          },
+          "390": {
+            "mat": {
+              "word": "done",
+              "ink": true,
+              "done": true
+            },
+            "before": {
+              "word": "wanted",
+              "slab": "wanted 2",
+              "btns": [],
+              "done": false
+            },
+            "ready": {
+              "word": "ready",
+              "slab": "ready 2",
+              "btns": [
+                "Mark done"
+              ],
+              "done": false
+            },
+            "done": {
+              "word": "done",
+              "slab": "done 2",
+              "btns": [
+                "Not done"
+              ],
+              "done": true
+            }
+          },
+          "1440": {
+            "mat": {
+              "word": "done",
+              "ink": true,
+              "done": true
+            },
+            "before": {
+              "word": "wanted",
+              "slab": "wanted 2",
+              "btns": [
+                "Mark done"
+              ],
+              "done": false
+            },
+            "ready": {
+              "word": "ready",
+              "slab": "ready 2",
+              "btns": [
+                "Mark done"
+              ],
+              "done": false
+            },
+            "done": {
+              "word": "done",
+              "slab": "done 2",
+              "btns": [
+                "Not done"
+              ],
+              "done": true
+            }
+          }
+        },
+        "errors": []
+      }
+    },
+    {
+      "id": "C219",
+      "title": "Lists page, an uncovered craft (L7, real data, 1,440, 360 and 390 px): \"Made all\" on Darksteel Nugget with no materials typed shows exactly \"You recorded more crafts than the materials you typed cover. Check what you have.\" and none of the old words; a broken copy with the old sentence and one with the line hidden are each seen failing",
+      "pass": true,
+      "detail": {
+        "ck": {
+          "sentence1440": true,
+          "stored1440": true,
+          "brokenWordsSeen1440": true,
+          "brokenHiddenSeen1440": true,
+          "sentence360": true,
+          "stored360": true,
+          "brokenWordsSeen360": true,
+          "brokenHiddenSeen360": true,
+          "sentence390": true,
+          "stored390": true,
+          "brokenWordsSeen390": true,
+          "brokenHiddenSeen390": true,
+          "noErrors": true
+        },
+        "seen": {
+          "360": {
+            "txt": "You recorded more crafts than the materials you typed cover. Check what you have.",
+            "vis": true
+          },
+          "390": {
+            "txt": "You recorded more crafts than the materials you typed cover. Check what you have.",
+            "vis": true
+          },
+          "1440": {
+            "txt": "You recorded more crafts than the materials you typed cover. Check what you have.",
+            "vis": true
+          }
+        },
+        "errors": []
+      }
+    },
+    {
+      "id": "C220",
+      "title": "Lists page, the phone (L8, real data, set clock, 360 and 390 px): the Undo line fades 6 seconds after a change but stays while hovered or focused, Undo is still offered in List settings and works; a timed row keeps \"open now, closes in N min\" and \"opens HH:MM, in N min\"; coordinates, the need on the slab and the have box stay on every row; no row says \"Teamcraft\" and \"from Teamcraft data\" is said once on the screen; every closed row is at most 96 px; broken copies (no fade, \", Teamcraft\" on each row, coordinates hidden) are each seen failing",
+      "pass": true,
+      "detail": {
+        "ck": {
+          "picked": true,
+          "rows360": true,
+          "closesWord360": true,
+          "brokenTeamcraftSeen360": true,
+          "brokenXySeen360": true,
+          "barShows360": true,
+          "staysHovered360": true,
+          "fadesAfterHover360": true,
+          "staysFocused360": true,
+          "fadesAfterFocus360": true,
+          "showsAgain360": true,
+          "fades360": true,
+          "brokenFadeSeen360": true,
+          "undoInSettings360": true,
+          "undoWorks360": true,
+          "rows390": true,
+          "closesWord390": true,
+          "brokenTeamcraftSeen390": true,
+          "brokenXySeen390": true,
+          "barShows390": true,
+          "staysHovered390": true,
+          "fadesAfterHover390": true,
+          "staysFocused390": true,
+          "fadesAfterFocus390": true,
+          "showsAgain390": true,
+          "fades390": true,
+          "brokenFadeSeen390": true,
+          "undoInSettings390": true,
+          "undoWorks390": true,
+          "noErrors": true
+        },
+        "seen": {
+          "360": {
+            "rows": [
+              {
+                "id": "5147",
+                "txt": "Raw Diamond Lv. 50 · Central Thanalan 25.2, 15.9·for the wanted item opens 04:00, in 41 min",
+                "win": "opens 04:00 Eorzea time, in 41 min",
+                "winVis": true,
+                "h": 82,
+                "need": "2",
+                "box": true,
+                "xy": true
+              },
+              {
+                "id": "5148",
+                "txt": "Raw Emerald Lv. 50 · Central Thanalan 25.2, 15.9·for the wanted item opens 04:00, in 41 min",
+                "win": "opens 04:00 Eorzea time, in 41 min",
+                "winVis": true,
+                "h": 82,
+                "need": "2",
+                "box": true,
+                "xy": true
+              },
+              {
+                "id": "4786",
+                "txt": "Nopales Lv. 20 · Central Thanalan 21, 20.2·for the wanted item",
+                "win": "",
+                "winVis": false,
+                "h": 67,
+                "need": "2",
+                "box": true,
+                "xy": true
+              }
+            ],
+            "scr": {
+              "once": true
+            },
+            "bar": {
+              "vis": true,
+              "undo": true
+            }
+          },
+          "390": {
+            "rows": [
+              {
+                "id": "5147",
+                "txt": "Raw Diamond Lv. 50 · Central Thanalan 25.2, 15.9·for the wanted item opens 04:00, in 41 min",
+                "win": "opens 04:00 Eorzea time, in 41 min",
+                "winVis": true,
+                "h": 82,
+                "need": "2",
+                "box": true,
+                "xy": true
+              },
+              {
+                "id": "5148",
+                "txt": "Raw Emerald Lv. 50 · Central Thanalan 25.2, 15.9·for the wanted item opens 04:00, in 41 min",
+                "win": "opens 04:00 Eorzea time, in 41 min",
+                "winVis": true,
+                "h": 82,
+                "need": "2",
+                "box": true,
+                "xy": true
+              },
+              {
+                "id": "4786",
+                "txt": "Nopales Lv. 20 · Central Thanalan 21, 20.2·for the wanted item",
+                "win": "",
+                "winVis": false,
+                "h": 67,
+                "need": "2",
+                "box": true,
+                "xy": true
+              }
+            ],
+            "scr": {
+              "once": true
+            },
+            "bar": {
+              "vis": true,
+              "undo": true
+            }
+          }
+        },
+        "errors": []
+      }
+    },
+    {
+      "id": "C221",
+      "title": "Lists page, the recipe picker (P5a, real data, 1,440, 360 and 390 px): a wanted row and a craft row show \"2 recipes\"; the picker lists every recipe with job, level, ingredients and \"same ingredients as\" where they are, under \"You choose; until you do, the lowest level is used\"; choosing the non-default recipe moves the plan's materials to that recipe's ingredients at once with no reload, saves ways[owner.item].recipe only (targets unchanged) and survives a reload; an unknown stored id falls back to the lowest level and is kept; closed rows stay within 96 px and opened ones within 600 px on a phone; a broken copy with the last recipe hidden and one without the link are each seen failing",
+      "pass": true,
+      "detail": {
+        "ck": {
+          "picked": true,
+          "iceRowAbsent1440": true,
+          "link1440": true,
+          "everyRecipe1440": true,
+          "heading1440": true,
+          "brokenListSeen1440": true,
+          "brokenLinkSeen1440": true,
+          "totalsMoved1440": true,
+          "savedToWays1440": true,
+          "targetsSame1440": true,
+          "noReload1440": true,
+          "pickedShown1440": true,
+          "iceRowThere1440": true,
+          "craftLink1440": true,
+          "craftEvery1440": true,
+          "craftTotals1440": true,
+          "craftSaved1440": true,
+          "reloadTotals1440": true,
+          "reloadPicked1440": true,
+          "unknownDefault1440": true,
+          "unknownKept1440": true,
+          "sameLine1440": true,
+          "iceRowAbsent360": true,
+          "link360": true,
+          "closed96360": true,
+          "everyRecipe360": true,
+          "heading360": true,
+          "open600360": true,
+          "brokenListSeen360": true,
+          "brokenLinkSeen360": true,
+          "totalsMoved360": true,
+          "savedToWays360": true,
+          "targetsSame360": true,
+          "noReload360": true,
+          "pickedShown360": true,
+          "iceRowThere360": true,
+          "craftLink360": true,
+          "craftClosed96360": true,
+          "craftEvery360": true,
+          "craftOpen600360": true,
+          "craftTotals360": true,
+          "craftSaved360": true,
+          "reloadTotals360": true,
+          "reloadPicked360": true,
+          "unknownDefault360": true,
+          "unknownKept360": true,
+          "sameLine360": true,
+          "sameOpen600360": true,
+          "iceRowAbsent390": true,
+          "link390": true,
+          "closed96390": true,
+          "everyRecipe390": true,
+          "heading390": true,
+          "open600390": true,
+          "brokenListSeen390": true,
+          "brokenLinkSeen390": true,
+          "totalsMoved390": true,
+          "savedToWays390": true,
+          "targetsSame390": true,
+          "noReload390": true,
+          "pickedShown390": true,
+          "iceRowThere390": true,
+          "craftLink390": true,
+          "craftClosed96390": true,
+          "craftEvery390": true,
+          "craftOpen600390": true,
+          "craftTotals390": true,
+          "craftSaved390": true,
+          "reloadTotals390": true,
+          "reloadPicked390": true,
+          "unknownDefault390": true,
+          "unknownKept390": true,
+          "sameLine390": true,
+          "sameOpen600390": true,
+          "noErrors": true
+        },
+        "seen": {
+          "360": {
+            "n0": {
+              "8": 15
+            },
+            "listing": [
+              "Blacksmith level 50 defaultDarksteel Ore ×3, Fire Crystal ×3",
+              "Armorer level 50Darksteel Ore ×3, Ice Crystal ×3"
+            ],
+            "open": 385,
+            "craftOpen": 528,
+            "same": [
+              "Blacksmith level 50 defaultWolfram Ingot ×3, Ancient Lumber ×1, Gold Ingot ×1, Large Levin Orb ×1, Battlecraft Demimateria III ×5, Lightning Cluster ×4Same ingredients as Armorer level 50",
+              "Armorer level 50Wolfram Ingot ×3, Ancient Lumber ×1, Gold Ingot ×1, Large Levin Orb ×1, Battlecraft Demimateria III ×5, Lightning Cluster ×4Same ingredients as Blacksmith level 50"
+            ],
+            "sameOpen": 494
+          },
+          "390": {
+            "n0": {
+              "8": 15
+            },
+            "listing": [
+              "Blacksmith level 50 defaultDarksteel Ore ×3, Fire Crystal ×3",
+              "Armorer level 50Darksteel Ore ×3, Ice Crystal ×3"
+            ],
+            "open": 384,
+            "craftOpen": 524,
+            "same": [
+              "Blacksmith level 50 defaultWolfram Ingot ×3, Ancient Lumber ×1, Gold Ingot ×1, Large Levin Orb ×1, Battlecraft Demimateria III ×5, Lightning Cluster ×4Same ingredients as Armorer level 50",
+              "Armorer level 50Wolfram Ingot ×3, Ancient Lumber ×1, Gold Ingot ×1, Large Levin Orb ×1, Battlecraft Demimateria III ×5, Lightning Cluster ×4Same ingredients as Blacksmith level 50"
+            ],
+            "sameOpen": 481
+          },
+          "1440": {
+            "n0": {
+              "8": 15
+            },
+            "listing": [
+              "Blacksmith level 50 defaultDarksteel Ore ×3, Fire Crystal ×3",
+              "Armorer level 50Darksteel Ore ×3, Ice Crystal ×3"
+            ],
+            "same": [
+              "Blacksmith level 50 defaultWolfram Ingot ×3, Ancient Lumber ×1, Gold Ingot ×1, Large Levin Orb ×1, Battlecraft Demimateria III ×5, Lightning Cluster ×4Same ingredients as Armorer level 50",
+              "Armorer level 50Wolfram Ingot ×3, Ancient Lumber ×1, Gold Ingot ×1, Large Levin Orb ×1, Battlecraft Demimateria III ×5, Lightning Cluster ×4Same ingredients as Blacksmith level 50"
             ]
           }
         },
