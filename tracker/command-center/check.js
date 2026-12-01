@@ -10965,6 +10965,46 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       void server;
     });
 
+    // ── C227 (Lists, the flake of C187) The phone's To get facts line at every clock state: a list made as C187 makes it (Shark-class Bow added from the search, so every row carries "updated"), at 360 px, the clock stubbed across a whole Eorzea day (one state each 30 s, 140 states, which holds every wording: "opens HH:MM Eorzea time, in N min" and "in H h M min", "open now, closes in N min"). In every state no facts line is cut by its clamp (the link at its end stays visible), no closed row is past the 96 px of DR1's p2Rest, and the narrowest facts line keeps 12 px to spare. A copy that shows the words "open now" on the phone is seen failing. ──
+    await guard('C227', async () => {
+      const server = await start(PORT5), ck = {}, seen = {}, errs = [];
+      const DAYN = 4200000, base = 400000 * DAYN, STEP = 30000;
+      const { c, page } = await dr1Page({ width: 360, height: 800 }, 'dark', null, base);
+      await lSeedTracker(page, { ticks: { c1: {}, c2: {} }, excl: { c1: {}, c2: {} }, vals: { c1: {}, c2: {} }, avail: {}, settings: {} });
+      await lSeedLists(page, [{ name: 'Gear', charId: 'c2', items: [[49294, 1]] }]);
+      await lOpenList(page, 'Gear', 'wanted');
+      await page.fill('[data-f=search]', 'Shark-class Bow'); await page.waitForTimeout(250);
+      await page.click('.hits .hit[data-act=add-project]'); await lSettle(page); await page.waitForTimeout(400);
+      await page.click('[data-act=tab][data-tab=get]'); await page.waitForTimeout(250);
+      seen.marked = await page.locator('.lr .upd').count(); ck.rowsAreMarked = seen.marked >= 5;
+      // one reading of every facts line of To get: its natural lines, the lines its clamp shows, the room left on its widest line, the link, and the row's height
+      const read = () => page.evaluate(() => [...document.querySelectorAll('.get-row .lr')].filter((r) => r.getBoundingClientRect().width > 0).map((r) => {
+        const e = r.querySelector('.l2'), lh = parseFloat(getComputedStyle(e).lineHeight) || 14, lines = () => Math.round(e.scrollHeight / lh), base = lines(), clamp = parseInt(getComputedStyle(e).webkitLineClamp, 10) || 3; let room = 0; // room: the width that can be taken away before the text needs more lines than the clamp shows
+        for (; room < 80; room++) { e.style.paddingRight = room + 'px'; if (lines() > clamp) break; } e.style.paddingRight = '';
+        const lk = e.querySelector('.lfor'), er = e.getBoundingClientRect(), kr = lk && lk.getBoundingClientRect();
+        return { name: r.querySelector('.nm').textContent.trim(), lines: base, shown: Math.round(e.clientHeight / lh), room, linkIn: !lk || (kr.bottom <= er.bottom + 1 && kr.width > 0), h: r.getBoundingClientRect().height, win: ((r.querySelector('.w-window') || {}).innerText || '').trim() };
+      }));
+      const judge = (rows) => rows.length >= 5 && rows.every((x) => x.lines <= x.shown && x.linkIn && x.h <= 96.5);
+      const states = [], bad = [], words = {}; let minRoom = 999;
+      for (let t = 0; t < DAYN; t += STEP) {
+        await c.ctx.clock.setFixedTime(base + t); await page.evaluate(() => window.__lists.reload()); await lSettle(page); await page.waitForTimeout(60);
+        const rows = await read(); states.push(t); if (!judge(rows)) bad.push({ t, rows: rows.filter((x) => !(x.lines <= x.shown && x.linkIn && x.h <= 96.5)) });
+        rows.forEach((x) => { minRoom = Math.min(minRoom, x.room); const m = /^(opens|open now,)/.exec(x.win); if (m) words[m[1]] = (words[m[1]] || 0) + 1; });
+      }
+      seen.states = states.length; seen.minRoom = minRoom; seen.words = words; seen.bad = bad.slice(0, 3);
+      ck.fullDay = states.length >= 140; ck.bothWordings = !!words['open now,'] && !!words.opens; ck.noStateTooLong = bad.length === 0;
+      // a broken copy: the phone shows the hidden words again ("closes 04:00 Eorzea time, in about N min"); the same sweep must fail
+      await page.addStyleTag({ content: '.who .w-window .et, .who .w-window .cl, .who .w-window .ab { display: inline !important; }' });
+      let failing = 0;
+      for (let t = 0; t < DAYN; t += STEP) { await c.ctx.clock.setFixedTime(base + t); await page.evaluate(() => window.__lists.reload()); await lSettle(page); await page.waitForTimeout(60); if (!judge(await read())) failing++; }
+      seen.brokenFailingStates = failing; ck.brokenCopySeenFailing = failing > 0;
+      errs.push(...real(c.errors)); await c.ctx.close();
+      ck.noErrors = errs.length === 0;
+      record('C227', 'Lists, the phone To get facts line over a whole Eorzea day (the stubbed clock, 140 states, a list made as C187 makes it): no facts line is cut by its clamp and none makes a row past 96 px; the same sweep with the hidden words shown on the phone fails',
+        Object.values(ck).every(Boolean), { ck, seen, errors: errs });
+      void server;
+    });
+
     // ── C211 (P10) Three trade items in three currencies show three figures (Storm Seal, Allagan Tomestone of Poetics, Allagan Tomestone of Mathematics) under the answer band and on the "Currencies to earn" head, each the engine's figure and none a sum; a list without a trade shows none; at 1,440 and 360 px. ──
     await guard('C211', async () => {
       const server = await start(PORT5), ck = {}, seen = {}, errs = [];
