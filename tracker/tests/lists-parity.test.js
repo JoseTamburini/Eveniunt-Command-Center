@@ -1,5 +1,5 @@
 'use strict';
-// The Lists parity harness (work item P1 of docs/lists-rebuild-spec.md, section 3): LP-1 to LP-13. Offline: it reads the committed
+// The Lists parity harness (work item P1 of docs/lists-rebuild-spec.md, section 3): LP-1 to LP-13 and LP-15. Offline: it reads the committed
 // fixtures in tests/fixtures/teamcraft/ and data/lists.json only. LP-14 is the live cross-check (work item P2).
 // Run: node tests/lists-parity.test.js   (or: node --test tests/lists-parity.test.js)
 // The ledger (differences.json) is rewritten, keeping classes, by: node tools/lists-parity.js report --write
@@ -199,6 +199,25 @@ test('LP-13 the ledger: nothing unlisted, nothing stale, every teamcraft entry h
   // control: a doctored ledger is refused (an entry removed, one invented)
   const fewer = new Set([...keys].slice(1));
   assert.ok([...found.diffs.keys()].some((k) => !fewer.has(k)), 'the control would not see a removed ledger entry');
+});
+
+// LP-15 (work item P4b): the workshop parts. Lists plans a part as a project (phases of supply items); Teamcraft walks it as a recipe. The
+// sum of our phases' items over every phase of every part must equal the ingredients of Teamcraft's recipe for the part, item by item.
+const phaseSum = (D2, id) => { const m = new Map(); for (const part of D2.projects[id][1]) for (const ph of part) for (const g of ph) m.set(g[0], (m.get(g[0]) || 0) + g[1] * g[2]); return m; };
+const recipeSum = (ix2, id) => { const r = (ix2.byResult.get(id) || [])[0], m = new Map(); if (r) for (const g of r.ingredients) m.set(g.id, (m.get(g.id) || 0) + g.amount); return m; };
+const sumDiff = (a, b) => [...new Set([...a.keys(), ...b.keys()])].filter((k) => (a.get(k) || 0) !== (b.get(k) || 0));
+test('LP-15 each workshop part: the sum of our project phases equals Teamcraft\'s recipe for the part', () => {
+  const ix = P.theirIndex(pinned), parts = items.filter((e) => D.projects[e.id]);
+  assert.ok(parts.length >= 2);
+  for (const e of parts) {
+    assert.ok(ix.byResult.has(e.id), 'Teamcraft has no recipe for part ' + e.id);
+    assert.deepEqual(sumDiff(phaseSum(D, e.id), recipeSum(ix, e.id)), [], 'part ' + e.id + ' (' + D.items[e.id][0] + '): phases against Teamcraft\'s recipe');
+  }
+  // control: a changed phase amount, and a changed Teamcraft amount, are each found
+  const d2 = clone(D); d2.projects[parts[0].id][1][0][0][0][1] += 1;
+  assert.ok(sumDiff(phaseSum(d2, parts[0].id), recipeSum(ix, parts[0].id)).length > 0, 'a doctored phase amount went unnoticed');
+  const p2 = clone(pinned), ix2 = P.theirIndex(p2); ix2.byResult.get(parts[0].id)[0].ingredients[0].amount += 1;
+  assert.ok(sumDiff(phaseSum(D, parts[0].id), recipeSum(ix2, parts[0].id)).length > 0, 'a doctored Teamcraft amount went unnoticed');
 });
 
 // LP-14 the live cross-check (work item P2): the list Teamcraft's own site made from six items, as a guest, against the walk of
