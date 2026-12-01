@@ -40,6 +40,10 @@ Output tables (all ids are game row ids; compact arrays):
           node's name row 0. An item whose nodes have no map position has one entry with x and y 0 and the zone if known.
   nodeNames  {row: "Rocky Outcrop"}   the names of the rows used, from the game sheet GatheringPointName.
   aetherytes  {id: name}   the aetherytes named in gather (Teamcraft aetherytes.json, type 0; names from PlaceName).
+  aetherytePos  {id: [x, y, zone, name]}   P11: every named aetheryte of Teamcraft's aetherytes.json (type 0) with a zone and a position, x and y as
+          Teamcraft gives them (one decimal; the scale of its node and NPC positions, not checked against the game), zone the PlaceName of its
+          zoneid (the key `npcs` and `gather` use). The position grid marks the aetheryte of a spot (gather's own id) or the nearest of a
+          seller's zone; where none is here, no aetheryte is drawn.
   crafters  {item: [[recipe, job, level]...]}   every recipe of an item, lowest level then lowest recipe id first (the
           counted recipe of the engine is the first).
   trades  {item: [[gives, [[currency, amount]...], hq 0/1, gcRank or 0, npc]...]}   gil-only offers first.
@@ -595,6 +599,14 @@ def build():
     # the nearest aetheryte of a map (type 0 of Teamcraft's aetherytes.json), named by PlaceName
     AE = [a for a in tc("aetherytes") if a.get("type") == 0]
     aeth_used = {}
+    # P11: the position of every named aetheryte (type 0), for the position grid: {id: [x, y, zone, name]} in Teamcraft's own scale (the one its node and NPC
+    # positions use; the aetheryte positions themselves are not checked against the game). The zone is the PlaceName of the aetheryte's zoneid, the key the
+    # sellers (npcs) and the spots use. One that has no name, no zone or no position is left out (no grid is drawn where a coordinate is missing).
+    aeth_pos = {}
+    for a in AE:
+        zn, nm = place.get(i(a.get("zoneid")), ""), place.get(i(a.get("nameid")), "")
+        if zn and nm and isinstance(a.get("x"), (int, float)) and isinstance(a.get("y"), (int, float)) and (a["x"] or a["y"]):
+            aeth_pos[a["id"]] = [round(f(a["x"]), 1), round(f(a["y"]), 1), zn, nm]
 
     def nearest(map_id, x, y):
         best = None
@@ -760,7 +772,7 @@ def build():
     if len(stamp) > 40:
         stop("the stamp is %d characters" % len(stamp))
     return {"stamp": stamp, "items": items, "recipes": recipes, "crafters": crafters, "gather": gather,
-            "nodeNames": node_names, "aetherytes": aeth_used, "trades": trades, "npcs": npcs,
+            "nodeNames": node_names, "aetherytes": aeth_used, "aetherytePos": aeth_pos, "trades": trades, "npcs": npcs,
             "currencies": currencies, "sellers": sellers_of, "books": books, "bookNames": book_names, "projects": projects,
             "sources": sources, "fish": fish, "baitNames": bait_names, "weatherNames": weather_names}
 

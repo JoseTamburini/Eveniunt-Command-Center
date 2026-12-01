@@ -118,7 +118,8 @@
       case 'craft': var rid = recipeChoice(ctx, item, w.recipe); return !!rid && (q === 'normal' || (data.recipes[rid][6] & 1) === 1);
       case 'vendor': return offersOf(ctx, item, q).gil.length > 0;
       case 'trade': return offersOf(ctx, item, q).trade.length > 0;
-      case 'gather': return q === 'normal' && !!(data.gather && data.gather[item]);
+      // Q6 (owner, 2026-12-01): an item that only aetherial reduction gives (a node-less item with reduction sources) is planned as gathering, the trade (scrips) one tap away
+      case 'gather': return q === 'normal' && !!((data.gather && data.gather[item]) || (data.sources && data.sources[item] && data.sources[item].reduce && data.sources[item].reduce.length));
       case 'market': return (flagsOf(data, item) & 1) === 1;
       default: return false;
     }

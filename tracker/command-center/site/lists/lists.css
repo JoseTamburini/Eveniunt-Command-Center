@@ -419,7 +419,7 @@
   .opener.has3 .l3 { max-width: none; white-space: normal; text-align: left; }
   .pl-more { display: none; }
   .lr .l2 .cr { display: inline; }
-  .drawer { padding: 4px 12px 6px 14px; }
+  .drawer { padding: 2px 12px 4px 14px; }
   .stepn { display: none; }
   .drawer .why { font-size: 13px; }
   .drawer .why { margin-bottom: 4px; }
@@ -874,3 +874,39 @@
 .cur-totals[data-where="first"] { position: absolute; right: 0; top: 4px; margin: 0; max-width: 56%; justify-content: flex-end; text-align: right; }
 @media (max-width: 1100px) { .cur-totals[data-where="first"] { display: none; } } /* no height: the first row of a phone stays within P3a and eight rows stay in view at 1,440 (P4); the head of "Currencies to earn" says it too */
 .drawer .conn.price-open, .drawer .conn.cheaper { display: block; }
+
+/* ---- P11 Sources, spots and time (spec section 7): sources in words, fish facts, the position grid, the timed line, the alarm ---- */
+.lists-timed { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 8px 0 0; padding: 7px 12px; border: 2px solid var(--ink); border-left-width: 8px; background: var(--w); color: var(--ink); font: 14px/1.35 var(--f-body); }
+.lists-timed .lt-lab { font: 700 11px/1.2 var(--f-body); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
+.lists-timed .lt-txt { flex: 1 1 auto; min-width: 0; }
+.lists-timed .lt-e b { font-weight: 700; }
+.lists-timed .lt-clk { margin-left: auto; font-size: 12px; color: var(--ink-2); white-space: nowrap; }
+.lists-timed .alarm-flash, .lr.alarm-flash { outline: 3px solid var(--ink); outline-offset: -3px; }
+.drawer .src-d { color: var(--ink-2); }
+.drawer .src-n { font-weight: 600; }
+.drawer .src .cn-e + .cn-e::before { content: ", "; }
+.drawer .fishf .cn-h, .drawer .alarm .cn-h, .drawer .trade-alt .cn-h, .drawer .src .cn-h { min-width: 76px; }
+.drawer .alarm-sw { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+.drawer .alarm-sw input { width: 22px; height: 22px; margin: 0; flex: none; }
+.posbox { display: flex; gap: 12px; align-items: flex-start; margin: 0 0 8px; }
+.pos-grid { width: 120px; height: 120px; flex: none; color: var(--ink); }
+.pos-grid .pg-b { fill: none; stroke: currentColor; stroke-width: 1.2; }
+.pos-grid .pg-l { fill: none; stroke: currentColor; stroke-width: .35; opacity: .45; }
+.pos-grid .pg-t { fill: none; stroke: currentColor; stroke-width: .5; stroke-dasharray: 1.5 1.2; }
+.pos-grid .pg-ae { fill: none; stroke: currentColor; stroke-width: 1.1; }
+.pos-grid .pg-s { fill: currentColor; stroke: none; }
+.pos-txt { display: flex; flex-direction: column; gap: 2px; font: 13px/1.35 var(--f-body); color: var(--ink); min-width: 0; }
+@media (max-width: 700px) {
+  .lists-timed { margin-top: 6px; padding: 5px 10px; border-left-width: 6px; font-size: 12px; line-height: 1.3; }
+  .lists-timed .lt-clk { display: none; }
+  .lists-timed .lt-txt { flex-basis: 100%; }
+  .pos-grid { width: 96px; height: 96px; }
+  .drawer .src .cn-e { display: inline; padding: 0; }
+  .drawer .src .cn-e + .cn-e::before { content: ", "; }
+}
+@media (max-width: 700px) {
+  .drawer .why { margin-bottom: 2px; }
+  .lr { min-height: 64px; } /* a row of one line of name and two of facts is 55 px: the 72 px floor cost every opened row 8 px of its 360 */
+  .spots .pos-lk .lk { display: inline-block; min-height: 0; line-height: 18px; padding: 11px 0; margin: -11px 0 -11px 6px; vertical-align: baseline; font-size: 13px; white-space: nowrap; }
+  .drawer .pos-lk .lk { display: inline-block; min-height: 0; line-height: 18px; padding: 11px 0; margin: -11px 0 -11px 6px; vertical-align: baseline; font-size: 13px; white-space: nowrap; } /* a 40 px hit area through padding, no height of its own: it shares the sentence's line */
+}

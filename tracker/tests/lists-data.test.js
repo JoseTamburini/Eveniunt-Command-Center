@@ -768,3 +768,19 @@ test('LD-32 fish codes: the meaning of hookset, tug, speed and shadow codes is T
     assert.ok(src.includes(need), 'SOURCES.md records ' + need);
   assert.ok(!/unverified assumption/.test(src.split('\n').filter((l) => /`fish`/.test(l)).join('\n')), 'the fish codes are no longer marked unverified');
 });
+
+test('LD-33 aetheryte positions (P11): quoted from Teamcraft aetherytes.json at the pinned commit; every aetheryte a spot names is here; none without a zone and a position', () => {
+  // aetherytes.json at 70429e21: id 72 {zoneid 2100, x 10.41, y 33.4, type 0, nameid 2116}; id 74 {x 8.34, y 10.71, type 0, map 216 (Azys Lla)}
+  // game sheet PlaceName 2100 "The Sea of Clouds", 2116 "Camp Cloudtop"; Teamcraft's x and y rounded to one decimal.
+  assert.deepEqual(D.aetherytePos['72'], [10.4, 33.4, 'The Sea of Clouds', 'Camp Cloudtop']);
+  assert.equal(D.aetherytePos['74'][2], 'Azys Lla'); assert.deepEqual(D.aetherytePos['74'].slice(0, 2), [8.3, 10.7]); assert.equal(D.aetherytePos['74'][3], 'Helix');
+  const ids = Object.keys(D.aetherytePos);
+  assert.equal(ids.length, 107, 'the type-0 aetherytes of the pinned file that have a name, a zone and a position');
+  for (const id of ids) { const [x, y, zone, name] = D.aetherytePos[id]; assert.ok(Number.isFinite(x) && Number.isFinite(y) && (x || y), id + ' has a position'); assert.ok(zone && name, id + ' has a zone and a name'); }
+  for (const id of Object.keys(D.aetherytes)) { assert.ok(D.aetherytePos[id], 'aetheryte ' + id + ' of a spot has a position'); assert.equal(D.aetherytePos[id][3], D.aetherytes[id]); }
+  // the zones the position grid looks in: a seller's zone with an aetheryte of the same zone name has its nearest one drawn
+  const zones = new Set(ids.map((i) => D.aetherytePos[i][2]));
+  assert.ok(zones.has('Azys Lla') && zones.has('The Sea of Clouds'));
+  const src = fs.readFileSync(path.join(__dirname, '..', 'data', 'SOURCES.md'), 'utf8');
+  assert.ok(src.includes('`aetherytePos`'), 'SOURCES.md records the table');
+});

@@ -6093,12 +6093,12 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       await page.locator('.lists-group', { hasText: 'Character c1' }).locator('[data-act=combined]').click(); await page.waitForSelector('.tab[data-tab=get]');
       await lOpenAll(page);
       let secs = await lSecs(page), row = (secs.gather || []).filter((r) => r.item === 103)[0];
-      ck.heldFor = !!row && /need 5, have 4/.test(row.text) && /4 held for “First”/.test(row.text) && /to get 5/.test(row.text);
+      ck.heldFor = !!row && /need 5, have 4/.test(row.text) && /4 held for “First”/.test(row.text) && /(to get|Gather|Open|Later)\s*5/.test(row.text); // P11 wording: a gather row's state word is Gather, Open or Later
       // all three ticked: nothing is held, and the stock is offered once
       await page.click('[data-act=back]'); await box('First').check(); await lSettle(page);
       await page.locator('.lists-group', { hasText: 'Character c1' }).locator('[data-act=combined]').click(); await page.waitForSelector('.tab[data-tab=get]'); await lOpenAll(page);
       secs = await lSecs(page); row = (secs.gather || []).filter((r) => r.item === 103)[0];
-      ck.noTwice = !!row && /need 9, have 4/.test(row.text) && !/held for/.test(row.text) && /to get 5/.test(row.text);
+      ck.noTwice = !!row && /need 9, have 4/.test(row.text) && !/held for/.test(row.text) && /(to get|Gather|Open|Later)\s*5/.test(row.text);
       // a way chosen on a combined row is the character's way: the single lists show it
       await (await lOpen(page.locator('.get-row[data-item="103"]'))).locator('[data-f=way]').selectOption('market'); await lSettle(page);
       ck.wayStored = (await lStored(page)).ways['c1.103'].by === 'market';
@@ -8078,7 +8078,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
           if (li.classList.contains('zone-head')) { zone = li.querySelector('.zn').textContent; sub = li.querySelector('.zs') ? li.querySelector('.zs').textContent : ''; heads.push({ zone, n: +li.querySelector('.zc').textContent, subs: sub ? [{ sub, n: +li.querySelector('.zc').textContent }] : [] }); }
           else if (li.classList.contains('ae-head')) { sub = li.querySelector('.sn').textContent; heads[heads.length - 1].subs.push({ sub, n: +li.querySelector('.zc').textContent }); }
           else if (li.classList.contains('line-row')) {
-            const it = +li.dataset.item, cs = LISTS.chosenSpot(it, { spots: D.spots, plan: pl }), s = cs.spot, w = li.querySelector('.w-window'), hours = w ? w.dataset.hours.split(',').map(Number) : null, nw = hours ? LISTS.nextWindow(hours, +w.dataset.mins, now) : null;
+            const it = +li.dataset.item, cs = LISTS.chosenSpot(it, { spots: D.spots, plan: pl }); if (!cs) { out.push(D.sources && D.sources[it] && D.sources[it].reduce && !D.spots[it] ? { item: it, zone, sub: '', spotZone: zone, spotSub: '', rank: null, text: '', reduction: true } : { item: it, bad: 'a gather row with no spot that is not a reduction item' }); return; } /* P11 (Q6): a reduction-only item is planned as gathering and has no spot; any other row without a spot is still an error */ const s = cs.spot, w = li.querySelector('.w-window'), hours = w ? w.dataset.hours.split(',').map(Number) : null, nw = hours ? LISTS.nextWindow(hours, +w.dataset.mins, now) : null;
             out.push({ item: it, zone, sub, spotZone: s[3], spotSub: (s[4] > 0 || s[5] > 0) && s[6] ? D.aetherytes[s[6]] : '', rank: nw ? (nw.open ? 0 : 1) * 1e15 + (nw.open ? nw.closesAt : nw.opensAt) : null, text: w ? w.textContent : '' });
           }
         });
@@ -8091,7 +8091,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       ck.mostFirst = w0.heads.every((h, i) => !i || w0.heads[i - 1].n > h.n || (w0.heads[i - 1].n === h.n && w0.heads[i - 1].zone < h.zone));
       const changes = (a) => a.reduce((n, r, i) => n + (i && a[i - 1] !== r ? 1 : 0), 0);
       const byItem = rows.slice().sort((a, b) => a.item - b.item), before = changes(byItem.map((r) => r.spotZone)), after = changes(rows.map((r) => r.zone));
-      const all = await page.evaluate(() => { const D = window.__lists.data(), pl = window.__lists.plan('c2', true); return pl.shop.gather.map((k) => LISTS.chosenSpot(pl.lines[k].item, { spots: D.spots, plan: pl }).spot[3]); });
+      const all = await page.evaluate(() => { const D = window.__lists.data(), pl = window.__lists.plan('c2', true); return pl.shop.gather.map((k) => LISTS.chosenSpot(pl.lines[k].item, { spots: D.spots, plan: pl })).filter(Boolean).map((cs) => cs.spot[3]); }); // P11: a reduction item has no spot
       ck.fewerChanges = after < before && after === w0.heads.length - 1;
       // inside a group: timed rows first by next window (the page's own engine at this time), then the others
       const groups = {}; rows.forEach((r) => { (groups[r.zone + '|' + r.sub] = groups[r.zone + '|' + r.sub] || []).push(r); });
@@ -8222,7 +8222,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         const strip = all('.lists-steps').length > 0, top = rows[0].getBoundingClientRect().top - mast.bottom, need = Math.min(3, rows.length); // look B, P3a: 273 px and 3 rows in view (the old figures were 200 or 256 px and 4 or 3 rows)
         const inView = rows.filter((r) => { const b = r.getBoundingClientRect(); return b.top >= 0 && b.bottom <= window.innerHeight - 64; }).length;
         fig.first = Math.round(top); fig.inView = inView;
-        const lim = all('.patch-notice').length ? 313 : 273; // P3c (owner, 2026-12-01): while Lists shows its patch notice the first row may start up to 313 px below the header; a screen without the notice keeps 273
+        const lim = all('.patch-notice').length ? 313 : all('.lists-timed').length ? 330 : 273; // P3b (owner, 2026-12-01): 330 px only while the "Timed now and next" line is shown (it was 273 for every screen; the line is new in P11); P3c (owner, 2026-12-01): while Lists shows its patch notice the first row may start up to 313 px below the header; a screen without the notice keeps 273
         if (top > lim) add('p3First', 'the first row starts ' + Math.round(top) + ' px under the masthead');
         if (inView < need) add('p3Rows', inView + ' rows in view, need ' + need);
       }
@@ -8387,7 +8387,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       ['p2Rest', "document.querySelectorAll('.get-row .lr:not(.open)')[3].style.minHeight = '140px';"],
       ['p2Open', "document.querySelector('.get-row.open .drawer').style.minHeight = '420px';"],
       ['p3First', "const d = document.createElement('div'); d.style.height = '320px'; document.querySelector('.lists-steps').before(d);"],
-      ['p3First', "document.querySelectorAll('.patch-notice').forEach((n) => n.remove()); const r0 = document.querySelector('.lr'), d = document.createElement('div'); d.style.height = Math.max(0, 297 - (r0.getBoundingClientRect().top - document.querySelector('header.ol-hdr').getBoundingClientRect().bottom)) + 'px'; r0.parentElement.before(d);"], // P3c: a notice-less screen whose first row starts at 297 px still fails
+      ['p3First', "document.querySelectorAll('.patch-notice, .lists-timed').forEach((n) => n.remove()); const r0 = document.querySelector('.lr'), d = document.createElement('div'); d.style.height = Math.max(0, 297 - (r0.getBoundingClientRect().top - document.querySelector('header.ol-hdr').getBoundingClientRect().bottom)) + 'px'; r0.parentElement.before(d);"], // P3c: a notice-less screen whose first row starts at 297 px still fails
       ['p3Rows', "document.querySelector('.tab-get').style.paddingTop = '330px';"],
       ['t2Digit', "const e = document.querySelector('.cnt i'); e.style.fontFamily = '\"IBM Plex Mono\", monospace';"],
       ['t2Label', "const e = document.querySelector('.sec-toggle'); e.style.fontFamily = '\"IBM Plex Mono\", monospace';"],
@@ -9531,8 +9531,9 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
 
 
     // ── P10 "Prices and currencies" (docs/lists-rebuild-spec.md section 7 P10), real data and the stand-in price service of listsCtx (a request is answered here, never sent): C210 to C212 ──
-    const p10Page = async (viewport, reply) => {
+    const p10Page = async (viewport, reply, clock) => {
       const c = await context({ serviceWorkers: 'block', viewport }), stand = { asked: [], reply: reply || null };
+      if (clock) { if (clock.install) await c.ctx.clock.install({ time: clock.time }); else await c.ctx.clock.setFixedTime(clock.time); } // P11: a screen whose text holds a window reads a set clock
       await c.ctx.route('https://universalis.app/**', (r) => {
         const u = new URL(r.request().url()), ids = u.pathname.split('/').pop().split(','), cors = { 'access-control-allow-origin': '*' };
         stand.asked.push(u.pathname.split('/')[3] + ':' + ids.join(',') + u.search);
@@ -9655,6 +9656,192 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       // not asserted: a craft row's drawer (recipe facts, crafter, quality, bought box, way) is 430 to 550 px with or without the lists; reported in the hand-back (the brief asks for the opened merchant row only)
       errs.push(...real(c.errors)); await c.ctx.close(); ck.noErrors = errs.length === 0;
       record('C213', 'Lists page, the phone as drawn in the approved mock-ups (real data, the stand-in price service, 360 px): every closed row at most 96 px with its facts-line link visible, an opened merchant row at most 360 px with its price visible and no "Details" link; Used in and Made from are shown where the row has them',
+        Object.values(ck).every(Boolean), { ck, seen, errors: errs });
+      void server;
+    });
+
+    // ── P11 "Sources, spots and time" (docs/lists-rebuild-spec.md section 7 P11), real data, the stand-in price service, a set clock: C214 to C217 ──
+    const LD = JSON.parse(fs.readFileSync(path.join(T, 'data', 'lists.json'), 'utf8'));
+    const LDcur = new Set((LD.currencies || []).map(String)), LDplain = (i) => !LD.crafters[i] && !LDcur.has(String(i)), LDname = (i) => LD.items[i][0];
+    const p11Open = async (pg, item) => { const li = pg.locator('.get-row[data-item="' + item + '"]').first(); await li.scrollIntoViewIfNeeded(); if (!(await li.evaluate((e) => e.classList.contains('open')))) await li.locator('.l1 .w-name').click(); await pg.waitForTimeout(80); return li; };
+    const p11Text = (li, sel) => li.locator(sel).first().evaluate((e) => e.textContent.replace(/\s+/g, ' ').trim());
+    const p11Start = async (vp, name, items, clock) => { const c = await p10Page(vp, null, clock), page = c.page; await p10Seed(page, name, items); await p10Open(page, name); await lOpenAll(page); await lSettled(page); return c; };
+
+    // ── C214 (P11) The sources of P4 in words with their kind on the opened row (reduction with that item's node and window, a drop with monster and zone or "zone not known", venture, desynthesis, duty, FATE, voyage); and across the item set of the parity harness no row says "No way to get this is known" unless the pinned Teamcraft files have no source for the item (the ledger's data has none). ──
+    await guard('C214', async () => {
+      const server = await start(PORT5), ck = {}, seen = {}, errs = [];
+      const srcPick = (f) => Object.keys(LD.sources).map(Number).filter((i) => LDplain(i) && f(LD.sources[i]))[0];
+      const pick = { drop: srcPick((s) => s.drop && s.drop[0][1] && !s.reduce), noZone: srcPick((s) => s.drop && s.drop.length === 1 && !s.drop[0][1] && !s.reduce && !s.duty), venture: srcPick((s) => s.venture && !s.reduce), fate: srcPick((s) => s.fate), duty: srcPick((s) => s.duty && !s.reduce && !s.drop), voyage: srcPick((s) => s.voyage && !s.reduce && !s.duty && !s.drop), desynth: srcPick((s) => s.desynth && s.desynth.length && !s.reduce) };
+      const sung = +Object.keys(LD.items).filter((i) => LD.items[i][0] === 'Sungilt Aethersand')[0];
+      seen.pick = pick;
+      ck.picked = Object.values(pick).every(Boolean) && !!sung;
+      const items = [[sung, 30]].concat(Object.values(pick).filter(Boolean).map((i) => [i, 1]));
+      for (const [tag, vp] of [['1440', { width: 1440, height: 1000 }], ['360', { width: 360, height: 800 }]]) {
+        const c = await p11Start(vp, 'Sources', items), page = c.page, out = {};
+        const src = async (item, kind) => { const li = await p11Open(page, item); return li.locator('.drawer .src[data-src=' + kind + ']').count().then(async (n) => n ? p11Text(li, '.drawer .src[data-src=' + kind + ']') : ''); };
+        // reduction: the source items, and the first one's node and window
+        const rs = LD.sources[sung].reduce, s0 = LD.gather[rs[0]] && LD.gather[rs[0]][0], t = await src(sung, 'reduce');
+        out.reduce = t;
+        ck['reduceNames' + tag] = rs.slice(0, 1).every((i) => t.includes(LDname(i))) && t.includes('amount per reduction varies');
+        ck['reduceNode' + tag] = !!s0 && t.includes((['Miner', 'Botanist', 'Fisher'][s0[0]]) + ' ' + s0[2]) && (s0[3] ? t.includes(s0[3]) : true) && (s0[7] && s0[7].length ? /open now|opens \d\d:\d\d/.test(t) : t.includes('always up'));
+        // a drop: monster and zone; a drop with no zone says so
+        const d = LD.sources[pick.drop].drop[0], td = await src(pick.drop, 'drop'); out.drop = td;
+        ck['drop' + tag] = td.includes(d[0] + ' in ' + d[1]);
+        const dz = LD.sources[pick.noZone].drop[0], tz = await src(pick.noZone, 'drop'); out.noZone = tz;
+        ck['dropNoZone' + tag] = tz.includes(dz[0]) && tz.includes('zone not known') && !tz.includes(' in ,');
+        const tv = await src(pick.venture, 'venture'); out.venture = tv; ck['venture' + tag] = tv.includes(LD.sources[pick.venture].venture[0]) && tv.includes('retainer venture');
+        const tf = await src(pick.fate, 'fate'), f0 = LD.sources[pick.fate].fate[0]; out.fate = tf; ck['fate' + tag] = tf.includes(f0[0]) && tf.includes(f0[1]) && tf.includes('level ' + f0[2]);
+        const tu = await src(pick.duty, 'duty'); out.duty = tu; ck['duty' + tag] = tu.includes(LD.sources[pick.duty].duty[0]);
+        const tw = await src(pick.voyage, 'voyage'); out.voyage = tw; ck['voyage' + tag] = tw.includes('voyages') && tw.includes('amount varies');
+        const ty = await src(pick.desynth, 'desynth'); out.desynth = ty; ck['desynth' + tag] = ty.includes(LDname(LD.sources[pick.desynth].desynth[0]));
+        ck['noJunk' + tag] = Object.values(out).every((x) => x && !/undefined|NaN|\[object/.test(x));
+        seen[tag] = out; errs.push(...real(c.errors)); await c.ctx.close();
+      }
+      // the item set: no row says "No way to get this is known" unless the pinned files have no source of any kind for it
+      {
+        const set = JSON.parse(fs.readFileSync(path.join(T, 'tests', 'fixtures', 'teamcraft', 'items.json'), 'utf8')).items, pinned = JSON.parse(fs.readFileSync(path.join(T, 'tests', 'fixtures', 'teamcraft', 'pinned.json'), 'utf8')).data;
+        const srcText = ['reduction', 'drop-sources', 'venture-sources', 'desynth', 'instance-sources', 'voyage-sources', 'fate-sources', 'quest-sources'].map((f) => JSON.stringify(pinned[f] || {})).join('\n');
+        const hasSource = (id) => new RegExp('(^|[^0-9])' + id + '([^0-9]|$)').test(srcText);
+        const c = await p11Start({ width: 1440, height: 1000 }, 'Set', set.map((x) => [x.id, x.amounts[x.amounts.length - 1]])), page = c.page;
+        const say = await page.evaluate(() => [...document.querySelectorAll('.get-row')].filter((li) => /No way to get this is known/.test(li.textContent)).map((li) => [+li.dataset.item, li.querySelector('.w-name').textContent.trim()]));
+        const rows = await page.locator('.get-row').count();
+        seen.noWay = { rows, say };
+        ck.setSeen = rows >= 100;
+        ck.noWayOnlyWhereDataHasNone = say.every(([id]) => !hasSource(id) && !(LD.sources[id] && Object.keys(LD.sources[id]).length));
+        const withSrc = await page.evaluate(() => [...document.querySelectorAll('.get-row .l2')].filter((e) => /The plan does not count this/.test(e.textContent)).length);
+        ck.sourceRowsNamed = withSrc >= 2; // Behemoth Horn and Odin's Mantle (FATE sources) read their source, not "no way"
+        errs.push(...real(c.errors)); await c.ctx.close();
+      }
+      ck.noErrors = errs.length === 0;
+      record('C214', 'Lists page, sources in words (real data, 1,440 and 360 px): the opened row of Sungilt Aethersand names its reduction source with that item\'s node and window, a drop names the monster and its zone (or says "zone not known"), venture, desynthesis, duty, FATE and voyage each read in words with "amount varies" where the data has no figure; across the parity item set no row says "No way to get this is known" unless the pinned Teamcraft files have no source for the item',
+        Object.values(ck).every(Boolean), { ck, seen, errors: errs });
+      void server;
+    });
+
+    // ── C215 (P11) Fish facts in words (time, weather, bait, hookset and tug; a code with no meaning is not shown; spearfishing shadow and speed), the merchant's position and "Show position" (a drawn grid with the spot and the nearest aetheryte; no grid where a coordinate is missing), reduction planned as gathering with "Trade instead" one tap away, and "N more spots" opens one row only. ──
+    await guard('C215', async () => {
+      const server = await start(PORT5), ck = {}, seen = {}, errs = [];
+      const byName = (n) => +Object.keys(LD.items).filter((i) => LD.items[i][0] === n)[0], pad = (n) => String(n).padStart(2, '0');
+      const bass = byName('Dravanian Bass'), marimo = byName('Gem Marimo'), eater = byName('Corpse-eater'), sung = byName('Sungilt Aethersand');
+      // position picks: a seller with a position and an aetheryte in his zone, one in a zone with none, one with no position; a spot with an aetheryte, one with no position
+      const aeZones = new Set(Object.values(LD.aetherytePos).map((a) => a[2])), plainSell = (i) => LDplain(i) && !LD.gather[i] && LD.sellers[i] && LD.sellers[i].length === 1 && (LD.items[i][1] & 1) === 0 && LD.trades[i] && LD.trades[i][0][4] === LD.sellers[i][0][0];
+      const sellers = Object.keys(LD.sellers).map(Number).filter(plainSell), npcOf = (i) => LD.npcs[LD.sellers[i][0][0]];
+      const vAe = sellers.find((i) => npcOf(i) && npcOf(i)[2] > 0 && aeZones.has(npcOf(i)[1])), vNoAe = sellers.find((i) => npcOf(i) && npcOf(i)[2] > 0 && !aeZones.has(npcOf(i)[1])), vNoPos = sellers.find((i) => npcOf(i) && !(npcOf(i)[2] > 0 || npcOf(i)[3] > 0));
+      const one = (f) => Object.keys(LD.gather).map(Number).filter((i) => LDplain(i) && LD.gather[i].length === 1 && !LD.sellers[i] && !(LD.trades[i]) && f(LD.gather[i][0]))[0];
+      const gAe = one((s) => s[0] !== 2 && s[4] > 0 && s[6] && LD.aetherytePos[s[6]]), gNoPos = one((s) => s[0] !== 2 && !(s[4] > 0 || s[5] > 0));
+      const many = Object.keys(LD.gather).map(Number).filter((i) => LDplain(i) && !LD.sellers[i] && !LD.trades[i] && LD.gather[i].length >= 4 && LD.gather[i][0][0] !== 2).slice(0, 2);
+      seen.picks = { vAe, vNoAe, vNoPos, gAe, gNoPos, many, bass, marimo, eater, sung };
+      ck.picked = [vAe, vNoAe, vNoPos, gAe, gNoPos, bass, marimo, eater, sung].every(Boolean) && many.length === 2;
+      const items = [bass, marimo, eater, sung, vAe, vNoAe, vNoPos, gAe, gNoPos].concat(many).map((i) => [i, 1]);
+      for (const [tag, vp] of [['1440', { width: 1440, height: 1000 }], ['360', { width: 360, height: 800 }]]) {
+        const c = await p11Start(vp, 'Spots', items), page = c.page, out = {};
+        // fish: words, never codes
+        const fb = LD.fish[bass], wn = (i) => LD.weatherNames[i], bn = (i) => LD.baitNames[i];
+        let li = await p11Open(page, bass); const fish = await p11Text(li, '.drawer');
+        out.fish = fish;
+        ck['fishTime' + tag] = fish.includes('Time ' + pad(fb.time[0]) + ':00 to ' + pad(fb.time[1]) + ':00 Eorzea time');
+        ck['fishWeather' + tag] = fb.weather.every((w) => fish.includes(wn(w)));
+        ck['fishBait' + tag] = fb.bait.every((b) => fish.includes(bn(b)));
+        ck['fishHook' + tag] = fish.includes('Powerful hookset, medium tug');
+        li = await p11Open(page, marimo); const mm = await p11Text(li, '.drawer .fishf[data-fish=hookset]'); out.marimo = mm;
+        ck['codeWithNoMeaning' + tag] = mm === 'Hookset Normal hookset' && !/tug|-1/.test(mm);
+        li = await p11Open(page, eater); const sp = await p11Text(li, '.drawer .fishf[data-fish=shadow]'); out.eater = sp;
+        ck['spearfishing' + tag] = /large shadow, fast swimmer/.test(sp);
+        // the merchant's position
+        const grid = async (item) => { const l = await p11Open(page, item); const b = l.locator('.drawer [data-act=pos]'); if (!(await b.count())) return null; await b.first().click(); await page.waitForTimeout(100); const lab = await l.locator('.drawer svg.pos-grid').getAttribute('aria-label').catch(() => null); const vis = await l.locator('.drawer svg.pos-grid').isVisible().catch(() => false); return { lab, vis, txt: await p11Text(l, '.drawer .posbox') }; };
+        const near = (npc) => { let best = null; Object.keys(LD.aetherytePos).forEach((id) => { const a = LD.aetherytePos[id]; if (a[2] !== npc[1]) return; const d = (a[0] - npc[2]) ** 2 + (a[1] - npc[3]) ** 2; if (!best || d < best.d || (d === best.d && +id < best.id)) best = { d, id: +id, a }; }); return best; };
+        const n1 = npcOf(vAe), b1 = near(n1);
+        { const lv = await p11Open(page, vAe), pl = await lv.locator('.drawer .posline').count(); // the position as words: a line of the row from 701 px, behind "Show position" on a phone (the opened row is at its 360 px budget; the position is not connected content)
+          ck['positionLine' + tag] = tag === '1440' ? pl === 1 && (await p11Text(lv, '.drawer .posline')).includes(n1[0] + ' ' + n1[2] + ', ' + n1[3] + ' in ' + n1[1]) && (await p11Text(lv, '.drawer .posline')).includes(b1.a[3]) : pl === 0; }
+        const g1 = await grid(vAe); out.vAe = g1;
+        ck['gridText' + tag] = !!g1 && g1.txt.includes(n1[2] + ', ' + n1[3]) && g1.txt.includes(n1[1]) && g1.txt.includes(b1.a[3]);
+        ck['gridVendor' + tag] = !!g1 && g1.vis && g1.lab.includes(n1[1]) && g1.lab.includes(n1[2] + ', ' + n1[3]) && g1.lab.includes('nearest aetheryte ' + b1.a[3]);
+        const g2 = await grid(vNoAe); out.vNoAe = g2;
+        ck['gridNoAetheryte' + tag] = !!g2 && g2.vis && g2.lab.includes('no aetheryte known');
+        const l3 = await p11Open(page, vNoPos);
+        ck['noGridNoPosition' + tag] = (await l3.locator('.drawer [data-act=pos]').count()) === 0 && (await l3.locator('.drawer svg.pos-grid').count()) === 0;
+        const g3 = await grid(gAe), s3 = LD.gather[gAe][0]; out.gAe = g3;
+        ck['gridSpot' + tag] = !!g3 && g3.vis && g3.lab.includes(s3[3]) && g3.lab.includes(s3[4] + ', ' + s3[5]) && g3.lab.includes('nearest aetheryte ' + LD.aetherytePos[s3[6]][3]);
+        const l4 = await p11Open(page, gNoPos);
+        ck['noGridNoSpotPosition' + tag] = (await l4.locator('.drawer [data-act=pos]').count()) === 0 && (await l4.locator('.drawer svg.pos-grid').count()) === 0;
+        // "Hide position" puts the grid away
+        { const l = await p11Open(page, vAe); await l.locator('.drawer [data-act=pos]').first().click(); await page.waitForTimeout(80); ck['hidePosition' + tag] = (await l.locator('.drawer svg.pos-grid').count()) === 0 && /Show position/.test(await p11Text(l, '.drawer [data-act=pos]')); }
+        // reduction is planned as gathering; the trade is one tap away
+        const rowS = page.locator('.get-row[data-item="' + sung + '"]').first(), secS = await rowS.evaluate((e) => e.closest('.gsec').dataset.sec);
+        ck['reductionGather' + tag] = secS === 'gather' && !(await rowS.evaluate((e) => e.classList.contains('ol-r-locked'))) && /Gather/.test(await rowS.locator('.lr .ol-sb').first().textContent());
+        const ls = await p11Open(page, sung); const dr = await p11Text(ls, '.drawer'); out.sung = dr;
+        ck['planNote' + tag] = dr.includes('Planned as gathering: you gather what is reduced') && dr.includes('Or trade') && (await ls.locator('.drawer [data-act=setway][data-by=trade]').count()) === 1;
+        await ls.locator('.drawer [data-act=setway][data-by=trade]').click(); await lSettle(page); await page.waitForTimeout(150);
+        ck['tradeInstead' + tag] = (await page.locator('.gsec[data-sec=trade] .get-row[data-item="' + sung + '"]').count()) === 1 && (await page.locator('.gsec[data-sec=gather] .get-row[data-item="' + sung + '"]').count()) === 0;
+        // "N more spots" opens one row
+        if (tag === '1440') {
+          const [A, B] = many, la = await p11Open(page, A); await la.locator('.drawer [data-act=spots]').first().click(); await page.waitForTimeout(100);
+          const na = await p11Open(page, A).then((l) => l.locator('.drawer .spots li').count());
+          const lb = await p11Open(page, B), nb = await lb.locator('.drawer .spots li').count();
+          out.spots = [na, nb, LD.gather[A].length, LD.gather[B].length];
+          ck.moreSpotsOneRow = na === LD.gather[A].length && nb === 3 && na > 3;
+        }
+        seen[tag] = out; errs.push(...real(c.errors)); await c.ctx.close();
+      }
+      ck.noErrors = errs.length === 0;
+      record('C215', 'Lists page, spots (real data, 1,440 and 360 px): a fish row reads its time, weather, bait, hookset and tug in words (a code with no meaning is not shown; spearfishing says shadow and speed), "Show position" draws a grid with the spot or the merchant and the nearest aetheryte of the zone (or says none is known) and is absent where a coordinate is missing, Sungilt Aethersand is planned as gathering with "Trade instead" moving it to the trade section, and "N more spots" opens only its own row',
+        Object.values(ck).every(Boolean), { ck, seen, errors: errs });
+      void server;
+    });
+
+    // ── C216 (P11) Time at a set clock: the "Timed now and next" line (open ones first, closing soonest; at most three and "+N"; none without a timed row; on a phone the first row within 330 px while it is shown), the countdown on the rows moving with the clock, and the Alarm switch (off by default, kept on this device and never in the save, a tone and flash once when the node opens, none for a switch that is off). ──
+    await guard('C216', async () => {
+      const server = await start(PORT5), ck = {}, seen = {}, errs = [];
+      const DAY = 4200000, HOUR = 175000, base = 400000 * DAY;
+      const timedItems = Object.keys(LD.gather).map(Number).filter((i) => LDplain(i) && !LD.sellers[i] && !LD.trades[i] && LD.gather[i][0][0] !== 2 && LD.gather[i].length === 1 && LD.gather[i][0][7].length && LD.gather[i][0][8] > 0 && !(LD.items[i][1] & 8)).slice(0, 6);
+      const plainItems = Object.keys(LD.gather).map(Number).filter((i) => LDplain(i) && !LD.sellers[i] && !LD.trades[i] && LD.gather[i][0][0] !== 2 && !LD.gather[i][0][7].length && !(LD.items[i][1] & 8)).slice(0, 3);
+      ck.picked = timedItems.length === 6 && plainItems.length === 3;
+      for (const [tag, vp] of [['1440', { width: 1440, height: 1000 }], ['360', { width: 360, height: 800 }]]) {
+        const out = {};
+        { // no timed row, no line
+          const c = await p11Start(vp, 'Plain', plainItems.map((i) => [i, 1]), { time: base + 14 * HOUR }), page = c.page;
+          ck['noLineWithoutTimed' + tag] = (await page.locator('.lists-timed').count()) === 0;
+          errs.push(...real(c.errors)); await c.ctx.close();
+        }
+        const c = await p11Start(vp, 'Timed', timedItems.map((i) => [i, 1]), { install: true, time: base + 14 * HOUR }), page = c.page; // a clock that runs only when the check runs it
+        const line = await page.locator('.lists-timed').first().evaluate((e) => ({ txt: e.textContent.replace(/\s+/g, ' ').trim(), n: +e.dataset.n, entries: [...e.querySelectorAll('.lt-e')].map((x) => x.textContent.replace(/\s+/g, ' ').trim()), vis: e.offsetParent !== null, label: e.getAttribute('aria-label') }));
+        out.line = line;
+        const rowsTimed = await page.locator('.get-row:has(.w-window)').count();
+        ck['line' + tag] = line.vis && line.label === 'Timed now and next' && line.txt.startsWith('Timed now and next') && line.n === rowsTimed && line.entries.length === Math.min(tag === '360' ? 2 : 3, rowsTimed) && (rowsTimed <= (tag === '360' ? 2 : 3) || /\+\d+/.test(line.txt));
+        ck['lineWords' + tag] = line.entries.every((e) => /(open, closes in \d+ (min|h)|opens in \d+ (min|h))/.test(e));
+        ck['openFirst' + tag] = line.entries.every((e, i, a) => !(/opens in/.test(e) && a.slice(i + 1).some((x) => /open, closes/.test(x))));
+        if (tag === '1440') ck.clockOnDesktop = /Eorzea \d\d:\d\d/.test(line.txt);
+        else {
+          const first = await page.evaluate(() => document.querySelector('.get-row').getBoundingClientRect().top - document.querySelector('header.ol-hdr').getBoundingClientRect().bottom);
+          out.first = Math.round(first); ck.firstRow330 = first <= 330 && first > 0; ck.clockHiddenOnPhone = !/Eorzea \d\d:\d\d/.test(await page.locator('.lists-timed').evaluate((e) => e.innerText));
+        }
+        // the countdown on a row moves with the clock: five real minutes later the minutes to the window have fallen (or the window has turned)
+        const wt = () => page.evaluate(() => Object.fromEntries([...document.querySelectorAll('.get-row')].map((r) => [r.dataset.item, (r.querySelector('.w-window') || {}).textContent || ''])));
+        const before = await wt(); await c.page.clock.runFor(5 * 60000); await page.waitForTimeout(100); const after = await wt();
+        out.count = [before[timedItems[0]], after[timedItems[0]]];
+        const mins = (t) => { const m = /in (?:about )?(\d+) (min|h)/.exec(t); return m ? (m[2] === 'h' ? 60 : 1) * +m[1] : null; };
+        ck['countdown' + tag] = timedItems.some((i) => before[i] !== after[i]) && timedItems.every((i) => before[i] === after[i] || /^(opens|open now)/.test(after[i]));
+        ck['countdownFalls' + tag] = timedItems.some((i) => mins(before[i]) !== null && mins(after[i]) !== null && /^opens/.test(before[i]) === /^opens/.test(after[i]) && mins(after[i]) < mins(before[i]));
+        // the alarm: off by default; on for one node; the node opens; one tone and flash for it, none for a node left off
+        const perRow = await page.evaluate(() => [...document.querySelectorAll('.get-row')].map((r) => [+r.dataset.item, (r.querySelector('.w-window') || {}).textContent || '']));
+        const closedNow = perRow.filter(([, t]) => /^opens/.test(t)).map(([i]) => i);
+        ck['someClosed' + tag] = closedNow.length >= 2;
+        const [A, B] = closedNow, rowA = await p11Open(page, A);
+        const sw = rowA.locator('.drawer input[data-f=alarm]');
+        ck['alarmOffByDefault' + tag] = (await sw.count()) === 1 && !(await sw.isChecked()) && (await page.evaluate(() => JSON.stringify(window.__lists.alarms().on))) === '{}';
+        await sw.check(); await page.waitForTimeout(100);
+        const stored = await page.evaluate(() => localStorage.getItem('eveniunt-lists-ui')), doc = await page.evaluate(async () => JSON.stringify((await CC.read()).raw || ''));
+        ck['alarmOnDevice' + tag] = JSON.parse(stored).alarms[A] === 1 && !/alarm/i.test(doc);
+        const e = await page.evaluate(([h, m]) => { const w = LISTS.nextWindow(h, m, Date.now()); return { opens: w.opensAt - Date.now(), open: w.open }; }, [LD.gather[A][0][7], LD.gather[A][0][8]]);
+        await c.page.clock.runFor(Math.max(e.opens, 0) + 45000); await page.waitForTimeout(150);
+        const fired = await page.evaluate(() => window.__lists.alarms().fired);
+        out.fired = fired;
+        ck['alarmFires' + tag] = fired.length >= 1 && fired.every((f) => f.item === A) && fired.filter((f) => f.item === A).length === 1 && typeof fired[0].tone === 'boolean';
+        ck['alarmOnlyWhereOn' + tag] = !fired.some((f) => f.item === B);
+        seen[tag] = out; errs.push(...real(c.errors)); await c.ctx.close();
+      }
+      ck.noErrors = errs.length === 0;
+      record('C216', 'Lists page, time (real data, set clock, 1,440 and 360 px): "Timed now and next" shows at most three nodes, open ones first, with "+N" for the rest, is absent without a timed row and keeps a phone\'s first row within 330 px; the row countdown falls with the clock; the Alarm switch is off by default, kept on this device and not in the save, and fires once, for the node that opens, and for no node left off',
         Object.values(ck).every(Boolean), { ck, seen, errors: errs });
       void server;
     });

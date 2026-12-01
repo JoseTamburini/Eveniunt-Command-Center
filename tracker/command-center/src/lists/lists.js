@@ -11,24 +11,24 @@
   // SH: the page's working state. sec: the saved section as last read or written (null when none is stored); rev and base: what the next write is
   // measured against (as in subs.js). queue: edits waiting for the write in flight. undo: the last 20 changes of this visit, newest first.
   var SH = { follow: null, upd: {}, problem: null, chars: [], tracker: null, log: null, sec: null, rev: null, base: null, queue: [], busy: null, reloadLater: false, undo: [], note: '', rest: null, drafts: {},
-    view: { list: null, form: false, confirm: null, bought: null, mode: 'bought', search: '', addqty: '1', addOpen: false, tab: 'wanted', all: {}, step: null, hide: false, sheet: false, combined: false, combinedOwner: null, row: null, offers: {}, spots: {}, uses: {}, edit: {}, notice: false, noticeAll: false, more: null } };
+    view: { list: null, form: false, confirm: null, bought: null, mode: 'bought', search: '', addqty: '1', addOpen: false, tab: 'wanted', all: {}, step: null, hide: false, sheet: false, combined: false, combinedOwner: null, row: null, offers: {}, spots: {}, uses: {}, pos: {}, srcAll: {}, edit: {}, notice: false, noticeAll: false, more: null } };
   // the phone keeps its stepper in the opened row (one copy of every control: the checks and the page read one "I have" per row)
   var NARROW = window.matchMedia ? window.matchMedia('(max-width: 700px)') : { matches: false };
   // R5 (finding 15): up to 1100 px the row has no room for a stepper beside the name; it is in the opened row, as on a phone
   var MIDLESS = window.matchMedia ? window.matchMedia('(max-width: 1100px)') : { matches: false };
   // D6: what the page remembers about itself (the closed sections per list, the last open list, view and step) is kept on this device in one entry, never in the save;
   // a private window simply forgets. Every section is open until the player closes it.
-  var UIKEY = 'eveniunt-lists-ui', UI = { closed: {}, last: null };
+  var UIKEY = 'eveniunt-lists-ui', UI = { closed: {}, last: null, alarms: {} };
   try {
     var u0 = JSON.parse(localStorage.getItem(UIKEY) || 'null');
-    if (u0 && typeof u0 === 'object') { if (u0.closed && typeof u0.closed === 'object') UI.closed = u0.closed; if (u0.last && typeof u0.last === 'object') UI.last = u0.last; }
+    if (u0 && typeof u0 === 'object') { if (u0.closed && typeof u0.closed === 'object') UI.closed = u0.closed; if (u0.last && typeof u0.last === 'object') UI.last = u0.last; if (u0.alarms && typeof u0.alarms === 'object') UI.alarms = u0.alarms; }
   } catch (e) { /* private window or unreadable: forget */ }
   function uiKey() { return SH.view.combined ? 'c|' + SH.view.combinedOwner : SH.view.list || ''; }
   function secOpen(id) { var c = UI.closed[uiKey()]; return !(c && c[id]); }
   function toggleSec(id) { var k = uiKey(), c = UI.closed[k] || (UI.closed[k] = {}); if (c[id]) delete c[id]; else c[id] = 1; if (!Object.keys(c).length) delete UI.closed[k]; saveUi(); }
   function saveUi() {
     UI.last = SH.view.combined ? { combined: true, owner: SH.view.combinedOwner, tab: SH.view.tab } : SH.view.list ? { list: SH.view.list, tab: SH.view.tab, step: SH.view.step } : null;
-    try { localStorage.setItem(UIKEY, JSON.stringify({ v: 1, closed: UI.closed, last: UI.last })); } catch (e) { /* private window */ }
+    try { localStorage.setItem(UIKEY, JSON.stringify({ v: 1, closed: UI.closed, last: UI.last, alarms: UI.alarms })); } catch (e) { /* private window */ }
   }
   function restoreUi() {
     var l = UI.last, sc = sec(); if (!l) return;
@@ -221,6 +221,7 @@
   }
   function tickWindows() {
     var now = Date.now();
+    alarmTick(now);
     [].forEach.call(main.querySelectorAll('.w-window'), function (el) {
       var hrs = el.getAttribute('data-hours').split(',').map(Number), mins = +el.getAttribute('data-mins'), t = windowText(hrs, mins, now);
       if (t && el.textContent !== t) el.innerHTML = windowHtml(t);
@@ -563,10 +564,10 @@
       var cs = chosenSpot(ln.item, V);
       if (cs) { p.push('Gathered by ' + (GATHER_JOBS[cs.spot[0]] || 'a gatherer') + ', level ' + cs.spot[2] + (cs.spot[3] ? ', in ' + cs.spot[3] : '')); if (cs.why) p.push(cs.why); }
       else p.push('Gathered by ' + (GATHER_JOBS[ln.node.job] || 'a gatherer') + ', level ' + ln.node.level + ', in ' + ln.node.zone);
-    }
+    } else if (ln.by === 'gather' && !ln.node && reduceOf(ln.item).length) p.push('Planned as gathering: you gather what is reduced. Amount per reduction varies, so the plan cannot count how many');
     else if (ln.by === 'market') p.push('Bought on the market board');
     else if (ln.by === 'have') p.push((x ? x.outside : ln.outside) + ' not in your typed stock: you said you already have these');
-    else if (ln.by === 'other') p.push(isCurrency(ln.item) ? CUR_LINE : 'No way to get this is known');
+    else if (ln.by === 'other') p.push(isCurrency(ln.item) ? CUR_LINE : srcSentence(ln.item) || 'No way to get this is known');
     if (ln.part === 'make') p.push('You marked this as “Must be crafted by me”');
     if (ln.part === 'coll') p.push('Collectables are always crafted');
     if (ln.why === 'chosen' && !isCrafted(ln)) p.push('You chose this');
@@ -734,7 +735,7 @@
   // the opened row's extra lines
   function detailsHtml(V, key, sums) {
     var ln = V.plan.lines[key];
-    return priceOpen(ln) + cheaperLine(ln) + connectHtml(V, key, sums);
+    return priceOpen(ln) + cheaperLine(ln) + (ln.by === 'craft' ? '' : sourcesHtml(V, key, ln) + fishHtml(ln)) + connectHtml(V, key, sums);
   }
   function connectHtml(V, key, sums) {
     var ln = V.plan.lines[key], L = linksOf(V)[key]; if (!L) return '';
@@ -757,6 +758,194 @@
     }
     return part('Used in', used, 'used') + part('Made from', made, 'made') + (all && !NARROW.matches && (used.length > usesCap() || made.length > usesCap()) ? '<p class="acts-row">' + lk('Show fewer', 'uses', ' data-k="' + esc(key) + '" aria-expanded="true"') + '</p>' : '');
   }
+
+  // ================================================================================================ P11 Sources, spots and time (docs/lists-rebuild-spec.md section 7)
+  // The sources of P4 (DATA.sources), in words with their kind; fish time, weather, bait, hookset and tug; a seller's and a spot's position drawn on a small grid of the zone with
+  // the aetheryte; the "Timed now and next" line, the countdown on timed rows and the Alarm switch (this device only, off by default).
+  var SRC_KINDS = ['reduce', 'drop', 'venture', 'desynth', 'duty', 'fate', 'voyage'];
+  var SRC_WORD = { reduce: 'aetherial reduction', drop: 'monster drops', venture: 'retainer ventures', desynth: 'desynthesis', duty: 'duties', fate: 'FATEs', voyage: 'voyages' };
+  function srcOf(item) { return (DATA.sources && DATA.sources[item]) || null; }
+  function reduceZone(item) { var r = reduceOf(item), i, sp; for (i = 0; i < r.length; i++) { sp = spotsOf(r[i])[0]; if (sp && sp[3]) return sp[3]; } return ''; }
+  function reduceOf(item) { var o = srcOf(item); return (o && o.reduce) || []; }
+  function srcKinds(item) { var o = srcOf(item); return o ? SRC_KINDS.filter(function (k) { return o[k] && (o[k].length || o[k] === 1 || (o.more && o.more[k])); }) : []; }
+  function listWords(a) { return a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : a[0] || ''; }
+  // the sentence of a row the plan cannot count: where the item comes from
+  function srcSentence(item) {
+    var k = srcKinds(item);
+    return k.length ? 'The plan does not count this: it comes from ' + listWords(k.map(function (x) { return SRC_WORD[x]; })) + '; the amount varies' : '';
+  }
+  // the first spot of an item that is gathered, in words, with its window: "Fisher 95, Kozama'uka, open now, in about 5 min"
+  function spotWords(item, now) {
+    var sp = spotsOf(item), s = sp[0];
+    if (!s) return 'no node known';
+    var t = s[7] && s[7].length ? windowText(s[7], s[8], now) : '';
+    return (GATHER_JOBS[s[0]] || 'Gatherer') + ' ' + s[2] + (s[3] ? ', ' + s[3] : '') + (s[4] > 0 || s[5] > 0 ? ' (X ' + +s[4] + ', Y ' + +s[5] + ')' : '') + (t ? ', ' + t : s[7] && s[7].length ? '' : ', always up');
+  }
+  // one line per kind: { kind, label, entries: [html...], more: n (the rest the data counts), tail: html after the entries }
+  function sourceLines(item, now) {
+    var o = srcOf(item), out = [];
+    if (!o) return out;
+    function rest(k) { return o.more && o.more[k] ? o.more[k] : 0; }
+    if (o.reduce && o.reduce.length) out.push({ kind: 'reduce', label: 'Reduce', entries: o.reduce.map(function (i) { return '<span class="src-n">' + esc(itemName(i)) + '</span> <span class="src-d">(' + esc(spotWords(i, now)) + ')</span>'; }), more: rest('reduce'), tail: ' <span class="src-d">amount per reduction varies</span>' });
+    if (o.drop && o.drop.length) out.push({ kind: 'drop', label: 'Drops', entries: o.drop.map(function (d) { return esc(d[0]) + (d[1] ? ' in ' + esc(d[1]) : ' <span class="src-d">(zone not known)</span>'); }), more: rest('drop'), tail: '' });
+    if (o.venture && o.venture.length) out.push({ kind: 'venture', label: 'Venture', entries: o.venture.map(function (v) { return esc(v) + ' <span class="src-d">(retainer venture)</span>'; }), more: rest('venture'), tail: ' <span class="src-d">amount varies</span>' });
+    if (o.desynth && (o.desynth.length || rest('desynth'))) out.push({ kind: 'desynth', label: 'Desynth', entries: o.desynth.map(function (i) { return esc(itemName(i)); }), more: rest('desynth'), tail: ' <span class="src-d">desynthesising them gives it; amount varies</span>' });
+    if (o.duty && o.duty.length) out.push({ kind: 'duty', label: 'Duty', entries: o.duty.map(function (n) { return esc(n); }), more: rest('duty'), tail: '' });
+    if (o.fate && o.fate.length) out.push({ kind: 'fate', label: 'FATE', entries: o.fate.map(function (f) { return esc(f[0]) + (f[1] ? ', ' + esc(f[1]) : '') + (f[2] ? ' <span class="src-d">(level ' + +f[2] + ')</span>' : ''); }), more: rest('fate'), tail: '' });
+    if (o.voyage) out.push({ kind: 'voyage', label: 'Voyage', entries: ['voyages'], more: 0, tail: ' <span class="src-d">amount varies</span>' });
+    return out;
+  }
+  // The opened row's sources, each kind on a line of its own. On a phone, a row that would pass its 360 px budget (P2) with them (SH.srcFold, found after the drawing) shows
+  // the first entry of each kind and "and N more" (the pattern of "N more spots"); the links and the price are never folded.
+  function sourcesHtml(V, key, ln) {
+    var lines = sourceLines(ln.item, Date.now());
+    if (!lines.length) return '';
+    var fold = NARROW.matches && SH.srcFold && SH.srcFold[key] && !SH.view.srcAll[key] ? SH.srcFold[key] : 0; // 1: the first entry of each kind, 2: the first line only
+    if (fold === 2) {
+      var hidden = lines.reduce(function (n, L) { return n + L.entries.length; }, 0) - 1, L0 = lines[0];
+      return '<p class="why conn src" data-src="' + L0.kind + '"><span class="cn-h">' + esc(L0.label) + '</span> <span class="cn-e src-e">' + L0.entries[0] + '</span>' + (hidden > 0 ? ' ' + lk('and ' + hidden + ' more', 'srcmore', ' data-k="' + esc(key) + '" aria-expanded="false"') : '') + '</p>';
+    }
+    return lines.map(function (L) {
+      var shown = fold ? L.entries.slice(0, 1) : L.entries, hid = L.entries.length - shown.length;
+      return '<p class="why conn src" data-src="' + L.kind + '"><span class="cn-h">' + esc(L.label) + '</span> ' + shown.map(function (e) { return '<span class="cn-e src-e">' + e + '</span>'; }).join('') +
+        (L.more ? ' <span class="src-d">' + (L.entries.length ? 'and ' + L.more + ' more' : L.more + ' not named here') + '</span>' : '') + (hid ? ' ' + lk('and ' + hid + ' more', 'srcmore', ' data-k="' + esc(key) + '" aria-expanded="false"') : '') + L.tail + '</p>';
+    }).join('');
+  }
+  // the fish's facts (data/lists.json `fish`): time, weather, bait, hookset and tug (a rod fish) or shadow and speed (spearfishing), in words; a code with no meaning is not shown
+  var HOOKSET = ['Normal', 'Powerful', 'Precision'], TUG = ['medium', 'big', 'light'], SPEED = ['very slow', 'slow', 'average', 'fast', 'faster', 'very fast'], SHADOW = ['small', 'normal', 'large'];
+  function hookWords(hook) {
+    var seen = {}, out = [];
+    (hook || []).forEach(function (h) {
+      var t = (HOOKSET[h[0]] ? HOOKSET[h[0]] + ' hookset' : '') + (TUG[h[1]] ? (HOOKSET[h[0]] ? ', ' : '') + TUG[h[1]] + ' tug' : '');
+      if (t && !seen[t]) { seen[t] = 1; out.push(t); }
+    });
+    return out.join(' or ');
+  }
+  function fishRows(item) {
+    var f = DATA.fish && DATA.fish[item], out = [];
+    if (!f) return out;
+    if (f.time && f.time.length === 2) out.push(['Time', pad2(f.time[0]) + ':00 to ' + pad2(f.time[1]) + ':00 Eorzea time']);
+    var wn = DATA.weatherNames || {}, w = (f.weather || []).map(function (i) { return wn[i]; }).filter(Boolean), a = (f.after || []).map(function (i) { return wn[i]; }).filter(Boolean);
+    if (w.length) out.push(['Weather', listWords(w) + (a.length ? ', after ' + listWords(a) : '')]);
+    var bn = DATA.baitNames || {}, b = (f.bait || []).map(function (i) { return bn[i] || itemName(i); });
+    if (b.length) out.push(['Bait', listWords(b.slice(0, 4)) + (b.length > 4 ? ' and ' + (b.length - 4) + ' more' : '')]);
+    var h = hookWords(f.hook); if (h) out.push(['Hookset', h]);
+    if (SHADOW[f.shadow] || SPEED[f.speed]) out.push(['Shadow', [SHADOW[f.shadow] ? SHADOW[f.shadow] + ' shadow' : '', SPEED[f.speed] ? SPEED[f.speed] + ' swimmer' : ''].filter(Boolean).join(', ')]);
+    return out;
+  }
+  function fishHtml(ln) {
+    return fishRows(ln.item).map(function (r) { return '<p class="why conn fishf" data-fish="' + esc(r[0].toLowerCase()) + '"><span class="cn-h">' + esc(r[0]) + '</span> ' + esc(r[1]) + '</p>'; }).join('');
+  }
+  // ---- the position: a seller's or a spot's place on a small grid of the zone, with the nearest aetheryte ----
+  function positionOf(V, ln, cs) {
+    var zone, x, y, ae = null, who;
+    if (ln.by === 'gather' && cs) {
+      var s = cs.spot; if (!(s[4] > 0 || s[5] > 0) || !s[3]) return null;
+      zone = s[3]; x = +s[4]; y = +s[5]; who = 'Spot';
+      var a = s[6] && DATA.aetherytePos && DATA.aetherytePos[s[6]]; if (a) ae = { x: a[0], y: a[1], name: a[3] };
+    } else if ((ln.by === 'vendor' || ln.by === 'trade') && ln.offer) {
+      var n = DATA.npcs && DATA.npcs[shownNpc(V, ln)]; if (!n || !n[1] || !(n[2] > 0 || n[3] > 0)) return null;
+      zone = n[1]; x = +n[2]; y = +n[3]; who = n[0] || 'Merchant';
+      var best = null; Object.keys(DATA.aetherytePos || {}).forEach(function (id) { var q = DATA.aetherytePos[id]; if (q[2] !== zone) return; var d = Math.pow(q[0] - x, 2) + Math.pow(q[1] - y, 2); if (!best || d < best.d || (d === best.d && +id < best.id)) best = { d: d, id: +id, q: q }; });
+      if (best) ae = { x: best.q[0], y: best.q[1], name: best.q[3] };
+    } else return null;
+    return { zone: zone, x: x, y: y, ae: ae, who: who };
+  }
+  function posLabel(pt) { return (pt.who === 'Spot' ? 'Spot' : 'Merchant') + ' at ' + pt.x + ', ' + pt.y + ' in ' + pt.zone + (pt.ae ? '; nearest aetheryte ' + pt.ae.name + ' at ' + pt.ae.x + ', ' + pt.ae.y : '; no aetheryte known for this zone'); }
+  function gridSvg(pt) {
+    var g = '', i, c = function (v) { return Math.max(0, Math.min(44, v)); };
+    for (i = 1; i <= 43; i += 6) g += '<path class="pg-l" d="M' + i + ' 1V43M1 ' + i + 'H43"/>';
+    var ln = pt.ae ? '<path class="pg-t" d="M' + c(pt.ae.x) + ' ' + c(pt.ae.y) + 'L' + c(pt.x) + ' ' + c(pt.y) + '"/>' : '';
+    var ae = pt.ae ? '<path class="pg-ae" d="M' + c(pt.ae.x) + ' ' + (c(pt.ae.y) - 2.4) + 'l2.4 2.4l-2.4 2.4l-2.4 -2.4z"/>' : '';
+    return '<svg class="pos-grid" viewBox="0 0 44 44" role="img" aria-label="' + esc(posLabel(pt)) + '"><rect class="pg-b" x="1" y="1" width="42" height="42"/>' + g + ln + ae + '<circle class="pg-s" cx="' + c(pt.x) + '" cy="' + c(pt.y) + '" r="2"/></svg>';
+  }
+  // on a phone the link ends the row's first sentence (the acts line holds the button and two links already, and a wrapped line costs 40 px of the 360)
+  function withPosLink(html, link) { return html ? html.replace(/<\/p>$/, ' <span class="pos-lk">' + link + '</span></p>') : '<p class="why"><span class="pos-lk">' + link + '</span></p>'; }
+  function positionLink(V, key, ln, cs) {
+    if (!positionOf(V, ln, cs)) return '';
+    var on = !!SH.view.pos[key];
+    return lk(on ? 'Hide position' : 'Show position', 'pos', ' data-k="' + esc(key) + '" aria-expanded="' + (on ? 'true' : 'false') + '"');
+  }
+  function positionBlock(V, key, ln, cs) {
+    var pt = positionOf(V, ln, cs);
+    if (!pt) return '';
+    var ae = pt.ae ? 'Aetheryte ' + esc(pt.ae.name) + ' <span class="src-d">(' + pt.ae.x + ', ' + pt.ae.y + ')</span>' : '<span class="src-d">No aetheryte known for this zone</span>';
+    if (!SH.view.pos[key]) {
+      // a phone's opened row is at its 360 px budget: the position is behind "Show position" there (it is not connected content); from 701 px it is a line of the row
+      if (NARROW.matches) return '';
+      return '<p class="why conn posline" data-pos="' + esc(pt.zone) + '"><span class="cn-h">' + (pt.who === 'Spot' ? 'Spot' : 'Position') + '</span> ' + (pt.who === 'Spot' ? '' : esc(pt.who) + ' ') + '<b class="ol-fig">' + pt.x + ', ' + pt.y + '</b> in ' + esc(pt.zone) + ' <span class="src-d">·</span> ' + ae + '</p>';
+    }
+    return '<div class="posbox" data-pos="' + esc(pt.zone) + '">' + gridSvg(pt) + '<div class="pos-txt"><span class="pos-t">' + (pt.who === 'Spot' ? 'Spot' : esc(pt.who)) + ' <b class="ol-fig">' + pt.x + ', ' + pt.y + '</b> in ' + esc(pt.zone) + '</span><span class="pos-t">' + ae + '</span>' +
+      '<span class="pos-t src-d">The grid is drawn from the zone\'s map coordinates, not a picture of the map.</span></div></div>';
+  }
+  // Q6: the scrip (or other) trade of a reduced item, one tap away
+  function tradeInstead(V, ln) {
+    if (ln.by !== 'gather' || ln.node || !reduceOf(ln.item).length) return '';
+    var t = offersFor(ln.item, 'normal').trade; if (!t.length) return '';
+    var o = t[0];
+    return '<p class="why conn trade-alt"><span class="cn-h">Or trade</span> ' + esc(curText(o.cur)) + ' each' + (o.gives > 1 ? ' for ' + o.gives : '') + ' at ' + esc(seller(o.npc).name) + (seller(o.npc).zone ? ', ' + esc(seller(o.npc).zone) : '') + '</p><p class="acts-row">' + rb('Trade instead', 'setway', ' data-by="trade"', 'lbtn-o') + '</p>';
+  }
+  // ---- time: the countdown is the row's window text (it moves on the 15-second tick); the line at the top of To get; the alarm ----
+  var ALARM = { open: {}, fired: [] };
+  function timedNow(V, sums, now) {
+    var out = [];
+    (V.plan.shop.gather || []).forEach(function (k) {
+      var ln = V.plan.lines[k], x = sums[k]; if (!x || !(x.short > 0) || ln.by !== 'gather') return;
+      var cs = spotsOf(ln.item).length ? chosenSpot(ln.item, V) : null, t = cs ? chosenTimed(cs) : ln.timed; if (!t) return;
+      out.push({ item: ln.item, name: itemName(ln.item), hours: t.hours, minutes: t.minutes });
+    });
+    return out;
+  }
+  function timedLineHtml(list, now) {
+    var ws = list.map(function (e) { var w = E.nextWindow(e.hours, e.minutes, now); return w ? { e: e, w: w } : null; }).filter(Boolean);
+    if (!ws.length) return '';
+    ws.sort(function (a, b) { return (a.w.open ? 0 : 1) - (b.w.open ? 0 : 1) || (a.w.open ? a.w.closesAt - b.w.closesAt : a.w.opensAt - b.w.opensAt) || (a.e.name < b.e.name ? -1 : 1); });
+    var one = function (r) { return '<span class="lt-e" data-item="' + r.e.item + '"><b>' + esc(r.e.name) + '</b> ' + (r.w.open ? 'open, closes in ' + esc(realDur(r.w.closesAt - now)) : 'opens in ' + esc(realDur(r.w.opensAt - now))) + '</span>'; };
+    var cap = NARROW.matches ? 2 : 3, show = ws.slice(0, cap), more = ws.length - show.length; // a phone shows two (its first row stays within 330 px, P3b)
+    return '<p class="lists-timed" role="group" aria-label="Timed now and next" data-n="' + ws.length + '"><span class="lt-lab">Timed now and next</span><span class="lt-txt">' + show.map(one).join('<span class="lt-sep" aria-hidden="true"> · </span>') + (more > 0 ? '<span class="lt-more"> · +' + more + '</span>' : '') + '</span><span class="lt-clk">Eorzea ' + etClock(now) + '</span></p>';
+  }
+  // P2 (360 px opened rows): the one place a source is folded. A phone's opened row that is past its budget with its sources shows the first of each kind and "and N more"
+  // (decided after the drawing, once; the links and the price are never folded)
+  function fitSources() {
+    if (!NARROW.matches || !SH.view.row) return;
+    var li = main.querySelector('li.open'); if (!li) return;
+    var key = li.getAttribute('data-lk'); SH.srcFold = SH.srcFold || {};
+    if (!key || SH.srcFold[key] || SH.view.srcAll[key]) return;
+    if (li.getBoundingClientRect().height > 360 && li.querySelectorAll('.src .src-e').length > 1) { SH.srcFold[key] = 1; render(); li = main.querySelector('li.open'); if (li && li.getBoundingClientRect().height > 360 && li.querySelectorAll('.src .src-e').length > 1) { SH.srcFold[key] = 2; render(); } }
+  }
+  function alarmBlock(ln, tm) {
+    if (!tm) return '';
+    var on = !!UI.alarms[ln.item];
+    return '<p class="why conn alarm"><span class="cn-h">Alarm</span> <label class="alarm-sw"><input type="checkbox" role="switch" data-f="alarm" data-item="' + ln.item + '"' + (on ? ' checked' : '') + '> <span>Tone and flash when it opens (this device only, while Lists is open)</span></label></p>';
+  }
+  function setAlarm(item, on) {
+    if (on) UI.alarms[item] = 1; else delete UI.alarms[item];
+    var e = (SH.timed || []).filter(function (t) { return t.item === item; })[0], w = e && E.nextWindow(e.hours, e.minutes, Date.now());
+    ALARM.open[item] = !!(w && w.open); // switched on while the window is open: no tone for a window that is already open
+    saveUi();
+  }
+  function tone() {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
+      var ac = new AC(), o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.value = 880; g.gain.value = 0.15; o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + 0.35);
+      return true;
+    } catch (e) { return false; }
+  }
+  function flash(item) {
+    var els = [].slice.call(main.querySelectorAll('.lists-timed .lt-e[data-item="' + item + '"], .get-row[data-item="' + item + '"] .lr')), n = 0;
+    (function step() { els.forEach(function (e) { e.classList.toggle('alarm-flash', n % 2 === 0); }); if (++n <= 5) setTimeout(step, 350); else els.forEach(function (e) { e.classList.remove('alarm-flash'); }); })();
+  }
+  // on the tick: the alarm of a node that has just opened (only the rows of the To get screen on view), the timed line
+  function alarmTick(now) {
+    (SH.timed || []).forEach(function (e) {
+      var w = E.nextWindow(e.hours, e.minutes, now), open = !!(w && w.open), was = ALARM.open[e.item];
+      ALARM.open[e.item] = open;
+      if (UI.alarms[e.item] && open && was === false) { ALARM.fired.push({ item: e.item, at: now, tone: tone() }); flash(e.item); }
+    });
+    var el = main.querySelector('.lists-timed');
+    if (el && SH.timed) { var h = timedLineHtml(SH.timed, now); if (h) { var t = document.createElement('div'); t.innerHTML = h; var n2 = t.firstChild; if (n2 && n2.textContent !== el.textContent) el.replaceWith(n2); } }
+  }
+
   // what changed with an edit: the figures of every row of the shown plan (and the wanted items of the shown list) before and after it
   function figsNow() {
     var sc = sec(), owner, ids, out = {};
@@ -858,13 +1047,13 @@
     if (s[10]) p.push('hidden item');
     return p.join(' · ');
   }
-  function spotsBlock(ln, cs) {
+  function spotsBlock(ln, cs, plink) {
     var sp = spotsOf(ln.item), all = !!SH.view.spots[ln.key], now = Date.now(), lim = NARROW.matches ? 2 : 3;
     if (!sp.length) return '';
     if (cs && cs.index) sp = [cs.spot].concat(sp.slice(0, cs.index), sp.slice(cs.index + 1)); // the shown spot first; every spot stays listed
     var h = '<ul class="spots">' + (all ? sp : sp.slice(0, lim)).map(function (s, i) {
       var x = spotExtras(s, now, false); // a phone's row already says the shown spot's window on its last line
-      return '<li>' + (jobTag(GATHER_JOBS[s[0]], 'jd') || '') + '<span>' + esc(spotText(s)) + (x ? ' <span class="sx">' + esc(x) + '</span>' : '') + '</span></li>';
+      return '<li>' + (jobTag(GATHER_JOBS[s[0]], 'jd') || '') + '<span>' + esc(spotText(s)) + (x ? ' <span class="sx">' + esc(x) + '</span>' : '') + (i === 0 && plink ? ' <span class="pos-lk">' + plink + '</span>' : '') + '</span></li>';
     }).join('') + '</ul>';
     return h;
   }
@@ -932,7 +1121,7 @@
   // hatched no known way, red a failed price fetch, ink done or no state; the way (merchant, gather, market) stays a word and an icon
   function getRole(ln, nw, earn, outside, now) {
     if (outside || earn) return 'ol-r-slab';
-    if (ln.by === 'other') return 'ol-r-locked';
+    if (ln.by === 'other') return srcKinds(ln.item).length ? 'ol-r-slab' : 'ol-r-locked'; // P11: a row with a named source is not "no way"
     if (nw) return nw.open ? 'ol-r-back' : 'ol-r-out';
     if (ln.by === 'market') {
       var pi = priceInfo(ln.item, now, ln.quality);
@@ -950,10 +1139,10 @@
     var l3 = (ln.by === 'gather' ? (cs ? windowRow(ln, now, chosenTimed(cs)) : windowRow(ln, now)) : '') + (ln.by === 'market' ? priceRow(ln, now) : '');
     var jobs = []; sp.forEach(function (s) { var n = GATHER_JOBS[s[0]]; if (n && jobs.indexOf(n) < 0) jobs.push(n); });
     var earn = isEarn(ln), tm = ln.by === 'gather' ? (cs ? chosenTimed(cs) : ln.timed) : null, nw = tm ? E.nextWindow(tm.hours, tm.minutes, now) : null;
-    return rowHtml({ st: covered ? 'done' : nw ? (nw.open ? 'act' : 'wait') : '', p: x.given > 0 && x.need > 0 ? x.given / x.need : null, cls: 'line-row get-row', attrs: rowAttrs(V, key, ln, q), role: covered ? 'ol-r-slab' : getRole(ln, nw, earn, outside, now), rk: 'g|' + key, fig: covered ? x.need : outside ? x.outside : x.got || x.short, word: covered ? 'done' : outside ? 'not typed' : earn ? 'to earn' : 'to get', wcls: covered ? 'role role-ready' : outside || earn ? '' : 'role role-short', done: covered, outline: covered,
+    return rowHtml({ st: covered ? 'done' : nw ? (nw.open ? 'act' : 'wait') : '', p: x.given > 0 && x.need > 0 ? x.given / x.need : null, cls: 'line-row get-row', attrs: rowAttrs(V, key, ln, q), role: covered ? 'ol-r-slab' : getRole(ln, nw, earn, outside, now), rk: 'g|' + key, fig: covered ? x.need : outside ? x.outside : x.got || x.short, word: covered ? 'done' : outside ? 'not typed' : earn ? 'to earn' : ln.by === 'gather' ? (nw ? (nw.open ? 'Open' : 'Later') : 'Gather') : 'to get', wcls: covered ? 'role role-ready' : outside || earn ? '' : 'role role-short', done: covered, outline: covered,
       name: name, stamps: (V.combined ? '<span class="wp1">' + wayPill(ln, false) + '</span>' : '') + stamp(ln), icons: iconSet(jobs), l2: l2 + updMark('l|' + key), link: factsLink(V, key, V.sums), l3: l3, win: ln.by === 'gather' && !!l3,
       mid: stepperHtml(name, typed, q, false), prim: outside || covered || NARROW.matches ? '' : rb('Have all', 'haveall', ' data-n="' + x.short + '"', 'lbtn-r'),
-      drawer: function () { return (sp.length ? reasonRest(V, ln, x) : reasonOf(V, ln, x)) + detailsHtml(V, key, V.sums) + (ln.by === 'market' ? '<p class="why">' + esc(priceInfo(ln.item, now, ln.quality).text) + (ln.quality === 'hq' ? '. The market service gives the price of the ordinary item only, so none is shown or added to the subtotal.' : '') + '</p>' : '') + (ln.by === 'gather' ? spotsBlock(ln, cs) : '') + stepperBlock(name, typed, q, NARROW.matches && !outside && !covered ? rb('Have all', 'haveall', ' data-n="' + x.short + '"', 'lbtn-r') : '') + wayBlock(V, ln, hqBlock(V, ln)) + wayActs(V, ln, '', (ln.by === 'gather' ? spotsLink(ln) : ''), MIDLESS.matches); } }); // Q3: on a phone the row's have figure is the box and "Have all" is in the opened row
+      drawer: function () { var pl = positionLink(V, key, ln, cs), inSpots = NARROW.matches && pl && ln.by === 'gather' && sp.length; return (NARROW.matches && pl && !inSpots ? withPosLink(sp.length ? reasonRest(V, ln, x) : reasonOf(V, ln, x), pl) : (sp.length ? reasonRest(V, ln, x) : reasonOf(V, ln, x))) + detailsHtml(V, key, V.sums) + (ln.by === 'market' ? '<p class="why">' + esc(priceInfo(ln.item, now, ln.quality).text) + (ln.quality === 'hq' ? '. The market service gives the price of the ordinary item only, so none is shown or added to the subtotal.' : '') + '</p>' : '') + (ln.by === 'gather' ? spotsBlock(ln, cs, inSpots ? pl : '') : '') + alarmBlock(ln, tm) + tradeInstead(V, ln) + positionBlock(V, key, ln, cs) + stepperBlock(name, typed, q, NARROW.matches && !outside && !covered ? rb('Have all', 'haveall', ' data-n="' + x.short + '"', 'lbtn-r') : '') + wayBlock(V, ln, hqBlock(V, ln)) + wayActs(V, ln, '', (ln.by === 'gather' ? spotsLink(ln) : '') + (NARROW.matches ? '' : pl), MIDLESS.matches); } }); // Q3: on a phone the row's have figure is the box and "Have all" is in the opened row
   }
   function makeProgress(V, item, recipe) {
     var c = 0, q = 0;
@@ -1043,7 +1232,7 @@
       var ln = V.plan.lines[k], a = '', b = '', rank = null;
       if (id === 'gather') {
         var cs = chosenSpot(ln.item, V), timed = cs ? chosenTimed(cs) : ln.timed, w = timed ? E.nextWindow(timed.hours, timed.minutes, now) : null;
-        a = cs ? cs.spot[3] || '' : (ln.node && ln.node.zone) || '';
+        a = cs ? cs.spot[3] || '' : (ln.node && ln.node.zone) || reduceZone(ln.item);
         if (cs && (cs.spot[4] > 0 || cs.spot[5] > 0) && cs.spot[6] && DATA.aetherytes && DATA.aetherytes[cs.spot[6]]) b = DATA.aetherytes[cs.spot[6]];
         if (w) rank = (w.open ? 0 : 1) * 1e15 + (w.open ? w.closesAt : w.opensAt);
       } else { var sl = seller(shownNpc(V, ln)); a = sl.zone; b = sl.zone || sl.name !== 'a merchant' ? sl.name : ''; }
@@ -1075,6 +1264,7 @@
   var SEC_ROLE = { vendor: 'ol-r-back', crystal: 'ol-r-back', gather: 'ol-r-back', trade: 'ol-r-back', market: 'ol-r-back', earn: 'ol-r-slab', other: 'ol-r-locked', have: 'ol-r-slab', left: 'ol-r-slab' };
   function getTab(V, sums) {
     var h = '', shown = 0, blocks = '', num = 0;
+    SH.timed = timedNow(V, sums, Date.now()); if (!V.noticeShown) h += timedLineHtml(SH.timed, Date.now());
     SECTIONS.forEach(function (def) {
       var id = def[0], open = secOpen(id), n, rows = '', more = '', lim = capOf(id);
       if (id === 'left') {
@@ -1529,6 +1719,7 @@
     var f0 = figures(V.plan, V.plan.lines);
     RAIL = { kind: 'list', get: f0.get, craft: f0.craft, wanted: keys.length };
     var huge = tab === 'craft' ? [f0.craft, 'crafts left'] : tab === 'get' ? [rowsLeft(V, sums), 'rows left to get'] : [keys.length, keys.length === 1 ? 'item wanted' : 'items wanted'];
+    V.noticeShown = !!patchNotice(h, id, sc); // the patch notice and the timed line are not both shown (P3b and P3c each hold one extra band above the rows)
     var out = headHtml(V, { h: h, steps: sids.length, huge: huge }) + '<div class="hits-box">' + hitsHtml() + '</div>' + noticeHtml(h, id, sc) + (tab === 'wanted' ? '' : stepsHtml(V, h, id));
     if (tab === 'get') out += '<section class="lists-panel tab-get">' + getTab(V, sums) + '</section>';
     else if (tab === 'craft') out += '<section class="lists-panel tab-craft">' + craftTab(V, sums) + '</section>';
@@ -1595,6 +1786,7 @@
     var sig1 = viewSig(); LASTSIG = sig1;
     if (sig0 === sig1 && sy > 0 && Math.abs((window.pageYOffset || 0) - sy) > 0.5) window.scrollTo(0, sy);
     if (!SH.problem) saveUi();
+    fitSources();
     // R3: a craft row of a master-book recipe needs the Tracker's reader; it is loaded once, then the page is drawn again with the warnings
     if (NEED_CORE && !CORE_TRIED) { NEED_CORE = false; CORE_TRIED = true; loadCore().then(function () { render(); }, function () { /* no warning without the reader */ }); }
   }
@@ -1670,6 +1862,8 @@
       }
       case 'goto': gotoRow(b.getAttribute('data-view'), b.getAttribute('data-to')); break;
       case 'uses': { var uk = b.getAttribute('data-k'); SH.view.uses[uk] = !SH.view.uses[uk]; render(); break; }
+      case 'pos': { var pk = b.getAttribute('data-k'); SH.view.pos[pk] = !SH.view.pos[pk]; render(); break; }
+      case 'srcmore': { var mk = b.getAttribute('data-k'); SH.view.srcAll[mk] = true; render(); break; }
       case 'spots': { var sk = b.getAttribute('data-k'); SH.view.spots[sk] = !SH.view.spots[sk]; render(); break; }
       case 'offers': { var ok2 = b.getAttribute('data-k'); SH.view.offers[ok2] = !SH.view.offers[ok2]; render(); break; }
       case 'edit': { var ek = b.getAttribute('data-k'); SH.view.edit[ek] = !SH.view.edit[ek]; render(); break; }
@@ -1796,6 +1990,7 @@
     else if (f === 'flag') act(function (s) { return labeled(S.setFlag(s, r.list, r.tid, el.getAttribute('data-flag'), el.checked), 'Changed a setting of ' + itemName(r.item)); });
     else if (f === 'madeq') { (SH.view.madeQ = SH.view.madeQ || {})[c.lk] = el.value; c.el.setAttribute('data-q', el.value); }
     else if (f === 'step') act(function (s) { return labeled(S.setStep(s, r.list, r.tid, el.value), 'Moved ' + itemName(r.item) + ' to another step'); });
+    else if (f === 'alarm') { setAlarm(+el.getAttribute('data-item'), el.checked); }
     else if (f === 'way') { var v = el.value; act(function (s) { return labeled(S.setWay(s, c.owner, c.item, { by: v || null, offer: null }), 'Chose how to get ' + itemName(c.item)); }); }
     else if (f === 'hqway') { // R3: "Need it in high quality" (the way's hq); the row stays open though its line changes quality
       var hqOnNow = el.checked, hi = c.item, was = hqOnNow ? 'normal' : 'hq', became = hqOnNow ? 'hq' : 'normal';
@@ -1816,7 +2011,7 @@
     if (SH.busy || SH.queue.length) { SH.reloadLater = true; return Promise.resolve(); }
     return loadSave().then(function () { if (SH.view.list && !sec().lists[SH.view.list]) SH.view.list = null; render(); });
   }
-  window.__lists = { reload: reload, state: SH, data: function () { return DATA; }, section: function () { return SH.sec; }, hold: function (on) { SH.hold = !!on; }, combined: function () { return S.combined(sec()); }, plan: function (owner, noPrices) { return planOf(sec(), owner, noPrices); }, prices: function () { return { place: priceScope(), cache: cache(), error: failNow(), busy: PR.busy }; } };
+  window.__lists = { reload: reload, state: SH, data: function () { return DATA; }, section: function () { return SH.sec; }, hold: function (on) { SH.hold = !!on; }, combined: function () { return S.combined(sec()); }, plan: function (owner, noPrices) { return planOf(sec(), owner, noPrices); }, prices: function () { return { place: priceScope(), cache: cache(), error: failNow(), busy: PR.busy }; }, alarms: function () { return { on: UI.alarms, fired: ALARM.fired }; } };
   setInterval(tickWindows, 15000); // the minutes to a timed node's window move on without a redraw
   window.addEventListener('hashchange', function () { if (DATA && !SH.problem) readHash(); });
   if (NARROW.addEventListener) NARROW.addEventListener('change', function () { if (DATA && !SH.problem) render(); });

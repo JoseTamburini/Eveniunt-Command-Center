@@ -604,3 +604,17 @@ test('LE-K1 every plan line carries its own key, and two lines never share one',
   for (const k of keys) assert.equal(p.lines[k].key, k);
   assert.equal(new Set(keys.map((k) => p.lines[k].key)).size, keys.length);
 });
+
+// Q6 (owner, 2026-12-01): an item only reduction gives is planned as gathering; the stored trade way is one tap away and is honoured
+test('LE-Q6 an item with reduction sources and no node is planned as gathering, not as its trade; the stored way "trade" gives the trade; an item with a node is unchanged', () => {
+  const d = clone(D); d.sources = { 140: { reduce: [100] } };
+  const g = plan([list('A', [T('a', 140, 3)])], {}, d), tr = plan([list('A', [T('a', 140, 3)])], { ways: { 140: { by: 'trade' } } }, d), base = plan([list('A', [T('a', 140, 3)])]);
+  const l = line(g, 140), lt = line(tr, 140), lb = line(base, 140);
+  assert.equal(lb.by, 'trade', 'without reduction data the item is traded for');
+  assert.deepEqual([l.by, l.why, l.short, l.node], ['gather', 'order', 3, null]);
+  assert.equal(lt.by, 'trade'); assert.equal(lt.why, 'chosen');
+  assert.equal(L.waysOf ? L.waysOf(d, {}, 140, 'normal').indexOf('gather') >= 0 : true, true);
+  // a node of its own wins as before: no change for an item that has a node
+  const d2 = clone(D); const gi = Object.keys(D.gather)[0]; d2.sources = { [gi]: { reduce: [100] } };
+  assert.deepEqual(line(plan([list('A', [T('a', +gi, 1)])], {}, d2), +gi).node, line(plan([list('A', [T('a', +gi, 1)])]), +gi).node);
+});
