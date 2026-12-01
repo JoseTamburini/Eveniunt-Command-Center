@@ -6348,7 +6348,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       await c.ctx.clock.setFixedTime(base + 14 * HOUR); // 14:00: open until 16:00, in 350 seconds
       await page.reload(); await lReady(page); await lOpenList(page, 'Gather', 'get'); await lOpenAll(page);
       w = await rows();
-      ck.open = w[104] === 'open now, closes 16:00 Eorzea time, in about 6 min, Teamcraft';
+      ck.open = w[104] === 'open now, closes 16:00 Eorzea time, in about 6 min';
       await c.ctx.clock.setFixedTime(base + 4 * HOUR + 30000); // 04:00 and a little: the next window is the 13:00 one, 9 Eorzean hours away (1,575 seconds, about 26 minutes)
       await page.reload(); await lReady(page); await lOpenList(page, 'Gather', 'get'); await lOpenAll(page);
       w = await rows();
@@ -10018,6 +10018,60 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       }
       ck.noErrors = errs.length === 0;
       record('C219', 'Lists page, an uncovered craft (L7, real data, 1,440, 360 and 390 px): "Made all" on Darksteel Nugget with no materials typed shows exactly "You recorded more crafts than the materials you typed cover. Check what you have." and none of the old words; a broken copy with the old sentence and one with the line hidden are each seen failing',
+        Object.values(ck).every(Boolean), { ck, seen, errors: errs });
+      void server;
+    });
+
+    // ── C220 (P12, L8) The phone (360 and 390 px, real data, a set clock): the Undo line fades 6 seconds after the last change, stays while the pointer is on it or the focus is in it, and Undo is still offered in List settings; a timed row keeps "closes" ("open now, closes in N min") and "opens"; coordinates, the need on the slab and the have box stay on the row; no row says "Teamcraft" and "from Teamcraft data" is said once on the screen; a closed row stays within 96 px. Broken copies: a fade that never comes; ", Teamcraft" on each row; the coordinates hidden. ──
+    await guard('C220', async () => {
+      const server = await start(PORT5), ck = {}, seen = {}, errs = [];
+      const items = p12Timed().concat(p12Plain()).map((i) => [i, 2]);
+      const bar = (pg) => pg.evaluate(() => { const s = document.querySelector('.lists-status'); return { vis: !!s && !s.classList.contains('empty') && getComputedStyle(s).visibility !== 'hidden' && s.getClientRects().length > 0, undo: !!s && !!s.querySelector('.lk[data-act=undo]') }; });
+      const rows = (pg) => pg.evaluate(() => [...document.querySelectorAll('.gsec[data-sec=gather] .get-row')].map((r) => {
+        const o = r.querySelector('.opener'), win = r.querySelector('.w-window'), vis = (e) => !!e && e.offsetParent !== null && e.getClientRects().length > 0;
+        return { id: r.dataset.item, txt: o.innerText.replace(/\s+/g, ' ').trim(), win: win ? win.textContent.trim() : '', winVis: win ? vis(win) : false, h: Math.round(r.querySelector('.lr').getBoundingClientRect().height), need: vis(r.querySelector('.lr > .ol-sb b')) ? r.querySelector('.lr > .ol-sb b').textContent.trim() : '', box: vis(r.querySelector('input[data-f=have]')), xy: /\d+(\.\d)?, \d+(\.\d)?/.test(o.innerText) };
+      }));
+      const okRows = (rs, scr) => rs.length >= 4 && rs.some((r) => /^open now/.test(r.win)) && rs.some((r) => /^opens/.test(r.win)) && rs.every((r) => r.h <= 96 && /^\d+$/.test(r.need) && r.box && r.xy && !/Teamcraft/.test(r.txt) && (!/^open now/.test(r.win) || (r.winVis && /open now, closes in \d+ (min|h)/.test(r.txt))) && (!/^opens/.test(r.win) || /opens \d\d:\d\d, in \d+ (min|h)/.test(r.txt))) && scr.once;
+      const screenInfo = (pg) => pg.evaluate(() => ({ once: (document.body.innerText.match(/from Teamcraft data/g) || []).length === 1 }));
+      ck.picked = items.length === 8;
+      for (const [tag, vp] of P12_VP.slice(1)) {
+        const c = await p11Start(vp, 'Phone', items, { install: true, time: P12_BASE + 14 * P12_HOUR }), page = c.page, out = {};
+        const rs = await rows(page), scr = await screenInfo(page); out.rows = rs.slice(0, 3); out.scr = scr;
+        ck['rows' + tag] = okRows(rs, scr);
+        ck['closesWord' + tag] = rs.filter((r) => /^open now/.test(r.win)).every((r) => /closes in \d/.test(r.txt)) && rs.some((r) => /^open now/.test(r.win));
+        // a broken copy with ", Teamcraft" on each row, and one with the coordinates hidden
+        await page.evaluate(() => document.querySelectorAll('.w-window').forEach((e) => { e.appendChild(document.createTextNode(', Teamcraft')); }));
+        ck['brokenTeamcraftSeen' + tag] = !okRows(await rows(page), scr);
+        await p12Reload(page);
+        const sty = await page.addStyleTag({ content: '.sp-xyc { display: none !important; }' });
+        ck['brokenXySeen' + tag] = !okRows(await rows(page), scr);
+        await sty.evaluate((e) => e.remove()); await p12Reload(page);
+        // the Undo line: it comes with a change, stays while hovered or focused, fades without either, and Undo stays in List settings
+        const type = async (n) => { const b = page.locator('.get-row input[data-f=have]').nth(n); await b.fill('1'); await b.press('Enter'); await page.waitForTimeout(400); };
+        await type(0); const b0 = await bar(page); out.bar = b0; ck['barShows' + tag] = b0.vis && b0.undo;
+        await page.hover('.lists-status .lk[data-act=undo]'); await c.ctx.clock.runFor(7000); await page.waitForTimeout(200);
+        ck['staysHovered' + tag] = (await bar(page)).vis;
+        await page.mouse.move(1, 1); await c.ctx.clock.runFor(9000); await page.waitForTimeout(800);
+        ck['fadesAfterHover' + tag] = !(await bar(page)).vis;
+        await type(1); await page.focus('.lists-status .lk[data-act=undo]'); await c.ctx.clock.runFor(7000); await page.waitForTimeout(200);
+        ck['staysFocused' + tag] = (await bar(page)).vis;
+        await page.evaluate(() => document.activeElement && document.activeElement.blur()); await c.ctx.clock.runFor(9000); await page.waitForTimeout(800);
+        ck['fadesAfterFocus' + tag] = !(await bar(page)).vis;
+        await type(2); ck['showsAgain' + tag] = (await bar(page)).vis; await c.ctx.clock.runFor(7000); await page.waitForTimeout(800);
+        const gone = !(await bar(page)).vis; ck['fades' + tag] = gone;
+        // broken copy: a bar that never fades
+        await page.addStyleTag({ content: '.lists-status.faded { visibility: visible !important; opacity: 1 !important; }' });
+        await page.waitForTimeout(800);
+        ck['brokenFadeSeen' + tag] = (await bar(page)).vis === true && gone === true; // the same measure now reads it shown
+        // Undo is still in List settings, and works
+        await lSet(page); const ul = page.locator('.lsheet [data-act=undo]');
+        ck['undoInSettings' + tag] = (await ul.count()) === 1 && /Undo last change/.test(await ul.first().textContent());
+        const before = JSON.stringify((await lStored(page)).have); await ul.first().click(); await page.waitForTimeout(500);
+        ck['undoWorks' + tag] = JSON.stringify((await lStored(page)).have) !== before;
+        seen[tag] = out; errs.push(...real(c.errors)); await c.ctx.close();
+      }
+      ck.noErrors = errs.length === 0;
+      record('C220', 'Lists page, the phone (L8, real data, set clock, 360 and 390 px): the Undo line fades 6 seconds after a change but stays while hovered or focused, Undo is still offered in List settings and works; a timed row keeps "open now, closes in N min" and "opens HH:MM, in N min"; coordinates, the need on the slab and the have box stay on every row; no row says "Teamcraft" and "from Teamcraft data" is said once on the screen; every closed row is at most 96 px; broken copies (no fade, ", Teamcraft" on each row, coordinates hidden) are each seen failing',
         Object.values(ck).every(Boolean), { ck, seen, errors: errs });
       void server;
     });

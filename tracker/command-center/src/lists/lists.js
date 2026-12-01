@@ -207,12 +207,13 @@
   function windowText(hours, minutes, now) {
     var w = E.nextWindow(hours, minutes, now);
     if (!w) return '';
-    // R7 (sixth round): the start times are the game's; the length of a window is Teamcraft's figure, not yet proved against the game's own sheet, so it is said with its source
-    return w.open ? 'open now, closes ' + etClock(w.closesAt) + ' Eorzea time, in about ' + realDur(w.closesAt - now) + ', Teamcraft' : 'opens ' + etClock(w.opensAt) + ' Eorzea time, in ' + realDur(w.opensAt - now);
+    // R7 (sixth round): the start times are the game's; the length of a window is Teamcraft's figure, not yet proved against the game's own sheet. L8: its source is said once per screen (WINDOW_SRC), not on each row
+    return w.open ? 'open now, closes ' + etClock(w.closesAt) + ' Eorzea time, in about ' + realDur(w.closesAt - now) : 'opens ' + etClock(w.opensAt) + ' Eorzea time, in ' + realDur(w.opensAt - now);
   }
   // R2: the window is the shown (chosen) spot's own; the engine's merged-free `timed` only stands in for data without spots
   // the words " Eorzea time" are a span of their own: a phone's row drops them (the minutes to the window say when it is) and the opened row has the whole sentence
-  function windowHtml(t) { return esc(t).replace(/(, closes [0-9:]+)( Eorzea time)/, '<span class="cl">$1<span class="et">$2</span></span>').replace(' Eorzea time', '<span class="et"> Eorzea time</span>'); } // a phone's row keeps "open now, in about N min, Teamcraft"; the closing clock is in the opened row
+  function windowHtml(t) { var h = esc(t), c = h.replace(/(, closes )([0-9:]+)( Eorzea time, )/, '$1<span class="cl">$2<span class="et">$3</span></span>').replace(/\bin (about )/, 'in <span class="ab">$1</span>'); return c !== h ? c : h.replace(' Eorzea time', '<span class="et"> Eorzea time</span>'); } // L8: a phone's row keeps "open now, closes in about N min"; the closing clock is in the opened row
+  var WINDOW_SRC = ' Window length from Teamcraft data.';
   function windowRow(ln, now, timed) {
     timed = timed === undefined ? ln.timed : timed;
     if (!timed) return '';
@@ -1036,7 +1037,7 @@
   // the row's own form of spotText: the same words, in parts so that a phone can drop the node's name and the aetheryte and keep the level, the zone and the position whole
   function spotHtml(s) {
     var pos = s[4] > 0 || s[5] > 0, zone = s[3] || '', nm = spotName(s);
-    var place = pos ? esc(zone) + '<span class="sp-xy"> (X ' + +s[4] + ', Y ' + +s[5] + ')</span>' : esc('No map position in the game data' + (zone ? ' · ' + zone : ''));
+    var place = pos ? esc(zone) + '<span class="sp-xy"> (X ' + +s[4] + ', Y ' + +s[5] + ')</span><span class="sp-xyc"> ' + +s[4] + ', ' + +s[5] + '</span>' : esc('No map position in the game data' + (zone ? ' · ' + zone : ''));
     var ae = pos && s[6] && DATA.aetherytes && DATA.aetherytes[s[6]];
     return 'Lv. ' + s[2] + (nm ? '<span class="sp-n"> ' + esc(nm) + '</span>' : '') + ' · ' + place + (ae ? '<span class="sp-a"> · ' + esc(ae) + '</span>' : '');
   }
@@ -1292,7 +1293,7 @@
       blocks += '<section class="gsec ol-chap-wrap" data-sec="' + id + '">' + chapHtml({ num: num, id: id, label: def[1], open: open, n: n, role: SEC_ROLE[id], word: id === 'left' ? 'Left over' : 'Left', outline: id === 'earn' || id === 'have' || id === 'left', instr: num === 1 ? 'get' : '', sub: id === 'earn' ? curTotalsHtml(V, sums, 'head') : num === 1 ? curTotalsHtml(V, sums, 'first') : '' }) + (open ? (id === 'left' ? ledgerHtml(rows) : rows) + more : '') + '</section>';
     });
     if (!shown) h += '<p class="muted empty-line"><span class="ring" aria-hidden="true"></span>Nothing left to get.</p>';
-    return h + blocks + '<p class="muted fine">You type what you have. This app never reads the game.</p>';
+    return h + blocks + '<p class="muted fine">You type what you have. This app never reads the game.' + (blocks.indexOf('w-window') >= 0 ? WINDOW_SRC : '') + '</p>';
   }
   function craftTab(V, sums) {
     var h = '', groups = [], any = false;
@@ -1400,7 +1401,7 @@
       '<div class="lfield"><span>Steps</span>' + (sids.length ? '<div class="stepname">' + sids.map(function (s) { return '<div>' + esc(steps[s].name) + '</div>'; }).join('') + '</div>' : '') +
       (sids.length ? '<p class="fine steps-note">A step’s figures are its share of ' + esc(V.char) + '’s plan and can move between steps and lists; the totals for ' + esc(V.char) + ' never go up when you remove something.</p>' : '') + '<div class="add-step"><label class="lfield"><span>New step</span><input type="text" data-f="stepname" maxlength="60" value="' + esc(draftOf('stepname')) + '"></label>' + '<button type="button" class="btn lbtn-o" data-act="addstep">Add a step</button></div></div>' +
       '<div class="switch-row"><button type="button" class="swb" data-act="hide" aria-pressed="' + (SH.view.hide ? 'true' : 'false') + '">Hide completed<span class="swv">' + (SH.view.hide ? 'On' : 'Off') + '</span><span class="sw" aria-hidden="true"></span></button></div>' +
-      placeSelect() + '<p class="acts-row">' + lk('Order of ways', 'sheet', ' aria-expanded="false"') + lk('High quality for every material of all of ' + V.char + '’s lists', 'hq-all', ' title="' + esc(hqTodo(V).length ? hqTodo(V).length + ' material' + (hqTodo(V).length === 1 ? '' : 's') + ' of ' + V.char + '’s lists can be made in high quality and are not set yet; one Undo takes it all back' : 'Every material that can be made in high quality is set already') + '"') + '</p>';
+      placeSelect() + '<p class="acts-row">' + (SH.undo.length ? lk('Undo last change', 'undo', ' data-i="0" title="' + esc(SH.undo[0].label) + '"') : '') + lk('Order of ways', 'sheet', ' aria-expanded="false"') + lk('High quality for every material of all of ' + V.char + '’s lists', 'hq-all', ' title="' + esc(hqTodo(V).length ? hqTodo(V).length + ' material' + (hqTodo(V).length === 1 ? '' : 's') + ' of ' + V.char + '’s lists can be made in high quality and are not set yet; one Undo takes it all back' : 'Every material that can be made in high quality is set already') + '"') + '</p>';
     return sheetHtml('List settings', 'settings-sheet', body, '<button type="button" class="lbtn-p big" data-act="sheet-close">Done</button>');
   }
   function pricesSheet() { return sheetHtml('Market prices', 'settings-sheet', placeSelect(), '<button type="button" class="lbtn-p big" data-act="sheet-close">Done</button>'); }
@@ -1558,10 +1559,26 @@
         return '<li><span>' + esc(e.label) + '</span> ' + lk('Undo', 'undo', ' data-i="' + (i + 1) + '" aria-label="Undo: ' + esc(e.label) + '"') + '</li>';
       }).join('') + '</ul></details>';
     }
-    var wasOpen = statusEl.querySelector('.lists-earlier[open]');
-    statusEl.className = 'lists-status' + (err ? ' err' : '') + (h ? '' : ' empty');
+    var wasOpen = statusEl.querySelector('.lists-earlier[open]'), wasFaded = statusEl.classList.contains('faded'), same = h === lastStatus && u === lastUndo;
+    lastStatus = h; lastUndo = u;
+    statusEl.className = 'lists-status' + (err ? ' err' : '') + (h ? '' : ' empty') + (same && wasFaded ? ' faded' : '');
     statusEl.innerHTML = h;
     if (wasOpen) { var d = statusEl.querySelector('.lists-earlier'); if (d) d.open = true; }
+    if (!same) armFade(h && !err);
+  }
+  // L8: the status line (and its Undo) fades 6 seconds after the last change; it stays while the pointer is on it or the focus is in it, and an error stays until the next change.
+  // Undo is still offered in List settings ("Undo last change").
+  var FADE_MS = 6000, fadeTimer = 0, lastStatus = '', lastUndo = null;
+  function armFade(on) {
+    clearTimeout(fadeTimer); statusEl.classList.remove('faded');
+    if (!on) return;
+    (function wait(ms) {
+      fadeTimer = setTimeout(function () {
+        var d = statusEl.querySelector('.lists-earlier[open]');
+        if (statusEl.matches(':hover') || statusEl.contains(document.activeElement) || d) return wait(1500);
+        statusEl.classList.add('faded');
+      }, ms);
+    })(FADE_MS);
   }
   // the new list is a sheet of the kit (its fields are the purpose fields of a create step); "Create" is its one primary
   function newSheet() {
