@@ -482,3 +482,5 @@ Tests: add Titanium Ingot, Titanium Nugget and Darksteel Nugget (several recipes
 LE-RC1: choosing each recipe in turn changes the totals to that recipe's walk; LE-RC2: an unknown or removed recipe id
 falls back to the default and is kept as stored (never deleted). A browser check in P13 picks a recipe and reads the
 totals.
+
+Stored in ways[owner.item].recipe only (decided 2026-12-01): one recipe per owner and item across lists; targets[].recipe unchanged.

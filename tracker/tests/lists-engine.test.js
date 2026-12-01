@@ -418,6 +418,50 @@ test('LE-C1 currency totals: one figure per currency, no sum across currencies, 
   assert.deepEqual(L.currencyTotals(D, plan([])), {});
 });
 
+// ---- P5a (docs/lists-rebuild-spec.md section 11): the recipe choice is stored in ways[owner.item].recipe
+test('LE-RC1 recipesFor lists every recipe; setting ways.recipe to each in turn changes the totals to that recipe\'s walk (wanted item and intermediate)', () => {
+  const CF = 'craft gather vendor trade market', data = clone(D);
+  data.recipes[1099] = [101, 1, 2, 30, 0, clone(data.recipes[1001][5]), data.recipes[1001][6]]; // a second job, the same ingredients as 1001
+  const rs = L.recipesFor(data, 101);
+  assert.deepEqual(rs.map((r) => [r.id, r.job, r.level, r.yield]), [[1001, 1, 10, 1], [1003, 1, 20, 2], [1099, 2, 30, 1]], 'lowest level first');
+  assert.deepEqual(rs.map((r) => r.same), [[1099], [], [1001]], 'the flag: same ingredients as another recipe');
+  assert.deepEqual(rs[1].ingredients, [[103, 3]]);
+  assert.deepEqual(L.recipesFor(data, 103), []); assert.deepEqual(L.recipesFor(data, 999999), []);
+  const walk = (rid, qty) => { const r = data.recipes[rid], c = Math.ceil(qty / r[1]); return r[5].map((g) => [g[0], c * g[1]]); };
+  const own = (p, item) => Object.values(p.lines).find((ln) => ln.item === item);
+  // a wanted item: 2 of Iron Ingot
+  for (const rid of [1001, 1003, 1099]) {
+    const p = plan([list('A', [T('a', 101, 2)])], { order: CF, ways: { 101: { recipe: rid } } }, data);
+    assert.deepEqual([own(p, 101).by, own(p, 101).recipe], ['craft', rid]);
+    for (const [m, n] of walk(rid, 2)) assert.equal(line(p, m).need, n, 'recipe ' + rid + ' asks ' + n + ' of ' + m);
+    for (const m of [104, 103].filter((m) => !walk(rid, 2).some((g) => g[0] === m))) assert.ok(!line(p, m), 'recipe ' + rid + ' does not ask for ' + m);
+  }
+  assert.equal(own(plan([list('A', [T('a', 101, 2)])], { order: CF }, data), 101).recipe, 1001, 'no choice: the lowest level');
+  // an intermediate: Grand Widget needs 2 of Iron Ingot and 3 of 103 itself
+  for (const rid of [1001, 1003, 1099]) {
+    const p = plan([list('A', [T('a', 100, 1)])], { order: CF, ways: { 101: { by: 'craft', recipe: rid } } }, data);
+    assert.equal(line(p, 101).recipe, rid);
+    for (const [m, n] of walk(rid, 2)) assert.equal(line(p, m).need, n + (m === 103 ? 3 : 0));
+    assert.equal(!!line(p, 104), rid !== 1003);
+  }
+  // targets[].recipe on an ordinary wanted item keeps its meaning: it does not choose the recipe
+  const t = plan([list('A', [T('a', 101, 2, { recipe: 1003 })])], { order: CF }, data);
+  assert.equal(own(t, 101).recipe, 1001); assert.equal(Object.keys(t.lines).some((k) => k.startsWith('101|normal|1003')), false);
+});
+
+test('LE-RC2 an unknown, removed or foreign recipe id in ways falls back to the default and is kept as stored (never deleted)', () => {
+  const CF = 'craft gather vendor trade market', def = plan([list('A', [T('a', 101, 2)])], { order: CF });
+  for (const bad of [999999, 1000, 1010, -5, 'x']) { // not in the data, another item's recipes, not a number
+    const input = inp([list('A', [T('a', 101, 2)])], { order: CF, ways: { 101: { recipe: bad } } }), snap = JSON.stringify(input), p = L.plan(D, input);
+    assert.equal(JSON.stringify(input), snap, 'the stored way is left as it is: ' + bad);
+    assert.equal(JSON.stringify(p.lines), JSON.stringify(def.lines), 'the plan is the default plan for ' + bad);
+  }
+  const data = clone(D); delete data.recipes[1003]; // removed from the data while the item keeps another recipe
+  const p2 = plan([list('A', [T('a', 101, 2)])], { order: CF, ways: { 101: { recipe: 1003 } } }, data);
+  assert.equal(Object.values(p2.lines).find((ln) => ln.item === 101).recipe, 1001);
+  assert.deepEqual(L.recipesFor(data, 101).map((r) => r.id), [1001]);
+});
+
 // ---- R2: the chosen spot of a gather row (docs/lists-redteam.md, the owner's answer 1A) ----
 {
   const sp = (level, zone, hours, minutes) => [0, 1, level, zone, 10, 10, 5, hours || 0, minutes || 0, 0, 0];

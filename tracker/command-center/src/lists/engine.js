@@ -146,6 +146,20 @@
     return { by: r.by, why: r.why, recipe: r.recipe, offer: r.offer };
   };
 
+  // P5a: every recipe of an item, the default first (lowest level, then lowest id): { id, job, level, yield, ingredients: [[item, amount]...],
+  // same: [ids of the other recipes with the same ingredients] }. Nothing for an item that has no recipe. The player's choice is stored in
+  // ways[owner.item].recipe, which LISTS.plan already follows (an unknown or foreign id falls back to the default).
+  L.recipesFor = function (data, itemId) {
+    var ids = (index(data).ofItem[+itemId] || EMPTY), key = {}, out = [], i, j;
+    function k(rid) { return JSON.stringify(data.recipes[rid][5].map(function (g) { return [g[0], g[1]]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; })); }
+    for (i = 0; i < ids.length; i++) key[ids[i]] = k(ids[i]);
+    for (i = 0; i < ids.length; i++) {
+      var r = data.recipes[ids[i]], same = [];
+      for (j = 0; j < ids.length; j++) if (j !== i && key[ids[j]] === key[ids[i]]) same.push(ids[j]);
+      out.push({ id: ids[i], job: r[2], level: r[3], yield: r[1], ingredients: r[5].map(function (g) { return [g[0], g[1]]; }), same: same });
+    }
+    return out;
+  };
   // The ways an item has in one quality, in the default order (stored recipe optional), and its offers: the page's lists of choices (R6).
   L.waysFor = function (data, itemId, quality, storedRecipe) {
     var ctx = makeCtx(data, {}), item = +itemId, q = quality === 'hq' ? 'hq' : 'normal', w = { recipe: storedRecipe };

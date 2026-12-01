@@ -29,7 +29,7 @@ const MAX_FIXTURE_BYTES = 600 * 1000; // pinned.json and current.json together
 const CRAFT_FIRST = 'craft gather vendor trade market';
 const JOBS = ['CRP', 'BSM', 'ARM', 'GSM', 'LTW', 'WVR', 'ALC', 'CUL'];
 const NAMED = ['Archeo Kingdom Partisan', 'Rarefied Claro Walnut Fishing Rod', 'Wind Crystal', 'Sungilt Aethersand', 'Skysteel Ingot',
-  'Shark-class Bow', 'Adamantite Ore', 'Mythril Bolt', 'Carnage Sword'];
+  'Shark-class Bow', 'Adamantite Ore', 'Mythril Bolt', 'Carnage Sword', 'Titanium Ingot', 'Titanium Nugget', 'Darksteel Nugget'];
 // Keys the committed fixtures may hold (LP-1). Row keys are Teamcraft's own names.
 const ALLOWED_TOP = ['snapshot', 'commit', 'date', 'files', 'closure', 'data'];
 const ALLOWED_ROW = {
