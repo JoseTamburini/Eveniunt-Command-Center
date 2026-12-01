@@ -5828,6 +5828,13 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
     const lOpen = async (loc) => { const o = loc.locator('[data-act=row]').first(); if ((await o.getAttribute('aria-expanded')) === 'false') await o.click({ position: { x: 6, y: 6 } }); return loc; };
     // the opened row's fold "More for this item" holds the less-used controls (Get it by, Made all, Bought it, Mark done, Order of ways, Copy name, Remove ...): open the row, then the fold
     const lMore = async (loc) => { await lOpen(loc); const f = loc.locator('[data-act=edit]').first(); if ((await f.count()) && (await f.getAttribute('aria-expanded')) === 'false') await f.click(); return loc; };
+    // batch C (U14, D7): "Combined view", "In combined view" and "Remove list" are in the "Manage lists" sheet of Your lists; lManage opens it, lManageDone closes it
+    const lManage = async (pg) => { if (!(await pg.locator('.lsheet.manage-sheet').count())) { await pg.click('[data-act=manage]'); await pg.waitForSelector('.lsheet.manage-sheet'); } return pg.locator('.manage-sheet'); };
+    const lManageDone = (pg) => lSetDone(pg);
+    // the combined view of one character (its name as the sheet shows it): the sheet's button, which closes the sheet
+    const lCombined = async (pg, who) => { const sh = await lManage(pg); await (who ? sh.locator('.mg-char', { hasText: who }) : sh.locator('.mg-char').first()).locator('[data-act=combined]').click(); };
+    // tick (or untick) a list by name in the sheet; the sheet stays open
+    const lTick = async (pg, name, on) => { const sh = await lManage(pg); const b = sh.locator('.mg-list', { hasText: name }).first().locator('[data-f=tick]'); await (on === false ? b.uncheck() : b.check()); };
     const lCloseRows = async (pg) => { const o = pg.locator('.lr.open [data-act=row]'); if (await o.count()) await o.first().click({ position: { x: 6, y: 6 } }); };
     const lShowNotice = async (pg) => { const o = pg.locator('.patch-notice [data-act=notice]'); if ((await o.count()) && (await o.getAttribute('aria-expanded')) === 'false') await o.click(); };
     const lSetDone = async (pg) => { if (await pg.locator('.lsheet').count()) { await pg.keyboard.press('Escape'); await pg.waitForSelector('.lsheet', { state: 'detached' }); } };
@@ -5903,7 +5910,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       await a.evaluate(() => window.__lists.reload()); await b.evaluate(() => window.__lists.reload());
       // (2) a stale edit inside a removed list
       await b.evaluate(() => window.__lists.hold(true));
-      await a.click('[data-act=back]'); await a.click('.list-card [data-act=more]'); await a.click('[data-act=ask-remove-list]'); await a.click('[data-act=remove-list]'); await lSettle(a);
+      await a.click('[data-act=back]'); await lManage(a); await a.click('.mg-list [data-act=ask-remove-list]'); await a.click('[data-act=remove-list]'); await lSettle(a); await lManageDone(a);
       ck.listGone = Object.keys((await lStored(a)).lists).length === 0;
       const frozen = JSON.stringify(await lStored(b));
       await lType(b, 100, 'qty', 9);
@@ -5916,7 +5923,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       await b.evaluate(() => window.__lists.reload()); await b.waitForSelector('.list-card'); await lOpenFirst(b);
       await b.evaluate(() => window.__lists.hold(true));
       await lType(a, 100, 'qty', 8);
-      await (await lOpen(lRow(b, 100))).locator('[data-act=ask-remove]').click(); await (await lOpen(lRow(b, 100))).locator('[data-act=remove]').click(); await lSettle(b);
+      await (await lMore(lRow(b, 100))).locator('[data-act=ask-remove]').click(); await (await lMore(lRow(b, 100))).locator('[data-act=remove]').click(); await lSettle(b);
       const note3 = await lNote(b), after3 = await lStored(b);
       ck.staleRemovalRefused = note3.includes('Not saved on this device: This was changed on another device or in another tab, so it was not removed.') && lQty(after3, 100) === 8;
       ck.noErrors = real(errors).length === 0 && external.length === 0;
@@ -5934,7 +5941,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       const ck = {};
       await lMake(a, 'Buying'); await lAdd(a, 'mythril', 130, 3);
       await b.evaluate(() => window.__lists.reload()); await b.waitForSelector('.list-card'); await lOpenFirst(b);
-      const buyOne = async (p) => { await (await lOpen(lRow(p, 130))).locator('[data-act=ask-bought]').click(); await (await lOpen(lRow(p, 130))).locator('[data-f=boughtn]').fill('1'); await (await lOpen(lRow(p, 130))).locator('[data-act=bought]').click(); await lSettle(p); };
+      const buyOne = async (p) => { await (await lMore(lRow(p, 130))).locator('[data-act=ask-bought]').click(); await (await lMore(lRow(p, 130))).locator('[data-f=boughtn]').fill('1'); await (await lMore(lRow(p, 130))).locator('[data-act=bought]').click(); await lSettle(p); };
       await buyOne(a);
       ck.bought1 = (await lStored(a)).have['u.130'].nq === 1;
       ck.offers = (await a.locator('[data-act=rest]').count()) >= 1;
@@ -6089,17 +6096,17 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       const ck = {};
       await lSeedLists(page, [{ name: 'First', charId: 'c1', items: [[103, 4]], have: { 103: 4 } }, { name: 'Second', charId: 'c1', items: [[103, 2]] }, { name: 'Third', charId: 'c1', items: [[103, 3]] }, { name: 'Other', charId: 'c2', items: [[103, 1]] }]);
       if (await page.locator('[data-act=back]:visible').count()) await page.click('[data-act=back]'); await page.waitForSelector('.list-card');
-      const box = (name) => page.locator('.list-card', { hasText: name }).locator('[data-f=tick]');
-      await box('Second').check(); await lSettle(page); await box('Third').check(); await lSettle(page);
+      const box = (name) => page.locator('.manage-sheet .mg-list', { hasText: name }).locator('[data-f=tick]'); // the ticks are in the "Manage lists" sheet
+      await lManage(page); await box('Second').check(); await lSettle(page); await box('Third').check(); await lSettle(page);
       ck.otherCharDisabled = await box('Other').isDisabled() && !(await box('First').isDisabled()) && /Each character has its own stock\./.test(await page.locator('#view').textContent());
       ck.tickStored = (await lStored(page)).prefs.combined && Object.keys((await lStored(page)).prefs.combined).length === 2;
-      await page.locator('.lists-group', { hasText: 'Character c1' }).locator('[data-act=combined]').click(); await page.waitForSelector('.tab[data-tab=get]');
+      await lCombined(page, 'Character c1'); await page.waitForSelector('.tab[data-tab=get]');
       await lOpenAll(page);
       let secs = await lSecs(page), row = (secs.gather || []).filter((r) => r.item === 103)[0];
       ck.heldFor = !!row && row.have === '4' && row.of === 'of 5' && /4 held for “First”/.test(row.text) && /^(Gather|Open|Later)$/.test(row.word); // batch B: the box holds the typed stock, "of 5" is the need, the block's one word is Gather, Open or Later
       // all three ticked: nothing is held, and the stock is offered once
-      await page.click('[data-act=back]'); await box('First').check(); await lSettle(page);
-      await page.locator('.lists-group', { hasText: 'Character c1' }).locator('[data-act=combined]').click(); await page.waitForSelector('.tab[data-tab=get]'); await lOpenAll(page);
+      await page.click('[data-act=back]'); await lManage(page); await box('First').check(); await lSettle(page);
+      await lCombined(page, 'Character c1'); await page.waitForSelector('.tab[data-tab=get]'); await lOpenAll(page);
       secs = await lSecs(page); row = (secs.gather || []).filter((r) => r.item === 103)[0];
       ck.noTwice = !!row && row.have === '4' && row.of === 'of 9' && !/held for/.test(row.text) && /^(Gather|Open|Later)$/.test(row.word);
       // a way chosen on a combined row is the character's way: the single lists show it
@@ -6108,8 +6115,8 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       await page.click('[data-act=back]'); await page.locator('.list-card', { hasText: 'Second' }).locator('[data-act=open]').click(); await lTab(page, 'get'); await lOpenAll(page);
       ck.singleShows = lItemsIn(await lSecs(page), 'market').includes(103) && !lItemsIn(await lSecs(page), 'gather').includes(103);
       // fewer than two ticked: the empty state
-      await page.click('[data-act=back]'); await box('First').uncheck(); await lSettle(page); await box('Third').uncheck(); await lSettle(page);
-      await page.locator('.lists-group', { hasText: 'Character c1' }).locator('[data-act=combined]').click();
+      await page.click('[data-act=back]'); await lManage(page); await box('First').uncheck(); await lSettle(page); await box('Third').uncheck(); await lSettle(page);
+      await lCombined(page, 'Character c1');
       ck.emptyState = /Tick two or more lists of one character\./.test(await page.locator('#view').textContent());
       ck.noErrors = real(errors).length === 0 && external.length === 0;
       record('C152', 'Lists page, combined view: only one character\'s lists can be ticked; a subset shows "held for" an unticked earlier list and offers the stock once; a "Get it by" change made there shows in the single lists; fewer than two ticked shows the empty state',
@@ -6458,7 +6465,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         const s2 = await lStored(page);
         ck.removed = (await card.count()) === 0 && Object.keys(s2.targets).join() === K + '.t3cccccccccc' && !!s2.lists[K] && (await page.locator('[data-act=undo]').count()) === 0;
         page = await fresh();
-        await page.locator('.list-card').first().locator('[data-act=more]').click(); await page.locator('.list-card').first().locator('[data-act=ask-remove-list]').click(); await page.locator('.list-card').first().locator('[data-act=remove-list]').click(); await lSettle(page);
+        await lManage(page); await page.locator('.mg-list').first().locator('[data-act=ask-remove-list]').click(); await page.locator('.mg-list').first().locator('[data-act=remove-list]').click(); await lSettle(page);
         await page.reload(); await lReady(page);
         ck.noLists = /No lists yet/.test(await page.locator('#view').textContent()) && (await card.count()) === 1 && /Iron Ingot × 2/.test(await card.textContent());
         ck.noErrors = errs.every((c) => real(c.errors).length === 0 && c.external.length === 0);
@@ -6786,10 +6793,10 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       });
       await lOpenList(page, 'NoRecipe', 'wanted');
       const row = await lRow(page, 103).textContent();
-      ck.needShown = /need 2,/.test(row) && !/crafted 0 of 2,/.test(row);
+      ck.needShown = (await lRow(page, 103).locator('.hv .of').textContent()).replace(/\s+/g, ' ').trim() === 'of 2' && !/0 of 2 crafted/.test(row); // batch C: the need is the have group's "of 2" (a recipe that cannot be crafted keeps the box), not a crafted bar
       ck.flagKept = await page.evaluate(() => Object.values(window.__lists.section().targets).some((t) => t.item === 103 && t.make === true && t.recipe === 0 && t.qty === 2));
       ck.noErrors = real(errors).length === 0 && external.length === 0;
-      record('C176', 'Lists page, a must-craft wanted item with no usable recipe (recipe 0) shows its actual need from the plan, not "crafted 0 of 2", and keeps its stored setting',
+      record('C176', 'Lists page, a must-craft wanted item with no usable recipe (recipe 0) shows its actual need from the plan as "of 2" beside the have box, not "crafted 0 of 2", and keeps its stored setting',
         Object.values(ck).every(Boolean), { ck, row, errors: real(errors), external });
       void server;
     });
@@ -7069,9 +7076,9 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       ck.looped = (secs.other || []).some((r) => r.item === 150 && /Self Knot needs itself; Self Knot is listed under Other\./.test(r.text));
       await (await lMore(page.locator('.get-row[data-item="100"]'))).locator('[data-f=way]').selectOption('');  await lSettle(page);
       // the combined view
-      await page.click('[data-act=back]'); await page.locator('.list-card', { hasText: 'Select two' }).locator('[data-f=tick]').check(); await lSettle(page);
-      await page.locator('.list-card', { hasText: 'Select' }).first().locator('[data-f=tick]').check(); await lSettle(page);
-      await page.locator('.lists-group').first().locator('[data-act=combined]').click(); await page.waitForSelector('.tab[data-tab=craft]');
+      await page.click('[data-act=back]'); await lTick(page, 'Select two'); await lSettle(page);
+      await lTick(page, 'Select'); await lSettle(page);
+      await lCombined(page); await page.waitForSelector('.tab[data-tab=craft]');
       await lTab(page, 'craft');
       ck.combinedSelect = (await (await lMore(page.locator('.craft-row[data-item="100"]'))).locator('[data-f=way]').count()) === 1;
       await (await lMore(page.locator('.craft-row[data-item="100"]'))).locator('[data-f=way]').selectOption('market'); await lSettle(page);
@@ -7793,8 +7800,8 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       await lTab(page, 'get'); await lSet(page); await page.click('[data-act=sheet]'); await page.waitForSelector('.order-sheet'); await shot('sheet'); await page.click('[data-act=sheet]');
       // the combined view of the two lists
       await page.click('[data-act=back]'); await page.waitForSelector('.list-card');
-      const ticks = page.locator('[data-f=tick]'); for (let i = 0; i < await ticks.count(); i++) await ticks.nth(i).check();
-      await page.click('[data-act=combined]'); await page.waitForSelector('.lists-tabs'); await lOpenAll(page); await shot('combined');
+      await lManage(page); const ticks = page.locator('.manage-sheet [data-f=tick]'); for (let i = 0; i < await ticks.count(); i++) await ticks.nth(i).check();
+      await page.click('.manage-sheet [data-act=combined]'); await page.waitForSelector('.lists-tabs'); await lOpenAll(page); await shot('combined');
       // from the crafting log
       const ids = await page.evaluate(() => window.__lists.data().log[2][0][1]);
       await page.goto('about:blank'); await page.goto(ROOT5 + 'lists/#from=2.' + ids[0]); await lReady(page); await page.waitForSelector('.log-screen, .list-card, .lists-empty'); await page.waitForTimeout(300);
@@ -7970,14 +7977,14 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       const info = await page.evaluate(() => { const D = window.__lists.data(), p = window.__lists.plan('c2', true), mats = LISTS.materialsOf(D, p), hq = (i) => !!(D.items[i][1] & 2) && Object.keys(D.recipes).some((r) => D.recipes[r][0] === i && (D.recipes[r][6] & 1)); const crafts = Object.values(p.lines).filter((l) => l.by === 'craft' && l.crafts > 0).map((l) => l.item); return { crafts, ok: crafts.filter((i) => mats[i] && hq(i)), no: crafts.filter((i) => !(mats[i] && hq(i))), all: Object.keys(mats).map(Number).filter(hq).sort((a, b) => a - b) }; });
       ck.haveBoth = info.ok.length >= 3 && info.no.length >= 3;
       const box = (it) => page.locator('.craft-row[data-item="' + it + '"] [data-f=hqway]');
-      const shown = async (it) => { const r = page.locator('.craft-row[data-item="' + it + '"]').first(); await lOpen(r); const n = await box(it).count(); await lCloseRows(page); return n; };
+      const shown = async (it) => { const r = page.locator('.craft-row[data-item="' + it + '"]').first(); await lMore(r); const n = await box(it).count(); await lCloseRows(page); return n; };
       const offered = []; for (const it of info.ok) offered.push(await shown(it));
       const refused = []; for (const it of info.no) refused.push(await shown(it));
       ck.onlyHqAble = offered.every((n) => n === 1) && refused.every((n) => n === 0);
       let keys = [], u = []; if (ck.haveBoth && ck.onlyHqAble) { // R5: without the choice in the drawers the steps below are skipped and the false values above are the failure
       // one material, ticked and undone
       const it = info.ok[0], before = JSON.stringify(await lStored(page));
-      const r1 = page.locator('.craft-row[data-item="' + it + '"]').first(); await lOpen(r1);
+      const r1 = page.locator('.craft-row[data-item="' + it + '"]').first(); await lMore(r1);
       await box(it).check(); await lSettle(page);
       const st1 = await lStored(page), note1 = await lNote(page);
       ck.stored = JSON.stringify(Object.keys(st1.ways)) === JSON.stringify(['c2.' + it]) && st1.ways['c2.' + it].hq === true && /Needed high quality for /.test(note1) && /Undo/.test(note1);
@@ -8016,15 +8023,27 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       ck.books110 = maps.n === 110 && Object.keys(maps.t).length === 110 && exact.length === 110;
       await lSeedTracker(page, { ticks: { c1: {}, c2: {} }, excl: { c1: {}, c2: {} }, vals: { c1: {}, c2: {} }, avail: {}, settings: {} });
       await lSeedLists(page, [{ name: 'Gear', charId: 'c1', items: r3Gear.map((i) => [i, 1]) }, { name: 'Nobody', items: r3Gear.map((i) => [i, 1]) }]);
-      const facts = () => page.evaluate(() => { const D = window.__lists.data(); return [...document.querySelectorAll('.craft-row')].map((r) => { const rid = window.__lists.plan(r.dataset.owner, true).lines[r.dataset.lk].recipe, rc = D.recipes[rid], bk = D.books[rid]; return { rid, want: { book: bk ? D.bookNames[bk] : null, expert: !!(rc[6] & 2), spec: !!(rc[6] & 4), stars: rc[4] }, got: { book: (r.querySelector('.rs-book') || {}).textContent || null, expert: !!r.querySelector('.rs-expert'), spec: !!r.querySelector('.rs-spec'), stars: r.querySelector('.rs-stars') ? parseInt(r.querySelector('.rs-stars').textContent, 10) : 0 }, warn: !!r.querySelector('.lstamp.warn'), text: r.textContent.replace(/\s+/g, ' ') }; }); });
-      await lOpenList(page, 'Gear', 'craft'); ck.warnShown = await page.waitForFunction(() => !!document.querySelector('.craft-row .lstamp.warn'), null, { timeout: 15000 }).then(() => true, () => false); // R5: no warning shown is a false value; the steps that need it are skipped
+      // batch C (U12): the book, Expert, Specialist and stars are no stamps beside the name; each row's opened sentence (.rfacts) says them, so every row is opened (and closed) here; a missing book is the block "Book" and the facts line begins "Book not ticked: <book>"
+      const facts = () => page.evaluate(() => {
+        const D = window.__lists.data(), rowOf = (k) => [...document.querySelectorAll('.craft-row')].filter((r) => r.dataset.lk === k)[0], out = [];
+        [...document.querySelectorAll('.craft-row')].map((r) => r.dataset.lk).forEach((k) => {
+          let r = rowOf(k); const rid = window.__lists.plan(r.dataset.owner, true).lines[k].recipe, rc = D.recipes[rid], bk = D.books[rid];
+          const blk = (r.querySelector('.lr > .ol-sb') || {}).textContent, bf = r.querySelector('.bk-f'), l2 = (r.querySelector('.who .l2') || {}).textContent || '', closed = r.textContent.replace(/\s+/g, ' ');
+          r.querySelector('[data-act=row]').click(); r = rowOf(k);
+          const rf = r.querySelector('.rfacts'), parts = rf ? rf.textContent.replace(/\.$/, '').split('. ') : [], bookPart = parts.map((x) => (/^Needs (.+)$/.exec(x) || /^(.+) is not ticked for /.exec(x) || [])[1]).filter(Boolean)[0] || null, starPart = parts.map((x) => /^(\d+) stars?$/.exec(x)).filter(Boolean)[0];
+          out.push({ rid, want: { book: bk ? D.bookNames[bk] : null, expert: !!(rc[6] & 2), spec: !!(rc[6] & 4), stars: rc[4] }, got: { book: bookPart, expert: parts.includes('Expert recipe'), spec: parts.includes('Specialist recipe'), stars: starPart ? +starPart[1] : 0 }, warn: !!bf && /^Book/.test(String(blk).trim()) && l2.indexOf('Book not ticked:') === 0, text: closed });
+          r.querySelector('[data-act=row]').click();
+        });
+        return out;
+      });
+      await lOpenList(page, 'Gear', 'craft'); ck.warnShown = await page.waitForFunction(() => !!document.querySelector('.craft-row .bk-f'), null, { timeout: 15000 }).then(() => true, () => false); // R5: no warning shown is a false value; the steps that need it are skipped
       let f = []; if (ck.warnShown) {
       f = await facts();
       const same = (x) => x.want.book === x.got.book && x.want.expert === x.got.expert && x.want.spec === x.got.spec && x.want.stars === x.got.stars;
       ck.stamps = f.length >= 6 && f.every(same) && f.filter((x) => x.want.book === 'Master Leatherworker XII').length >= 6 && f.some((x) => x.want.stars > 0);
       const bookRows = f.filter((x) => x.want.book);
       ck.warns = bookRows.length >= 6 && bookRows.every((x) => x.warn) && f.every((x) => x.warn === !!x.want.book);
-      ck.warnNamesBook = await page.evaluate(() => { const st = [...document.querySelectorAll('.craft-row .lstamp.warn')], l2 = [...document.querySelectorAll('.craft-row .bk-l3')]; return st.length >= 6 && l2.length === st.length && l2.every((e) => /^Book not ticked: Master [A-Za-z]+ [IVXL]+$/.test(e.textContent.trim())) && st.every((e) => /^Book not ticked$/.test(e.textContent.trim()) && /^Master [A-Za-z]+ [IVXL]+$/.test(e.closest('.rst-dsk').querySelector('.rs-book').textContent.trim())); }); // R7: the warning says which book (a phone's row names it in its own short line under the facts; a desktop's stamp stands beside the book's own stamp)
+      ck.warnNamesBook = await page.evaluate(() => { const bf = [...document.querySelectorAll('.craft-row .bk-f')]; return bf.length >= 6 && bf.every((e) => /^Book not ticked: Master [A-Za-z]+ [IVXL]+$/.test(e.textContent.trim()) && e.closest('.l2').textContent.trim().indexOf(e.textContent.trim()) === 0 && /^Book$/.test(e.closest('.lr').querySelector('.ol-sb').textContent.trim())); }); // batch C: the warning is the block "Book" and the first words of the facts, at both widths; no stamp
       const first = page.locator('.craft-row', { hasText: 'Master Leatherworker XII' }).first(); await lOpen(first);
       ck.drawerSays = (await first.locator('.drawer').textContent()).includes('Master Leatherworker XII is not ticked for Alba');
       await lCloseRows(page);
@@ -8032,19 +8051,19 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       const tick = async (ks) => { await page.evaluate(async (keys) => { await CC.transact((raw) => { const d = CC.checkDoc(raw); keys.forEach((k) => { d.modules.tracker.ticks.c1[k] = 1; }); d.updated = Date.now(); return d; }); await window.__lists.reload(); }, ks); };
       const others = [...new Set(bookRows.map((x) => x.want.book))].filter((n) => n !== 'Master Leatherworker XII');
       await tick([key]);
-      await page.waitForFunction(() => ![...document.querySelectorAll('.craft-row')].some((r) => /Master Leatherworker XII/.test(r.textContent) && r.querySelector('.lstamp.warn')), null, { timeout: 15000 });
+      await page.waitForFunction(() => ![...document.querySelectorAll('.craft-row')].some((r) => r.querySelector('.bk-f') && /Master Leatherworker XII/.test(r.querySelector('.bk-f').textContent)), null, { timeout: 15000 });
       f = await facts();
       ck.bookGone = f.filter((x) => x.want.book === 'Master Leatherworker XII').every((x) => !x.warn) && f.filter((x) => x.want.book && x.want.book !== 'Master Leatherworker XII').every((x) => x.warn) && f.every(same);
       await tick(others.map((n) => 'masterbooks:' + entries.find((e) => e.n === n).i));
-      await page.waitForFunction(() => !document.querySelector('.craft-row .lstamp.warn'), null, { timeout: 15000 });
+      await page.waitForFunction(() => !document.querySelector('.craft-row .bk-f'), null, { timeout: 15000 });
       f = await facts();
-      ck.warningGone = f.length >= 6 && f.every((x) => !x.warn) && f.every(same) && !/is not ticked/.test(f.map((x) => x.text).join(' '));
+      ck.warningGone = f.length >= 6 && f.every((x) => !x.warn) && f.every(same) && !/not ticked/.test(f.map((x) => x.text).join(' '));
       // no character: the stamps, no warning, and the Tracker's tick of another character is not read for it
       await lOpenList(page, 'Nobody', 'craft'); f = await facts();
       ck.noCharacter = f.length >= 6 && f.every(same) && f.every((x) => !x.warn);
       }
       ck.noErrors = real(errors).length === 0 && external.every((x) => x.startsWith('https://universalis.app/'));
-      record('C181', 'Lists page, master books (real data): craft rows show the book name, Expert, Specialist and stars from the recipe; "Book not ticked" and "Master Leatherworker XII is not ticked for Alba" until the Tracker\'s tick is set; no character, no warning; 110 of 110 books map to their Tracker entry by exact name',
+      record('C181', 'Lists page, master books (real data; words changed on purpose in batch C, U12): each craft row\'s opened sentence gives the book name, Expert, Specialist and stars from the recipe (no stamp beside the name); a book not ticked is the block "Book" with the facts beginning "Book not ticked: <book>" and the opened row says "Master Leatherworker XII is not ticked for Alba" until the Tracker\'s tick is set; no character, no warning; 110 of 110 books map to their Tracker entry by exact name',
         Object.values(ck).every(Boolean), { ck, mapped: exact.length, sample: f.slice(0, 2), errors: real(errors), external });
       void server;
     });
@@ -8292,7 +8311,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         if (/^(INPUT|SELECT|TEXTAREA|OPTION|SVG|PATH|IMG)$/i.test(e.tagName) || e.matches('.ol-slab')) return; // look B: the answer band's blocks bleed to its edge by design (shared part)
         const cs = getComputedStyle(e); if (cs.overflowX === 'visible' && cs.overflowY === 'visible') return;
         if (cs.textOverflow === 'ellipsis' || /clamp|box/.test(cs.webkitLineClamp + cs.display) && cs.webkitLineClamp !== 'none') return;
-        if (e.scrollWidth > e.clientWidth + 1 && cs.overflowX !== 'auto' && cs.overflowX !== 'scroll') add('clipped', 'text cut at the side: ' + nm(e));
+        if (e.scrollWidth > e.clientWidth + 1 && cs.overflowX !== 'auto' && cs.overflowX !== 'scroll') add('clipped', 'text cut at the side: ' + nm(e) + ' (' + e.scrollWidth + ' > ' + e.clientWidth + '; past the edge: ' + [...e.querySelectorAll('*')].filter((c) => c.getBoundingClientRect().right > e.getBoundingClientRect().right + 1).slice(0, 3).map((c) => nm(c) + ' ' + Math.round(c.getBoundingClientRect().right)).join(', ') + ')');
         if (e.scrollHeight > e.clientHeight + 1 && cs.overflowY !== 'auto' && cs.overflowY !== 'scroll' && cs.overflowY !== 'visible' && e.textContent.trim()) add('clipped', 'text cut at the bottom: ' + nm(e));
       });
       // R7 (sixth round): zone and city sub-heads have room: at least 24 px high, so a face taller than the local one never cuts them (the hosted run failed at 14 px)
@@ -8385,8 +8404,8 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       await page.click('[data-act=settings]'); await page.waitForSelector('.lsheet'); await look('settings');
       await page.click('[data-act=sheet]'); await page.waitForSelector('.order-sheet'); await look('order');
       await page.click('[data-act=sheet]'); await page.waitForSelector('.lsheet', { state: 'detached' });
-      await page.click('[data-act=back]'); await page.waitForSelector('.list-card'); const ticks = page.locator('[data-f=tick]:not([disabled])'); for (let i = 0; i < await ticks.count(); i++) await ticks.nth(i).check(); await lSettle(page);
-      await page.click('[data-act=combined]'); await page.waitForSelector('.lhead.combined'); await lOpenAll(page); await look('combined', { first: true });
+      await page.click('[data-act=back]'); await page.waitForSelector('.list-card'); await lManage(page); const ticks = page.locator('.manage-sheet [data-f=tick]:not([disabled])'); for (let i = 0; i < await ticks.count(); i++) await ticks.nth(i).check(); await lSettle(page);
+      await page.click('.manage-sheet [data-act=combined]'); await page.waitForSelector('.lhead.combined'); await lOpenAll(page); await look('combined', { first: true });
       if (phone) { await lOpen(page.locator('.get-row').first()); out.combinedOpenStamps = await page.evaluate(() => [...document.querySelectorAll('.lr.open .wp2 .role')].filter((e) => e.getBoundingClientRect().width > 0).length); await lCloseRows(page); } // item 1: on a phone a combined row's way stamp is in the facts line of the opened row (a closed row's facts line stays within 96 px)
       await lTab(page, 'craft'); await look('combined-craft', { first: true });
       out.errs = real(c.errors); await c.ctx.close();
@@ -8429,7 +8448,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       RULES.forEach((r) => { ck[r] = w.every((x) => !(x.problems[r] || []).length); });
       ck.screens = w.every((x) => x.screens.length === 21 && x.screens.includes('combined-craft'));
       ck.notVacuous = w.every((x) => x.screens.reduce((n, s) => n + (x.fig[s].icons || 0), 0) >= 20 /* was 40: a closed row now draws one icon (owner ruling Q2); 30 are drawn on a phone, 100 at 1,440 px */ && x.screens.reduce((n, s) => n + (x.fig[s].rows || 0), 0) >= 150);
-      ck.stampsWhereSectionsAreNotByWay = w.every((x) => (/^phone/.test(x.tag) ? x.combinedOpenStamps > 0 : x.fig.combined.stamps > 0) && x.fig['wanted'].stamps > 0);
+      ck.stampsWhereSectionsAreNotByWay = w.every((x) => (/^phone/.test(x.tag) ? x.combinedOpenStamps > 0 : x.fig.combined.stamps > 0) && x.fig['wanted'].stamps === 0); // batch C (U13): a Wanted row carries no way pill beside its name (the way is in the opened row); the combined view still draws them
       ck.noErrors = w.every((x) => x.errs.length === 0 && x.external.every((u) => u.startsWith('https://universalis.app/')));
       // the self-test, at 360 px on To get: break each rule on purpose, the helper must see exactly that rule
       const seen = {};
@@ -8471,7 +8490,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         };
         await lOpenList(page, 'Courtly set', 'get'); await lOpenAll(page); await page.waitForSelector('.gsec[data-sec=crystal] .line-row'); await look('get', { first: true });
         await lOpen(page.locator('.gsec[data-sec=gather] .get-row').first()); await look('get-open');
-        await lCloseRows(page); await lTab(page, 'craft'); await page.waitForSelector('.craft-row .lstamp.warn', { state: 'attached' }); await look('craft', { first: true });
+        await lCloseRows(page); await lTab(page, 'craft'); await page.waitForSelector('.craft-row .bk-f', { state: 'attached' }); await look('craft', { first: true });
         await lOpen(page.locator('.craft-row', { hasText: 'Mastodon Leather' }).first()); await look('craft-open');
         await lCloseRows(page); await lSet(page); await look('settings'); await lSetDone(page);
         await lOpenList(page, 'Vendors', 'get'); await lOpenAll(page); await page.waitForSelector('.gsec[data-sec=vendor] .zone-head', { state: 'attached' }); await look('vendors', { first: true });
@@ -8558,16 +8577,16 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         await lOpenList(page, NAME.slice(0, 20), 'get');
         const list = await tabs();
         ck['a list has its rail or bar ' + tag] = list.n >= 3 && list.shown;
-        const h = await page.evaluate(() => { const e = document.querySelector('.lhead h1'), cs = getComputedStyle(e), lh = parseFloat(cs.lineHeight); return { lines: Math.round(e.getBoundingClientRect().height / lh), clipped: e.scrollWidth > e.clientWidth || e.scrollHeight > e.clientHeight + 1, title: e.getAttribute('title') }; });
+        const h = await page.evaluate((NAME) => { const e = document.querySelector('.lhead h1'), n = e.querySelector('.lh-nm'), cs = getComputedStyle(n), lh = parseFloat(getComputedStyle(e).lineHeight); return { lines: Math.round(n.getBoundingClientRect().height / lh), clipped: e.scrollWidth > e.clientWidth + 1 || cs.textOverflow === 'ellipsis', whole: n.textContent === NAME, title: e.getAttribute('title') }; }, NAME); // batch C (U7): the band shows the full name, wrapping, never cut with an ellipsis
         seen[tag] = { home, list, h };
-        ck['the name has its limit of lines ' + tag] = tag === '1440' ? h.lines === 1 : h.lines >= 1 && h.lines <= 2;
-        ck['the long name is cut, not wrapped past the limit ' + tag] = h.clipped;
+        ck['the name wraps within its limit of lines ' + tag] = tag === '1440' ? h.lines >= 1 && h.lines <= 2 : h.lines >= 1 && h.lines <= 4;
+        ck['the long name is shown whole, never cut ' + tag] = !h.clipped && h.whole;
         ck['the full name is the title ' + tag] = h.title === NAME;
         await lSet(page); ck['the full name is in the settings sheet ' + tag] = (await page.inputValue('[data-f=listname]')) === NAME; await lSetDone(page);
         errs.push(...real(errors));
         await page.context().close();
       }
-      record('C188', 'Lists page, long list name and the one-entry rail: one line with an ellipsis at 1,440 px, at most two lines at 360 px, the full name as the title and in the settings sheet; no rail or bottom bar for one entry, both with a list open',
+      record('C188', 'Lists page, long list name and the one-entry rail (words changed on purpose in batch A, U7): the band shows the full name, wrapping (at most two lines at 1,440 px, four at 360 px) and never cut with an ellipsis, the full name as the title and in the settings sheet; no rail or bottom bar for one entry, both with a list open',
         Object.values(ck).every(Boolean) && errs.length === 0, { ck, seen, errors: errs });
       void server;
     });
@@ -8821,7 +8840,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         const { errors, page } = await r3Page({ viewport: vp });
         await page.goto(ROOT5 + 'lists/'); await lReady(page);
         await lSeedLists(page, [{ name: 'Crab', charId: 'c1', items: [[4880, 1]] }, { name: 'Parsley', charId: 'c1', items: [[4784, 1]] }, { name: 'Both', charId: 'c2', items: [[4880, 1], [4784, 1]] }]);
-        const crabRow = async () => { const r = page.locator('.get-row[data-item="4880"]'); await lOpen(r); return (await r.textContent()).replace(/\s+/g, ' '); };
+        const crabRow = async () => { const r = page.locator('.get-row[data-item="4880"]'); await lMore(r); return (await r.textContent()).replace(/\s+/g, ' '); };
         await lOpenList(page, 'Crab', 'get'); await lOpenAll(page);
         const alone = await crabRow();
         ck['alone the crab keeps its lowest spot ' + tag] = /Lv\. 15 [^·]*· Western La Noscea \(X/.test(alone) && !/Chosen:/.test(alone) && !/Lower La Noscea/.test(alone.slice(0, alone.indexOf('Western La Noscea'))); // the other list of the character does not pull it
@@ -8829,8 +8848,8 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         const both = await crabRow();
         ck['one list holding both routes it through Lower La Noscea ' + tag] = /Lv\. 20 [^·]*· Lower La Noscea \(X/.test(both) && /Chosen: on your route in Lower La Noscea/.test(both);
         await page.click('[data-act=back]'); await page.waitForSelector('.list-card');
-        const ticks = page.locator('.lists-group[aria-label="Character c1"] [data-f=tick]:not([disabled])'); for (let i = 0; i < await ticks.count(); i++) await ticks.nth(i).check(); await lSettle(page);
-        await page.locator('.lists-group[aria-label="Character c1"] [data-act=combined]').click(); await page.waitForSelector('.lhead.combined'); await lOpenAll(page);
+        await lManage(page); const ticks = page.locator('.manage-sheet .mg-char[aria-label="Character c1"] [data-f=tick]:not([disabled])'); for (let i = 0; i < await ticks.count(); i++) await ticks.nth(i).check(); await lSettle(page);
+        await page.locator('.manage-sheet .mg-char[aria-label="Character c1"] [data-act=combined]').click(); await page.waitForSelector('.lhead.combined'); await lOpenAll(page);
         const comb = await crabRow();
         ck['the combined view of both routes it through Lower La Noscea ' + tag] = /Lv\. 20 [^·]*· Lower La Noscea \(X/.test(comb) && /Chosen: on your route in Lower La Noscea/.test(comb);
         seen[tag] = { alone: alone.slice(0, 300), both: both.slice(0, 300), comb: comb.slice(0, 300) };
@@ -8936,9 +8955,9 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         const { errors, page } = await r3Page({ viewport: { width: 1440, height: 1000 } });
         await page.goto(ROOT5 + 'lists/'); await lReady(page);
         await lSeedLists(page, [{ name: 'First', charId: 'c1', items: [[5056, 1]], have: { 5056: 1 } }, { name: 'Second', charId: 'c1', items: [[5056, 1]] }]);
-        const tally = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('.list-card')].map((c) => [c.querySelector('.open').textContent, c.querySelector('.ready').textContent.replace(/\s+/g, ' ').trim()])));
+        const tally = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('.list-card')].map((c) => [c.querySelector('.lnm').textContent, c.querySelector('.lfacts').textContent.replace(/\s+/g, ' ').trim()]))); // batch C (U14): the row says "{n} items wanted, {r} ready" in the place of the old "r of n ready" block
         seen.tally = tally;
-        ck.readyOwnShare = /^1\s*of 1 ready/.test(tally.First) && /^0\s*of 1 ready/.test(tally.Second);
+        ck.readyOwnShare = /^1 items? wanted, 1 ready/.test(tally.First) && /^1 items? wanted, 0 ready/.test(tally.Second);
         errs.push(...real(errors));
         await page.context().close();
       }
@@ -9071,9 +9090,9 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       await lbSeed(page);
       if (name === 'lists') return;
       if (name === 'combined' || name === 'combined-craft') {
-        const ticks = page.locator('[data-f=tick]:not([disabled])'); for (let i = 0; i < await ticks.count(); i++) await ticks.nth(i).check(); await lSettle(page);
+        await lManage(page); const ticks = page.locator('.manage-sheet [data-f=tick]:not([disabled])'); for (let i = 0; i < await ticks.count(); i++) await ticks.nth(i).check(); await lSettle(page);
         await page.reload(); await lReady(page); await page.waitForSelector('.list-card'); // the ticks are saved; the status line of the change is gone
-        await page.click('[data-act=combined]'); await page.waitForSelector('.lhead.combined');
+        await lManage(page); await page.click('.manage-sheet [data-act=combined]'); await page.waitForSelector('.lhead.combined');
         if (name === 'combined-craft') await lTab(page, 'craft'); else await lOpenAll(page);
         return;
       }
@@ -10267,8 +10286,8 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         await page.evaluate(() => document.querySelector('.lhead h1 [data-act=settings]').classList.add('lbtn-o')); ck['nameOpensSettingsSeenFailing' + tag] = okQ1(await q1()) === false;
         await page.reload(); await lReady(page); await page.waitForSelector('.lhead h1');
         // the combined view and the log: no box
-        await p8Home(page); const ticks = page.locator('[data-f=tick]'); for (let i = 0; i < await ticks.count(); i++) await ticks.nth(i).check(); await lSettle(page);
-        await page.click('[data-act=combined]'); await page.waitForSelector('.lhead.combined'); const comb = await measure(page);
+        await p8Home(page); await lManage(page); const ticks = page.locator('.manage-sheet [data-f=tick]'); for (let i = 0; i < await ticks.count(); i++) await ticks.nth(i).check(); await lSettle(page);
+        await page.click('.manage-sheet [data-act=combined]'); await page.waitForSelector('.lhead.combined'); const comb = await measure(page);
         ck['addAbsentOnCombined' + tag] = !comb.add.shown && comb.kick === KICK.get;
         await p8Home(page); await page.click('[data-act=from-log]'); await page.waitForSelector('.log-screen'); const lg = await measure(page);
         ck['addAbsentOnLog' + tag] = !lg.add.shown; await page.click('[data-act=log-cancel]'); await page.waitForSelector('.list-card');
@@ -10399,6 +10418,184 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       }
       ck.noErrors = errs.length === 0;
       record('C223', 'Lists rows as drawn in the approved mock-ups (real data, 1,440 and 360 px; owner rulings Q2 and Q4 of 2026-12-01): a closed row is the state block with one word and no figure (Buy, Trade, Gather, Open, Later, Done, Market, Earn, Not typed, Other, None, Make, Wait, Book, To do, Ready), the name with the facts in words (merchant "seller, zone · price gil each · for X", never "need N, have M" or "(N purchases)"; the link ink, bold, 2 px underline; a crafter as "Blacksmith 50" with its small icon), the have group "Have", box, "of N" (N is the line\'s need) with minus and plus from 701 px and the box only on a phone, one [data-act=row] button, no Have all / Made / Mark done button at rest, at most 64 px (a phone 96 px); the opened row has two columns from 701 px (Used in left of Price, same top), a phone at most 600 px with the fold closed, Have all, the position button and Trade instead outside the fold and Get it by, the order of ways, Copy name, Made all, Mark done, the amount and Remove inside "More for this item"; each assertion was broken once on purpose and seen failing',
+        Object.values(ck).every(Boolean), { ck, seen, errors: errs });
+      void server;
+    });
+
+    // ── C224 (match-the-mock-ups batch C: U12, U13, U14; owner rulings Q2, Q4 and Q5 of 2026-12-01) To craft, Wanted and Your lists as drawn, real data, 1,440 and 360 px: To craft words (Make, Wait, Done, Book) and chapter blocks; the master-book warning;
+    //    Wanted words, "Mark done" only on a ready row, no pills; the typed stock of a must-craft item (its row shows a crafted bar) edited in the fold; Your lists (word, "{n} items wanted, {r} ready", rows to get = the list's To get figure, band, "Open",
+    //    the one seal), the "Manage lists" sheet (Combined view, In combined view, Remove list with its question, Escape) and the content width. Each assertion is shown failing on a broken copy made in the page. ──
+    await guard('C224', async () => {
+      const server = await start(PORT5), ck = {}, seen = {}, errs = [];
+      const DAYN = 4200000, HOURN = 175000, baseN = 400000 * DAYN;
+      for (const [tag, vp] of [['1440', { width: 1440, height: 1000 }], ['360', { width: 360, height: 800 }]]) {
+        const phone = tag === '360', c = await p10Page(vp, null, { time: baseN + 14 * HOURN }), page = c.page, out = seen[tag] = {};
+        // the tallest closed row (its .lr, or the card of Your lists) and the tallest opened row (the first n rows opened one by one, the fold closed)
+        const closedMax = (sel) => page.evaluate((s) => Math.max(0, ...[...document.querySelectorAll(s)].map((r) => Math.round((r.querySelector('.lr') || r).getBoundingClientRect().height))), sel);
+        const openedMax = async (sel, n) => {
+          const rks = await page.evaluate((s) => [...document.querySelectorAll(s)].map((r) => r.querySelector('[data-act=row]').dataset.rk), sel); let mx = 0; const per = {}; openedMax.per = per;
+          for (const k of rks.slice(0, n)) { const b = page.locator('[data-act=row][data-rk="' + k + '"]'); await b.click({ position: { x: 6, y: 6 } }); await page.waitForTimeout(60); per[k] = await page.evaluate((k2) => Math.round([...document.querySelectorAll('[data-act=row]')].find((o) => o.dataset.rk === k2).closest('li').getBoundingClientRect().height), k); mx = Math.max(mx, per[k]); await b.click({ position: { x: 6, y: 6 } }); }
+          return mx;
+        };
+        await lSeedTracker(page, { ticks: { c1: {}, c2: {} }, excl: { c1: {}, c2: {} }, vals: { c1: {}, c2: {} }, avail: {}, settings: {} });
+        await lSeedLists(page, [{ name: 'Gear', charId: 'c1', items: r3Gear.map((i) => [i, 1]) }, { name: 'Probe', charId: 'c1', items: [[5061, 2, { make: true }], [5056, 3], [5056, 1, { hq: true }], [5357, 2]], have: { 5056: 3 } },
+          { name: 'Beta', charId: 'c2', items: [[5357, 1]] }, { name: 'Gamma', charId: 'c2', items: [[5056, 1]] }]);
+        await p8Home(page);
+        // ---- Your lists (U14) ----
+        const homeM = () => page.evaluate(() => {
+          const vis = (e) => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden', tx = (e) => (e ? e.textContent.replace(/\s+/g, ' ').trim() : '');
+          const cards = [...document.querySelectorAll('.list-card')].map((c) => ({ name: tx(c.querySelector('.lnm')), word: tx(c.querySelector(':scope > .ol-sb')), facts: tx(c.querySelector('.lfacts')), fig: tx(c.querySelector('.lfig .ol-fig')), open: tx(c.querySelector('[data-act=open]')), nOpen: c.querySelectorAll('[data-act=open]').length }));
+          const band = document.querySelector('.lists-band'), chaps = [...document.querySelectorAll('.lists-group')].map((g) => ({ n: tx(g.querySelector('.ol-sum b')), w: tx(g.querySelector('.ol-sum i')), rows: g.querySelectorAll('.list-card').length, sub: tx(g.querySelector('.ol-sub')), instr: tx(g.querySelector('.lists-instr')), title: tx(g.querySelector('h2')) }));
+          return { cards, kick: tx(band.querySelector('.kick')), h1: tx(band.querySelector('h1')), state: tx(band.querySelector('.state')), huge: tx(band.querySelector('.lh-huge b')), label: tx(band.querySelector('.lh-huge small')), blocks: [...band.querySelectorAll('.lists-counts .ol-sb')].map((b) => [tx(b.querySelector('b')), tx(b.querySelector('i'))]), chaps,
+            seals: [...document.querySelectorAll('.ol-seal')].filter(vis).map(tx), links: [...document.querySelectorAll('.lh-links .lk')].map(tx), rail: !!document.querySelector('.lists-tabs') && vis(document.querySelector('.lists-tabs')) };
+        });
+        const figs = {};
+        for (const nm of ['Gear', 'Probe', 'Beta', 'Gamma']) {
+          await p10Open(page, nm); await lSettled(page);
+          const tabOn = await page.evaluate(() => !!document.querySelector('[data-act=tab][data-tab=get][aria-selected=true]') && !!document.querySelector('.tab-get'));
+          figs[nm] = { fig: (await page.locator('.lh-huge b').textContent()).trim(), label: (await page.locator('.lh-huge small').textContent()).trim(), tabOn };
+          await p8Home(page);
+        }
+        const hm = await homeM(); out.home = hm; out.figs = figs; out.homeClosed = await closedMax('.list-card'); ck['homeRowHeight' + tag] = out.homeClosed <= 96;
+        await page.evaluate(() => { document.querySelector('.list-card').style.minHeight = '140px'; }); ck['homeRowHeightSeenFailing' + tag] = (await closedMax('.list-card')) > 96;
+        await page.evaluate(() => window.__lists.reload()); await lSettle(page);
+        const okRow = (m) => m.cards.length === 4 && m.cards.every((x) => ['Going', 'Ready', 'Done'].includes(x.word) && /^\d+ items? wanted, \d+ ready( · made \d+ [A-Z][a-z]{2})?$/.test(x.facts) && x.fig === figs[x.name].fig && /Open/.test(x.open) && x.nOpen === 1 && figs[x.name].tabOn && figs[x.name].label === 'rows left to get');
+        ck['homeRow' + tag] = okRow(hm);
+        const okBand = (m) => m.kick === 'Left on every list:' && m.h1 === 'Your lists' && m.state === '2 characters · 4 lists' && +m.huge.replace(/,/g, '') === m.cards.reduce((n, x) => n + +x.fig.replace(/,/g, ''), 0) && m.label === 'rows left to get' && m.blocks.map((b) => b[1]).join() === 'Ready,Going,Done' && m.blocks.reduce((n, b) => n + +b[0], 0) === 4;
+        ck['homeBand' + tag] = okBand(hm);
+        const okChaps = (m) => m.chaps.length === 2 && m.chaps.every((g) => /^(List|Lists)$/.test(g.w) && +g.n === g.rows && (g.w === 'List') === (g.rows === 1)) && (phone ? m.chaps[0].instr : m.chaps[0].sub) === 'Lists open on To get, with everything open.' && m.chaps[0].title === 'Alba' && m.chaps[1].title === 'Brio';
+        ck['homeChapters' + tag] = okChaps(hm);
+        const okSeal = (m) => m.seals.length === 1 && m.seals[0] === 'New list' && m.links.join() === 'From the crafting log,Manage lists' && !m.rail;
+        ck['newListSeal' + tag] = okSeal(hm);
+        // broken copies
+        await page.evaluate(() => { const e = document.querySelector('.list-card .lfig .ol-fig'); e.textContent = '99999'; }); ck['homeRowSeenFailing' + tag] = okRow(await homeM()) === false;
+        await page.evaluate(() => { document.querySelector('.lists-band .lh-huge b').textContent = '4'; }); ck['homeBandSeenFailing' + tag] = okBand(await homeM()) === false;
+        await page.evaluate(() => { document.querySelector('.lists-group .ol-sum i').textContent = 'Craft'; }); ck['homeChaptersSeenFailing' + tag] = okChaps(await homeM()) === false;
+        await page.evaluate(() => { const b = document.createElement('button'); b.className = 'ol-seal'; b.textContent = 'New list'; document.querySelector('.lh-bar').appendChild(b); }); ck['newListSealSeenFailing' + tag] = okSeal(await homeM()) === false;
+        await page.reload(); await lReady(page); await page.waitForSelector('.list-card');
+        // content width at 1,440 px: every ledger of the four screens reaches the band's right edge (within 32 px)
+        if (!phone) {
+          const wide = () => page.evaluate(() => { const edge = document.querySelector('.ol-slab').getBoundingClientRect().right, ls = [...document.querySelectorAll('.ledger')].filter((e) => e.getClientRects().length > 0); return { edge: Math.round(edge), n: ls.length, rights: ls.map((e) => Math.round(e.getBoundingClientRect().right)), ok: ls.length > 0 && ls.every((e) => Math.abs(e.getBoundingClientRect().right - edge) <= 32) && edge >= window.innerWidth - 120 }; });
+          const w = { home: await wide() };
+          await p10Open(page, 'Probe'); await lSettled(page); w.get = await wide(); await lTab(page, 'craft'); w.craft = await wide(); await lTab(page, 'wanted'); w.wanted = await wide();
+          out.wide = w; ck.contentWidth1440 = ['home', 'get', 'craft', 'wanted'].every((k) => w[k].ok);
+          await page.addStyleTag({ content: '.lists-main { max-width: 1240px; }' }); const nb = await wide(); ck.contentWidthSeenFailing1440 = nb.ok === false;
+          await page.reload(); await lReady(page); await p8Home(page);
+        }
+        // ---- the "Manage lists" sheet (D7) ----
+        await page.click('[data-act=manage]'); await page.waitForSelector('.lsheet.manage-sheet');
+        const sheetM = () => page.evaluate(() => ({ chars: [...document.querySelectorAll('.manage-sheet .mg-char')].map((g) => ({ name: g.querySelector('.mg-h').textContent.trim(), combined: /^Combined view/.test((g.querySelector('[data-act=combined]') || {}).textContent || ''), lists: [...g.querySelectorAll('.mg-list')].map((l) => ({ name: l.querySelector('.mg-nm').textContent.trim(), tick: !!l.querySelector('[data-f=tick]'), remove: !!l.querySelector('[data-act=ask-remove-list]') })) })) }));
+        const sm = await sheetM(); out.sheet = sm;
+        const okSheet = (m) => m.chars.length === 2 && m.chars.every((g) => g.combined && g.lists.length === 2 && g.lists.every((l) => l.tick && l.remove));
+        ck['manageSheetContents' + tag] = okSheet(sm) && (await page.locator('.list-card [data-f=tick], .list-card [data-act=combined], .list-card [data-act=ask-remove-list]').count()) === 0;
+        await page.evaluate(() => { document.querySelector('.manage-sheet [data-f=tick]').remove(); }); ck['manageSheetContentsSeenFailing' + tag] = okSheet(await sheetM()) === false;
+        await page.evaluate(() => window.__lists.reload()); await lSettle(page); await page.waitForSelector('.manage-sheet [data-f=tick]');
+        const brio = page.locator('.manage-sheet .mg-char', { hasText: 'Brio' });
+        const nTicked = async () => Object.keys((await lStored(page)).prefs.combined || {}).length;
+        ck['manageTickStoredSeenFailing' + tag] = (await nTicked()) !== 2;
+        await brio.locator('.mg-list', { hasText: 'Beta' }).locator('[data-f=tick]').check(); await lSettle(page); await brio.locator('.mg-list', { hasText: 'Gamma' }).locator('[data-f=tick]').check(); await lSettle(page);
+        ck['manageTickStored' + tag] = Object.keys((await lStored(page)).prefs.combined || {}).length === 2 && /Combined view \(2\)/.test(await brio.locator('[data-act=combined]').textContent());
+        ck['manageCombinedByKeyboardSeenFailing' + tag] = (await page.locator('.lhead.combined').count()) === 0;
+        await brio.locator('[data-act=combined]').focus(); await page.keyboard.press('Enter'); await page.waitForSelector('.lhead.combined', { timeout: 8000 }).catch(() => {});
+        ck['manageCombinedByKeyboard' + tag] = (await page.locator('.lhead.combined').count()) === 1 && (await page.locator('.lsheet').count()) === 0;
+        await page.click('[data-act=back]'); await page.waitForSelector('.list-card');
+        await page.click('[data-act=manage]'); await page.waitForSelector('.lsheet.manage-sheet');
+        ck['manageEscapeClosesSeenFailing' + tag] = (await page.locator('.lsheet').count()) === 1;
+        await page.keyboard.press('Escape'); await page.waitForSelector('.lsheet', { state: 'detached' }).catch(() => {});
+        ck['manageEscapeCloses' + tag] = (await page.locator('.lsheet').count()) === 0 && (await page.evaluate(() => document.activeElement && document.activeElement.getAttribute('data-act'))) === 'manage';
+        await page.click('[data-act=manage]'); await page.waitForSelector('.lsheet.manage-sheet');
+        const nLists = async () => Object.keys((await lStored(page)).lists).length;
+        const askOnly = async (name) => { const li = page.locator('.manage-sheet .mg-list', { hasText: name }); const before = await nLists(); await li.locator('button.lk.bad').click(); await page.waitForTimeout(150); return (await li.locator('.ask').count()) === 1 && (await nLists()) === before; };
+        ck['removeAsksFirst' + tag] = await askOnly('Beta');
+        ck['removeKeepKeepsSeenFailing' + tag] = (await page.locator('.manage-sheet .ask').count()) === 1;
+        await page.locator('.manage-sheet .mg-list', { hasText: 'Beta' }).locator('[data-act=keep]').click(); ck['removeKeepKeeps' + tag] = (await nLists()) === 4 && (await page.locator('.manage-sheet .mg-list', { hasText: 'Beta' }).count()) === 1;
+        await askOnly('Beta'); ck['removeRemovesSeenFailing' + tag] = (await nLists()) !== 3;
+        await page.locator('.manage-sheet .mg-list', { hasText: 'Beta' }).locator('[data-act=remove-list]').click(); await lSettle(page);
+        ck['removeRemoves' + tag] = (await nLists()) === 3 && (await page.locator('.manage-sheet .mg-list', { hasText: 'Beta' }).count()) === 0;
+        // broken copy: the question removed (the button removes at once) is seen failing
+        await page.evaluate(() => { [...document.querySelectorAll('.manage-sheet .mg-list')].find((l) => /Gamma/.test(l.textContent)).querySelector('button.lk.bad').setAttribute('data-act', 'remove-list'); });
+        ck['removeAsksFirstSeenFailing' + tag] = (await askOnly('Gamma')) === false;
+        await page.keyboard.press('Escape'); await page.waitForSelector('.lsheet', { state: 'detached' }).catch(() => {});
+        // ---- To craft (U12) ----
+        await p10Open(page, 'Gear'); await lTab(page, 'craft'); await lSettled(page);
+        const craftM = () => page.evaluate(() => {
+          const tx = (e) => (e ? e.textContent.replace(/\s+/g, ' ').trim() : ''), rows = [...document.querySelectorAll('.craft-row')];
+          return { rows: rows.map((r) => ({ lk: r.dataset.lk, word: tx(r.querySelector('.lr > .ol-sb')), l2: tx(r.querySelector('.who .l2')), stamps: r.querySelectorAll('.rst-dsk, .rs-book, .rs-expert, .rs-spec, .rs-stars, .lstamp.warn, .bk-l3').length })),
+            chaps: [...document.querySelectorAll('.cblock:not(.cdone)')].map((b, i) => ({ i, n: tx(b.querySelector('.ol-sum b')), w: tx(b.querySelector('.ol-sum i')), rows: b.querySelectorAll('.craft-row').length, sub: i === 0 ? '' : tx(b.querySelector('.ol-sub')), job: tx(b.querySelector('h2')) })) };
+        });
+        const cm = await craftM(); out.craft = { n: cm.rows.length, chaps: cm.chaps, words: [...new Set(cm.rows.map((r) => r.word))] };
+        out.craftClosed = await closedMax('.craft-row'); out.craftOpened = await openedMax('.craft-row', 20); out.craftOpenedPer = openedMax.per; ck['craftRowHeights' + tag] = out.craftClosed <= (phone ? 96 : 64) && (!phone || out.craftOpened <= 600);
+        await page.evaluate(() => { document.querySelector('.craft-row .lr').style.minHeight = '140px'; }); ck['craftRowHeightsSeenFailing' + tag] = (await closedMax('.craft-row')) > (phone ? 96 : 64);
+        await page.evaluate(() => window.__lists.reload()); await lSettle(page);
+        const okBook = (m) => { const bk = m.rows.filter((r) => r.word === 'Book'); return bk.length >= 6 && bk.every((r) => r.l2.indexOf('Book not ticked: Master ') === 0) && m.rows.every((r) => (r.word === 'Book') === (r.l2.indexOf('Book not ticked:') === 0)) && m.rows.every((r) => r.stamps === 0); };
+        ck['bookStays' + tag] = okBook(cm);
+        const okChap = (m) => m.chaps.length >= 2 && m.chaps.every((b) => b.w === 'Left' && +b.n === b.rows && (b.i === 0 || new RegExp('^' + b.rows + ' crafts? for the ' + b.job.toLowerCase() + ', after what they need\\.$').test(b.sub)));
+        ck['craftChapters' + tag] = okChap(cm);
+        await page.evaluate(() => { document.querySelectorAll('.craft-row .bk-f').forEach((e) => e.remove()); }); ck['bookStaysSeenFailing' + tag] = okBook(await craftM()) === false;
+        await page.evaluate(() => { document.querySelectorAll('.cblock .ol-sum i')[1].textContent = 'Crafts'; }); ck['craftChaptersSeenFailing' + tag] = okChap(await craftM()) === false;
+        // craftWords on the Probe list: Make, Wait, Done and Book only; a row whose materials are all typed reads Make
+        await p8Home(page); await p10Open(page, 'Probe'); await lTab(page, 'craft'); await lSettled(page);
+        const words = () => page.evaluate(() => [...document.querySelectorAll('.craft-row')].map((r) => [r.dataset.lk, (r.querySelector('.lr > .ol-sb') || {}).textContent.trim()]));
+        const w0 = await words(), pick = w0.find((x) => x[1] === 'Wait');
+        out.craftWords0 = w0;
+        const okWords = (ws) => ws.length >= 2 && ws.every((x) => ['Make', 'Wait', 'Done', 'Book'].includes(x[1])) && ws.some((x) => x[1] === 'Wait');
+        ck['craftWords' + tag] = okWords(w0) && !!pick;
+        if (pick) {
+          const ms = await page.evaluate((k) => { const ln = __lists.plan('c1', true).lines[k]; return __lists.data().recipes[ln.recipe][5].map((g) => g[0]); }, pick[0]);
+          await lSeed(page, new Function('S', 'sec', 'DATA', 'const ms = ' + JSON.stringify(ms) + '; ms.forEach((i) => { sec = S.setHave(sec, "c1", i, "nq", 9999).section; sec = S.setHave(sec, "c1", i, "hq", 9999).section; }); return sec;'));
+          await lSettled(page);
+          const w1 = await words(), after = (w1.find((x) => x[0] === pick[0]) || [])[1];
+          out.craftWords1 = after; ck['craftMakeWhenTyped' + tag] = after === 'Make' && okWords(w1.map((x) => (x[0] === pick[0] ? ['k', 'Wait'] : x)).concat([['z', 'Wait']]));
+          await page.evaluate((k) => { const rows = [...document.querySelectorAll('.craft-row')], a = rows.find((r) => r.dataset.lk === k).querySelector('.lr > .ol-sb b'), o = rows.find((r) => r.dataset.lk !== k && r.querySelector('.lr > .ol-sb b').textContent.trim() !== 'Make'); if (o) { const t = o.querySelector('.lr > .ol-sb b'), x = t.textContent; t.textContent = a.textContent; a.textContent = x; } else a.textContent = 'Wait'; }, pick[0]);
+          const w2 = await words(); ck['craftWordsSeenFailing' + tag] = (w2.find((x) => x[0] === pick[0]) || [])[1] !== 'Make';
+        }
+        // ---- Wanted (U13) ----
+        await lTab(page, 'wanted'); await lSettled(page);
+        const wantM = () => page.evaluate(() => {
+          const tx = (e) => (e ? e.textContent.replace(/\s+/g, ' ').trim() : ''), rows = [...document.querySelectorAll('.wanted-row')];
+          return { rows: rows.map((r) => ({ key: r.dataset.key, item: +r.dataset.item, word: tx(r.querySelector('.lr > .ol-sb')), l1: tx(r.querySelector('.who .l1')), l2: tx(r.querySelector('.who .l2')), mark: [...r.querySelectorAll('.lr .who [data-act=done]')].map(tx), pills: r.querySelectorAll('.who .role, .who .lstamp').length, btn: r.querySelectorAll('.lr .lbtn-r, .lr .lbtn-o, .lr .lbtn-p').length })),
+            chap: { n: tx(document.querySelector('.tab-wanted .ol-sum b')), w: tx(document.querySelector('.tab-wanted .ol-sum i')) } };
+        });
+        const wm = await wantM(); out.wanted = wm;
+        out.wantedClosed = await closedMax('.wanted-row'); out.wantedOpened = await openedMax('.wanted-row', 4); out.wantedOpenedPer = openedMax.per; ck['wantedRowHeights' + tag] = out.wantedClosed <= (phone ? 96 : 64) && (!phone || out.wantedOpened <= 600);
+        await page.evaluate(() => { document.querySelector('.wanted-row .lr').style.minHeight = '140px'; }); ck['wantedRowHeightsSeenFailing' + tag] = (await closedMax('.wanted-row')) > (phone ? 96 : 64);
+        await page.evaluate(() => window.__lists.reload()); await lSettle(page);
+        const okWant = (m) => m.rows.length === 4 && m.rows.every((r) => ['To do', 'Ready', 'Done'].includes(r.word) && r.pills === 0 && r.btn === 0 && (r.word === 'Ready' ? r.mark.join() === 'Mark done' : r.mark.length === 0)) && m.rows.some((r) => r.word === 'Ready') && m.rows.some((r) => r.word === 'To do') && m.chap.w === 'To do' && +m.chap.n === m.rows.filter((r) => r.word === 'To do').length;
+        ck['wantedWords' + tag] = okWant(wm);
+        const okWords2 = (m) => m.rows.some((r) => /Must craft/.test(r.l2)) && m.rows.some((r) => /High quality/.test(r.l2)) && m.rows.every((r) => !/Must craft|High quality/.test(r.l1));
+        ck['wantedWordsInFacts' + tag] = okWords2(wm);
+        await page.evaluate(() => { document.querySelector('.wanted-row .who .l1').appendChild(document.createTextNode(' Must craft')); }); ck['wantedWordsInFactsSeenFailing' + tag] = okWords2(await wantM()) === false;
+        await page.evaluate(() => { const r = [...document.querySelectorAll('.wanted-row')].find((x) => x.querySelector('.lr > .ol-sb').textContent.trim() === 'To do'); const b = document.createElement('button'); b.setAttribute('data-act', 'done'); b.className = 'lfor lfb'; b.textContent = 'Mark done'; r.querySelector('.who .l2').appendChild(b); });
+        ck['wantedWordsSeenFailing' + tag] = okWant(await wantM()) === false;
+        await page.evaluate(() => window.__lists.reload()); await lSettled(page);
+        // "Mark done" on the ready row works; a To do row is marked done through the fold
+        const ready = page.locator('.wanted-row[data-item="5056"][data-q="nq"]'), readyKey = await ready.getAttribute('data-key');
+        const doneKeys = async () => Object.entries((await lStored(page)).targets).filter(([, t]) => t.done).map(([k]) => k);
+        ck['markDoneLinkSeenFailing' + tag] = !(await doneKeys()).includes(readyKey);
+        await ready.locator('.lr .who [data-act=done]').click(); await lSettle(page);
+        ck['markDoneLink' + tag] = (await doneKeys()).includes(readyKey) && (await page.locator('.wanted-row[data-key="' + readyKey + '"] .lr > .ol-sb').textContent()).trim() === 'Done';
+        const todo = page.locator('.wanted-row[data-item="5357"]'), todoKey = await todo.getAttribute('data-key');
+        ck['todoHasNoLink' + tag] = (await todo.locator('.lr .who [data-act=done]').count()) === 0;
+        ck['markDoneInFoldSeenFailing' + tag] = !(await doneKeys()).includes(todoKey);
+        await (await lMore(todo)).locator('.w-made [data-act=done]').click(); await lSettle(page);
+        ck['markDoneInFold' + tag] = (await doneKeys()).includes(todoKey);
+        // ---- the typed stock of a must-craft wanted item (its row shows a crafted bar, not the have box) is edited in the fold ----
+        const must = page.locator('.wanted-row[data-item="5061"]');
+        const atRest = async () => (await must.locator('.lr .prog').count()) === 1 && (await must.locator('.lr [data-f=have]').count()) === 0;
+        ck['mustCraftBarAtRest' + tag] = await atRest();
+        await page.evaluate(() => { const i = document.createElement('input'); i.setAttribute('data-f', 'have'); document.querySelector('.wanted-row[data-item="5061"] .lr').appendChild(i); }); ck['mustCraftBarAtRestSeenFailing' + tag] = (await atRest()) === false;
+        await page.evaluate(() => window.__lists.reload()); await lSettle(page);
+        await lMore(must);
+        const inFold = () => must.locator('.w-made [data-f=have]').count();
+        ck['mustCraftStockInFold' + tag] = (await inFold()) === 1;
+        ck['mustCraftStockEditsSeenFailing' + tag] = ((await lStored(page)).have['c1.5061'] || {}).nq !== 3;
+        await must.locator('.w-made [data-f=have]').fill('3'); await must.locator('.w-made [data-f=have]').press('Tab'); await lSettle(page);
+        ck['mustCraftStockEdits' + tag] = ((await lStored(page)).have['c1.5061'] || {}).nq === 3;
+        await page.evaluate(() => { document.querySelector('.wanted-row[data-item="5061"] .w-made [data-f=have]').remove(); }); ck['mustCraftStockSeenFailing' + tag] = (await inFold()) === 0;
+        errs.push(...real(c.errors)); await c.ctx.close();
+      }
+      ck.noErrors = errs.length === 0;
+      record('C224', 'Lists To craft, Wanted and Your lists as drawn in the approved mock-ups (batch C: U12, U13, U14; owner rulings Q2, Q4, Q5; real data, 1,440 and 360 px): To craft rows read Make, Wait, Done or Book only (a row whose materials are all typed reads Make), a chapter block says "N Left" and a later chapter "N crafts for the job, after what they need.", no book, Expert, Specialist or stars stamp beside a name and a master book not ticked is the block "Book" with the facts beginning "Book not ticked: <book>"; Wanted rows read To do, Ready or Done with no way pill, the quality words in the facts, "Mark done" a link on a ready row only (and it works), a to-do row marked done through the fold, the chapter block "N To do"; the typed stock of a must-craft wanted item (its row shows a crafted bar) is edited in the opened row\'s fold and saved; Your lists: each row a word, "{n} items wanted, {r} ready · made <date>", the rows to get (the figure of that list\'s To get), "Open" (one button, opening on To get), the band "Left on every list:" with the sum of the rows and Ready, Going, Done, a chapter block "N Lists", one "New list" seal with the links "From the crafting log" and "Manage lists", every ledger reaching the content width at 1,440 px; the "Manage lists" sheet has Combined view (by keyboard too), In combined view and Remove list, which asks first, and Escape closes it; each assertion was broken once on purpose and seen failing',
         Object.values(ck).every(Boolean), { ck, seen, errors: errs });
       void server;
     });

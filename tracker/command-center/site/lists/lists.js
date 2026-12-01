@@ -505,11 +505,6 @@
     Object.keys(sums).forEach(function (k) { var ln = plan.lines[k], x = sums[k]; if (ln.by === 'craft') craft += x.crafts; else if (isEarn(ln)) { /* a currency is never added to items or to another currency: one figure each, in curTotalsHtml */ } else if (ln.by !== 'have') get += x.got; });
     return { get: get, craft: craft };
   }
-  // the character's totals as state blocks (to get, to craft, and only when there is something to earn); their words are the screen's accessible text
-  function talliesHtml(f, who, cls) {
-    return '<div class="ol-sl-ans ol-blocks tallies' + (cls ? ' ' + cls : '') + '" role="group" aria-label="Totals for ' + esc(who) + ': ' + f.get + ' to get, ' + f.craft + ' to craft." data-get="' + f.get + '" data-craft="' + f.craft + '">' +
-      sbHtml(f.get ? 'ol-r-back' : 'ol-r-slab', f.get, 'to get', { wcls: 'role role-short', outline: !f.get }) + sbHtml(f.craft ? 'ol-r-out' : 'ol-r-slab', f.craft, 'to craft', { outline: !f.craft }) + '</div>';
-  }
   // P10: what the trades of the shown lists ask for, one figure per currency (LISTS.currencyTotals), never a sum across currencies; in the first chapter head right under the answer band (from 1,101 px: a phone's first row stays within P3a, 273 px) and on the "Currencies to earn" head
   function curTotalsHtml(V, sums, where) {
     var t = E.currencyTotals(DATA, V.plan, sums), ids = Object.keys(t).sort(function (a, b) { return a - b; });
@@ -630,15 +625,6 @@
   }
   // master book, expert, specialist and stars of a recipe (data: recipe flags 2 expert, 4 specialist, 32 master book; books { recipe: bookItem })
   function bookOf(rid) { var b = DATA.books && DATA.books[rid]; return b ? { item: b, name: (DATA.bookNames && DATA.bookNames[b]) || itemName(b) } : null; }
-  function recipeStamps(rid) {
-    var r = DATA.recipes[rid], bk = bookOf(rid), t = '';
-    if (!r) return '';
-    if (bk) t += ' <span class="lstamp plain rs-book">' + esc(bk.name) + '</span>';
-    if (r[6] & 2) t += ' <span class="lstamp plain rs-expert">Expert</span>';
-    if (r[6] & 4) t += ' <span class="lstamp plain rs-spec">Specialist</span>';
-    if (r[4] > 0) t += ' <span class="lstamp plain rs-stars">' + r[4] + (r[4] === 1 ? ' star' : ' stars') + '</span>';
-    return t;
-  }
   // the opened craft row's one sentence about the recipe: the book (and, when the Tracker says it is not ticked, that), Expert, Specialist and the stars
   function recipeFacts(rid, warn) {
     var r = DATA.recipes[rid], bk = bookOf(rid), p = [];
@@ -1253,13 +1239,12 @@
   function craftRow(V, key, x) {
     var ln = V.plan.lines[key], name = itemName(ln.item), q = madeQuality(V.sc, V.owner, ln, key), spare = V.plan.spare[key] || 0, rowKey = 'L|' + key, mp = ln.part === 'make' ? makeProgress(V, ln.item, ln.recipe) : null;
     var mqs = ln.part === 'make' ? madeQualities(V.sc, V.owner, ln.item, ln.recipe) : [];
-    var warn = bookWarn(V, ln), rst = recipeStamps(ln.recipe), picker = ln.part !== 'make' && ln.part !== 'coll' && recipeCount(ln.item) > 1, rowKey2 = 'c|' + key, rr = DATA.recipes[ln.recipe];
-    // the book, Expert, Specialist and stars are stamps beside the name on a desktop; the warning is a stamp there and, on a phone, the short line "Book not ticked: <book>" under the facts (a phone row stays within 96 px; the opened row says the whole sentence);
-    // the opened row says it all in one sentence
-    var l2 = [jobFacts(JOBS[rr[2]], rr[3]), '<span class="w-count">' + x.crafts + ' craft' + (x.crafts === 1 ? '' : 's') + '</span>', 'makes ' + x.makes, spare ? 'spare: ' + spare : '', mp ? '<span class="cr">' + mp.crafted + ' of ' + mp.qty + ' crafted</span>' : ''].filter(Boolean).join(' · ');
+    var warn = bookWarn(V, ln), picker = ln.part !== 'make' && ln.part !== 'coll' && recipeCount(ln.item) > 1, rowKey2 = 'c|' + key, rr = DATA.recipes[ln.recipe];
+    // U12: no Master book, Expert, Specialist or stars stamp beside the name (the opened row's sentence says them; the quality stamps stay); a book that is not ticked is the block "Book" and the facts begin with "Book not ticked: <book>"
+    var l2 = [warn ? '<span class="bk-f">Book not ticked: ' + esc(warn.name) + '</span>' : '', jobFacts(JOBS[rr[2]], rr[3]), '<span class="w-count">' + x.crafts + ' craft' + (x.crafts === 1 ? '' : 's') + '</span>', 'makes ' + x.makes, spare ? 'spare: ' + spare : '', mp ? '<span class="cr">' + mp.crafted + ' of ' + mp.qty + ' crafted</span>' : ''].filter(Boolean).join(' · ');
     var fl = factsLink(V, key, V.sums), link = fl + (picker ? (fl ? '<span class="lsep"> · </span>' : '') + recipeLink(ln.item, rowKey2) : '');
     return rowHtml({ st: matsInHand(V, ln) ? 'act' : 'wait', cls: 'line-row craft-row', attrs: rowAttrs(V, key, ln, q), role: warn ? 'ol-r-locked' : matsInHand(V, ln) ? 'ol-r-back' : 'ol-r-idle', rk: 'c|' + key, word: warn ? 'Book' : matsInHand(V, ln) ? 'Make' : 'Wait', name: name,
-      upd: updTag('l|' + key), stamps: (V.combined ? wayPill(ln, true) : '') + stamp(ln) + (rst || warn ? '<span class="rst-dsk">' + rst + (warn ? ' <span class="lstamp warn">Book not ticked</span>' : '') + '</span>' : ''), l2: l2, link: link, l3: warn ? '<span class="bk-l3">Book not ticked: ' + esc(warn.name) + '</span>' : '', ocls: warn ? 'bk' : '',
+      upd: updTag('l|' + key), stamps: (V.combined ? wayPill(ln, true) : '') + stamp(ln), l2: l2, link: link, ocls: warn ? 'bk' : '',
       mid: mp ? progHtml(mp) : '',
       drawer: function () {
         var atelier = !(DATA.noHandOver || []).some(function (r) { return r === ln.recipe; }), mk = 'm|' + key;
@@ -1368,8 +1353,8 @@
       var allKeys = g.keys;
       if (room <= 0) return;
       g = { job: g.job, keys: allKeys.slice(0, room) }; room -= g.keys.length; listed += g.keys.length;
-      var n = allKeys.reduce(function (t, k) { return t + sums[k].crafts; }, 0), nm = JOBS[g.job] || 'Crafter', now = g.keys.some(function (k) { return matsInHand(V, V.plan.lines[k]); });
-      h += '<section class="cblock ol-chap-wrap" data-job="' + g.job + '">' + chapHtml({ num: i + 1, titleHtml: (JOBS[g.job] ? jobIcon(JOBS[g.job], 32) : '') + esc(nm), n: n, role: now ? 'ol-r-back' : 'ol-r-idle', word: n === 1 ? 'craft' : 'crafts', instr: i === 0 ? 'craft' : '' }) +
+      var n = allKeys.length, nm = JOBS[g.job] || 'Crafter'; // U12: the chapter block counts rows left ("3 Left", amber; ink when none); later chapters say how many crafts they hold
+      h += '<section class="cblock ol-chap-wrap" data-job="' + g.job + '">' + chapHtml({ num: i + 1, titleHtml: (JOBS[g.job] ? jobIcon(JOBS[g.job], 32) : '') + esc(nm), n: n, role: n ? 'ol-r-idle' : 'ol-r-slab', word: 'Left', outline: !n, instr: i === 0 ? 'craft' : '', sub: i === 0 ? '' : '<p class="ol-sub">' + n + ' craft' + (n === 1 ? '' : 's') + ' for the ' + esc(nm.toLowerCase()) + ', after what they need.</p>' }) +
         ledgerHtml(g.keys.map(function (k) { return craftRow(V, k, sums[k]); }).join('')) + '</section>';
     });
     h += moreHtml('craft', listed, total);
@@ -1404,7 +1389,7 @@
   }
   var CHEV_B = '<svg class="ol-chev" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg>';
   // the one-line instruction of a screen (spec section 4): the first chapter's italic line from 701 px, and on a phone (where the shared sheet hides that line) Lists' own element under the first chapter
-  var INSTR = { get: 'Type what you have on a row; everything that needs it follows.', craft: 'In order: each craft comes after the crafts that make its materials.', wanted: 'What this list is for. Add items above; mark one done when you hold it.', home: 'Open a list to see what to get and what to craft.', log: 'The recipes of this page that you have not ticked in the Tracker.' };
+  var INSTR = { get: 'Type what you have on a row; everything that needs it follows.', craft: 'In order: each craft comes after the crafts that make its materials.', wanted: 'What this list is for. Add items above; mark one done when you hold it.', home: 'Lists open on To get, with everything open.', log: 'The recipes of this page that you have not ticked in the Tracker.' };
   // o: num, id (a section that folds has a toggle), label, titleHtml, open, n, role, word, instr (the screen's key, on the first chapter only)
   function chapHtml(o) {
     var toggle = !!o.id, title = toggle ? '<button type="button" class="sec-toggle" data-act="sec" data-sec="' + o.id + '" aria-expanded="' + (o.open ? 'true' : 'false') + '"><span class="sec-title">' + esc(o.label) + '</span><span class="count sr">' + o.n + '</span></button>' : o.titleHtml;
@@ -1645,6 +1630,10 @@
   function topButtons(restored) {
     return btn('New list', 'new', '', restored ? 'lbtn-o' : 'lbtn-p') + ' ' + btn('From the crafting log', 'from-log', '', 'lbtn-o');
   }
+  // U14: under the ledgers, "From the crafting log" and "Manage lists" as links on the left and the one seal "New list" on the right (a phone: the seal in a fixed bar)
+  function homeBar() {
+    return '<div class="lh-bar"><span class="lh-links">' + lk('From the crafting log', 'from-log') + lk('Manage lists', 'manage', ' aria-haspopup="dialog" aria-expanded="' + (SH.view.sheet === 'manage' ? 'true' : 'false') + '"') + '</span><div class="lh-acts"><button type="button" class="ol-seal" data-act="new">New list</button></div></div>';
+  }
   // S1, S2: one slim status line, fixed at the bottom of the page (above the bottom bar on a phone); what it offers is a text link. It is drawn outside the page's redraw (#lstatus).
   function statusHtml() { return ''; }
   function paintStatus() {
@@ -1735,38 +1724,54 @@
     var sc = sec(), lists = sc.lists, ids = sortedIds(lists), restored = orphansHtml(sc), sheet = SH.view.sheet === 'new' ? newSheet() : '';
     RAIL = { kind: 'home', lists: ids.length };
     if (!ids.length) {
+      if (SH.view.sheet === 'manage') SH.view.sheet = false;
       main.innerHTML = emptyState('No lists yet. Start one, or build one from the crafting-log pages you have not finished.', 'No lists yet', 'Nothing to make yet',
         [['Say what you want to make', 'Add items by name, or start from a crafting-log page.'], ['Type what you have', 'The app never reads the game.'], ['Work down the plan', 'What to get, what to craft, and in which order.']],
         topButtons(!!restored), Object.keys(DATA.recipes || {}).length) + restored + sheet;
       return;
     }
     var plans = {}, ready = readyCounts(sc, plans), ticked = S.combined(sc), tickOwner = ticked.length ? S.ownerOf(lists[ticked[0]]) : null;
-    var groups = {}, order = [], nRdy = 0, nGo = 0, nDone = 0;
+    var groups = {}, order = [], nRdy = 0, nGo = 0, nDone = 0, rows = {}, rowsAll = 0;
     ids.forEach(function (id) { var c = lists[id].charId || ''; if (!groups[c]) { groups[c] = []; order.push(c); } groups[c].push(id); });
     order.sort(function (a, b) { return (a === '') - (b === '') || (a < b ? -1 : a > b ? 1 : 0); });
     // a list is done when every wanted item is finished, ready when what is typed covers all of them, going otherwise
     var kind = function (id) { var r = ready[id] || { ready: 0, total: 0 }, keys = targetsOf(sc, id), fin = keys.length > 0 && keys.every(function (k) { return sc.targets[k].done; }); return fin ? 'done' : r.total && r.ready === r.total ? 'ready' : 'going'; };
-    ids.forEach(function (id) { var k = kind(id); if (k === 'done') nDone++; else if (k === 'ready') nRdy++; else nGo++; });
+    ids.forEach(function (id) {
+      var k = kind(id), owner = S.ownerOf(lists[id]), plan = plans[owner] || (plans[owner] = planOf(sc, owner));
+      if (k === 'done') nDone++; else if (k === 'ready') nRdy++; else nGo++;
+      rows[id] = rowsLeft({ plan: plan }, sumShares(plan, [id], null)); rowsAll += rows[id]; // rows left to get on the list: the figure of its To get screen
+    });
     var ROLE_L = { ready: ['ol-r-back', 'Ready'], going: ['ol-r-out', 'Going'], done: ['ol-r-slab', 'Done'] };
     var body = order.map(function (c, ci) {
-      var owner = c || 'u', who = nameOfChar(c), plan = plans[owner] || (plans[owner] = planOf(sc, owner)), f = figures(plan, plan.lines), off = tickOwner !== null && tickOwner !== owner;
-      var mine = ticked.filter(function (i) { return S.ownerOf(lists[i]) === owner; }).length, state = off ? 'Each character has its own stock.' : mine === 1 ? 'Tick two or more lists of one character.' : '';
-      return '<section class="lists-group ol-chap-wrap" aria-label="' + esc(who) + '">' + chapHtml({ num: ci + 1, titleHtml: esc(who), n: groups[c].length, role: 'ol-r-slab', word: groups[c].length === 1 ? 'list' : 'lists', outline: true }) +
-        '<div class="lh-char">' + (state ? '<p class="state">' + state + '</p>' : '') + talliesHtml(f, who, '') +
-        rb('Combined view' + (mine ? ' (' + mine + ')' : ''), 'combined', ' data-owner="' + owner + '"', 'lbtn-o') + '</div><div class="lists-cards ledger">' + groups[c].map(function (id) {
-        var l = lists[id], steps = Math.max(1, count(l.steps)), r = ready[id] || { ready: 0, total: 0 }, asking = SH.view.confirm === 'list:' + id, menu = SH.view.more === id, nm = l.name || 'Untitled list', lr = ROLE_L[kind(id)];
-        var offTick = tickOwner !== null && tickOwner !== owner, changed = l.data && DATA.stamp && l.data !== DATA.stamp, pct = r.total ? Math.round(100 * r.ready / r.total) : 0, left = figures(plan, sumShares(plan, [id], null)).get;
-        return '<article class="list-card lcard ' + lr[0] + '" data-list="' + esc(id) + '"><span class="ol-sb ' + lr[0] + (lr[0] === 'ol-r-slab' ? ' ol-outline' : '') + ' ready"><b>' + r.ready + '</b><i class="role role-ready">of ' + r.total + ' ready</i><span class="bar" aria-hidden="true"><em style="width:' + pct + '%"></em></span></span>' +
-          '<div class="mid"><h3><button type="button" class="open" data-act="open" title="' + esc(nm) + '">' + esc(nm) + '</button>' + (changed ? '<span class="lstamp r-short">Game data changed</span>' : '') + projectStamp(l) + '</h3><p>' + steps + ' step' + (steps === 1 ? '' : 's') + (l.made ? ' · made ' + dayMonth(l.made) : '') + '</p>' +
-          '<label class="chk tick ltick"><input type="checkbox" data-f="tick"' + (ticked.indexOf(id) >= 0 ? ' checked' : '') + (offTick ? ' disabled' : '') + '><span>In combined view</span></label></div>' +
-          '<span class="lead" aria-hidden="true"></span><span class="lfig"><span class="ol-fig">' + left + '</span><small>to get</small></span>' +
-          '<div class="rt"><button type="button" class="more" data-act="more" aria-expanded="' + (menu || asking ? 'true' : 'false') + '" aria-label="More for ' + esc(nm) + '">' + svg(ICO.more, 18) + '</button></div>' +
-          (menu || asking ? '<div class="cfoot">' + (asking ? '<span class="ask">Remove this list and its ' + r.total + ' wanted item' + (r.total === 1 ? '' : 's') + '?</span> ' + rb('Remove', 'remove-list', '', 'lbtn-o bad') + ' ' + lk('Keep', 'keep') : '<button type="button" class="lk bad" data-act="ask-remove-list">Remove list</button>') + '</div>' : '') + '</article>';
+      var who = nameOfChar(c);
+      return '<section class="lists-group ol-chap-wrap" aria-label="' + esc(who) + '">' + chapHtml({ num: ci + 1, titleHtml: esc(who), n: groups[c].length, role: 'ol-r-out', word: groups[c].length === 1 ? 'List' : 'Lists', instr: ci === 0 ? 'home' : '' }) +
+        '<div class="lists-cards ledger">' + groups[c].map(function (id) {
+        var l = lists[id], r = ready[id] || { ready: 0, total: 0 }, nm = l.name || 'Untitled list', lr = ROLE_L[kind(id)], changed = l.data && DATA.stamp && l.data !== DATA.stamp;
+        return '<article class="list-card lcard ' + lr[0] + '" data-list="' + esc(id) + '">' + sbHtml(lr[0], lr[1], '', { wordOnly: true, outline: lr[0] === 'ol-r-slab', cls: 'cnt' }) +
+          '<div class="mid"><h3><span class="nm lnm">' + esc(nm) + '</span>' + (changed ? '<span class="lstamp r-short">Game data changed</span>' : '') + projectStamp(l) + '</h3><p class="lfacts"><span class="ol-fig">' + r.total + '</span> item' + (r.total === 1 ? '' : 's') + ' wanted, <span class="ol-fig">' + r.ready + '</span> ready' + (l.made ? ' · made ' + dayMonth(l.made) : '') + '</p></div>' +
+          '<span class="lead" aria-hidden="true"></span><span class="lfig"><span class="ol-fig">' + rows[id] + '</span><small>to get</small></span>' +
+          '<div class="rt"><button type="button" class="lbtn-r open" data-act="open" title="' + esc(nm) + '" aria-label="Open ' + esc(nm) + '"><span class="ot">Open</span>' + CHEV_M + '</button></div></article>';
       }).join('') + '</div></section>';
     }).join('');
-    var band = '<section class="ol-slab lists-band"><div class="ol-sl-id"><p class="ol-kick kick">Left on every list</p><h1>Your lists</h1></div><div class="lh-huge"><b>' + ids.length + '</b><small>list' + (ids.length === 1 ? '' : 's') + '</small></div>' +
-      '<div class="ol-sl-ans ol-blocks lists-counts" role="group" aria-label="' + nRdy + ' ready, ' + nGo + ' going, ' + nDone + ' done.">' + sbHtml(nRdy ? 'ol-r-back' : 'ol-r-slab', nRdy, 'Ready', { outline: !nRdy }) + sbHtml(nGo ? 'ol-r-out' : 'ol-r-slab', nGo, 'Going', { outline: !nGo }) + sbHtml('ol-r-slab', nDone, 'Done', { outline: true }) + '</div></section><div class="lh-acts">' + topButtons(!!restored) + '</div>';
-    main.innerHTML = band + body + restored + '<p class="muted fine">You type what you have. This app never reads the game.</p>' + sheet;
+    var nc = order.length, band = '<section class="ol-slab lists-band"><div class="ol-sl-id"><p class="ol-kick kick">Left on every list:</p><h1>Your lists</h1><div class="lh-meta"><p class="state">' + nc + ' character' + (nc === 1 ? '' : 's') + ' · ' + ids.length + ' list' + (ids.length === 1 ? '' : 's') + '</p></div></div><div class="lh-huge"><b>' + rowsAll + '</b><small>rows left to get</small></div>' +
+      '<div class="ol-sl-ans ol-blocks lists-counts" role="group" aria-label="' + nRdy + ' ready, ' + nGo + ' going, ' + nDone + ' done.">' + sbHtml(nRdy ? 'ol-r-back' : 'ol-r-slab', nRdy, 'Ready', { outline: !nRdy }) + sbHtml(nGo ? 'ol-r-out' : 'ol-r-slab', nGo, 'Going', { outline: !nGo }) + sbHtml('ol-r-slab', nDone, 'Done', { outline: true }) + '</div></section>';
+    // D7: "Combined view", "In combined view" and "Remove list" are in the one "Manage lists" sheet
+    if (SH.view.sheet === 'manage') sheet = manageSheet({ sc: sc, order: order, groups: groups, ticked: ticked, tickOwner: tickOwner, ready: ready });
+    main.innerHTML = band + body + homeBar() + restored + '<p class="muted fine">You type what you have. This app never reads the game.</p>' + sheet;
+  }
+  // U14, D7: per character its name, the hint, "Combined view (n)"; per list its name, "In combined view" and "Remove list" with its question
+  function manageSheet(o) {
+    var lists = o.sc.lists, h = o.order.map(function (c) {
+      var owner = c || 'u', who = nameOfChar(c), off = o.tickOwner !== null && o.tickOwner !== owner;
+      var mine = o.ticked.filter(function (i) { return S.ownerOf(lists[i]) === owner; }).length, state = off ? 'Each character has its own stock.' : mine === 1 ? 'Tick two or more lists of one character.' : '';
+      return '<section class="mg-char" data-owner="' + esc(owner) + '" aria-label="' + esc(who) + '"><h3 class="mg-h">' + esc(who) + '</h3>' + (state ? '<p class="state fine">' + state + '</p>' : '') + rb('Combined view' + (mine ? ' (' + mine + ')' : ''), 'combined', ' data-owner="' + owner + '"', 'lbtn-o') +
+        '<ul class="mg-lists">' + o.groups[c].map(function (id) {
+          var l = lists[id], nm = l.name || 'Untitled list', r = o.ready[id] || { ready: 0, total: 0 }, asking = SH.view.confirm === 'list:' + id;
+          return '<li class="mg-list" data-list="' + esc(id) + '"><span class="mg-nm">' + esc(nm) + '</span><label class="chk tick ltick"><input type="checkbox" data-f="tick"' + (o.ticked.indexOf(id) >= 0 ? ' checked' : '') + (o.tickOwner !== null && o.tickOwner !== owner ? ' disabled' : '') + '><span>In combined view</span></label>' +
+            (asking ? '<span class="cfoot"><span class="ask">Remove this list and its ' + r.total + ' wanted item' + (r.total === 1 ? '' : 's') + '?</span> ' + rb('Remove', 'remove-list', '', 'lbtn-o bad') + ' ' + lk('Keep', 'keep') + '</span>' : '<button type="button" class="lk bad" data-act="ask-remove-list" aria-label="Remove list ' + esc(nm) + '">Remove list</button>') + '</li>';
+        }).join('') + '</ul></section>';
+    }).join('');
+    return sheetHtml('Manage lists', 'settings-sheet manage-sheet', h, '<button type="button" class="lbtn-p big" data-act="sheet-close">Done</button>');
   }
   function flagBox(key, flag, label, on) { return '<label class="chk ltick"><input type="checkbox" data-f="flag" data-flag="' + flag + '"' + (on ? ' checked' : '') + '> ' + esc(label) + '</label>'; }
   // a row of Wanted: the amount asked for on the slab, the facts, every crafter's icon, the stepper (desktop) and "Finished"; the rest in the opened row
@@ -1782,21 +1787,21 @@
     var have = sc.have[owner + '.' + t.item], typed = (have && have[q]) || 0, name = itemName(t.item), recs = recipesOf(t.item), rk = 'w|' + key;
     var need = ln ? (ln.part === 'make' ? ln.need : ln.short) : 0, steps = h.steps || {}, stepIds = stepIdsOf(h), shown = ln && !(t.make && ln.part !== 'make');
     var stepName = stepIds.length ? (steps[t.step] || steps[stepIds[0]] || {}).name : '', ready = wantedCovered(V, t, ln), picker = !t.make && !t.coll && !t.done && recs.length > 1;
-    var rid = t.make || t.coll ? recipeOfTarget(t) : recipeStored(V, owner, t.item) || recs[0] || 0, rr = rid && DATA.recipes[rid], mp = t.make ? { crafted: Math.min(t.crafted || 0, t.qty), qty: t.qty } : null;
-    // U5: "{Job} {level} · N recipes · Mark done" (the link only when ready); the quality words and the step name stay
-    var l2 = [rr ? jobFacts(JOBS[rr[2]], rr[3]) : 'Not crafted', mp ? '<span class="cr">' + mp.crafted + ' of ' + mp.qty + ' crafted</span>' : '', stepName ? '<span class="stepn">' + esc(stepName) + '</span>' : ''].filter(Boolean).join(' · ');
-    var stamps = (ln ? wayPill(ln, ln.by === 'craft') : '') + (t.coll ? ' <span class="lstamp plain">Collectable</span>' : t.hq ? ' <span class="lstamp plain">High quality</span>' : '') + (t.make ? ' <span class="lstamp plain">Must craft</span>' : '') +
-      (!DATA.items[t.item] || (t.make && !recs.length) ? ' <span class="lstamp plain gone">no longer in the game data</span>' : '');
+    var rid = t.make || t.coll ? recipeOfTarget(t) : recipeStored(V, owner, t.item) || recs[0] || 0, rr = rid && DATA.recipes[rid], mp = t.make && rr ? { crafted: Math.min(t.crafted || 0, t.qty), qty: t.qty } : null; // a must-craft item with no usable recipe cannot be crafted: it keeps the have box with the plan's need
+    // U5, U13: "{Job} {level} · N recipes · Mark done" (the link only when ready); the quality words ("High quality", "Collectable", "Must craft") and the step name stay as words; no way pill and no stamp beside the name
+    var gone = !DATA.items[t.item] || (t.make && !recs.length);
+    var l2 = [rr ? jobFacts(JOBS[rr[2]], rr[3]) : 'Not crafted', t.coll ? '<span class="fq">Collectable</span>' : t.hq ? '<span class="fq">High quality</span>' : '', t.make ? '<span class="fq">Must craft</span>' : '', gone ? '<span class="fq gone">no longer in the game data</span>' : '', mp ? '<span class="cr">' + mp.crafted + ' of ' + mp.qty + ' crafted</span>' : '', stepName ? '<span class="stepn">' + esc(stepName) + '</span>' : ''].filter(Boolean).join(' · ');
     var link = (picker ? recipeLink(t.item, rk) : '') + (ready && !t.done ? (picker ? '<span class="lsep"> · </span>' : '') + flink('Mark done', 'done') : '');
     return rowHtml({ cls: 'wanted-row' + (t.done ? ' done' : ''), attrs: ' data-key="' + esc(key) + '" data-item="' + t.item + '" data-q="' + q + '" data-owner="' + esc(owner) + '"', role: t.done || ready ? 'ol-r-slab' : 'ol-r-out', rk: rk, word: t.done ? 'Done' : ready ? 'Ready' : 'To do',
-      name: name, upd: updTag('w|' + key), stamps: stamps, l2: l2, link: link, done: t.done, outline: ready, st: t.done ? 'done' : '', p: !t.done && t.make && t.crafted > 0 && t.qty > 0 ? t.crafted / t.qty : null,
+      name: name, upd: updTag('w|' + key), l2: l2, link: link, done: t.done, outline: ready, st: t.done ? 'done' : '', p: !t.done && t.make && t.crafted > 0 && t.qty > 0 ? t.crafted / t.qty : null,
       mid: t.done ? '' : mp ? progHtml(mp) : haveGroup(name, typed, q, ln ? ln.need : t.qty),
       drawer: function () {
         var left = '';
         if (shown) left += reasonOf(V, ln, null);
         else if (t.make && !ln && !t.done && DATA.recipes[recipeOfTarget(t)]) { var orr = DATA.recipes[recipeOfTarget(t)]; left += '<p class="why own-state">' + withJobIcon('Crafted by ' + (JOBS[orr[2]] || 'a crafter') + ', level ' + orr[3] + '.') + '</p>'; } // W15: the row's own recipe and job
         left += rid ? crafterBlock({ item: t.item, part: t.make ? 'make' : t.coll ? 'coll' : 'normal', recipe: rid }) : '';
-        var ed = '<div class="w-edit"><label class="lfld amt"><span class="lab">Amount</span><input type="number" inputmode="numeric" min="1" max="99999" data-f="qty" value="' + t.qty + '"></label><span class="ticks">';
+        // a must-craft row shows its crafted bar in the place of the have box, so its typed stock is edited here, in the fold
+        var ed = '<div class="w-edit">' + (mp && !t.done ? '<label class="lfld hv-fold"><span class="lab">Have</span><input type="number" inputmode="numeric" min="0" max="999999" data-f="have" data-q="' + q + '" value="' + typed + '" aria-label="I have"></label>' : '') + '<label class="lfld amt"><span class="lab">Amount</span><input type="number" inputmode="numeric" min="1" max="99999" data-f="qty" value="' + t.qty + '"></label><span class="ticks">';
         if (canHq(t.item) || t.hq) ed += flagBox(key, 'hq', 'High quality', t.hq);
         if (canColl(t.item) || t.coll) ed += flagBox(key, 'coll', 'Collectable', t.coll);
         if (recs.length || t.make) ed += flagBox(key, 'make', 'Must be crafted by me', t.make);
@@ -1808,7 +1813,7 @@
         var btns = t.done ? rb('Not done', 'done', '', 'lbtn-o') : (isCurrency(t.item) ? rb('Earned it', 'ask-bought', ' data-mode="earned"', 'lbtn-o') : rb('Bought it', 'ask-bought', '', 'lbtn-o')) + (ready ? '' : rb('Mark done', 'done', '', 'lbtn-o'));
         var foldC = (shown && !isCrafted(ln) ? wayBlock(V, ln) : '') + ed + (SH.view.bought === key && !t.done ? boughtBox(V, key, need, q) : '') +
           wayActs(V, shown ? ln : null, btns, SH.view.confirm === key ? '<span class="ask">Remove this wanted item?</span> ' + rb('Remove', 'remove', '', 'lbtn-o bad') + ' ' + lk('Keep', 'keep') : '<button type="button" class="lk bad" data-act="ask-remove">Remove</button>');
-        return drawerHtml({ top: picker ? recipePick(V, owner, t.item, rk) : '', left: left, right: '', mid: t.done || t.make ? '' : stepperBlock(name, typed, q, ''), fold: itemFold('m|' + key, foldC) });
+        return drawerHtml({ top: picker ? recipePick(V, owner, t.item, rk) : '', left: left, right: '', mid: t.done || mp ? '' : stepperBlock(name, typed, q, ''), fold: itemFold('m|' + key, foldC) });
       } });
   }
   // a search result is a row whose whole face is the add action: the item's name, the ways it can be had, and what it is
@@ -1847,8 +1852,9 @@
   }
   function wantedTab(V, id, h, keys) {
     var shown = keys.filter(function (k) { var t = V.sc.targets[k]; return !(SH.view.hide && (t.done || wantedCovered(V, t, t.done ? null : lineFor(V.plan, t)))); }), left = keys.filter(function (k) { return !V.sc.targets[k].done; }).length, lim = capOf('wanted');
+    var todo = shown.filter(function (k) { var t = V.sc.targets[k]; return !t.done && !wantedCovered(V, t, lineFor(V.plan, t)); }).length; // U13: the chapter block counts what is still to do
     return '<section class="lists-panel tab-wanted">' +
-      (shown.length ? '<div class="ol-chap-wrap">' + chapHtml({ num: 1, titleHtml: 'Wanted', n: shown.length, role: 'ol-r-slab', word: shown.length === 1 ? 'item' : 'items', outline: true, instr: 'wanted' }) + ledgerHtml(shown.slice(0, lim).map(function (k) { return renderRow(V, id, h, k); }).join(''), 'wanted') + moreHtml('wanted', Math.min(lim, shown.length), shown.length) + '</div>' : '<p class="muted empty-line"><span class="ring" aria-hidden="true"></span>' + (keys.length ? 'Everything here is done or ready.' : 'Add the first item.') + '</p>') +
+      (shown.length ? '<div class="ol-chap-wrap">' + chapHtml({ num: 1, titleHtml: 'Wanted', n: todo, role: todo ? 'ol-r-out' : 'ol-r-slab', word: 'To do', outline: !todo, instr: 'wanted' }) + ledgerHtml(shown.slice(0, lim).map(function (k) { return renderRow(V, id, h, k); }).join(''), 'wanted') + moreHtml('wanted', Math.min(lim, shown.length), shown.length) + '</div>' : '<p class="muted empty-line"><span class="ring" aria-hidden="true"></span>' + (keys.length ? 'Everything here is done or ready.' : 'Add the first item.') + '</p>') +
       '<p class="muted fine">You type what you have. This app never reads the game. Clearing an amount keeps the old amount; only Remove removes.</p></section>';
   }
   function renderList() {
@@ -1977,6 +1983,7 @@
         act(logCreate(lch, LV.job, LV.page, ids), { after: function (x) { SH.view.log = null; if (x.id) openList(x.id); SH.view.tab = 'craft'; } });
         break;
       }
+      case 'manage': SH.view.sheet = 'manage'; SH.view.confirm = null; render(); break;
       case 'new': SH.view.form = true; SH.view.sheet = 'new'; render(); var nm = main.querySelector('[data-f=newname]'); if (nm) nm.focus(); break;
       case 'cancel-new': SH.view.form = false; SH.view.sheet = false; render(); refocusOpener(); break;
       case 'create': {
@@ -2013,7 +2020,6 @@
       case 'order-open': SH.view.sheet = 'order'; render(); break;
       case 'copy': { var cn = itemName(c.item); copyText(cn).then(function (ok) { SH.note = ok ? 'Copied ' + cn + '.' : 'Could not copy: this browser refused. The name is ' + cn + '.'; paintStatus(); }); break; }
       case 'hq-all': { var hqo = orderOwner(); act(hqAllEdit(hqo)); break; }
-      case 'more': { var mid = card.getAttribute('data-list'); SH.view.more = SH.view.more === mid ? null : mid; SH.view.confirm = null; render(); break; }
       case 'notice': SH.view.notice = !SH.view.notice; render(); break;
       case 'notice-all': SH.view.noticeAll = true; render(); break;
       case 'ask-remove-list': SH.view.confirm = 'list:' + card.getAttribute('data-list'); render(); break;
@@ -2083,7 +2089,7 @@
   }
   [main, tabsEl, statusEl].forEach(function (el) { el.addEventListener('click', onClick); }); // the page, the rail and the status line are three places of one screen
   // a closed sheet gives the focus back to the control that opened it; Escape closes it (A7); Tab stays inside it while it is open
-  function refocusOpener() { var o = main.querySelector('[data-act=settings], [data-act=prices-sheet], [data-act=new]'); if (o) o.focus(); }
+  function refocusOpener() { var o = main.querySelector('[data-act=settings], [data-act=prices-sheet], [data-act=manage], [data-act=new]'); if (o) o.focus(); }
   document.addEventListener('keydown', function (ev) {
     if (!SH.view.sheet) return;
     if (ev.key === 'Escape') { SH.view.sheet = false; SH.view.form = false; render(); refocusOpener(); ev.preventDefault(); return; }
@@ -2139,7 +2145,7 @@
     else if (f === 'hqway') { // R3: "Need it in high quality" (the way's hq); the row stays open though its line changes quality
       var hqOnNow = el.checked, hi = c.item, was = hqOnNow ? 'normal' : 'hq', became = hqOnNow ? 'hq' : 'normal';
       act(function (s) { return labeled(S.setWay(s, c.owner, hi, { hq: hqOnNow }), (hqOnNow ? 'Needed high quality for ' : 'Went back to ordinary quality for ') + itemName(hi)); },
-        { after: function () { if (SH.view.row) SH.view.row = SH.view.row.replace('|' + hi + '|' + was + '|', '|' + hi + '|' + became + '|'); } });
+        { after: function () { var mv = function (k) { return k.replace('|' + hi + '|' + was + '|', '|' + hi + '|' + became + '|'); }; if (SH.view.row) SH.view.row = mv(SH.view.row); Object.keys(SH.view.edit).forEach(function (k) { if (mv(k) !== k) { SH.view.edit[mv(k)] = SH.view.edit[k]; delete SH.view.edit[k]; } }); } }); // the fold "More for this item" stays open too (its key holds the quality)
     }
     else if (f === 'recipe') { var rc = +el.value; act(function (s) { return labeled(S.setWay(s, c.owner, c.item, { recipe: rc }), 'Chose the recipe of ' + itemName(c.item) + ': ' + (JOBS[DATA.recipes[rc][2]] || 'a crafter') + ' level ' + DATA.recipes[rc][3]); }); }
     else if (f === 'countrecipe') { var cr = +el.value; act(function (s) { return labeled(S.setWay(s, c.owner, c.item, { recipe: cr }), 'Counted the materials of ' + itemName(c.item) + ' for ' + (JOBS[DATA.recipes[cr][2]] || 'a crafter')); }); }

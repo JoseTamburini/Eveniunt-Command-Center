@@ -166,14 +166,14 @@ test('every role is drawn with a word: the way words, "to get N" and "N of M rea
   const ways = [...js.matchAll(/(\w+): \['(craft|gather|merchant|market)', '([A-Z][a-z]+)'\]/g)].map((m) => [m[2], m[3]]);
   assert.deepEqual(ways.map((w) => w[1]).sort(), ['Gather', 'Market', 'Merchant', 'Trade'], 'a word for each way of getting an item');
   assert.ok(js.includes("var w = craft ? ['craft', 'Craft'] : WAY_WORD[ln.by];"), 'the craft word');
-  // the count blocks of the redesign (B4 wrote this for the old rows): a row's block carries its word in the role, "to get" on short, "of M ready" on ready
-  assert.ok(js.includes("'to get', { wcls: 'role role-short'"), 'short is "to get N" in a count block');
-  assert.ok(js.includes('<i class="role role-ready">of \' + r.total + \' ready</i>'), 'ready is "N of M ready"');
+  // the blocks as drawn (batch C, U14): a list's row block is one word (Ready, Going or Done), the band says what its figure counts ("rows left to get") and the blocks name their words
+  assert.ok(js.includes("'rows left to get'"), 'the band says what its figure counts');
+  assert.ok(js.includes("ROLE_L = { ready: ['ol-r-back', 'Ready'], going: ['ol-r-out', 'Going'], done: ['ol-r-slab', 'Done'] }"), 'a list row\'s block is one word');
   assert.ok(js.includes("' <span class=\"role role-' + w[0] + '\">' + w[1] + '</span>'"), 'a way word is written inside its role span');
   for (const r of SIX) assert.ok(new RegExp('\\.role-' + r + '\\s*\\{').test(body), '.role-' + r + ' is in lists.css');
   assert.ok(/\.role\s*\{[^}]*border:[^}]*var\(--rt\)/.test(body), 'a role shows its edge as well as its fill');
-  // the tallies, the section heads and the rungs carry their words: "to get", "to craft", the section title, the way's name
-  assert.ok(js.includes("'to get', { wcls: 'role role-short'") && js.includes("f.craft, 'to craft'"), 'the totals in the answer band say what they count');
+  // the step tabs, the section heads and the rungs carry their words: "to get", "to craft", the section title, the way's name
+  assert.ok(js.includes("' to get · ' + f.craft + ' to craft"), 'the totals on a step tab say what they count');
   assert.ok(/data-label="' \+ esc\(WAY_LABEL\[w\]\)/.test(js), 'a rung names its way');
 });
 
