@@ -5815,7 +5815,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
     const lReady = (pg) => pg.waitForSelector('html[data-ready="1"]', { timeout: 30000 });
     const lSettle = (pg) => pg.waitForFunction(() => window.__lists && !window.__lists.state.busy && !window.__lists.state.queue.length, null, { timeout: 15000 });
     const lStored = (pg) => pg.evaluate(async () => { const d = CC.checkDoc((await CC.read()).raw); return d.modules.lists || null; });
-    const lOpenFirst = async (pg) => { await pg.click('.list-card [data-act=open]'); await pg.click('[data-act=tab][data-tab=wanted]'); await pg.waitForSelector('.wanted-row, .empty-line'); }; // P8: a list opens on To get
+    const lOpenFirst = async (pg) => { await pg.waitForSelector('.list-card [data-act=open], [data-act=tab][data-tab=wanted]'); if (await pg.locator('.list-card [data-act=open]').count()) await pg.click('.list-card [data-act=open]'); await pg.click('[data-act=tab][data-tab=wanted]'); await pg.waitForSelector('.wanted-row, .empty-line'); }; // P8: a list opens on To get
     const lMake = async (pg, name) => { await pg.click('[data-act=new]'); await pg.fill('[data-f=newname]', name); await pg.click('[data-act=create]'); await lSettle(pg); await lSet(pg); await pg.waitForSelector('[data-f=listname]'); await lSetDone(pg); };
     const lAdd = async (pg, query, id, qty) => { await pg.fill('[data-f=addqty]', String(qty)); await pg.fill('[data-f=search]', query); await pg.click('button[data-act=add][data-item="' + id + '"]'); await lSettle(pg); };
     const lRow = (pg, id) => pg.locator('.wanted-row[data-item="' + id + '"]');
