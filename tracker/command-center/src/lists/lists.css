@@ -166,6 +166,7 @@
 .l3 { display: block; font: 13px/1.35 var(--f-body); color: var(--ink-2); }
 .opener.has3 { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 14px; align-content: center; }
 .opener.has3 .l1 { grid-column: 1 / -1; }
+.opener.has3:has(.l2.hasfor) { grid-template-columns: max-content minmax(0, 1fr); column-gap: 6px; padding-right: 6px; } /* the facts line and its link are whole (never cut with an ellipsis); the price line takes what is left */
 .opener.has3 .l2 { grid-column: 1; }
 .opener.has3 .l3 { grid-column: 2; margin-top: 1px; max-width: 480px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: right; }
 /* a timed node's window is a line of its own (the location above it is whole) */
@@ -828,7 +829,7 @@
 @media (max-width: 700px) {
   .lhead .ol-sl-id { grid-template-areas: "kick gear" "h1 gear" "state state" "add add"; }
   .lh-btns { grid-area: gear; }
-  .lhead .ol-sl-id .kick { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .lhead .ol-sl-id .kick { min-width: 0; } /* wraps rather than clips: "No character" is 8 px wider than the column beside the gear button at 360 px */
   .lh-add { display: inline-flex; width: 40px; min-width: 40px !important; padding: 0 !important; }
   .lh-meta .lh-btns .lbtn-o { grid-area: auto; }
   .lh-meta .add-bar { grid-area: add; display: flex; padding: 0; gap: 8px; }
