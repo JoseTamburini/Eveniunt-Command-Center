@@ -325,7 +325,8 @@
       if (!o) o = s.lines[key] = { need: 0, given: 0, outside: 0, short: 0, crafts: 0, trades: 0, got: 0, makes: 0, cost: 0, from: zero(), fromDirect: zero() };
       return o;
     }
-    function childPart(m) { var w = ctx.ways[m]; return w && w.hq ? 'hq' : 'normal'; }
+    var hqKids = {}; // the materials a craft asks for in high quality (their way says so): LISTS.links needs it to find the line a craft feeds
+    function childPart(m) { var w = ctx.ways[m]; if (w && w.hq) { hqKids[m] = 1; return 'hq'; } return 'normal'; }
 
     function settleLine(ln, pool, takeOrder, isCut) {
       var cs = Object.keys(ln.cs).map(function (x) { return ln.cs[x]; });
@@ -443,7 +444,7 @@
     });
     unknown.sort(byNum);
     var cutOut = {}; Object.keys(cut.notes).forEach(function (c) { cutOut[c] = cut.notes[c]; notes.push({ kind: 'cut', item: +c, text: cut.notes[c] }); });
-    return { lines: out, items: itemsOut, shares: sharesOut, order: orderOut, shop: shop, gil: { vendor: gilVendor, market: gilMarket, unknown: unknown }, spare: spare, left: left, leftover: leftover, cut: cutOut, notes: notes, stepOf: stepOf };
+    return { lines: out, items: itemsOut, shares: sharesOut, order: orderOut, shop: shop, gil: { vendor: gilVendor, market: gilMarket, unknown: unknown }, spare: spare, left: left, leftover: leftover, cut: cutOut, notes: notes, stepOf: stepOf, hqKids: hqKids };
   };
 
   // ------------------------------------------------------------------------------------------------ stock and records
@@ -563,17 +564,106 @@
     }
     return { lines: lines };
   };
+  // D11 (docs/lists-rebuild-spec.md): choose as before (the zone the most other rows could use, then the lowest level, then the table's order), then
+  // drop to the item's first spot every row whose chosen zone holds no other row's chosen spot, and repeat until nothing changes. So "on your
+  // route" is said only when another row really goes to that zone. Computed once per plan and spots table for every row of the plan.
+  var CC = typeof WeakMap === 'function' ? new WeakMap() : null;
+  function firstChoice(sp, zones, own, isRow) {
+    var best = -1, bestN = 0, j, n;
+    for (j = 0; j < sp.length; j++) {
+      n = sp[j][3] ? (zones[sp[j][3]] || 0) - (isRow && own[sp[j][3]] ? 1 : 0) : 0;
+      if (best < 0 || n > bestN || (n === bestN && sp[j][2] < sp[best][2])) { best = j; bestN = n; }
+    }
+    return best;
+  }
+  function ownZones(sp) { var o = {}, j; for (j = 0; j < sp.length; j++) if (sp[j][3]) o[sp[j][3]] = 1; return o; }
+  function chosenAll(ctx) {
+    var plan = ctx.plan, key = plan && typeof plan === 'object' ? plan : null, hit = CC && key && CC.get(key);
+    if (hit && hit.spots === ctx.spots) return hit.res;
+    var zones = zoneRows(ctx), rows = {}, idx = {}, k, ln, it, sp, changed, z, other;
+    for (k in (plan && plan.lines) || {}) {
+      ln = plan.lines[k];
+      if (ln && ln.by === 'gather') { sp = ctx.spots && ctx.spots[ln.item]; if (sp && sp.length) rows[ln.item] = 1; }
+    }
+    for (it in rows) idx[it] = firstChoice(ctx.spots[it], zones, ownZones(ctx.spots[it]), true);
+    function supports(item, zone) { var c = 0, o; for (o in rows) if (o !== String(item) && ctx.spots[o][idx[o]][3] === zone) c++; return c; }
+    do {
+      changed = false; other = {};
+      for (it in rows) { z = ctx.spots[it][idx[it]][3]; other[it] = z ? supports(it, z) : 0; }
+      for (it in rows) if (idx[it] > 0 && !other[it]) { idx[it] = 0; changed = true; }
+    } while (changed);
+    var res = { idx: idx, rows: rows, supports: supports };
+    if (CC && key) CC.set(key, { spots: ctx.spots, res: res });
+    return res;
+  }
   L.chosenSpot = function (item, ctx) {
     var sp = ctx && ctx.spots && ctx.spots[item];
     if (!sp || !sp.length) return null;
-    var zones = zoneRows(ctx), own = {}, best = -1, bestN = 0, j, n, isGather = false, k;
-    for (k in (ctx.plan && ctx.plan.lines) || {}) if (ctx.plan.lines[k].item === +item && ctx.plan.lines[k].by === 'gather') { isGather = true; break; }
-    for (j = 0; j < sp.length; j++) if (sp[j][3]) own[sp[j][3]] = 1;
-    for (j = 0; j < sp.length; j++) {
-      n = sp[j][3] ? (zones[sp[j][3]] || 0) - (isGather && own[sp[j][3]] ? 1 : 0) : 0;
-      if (best < 0 || n > bestN || (n === bestN && sp[j][2] < sp[best][2])) { best = j; bestN = n; }
+    var all = chosenAll(ctx), best, route, z;
+    if (all.rows[item]) { best = all.idx[item]; }
+    else { // an item that is not a gather row of the plan: the same rule, kept only when a row goes to that zone
+      best = firstChoice(sp, zoneRows(ctx), {}, false);
+      if (best > 0 && !all.supports(item, sp[best][3])) best = 0;
     }
-    return { spot: sp[best], index: best, route: best ? bestN : 0, why: best ? 'Chosen: on your route in ' + sp[best][3] : '' };
+    z = sp[best][3]; route = best && z ? all.supports(item, z) : 0;
+    return { spot: sp[best], index: best, route: route, why: route > 0 ? 'Chosen: on your route in ' + z : '' };
+  };
+  // D9: how the rows of a plan are connected, worked out from the plan alone (never stored). Per plan line key: `feeds`, what the line is
+  // for: { kind: 'craft', key, item, amount } for each craft line that uses it, amount = crafts times the recipe's amount, and one
+  // { kind: 'wanted', amount } for the part that is wanted itself (its need less what crafts and trades ask of it); `needs`, what the line
+  // asks for: { kind: 'material', key, item, amount } for a craft's materials, { kind: 'currency', key, item, amount } for a trade's
+  // currencies (gil is not a line). Both lists are in item then key order. A material goes to its high-quality line when the plan
+  // says the craft asked for high quality (plan.hqKids), else to its ordinary line.
+  L.links = function (data, plan) {
+    var lines = (plan && plan.lines) || {}, hq = (plan && plan.hqKids) || {}, out = {}, keys = Object.keys(lines), i, j;
+    keys.forEach(function (k) { out[k] = { feeds: [], needs: [] }; });
+    function target(m, firstPart) {
+      var a = m + '|' + firstPart + '|0', b = m + '|' + (firstPart === 'hq' ? 'normal' : 'hq') + '|0';
+      return lines[a] ? a : lines[b] ? b : null;
+    }
+    function link(from, kind, m, amount, part) {
+      var to = target(m, part); if (!to || amount <= 0) return;
+      out[from].needs.push({ kind: kind, key: to, item: m, amount: amount });
+      out[to].feeds.push({ kind: 'craft', key: from, item: lines[from].item, amount: amount });
+    }
+    keys.forEach(function (k) {
+      var ln = lines[k], rec, ing, cur;
+      if (ln.by === 'craft' && ln.crafts > 0 && (rec = data.recipes && data.recipes[ln.recipe])) {
+        ing = rec[5];
+        for (j = 0; j < ing.length; j++) link(k, 'material', ing[j][0], ln.crafts * ing[j][1], hq[ing[j][0]] ? 'hq' : 'normal');
+      } else if (ln.by === 'trade' && ln.trades > 0 && ln.offer) {
+        cur = ln.offer.cur || [];
+        for (j = 0; j < cur.length; j++) if (cur[j][0] !== 1) link(k, 'currency', cur[j][0], ln.trades * cur[j][1], 'normal');
+      }
+    });
+    keys.forEach(function (k) {
+      var f = out[k].feeds, taken = 0, rest;
+      for (i = 0; i < f.length; i++) taken += f[i].amount;
+      rest = lines[k].need - taken;
+      if (rest > 0) f.push({ kind: 'wanted', amount: rest });
+      function by(a, b) { return a.item - b.item || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0); }
+      out[k].needs.sort(by);
+      f.sort(function (a, b) { return (a.kind === 'wanted') - (b.kind === 'wanted') || (a.kind === 'wanted' ? 0 : by(a, b)); });
+    });
+    return out;
+  };
+  // The trade currencies of the plan, one figure per currency item (never a sum across currencies; gil is not here). sums is optional,
+  // { lineKey: { trades } } of the rows on screen (as LISTS.gatherScope reads it); without it every trade line of the plan counts.
+  // Returns { currencyItem: { item, amount, lines: [lineKey...] } } for the currencies with an amount above 0.
+  L.currencyTotals = function (data, plan, sums) {
+    var out = {}, lines = (plan && plan.lines) || {};
+    Object.keys(lines).sort().forEach(function (k) {
+      var ln = lines[k];
+      if (ln.by !== 'trade' || !ln.offer) return;
+      var n = sums ? nat(sums[k] && sums[k].trades) : nat(ln.trades), cur = ln.offer.cur || [], j;
+      if (!n) return;
+      for (j = 0; j < cur.length; j++) {
+        if (cur[j][0] === 1) continue;
+        var e = out[cur[j][0]] || (out[cur[j][0]] = { item: cur[j][0], amount: 0, lines: [] });
+        e.amount += n * cur[j][1]; if (e.lines.indexOf(k) < 0) e.lines.push(k);
+      }
+    });
+    return out;
   };
   // ------------------------------------------------------------------------------------------------ R3 (docs/lists-redteam.md): the page's pure helpers
   // Rows of a route in two levels. rows: [{ key, a, b, rank, name }]: a the first level's label (a zone, a city; '' when none), b the second

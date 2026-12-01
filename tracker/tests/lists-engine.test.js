@@ -362,6 +362,62 @@ test('LE-B3b an item whose crafters have identical ingredients plans the same wh
   assert.equal(strip(b).replace(/1099/g, 'R'), strip(a).replace(/1001/g, 'R'));
 });
 
+// ---- P5 (docs/lists-rebuild-spec.md, D9): links between rows, currency totals
+test('LE-L1 links both ways on a three-level tree, a trade and a must-craft item; the plan is not changed', () => {
+  const CF = 'craft gather vendor trade market';
+  const lists = [list('A', [T('a', 100, 2), T('b', 140, 2), T('c', 101, 1, { make: true, recipe: 1001 })])];
+  const p = plan(lists, { order: CF }), snap = JSON.stringify(p), lk = L.links(D, p);
+  assert.equal(JSON.stringify(p), snap, 'the plan is not changed');
+  assert.deepEqual(Object.keys(lk).sort(), Object.keys(p.lines).sort(), 'one entry per plan line');
+  const feeds = (k) => lk[k].feeds.map((f) => f.kind === 'wanted' ? 'wanted:' + f.amount : f.kind + ':' + f.key + ':' + f.amount);
+  const needs = (k) => lk[k].needs.map((f) => f.kind + ':' + f.key + ':' + f.amount);
+  // top: Grand Widget x2 is wanted; makes 2 crafts of 101 x2, 102, 103 x3
+  assert.deepEqual(feeds('100|normal|0'), ['wanted:2']);
+  assert.deepEqual(needs('100|normal|0'), ['material:101|normal|0:4', 'material:102|normal|0:2', 'material:103|normal|0:6']);
+  // middle: Iron Ingot is for the Widget (4), and the must-craft Iron Ingot is wanted itself; both craft 104
+  assert.deepEqual(feeds('101|normal|0'), ['craft:100|normal|0:4']);
+  assert.deepEqual(feeds('101|make|1001'), ['wanted:1']);
+  assert.deepEqual(needs('101|normal|0'), ['material:104|normal|0:8']); assert.deepEqual(needs('101|make|1001'), ['material:104|normal|0:2']);
+  // bottom: Ore Chunk is for two crafts of the same item, in key order
+  assert.deepEqual(feeds('104|normal|0'), ['craft:101|make|1001:2', 'craft:101|normal|0:8']);
+  assert.deepEqual(needs('104|normal|0'), []);
+  assert.deepEqual(feeds('103|normal|0'), ['craft:100|normal|0:6']);
+  // a trade: the currency lines are its needs; the currency is for the trade; the gil in the offer is no line
+  assert.deepEqual(feeds('140|normal|0'), ['wanted:2']);
+  assert.deepEqual(needs('140|normal|0'), ['currency:141|normal|0:3']);
+  assert.deepEqual(feeds('141|normal|0'), ['craft:140|normal|0:3']);
+  assert.deepEqual(needs('141|normal|0'), ['material:142|normal|0:6']);
+  // both ways: every need is a feed of its target with the same amount, every craft feed is a need
+  for (const k of Object.keys(lk)) {
+    for (const n of lk[k].needs) assert.ok(lk[n.key].feeds.some((f) => f.kind === 'craft' && f.key === k && f.amount === n.amount), k + ' needs ' + n.key + ' but is not in its feeds');
+    for (const f of lk[k].feeds) if (f.kind === 'craft') assert.ok(lk[f.key].needs.some((n) => n.key === k && n.amount === f.amount), k + ' is for ' + f.key + ' but is not in its needs');
+  }
+  // a line that nothing asks for has no feed but its own wanted need; an empty plan has no link
+  assert.deepEqual(L.links(D, plan([])), {});
+});
+
+test('LE-L2 a material asked for in high quality goes to its high-quality line', () => {
+  const lists = [list('A', [T('a', 100, 1)])];
+  const p = plan(lists, { order: 'craft gather vendor trade market', ways: { 101: { by: 'craft', hq: true } } }), lk = L.links(D, p);
+  assert.deepEqual(lk['100|normal|0'].needs.map((n) => n.key), ['101|hq|0', '102|normal|0', '103|normal|0']);
+  assert.equal(lk['101|hq|0'].feeds[0].key, '100|normal|0');
+});
+
+test('LE-C1 currency totals: one figure per currency, no sum across currencies, gil is not a currency line; the scope narrows it', () => {
+  const CF = 'craft gather vendor trade market';
+  const p = plan([list('A', [T('a', 140, 2), T('b', 154, 3)])], { order: CF }), snap = JSON.stringify(p);
+  const t = L.currencyTotals(D, p);
+  assert.equal(JSON.stringify(p), snap);
+  assert.deepEqual(Object.keys(t).sort(), ['141', '153'], 'two currencies, two figures');
+  assert.deepEqual([t[141].amount, t[153].amount], [3, 6]); // 2 wanted at 2 for 3: one trade; 3 wanted at 1 for 2: three trades
+  assert.deepEqual(t[141].lines, ['140|normal|0']);
+  assert.equal(t[1], undefined, 'gil is not a currency line');
+  // the rows on screen: two trades of 154 only (4 of 153); the other trade is not shown
+  const s = L.currencyTotals(D, p, { '154|normal|0': { trades: 2 } });
+  assert.deepEqual(Object.keys(s), ['153']); assert.equal(s[153].amount, 4);
+  assert.deepEqual(L.currencyTotals(D, plan([])), {});
+});
+
 // ---- R2: the chosen spot of a gather row (docs/lists-redteam.md, the owner's answer 1A) ----
 {
   const sp = (level, zone, hours, minutes) => [0, 1, level, zone, 10, 10, 5, hours || 0, minutes || 0, 0, 0];
@@ -412,6 +468,23 @@ test('LE-B3b an item whose crafters have identical ingredients plans the same wh
     assert.equal(L.chosenSpot(1, ctx(spots, onlyOne)).spot, spots[1][0], 'a row that is not on screen pulls nothing: the lowest spot stays');
     assert.equal(L.chosenSpot(1, ctx(spots, L.gatherScope(full, { '1|normal|0': { short: 2 }, '3|normal|0': { short: 0 } }))).spot, spots[1][0], 'nor does a row with nothing left to get');
     assert.equal(L.chosenSpot(1, ctx(spots, full)).spot, spots[1][1], 'the unscoped plan (the earlier behaviour) is pulled by the other list');
+  });
+
+  test('LE-R2f a zone another item could use but did not choose gives the first spot and no claim (the Wind Crystal case)', () => {
+    // item 1 could go to Z (item 2 has a spot there) but item 2 chooses Y, next to item 3: nobody goes to Z, so item 1 keeps its first spot
+    const spots = { 1: [sp(5, 'A'), sp(30, 'Z')], 2: [sp(1, 'Y'), sp(50, 'Z')], 3: [sp(1, 'Y')] };
+    const p = gp(1, 2, 3), c = L.chosenSpot(1, ctx(spots, p));
+    assert.equal(c.spot, spots[1][0]); assert.equal(c.index, 0); assert.equal(c.route, 0); assert.equal(c.why, '');
+    const c2 = L.chosenSpot(2, ctx(spots, p));
+    assert.equal(c2.spot, spots[2][0]); assert.equal(c2.index, 0); assert.equal(c2.why, '', 'its first spot: no claim');
+    // the fix repeats: item 1 is pulled to Z by item 2, who is pulled there by item 4, whose only spot is Z
+    const s2 = { 1: [sp(5, 'A'), sp(30, 'Z')], 2: [sp(1, 'Y'), sp(50, 'Z')], 4: [sp(9, 'Z')] };
+    const c3 = L.chosenSpot(1, ctx(s2, gp(1, 2, 4)));
+    assert.equal(c3.index, 1); assert.equal(c3.route >= 1, true); assert.equal(c3.why, 'Chosen: on your route in Z');
+    // a drop that leaves another row without its support is followed through: 2 and 1 reach Z only through each other and 3 (which leaves)
+    const s3 = { 1: [sp(5, 'A'), sp(30, 'Z')], 2: [sp(1, 'A'), sp(50, 'Z')] };
+    const d = L.chosenSpot(1, ctx(s3, gp(1, 2)));
+    assert.equal(d.index === 0 || d.route >= 1, true, 'never a claim without a row that goes there');
   });
 
   test('LE-R2d the window is the chosen spot\'s own, never merged across spots', () => {
