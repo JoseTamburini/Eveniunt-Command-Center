@@ -920,6 +920,32 @@
   .drawer .pos-lk .lk { display: inline-block; min-height: 0; line-height: 18px; padding: 11px 0; margin: -11px 0 -11px 6px; vertical-align: baseline; font-size: 13px; white-space: nowrap; } /* a 40 px hit area through padding, no height of its own: it shares the sentence's line */
 }
 
+/* ---- P5a: the recipe picker (as drawn in docs/lists-rebuild/mock/craft-pick.html and wanted-pick.html): every recipe of the item, one the player chooses ---- */
+.lm-pick { display: grid; gap: 8px; margin: 0 0 10px; }
+.lm-h3 { margin: 0 0 2px; font: 600 16px/1.3 var(--f-serif); color: var(--ink); }
+.lm-rc-opt { position: relative; display: grid; grid-template-columns: minmax(150px, .4fr) minmax(0, 1fr); gap: 2px 16px; padding: 8px 12px 8px 40px; border: 2px solid var(--ink); background: var(--paper); min-height: 44px; cursor: pointer; }
+.lm-rc-opt.lm-on { border-color: var(--g); box-shadow: inset 0 0 0 2px var(--g); background: var(--w); }
+.lm-rc-opt input { appearance: none; -webkit-appearance: none; position: absolute; left: 12px; top: 12px; width: 18px; height: 18px; margin: 0; border: 2px solid var(--ink); border-radius: 50%; background: transparent; }
+.lm-rc-opt input:checked { background: radial-gradient(circle, var(--seal) 0 4px, transparent 5px); }
+.lm-rc-opt input:focus-visible { outline: 3px solid var(--seal); outline-offset: 3px; }
+.lm-rc-who .jicon { width: 18px; height: 18px; vertical-align: -3px; margin-right: 4px; }
+.lm-st { color: var(--ink-2); font-size: 13px; }
+.lm-rc-ing { min-width: 0; overflow-wrap: anywhere; }
+.lm-rc-same { grid-column: 2; font: italic 400 14px/1.3 var(--f-serif); color: var(--ink-2); }
+.lm-pick-hint { margin: 2px 0 0; }
+.lm-rc-list { display: grid; gap: 8px; }
+.lrc { white-space: nowrap; }
+@media (max-width: 700px) {
+  .lm-h3 { font-size: 14px; margin-bottom: 2px; }
+  .lm-rc-opt { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 4px 8px 4px 34px; min-height: 40px; }
+  .lm-rc-opt input { left: 10px; top: 8px; }
+  .lm-rc-ing, .lm-rc-same { grid-column: 1; font-size: 12px; line-height: 1.3; }
+  .lm-rc-same { font-size: 13px; }
+  .lm-pick-hint { display: none; }
+  .lm-rc-list { gap: 6px; }
+  .lm-rc-list.many { max-height: 250px; overflow-y: auto; overscroll-behavior: contain; } /* an item with many recipes (up to 12): every one is listed, the list scrolls inside so an opened row stays within 600 px (P2b) */
+}
+
 /* P3a on Wanted (P12): its instruction ("What this list is for. Add items above; mark one done when you hold it.") wraps to two lines on a phone; its type and the gap under it are a little tighter there so the first row still starts within 273 px */
 @media (max-width: 700px) {
   .tab-wanted .lists-instr { font-size: 11.5px; line-height: 1.05; }

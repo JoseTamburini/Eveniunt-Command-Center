@@ -1168,10 +1168,29 @@
     var qs = madeQualities(sc, owner, ln.item, ln.recipe), pick = (SH.view.madeQ || {})[lk];
     return pick && qs.indexOf(pick) >= 0 ? pick : qs[0] || 'nq';
   }
+  // P5a: the recipe picker. An item with more than one recipe lists every one of them (job, level, what it makes, ingredients, "same ingredients as ..." where the engine flags it);
+  // the player's choice is saved to ways[owner.item].recipe only (never targets[].recipe), which the engine follows for the whole list. Until a choice (or with a stored id the data no
+  // longer has) the lowest level is used; a stored id is never rewritten here. Not on a must-craft or collectable line: those keep their own recipe (W14).
+  function recipeCount(item) { return recipesOf(item).length; }
+  function recipeStored(V, owner, item) { var st = (V.sc.ways[owner + '.' + item] || {}).recipe, r = st && DATA.recipes[st]; return r && r[0] === +item ? +st : 0; }
+  function recipeLink(item, rk) { var n = recipeCount(item); return n > 1 ? '<span class="lfor lrc" data-act="recipes" data-rk="' + esc(rk) + '">' + n + ' recipes</span>' : ''; }
+  function recipePick(V, owner, item, rk) {
+    var rs = E.recipesFor(DATA, item), n = rs.length; if (n < 2) return '';
+    var chosen = recipeStored(V, owner, item), cur = chosen || rs[0].id, byId = {};
+    var nm = function (r) { return (JOBS[r.job] || 'A crafter') + ' level ' + r.level; };
+    rs.forEach(function (r) { byId[r.id] = r; });
+    return '<div class="lm-pick" role="radiogroup" aria-label="Recipe for ' + esc(itemName(item)) + '" data-rk="' + esc(rk) + '"><h3 class="lm-h3">' + n + ' recipes. ' + (chosen ? 'You chose one; it is counted for this item.' : 'You choose; until you do, the lowest level is used.') + '</h3><div class="lm-rc-list' + (n > 3 ? ' many' : '') + '">' +
+      rs.map(function (r, i) {
+        return '<label class="lm-rc-opt' + (r.id === cur ? ' lm-on' : '') + '"><input type="radio" name="rc-' + esc(rk) + '" data-f="recipe" value="' + r.id + '"' + (r.id === cur ? ' checked' : '') + '><span class="lm-rc-who">' + jobImg(JOBS[r.job], false, 'jd') + '<b>' + esc(JOBS[r.job] || 'A crafter') + '</b> level ' + r.level + (r.yield > 1 ? ', makes ' + r.yield : '') + (i === 0 ? ' <span class="lm-st">default</span>' : '') + '</span>' +
+          '<span class="lm-rc-ing">' + esc(r.ingredients.map(function (g) { return itemName(g[0]) + ' ×' + g[1]; }).join(', ')) + '</span>' +
+          (r.same.length ? '<span class="lm-rc-same">Same ingredients as ' + esc(r.same.map(function (id) { return nm(byId[id]); }).join(' and ')) + '</span>' : '') + '</label>';
+      }).join('') + '</div><p class="fine lm-pick-hint">The choice is kept for this item on every list, and the whole list updates at once.</p></div>';
+  }
   // D-C1: every job that can craft the item, with its level; where their materials differ, which recipe is counted and (not on a must-craft or collectable row, which keep their own recipe) a choice
   function ingKey(rid) { return JSON.stringify((DATA.recipes[rid][5] || []).map(function (i) { return [i[0], i[1]]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; })); }
   function crafterBlock(ln) {
     var rs = recipesOf(ln.item), jobs = {};
+    if (ln.part !== 'make' && ln.part !== 'coll' && rs.length > 1) return ''; // the picker lists every recipe
     rs.forEach(function (r) { jobs[DATA.recipes[r][2]] = 1; });
     if (Object.keys(jobs).length < 2) return '';
     var differ = rs.some(function (r) { return ingKey(r) !== ingKey(rs[0]); }), label = function (r) { return (JOBS[DATA.recipes[r][2]] || 'A crafter') + ', level ' + DATA.recipes[r][3]; };
@@ -1193,12 +1212,12 @@
   function craftRow(V, key, x) {
     var ln = V.plan.lines[key], name = itemName(ln.item), q = madeQuality(V.sc, V.owner, ln, key), spare = V.plan.spare[key] || 0, rowKey = 'L|' + key, mp = ln.part === 'make' ? makeProgress(V, ln.item, ln.recipe) : null;
     var mqs = ln.part === 'make' ? madeQualities(V.sc, V.owner, ln.item, ln.recipe) : [], jobs = crafterJobs(ln.item).map(function (j) { return JOBS[j]; });
-    var warn = bookWarn(V, ln), rst = recipeStamps(ln.recipe);
+    var warn = bookWarn(V, ln), rst = recipeStamps(ln.recipe), picker = ln.part !== 'make' && ln.part !== 'coll' && recipeCount(ln.item) > 1, rowKey2 = 'c|' + key;
     // the book, Expert, Specialist and stars are stamps beside the name on a desktop; the warning is a stamp there and, on a phone, the short line "Book not ticked: <book>" under the facts (a phone row stays within 96 px; the opened row says the whole sentence);
     // the opened row says it all in one sentence
     var l2 = '<span class="w-count"><span class="w-need">' + x.crafts + ' craft' + (x.crafts === 1 ? '' : 's') + ', </span>makes ' + x.makes + '</span>' + (spare ? ' · spare: ' + spare : '') + (mp ? '<span class="cr"> · ' + mp.crafted + ' of ' + mp.qty + ' crafted</span>' : '') + ' · level ' + DATA.recipes[ln.recipe][3];
     var bar = mp ? '<span class="prog"><span class="bar" aria-hidden="true"><i style="width:' + Math.round(100 * Math.min(1, mp.crafted / Math.max(1, mp.qty))) + '%"></i></span><span class="fig"><span class="ol-fig">' + mp.crafted + '</span> of <span class="ol-fig">' + mp.qty + '</span> crafted</span></span>' : '';
-    return rowHtml({ st: matsInHand(V, ln) ? 'act' : 'wait', cls: 'line-row craft-row', attrs: rowAttrs(V, key, ln, q), role: warn ? 'ol-r-locked' : matsInHand(V, ln) ? 'ol-r-back' : 'ol-r-idle', rk: 'c|' + key, fig: x.crafts, word: 'crafts', name: name, stamps: (V.combined ? wayPill(ln, true) : '') + stamp(ln) + (rst || warn ? '<span class="rst-dsk">' + rst + (warn ? ' <span class="lstamp warn">Book not ticked</span>' : '') + '</span>' : ''), icons: iconSet(jobs), l2: l2 + updMark('l|' + key), link: factsLink(V, key, V.sums), l3: warn ? '<span class="bk-l3">Book not ticked: ' + esc(warn.name) + '</span>' : '', ocls: warn ? 'bk' : '',
+    return rowHtml({ st: matsInHand(V, ln) ? 'act' : 'wait', cls: 'line-row craft-row', attrs: rowAttrs(V, key, ln, q), role: warn ? 'ol-r-locked' : matsInHand(V, ln) ? 'ol-r-back' : 'ol-r-idle', rk: 'c|' + key, fig: x.crafts, word: 'crafts', name: name, stamps: (V.combined ? wayPill(ln, true) : '') + stamp(ln) + (rst || warn ? '<span class="rst-dsk">' + rst + (warn ? ' <span class="lstamp warn">Book not ticked</span>' : '') + '</span>' : ''), icons: iconSet(jobs), l2: l2 + updMark('l|' + key), link: factsLink(V, key, V.sums) + (picker ? (factsLink(V, key, V.sums) ? '<span class="dot"> · </span>' : '') + recipeLink(ln.item, rowKey2) : ''), l3: warn ? '<span class="bk-l3">Book not ticked: ' + esc(warn.name) + '</span>' : '', ocls: warn ? 'bk' : '',
       mid: bar, prim: x.crafts > 0 && !NARROW.matches ? rb(x.crafts > 1 ? 'Made all' : 'Made 1', 'made', ' data-crafts="' + x.crafts + '"', 'lbtn-r') : '', // a phone's closed row has no button: "Made all" and the quality are in the opened row's second fold ("More for this item"), so the name and the facts get the width
       drawer: function () {
         var atelier = !(DATA.noHandOver || []).some(function (r) { return r === ln.recipe; });
@@ -1208,7 +1227,7 @@
         // on a phone the second fold ("More for this item") holds the quality boxes, the actions that record stock ("Made all", "Made 1", "Bought it", "Got it another way") and the "Get it by" choice; the crafters, Used in, Made from and the price stay in view
         var fold = phone ? (more ? '<div class="w-made">' + madeSel + '<p class="acts-row">' + (x.crafts > 0 ? rb(x.crafts > 1 ? 'Made all' : 'Made 1', 'made', ' data-crafts="' + x.crafts + '"', 'lbtn-r') : '') + madeBtns + boughtBtn + otherLk + '</p>' + wayBlock(V, ln, hqBlock(V, ln)) + '</div>' : '') : madeSel;
         var moreLink = phone ? lk(more ? 'Fewer options for this item' : 'More for this item', 'edit', ' data-k="' + esc(mk) + '" aria-expanded="' + (more ? 'true' : 'false') + '"') : '';
-        return why + detailsHtml(V, key, V.sums) + recipeFacts(ln.recipe, warn) + crafterBlock(ln) + fold +
+        return (picker ? recipePick(V, V.owner, ln.item, rowKey2) : '') + why + detailsHtml(V, key, V.sums) + recipeFacts(ln.recipe, warn) + crafterBlock(ln) + fold +
           boughtBox(V, rowKey, x.short, q) + (phone ? '' : wayBlock(V, ln, hqBlock(V, ln))) + wayActs(V, ln, phone ? '' : madeBtns + boughtBtn, moreLink + (phone ? '' : otherLk) + (atelier ? '<a class="lk" href="../atelier/#recipe=' + ln.recipe + '">Solve in the Atelier</a>' : ''));
       } });
   }
@@ -1679,16 +1698,16 @@
     var sc = V.sc, plan = V.plan, t = sc.targets[key], owner = S.ownerOf(h), ln = t.done ? null : lineFor(plan, t), q = qualityOf(t, ln);
     var have = sc.have[owner + '.' + t.item], typed = (have && have[q]) || 0, name = itemName(t.item), recs = recipesOf(t.item), rk = 'w|' + key;
     var need = ln ? (ln.part === 'make' ? ln.need : ln.short) : 0, steps = h.steps || {}, stepIds = stepIdsOf(h), shown = ln && !(t.make && ln.part !== 'make');
-    var stepName = stepIds.length ? (steps[t.step] || steps[stepIds[0]] || {}).name : '', ready = wantedCovered(V, t, ln);
+    var stepName = stepIds.length ? (steps[t.step] || steps[stepIds[0]] || {}).name : '', ready = wantedCovered(V, t, ln), picker = !t.make && !t.coll && !t.done && recs.length > 1;
     var l2 = '<span class="w-count">' + (t.done ? 'Done' : t.make && !ln ? 'crafted ' + Math.min(t.crafted || 0, t.qty) + ' of ' + t.qty + ', have ' + typed : 'need ' + (ln ? ln.need : t.qty) + ', have ' + typed) + (q === 'nq' ? '' : ' <span class="w-q">(' + qWord(q) + ')</span>') + '</span>' +
       (t.make && ln ? ' · ' + (t.crafted || 0) + ' of ' + t.qty + ' crafted' : '') + (stepName ? '<span class="stepn"> · ' + esc(stepName) + '</span>' : '') + updMark('w|' + key);
     var stamps = (ln ? wayPill(ln, ln.by === 'craft') : '') + (t.coll ? ' <span class="lstamp plain">Collectable</span>' : t.hq ? ' <span class="lstamp plain">High quality</span>' : '') + (t.make ? ' <span class="lstamp plain">Must craft</span>' : '') +
       (!DATA.items[t.item] || (t.make && !recs.length) ? ' <span class="lstamp plain gone">no longer in the game data</span>' : '');
     return rowHtml({ cls: 'wanted-row' + (t.done ? ' done' : ''), attrs: ' data-key="' + esc(key) + '" data-item="' + t.item + '" data-q="' + q + '" data-owner="' + esc(owner) + '"', role: 'ol-r-slab', rk: rk, fig: t.qty, word: t.done ? 'done' : ready ? 'ready' : 'wanted', wcls: t.done || ready ? 'role role-ready' : '',
-      name: name, stamps: stamps, icons: iconSet(crafterJobs(t.item).map(function (j) { return JOBS[j]; })), l2: l2, done: t.done, outline: ready, st: t.done ? 'done' : '', p: !t.done && t.make && t.crafted > 0 && t.qty > 0 ? t.crafted / t.qty : null,
+      name: name, stamps: stamps, icons: iconSet(crafterJobs(t.item).map(function (j) { return JOBS[j]; })), l2: l2, link: picker ? recipeLink(t.item, rk) : '', done: t.done, outline: ready, st: t.done ? 'done' : '', p: !t.done && t.make && t.crafted > 0 && t.qty > 0 ? t.crafted / t.qty : null,
       mid: t.done ? '' : stepperHtml(name, typed, q, false), prim: t.done || NARROW.matches ? '' : rb('Mark done', 'done', '', ready ? 'lbtn-r' : 'lbtn-o'),
       drawer: function () {
-        var d = '';
+        var d = picker ? recipePick(V, owner, t.item, rk) : '';
         if (shown) d += reasonOf(V, ln, null);
         else if (t.make && !ln && !t.done && DATA.recipes[recipeOfTarget(t)]) { var orr = DATA.recipes[recipeOfTarget(t)]; d += '<p class="why own-state">' + withJobIcon('Crafted by ' + (JOBS[orr[2]] || 'a crafter') + ', level ' + orr[3] + '.') + '</p>'; } // W15: the row's own recipe and job
         var fold = NARROW.matches && !SH.view.edit[key];
@@ -1896,6 +1915,7 @@
         [].some.call(main.querySelectorAll('[data-act=row]'), function (o) { if (o.getAttribute('data-rk') === rk) { o.focus(); return true; } return false; });
         break;
       }
+      case 'recipes': { var rrk = b.getAttribute('data-rk'); SH.view.row = rrk; SH.view.bought = null; SH.view.confirm = null; render(); var pk2 = main.querySelector('.lm-pick[data-rk="' + rrk + '"] input:checked'); if (pk2) pk2.focus(); break; }
       case 'goto': gotoRow(b.getAttribute('data-view'), b.getAttribute('data-to')); break;
       case 'uses': { var uk = b.getAttribute('data-k'); SH.view.uses[uk] = !SH.view.uses[uk]; render(); break; }
       case 'pos': { var pk = b.getAttribute('data-k'); SH.view.pos[pk] = !SH.view.pos[pk]; render(); break; }
@@ -2033,6 +2053,7 @@
       act(function (s) { return labeled(S.setWay(s, c.owner, hi, { hq: hqOnNow }), (hqOnNow ? 'Needed high quality for ' : 'Went back to ordinary quality for ') + itemName(hi)); },
         { after: function () { if (SH.view.row) SH.view.row = SH.view.row.replace('|' + hi + '|' + was + '|', '|' + hi + '|' + became + '|'); } });
     }
+    else if (f === 'recipe') { var rc = +el.value; act(function (s) { return labeled(S.setWay(s, c.owner, c.item, { recipe: rc }), 'Chose the recipe of ' + itemName(c.item) + ': ' + (JOBS[DATA.recipes[rc][2]] || 'a crafter') + ' level ' + DATA.recipes[rc][3]); }); }
     else if (f === 'countrecipe') { var cr = +el.value; act(function (s) { return labeled(S.setWay(s, c.owner, c.item, { recipe: cr }), 'Counted the materials of ' + itemName(c.item) + ' for ' + (JOBS[DATA.recipes[cr][2]] || 'a crafter')); }); }
     else if (f === 'offer') { var key = el.value; act(function (s) { return labeled(S.setWay(s, c.owner, c.item, { by: 'trade', offer: key }), 'Chose a trade for ' + itemName(c.item)); }); }
     else if (f === 'tick') { var id = el.closest('[data-list]').getAttribute('data-list'), on = el.checked; act(function (s) { return S.tickCombined(s, id, on); }); }

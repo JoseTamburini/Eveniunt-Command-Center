@@ -7853,26 +7853,27 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       });
       await lOpenList(page, 'Crafters', 'craft');
       const row = (it) => page.locator('.craft-row[data-item="' + it + '"]');
-      const read = async (it) => ({ opened: await lOpen(row(it)), text: (await row(it).textContent()).replace(/\s+/g, ' '), opts: await row(it).locator('[data-f=countrecipe] option').allTextContents(), n: await row(it).locator('[data-f=countrecipe]').count(),
+      const read = async (it) => ({ opened: await lOpen(row(it)), text: (await row(it).textContent()).replace(/\s+/g, ' '), opts: await row(it).locator('.lm-rc-opt .lm-rc-who').allTextContents(), n: await row(it).locator('[data-f=recipe]').count(), pick: await row(it).locator('.lm-pick').first().textContent().then((t) => t.replace(/\s+/g, ' ')),
         job: await page.evaluate((i) => document.querySelector('.craft-row[data-item="' + i + '"]').closest('.cblock').querySelector('h2').textContent, it) });
       const a0 = await read(5056);
-      ck.bothCrafters = /Crafters: Blacksmith, level 1; Armorer, level 1\./.test(a0.text);
-      ck.differLine = a0.text.includes('Materials differ by crafter; counted for Blacksmith.');
-      ck.choice = a0.n === 1 && JSON.stringify(a0.opts) === JSON.stringify(['Blacksmith, level 1', 'Armorer, level 1']) && a0.job === 'Blacksmith';
+      // P5a (2026-12-01): the recipe picker replaces the old "Crafters:" line, "Materials differ by crafter" and the "Count materials for" box: the same facts and the same choice, every recipe listed
+      ck.bothCrafters = /Blacksmith level 1/.test(a0.pick) && /Armorer level 1/.test(a0.pick);
+      ck.differLine = a0.pick.includes('2 recipes. You choose; until you do, the lowest level is used.') && !a0.pick.includes('Same ingredients') && a0.opts.length === 2;
+      ck.choice = a0.n === 2 && a0.opts.map((o) => o.replace(/\s+/g, ' ').trim()).join('|') === 'Blacksmith level 1 default|Armorer level 1' && a0.job === 'Blacksmith';
       const mats = async () => { await lTab(page, 'get'); await lOpenAll(page); const m = await page.evaluate(() => [...document.querySelectorAll('.gsec .line-row')].map((r) => +r.dataset.item)); await lTab(page, 'craft'); return m; };
       const m0 = await mats();
       ck.blacksmithShard = m0.includes(2) && !m0.includes(3);
-      await (await lOpen(row(5056))).locator('[data-f=countrecipe]').selectOption('170'); await lSettle(page);
+      await (await lOpen(row(5056))).locator('[data-f=recipe][value="170"]').check(); await lSettle(page);
       const a1 = await read(5056), m1 = await mats();
-      ck.switched = a1.job === 'Armorer' && a1.text.includes('counted for Armorer.') && m1.includes(3) && !m1.includes(2);
+      ck.switched = a1.job === 'Armorer' && a1.pick.includes('You chose one') && m1.includes(3) && !m1.includes(2);
       ck.saved = (await lStored(page)).ways && Object.values((await lStored(page)).ways).some((w) => w.recipe === 170);
       await page.click('[data-act=undo][data-i="0"]'); await lSettle(page);
       const a2 = await read(5056);
       ck.undone = a2.job === 'Blacksmith' && !Object.values((await lStored(page)).ways || {}).some((w) => w.recipe === 170);
       const b0 = await read(36122);
-      ck.identical = /Crafters: Blacksmith, level 50; Armorer, level 50\./.test(b0.text) && b0.n === 0 && !b0.text.includes('Materials differ');
+      ck.identical = /Blacksmith level 50/.test(b0.pick) && /Armorer level 50/.test(b0.pick) && b0.n === 2 && b0.pick.includes('Same ingredients as Armorer level 50') && !b0.text.includes('Materials differ');
       ck.noErrors = real(errors).length === 0 && external.every((u) => u.startsWith('https://universalis.app/')); // the real data has a market price for the items it shows; nothing else leaves the page
-      record('C177', 'Lists page, every crafter (real data): an item whose materials differ between Blacksmith and Armorer shows both crafters, "Materials differ by crafter; counted for Blacksmith" and "Count materials for"; switching changes the materials and the job head, is saved and can be undone; an item with identical ingredients shows both crafters and no choice',
+      record('C177', 'Lists page, every crafter (real data): an item whose materials differ between Blacksmith and Armorer shows both crafters in the recipe picker (P5a: "2 recipes. You choose; until you do, the lowest level is used."); choosing the Armorer recipe changes the materials and the job head, is saved and can be undone; an item with identical ingredients lists both crafters and says "Same ingredients as"',
         Object.values(ck).every(Boolean), { ck, a0, a1, a2, b0, m0, m1, errors: real(errors), external });
       void server;
     });
@@ -10072,6 +10073,93 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       }
       ck.noErrors = errs.length === 0;
       record('C220', 'Lists page, the phone (L8, real data, set clock, 360 and 390 px): the Undo line fades 6 seconds after a change but stays while hovered or focused, Undo is still offered in List settings and works; a timed row keeps "open now, closes in N min" and "opens HH:MM, in N min"; coordinates, the need on the slab and the have box stay on every row; no row says "Teamcraft" and "from Teamcraft data" is said once on the screen; every closed row is at most 96 px; broken copies (no fade, ", Teamcraft" on each row, coordinates hidden) are each seen failing',
+        Object.values(ck).every(Boolean), { ck, seen, errors: errs });
+      void server;
+    });
+
+    // ── C221 (P5a, the screen half; spec section 11, owner 2026-12-01) The recipe picker, real data (Darksteel Nugget and Titanium Ingot have two recipes, Paladin's Mighty Levin Arms has two with the same ingredients): a wanted row and a craft row show "2 recipes"; tapping it opens the picker listing EVERY recipe (job, level, ingredients, "same ingredients as ..." where they are) under "2 recipes. You choose; until you do, the lowest level is used."; choosing a non-default recipe changes the plan's materials to that recipe's ingredients with no reload, is saved to ways[owner.item].recipe only (targets[].recipe unchanged) and is still there after a reload; an unknown stored id falls back to the lowest level and is kept as stored; a closed row stays within 96 px and an opened one within 600 px on a phone. 1,440, 360 and 390 px. Broken copies: the last recipe hidden; the "N recipes" link removed. ──
+    await guard('C221', async () => {
+      const server = await start(PORT5), ck = {}, seen = {}, errs = [];
+      const JOBN = ['Carpenter', 'Blacksmith', 'Armorer', 'Goldsmith', 'Leatherworker', 'Weaver', 'Alchemist', 'Culinarian'], NUG = 5061, ING = 5060, SAME = 36122; // Darksteel Nugget and Darksteel Ingot (the ingot needs two nuggets); Paladin's Mighty Levin Arms
+      const recs = (item) => Object.keys(LD.recipes).map(Number).filter((r) => LD.recipes[r][0] === item).sort((a, b) => LD.recipes[a][3] - LD.recipes[b][3] || a - b);
+      const listing = (loc) => loc.locator('.lm-pick').first().evaluate((pk) => [...pk.querySelectorAll('.lm-rc-opt')].filter((e) => e.offsetParent !== null && e.getClientRects().length).map((e) => e.textContent.replace(/\s+/g, ' ').trim()));
+      const okListing = (txts, item) => txts.length === recs(item).length && recs(item).every((r, i) => { const d = LD.recipes[r]; return txts[i].includes(JOBN[d[2]]) && txts[i].includes('level ' + d[3]) && d[5].every((g) => txts[i].includes(LDname(g[0]) + ' ×' + g[1])); });
+      const head = (loc) => loc.locator('.lm-pick .lm-h3').first().textContent().then((t) => t.trim());
+      const checked = (loc) => loc.locator('.lm-pick input[data-f=recipe]').evaluateAll((es) => es.findIndex((e) => e.checked));
+      const need = (pg) => pg.evaluate(() => { const P = __lists.plan('u'), o = {}; Object.values(P.lines).forEach((l) => { o[l.item] = (o[l.item] || 0) + l.need; }); return o; });
+      const crafts = (pg, item) => pg.evaluate((item) => Object.values(__lists.plan('u').lines).filter((l) => l.item === item && l.by === 'craft').reduce((a, l) => a + l.crafts, 0), item);
+      // what choosing recipe B instead of A changes: for each ingredient, (B amount - A amount) times the crafts of the line
+      const delta = (a, b, crafts) => { const o = {}; LD.recipes[a][5].forEach((g) => { o[g[0]] = (o[g[0]] || 0) - g[1] * crafts; }); LD.recipes[b][5].forEach((g) => { o[g[0]] = (o[g[0]] || 0) + g[1] * crafts; }); return o; };
+      const moved = (n0, n1, d) => Object.keys(d).every((i) => (n1[i] || 0) - (n0[i] || 0) === d[i]);
+      const high = (loc) => loc.evaluate((e) => Math.round(e.getBoundingClientRect().height));
+      ck.picked = recs(NUG).length === 2 && recs(ING).length === 2 && recs(SAME).length === 2 && JSON.stringify(LD.recipes[recs(SAME)[0]][5]) === JSON.stringify(LD.recipes[recs(SAME)[1]][5]);
+      for (const [tag, vp] of P12_VP) {
+        const phone = tag !== '1440', c = await p10Page(vp), page = c.page, out = {};
+        await p10Seed(page, 'Pick', [[NUG, 3], [ING, 1]]); await p10Open(page, 'Pick'); await lOpenAll(page); await lSettled(page);
+        const n0 = await need(page), cN = await crafts(page, NUG), cI = await crafts(page, ING), t0 = JSON.stringify(lTargets(await lStored(page)).map((t) => [t.item, t.recipe, t.qty])), navs0 = page.__navs.length;
+        out.n0 = { 8: n0[8], 9: n0[9] };
+        ck['iceRowAbsent' + tag] = (await page.locator('.get-row[data-item="9"]').count()) === 0 && (await page.locator('.get-row[data-item="8"]').count()) >= 1;
+        // the wanted row: the link, the closed height, the picker
+        await lTab(page, 'wanted');
+        const w = lRow(page, NUG), rN = recs(NUG);
+        ck['link' + tag] = (await w.locator('.lrc').first().textContent()).trim() === '2 recipes' && (await lRow(page, ING).locator('.lrc').count()) === 1;
+        if (phone) ck['closed96' + tag] = (await high(w.locator('.lr'))) <= 96;
+        await w.locator('.lrc').first().click(); await page.waitForTimeout(150);
+        const tx = await listing(w); out.listing = tx;
+        ck['everyRecipe' + tag] = okListing(tx, NUG);
+        ck['heading' + tag] = (await head(w)) === '2 recipes. You choose; until you do, the lowest level is used.' && (await checked(w)) === 0;
+        if (phone) { ck['open600' + tag] = (await high(w)) <= 600; out.open = await high(w); }
+        // broken copies: the last recipe hidden; the link removed
+        const sty = await page.addStyleTag({ content: '.wanted-row[data-item="' + NUG + '"] .lm-rc-opt:last-child { display: none !important; }' });
+        ck['brokenListSeen' + tag] = !okListing(await listing(w), NUG);
+        await sty.evaluate((e) => e.remove()); await p12Reload(page); await lTab(page, 'wanted');
+        await page.evaluate((id) => document.querySelectorAll('.wanted-row[data-item="' + id + '"] .lrc').forEach((e) => e.remove()), NUG);
+        ck['brokenLinkSeen' + tag] = (await w.locator('.lrc').count()) !== 1;
+        await p12Reload(page); await lTab(page, 'wanted');
+        // choose the non-default recipe: the plan changes at once, only ways is written
+        await lOpen(w);
+        await w.locator('input[data-f=recipe]').nth(1).check(); await lSettle(page);
+        const n1 = await need(page), st1 = await lStored(page);
+        ck['totalsMoved' + tag] = cN === 5 && moved(n0, n1, delta(rN[0], rN[1], cN)) && n1[9] === (n0[9] || 0) + cN * LD.recipes[rN[1]][5].filter((g) => g[0] === 9).reduce((a, g) => a + g[1], 0);
+        ck['savedToWays' + tag] = !!st1.ways['u.' + NUG] && st1.ways['u.' + NUG].recipe === rN[1];
+        ck['targetsSame' + tag] = JSON.stringify(lTargets(st1).map((t) => [t.item, t.recipe, t.qty])) === t0;
+        ck['noReload' + tag] = page.__navs.length === navs0;
+        await lOpen(w); ck['pickedShown' + tag] = (await checked(w)) === 1 && /^2 recipes\. You chose one/.test(await head(w));
+        await lTab(page, 'get'); ck['iceRowThere' + tag] = (await page.locator('.get-row[data-item="9"]').count()) >= 1;
+        // the craft row of the other item: the same picker, the same save
+        await lTab(page, 'craft');
+        const cr = page.locator('.craft-row[data-item="' + ING + '"]').first(), rT = recs(ING);
+        ck['craftLink' + tag] = (await cr.locator('.lrc').first().textContent()).trim() === '2 recipes';
+        if (phone) ck['craftClosed96' + tag] = (await high(cr.locator('.lr'))) <= 96;
+        await cr.locator('.lrc').first().click(); await page.waitForTimeout(150);
+        ck['craftEvery' + tag] = okListing(await listing(cr), ING);
+        if (phone) { ck['craftOpen600' + tag] = (await high(cr)) <= 600; out.craftOpen = await high(cr); }
+        await cr.locator('input[data-f=recipe]').nth(1).check(); await lSettle(page);
+        const n2 = await need(page), st2 = await lStored(page);
+        ck['craftTotals' + tag] = cI === 1 && moved(n1, n2, delta(rT[0], rT[1], cI));
+        ck['craftSaved' + tag] = !!st2.ways['u.' + ING] && st2.ways['u.' + ING].recipe === rT[1] && st2.ways['u.' + NUG].recipe === rN[1] && JSON.stringify(lTargets(st2).map((t) => [t.item, t.recipe, t.qty])) === t0;
+        // a reload keeps both choices
+        await page.reload(); await lReady(page); await p10Open(page, 'Pick'); await lOpenAll(page); await lSettled(page);
+        const n3 = await need(page); ck['reloadTotals' + tag] = JSON.stringify(n3) === JSON.stringify(n2);
+        await lTab(page, 'wanted'); const w2 = lRow(page, NUG); await w2.locator('.lrc').first().click(); await page.waitForTimeout(150);
+        ck['reloadPicked' + tag] = (await checked(w2)) === 1 && (await lStored(page)).ways['u.' + NUG].recipe === rN[1];
+        // an unknown stored id: the lowest level is used and the id is kept as stored
+        await lSeed(page, new Function('S', 'sec', 'DATA', 'return S.setWay(sec, "u", ' + NUG + ', { recipe: 9999999 }).section;'));
+        await lTab(page, 'wanted'); const w3 = lRow(page, NUG); await lOpen(w3);
+        const n4 = await need(page);
+        ck['unknownDefault' + tag] = (await checked(w3)) === 0 && /until you do, the lowest level is used/.test(await head(w3)) && (n4[9] || 0) === (n2[9] || 0) - cN * LD.recipes[rN[1]][5].filter((g) => g[0] === 9).reduce((a, g) => a + g[1], 0);
+        ck['unknownKept' + tag] = (await lStored(page)).ways['u.' + NUG].recipe === 9999999;
+        // the same-ingredients line
+        await p10Seed(page, 'Same', [[SAME, 1]]); await p10Open(page, 'Same'); await lTab(page, 'wanted');
+        const w4 = lRow(page, SAME); await w4.locator('.lrc').first().click(); await page.waitForTimeout(150);
+        const sm = await listing(w4), rS = recs(SAME), nmS = (r) => JOBN[LD.recipes[r][2]] + ' level ' + LD.recipes[r][3];
+        out.same = sm;
+        ck['sameLine' + tag] = okListing(sm, SAME) && sm[0].includes('Same ingredients as ' + nmS(rS[1])) && sm[1].includes('Same ingredients as ' + nmS(rS[0]));
+        if (phone) { ck['sameOpen600' + tag] = (await high(w4)) <= 600; out.sameOpen = await high(w4); }
+        seen[tag] = out; errs.push(...real(c.errors)); await c.ctx.close();
+      }
+      ck.noErrors = errs.length === 0;
+      record('C221', 'Lists page, the recipe picker (P5a, real data, 1,440, 360 and 390 px): a wanted row and a craft row show "2 recipes"; the picker lists every recipe with job, level, ingredients and "same ingredients as" where they are, under "You choose; until you do, the lowest level is used"; choosing the non-default recipe moves the plan\'s materials to that recipe\'s ingredients at once with no reload, saves ways[owner.item].recipe only (targets unchanged) and survives a reload; an unknown stored id falls back to the lowest level and is kept; closed rows stay within 96 px and opened ones within 600 px on a phone; a broken copy with the last recipe hidden and one without the link are each seen failing',
         Object.values(ck).every(Boolean), { ck, seen, errors: errs });
       void server;
     });
