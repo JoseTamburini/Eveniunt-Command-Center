@@ -504,3 +504,4 @@ Stored in ways[owner.item].recipe only (decided 2026-12-01): one recipe per owne
 - **Wording:** a gatherable node that is always up reads "Gather"; a timed node open now reads "Open"; one word each,
   same green role (P12).
 - **Phone exception P3c (owner, 2026-12-01):** while Lists shows its patch notice (once per game patch, until "OK, noted"), the phone's first row may start up to 313 px below the header, with 3 rows at rest in view. Check: DR1, which applies 313 px only on a screen where the `.patch-notice` element is shown and fails a notice-less screen whose first row starts at 297 px.
+- **Opened Lists row on a phone up to 480 px (owner, 2026-12-01):** amends P2 and P2a for Lists (written as P2b in `docs/design-rules.md`): an opened row may be up to 480 px (was 360; P2a's 430 px for 5 or more crafters is superseded); P2a's 140 px at rest stays. DR1, C186, C209 and C213 measure 480 px; DR1's broken copy fails above it.
