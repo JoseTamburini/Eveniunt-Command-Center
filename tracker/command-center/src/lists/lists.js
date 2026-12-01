@@ -1345,7 +1345,7 @@
   }
   var CHEV_B = '<svg class="ol-chev" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg>';
   // the one-line instruction of a screen (spec section 4): the first chapter's italic line from 701 px, and on a phone (where the shared sheet hides that line) Lists' own element under the first chapter
-  var INSTR = { get: 'Type what you have on a row; everything that needs it follows.', craft: 'In order: each craft comes after the crafts that make its materials.', wanted: 'Add items above; mark one done when you hold it.', home: 'Open a list to see what to get and what to craft.', log: 'The recipes of this page that you have not ticked in the Tracker.' };
+  var INSTR = { get: 'Type what you have on a row; everything that needs it follows.', craft: 'In order: each craft comes after the crafts that make its materials.', wanted: 'What this list is for. Add items above; mark one done when you hold it.', home: 'Open a list to see what to get and what to craft.', log: 'The recipes of this page that you have not ticked in the Tracker.' };
   // o: num, id (a section that folds has a toggle), label, titleHtml, open, n, role, word, instr (the screen's key, on the first chapter only)
   function chapHtml(o) {
     var toggle = !!o.id, title = toggle ? '<button type="button" class="sec-toggle" data-act="sec" data-sec="' + o.id + '" aria-expanded="' + (o.open ? 'true' : 'false') + '"><span class="sec-title">' + esc(o.label) + '</span><span class="count sr">' + o.n + '</span></button>' : o.titleHtml;

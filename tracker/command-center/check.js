@@ -9901,6 +9901,45 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       void server;
     });
 
+    // ── P12 "Words and states" (docs/lists-rebuild-spec.md section 7 P12, section 4) and P5a's recipe picker (section 11), real data: C217 to C221 ──
+    const P12_VP = [['1440', { width: 1440, height: 1000 }], ['360', { width: 360, height: 800 }], ['390', { width: 390, height: 844 }]];
+    const P12_DAY = 4200000, P12_HOUR = 175000, P12_BASE = 400000 * P12_DAY; // the Eorzean clock of C216
+    const p12Timed = () => Object.keys(LD.gather).map(Number).filter((i) => LDplain(i) && !LD.sellers[i] && !LD.trades[i] && LD.gather[i][0][0] !== 2 && LD.gather[i].length === 1 && LD.gather[i][0][7].length && LD.gather[i][0][8] > 0 && !(LD.items[i][1] & 8)).slice(0, 6);
+    const p12Plain = () => Object.keys(LD.gather).map(Number).filter((i) => LDplain(i) && !LD.sellers[i] && !LD.trades[i] && LD.gather[i][0][0] !== 2 && !LD.gather[i][0][7].length && !(LD.items[i][1] & 8)).slice(0, 2);
+    const p12Reload = async (pg) => { await pg.evaluate(() => window.__lists.reload()); await pg.waitForTimeout(250); };
+
+    // ── C217 (P12, spec section 4) One plain instruction per view, and the gather-row state words: To get, To craft and Wanted each show exactly one visible instruction line (from 701 px the first chapter's italic line; on a phone Lists' own line directly under the first chapter head), word for word; a gatherable node that is always up reads "Gather", a timed node open now "Open", a timed node closed "Later". 1,440, 360 and 390 px, real data, a set clock. Broken copies: the instruction hidden; the word "Open" changed. ──
+    await guard('C217', async () => {
+      const server = await start(PORT5), ck = {}, seen = {}, errs = [];
+      const WANT = { get: 'Type what you have on a row; everything that needs it follows.', craft: 'In order: each craft comes after the crafts that make its materials.', wanted: 'What this list is for. Add items above; mark one done when you hold it.' };
+      const instr = (pg) => pg.evaluate(() => { const first = document.querySelector('.ol-chap'); return [...document.querySelectorAll('.ol-chap .ol-sub, .lists-instr')].filter((e) => e.offsetParent !== null && e.getClientRects().length).map((e) => ({ cls: e.className, txt: e.textContent.trim(), under: !!e.previousElementSibling && e.previousElementSibling === first })); });
+      const okInstr = (a, want, tag) => a.length === 1 && a[0].txt === want && (tag === '1440' ? /ol-sub/.test(a[0].cls) : /lists-instr/.test(a[0].cls) && a[0].under);
+      const words = (pg) => pg.evaluate(() => [...document.querySelectorAll('.gsec[data-sec=gather] .get-row')].map((r) => { const w = r.querySelector('.lr > .ol-sb i'), win = r.querySelector('.w-window'); return { word: w ? w.textContent.trim() : '', win: win ? win.textContent.trim() : '' }; }));
+      const okWords = (w) => w.length >= 4 && w.every((x) => x.win === '' ? x.word === 'Gather' : /^open now/.test(x.win) ? x.word === 'Open' : /^opens/.test(x.win) && x.word === 'Later') && ['Gather', 'Open', 'Later'].every((k) => w.some((x) => x.word === k));
+      const items = p12Timed().concat(p12Plain()).map((i) => [i, 2]).concat([[5061, 2]]);
+      ck.picked = items.length === 9;
+      for (const [tag, vp] of P12_VP) {
+        const c = await p11Start(vp, 'Words', items, { time: P12_BASE + 14 * P12_HOUR }), page = c.page, out = {};
+        const g = await instr(page), w = await words(page);
+        out.get = g; out.words = w;
+        ck['getLine' + tag] = okInstr(g, WANT.get, tag); ck['words' + tag] = okWords(w);
+        await lTab(page, 'craft'); const cr = await instr(page); out.craft = cr; ck['craftLine' + tag] = okInstr(cr, WANT.craft, tag);
+        await lTab(page, 'wanted'); const wn = await instr(page); out.wanted = wn; ck['wantedLine' + tag] = okInstr(wn, WANT.wanted, tag);
+        // broken copies: the line hidden; "Open" read as "Now"
+        const sty = await page.addStyleTag({ content: '.lists-instr, .ol-chap .ol-sub { display: none !important; }' });
+        ck['brokenLineSeen' + tag] = !okInstr(await instr(page), WANT.wanted, tag);
+        await sty.evaluate((e) => e.remove());
+        await lTab(page, 'get');
+        await page.evaluate(() => { const i = [...document.querySelectorAll('.get-row .lr > .ol-sb i')].find((e) => e.textContent.trim() === 'Open'); if (i) i.textContent = 'Now'; });
+        ck['brokenWordSeen' + tag] = !okWords(await words(page));
+        seen[tag] = out; errs.push(...real(c.errors)); await c.ctx.close();
+      }
+      ck.noErrors = errs.length === 0;
+      record('C217', 'Lists page, one instruction per view and the gather words (real data, set clock, 1,440, 360 and 390 px): To get, To craft and Wanted each show exactly one visible instruction, word for word (from 701 px the first chapter\'s line, on a phone Lists\' own line directly under the first chapter head), and a gather row reads "Gather" (always up), "Open" (timed, open now) or "Later" (timed, closed); a broken copy with the line hidden and one with "Open" changed are each seen failing',
+        Object.values(ck).every(Boolean), { ck, seen, errors: errs });
+      void server;
+    });
+
     // ── C211 (P10) Three trade items in three currencies show three figures (Storm Seal, Allagan Tomestone of Poetics, Allagan Tomestone of Mathematics) under the answer band and on the "Currencies to earn" head, each the engine's figure and none a sum; a list without a trade shows none; at 1,440 and 360 px. ──
     await guard('C211', async () => {
       const server = await start(PORT5), ck = {}, seen = {}, errs = [];
