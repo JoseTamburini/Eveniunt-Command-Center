@@ -10,7 +10,7 @@ const path = require('path');
 const P = require('../tools/lists-parity.js');
 
 // LP-13's last rule, "no open `ours` entry", is written but switched off until work item P13 turns it on.
-const REQUIRE_NO_OPEN_OURS = false;
+const REQUIRE_NO_OPEN_OURS = true;
 const CLASSES = ['', 'ours', 'teamcraft', 'choice', 'age'];
 
 const read = (f) => JSON.parse(fs.readFileSync(path.join(P.FIX, f), 'utf8'));
