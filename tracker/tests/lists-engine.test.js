@@ -596,3 +596,11 @@ test('LE-RC2 an unknown, removed or foreign recipe id in ways falls back to the 
     assert.deepEqual(L.materialsOf(D, null), {});
   });
 }
+
+// Fix: every line of a plan carries its own key (the page keys "N more spots", "Hide links" and the like by it; it was undefined, so every row toggled together)
+test('LE-K1 every plan line carries its own key, and two lines never share one', () => {
+  const p = plan([list('A', [T('a', 100, 1, { make: true })])]), keys = Object.keys(p.lines);
+  assert.ok(keys.length >= 2);
+  for (const k of keys) assert.equal(p.lines[k].key, k);
+  assert.equal(new Set(keys.map((k) => p.lines[k].key)).size, keys.length);
+});

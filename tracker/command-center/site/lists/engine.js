@@ -385,7 +385,7 @@
       }
       var node = by === 'gather' ? data.gather[item] : null;
       out[ln.key] = {
-        item: item, part: ln.part, need: need, given: given, outside: tot.outside, short: short, by: by, why: why, recipe: recipe,
+        key: ln.key, item: item, part: ln.part, need: need, given: given, outside: tot.outside, short: short, by: by, why: why, recipe: recipe,
         offer: offer ? { key: offer.key, npc: offer.npc, gives: offer.gives, cur: offer.cur, hq: offer.hq, rank: offer.rank } : null,
         crafts: tot.crafts, trades: tot.trades, makes: tot.makes, got: tot.got, spare: by === 'have' ? 0 : tot.makes + tot.got - short,
         cost: by === 'market' && costUnknown ? null : tot.cost, timed: node && Array.isArray(node[3]) && node[3].length ? { hours: node[3], minutes: node[4] } : null,
