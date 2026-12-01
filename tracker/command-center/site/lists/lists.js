@@ -705,15 +705,8 @@
     else { text = 'for ' + (cr.length === 1 ? itemName(cr[0].item) : cr.length + ' crafts') + (w ? ' and the wanted item' : ''); to = key; view = viewOfLine(ln); }
     return goLink(text, to, view);
   }
-  // The opened row's lists: three entries on a desktop, then "N more". On a phone the opened row is already near the 360 px budget (P2), so the lists are behind one
-  // text link in the row's links line ("Connected rows") and show whole when it is open (as "N more spots" does).
+  // The opened row's lists: three entries, then "N more" (as "N more spots"). The facts-line link, the lists and the price are always shown, on a phone too (as in the approved mock-ups).
   function usesCap() { return 3; }
-  function connLink(V, key) {
-    var L = linksOf(V)[key], ln = V.plan.lines[key];
-    if (!NARROW.matches || !ln || ((!L || (!L.feeds.length && !L.needs.length)) && !priceOpen(ln) && !cheaperLine(ln))) return '';
-    var on = !!SH.view.uses[key];
-    return lk(on ? 'Hide details' : 'Details', 'uses', ' data-k="' + esc(key) + '" aria-label="' + (on ? 'Hide the price and connected rows' : 'The price and connected rows') + '" aria-expanded="' + (on ? 'true' : 'false') + '"'); // short, so that it shares a line with the sentence it follows
-  }
   // "Used in" and "Made from" of the opened row: each entry a text link with its figures and state
   // P10: the price of a row that is not a market row (a market row says its own), in the opened row: "Price: 120 gil before tax, North America (cheapest on Maduin), fetched 14:02"
   function priceOpen(ln) {
@@ -738,10 +731,9 @@
     if (!(v < cost)) return '';
     return '<p class="why conn cheaper" data-vendor="' + Math.round(v) + '" data-craft="' + Math.round(cost) + '"><span class="cn-h">Cheaper</span> A merchant sells this for ' + gilText(Math.round(v)) + ' each; crafting it costs about ' + gilText(Math.round(cost)) + ' each in materials at the prices known now.</p>';
   }
-  // the opened row's extra lines: on a phone behind the "Details" link (the opened row is at its 360 px budget, P2)
+  // the opened row's extra lines
   function detailsHtml(V, key, sums) {
     var ln = V.plan.lines[key];
-    if (NARROW.matches && !SH.view.uses[key]) return '';
     return priceOpen(ln) + cheaperLine(ln) + connectHtml(V, key, sums);
   }
   function connectHtml(V, key, sums) {
@@ -961,7 +953,7 @@
     return rowHtml({ st: covered ? 'done' : nw ? (nw.open ? 'act' : 'wait') : '', p: x.given > 0 && x.need > 0 ? x.given / x.need : null, cls: 'line-row get-row', attrs: rowAttrs(V, key, ln, q), role: covered ? 'ol-r-slab' : getRole(ln, nw, earn, outside, now), rk: 'g|' + key, fig: covered ? x.need : outside ? x.outside : x.got || x.short, word: covered ? 'done' : outside ? 'not typed' : earn ? 'to earn' : 'to get', wcls: covered ? 'role role-ready' : outside || earn ? '' : 'role role-short', done: covered, outline: covered,
       name: name, stamps: (V.combined ? '<span class="wp1">' + wayPill(ln, false) + '</span>' : '') + stamp(ln), icons: iconSet(jobs), l2: l2 + updMark('l|' + key), link: factsLink(V, key, V.sums), l3: l3, win: ln.by === 'gather' && !!l3,
       mid: stepperHtml(name, typed, q, false), prim: outside || covered || NARROW.matches ? '' : rb('Have all', 'haveall', ' data-n="' + x.short + '"', 'lbtn-r'),
-      drawer: function () { return (sp.length ? reasonRest(V, ln, x) : reasonOf(V, ln, x)) + detailsHtml(V, key, V.sums) + (ln.by === 'market' ? '<p class="why">' + esc(priceInfo(ln.item, now, ln.quality).text) + (ln.quality === 'hq' ? '. The market service gives the price of the ordinary item only, so none is shown or added to the subtotal.' : '') + '</p>' : '') + (ln.by === 'gather' ? spotsBlock(ln, cs) : '') + stepperBlock(name, typed, q, NARROW.matches && !outside && !covered ? rb('Have all', 'haveall', ' data-n="' + x.short + '"', 'lbtn-r') : '') + wayBlock(V, ln, hqBlock(V, ln)) + wayActs(V, ln, '', (ln.by === 'gather' ? spotsLink(ln) : '') + connLink(V, key), MIDLESS.matches); } }); // Q3: on a phone the row's have figure is the box and "Have all" is in the opened row
+      drawer: function () { return (sp.length ? reasonRest(V, ln, x) : reasonOf(V, ln, x)) + detailsHtml(V, key, V.sums) + (ln.by === 'market' ? '<p class="why">' + esc(priceInfo(ln.item, now, ln.quality).text) + (ln.quality === 'hq' ? '. The market service gives the price of the ordinary item only, so none is shown or added to the subtotal.' : '') + '</p>' : '') + (ln.by === 'gather' ? spotsBlock(ln, cs) : '') + stepperBlock(name, typed, q, NARROW.matches && !outside && !covered ? rb('Have all', 'haveall', ' data-n="' + x.short + '"', 'lbtn-r') : '') + wayBlock(V, ln, hqBlock(V, ln)) + wayActs(V, ln, '', (ln.by === 'gather' ? spotsLink(ln) : ''), MIDLESS.matches); } }); // Q3: on a phone the row's have figure is the box and "Have all" is in the opened row
   }
   function makeProgress(V, item, recipe) {
     var c = 0, q = 0;
@@ -1014,8 +1006,7 @@
       mid: bar, prim: x.crafts > 0 ? rb(x.crafts > 1 ? 'Made all' : 'Made 1', 'made', ' data-crafts="' + x.crafts + '"', 'lbtn-r') : '',
       drawer: function () {
         var atelier = !(DATA.noHandOver || []).some(function (r) { return r === ln.recipe; });
-        var why = reasonOf(V, ln, x), cl = connLink(V, key); // a phone's craft row keeps its links line as it is (P2): the "Connected" link ends the first sentence
-        if (cl) why = why ? why.replace(/<\/p>$/, ' <span class="cn-t">' + cl + '</span></p>') : '<p class="why"><span class="cn-t">' + cl + '</span></p>';
+        var why = reasonOf(V, ln, x);
         return why + detailsHtml(V, key, V.sums) + recipeFacts(ln.recipe, warn) + crafterBlock(ln) +
           (mqs.length > 1 ? '<label class="lfld"><span class="lab">Quality made</span><select data-f="madeq">' + mqs.map(function (m) { return '<option value="' + m + '"' + (m === q ? ' selected' : '') + '>' + qWord(m) + '</option>'; }).join('') + '</select></label>' : '') +
           boughtBox(V, rowKey, x.short, q) + wayBlock(V, ln, hqBlock(V, ln)) + wayActs(V, ln, (x.crafts > 1 ? rb('Made 1', 'made', ' data-crafts="1"', 'lbtn-o') : '') + rb('Bought it', 'ask-bought', ' data-mode="bought"', 'lbtn-o'), lk('Got it another way', 'ask-bought', ' data-mode="other"') + (atelier ? '<a class="lk" href="../atelier/#recipe=' + ln.recipe + '">Solve in the Atelier</a>' : ''));

@@ -5824,8 +5824,8 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
     // B4 (L10, reach only): "List settings" is a sheet now; open it to reach a setting, close it (Escape) before the page is used again
     const lSet = async (pg) => { if (!(await pg.locator('.lsheet').count())) { await pg.click('[data-act=settings]'); await pg.waitForSelector('.lsheet'); } };
     // B5 (L10, reach only): a row's other controls live in its opened row, its notice's lines in the opened notice, and Remove list in the card's "More"
-    const lOpen = async (loc) => { const o = loc.locator('[data-act=row]').first(); if ((await o.getAttribute('aria-expanded')) === 'false') await o.click(); return loc; };
-    const lCloseRows = async (pg) => { const o = pg.locator('.lr.open [data-act=row]'); if (await o.count()) await o.first().click(); };
+    const lOpen = async (loc) => { const o = loc.locator('[data-act=row]').first(); if ((await o.getAttribute('aria-expanded')) === 'false') await o.locator('.w-name').click(); return loc; }; // changed with the phone's inline facts-line link: the click is on the name (the centre of a row can be the link)
+    const lCloseRows = async (pg) => { const o = pg.locator('.lr.open [data-act=row] .w-name'); if (await o.count()) await o.first().click(); }; // the name (the facts line holds a link)
     const lShowNotice = async (pg) => { const o = pg.locator('.patch-notice [data-act=notice]'); if ((await o.count()) && (await o.getAttribute('aria-expanded')) === 'false') await o.click(); };
     const lSetDone = async (pg) => { if (await pg.locator('.lsheet').count()) { await pg.keyboard.press('Escape'); await pg.waitForSelector('.lsheet', { state: 'detached' }); } };
     const lTargets = (sec) => Object.values((sec && sec.targets) || {});
@@ -8350,14 +8350,14 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       await dr1Get(page); await look('get', { first: true });
       await page.locator('.get-row .opener').first().click(); await look('get-open');
       await page.locator('.gsec[data-sec=gather] .get-row .opener').first().click(); await look('get-gather-open');
-      await page.locator('.get-row.open .opener').click();
+      await page.locator('.get-row.open .opener .w-name').click();
       await lTab(page, 'craft'); await look('craft', { first: true });
       const many = await page.evaluate(() => { const rs = [...document.querySelectorAll('.craft-row')]; let b = 0; rs.forEach((r, i) => { if (r.querySelectorAll('.jset img').length > rs[b].querySelectorAll('.jset img').length) b = i; }); return b; });
       await page.locator('.craft-row .opener').nth(many).click(); await look('craft-open');
-      await page.locator('.craft-row.open .opener').click();
+      await page.locator('.craft-row.open .opener .w-name').click();
       await lTab(page, 'wanted'); await page.fill('[data-f=search]', 'cloud c'); await look('wanted-search'); await page.fill('[data-f=search]', ''); await look('wanted', { first: true });
       await page.locator('.wanted-row .opener').nth(1).click(); await look('wanted-open');
-      await page.locator('.wanted-row.open .opener').click();
+      await page.locator('.wanted-row.open .opener .w-name').click();
       await page.evaluate(async () => { // the patch notice: the list was last checked at an older version; one recipe changed (an example)
         const D = window.__lists.data(), r = await CC.read(), d = CC.checkDoc(r.raw), sec = d.modules.lists, id = Object.keys(sec.lists).filter((k) => sec.lists[k].name === 'Plan')[0];
         const it = Object.keys(D.items).filter((i) => D.items[i][0] === 'Titanium Ingot').map(Number)[0], rid = Object.keys(D.recipes).filter((k) => D.recipes[k][0] === it)[0], row = JSON.parse(JSON.stringify(D.recipes[rid]));
@@ -9272,7 +9272,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         if (tag === '360') {
           ck.phoneNoHaveAllAtRest = (await page.locator('.get-row .lr [data-act=haveall]').count()) === 0;
           ck.phoneNoStepButtonsAtRest = await page.evaluate(() => [...document.querySelectorAll('.get-row .lr .stepper .stp')].every((b) => getComputedStyle(b).display === 'none'));
-          await page.locator('.get-row:not(:has(.lr.done)) [data-act=row]').first().click();
+          await page.locator('.get-row:not(:has(.lr.done)) [data-act=row] .w-name').first().click();
           ck.phoneHaveAllInOpenedRow = (await page.locator('.get-row.open .drawer [data-act=haveall]').count()) === 1;
           const hi = await page.locator('.get-row.open').getAttribute('data-item'), n0 = (await p8Have(page))['u.' + hi] || 0;
           await page.locator('.get-row.open .drawer [data-act=haveall]').click(); await lSettle(page);
@@ -9443,7 +9443,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       return out;
     });
     const p9Land = (pg) => pg.evaluate(() => { const o = document.querySelector('li.open [data-act=row]'), a = document.activeElement, li = o && o.closest('li'); return { tab: (document.querySelector('.tab[aria-selected=true]') || {}).dataset ? document.querySelector('.tab[aria-selected=true]').dataset.tab : '', item: li ? +li.dataset.item || +(li.dataset.key ? li.dataset.item : 0) : 0, focus: !!o && a === o, open: document.querySelectorAll('li.open').length, wanted: !!(li && li.classList.contains('wanted-row')) }; });
-    const p9Row = async (pg, tab, item, kind) => { await lTab(pg, tab); const li = pg.locator((tab === 'craft' ? '.craft-row' : tab === 'wanted' ? '.wanted-row' : '.get-row') + '[data-item="' + item + '"]').first(); await li.scrollIntoViewIfNeeded(); if (!(await li.evaluate((e) => e.classList.contains('open')))) await li.locator('[data-act=row]').click(); return li; };
+    const p9Row = async (pg, tab, item, kind) => { await lTab(pg, tab); const li = pg.locator((tab === 'craft' ? '.craft-row' : tab === 'wanted' ? '.wanted-row' : '.get-row') + '[data-item="' + item + '"]').first(); await li.scrollIntoViewIfNeeded(); if (!(await li.evaluate((e) => e.classList.contains('open')))) await li.locator('[data-act=row] .w-name').click(); return li; };
     const p9Heights = (pg, phone) => pg.evaluate((ph) => {
       const bad = [], rows = [...document.querySelectorAll('.get-row, .craft-row, .wanted-row')];
       rows.forEach((li) => { const lr = li.querySelector('.lr'), h = lr.getBoundingClientRect().height; if (h > (ph ? 96 : 64) + 0.5) bad.push(['rest', li.querySelector('.w-name').textContent.trim(), Math.round(h)]); });
@@ -9466,7 +9466,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         const oreK = nameKey['Cobalt Ore'], ingK = nameKey['Cobalt Ingot'], fireK = nameKey['Fire Shard'];
         ck['singleCraft' + tag] = !!oreK && facts[oreK].text === 'for Cobalt Ingot';
         await lTab(page, 'get');
-        ck['linkShown' + tag] = await page.evaluate((ph) => { const e = document.querySelector('.get-row .l2 .lfor'); return !!e && (e.offsetParent !== null) === !ph; }, phone); // a phone's closed row hides it (P2, 96 px): the same link is in the opened row
+        ck['linkShown' + tag] = await page.evaluate((ph) => { const e = document.querySelector('.get-row .l2 .lfor'); return !!e && e.offsetParent !== null; }, phone); // changed for the approved mock-ups: the link is shown on the phone too (it was hidden there in P9: '=== !ph'); a phone's facts line may wrap to a second line
         ck['manyCrafts' + tag] = !!fireK && /^for \d+ crafts$/.test(facts[fireK].text);
         ck['materialsReady' + tag] = !!ingK && /^\d of \d materials ready$/.test(facts[ingK].text);
         seen[tag] = { facts: Object.values(facts).slice(0, 6).map((f) => f.name + ': ' + f.text) };
@@ -9500,7 +9500,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
           let n = 0;
           for (let i = 0; i < 6; i++) {
             const li = await p9Row(page, tab, item);
-            if (phone && !(await li.locator('[data-conn=used]').count())) { await li.locator('.drawer [data-act=uses]').first().click(); await page.waitForTimeout(100); }
+            if (!(await li.locator('[data-conn=used]').count())) break; // the lists are shown on the phone too (no 'Details' link to open first)
             const links = li.locator('[data-conn=used] [data-act=goto]');
             if (i >= (await links.count())) break;
             const lbl = await links.nth(i).textContent(), dest = await links.nth(i).evaluate((b) => [b.dataset.view, b.dataset.to]);
@@ -9516,8 +9516,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         ck['usedInLinks' + tag] = n1 >= 1 && n2 >= 2 && n3 >= 1 && landed.every((x) => x.ok) && landed.some((x) => x.dest[0] === 'wanted') && landed.some((x) => x.dest[0] === 'craft');
         // "Made from" of the Cobalt Ingot row goes back to its materials, with the focus
         const ing = await p9Row(page, 'craft', itemOf(ingK));
-        if (phone && !(await ing.locator('[data-conn=made]').count())) { await ing.locator('.drawer [data-act=uses]').first().click(); await page.waitForTimeout(100); }
-        const mf = ing.locator('[data-conn=made] [data-act=goto]');
+                const mf = ing.locator('[data-conn=made] [data-act=goto]');
         ck['madeFromLinks' + tag] = (await mf.count()) >= 1;
         if (await mf.count()) { await mf.first().evaluate((e) => e.scrollIntoView({ block: 'center' })); await mf.first().click(); await page.waitForTimeout(150); const L = await p9Land(page); landed.push({ from: 'madefrom', L }); ck['madeFromLands' + tag] = L.focus && L.open === 1; }
         seen[tag].landed = landed.map((x) => [x.from, x.link, x.dest, x.ok, x.why]);
@@ -9559,7 +9558,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       });
       return [...out].sort((a, b) => a - b);
     });
-    const p10OpenRow = async (pg, loc) => { await loc.scrollIntoViewIfNeeded(); if (!(await loc.evaluate((e) => e.classList.contains('open')))) await loc.locator('[data-act=row]').click(); if (await loc.locator('.drawer [data-act=uses][aria-expanded=false]').count()) await loc.locator('.drawer [data-act=uses]').first().click(); };
+    const p10OpenRow = async (pg, loc) => { await loc.scrollIntoViewIfNeeded(); if (!(await loc.evaluate((e) => e.classList.contains('open')))) await loc.locator('[data-act=row] .w-name').click(); };
     const PRICE_RE = /^Price 100 gil before tax, North America \(cheapest on Test\), fetched \d\d:\d\d$/;
 
     // ── C210 (P10) The price service is asked for every sellable row of the shown plan, in batches of 100 (at most 10 here), whatever its section shows (open, closed, past the 40 rows): a gather row, a merchant row and a craft row each show their price in the opened row (on a phone behind "Details"); the price is asked once (the 15-minute rule), a reload asks nothing; market rows keep their price at rest. ──
@@ -9599,13 +9598,15 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         await lOpenAll(page);
         const g3 = page.locator('.get-row[data-item="' + gItem + '"]').first(); await p10OpenRow(page, g3);
         ck['priceAfterReopen' + tag] = PRICE_RE.test((await g3.locator('.drawer .price-open').textContent()).replace(/\s+/g, ' ').trim());
+        ck['priceVisible' + tag] = await g3.locator('.drawer .price-open').isVisible(); // changed for the approved mock-ups: on the phone too, not behind 'Details' (the old phone-only assertion was 'phonePriceVisible' via the Details link)
         // a merchant row and a craft row
         const v = page.locator('.gsec[data-sec=vendor] .get-row').filter({ hasNot: page.locator('.lr.done') }).first();
         if (await v.count()) { const vi = +(await v.getAttribute('data-item')); if (want.includes(vi)) { await p10OpenRow(page, v); ck['vendorPrice' + tag] = PRICE_RE.test((await v.locator('.drawer .price-open').textContent()).replace(/\s+/g, ' ').trim()); } }
         await lTab(page, 'craft');
         const cr = page.locator('.craft-row').first(), ci = +(await cr.getAttribute('data-item'));
         if (want.includes(ci)) { await p10OpenRow(page, cr); ck['craftPrice' + tag] = PRICE_RE.test((await cr.locator('.drawer .price-open').textContent()).replace(/\s+/g, ' ').trim()); }
-        if (phone) { await lTab(page, 'get'); ck.phoneBehindDetails = (await page.locator('.get-row:not(.open) .price-open').count()) === 0; }
+        if (phone) { await lTab(page, 'get'); ck.phoneNoDetailsLink = (await page.locator('[data-act=uses][aria-label*="price and connected"]').count()) === 0; } // changed for the approved mock-ups: the price is in the opened phone row, not behind 'Details' (it was 'phoneBehindDetails': no price in a row that is not open, which still holds)
+        ck['closedRowsNoPrice' + tag] = (await page.locator('.get-row:not(.open) .price-open').count()) === 0;
         errs.push(...real(c.errors)); seen[tag].asked = c.stand.asked.length; await c.ctx.close();
       }
       // the market rows keep their price at rest (C166 and C155 read it; here one row of the real data)
@@ -9618,6 +9619,42 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       }
       ck.noErrors = errs.length === 0;
       record('C210', 'Lists page, prices on every sellable row (real data, the stand-in price service, 1,440 and 360 px): the service is asked once for every row of the shown plan that can be sold on the market (batches of 100, at most 10) whether its section is open, closed or past the 40 rows; a gather, a merchant and a craft row show the price in the opened row (a phone: behind "Details"); a section closed and opened again, and a reload inside 15 minutes, ask nothing more; a market row keeps its price at rest',
+        Object.values(ck).every(Boolean), { ck, seen, errors: errs });
+      void server;
+    });
+
+    // ── C213 (item 0 of the phone fix) The phone matches the approved mock-ups: on a 360 x 800 phone every closed row is at most 96 px with its facts-line link visible (inline at the end of the line, which may wrap to two lines), and an opened merchant row is at most 360 px with its link, "Used in", "Made from" and the price all visible (nothing behind a "Details" link). ──
+    await guard('C213', async () => {
+      const server = await start(PORT5), ck = {}, seen = {}, errs = [];
+      const c = await p10Page({ width: 360, height: 800 }), page = c.page;
+      const items = await page.evaluate(() => { const D = __lists.data(), o = [], seen = {}; Object.keys(D.recipes).forEach((k) => { const it = D.recipes[k][0]; if (o.length < 60 && !seen[it] && D.recipes[k][3] >= 20 && D.recipes[k][3] % 7 === 0) { seen[it] = 1; o.push([it, 1 + (o.length % 3)]); } }); return o; });
+      await p10Seed(page, 'Entry', items); await p10Open(page, 'Entry'); await page.waitForFunction(() => !__lists.prices().busy && !!__lists.prices().cache, null, { timeout: 20000 }); await lSettled(page); await lTab(page, 'get');
+      const rest = await page.evaluate(() => { const rows = [...document.querySelectorAll('.get-row')]; let max = 0, withLink = 0, hidden = 0; rows.forEach((li) => { const h = li.querySelector('.lr').getBoundingClientRect().height; if (h > max) max = h; const f = li.querySelector('.l2 .lfor'); if (f) { withLink++; if (f.offsetParent === null || f.getBoundingClientRect().width < 20) hidden++; } }); return { rows: rows.length, max: Math.round(max), withLink, hidden }; });
+      ck.closedAtMost96 = rest.rows >= 20 && rest.max <= 96; ck.linksVisible = rest.withLink >= 10 && rest.hidden === 0; seen.closed = rest;
+      const lks = await page.locator('.gsec[data-sec=vendor] .get-row').evaluateAll((a) => a.slice(0, 12).map((e) => e.dataset.lk)), n = lks.length, opened = [];
+      for (let i = 0; i < n; i++) {
+        const li = page.locator('.get-row[data-lk="' + lks[i] + '"]').first(); await li.scrollIntoViewIfNeeded(); await li.locator('.l1 .w-name').click(); await page.waitForTimeout(60); // the name (the facts line holds a link)
+        opened.push(await li.evaluate((e) => ({ name: e.querySelector('.w-name').textContent.trim(), h: Math.round(e.getBoundingClientRect().height), link: !!e.querySelector('.l2 .lfor') && e.querySelector('.l2 .lfor').offsetParent !== null, used: [...e.querySelectorAll('[data-conn=used]')].some((x) => x.offsetParent !== null), made: [...e.querySelectorAll('[data-conn=made]')].some((x) => x.offsetParent !== null), price: [...e.querySelectorAll('.price-open')].some((x) => x.offsetParent !== null), details: !!e.querySelector('[data-act=uses][aria-label*="price and connected"]') })));
+        await li.locator('.l1 .w-name').click();
+      }
+      seen.opened = opened;
+      ck.merchantRows = opened.length >= 4 && opened.every((o) => o.used); // a merchant row has no materials, so no 'Made from'; a craft row is measured below
+      ck.openedAtMost360 = opened.every((o) => o.h <= 360);
+      ck.priceAlwaysShown = opened.every((o) => o.price); ck.noDetailsLink = opened.every((o) => !o.details);
+      ck.connectedShownWhereTheyExist = opened.every((o) => o.link === o.used || o.used || !o.link);
+      // a craft row (it has materials): opened, its link, Used in, Made from and price are shown and it is at most 360 px
+      await lTab(page, 'craft');
+      const clks = await page.locator('.craft-row').evaluateAll((a) => a.slice(0, 8).map((e) => e.dataset.lk)), crafts = [];
+      for (const k of clks) {
+        const li = page.locator('.craft-row[data-lk="' + k + '"]').first(); await li.scrollIntoViewIfNeeded(); await li.locator('.l1 .w-name').click(); await page.waitForTimeout(60);
+        crafts.push(await li.evaluate((e) => ({ name: e.querySelector('.w-name').textContent.trim(), h: Math.round(e.getBoundingClientRect().height), link: !!e.querySelector('.l2 .lfor') && e.querySelector('.l2 .lfor').offsetParent !== null, used: [...e.querySelectorAll('[data-conn=used]')].some((x) => x.offsetParent !== null), made: [...e.querySelectorAll('[data-conn=made]')].some((x) => x.offsetParent !== null) })));
+        await li.locator('.l1 .w-name').click();
+      }
+      seen.crafts = crafts;
+      ck.craftRows = crafts.length >= 4 && crafts.every((o) => o.link && o.made) && crafts.some((o) => o.used);
+      // not asserted: a craft row's drawer (recipe facts, crafter, quality, bought box, way) is 430 to 550 px with or without the lists; reported in the hand-back (the brief asks for the opened merchant row only)
+      errs.push(...real(c.errors)); await c.ctx.close(); ck.noErrors = errs.length === 0;
+      record('C213', 'Lists page, the phone as drawn in the approved mock-ups (real data, the stand-in price service, 360 px): every closed row at most 96 px with its facts-line link visible, an opened merchant row at most 360 px with its price visible and no "Details" link; Used in and Made from are shown where the row has them',
         Object.values(ck).every(Boolean), { ck, seen, errors: errs });
       void server;
     });
