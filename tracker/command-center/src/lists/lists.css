@@ -772,3 +772,64 @@
   .lists-panel .ol-chap-wrap, .lists-main > .ol-chap-wrap { margin-bottom: 0; }
   .ol-chap-wrap { gap: 4px; }
 }
+
+/* ---- P8 (Q3): the have box is in every To get and Wanted row from 701 px; minus and plus join it from 1,101 px (below that they are in the opened row);
+   on a phone the row's have figure is the box itself and "Have all" is in the opened row ---- */
+.stepper.btns { height: 44px; }
+.stepper.btns .stp { width: 52px; }
+.stepper.btns .stp + .stp { border-left: 1px solid var(--ink-3); }
+.line-row.done .stepper, .get-row .lr.done .stepper { opacity: .85; }
+@media (701px <= width <= 1100px) {
+  .get-row .lr, .wanted-row .lr { grid-template-columns: 96px minmax(0, 1fr) 88px 140px; }
+  .get-row .lr .lead, .wanted-row .lr .lead { display: none; }
+  .get-row .lr .st-col, .wanted-row .lr .st-col { display: flex; }
+  .stepper:not(.btns) .stp { display: none; }
+  .stepper:not(.btns) .fld { width: 76px; border-left: 0; border-right: 0; }
+}
+@media (max-width: 700px) {
+  .get-row .lr, .wanted-row .lr { grid-template-columns: 96px minmax(0, 1fr) 72px; }
+  .get-row .lr .lead, .wanted-row .lr .lead { display: none; }
+  .get-row .lr .st-col, .wanted-row .lr .st-col { display: flex; padding: 0 8px 0 0; }
+  .get-row .lr .pc:empty, .wanted-row .lr .pc:empty { display: none; }
+  .stepper:not(.btns) { height: 44px; }
+  .stepper:not(.btns) .stp, .stepper:not(.btns) .fld small { display: none; }
+  .stepper:not(.btns) .fld { width: 60px; border-left: 0; border-right: 0; }
+  .lists-main .stepper:not(.btns) .fld input { height: 100%; min-height: 40px; }
+  .get-row .lr .hv { display: none; }
+  .get-row .lr .st-col, .wanted-row .lr .st-col { align-self: start; padding-top: 6px; } /* the box sits above the row's last line, as the primary did */
+  .get-row .opener.has3 .l3, .wanted-row .opener.has3 .l3 { margin-right: -72px; }
+}
+.showall { margin: 6px 0 0; }
+
+/* P8: the add box sits in the state line of the list head, so it costs no height (the first row keeps P3 to P4): from 701 px its labels stand beside the boxes and the state text gives way;
+   on a phone To get and To craft keep it behind the "Add" button in the head (Wanted shows it), and its labels are for a screen reader only there */
+.lh-btns { display: flex; gap: 6px; align-items: center; justify-self: end; }
+.lh-add { display: none; }
+@media (min-width: 701px) {
+  /* the box shares the line of the list's name: the head keeps its height */
+  .lhead:not(.combined) .ol-sl-id { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "kick kick" "h1 add" "state btns"; column-gap: 16px; align-items: center; }
+  .lhead:not(.combined) .ol-sl-id .kick { grid-area: kick; }
+  .lhead:not(.combined) .ol-sl-id h1 { grid-area: h1; min-width: 0; }
+  .lhead:not(.combined) .lh-meta { display: contents; }
+  .lhead:not(.combined) .lh-meta .state { grid-area: state; min-width: 0; margin-top: 4px; }
+  .lhead:not(.combined) .lh-meta .lh-btns { grid-area: btns; margin-top: 4px; }
+  .lh-meta .add-bar { grid-area: add; display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; padding: 0; justify-content: flex-end; }
+  .lh-meta .add-bar .lfld { flex-direction: row; align-items: center; gap: 6px; }
+  .lh-meta .add-bar .lfld.q { flex: 1 1 200px; width: 240px; }
+  .lh-meta .add-bar .lfld .lab { color: var(--on-slab); white-space: nowrap; }
+  .lh-meta .add-bar .lfld input { min-height: 40px; }
+  .lh-meta .add-bar .lfld.a { width: auto; flex: none; }
+  .lh-meta .add-bar .lfld.a input { width: 72px; }
+  .lh-meta .add-bar .lfld.q .lab { display: none; }
+}
+@media (max-width: 700px) {
+  .lhead .ol-sl-id { grid-template-areas: "kick gear" "h1 gear" "state state" "add add"; }
+  .lh-btns { grid-area: gear; }
+  .lhead .ol-sl-id .kick { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .lh-add { display: inline-flex; width: 40px; min-width: 40px !important; padding: 0 !important; }
+  .lh-meta .lh-btns .lbtn-o { grid-area: auto; }
+  .lh-meta .add-bar { grid-area: add; display: flex; padding: 0; gap: 8px; }
+  .lh-meta .add-bar.ab-closed { display: none; }
+  .add-bar:not(.ab-wanted) .lfld .lab { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); border: 0; white-space: nowrap; }
+  .lh-meta .add-bar .lfld .lab { color: var(--on-slab); }
+}

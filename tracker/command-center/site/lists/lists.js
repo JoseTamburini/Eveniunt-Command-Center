@@ -11,11 +11,35 @@
   // SH: the page's working state. sec: the saved section as last read or written (null when none is stored); rev and base: what the next write is
   // measured against (as in subs.js). queue: edits waiting for the write in flight. undo: the last 20 changes of this visit, newest first.
   var SH = { problem: null, chars: [], tracker: null, log: null, sec: null, rev: null, base: null, queue: [], busy: null, reloadLater: false, undo: [], note: '', rest: null, drafts: {},
-    view: { list: null, form: false, confirm: null, bought: null, mode: 'bought', search: '', tab: 'wanted', open: {}, step: null, hide: false, sheet: false, combined: false, combinedOwner: null, row: null, offers: {}, spots: {}, edit: {}, notice: false, noticeAll: false, more: null } };
+    view: { list: null, form: false, confirm: null, bought: null, mode: 'bought', search: '', addqty: '1', addOpen: false, tab: 'wanted', all: {}, step: null, hide: false, sheet: false, combined: false, combinedOwner: null, row: null, offers: {}, spots: {}, edit: {}, notice: false, noticeAll: false, more: null } };
   // the phone keeps its stepper in the opened row (one copy of every control: the checks and the page read one "I have" per row)
   var NARROW = window.matchMedia ? window.matchMedia('(max-width: 700px)') : { matches: false };
   // R5 (finding 15): up to 1100 px the row has no room for a stepper beside the name; it is in the opened row, as on a phone
   var MIDLESS = window.matchMedia ? window.matchMedia('(max-width: 1100px)') : { matches: false };
+  // D6: what the page remembers about itself (the closed sections per list, the last open list, view and step) is kept on this device in one entry, never in the save;
+  // a private window simply forgets. Every section is open until the player closes it.
+  var UIKEY = 'eveniunt-lists-ui', UI = { closed: {}, last: null };
+  try {
+    var u0 = JSON.parse(localStorage.getItem(UIKEY) || 'null');
+    if (u0 && typeof u0 === 'object') { if (u0.closed && typeof u0.closed === 'object') UI.closed = u0.closed; if (u0.last && typeof u0.last === 'object') UI.last = u0.last; }
+  } catch (e) { /* private window or unreadable: forget */ }
+  function uiKey() { return SH.view.combined ? 'c|' + SH.view.combinedOwner : SH.view.list || ''; }
+  function secOpen(id) { var c = UI.closed[uiKey()]; return !(c && c[id]); }
+  function toggleSec(id) { var k = uiKey(), c = UI.closed[k] || (UI.closed[k] = {}); if (c[id]) delete c[id]; else c[id] = 1; if (!Object.keys(c).length) delete UI.closed[k]; saveUi(); }
+  function saveUi() {
+    UI.last = SH.view.combined ? { combined: true, owner: SH.view.combinedOwner, tab: SH.view.tab } : SH.view.list ? { list: SH.view.list, tab: SH.view.tab, step: SH.view.step } : null;
+    try { localStorage.setItem(UIKEY, JSON.stringify({ v: 1, closed: UI.closed, last: UI.last })); } catch (e) { /* private window */ }
+  }
+  function restoreUi() {
+    var l = UI.last, sc = sec(); if (!l) return;
+    var tab = l.tab === 'craft' || l.tab === 'wanted' ? l.tab : 'get';
+    if (l.combined) { var ids = S.combined(sc).filter(function (i) { return S.ownerOf(sc.lists[i]) === l.owner; }); if (ids.length > 1) { SH.view.combined = true; SH.view.combinedOwner = l.owner; SH.view.tab = tab === 'craft' ? 'craft' : 'get'; } return; }
+    if (l.list && sc.lists[l.list]) { SH.view.list = l.list; SH.view.tab = tab; if (l.step && (sc.lists[l.list].steps || {})[l.step]) SH.view.step = l.step; }
+  }
+  // Q2: a section shows 40 rows, then "Show all N"
+  var CAP = 40;
+  function capOf(id) { return SH.view.all[uiKey() + '|' + id] ? Infinity : CAP; }
+  function moreHtml(id, shown, total) { return total > shown ? '<p class="acts-row showall">' + lk('Show all ' + total, 'showall', ' data-sec="' + id + '"') + '</p>' : ''; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function clone(x) { return JSON.parse(JSON.stringify(x)); }
   // R7: what is typed in a sheet's unsent boxes (a new step's name, a new list's name) is kept per list and sheet across a redraw (another tab's save, a resize); it is dropped when it is sent or the sheet is closed
@@ -674,17 +698,21 @@
     return sp.length > lim ? lk(all ? 'Show fewer spots' : (sp.length - lim) + ' more spots', 'spots', ' data-k="' + esc(ln.key) + '" aria-expanded="' + (all ? 'true' : 'false') + '"') : '';
   }
   // F5, A2: minus, the figure, plus; on a phone it sits in the opened row (a larger one with its label above)
-  function stepperHtml(name, typed, q, drawer) {
+  function stepperHtml(name, typed, q, drawer, btns) {
+    if (btns) return '<span class="stepper big btns" role="group" aria-label="One more or less"><button type="button" class="stp" data-act="minus" aria-label="One less ' + esc(name) + '">' + svg(ICO.minus, 14) + '</button>' +
+      '<button type="button" class="stp" data-act="plus" aria-label="One more ' + esc(name) + '">' + svg(ICO.plus, 14) + '</button></span>';
     return '<span class="stepper' + (drawer ? ' big' : '') + '" role="group" aria-label="I have"><button type="button" class="stp" data-act="minus" aria-label="One less ' + esc(name) + '">' + svg(ICO.minus, 14) + '</button>' +
       '<label class="fld">' + (drawer ? '' : '<small>have</small>') + '<input type="number" inputmode="numeric" min="0" max="999999" data-f="have" data-q="' + q + '" value="' + typed + '" aria-label="I have"></label>' +
       '<button type="button" class="stp" data-act="plus" aria-label="One more ' + esc(name) + '">' + svg(ICO.plus, 14) + '</button></span>';
   }
   // R3: on a phone "Copy name" sits beside the stepper (the drawer's links line is full there); elsewhere it is in the links line (wayActs)
-  function stepperBlock(name, typed, q) { return MIDLESS.matches ? '<div class="inl"><span class="lab">I have</span>' + stepperHtml(name, typed, q, true) + lk('Copy name', 'copy') + '</div>' : ''; }
+  // P8: the have box is in the row at every width (the one "I have" of a row); where the row has no room for minus and plus (up to 1,100 px) they are in the opened row
+  // extra: on a phone the row's own button ("Have all", "Finished") stands on this line, so the opened row stays within 360 px (P2)
+  function stepperBlock(name, typed, q, extra) { return MIDLESS.matches ? '<div class="inl"><span class="lab sr">One more or less</span>' + stepperHtml(name, typed, q, true, true) + (extra || '') + lk('Copy name', 'copy') + '</div>' : ''; }
   // o: cls, attrs, role (the row's one shared state role, K9), st ('act', 'wait', 'done' or empty), p (0 to 1 or null: the part typed), rk, fig, word, wcls, name, stamps, icons, l2, mid, prim, done, drawer() (drawn only for the one open row, so closed rows stay cheap)
   function rowHtml(o) {
     var open = SH.view.row === o.rk;
-    return '<li class="' + o.cls + ' ' + o.role + (open ? ' open' : '') + '"' + o.attrs + '><div class="lr' + (open ? ' open' : '') + (o.done ? ' done' : '') + '"' + (o.st ? ' data-st="' + o.st + '"' : '') + (o.p > 0 ? ' data-have="some" style="--p:' + Math.min(1, o.p).toFixed(2) + '"' : '') + '>' + sbHtml(o.role, o.fig, o.word, { wcls: o.wcls, outline: o.done, cls: 'cnt', wf: true }) +
+    return '<li class="' + o.cls + ' ' + o.role + (open ? ' open' : '') + '"' + o.attrs + '><div class="lr' + (open ? ' open' : '') + (o.done ? ' done' : '') + '"' + (o.st ? ' data-st="' + o.st + '"' : '') + (o.p > 0 ? ' data-have="some" style="--p:' + Math.min(1, o.p).toFixed(2) + '"' : '') + '>' + sbHtml(o.role, o.fig, o.word, { wcls: o.wcls, outline: o.done || o.outline, cls: 'cnt', wf: true }) +
       '<button type="button" class="opener' + (o.icons ? (o.icons.split('class="jt').length > 5 ? ' jn-many' : ' jn' + (o.icons.split('class="jt').length - 1)) : '') + (o.l3 ? ' has3' : '') + (o.win ? ' win' : '') + '" data-act="row" data-rk="' + esc(o.rk) + '" aria-expanded="' + (open ? 'true' : 'false') + '"><span class="l1"><span class="nm w-name">' + nameHtml(o.name) + '</span>' + (o.stamps || '') + (o.icons || '') + '</span><span class="l2">' + o.l2 + '</span>' + (o.l3 ? '<span class="l3">' + o.l3 + '</span>' : '') + '</button>' +
       '<span class="lead" aria-hidden="true"></span><span class="st-col">' + (o.mid || '') + '</span><span class="pc">' + (o.prim || '') + '</span></div>' + (open ? '<div class="drawer">' + o.drawer() + '</div>' : '') + '</li>';
   }
@@ -738,18 +766,18 @@
     return 'ol-r-back';
   }
   function getRow(V, key, x) {
-    var ln = V.plan.lines[key], name = itemName(ln.item), q = ln.quality, typed = typedOf(V, ln.item, q), held = heldFor(V, key), now = Date.now(), outside = ln.by === 'have';
+    var ln = V.plan.lines[key], name = itemName(ln.item), q = ln.quality, typed = typedOf(V, ln.item, q), held = heldFor(V, key), now = Date.now(), outside = ln.by === 'have', covered = !outside && x.short === 0 && x.need > 0; // D8: a covered row stays and reads done
     var sp = ln.by === 'gather' ? spotsOf(ln.item) : [], cs = sp.length ? chosenSpot(ln.item, V) : null, whyHtml = cs ? spotHtml(cs.spot) + (cs.why ? '<span class="sp-why"> · ' + esc(cs.why) + '</span>' : '') : '', why = cs ? '' : ln.by === 'other' ? reasonText(V, ln, x) : firstSentence(reasonText(V, ln, x));
-    var l2 = (V.combined ? '<span class="wp2">' + wayPill(ln, false) + '</span>' : '') + '<span class="w-count w-need">need ' + x.need + ', have ' + typed + '</span>' + (ln.by === 'vendor' || ln.by === 'trade' ? ' (' + x.trades + ' purchase' + (x.trades === 1 ? '' : 's') + ')' : '') +
+    var l2 = (V.combined ? '<span class="wp2">' + wayPill(ln, false) + '</span>' : '') + '<span class="w-count w-need">need ' + x.need + '<span class="hv">, have ' + typed + '</span></span>' + (ln.by === 'vendor' || ln.by === 'trade' ? ' (' + x.trades + ' purchase' + (x.trades === 1 ? '' : 's') + ')' : '') +
       (held.length ? ' · <span class="held">' + esc(held.join(', ')) + '</span>' : '') + (whyHtml ? '<span class="dsk keep"><span class="sep"> · </span>' + whyHtml + '</span>' : why ? '<span class="dsk"><span class="sep"> · </span>' + esc(why) + '</span>' : '') +
       ((ln.by === 'vendor' || ln.by === 'trade') && ln.offer && seller(shownNpc(V, ln)).zone ? '<span class="zl"> · ' + esc(seller(shownNpc(V, ln)).zone) + '</span>' : ''); // the zone heads are gone from between the rows: a phone's row says its zone itself
     var l3 = (ln.by === 'gather' ? (cs ? windowRow(ln, now, chosenTimed(cs)) : windowRow(ln, now)) : '') + (ln.by === 'market' ? priceRow(ln, now) : '');
     var jobs = []; sp.forEach(function (s) { var n = GATHER_JOBS[s[0]]; if (n && jobs.indexOf(n) < 0) jobs.push(n); });
     var earn = isEarn(ln), tm = ln.by === 'gather' ? (cs ? chosenTimed(cs) : ln.timed) : null, nw = tm ? E.nextWindow(tm.hours, tm.minutes, now) : null;
-    return rowHtml({ st: nw ? (nw.open ? 'act' : 'wait') : '', p: x.given > 0 && x.need > 0 ? x.given / x.need : null, cls: 'line-row get-row', attrs: rowAttrs(V, key, ln, q), role: getRole(ln, nw, earn, outside, now), rk: 'g|' + key, fig: outside ? x.outside : x.got || x.short, word: outside ? 'not typed' : earn ? 'to earn' : 'to get', wcls: outside || earn ? '' : 'role role-short',
+    return rowHtml({ st: covered ? 'done' : nw ? (nw.open ? 'act' : 'wait') : '', p: x.given > 0 && x.need > 0 ? x.given / x.need : null, cls: 'line-row get-row', attrs: rowAttrs(V, key, ln, q), role: covered ? 'ol-r-slab' : getRole(ln, nw, earn, outside, now), rk: 'g|' + key, fig: covered ? x.need : outside ? x.outside : x.got || x.short, word: covered ? 'done' : outside ? 'not typed' : earn ? 'to earn' : 'to get', wcls: covered ? 'role role-ready' : outside || earn ? '' : 'role role-short', done: covered, outline: covered,
       name: name, stamps: (V.combined ? '<span class="wp1">' + wayPill(ln, false) + '</span>' : '') + stamp(ln), icons: iconSet(jobs), l2: l2, l3: l3, win: ln.by === 'gather' && !!l3,
-      mid: MIDLESS.matches ? '' : stepperHtml(name, typed, q, false), prim: outside ? '' : rb('Have all', 'haveall', ' data-n="' + x.short + '"', 'lbtn-r'),
-      drawer: function () { return (sp.length ? reasonRest(V, ln, x) : reasonOf(V, ln, x)) + (ln.by === 'market' ? '<p class="why">' + esc(priceInfo(ln.item, now, ln.quality).text) + (ln.quality === 'hq' ? '. The market service gives the price of the ordinary item only, so none is shown or added to the subtotal.' : '') + '</p>' : '') + (ln.by === 'gather' ? spotsBlock(ln, cs) : '') + stepperBlock(name, typed, q) + wayBlock(V, ln, hqBlock(V, ln)) + wayActs(V, ln, '', ln.by === 'gather' ? spotsLink(ln) : '', MIDLESS.matches); } });
+      mid: stepperHtml(name, typed, q, false), prim: outside || covered || NARROW.matches ? '' : rb('Have all', 'haveall', ' data-n="' + x.short + '"', 'lbtn-r'),
+      drawer: function () { return (sp.length ? reasonRest(V, ln, x) : reasonOf(V, ln, x)) + (ln.by === 'market' ? '<p class="why">' + esc(priceInfo(ln.item, now, ln.quality).text) + (ln.quality === 'hq' ? '. The market service gives the price of the ordinary item only, so none is shown or added to the subtotal.' : '') + '</p>' : '') + (ln.by === 'gather' ? spotsBlock(ln, cs) : '') + stepperBlock(name, typed, q, NARROW.matches && !outside && !covered ? rb('Have all', 'haveall', ' data-n="' + x.short + '"', 'lbtn-r') : '') + wayBlock(V, ln, hqBlock(V, ln)) + wayActs(V, ln, '', ln.by === 'gather' ? spotsLink(ln) : '', MIDLESS.matches); } }); // Q3: on a phone the row's have figure is the box and "Have all" is in the opened row
   }
   function makeProgress(V, item, recipe) {
     var c = 0, q = 0;
@@ -831,8 +859,8 @@
   }
   // R3: Gather by zone, then aetheryte (the chosen spot of each row), timed nodes first by the next window; Buy from a merchant by city, then seller
   // (the seller shown). The order is made when the page is drawn, never on the 15-second tick, which only rewrites the window texts.
-  function routeRows(V, id, keys, sums) {
-    var one = function (k) { return getRow(V, k, sums[k]); };
+  function routeRows(V, id, keys, sums, lim) {
+    var used = 0, one = function (k) { if (used >= lim) return ''; used++; return getRow(V, k, sums[k]); };
     if (id !== 'gather' && id !== 'vendor') return keys.map(one).join('');
     var now = Date.now(), rows = keys.map(function (k) {
       var ln = V.plan.lines[k], a = '', b = '', rank = null;
@@ -848,36 +876,44 @@
     return E.groupRows(rows).map(function (g) {
       // a zone with one aetheryte (one seller) says it on its own head line; with several, each has a line under the head
       var many = g.subs.length > 1, lone = !many && g.subs[0].b !== '';
-      return '<li class="zone-head" data-zone="' + esc(g.a) + '"><h4 class="zn">' + esc(g.a || (id === 'gather' ? 'No zone in the game data' : 'Place not known')) + '</h4>' + (lone ? '<span class="zs">' + esc(subText(g.subs[0])) + '</span>' : '') + '<span class="zc">' + g.n + '</span></li>' + g.subs.map(function (sb) {
-        return (many ? '<li class="ae-head" data-sub="' + esc(sb.b) + '"><span class="sn">' + esc(subText(sb)) + '</span><span class="zc">' + sb.n + '</span></li>' : '') + sb.keys.map(one).join('');
+      var body = g.subs.map(function (sb) {
+        var rs = sb.keys.map(one).join('');
+        return rs ? (many ? '<li class="ae-head" data-sub="' + esc(sb.b) + '"><span class="sn">' + esc(subText(sb)) + '</span><span class="zc">' + sb.n + '</span></li>' : '') + rs : '';
       }).join('');
+      return body ? '<li class="zone-head" data-zone="' + esc(g.a) + '"><h4 class="zn">' + esc(g.a || (id === 'gather' ? 'No zone in the game data' : 'Place not known')) + '</h4>' + (lone ? '<span class="zs">' + esc(subText(g.subs[0])) + '</span>' : '') + '<span class="zc">' + g.n + '</span></li>' + body : '';
     }).join('');
   }
   // the rows of one section of To get (the same walk for the page and for the answer band's count)
-  function sectionKeys(V, sums, id) {
+  // withDone: the rows the typed stock covers (D8) stay in their section, read done, and go with "Hide completed"; the counts never include them
+  function sectionKeys(V, sums, id, withDone) {
     var src = id === 'have' ? V.plan.shop.outside : id === 'crystal' ? V.plan.shop.gather : id === 'earn' ? V.plan.shop.other : V.plan.shop[id];
-    return src.filter(function (k) { return sums[k] && sums[k].short > 0 && inSection(id, V.plan.lines[k]); });
+    var keys = src.filter(function (k) { var x = sums[k]; return x && x.short > 0 && inSection(id, V.plan.lines[k]); });
+    if (withDone && id !== 'have' && !SH.view.hide) { // the plan's shopping list holds only what is still short: a covered line is found among all the lines, by the way it is had
+      var way = id === 'crystal' ? 'gather' : id === 'earn' ? 'other' : id;
+      Object.keys(V.plan.lines).forEach(function (k) { var ln = V.plan.lines[k], x = sums[k]; if (ln.by === way && x && x.short === 0 && x.need > 0 && inSection(id, ln) && keys.indexOf(k) < 0) keys.push(k); });
+    }
+    return keys;
   }
   function rowsLeft(V, sums) { return SECTIONS.reduce(function (n, d) { return n + (d[0] === 'left' ? 0 : sectionKeys(V, sums, d[0]).length); }, 0); }
   var SEC_ROLE = { vendor: 'ol-r-back', crystal: 'ol-r-back', gather: 'ol-r-back', trade: 'ol-r-back', market: 'ol-r-back', earn: 'ol-r-slab', other: 'ol-r-locked', have: 'ol-r-slab', left: 'ol-r-slab' };
   function getTab(V, sums) {
     var h = '', shown = 0, blocks = '', num = 0;
     SECTIONS.forEach(function (def) {
-      var id = def[0], open = !!SH.view.open[id], n, rows = '';
+      var id = def[0], open = secOpen(id), n, rows = '', more = '', lim = capOf(id);
       if (id === 'left') {
         var ents = leftEntries(V); n = ents.length;
         if (!n) return;
-        if (open) rows = leftRows(V, ents);
+        if (open) { rows = leftRows(V, ents.slice(0, lim)); more = moreHtml(id, Math.min(lim, n), n); }
       } else {
-        var keys = sectionKeys(V, sums, id);
+        var keys = sectionKeys(V, sums, id), all = sectionKeys(V, sums, id, true);
         n = keys.length;
-        if (!n) return;
+        if (!all.length) return;
         shown += n;
-        if (open) rows = (id === 'market' ? '<div class="market-line">' + priceTotal(V, keys, sums, Date.now()) + lk('Refresh prices', 'prices') + '</div>' : '') + ledgerHtml(routeRows(V, id, keys, sums));
+        if (open) { rows = (id === 'market' ? '<div class="market-line">' + priceTotal(V, keys, sums, Date.now()) + lk('Refresh prices', 'prices') + '</div>' : '') + ledgerHtml(routeRows(V, id, all, sums, lim)); more = moreHtml(id, Math.min(lim, all.length), all.length); }
         if (open && id === 'market') keys.forEach(function (k) { if (V.plan.lines[k].quality !== 'hq' && PR.want.indexOf(V.plan.lines[k].item) < 0) PR.want.push(V.plan.lines[k].item); });
       }
       num++;
-      blocks += '<section class="gsec ol-chap-wrap" data-sec="' + id + '">' + chapHtml({ num: num, id: id, label: def[1], open: open, n: n, role: SEC_ROLE[id], word: id === 'left' ? 'Left over' : 'Left', outline: id === 'earn' || id === 'have' || id === 'left', instr: num === 1 ? 'get' : '' }) + (open ? (id === 'left' ? ledgerHtml(rows) : rows) : '') + '</section>';
+      blocks += '<section class="gsec ol-chap-wrap" data-sec="' + id + '">' + chapHtml({ num: num, id: id, label: def[1], open: open, n: n, role: SEC_ROLE[id], word: id === 'left' ? 'Left over' : 'Left', outline: id === 'earn' || id === 'have' || id === 'left', instr: num === 1 ? 'get' : '' }) + (open ? (id === 'left' ? ledgerHtml(rows) : rows) + more : '') + '</section>';
     });
     if (!shown) h += '<p class="muted empty-line"><span class="ring" aria-hidden="true"></span>Nothing left to get.</p>';
     return h + blocks + '<p class="muted fine">You type what you have. This app never reads the game.</p>';
@@ -892,12 +928,17 @@
       if (!g || g.job !== b.job) { g = { job: b.job, keys: [] }; groups.push(g); }
       g.keys = g.keys.concat(keys);
     });
+    var total = groups.reduce(function (t, g) { return t + g.keys.length; }, 0), room = capOf('craft'), listed = 0;
     groups.forEach(function (g, i) {
-      var n = g.keys.reduce(function (t, k) { return t + sums[k].crafts; }, 0), nm = JOBS[g.job] || 'Crafter', now = g.keys.some(function (k) { return matsInHand(V, V.plan.lines[k]); });
+      var allKeys = g.keys;
+      if (room <= 0) return;
+      g = { job: g.job, keys: allKeys.slice(0, room) }; room -= g.keys.length; listed += g.keys.length;
+      var n = allKeys.reduce(function (t, k) { return t + sums[k].crafts; }, 0), nm = JOBS[g.job] || 'Crafter', now = g.keys.some(function (k) { return matsInHand(V, V.plan.lines[k]); });
       h += '<section class="cblock ol-chap-wrap" data-job="' + g.job + '">' + chapHtml({ num: i + 1, titleHtml: (JOBS[g.job] ? jobIcon(JOBS[g.job], 32) : '') + esc(nm), n: n, role: now ? 'ol-r-back' : 'ol-r-idle', word: n === 1 ? 'craft' : 'crafts', instr: i === 0 ? 'craft' : '' }) +
         ledgerHtml(g.keys.map(function (k) { return craftRow(V, k, sums[k]); }).join('')) + '</section>';
     });
-    var done = SH.view.hide ? [] : crafted(V);
+    h += moreHtml('craft', listed, total);
+    var done = SH.view.hide ? [] : crafted(V).slice(0, Math.max(0, room));
     if (done.length) { any = true; h += '<section class="cblock cdone ol-chap-wrap">' + chapHtml({ num: groups.length + 1, titleHtml: 'Already crafted', n: done.length, role: 'ol-r-slab', word: 'done', outline: true, instr: groups.length ? '' : 'craft' }) + ledgerHtml(done.map(function (d) { return '<li class="line-row done ol-r-slab" data-item="' + d.item + '"><div class="lr done" data-st="done">' + sbHtml('ol-r-slab', d.qty, 'finished', { wcls: 'role role-ready', outline: true, cls: 'cnt' }) + '<div class="opener"><span class="l1"><span class="nm w-name">' + esc(itemName(d.item)) + '</span></span><span class="l2">' + d.crafted + ' of ' + d.qty + ' crafted</span></div><span class="lead" aria-hidden="true"></span><span class="st-col"></span><span class="pc">' + lk('Copy name', 'copy') + '</span></div></li>'; }).join('')) + '</section>'; }
     return (any ? '' : '<p class="muted empty-line"><span class="ring" aria-hidden="true"></span>Nothing left to craft.</p>') + h;
   }
@@ -963,7 +1004,7 @@
       stateParts.push(n > 1 ? n + ' steps' : 'one step');
       if (SH.view.hide) stateParts.push('completed hidden');
       stateParts.push('prices: ' + esc(place));
-      gear = '<button type="button" class="lbtn-o" data-act="settings" aria-haspopup="dialog" aria-expanded="' + (SH.view.sheet === 'settings' ? 'true' : 'false') + '">' + svg(ICO.gear, 18) + 'List settings</button>';
+      gear = '<span class="lh-btns">' + (SH.view.tab === 'wanted' ? '' : '<button type="button" class="lbtn-o lh-add" data-act="addopen" aria-label="Add items" aria-expanded="' + (SH.view.addOpen ? 'true' : 'false') + '">' + svg(ICO.plus, 16) + '<span class="sr">Add</span></button>') + '<button type="button" class="lbtn-o" data-act="settings" aria-haspopup="dialog" aria-expanded="' + (SH.view.sheet === 'settings' ? 'true' : 'false') + '">' + svg(ICO.gear, 18) + 'List settings</button></span>' + addBarHtml();
     }
     // R6: the game-data version the plan is built on ("7.57h1", the first word of the data's stamp), last in the state line
     var gdv = String(DATA.stamp || '').split(' ')[0];
@@ -1245,7 +1286,7 @@
       (!DATA.items[t.item] || (t.make && !recs.length) ? ' <span class="lstamp plain gone">no longer in the game data</span>' : '');
     return rowHtml({ cls: 'wanted-row' + (t.done ? ' done' : ''), attrs: ' data-key="' + esc(key) + '" data-item="' + t.item + '" data-q="' + q + '" data-owner="' + esc(owner) + '"', role: 'ol-r-slab', rk: rk, fig: t.qty, word: t.done ? 'finished' : 'wanted', wcls: t.done ? 'role role-ready' : '',
       name: name, stamps: stamps, icons: iconSet(crafterJobs(t.item).map(function (j) { return JOBS[j]; })), l2: l2, done: t.done, st: t.done ? 'done' : '', p: !t.done && t.make && t.crafted > 0 && t.qty > 0 ? t.crafted / t.qty : null,
-      mid: t.done || MIDLESS.matches ? '' : stepperHtml(name, typed, q, false), prim: t.done ? '' : rb('Finished', 'done', '', 'lbtn-r'),
+      mid: t.done ? '' : stepperHtml(name, typed, q, false), prim: t.done || NARROW.matches ? '' : rb('Finished', 'done', '', 'lbtn-r'),
       drawer: function () {
         var d = '';
         if (shown) d += reasonOf(V, ln, null);
@@ -1260,9 +1301,9 @@
           return '<option value="' + esc(s) + '"' + (t.step === s ? ' selected' : '') + '>' + esc(steps[s].name) + '</option>'; }).join('') + '</select></label>';
         ed += '</div>'; if (!fold) d += ed;
         if (shown && !isCrafted(ln)) d += wayBlock(V, ln);
-        d += stepperBlock(name, typed, q);
+        d += stepperBlock(name, typed, q, NARROW.matches && !t.done ? rb('Finished', 'done', '', 'lbtn-r') : '');
         if (SH.view.bought === key && !t.done) d += boughtBox(V, key, need, q);
-        d += wayActs(V, shown ? ln : null, t.done ? rb('Not finished', 'done', '', 'lbtn-o') : isCurrency(t.item) ? rb('Earned it', 'ask-bought', ' data-mode="earned"', 'lbtn-o') : rb('Bought it', 'ask-bought', '', 'lbtn-o'),
+        d += wayActs(V, shown ? ln : null, t.done ? rb('Not finished', 'done', '', 'lbtn-o') : (isCurrency(t.item) ? rb('Earned it', 'ask-bought', ' data-mode="earned"', 'lbtn-o') : rb('Bought it', 'ask-bought', '', 'lbtn-o')),
           (fold ? lk('Amount, quality and step', 'edit', ' data-k="' + esc(key) + '"') + ' ' : '') + (SH.view.confirm === key ? '<span class="ask">Remove this wanted item?</span> ' + rb('Remove', 'remove', '', 'lbtn-o bad') + ' ' + lk('Keep', 'keep') : '<button type="button" class="lk bad" data-act="ask-remove">Remove</button>'), MIDLESS.matches);
         return d;
       } });
@@ -1284,12 +1325,23 @@
     if (SH.view.search.trim().length < 2) return '';
     return '<div class="hits ledger">' + (res.length ? res.map(function (n) { return hitHtml(n[0], n[1]); }).join('') : '<p class="muted empty-line">No item matches.</p>') + '</div>';
   }
+  // P8: the add box is in the head of To get, To craft and Wanted; Enter adds the first match once, the box clears and keeps the cursor
+  function addBarHtml() {
+    return '<div class="add-bar ab-' + SH.view.tab + (SH.view.tab !== 'wanted' && !SH.view.addOpen ? ' ab-closed' : '') + '"><label class="lfld q"><span class="lab">Add items</span><input type="search" data-f="search" autocomplete="off" value="' + esc(SH.view.search) + '" placeholder="Type part of an item name"></label>' +
+      '<label class="lfld a"><span class="lab">Amount to add</span><input type="number" inputmode="numeric" min="1" max="99999" data-f="addqty" value="' + esc(SH.view.addqty) + '"></label></div>';
+  }
+  function addFirst() {
+    var q = SH.view.search, listId = SH.view.list; if (!listId || q.trim().length < 2) return;
+    var res = search(q); if (!res.length) return;
+    var item = res[0][0]; if (projectOf(item)) return; // a workshop project makes a list: only a click does that
+    var qty = (main.querySelector('[data-f=addqty]') || {}).value || '1', rid = recipesOf(item)[0] || 0, sb = main.querySelector('[data-f=search]'), hb = main.querySelector('.hits-box');
+    SH.view.search = ''; if (sb) sb.value = ''; if (hb) hb.innerHTML = ''; // cleared at once: a second Enter adds nothing
+    act(function (s) { return labeled(S.addTarget(s, listId, { item: item, recipe: rid, qty: qty }, CTX()), 'Added ' + itemName(item)); });
+  }
   function wantedTab(V, id, h, keys) {
-    var shown = keys.filter(function (k) { var t = V.sc.targets[k]; return !(SH.view.hide && (t.done || (t.make && (t.crafted || 0) >= t.qty))); }), left = keys.filter(function (k) { return !V.sc.targets[k].done; }).length;
-    return '<section class="lists-panel tab-wanted"><div class="add-bar"><label class="lfld q"><span class="lab">Add items</span><input type="search" data-f="search" autocomplete="off" value="' + esc(SH.view.search) + '" placeholder="Type part of an item name"></label>' +
-      '<label class="lfld a"><span class="lab">Amount</span><input type="number" inputmode="numeric" min="1" max="99999" data-f="addqty" value="1"></label></div>' +
-      '<div class="hits-box">' + hitsHtml() + '</div>' +
-      (shown.length ? '<div class="ol-chap-wrap">' + chapHtml({ num: 1, titleHtml: 'Wanted', n: shown.length, role: 'ol-r-slab', word: shown.length === 1 ? 'item' : 'items', outline: true, instr: 'wanted' }) + ledgerHtml(shown.map(function (k) { return renderRow(V, id, h, k); }).join(''), 'wanted') + '</div>' : '<p class="muted empty-line"><span class="ring" aria-hidden="true"></span>' + (keys.length ? 'Everything here is finished or crafted.' : 'Add the first item.') + '</p>') +
+    var shown = keys.filter(function (k) { var t = V.sc.targets[k]; return !(SH.view.hide && (t.done || (t.make && (t.crafted || 0) >= t.qty))); }), left = keys.filter(function (k) { return !V.sc.targets[k].done; }).length, lim = capOf('wanted');
+    return '<section class="lists-panel tab-wanted">' +
+      (shown.length ? '<div class="ol-chap-wrap">' + chapHtml({ num: 1, titleHtml: 'Wanted', n: shown.length, role: 'ol-r-slab', word: shown.length === 1 ? 'item' : 'items', outline: true, instr: 'wanted' }) + ledgerHtml(shown.slice(0, lim).map(function (k) { return renderRow(V, id, h, k); }).join(''), 'wanted') + moreHtml('wanted', Math.min(lim, shown.length), shown.length) + '</div>' : '<p class="muted empty-line"><span class="ring" aria-hidden="true"></span>' + (keys.length ? 'Everything here is finished or crafted.' : 'Add the first item.') + '</p>') +
       '<p class="muted fine">You type what you have. This app never reads the game. Clearing an amount keeps the old amount; only Remove removes.</p></section>';
   }
   function renderList() {
@@ -1301,7 +1353,7 @@
     var f0 = figures(V.plan, V.plan.lines);
     RAIL = { kind: 'list', get: f0.get, craft: f0.craft, wanted: keys.length };
     var huge = tab === 'craft' ? [f0.craft, 'crafts left'] : tab === 'get' ? [rowsLeft(V, sums), 'rows left to get'] : [keys.length, keys.length === 1 ? 'item wanted' : 'items wanted'];
-    var out = headHtml(V, { h: h, steps: sids.length, huge: huge }) + noticeHtml(h, id, sc) + (tab === 'wanted' ? '' : stepsHtml(V, h, id));
+    var out = headHtml(V, { h: h, steps: sids.length, huge: huge }) + '<div class="hits-box">' + hitsHtml() + '</div>' + noticeHtml(h, id, sc) + (tab === 'wanted' ? '' : stepsHtml(V, h, id));
     if (tab === 'get') out += '<section class="lists-panel tab-get">' + getTab(V, sums) + '</section>';
     else if (tab === 'craft') out += '<section class="lists-panel tab-craft">' + craftTab(V, sums) + '</section>';
     else out += wantedTab(V, id, h, keys);
@@ -1316,7 +1368,26 @@
     main.innerHTML = headHtml(V, { combined: true, huge: tab === 'craft' ? [f0.craft, 'crafts left'] : [rowsLeft(V, sums), 'rows left to get'] }) + '<section class="lists-panel tab-' + tab + '">' + (tab === 'craft' ? craftTab(V, sums) : getTab(V, sums)) + '</section>' + sheetFor(V, null, null);
   }
   // an open sheet survives the redraw after a save: it is kept in SH.view.sheet, and the field in use, its caret and the sheet's scroll are put back
+  function rowIdOf(el) { var li = el.closest('li[data-lk], li[data-key]'); return li ? (li.getAttribute('data-lk') ? 'lk|' + li.getAttribute('data-lk') : 'key|' + li.getAttribute('data-key')) : ''; }
+  function fieldKeep() {
+    var ae = document.activeElement;
+    if (!ae || ae === document.body || !main.contains(ae) || ae.closest('.lsheet') || !/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return null;
+    var txt = ae.tagName !== 'SELECT' && /^(text|search|number|tel|)$/.test(ae.type || '');
+    return { f: ae.getAttribute('data-f'), row: rowIdOf(ae), q: ae.getAttribute('data-q'), val: ae.value, txt: txt, at: txt ? ae.selectionStart : null, end: txt ? ae.selectionEnd : null, sv: ae.__sv };
+  }
+  function viewSig() { return [SH.view.log ? 'log' : '', SH.view.combined ? 'c' : '', SH.view.list || '', SH.view.tab, SH.view.step || '', SH.view.sheet || ''].join('|'); }
+  var LASTSIG = null;
+  function fieldBack(k) {
+    if (!k || !k.f) return;
+    var cand = [].filter.call(main.querySelectorAll('[data-f="' + k.f + '"]'), function (e) { return !e.closest('.lsheet') && rowIdOf(e) === k.row && (e.getAttribute('data-q') || null) === (k.q || null); })[0];
+    if (!cand || cand.disabled) return;
+    if (k.txt && cand.value !== k.val) cand.value = k.val; // what was typed and not yet saved
+    if (k.f === 'have') cand.__sv = k.sv === k.val ? cand.value : cand.__sv;
+    cand.focus({ preventScroll: true });
+    if (k.txt && k.at != null) { try { cand.setSelectionRange(k.at, k.end); } catch (e) { /* a number box has no caret to set */ } }
+  }
   function render() {
+    var fk = fieldKeep(), sy = window.pageYOffset || 0, sig0 = LASTSIG;
     var ae = document.activeElement, keep = null, sh = main.querySelector('.lsheet');
     if (sh && ae && sh.contains(ae)) keep = { f: ae.getAttribute('data-f'), act: ae.getAttribute('data-act'), way: ae.getAttribute('data-way'), at: ae.selectionStart, end: ae.selectionEnd, val: ae.value };
     var top = sh ? sh.scrollTop : 0, wasSheet = sh ? SH.view.sheet : null;
@@ -1343,6 +1414,10 @@
       if (!t && !keep && wasSheet !== SH.view.sheet) t = ns.querySelector('.lx');
       if (t) { t.focus(); if (keep && t.getAttribute('data-f') && keep.at != null && t.setSelectionRange && t.type === 'text') { try { t.setSelectionRange(keep.at, keep.end); } catch (e) { /* not a text field */ } } }
     }
+    fieldBack(fk);
+    var sig1 = viewSig(); LASTSIG = sig1;
+    if (sig0 === sig1 && sy > 0 && Math.abs((window.pageYOffset || 0) - sy) > 0.5) window.scrollTo(0, sy);
+    if (!SH.problem) saveUi();
     // R3: a craft row of a master-book recipe needs the Tracker's reader; it is loaded once, then the page is drawn again with the warnings
     if (NEED_CORE && !CORE_TRIED) { NEED_CORE = false; CORE_TRIED = true; loadCore().then(function () { render(); }, function () { /* no warning without the reader */ }); }
   }
@@ -1378,7 +1453,7 @@
     ownerListIds(sc, owner).forEach(function (lid) { targetsOf(sc, lid).forEach(function (k) { var t = sc.targets[k]; if (t.item === item && t.make && !t.done && recipeOfTarget(t) === recipe) out.push(k); }); });
     return out;
   }
-  function openList(id) { SH.view.row = null; SH.view.notice = false; SH.view.noticeAll = false; SH.view.more = null; SH.view.list = id; SH.view.combined = false; SH.view.search = ''; SH.view.confirm = null; SH.view.bought = null; SH.view.step = null; SH.view.sheet = false; SH.note = ''; }
+  function openList(id) { SH.view.addOpen = false; SH.view.row = null; SH.view.notice = false; SH.view.noticeAll = false; SH.view.more = null; SH.view.list = id; SH.view.combined = false; SH.view.search = ''; SH.view.confirm = null; SH.view.bought = null; SH.view.step = null; SH.view.sheet = false; SH.note = ''; }
   function onClick(ev) {
     var b = ev.target.closest('[data-act]'); if (!b || b.disabled) return;
     var a = b.getAttribute('data-act'), r = rowOf(b), c = ctxOf(b), listId = SH.view.list, card = b.closest('[data-list]');
@@ -1398,12 +1473,12 @@
         act(function (s) { var x = S.newList(s, { name: name, charId: ch, stamp: DATA.stamp }, CTX()); return x; }, { after: function (x) { SH.view.form = false; SH.view.sheet = false; if (x.id) openList(x.id); SH.view.tab = 'wanted'; } });
         break;
       }
-      case 'open': openList(card.getAttribute('data-list')); SH.view.tab = 'wanted'; render(); break;
+      case 'open': openList(card.getAttribute('data-list')); SH.view.tab = 'get'; render(); break;
       case 'back': SH.view.row = null; SH.view.more = null; SH.view.log = null; SH.view.sheet = false; SH.view.list = null; SH.view.combined = false; SH.view.confirm = null; SH.view.bought = null; render(); break;
       case 'combined': SH.view.row = null; SH.view.combined = true; SH.view.list = null; SH.view.combinedOwner = b.getAttribute('data-owner'); SH.view.tab = 'get'; SH.view.confirm = null; SH.view.bought = null; SH.view.sheet = false; SH.note = ''; render(); break;
       case 'tab': SH.view.tab = b.getAttribute('data-tab'); SH.view.row = null; SH.view.confirm = null; SH.view.bought = null; render(); break;
       case 'step': SH.view.step = b.getAttribute('data-step') || null; SH.view.confirm = null; render(); break;
-      case 'sec': { var sid = b.getAttribute('data-sec'); SH.view.open[sid] = !SH.view.open[sid]; render(); break; }
+      case 'sec': { toggleSec(b.getAttribute('data-sec')); render(); break; }
       case 'hide': { var hv = !SH.view.hide; SH.view.hide = hv; render(); act(function (s) { return prefEdit(s, 'hideDone', hv); }); break; }
       case 'prices': loadPrices(true); break;
       case 'noted': { var nid = SH.view.list; act(function (s) { return setListStamp(s, nid); }); break; }
@@ -1437,6 +1512,8 @@
         act(function (s) { return S.fromProject(s, { name: itemName(pitem), charId: pch, stamp: DATA.stamp, project: pj }, CTX()); }, { after: function (x) { if (x.id) { openList(x.id); SH.view.tab = 'get'; } } });
         break;
       }
+      case 'addopen': SH.view.addOpen = !SH.view.addOpen; render(); if (SH.view.addOpen) { var sbx = main.querySelector('[data-f=search]'); if (sbx) sbx.focus(); } break; // a phone keeps the add box behind "Add" on To get and To craft, so the first row stays within P3
+      case 'showall': SH.view.all[uiKey() + '|' + b.getAttribute('data-sec')] = true; render(); break;
       case 'add': {
         var qty = main.querySelector('[data-f=addqty]').value, item = +b.getAttribute('data-item'), rid = recipesOf(item)[0] || 0;
         act(function (s) { return labeled(S.addTarget(s, listId, { item: item, recipe: rid, qty: qty }, CTX()), 'Added ' + itemName(item)); });
@@ -1508,8 +1585,27 @@
   main.addEventListener('input', function (ev) {
     var df = ev.target.getAttribute && ev.target.getAttribute('data-f');
     if ((df === 'stepname' || df === 'newname') && SH.view.sheet) SH.drafts[draftKey(df)] = ev.target.value;
+    if (df === 'addqty') SH.view.addqty = ev.target.value;
     if (ev.target.getAttribute && df === 'search') { SH.view.search = ev.target.value; var box = main.querySelector('.hits-box'); if (box) box.innerHTML = hitsHtml(); }
   });
+  // one save of a have box: the same value is never saved twice (Enter and the change event that follows it)
+  function commitHave(el) {
+    if (el.__sv === el.value) return;
+    var c = ctxOf(el); if (!c) return;
+    el.__sv = el.value;
+    act(function (s) { return labeled(S.setHave(s, c.owner, c.item, el.getAttribute('data-q'), el.value), 'Changed what you have of ' + itemName(c.item)); });
+  }
+  main.addEventListener('keydown', function (ev) {
+    var el = ev.target, f = el.getAttribute && el.getAttribute('data-f');
+    if (ev.key !== 'Enter' || ev.isComposing || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+    if (f === 'have') {
+      ev.preventDefault();
+      var boxes = [].filter.call(main.querySelectorAll('input[data-f=have]'), function (e) { return e.offsetParent !== null; }), nx = boxes[boxes.indexOf(el) + 1];
+      commitHave(el); // saved first; the box after it takes the focus and its text is selected, so the next figure replaces it
+      if (nx) { nx.focus(); try { nx.select(); } catch (e) { /* not selectable */ } }
+    } else if (f === 'search') { ev.preventDefault(); addFirst(); }
+  });
+  main.addEventListener('focusin', function (ev) { var el = ev.target; if (el.getAttribute && el.getAttribute('data-f') === 'have') { try { el.select(); } catch (e) { /* not selectable */ } } });
   main.addEventListener('change', function (ev) {
     var el = ev.target, f = el.getAttribute && el.getAttribute('data-f'); if (!f) return;
     var r = rowOf(el), c = ctxOf(el), listId = SH.view.list;
@@ -1517,7 +1613,7 @@
     if (f === 'logpage') { SH.view.log.page = el.value === '' ? null : +el.value; render(); return; }
     if (f === 'logchar') { SH.view.log.char = el.value; render(); return; }
     if (f === 'qty') act(function (s) { return labeled(S.setQty(s, r.list, r.tid, el.value), 'Changed an amount of ' + itemName(r.item)); });
-    else if (f === 'have') act(function (s) { return labeled(S.setHave(s, c.owner, c.item, el.getAttribute('data-q'), el.value), 'Changed what you have of ' + itemName(c.item)); });
+    else if (f === 'have') commitHave(el);
     else if (f === 'flag') act(function (s) { return labeled(S.setFlag(s, r.list, r.tid, el.getAttribute('data-flag'), el.checked), 'Changed a setting of ' + itemName(r.item)); });
     else if (f === 'madeq') { (SH.view.madeQ = SH.view.madeQ || {})[c.lk] = el.value; c.el.setAttribute('data-q', el.value); }
     else if (f === 'step') act(function (s) { return labeled(S.setStep(s, r.list, r.tid, el.value), 'Moved ' + itemName(r.item) + ' to another step'); });
@@ -1554,6 +1650,6 @@
       document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') reg.update().catch(function () { /* offline */ }); });
     }).catch(function () { /* works without offline support */ });
   }
-  Promise.all([loadData(), loadSave()]).then(function () { render(); return readHash(); }).then(function () { document.documentElement.dataset.ready = '1'; })
+  Promise.all([loadData(), loadSave()]).then(function () { if (!SH.problem) restoreUi(); render(); return readHash(); }).then(function () { document.documentElement.dataset.ready = '1'; })
     .catch(function (e) { main.innerHTML = '<div class="lists-note"><b>The game data could not be opened.</b> ' + esc(e && e.message) + '</div>'; });
 })();

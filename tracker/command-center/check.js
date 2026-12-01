@@ -5815,7 +5815,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
     const lReady = (pg) => pg.waitForSelector('html[data-ready="1"]', { timeout: 30000 });
     const lSettle = (pg) => pg.waitForFunction(() => window.__lists && !window.__lists.state.busy && !window.__lists.state.queue.length, null, { timeout: 15000 });
     const lStored = (pg) => pg.evaluate(async () => { const d = CC.checkDoc((await CC.read()).raw); return d.modules.lists || null; });
-    const lOpenFirst = async (pg) => { await pg.click('.list-card [data-act=open]'); await pg.waitForSelector('.wanted-row, .empty-line'); };
+    const lOpenFirst = async (pg) => { await pg.click('.list-card [data-act=open]'); await pg.click('[data-act=tab][data-tab=wanted]'); await pg.waitForSelector('.wanted-row, .empty-line'); }; // P8: a list opens on To get
     const lMake = async (pg, name) => { await pg.click('[data-act=new]'); await pg.fill('[data-f=newname]', name); await pg.click('[data-act=create]'); await lSettle(pg); await lSet(pg); await pg.waitForSelector('[data-f=listname]'); await lSetDone(pg); };
     const lAdd = async (pg, query, id, qty) => { await pg.fill('[data-f=addqty]', String(qty)); await pg.fill('[data-f=search]', query); await pg.click('button[data-act=add][data-item="' + id + '"]'); await lSettle(pg); };
     const lRow = (pg, id) => pg.locator('.wanted-row[data-item="' + id + '"]');
@@ -5972,12 +5972,16 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       '(l.items || []).forEach((i) => { const rec = Object.keys(DATA.recipes).filter((k) => DATA.recipes[k][0] === i[0]).sort((a, b) => DATA.recipes[a][3] - DATA.recipes[b][3] || a - b)[0] || 0; r = S.addTarget(sec, id, Object.assign({ item: i[0], recipe: rec, qty: i[1] }, i[2] || {}), ctx()); sec = r.section; });' +
       'Object.keys(l.have || {}).forEach((it) => { sec = S.setHave(sec, l.charId || "u", +it, "nq", l.have[it]).section; }); }); return sec;'));
     const lTab = async (pg, t) => { await pg.click('[data-act=tab][data-tab=' + t + ']'); await pg.waitForSelector('.tab[data-tab=' + t + '][aria-selected=true]'); };
+    // P8 (Q2): every section is open until the player closes it, so a check that wants one open opens it only when it is closed
+    const lSecOpen = async (pg, sec) => { const c = pg.locator('.sec-toggle[data-sec=' + sec + '][aria-expanded=false]'); if (await c.count()) await c.click(); };
+    // P8: a list opens on To get with its market section open, which asks the price service; a check that does not look at prices answers it with nothing
+    const quietPrices = (ctx) => ctx.route('https://universalis.app/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"items":{}}' }));
     const lOpenAll = async (pg) => { for (let i = 0; i < 12; i++) { const c = pg.locator('.sec-toggle[aria-expanded=false]'); if (!(await c.count())) break; await c.first().click(); } };
     const lOpenList = async (pg, name, tab) => {
       if (await pg.locator('[data-act=back]:visible').count()) await pg.click('[data-act=back]');
       await pg.waitForSelector('.list-card');
       await pg.locator('.list-card', { hasText: name }).first().locator('[data-act=open]').click(); await lSet(pg); await pg.waitForSelector('[data-f=listname]'); await lSetDone(pg);
-      if (tab) await lTab(pg, tab);
+      await lTab(pg, tab || 'wanted'); // P8: a list opens on To get; the checks written before it that name no tab wanted Wanted
     };
     const lSecs = (pg) => pg.evaluate(() => Object.fromEntries([...document.querySelectorAll('.gsec')].map((s) => [s.dataset.sec, [...s.querySelectorAll('.line-row, .left-row')].map((r) => ({ item: +r.dataset.item, q: r.dataset.q, text: r.textContent.replace(/\s+/g, ' ').trim() }))])));
     const lBlocks = (pg) => pg.evaluate(() => [...document.querySelectorAll('.cblock')].map((b) => ({ job: b.querySelector('h2').textContent, rows: [...b.querySelectorAll('.line-row')].map((r) => ({ item: +r.dataset.item, q: r.dataset.q, text: r.textContent.replace(/\s+/g, ' ').trim() })) })));
@@ -6157,6 +6161,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       const server = await start(PORT5);
       const { ctx, errors, external } = await context({ serviceWorkers: 'block' });
       const page = await ctx.newPage();
+      await quietPrices(ctx);
       await page.goto(ROOT5 + 'lists/'); await lReady(page);
       const ck = {};
       await lSeed(page, function (S, sec, DATA) {
@@ -6169,6 +6174,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       await lOpenList(page, 'Big', 'get');
       const m = await page.evaluate(() => {
         const t0 = performance.now(); document.querySelector('[data-act=tab][data-tab=get]').click(); const closed = performance.now() - t0;
+        for (let i = 0; i < 12; i++) { const t = document.querySelector('.sec-toggle[aria-expanded=true]'); if (!t) break; t.click(); } // P8 (Q2): sections open by default; this check measures the closed state
         const elements = document.querySelectorAll('*').length;
         const heads = [...document.querySelectorAll('.sec-toggle')].map((b) => ({ sec: b.dataset.sec, n: +b.querySelector('.count').textContent }));
         heads.sort((a, b) => b.n - a.n);
@@ -6191,7 +6197,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
     const lSeedMarket = (pg, ids, name) => lSeed(pg, new Function('S', 'sec', 'DATA', 'const ids = ' + JSON.stringify(ids) + '; let t = 7000; const ctx = () => ({ now: t++ });' +
       'let r = S.newList(sec, { name: ' + JSON.stringify(name || 'Market') + ', charId: null, stamp: DATA.stamp }, ctx()); sec = r.section; const id = r.id;' +
       'ids.forEach((i) => { r = S.addTarget(sec, id, { item: i, recipe: 0, qty: 2 }, ctx()); sec = r.section; sec = S.setWay(sec, "u", i, { by: "market" }).section; }); return sec;'));
-    const lMarketOpen = async (pg) => { await lOpenFirstList(pg); await lTab(pg, 'get'); await pg.click('.sec-toggle[data-sec=market][aria-expanded=false]'); await pg.waitForSelector('.gsec[data-sec=market] .price-total'); };
+    const lMarketOpen = async (pg) => { await lOpenFirstList(pg); await lTab(pg, 'get'); await lSecOpen(pg, 'market'); await pg.waitForSelector('.gsec[data-sec=market] .price-total'); };
     const lOpenFirstList = async (pg) => { if (await pg.locator('[data-act=back]:visible').count()) await pg.click('[data-act=back]'); await pg.waitForSelector('.list-card'); await pg.locator('.list-card [data-act=open]').first().click(); await lSet(pg); await pg.waitForSelector('[data-f=listname]'); await lSetDone(pg); };
     const lPriceTexts = (pg) => pg.evaluate(() => Object.fromEntries([...document.querySelectorAll('.gsec[data-sec=market] .line-row')].map((r) => [r.dataset.item, (r.querySelector('.price-line') || {}).textContent || ''])));
     const lPriceTotal = (pg) => pg.evaluate(() => { const e = document.querySelector('.price-total'); return e ? { text: e.textContent, gil: +e.dataset.gil, priced: +e.dataset.priced, unpriced: +e.dataset.unpriced } : null; });
@@ -6285,7 +6291,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       await page.goto(ROOT5 + 'lists/'); await lReady(page);
       await page.evaluate((a) => { localStorage.setItem('eveniunt-subs-prices', a[0]); localStorage.setItem('eveniunt-subs-prices-tried', a[1]); }, [SUBS, SUBS_TRIED]);
       await lSeedMarket(page, [103, 111]); await lSeedLists(page, [{ name: 'Crafts', items: [[100, 1]] }]);
-      await lOpenList(page, 'Market'); await lTab(page, 'get'); await page.click('.sec-toggle[data-sec=market][aria-expanded=false]'); await page.waitForFunction(() => /fetched \d\d:\d\d$/.test((document.querySelector('.gsec[data-sec=market] .line-row[data-item="103"] .price-line') || {}).textContent || ''), null, { timeout: 15000 }); // W14: the fetched state itself, never "not Fetching" (which the row's first text also satisfies)
+      await lOpenList(page, 'Market'); await lTab(page, 'get'); await lSecOpen(page, 'market'); await page.waitForFunction(() => /fetched \d\d:\d\d$/.test((document.querySelector('.gsec[data-sec=market] .line-row[data-item="103"] .price-line') || {}).textContent || ''), null, { timeout: 15000 }); // W14: the fetched state itself, never "not Fetching" (which the row's first text also satisfies)
       let tx = await lPriceTexts(page);
       ck.fetchTime = /^100 gil before tax, North America \(cheapest on Test\), fetched \d\d:\d\d$/.test(tx[103]) && c.stand.asked.length === 1 && /listings=1&entries=20$/.test(c.stand.asked[0]);
       // the plan's ways are the same with and without prices
@@ -6296,12 +6302,12 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       // one automatic attempt across a reload: with the fetch failing, the reload makes no second attempt inside 15 minutes; Refresh makes exactly one
       await page.evaluate(() => { localStorage.removeItem('eveniunt-lists-prices'); localStorage.setItem('eveniunt-lists-prices-tried', '{}'); });
       c.stand.reply = () => 'abort'; c.stand.asked.length = 0;
-      await page.reload(); await lReady(page); await lOpenList(page, 'Market', 'get'); await page.click('.sec-toggle[data-sec=market][aria-expanded=false]');
+      await page.reload(); await lReady(page); await lOpenList(page, 'Market', 'get'); await lSecOpen(page, 'market');
       await page.waitForFunction(() => /could not be fetched/.test(document.querySelector('#view').textContent), null, { timeout: 15000 });
       const afterFirst = c.stand.asked.length;
       tx = await lPriceTexts(page);
       ck.failureSentence = tx[103] === 'Price not fetched. ' + SORRY_NONE;
-      await page.reload(); await lReady(page); await lOpenList(page, 'Market', 'get'); await page.click('.sec-toggle[data-sec=market][aria-expanded=false]'); await lSettled(page);
+      await page.reload(); await lReady(page); await lOpenList(page, 'Market', 'get'); await lSecOpen(page, 'market'); await lSettled(page);
       ck.oneAttempt = afterFirst === 1 && c.stand.asked.length === 1 && (await page.evaluate(() => JSON.parse(localStorage.getItem('eveniunt-lists-prices-tried'))['North-America'].at > 0));
       await page.click('[data-act=prices]'); await lSettled(page);
       ck.refresh = c.stand.asked.length === 2;
@@ -6549,6 +6555,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       const ck = {};
       const c = await context({ serviceWorkers: 'block' }); const page = await c.ctx.newPage();
       await c.ctx.route('**/lists/data.js', (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: 'window.LISTS_DATA = ' + JSON.stringify(f) + ';' }));
+      await quietPrices(c.ctx);
       await page.goto(ROOT5 + 'lists/'); await lReady(page);
       await lSeedLists(page, [{ name: 'Behind', items: [[100, 1]] }, { name: 'Older', items: [[100, 1]] }]);
       await lSeed(page, new Function('S', 'sec', 'DATA', 'const st = ' + JSON.stringify({ Behind: T1, Older: T0 }) + '; Object.keys(sec.lists).forEach((k) => { sec.lists[k].data = st[sec.lists[k].name]; }); return sec;'));
@@ -8240,7 +8247,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       }
       // F1: with no drawer or sheet in the way, the only text boxes and selects are the add fields, the desktop steppers and the crafting-log fields (and the character of a Restored list, a field of the step it is for)
       all('input:not([type=checkbox]):not([type=radio]):not([type=hidden]), select, textarea').filter((f) => !f.closest('.lsheet, .drawer, .sr')).forEach((f) => {
-        const ok = f.closest('.add-bar, .fields') || f.getAttribute('data-f') === 'restorechar' || (f.closest('.stepper') && !phone);
+        const ok = f.closest('.add-bar, .fields') || f.getAttribute('data-f') === 'restorechar' || f.closest('.stepper'); // P8 (owner, Q3): the have box is a field at rest in every To get and Wanted row, on a phone too
         if (!ok) add('f1Fields', 'a field at rest: ' + nm(f));
       });
       // A6: every tap target at least 40 px high at 360 px (a card's whole face is its link)
@@ -8360,7 +8367,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       await lTab(page, 'get'); await page.waitForSelector('.patch-notice'); await look('patch-closed', { first: true });
       await page.click('.patch-notice [data-act=notice]'); await look('patch');
       await page.click('.patch-notice [data-act=noted]'); await lSettle(page);
-      for (let i = 0; i < 2; i++) { const hv = page.locator('.get-row [data-act=haveall]').nth(i); if (await hv.count()) { await hv.click(); await lSettle(page); } }
+      for (let i = 0; i < 2; i++) { const hv = page.locator('.get-row input[data-f=have]').nth(i); if (await hv.count()) { await hv.fill('1'); await hv.press('Enter'); await lSettle(page); } } // P8: the have box is in the row at every width (Have all is in the opened row on a phone)
       await look('status'); await page.click('.lists-earlier summary'); await look('status-earlier');
       await page.click('[data-act=settings]'); await page.waitForSelector('.lsheet'); await look('settings');
       await page.click('[data-act=sheet]'); await page.waitForSelector('.order-sheet'); await look('order');
@@ -8375,7 +8382,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
     const DR1_BREAKS = [
       ['a2Controls', "const p = document.querySelectorAll('.get-row .lr:not(.open) .pc')[1]; ['One', 'Two'].forEach((t) => { const b = document.createElement('button'); b.className = 'lk'; b.textContent = t; p.appendChild(b); });"],
       ['a2Bordered', "const a = document.createElement('div'); a.style.display = 'flex'; for (let i = 0; i < 3; i++) { const b = document.createElement('button'); b.className = 'lbtn-o'; b.style.minWidth = '60px'; b.textContent = 'B' + i; a.appendChild(b); } document.querySelector('.drawer').appendChild(a);"],
-      ['a1Primary', "const p = document.querySelectorAll('.get-row .lr:not(.open) .pc')[2]; const b = document.createElement('button'); b.className = 'lbtn-r'; b.textContent = 'Second'; p.appendChild(b);"],
+      ['a1Primary', "const p = document.querySelectorAll('.get-row .lr:not(.open) .pc')[2]; ['Second', 'Third'].forEach((t) => { const b = document.createElement('button'); b.className = 'lbtn-r'; b.textContent = t; p.appendChild(b); });"], // P8: a phone's row has no primary at rest, so the broken copy adds two
       ['f1Filled', "['One', 'Two'].forEach((t) => { const b = document.createElement('button'); b.className = 'lbtn-p'; b.textContent = t; document.querySelector('.tab-get').prepend(b); });"],
       ['p2Rest', "document.querySelectorAll('.get-row .lr:not(.open)')[3].style.minHeight = '140px';"],
       ['p2Open', "document.querySelector('.get-row.open .drawer').style.minHeight = '420px';"],
@@ -8387,13 +8394,13 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       ['s1Status', "document.getElementById('lstatus').style.border = '2px solid red';"],
       ['s1Status', "const b = document.createElement('button'); b.className = 'btn'; b.textContent = 'Undo'; document.getElementById('lstatus').appendChild(b);"],
       ['f1Fields', "const i = document.createElement('input'); i.type = 'text'; i.style.minHeight = '44px'; document.querySelector('.lhead').appendChild(i);"],
-      ['a6Taps', "const b = document.querySelector('.get-row .pc .lbtn-r'); b.style.minHeight = '0'; b.style.height = '20px';"],
+      ['a6Taps', "const b = document.querySelector('.get-row .lbtn-r'); b.style.minHeight = '0'; b.style.height = '20px';"],
       ['icons', "const g = document.querySelector('.gsec[data-sec=gather] .get-row .l1 .jset img'); g.remove();"],
       ['noMore', "const j = document.querySelector('.gsec[data-sec=gather] .get-row .l1 .jset'); const m = document.createElement('span'); m.className = 'jmore'; m.textContent = '+3'; j.appendChild(m);"],
       ['iconName', "const p = document.createElement('p'); p.className = 'why'; p.textContent = 'Crafted by Weaver, level 5.'; document.querySelector('.get-row.open .drawer').prepend(p);"],
       ['f2Stamps', "const l = document.querySelector('.gsec[data-sec=gather] .get-row .l1'); const s = document.createElement('span'); s.className = 'role role-gather'; s.textContent = 'Gather'; l.appendChild(s);"],
       ['clipped', "const e = document.querySelector('.get-row .lr .opener'); e.style.overflow = 'hidden'; e.style.whiteSpace = 'nowrap'; e.style.width = '60px'; e.style.display = 'block';"],
-      ['focus', "const b = document.querySelector('.get-row .pc .lbtn-r'); b.style.outline = '0';"],
+      ['focus', "const b = document.querySelector('.get-row .lbtn-r'); b.style.outline = '0';"],
       ['subHeads', "const h = document.querySelector('.zone-head'); h.style.display = 'flex'; h.style.minHeight = '0'; h.style.height = '14px'; h.style.padding = '0 16px';"],
       ['p1Sideways', "document.documentElement.style.minWidth = '700px';"]
     ];
@@ -8414,7 +8421,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       {
         const { c, page } = await dr1Page({ width: 360, height: 800 }, 'dark');
         await dr1Seed(page); await dr1Get(page);
-        await page.locator('.get-row [data-act=haveall]').first().click(); await lSettle(page);
+        { const hv = page.locator('.get-row input[data-f=have]').first(); await hv.fill('1'); await hv.press('Enter'); await lSettle(page); }
         await page.locator('.get-row .opener').first().click(); await page.waitForTimeout(200);
         for (const [rule, js] of DR1_BREAKS) {
           await page.evaluate(() => window.__lists.reload()); await page.waitForTimeout(150); await page.evaluate(() => window.scrollTo(0, 0));
@@ -8701,7 +8708,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
           figs[tag + ' ' + name] = r.fig; Object.keys(r.problems).forEach((k) => { (problems[k] = problems[k] || []).push(...r.problems[k].map((m) => tag + ' ' + name + ': ' + m)); });
         };
         // a To get row that needs more than 1
-        const pick = await page.evaluate(() => { const r = [...document.querySelectorAll('.get-row')].find((li) => { const m = /need (\d+),/.exec(li.querySelector('.w-need').textContent); return m && +m[1] > 1 && !li.querySelector('.lr[data-have]') && li.querySelector('.lbtn-r'); }); return r ? { key: r.dataset.lk, need: +/need (\d+),/.exec(r.querySelector('.w-need').textContent)[1] } : null; });
+        const pick = await page.evaluate(() => { const r = [...document.querySelectorAll('.get-row')].find((li) => { const m = /need (\d+),/.exec(li.querySelector('.w-need').textContent); return m && +m[1] > 1 && !li.querySelector('.lr[data-have]') && li.querySelector('input[data-f=have]') && !li.querySelector('.lr.done'); }); return r ? { key: r.dataset.lk, need: +/need (\d+),/.exec(r.querySelector('.w-need').textContent)[1] } : null; });
         ck['row ' + tag] = !!pick;
         const li = page.locator('.get-row[data-lk="' + (pick ? pick.key : 'none') + '"]');
         if (phone) await lOpen(li);
@@ -9232,6 +9239,190 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
     await lookbGuard('C200', 'K9', 'Look B, K9: every state block and row has exactly one shared state role (no kind role), hatched is locked, and a block\'s fill is its role\'s shared token; a kind role and a module\'s own fill fail');
     await lookbGuard('C201', 'C8', 'Look B, C8: the answer band sits within 24 px under the header, its huge figure is Big Shoulders Display 900 at 96 px from 701 px and 52 px on a phone, and its state blocks (44 px high) are shown on the phone too; hidden blocks and a 48 px figure fail');
     await lookbGuard('C202', 'P3a', 'Look B, P3a: on a 360 x 800 phone with the answer band, the first row starts at most 273 px under the header and 3 rows are wholly in view above the first fixed bar; a taller band fails');
+
+    // ── P8 "Entry that keeps up" (docs/lists-rebuild-spec.md section 7, owner decisions Q2, Q3, D5, D6, D12): C203 to C208, real data, real mouse clicks and keyboard (Playwright's input, not synthetic events) ──
+    const p8Seed = (pg, n, extra) => lSeed(pg, new Function('S', 'sec', 'DATA', 'const n = ' + n + ', extra = ' + JSON.stringify(extra || {}) + ';' +
+      'let r = S.newList(sec, { name: "Entry", stamp: DATA.stamp }, { now: 7000 }); sec = r.section; const id = r.id, seen = {}; let c = 0;' +
+      'Object.keys(DATA.recipes).forEach((k) => { const it = DATA.recipes[k][0]; if (c < n && !seen[it] && DATA.recipes[k][3] >= 20 && DATA.recipes[k][3] % 7 === 0) { seen[it] = 1; c++; r = S.addTarget(sec, id, { item: it, recipe: +k, qty: 1 + (c % 3) }, { now: 8000 + c }); sec = r.section; } });' +
+      'if (extra.step) sec = S.addStep(sec, id, extra.step, { now: 9000 }).section; return sec;'));
+    const p8Page = async (viewport) => { const c = await context({ serviceWorkers: 'block', viewport }); await quietPrices(c.ctx); const page = await c.ctx.newPage(); await page.goto(ROOT5 + 'lists/'); await lReady(page); return Object.assign(c, { page }); };
+    const p8Home = async (pg) => { if (await pg.locator('[data-act=back]:visible').count()) await pg.click('[data-act=back]'); await pg.waitForSelector('.list-card'); };
+    const p8OpenFromHome = async (pg) => { await p8Home(pg); await pg.locator('.list-card', { hasText: 'Entry' }).first().locator('[data-act=open]').click(); await pg.waitForSelector('.tab-get, .tab-craft, .tab-wanted'); };
+    const p8Have = (pg) => pg.evaluate(async () => { const d = CC.checkDoc((await CC.read()).raw), h = (d.modules.lists || {}).have || {}; return Object.fromEntries(Object.keys(h).map((k) => [k, h[k].nq || 0])); });
+
+    // ── C203 (P8, Q3 and D12) Three have boxes are typed in a row with the keyboard: a click in the first, a figure, Enter, a figure, Enter, a figure and one click away; all three are saved (nothing waits between the keys). The box is in the row at rest from 701 px (1,440, 800 and 360 px wide); on the phone the row has no "Have all" and the opened row has it. ──
+    await guard('C203', async () => {
+      const server = await start(PORT5), ck = {}, seen = {}, errs = [];
+      for (const [tag, vp] of [['1440', { width: 1440, height: 1000 }], ['800', { width: 800, height: 900 }], ['360', { width: 360, height: 800 }]]) {
+        const c = await p8Page(vp), page = c.page;
+        await p8Seed(page, 8); await p8OpenFromHome(page); await lTab(page, 'get');
+        const boxes = page.locator('.get-row:not(:has(.lr.done)) input[data-f=have]');
+        const items = await page.evaluate(() => [...document.querySelectorAll('.get-row input[data-f=have]')].slice(0, 3).map((e) => e.closest('li').dataset.item + '|' + e.closest('li').dataset.q));
+        const atRest = await page.evaluate(() => { const rows = [...document.querySelectorAll('.get-row .lr')].slice(0, 12); return rows.length > 3 && rows.every((r) => { const i = r.querySelector('input[data-f=have]'); return i && i.getBoundingClientRect().width > 30 && i.getBoundingClientRect().height >= 20; }); });
+        await boxes.first().scrollIntoViewIfNeeded(); await boxes.nth(0).click();
+        await page.keyboard.type('4'); await page.keyboard.press('Enter');
+        const second = await page.evaluate((it) => { const a = document.activeElement; return a && a.getAttribute('data-f') === 'have' && a.closest('li').dataset.item + '|' + a.closest('li').dataset.q; }, null);
+        await page.keyboard.type('5'); await page.keyboard.press('Enter'); await page.keyboard.type('6');
+        await page.locator('.lhead .kick').click({ force: true }); await lSettle(page); await page.waitForTimeout(300);
+        const have = await p8Have(page), shown = await page.evaluate((its) => its.map((x) => { const e = document.querySelector('.get-row[data-item="' + x.split('|')[0] + '"] input[data-f=have]'); return e ? e.value : null; }), items);
+        const want = items.map((x) => x.split('|')[0]);
+        ck['saved' + tag] = items.length === 3 && want.every((it, i) => have['u.' + it] === 4 + i) && second === items[1];
+        ck['atRest' + tag] = atRest;
+        ck['shown' + tag] = shown.join() === '4,5,6';
+        if (tag === '360') {
+          ck.phoneNoHaveAllAtRest = (await page.locator('.get-row .lr [data-act=haveall]').count()) === 0;
+          ck.phoneNoStepButtonsAtRest = await page.evaluate(() => [...document.querySelectorAll('.get-row .lr .stepper .stp')].every((b) => getComputedStyle(b).display === 'none'));
+          await page.locator('.get-row:not(:has(.lr.done)) [data-act=row]').first().click();
+          ck.phoneHaveAllInOpenedRow = (await page.locator('.get-row.open .drawer [data-act=haveall]').count()) === 1;
+          const hi = await page.locator('.get-row.open').getAttribute('data-item'), n0 = (await p8Have(page))['u.' + hi] || 0;
+          await page.locator('.get-row.open .drawer [data-act=haveall]').click(); await lSettle(page);
+          ck.phoneHaveAllWorks = ((await p8Have(page))['u.' + hi] || 0) > n0;
+        }
+        if (tag === '800') ck.midNoStepButtons = await page.evaluate(() => [...document.querySelectorAll('.get-row .lr .stepper:not(.btns) .stp')].every((b) => getComputedStyle(b).display === 'none'));
+        if (tag === '1440') ck.desktopStepButtons = await page.evaluate(() => [...document.querySelectorAll('.get-row .lr .stepper .stp')].slice(0, 2).every((b) => getComputedStyle(b).display !== 'none'));
+        errs.push(...real(c.errors)); seen[tag] = { items, have, shown }; await c.ctx.close();
+      }
+      ck.noErrors = errs.length === 0;
+      record('C203', 'Lists page, entry (real data, real mouse and keyboard at 1,440, 800 and 360 px wide): three have boxes typed in a row (a click in the first, a figure and Enter each, one click away at the end, nothing waiting between the keys) are all saved; Enter moves to the next row\'s box; the box is in every To get row at rest from 701 px; on a phone the box is the row\'s have figure and "Have all" is in the opened row',
+        Object.values(ck).every(Boolean), { ck, seen, errors: errs });
+      void server;
+    });
+
+    // ── C204 (P8, D6 and Q2) A list opens on To get with every section open; a section closed by the player, the list, the view and the step are remembered on this device after a reload (and not in the save); another list keeps its own sections. ──
+    await guard('C204', async () => {
+      const server = await start(PORT5), ck = {}, c = await p8Page({ width: 1440, height: 1000 }), page = c.page;
+      await p8Seed(page, 60, { step: 'Part two' });
+      await lSeed(page, (S, sec, DATA) => S.newList(sec, { name: 'Other', stamp: DATA.stamp }, { now: 7100 }).section);
+      await p8OpenFromHome(page);
+      ck.opensOnGet = (await page.locator('.tab[data-tab=get][aria-selected=true]').count()) === 1 && (await page.locator('.tab-get').count()) === 1;
+      const heads = await page.locator('.sec-toggle').evaluateAll((b) => b.map((x) => [x.dataset.sec, x.getAttribute('aria-expanded')]));
+      ck.everySectionOpen = heads.length >= 2 && heads.every((h) => h[1] === 'true');
+      const sec0 = heads[0][0];
+      await page.click('.sec-toggle[data-sec="' + sec0 + '"]');
+      ck.closedNow = (await page.locator('.sec-toggle[data-sec="' + sec0 + '"]').getAttribute('aria-expanded')) === 'false' && (await page.locator('.gsec[data-sec="' + sec0 + '"] .line-row').count()) === 0;
+      await page.locator('.step-tab').nth(1).click(); await lSettle(page); await lTab(page, 'craft');
+      await page.reload(); await lReady(page); await page.waitForSelector('.lhead h1');
+      ck.sameListAndView = (await page.textContent('.lhead h1')) === 'Entry' && (await page.locator('.tab[data-tab=craft][aria-selected=true]').count()) === 1;
+      ck.sameStep = await page.evaluate(() => { const t = [...document.querySelectorAll('.step-tab')]; return t.length === 2 && t[1].getAttribute('aria-selected') === 'true'; });
+      await lTab(page, 'get');
+      ck.sectionStaysClosed = (await page.locator('.sec-toggle[data-sec="' + sec0 + '"]').count()) === 1 ? (await page.locator('.sec-toggle[data-sec="' + sec0 + '"]').getAttribute('aria-expanded')) === 'false' : true;
+      const stored = await page.evaluate(() => localStorage.getItem('eveniunt-lists-ui')), save = JSON.stringify(await lStored(page));
+      ck.keptOnThisDevice = !!stored && /"closed"/.test(stored) && !/eveniunt-lists-ui|"closed"/.test(save);
+      // the other list is unaffected
+      await page.click('[data-act=back]'); await page.waitForSelector('.list-card');
+      await page.locator('.list-card', { hasText: 'Other' }).first().locator('[data-act=open]').click(); await page.waitForSelector('.lhead h1');
+      ck.otherListOpensOnGet = (await page.locator('.tab[data-tab=get][aria-selected=true]').count()) === 1;
+      // a private window forgets: with no stored entry a reload opens "Your lists" with every section open
+      await page.evaluate(() => localStorage.removeItem('eveniunt-lists-ui')); await page.click('[data-act=back]'); await page.evaluate(() => localStorage.removeItem('eveniunt-lists-ui'));
+      await page.reload(); await lReady(page); await page.waitForSelector('.list-card');
+      ck.forgotten = (await page.locator('.lhead h1').count()) === 0;
+      ck.noErrors = real(c.errors).length === 0 && c.external.length === 0;
+      record('C204', 'Lists page, remembered view (real data): a list opens on To get with every section open; a section the player closes, the list, the view and the step come back after a reload from the device\'s own entry (not the save); another list keeps its sections; without the entry the page opens on Your lists',
+        Object.values(ck).every(Boolean), { ck, heads, stored, errors: real(c.errors) });
+      await c.ctx.close(); void server;
+    });
+
+    // ── C205 (P8) The add box is in the head of To get, To craft and Wanted with the label "Amount to add"; Enter adds the first match once, the box clears and keeps the cursor, and a second Enter adds nothing. ──
+    await guard('C205', async () => {
+      const server = await start(PORT5), ck = {}, c = await p8Page({ width: 1440, height: 1000 }), page = c.page;
+      await p8Seed(page, 3); await p8OpenFromHome(page);
+      for (const t of ['get', 'craft', 'wanted']) {
+        await lTab(page, t);
+        ck['box' + t] = (await page.locator('.add-bar [data-f=search]').count()) === 1 && /Amount to add/.test(await page.textContent('.add-bar .lfld.a .lab')) && (await page.locator('.add-bar').evaluate((e) => e.getBoundingClientRect().top < 420));
+      }
+      await lTab(page, 'get');
+      const n0 = lTargets(await lStored(page)).length;
+      await page.locator('.add-bar [data-f=search]').click(); await page.keyboard.type('Mythril Ingot');
+      await page.waitForSelector('.hits-box .hit');
+      const first = await page.locator('.hits-box .hit').first().getAttribute('data-item');
+      await page.keyboard.press('Enter'); await lSettle(page); await page.waitForTimeout(200);
+      const after = lTargets(await lStored(page));
+      ck.addedFirstMatch = after.length === n0 + 1 && after.some((t) => String(t.item) === first);
+      ck.boxCleared = (await page.inputValue('.add-bar [data-f=search]')) === '' && (await page.locator('.hits-box .hit').count()) === 0;
+      ck.cursorKept = await page.evaluate(() => document.activeElement === document.querySelector('.add-bar [data-f=search]'));
+      await page.keyboard.press('Enter'); await lSettle(page); await page.waitForTimeout(200);
+      ck.secondEnterAddsNothing = lTargets(await lStored(page)).length === n0 + 1;
+      await page.keyboard.type('Mythril Nugget'); await page.waitForSelector('.hits-box .hit'); await page.keyboard.press('Enter'); await page.keyboard.press('Enter'); await lSettle(page); await page.waitForTimeout(300);
+      ck.fastDoubleEnterAddsOnce = lTargets(await lStored(page)).length === n0 + 2;
+      ck.noErrors = real(c.errors).length === 0 && c.external.length === 0;
+      record('C205', 'Lists page, add box (real data): in the head of To get, To craft and Wanted with the label "Amount to add"; typing and Enter adds the first match once, the box clears and keeps the cursor, a second Enter (even at once) adds nothing',
+        Object.values(ck).every(Boolean), { ck, first, errors: real(c.errors) });
+      await c.ctx.close(); void server;
+    });
+
+    // ── C206 (P8, D8) A row the typed stock covers stays in its section and reads done; the section's count and "rows left" fall; "Hide completed" takes it away and "Show completed" brings it back. ──
+    await guard('C206', async () => {
+      const server = await start(PORT5), ck = {}, c = await p8Page({ width: 1440, height: 1000 }), page = c.page;
+      await p8Seed(page, 6); await p8OpenFromHome(page); await lTab(page, 'get');
+      const row = page.locator('.get-row:not(:has(.lr.done))').first(), lkey = await row.getAttribute('data-lk'), need = +(/need (\d+)/.exec(await row.locator('.w-need').textContent()) || [0, 0])[1];
+      const left0 = +(await page.textContent('.lh-huge b')), rows0 = await page.locator('.get-row').count();
+      await row.locator('input[data-f=have]').click(); await page.keyboard.type(String(need + 2)); await page.keyboard.press('Enter'); await lSettle(page); await page.waitForTimeout(300);
+      const same = page.locator('.get-row[data-lk="' + lkey + '"]');
+      ck.stays = (await same.count()) === 1 && (await page.locator('.get-row').count()) === rows0;
+      ck.readsDone = (await same.locator('.lr.done').count()) === 1 && /done/.test(await same.locator('.ol-sb i').textContent()) && (await same.locator('.lr').getAttribute('data-st')) === 'done';
+      ck.noHaveAllOnIt = (await same.locator('[data-act=haveall]').count()) === 0 && (await same.locator('input[data-f=have]').count()) === 1;
+      ck.rowsLeftFell = +(await page.textContent('.lh-huge b')) < left0;
+      await lSet(page); await page.locator('[data-act=hide]').first().click(); await lSettle(page);
+      ck.hideTakesItAway = (await page.locator('.get-row[data-lk="' + lkey + '"]').count()) === 0;
+      await page.locator('[data-act=hide]').first().click(); await lSettle(page); await lSetDone(page);
+      ck.showBringsItBack = (await page.locator('.get-row[data-lk="' + lkey + '"]').count()) === 1;
+      ck.noErrors = real(c.errors).length === 0 && c.external.length === 0;
+      record('C206', 'Lists page, covered rows (real data): a To get row the typed stock covers stays in its section, reads "done" in the ink role, keeps its have box and loses "Have all"; "rows left" falls; Hide completed removes it and Show completed returns it',
+        Object.values(ck).every(Boolean), { ck, lkey, need, errors: real(c.errors) });
+      await c.ctx.close(); void server;
+    });
+
+    // ── C207 (P8, Q2) 500 wanted items of the real data meet the 40-row budget: every section of To get draws at most 40 rows with "Show all N" (N true), and Wanted draws 40 of the 500 with "Show all 500"; the first draw takes under a second. ──
+    await guard('C207', async () => {
+      const server = await start(PORT5), ck = {}, c = await p8Page({ width: 1440, height: 1000 }), page = c.page;
+      await lSeed(page, function (S, sec, DATA) {
+        let r = S.newList(sec, { name: 'Entry', stamp: DATA.stamp }, { now: 7000 }); sec = r.section; const id = r.id, items = [], seen = {};
+        Object.keys(DATA.recipes).forEach((k) => { const it = DATA.recipes[k][0]; if (items.length < 500 && !seen[it] && DATA.recipes[k][3] >= 20 && DATA.recipes[k][3] % 7 === 0) { seen[it] = 1; items.push([it, +k]); } });
+        items.forEach((x, i) => { sec.targets[id + '.t' + String(i).padStart(7, '0')] = { item: x[0], recipe: x[1], qty: 1 + (i % 3), at: 8000 + i }; });
+        return sec;
+      });
+      ck.count = lTargets(await lStored(page)).length === 500;
+      await p8OpenFromHome(page);
+      const m = await page.evaluate(() => { const t0 = performance.now(); document.querySelector('[data-act=tab][data-tab=craft]').click(); document.querySelector('[data-act=tab][data-tab=get]').click(); const ms = performance.now() - t0;
+        return { ms, elements: document.querySelectorAll('*').length, secs: [...document.querySelectorAll('.gsec')].map((s) => ({ sec: s.dataset.sec, rows: s.querySelectorAll('.line-row, .left-row').length, more: (s.querySelector('.showall .lk') || {}).textContent || '', left: +s.querySelector('.count').textContent })) }; });
+      ck.allOpen = m.secs.length > 0 && (await page.locator('.sec-toggle[aria-expanded=false]').count()) === 0;
+      ck.atMost40 = m.secs.every((s) => s.rows <= 40);
+      ck.someOverflow = m.secs.some((s) => s.left > 40);
+      ck.showAllTrue = m.secs.filter((s) => s.rows === 40 && s.left > 40).every((s) => s.more === 'Show all ' + s.left) || m.secs.filter((s) => s.more).every((s) => /^Show all \d+$/.test(s.more) && +s.more.slice(9) > s.rows);
+      ck.fast = m.ms < 1000;
+      const big = m.secs.filter((s) => s.more).sort((a, b) => b.left - a.left)[0];
+      if (big) { await page.click('.gsec[data-sec="' + big.sec + '"] .showall .lk'); ck.showAllShowsAll = (await page.locator('.gsec[data-sec="' + big.sec + '"] .line-row').count()) === +big.more.slice(9) && (await page.locator('.gsec[data-sec="' + big.sec + '"] .showall').count()) === 0; }
+      await lTab(page, 'wanted');
+      ck.wanted40 = (await page.locator('.wanted-row').count()) === 40 && (await page.textContent('.tab-wanted .showall .lk')) === 'Show all 500';
+      await page.click('.tab-wanted .showall .lk'); ck.wantedAll = (await page.locator('.wanted-row').count()) === 500;
+      ck.noErrors = real(c.errors).length === 0 && c.external.length === 0;
+      record('C207', 'Lists page, 500 wanted items of the real data (Q2): every To get section draws at most 40 rows and "Show all N" with the true N, which draws them all; Wanted draws 40 and "Show all 500"; the draw takes under a second',
+        Object.values(ck).every(Boolean), { ck, measured: m, errors: real(c.errors) });
+      await c.ctx.close(); void server;
+    });
+
+    // ── C208 (P8, D5) A redraw puts back the focused box, its typed text, its caret and the scroll: a figure typed and not saved, text typed in the add box with the caret in its middle, and a scrolled page all survive a redraw (another tab's save); the same redraw with the keyboard's Enter keeps the next box focused. ──
+    await guard('C208', async () => {
+      const server = await start(PORT5), ck = {}, c = await p8Page({ width: 1440, height: 700 }), page = c.page;
+      await p8Seed(page, 8); await p8OpenFromHome(page); await lTab(page, 'get');
+      const keyOf = () => page.evaluate(() => { const a = document.activeElement; return a ? { f: a.getAttribute('data-f'), row: a.closest('li') ? a.closest('li').dataset.lk || a.closest('li').dataset.key : '', v: a.value, at: a.selectionStart, y: Math.round(window.pageYOffset) } : null; });
+      const box = page.locator('.get-row:not(:has(.lr.done)) input[data-f=have]').nth(2);
+      await box.scrollIntoViewIfNeeded(); await box.click(); await page.keyboard.type('37');
+      await page.evaluate(() => window.scrollBy(0, 150)); const before = await keyOf();
+      await page.evaluate(() => window.__lists.reload()); await page.waitForTimeout(300);
+      const after = await keyOf();
+      ck.haveFocusAndText = !!before && before.f === 'have' && !!after && after.f === 'have' && after.row === before.row && after.v === '37';
+      ck.scrollKept = !!after && Math.abs(after.y - before.y) <= 1 && before.y > 0;
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.locator('.add-bar [data-f=search]').click(); await page.keyboard.type('Irons'); await page.keyboard.press('ArrowLeft'); await page.keyboard.press('ArrowLeft');
+      const b2 = await keyOf(); await page.evaluate(() => window.__lists.reload()); await page.waitForTimeout(300); const a2 = await keyOf();
+      ck.searchTextAndCaret = !!a2 && a2.f === 'search' && a2.v === 'Irons' && a2.at === 3 && b2.at === 3;
+      ck.noErrors = real(c.errors).length === 0 && c.external.length === 0;
+      record('C208', 'Lists page, redraws (real data): after a redraw the focused have box keeps its row, its unsaved text and the scroll position, and the add box keeps its text and caret',
+        Object.values(ck).every(Boolean), { ck, before, after, b2, a2, errors: real(c.errors) });
+      await c.ctx.close(); void server;
+    });
+
 
   } finally {
     await browser.close(); server.close();
