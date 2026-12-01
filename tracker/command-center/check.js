@@ -6955,7 +6955,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       await lTab(page, 'get'); await lOpenAll(page);
       let secs = await lSecs(page), crafts = await lBlocks(page);
       const ingot = (secs.vendor || []).filter((r) => r.item === 101)[0];
-      ck.merchant = !!ingot && /Sold by Fenn in Test Town for 50 gil each/.test(ingot.text) && (await page.locator('.gsec[data-sec=vendor] h2').textContent()).includes('Buy from a merchant (gil)');
+      ck.merchant = !!ingot && /Sold by Fenn in Test Town for 50 gil each/.test(ingot.text) && (await page.locator('.gsec[data-sec=vendor] .sec-title').textContent()).trim() === 'Buy from a merchant'; // changed for the approved mock-ups: the chapter is "Buy from a merchant" without "(gil)" (the check asked for the longer title)
       await lTab(page, 'craft');
       crafts = await lBlocks(page);
       const craftItems = crafts.flatMap((b) => b.rows.map((r) => r.item));
@@ -6979,7 +6979,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       const secs2 = await lSecs(page);
       ck.craftBack = crafts2.includes(101) && crafts2.includes(100) && lItemsIn(secs2, 'gather').includes(104) && !lItemsIn(secs2, 'vendor').includes(101);
       ck.noErrors = real(errors).length === 0 && external.length === 0;
-      record('C161', 'Lists page, the owner\'s case: the gil-merchant material is under "Buy from a merchant (gil)" with its seller and price and is not crafted, none of its materials is on any tab, the other-currency material is crafted and not traded; the sheet shows the five sentences; moving "Craft it" first brings the craft and its materials back',
+      record('C161', 'Lists page, the owner\'s case: the gil-merchant material is under "Buy from a merchant" with its seller and price and is not crafted, none of its materials is on any tab, the other-currency material is crafted and not traded; the sheet shows the five sentences; moving "Craft it" first brings the craft and its materials back',
         Object.values(ck).every(Boolean), { ck, errors: real(errors), external });
       void server;
     });
@@ -7929,14 +7929,14 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       await page.goto(ROOT5 + 'lists/'); await lReady(page);
       const ck = {};
       await lSeedLists(page, [{ name: 'Sky', charId: 'c1', items: [[28906, 1]] }, { name: 'Gear', charId: 'c2', items: r3Gear.map((i) => [i, 1]) }]);
-      const head = () => page.evaluate(() => { const e = document.querySelector('.lists-totals'); return { get: +e.dataset.get, craft: +e.dataset.craft, earn: +e.dataset.earn, text: e.textContent.replace(/\s+/g, ' '), label: e.getAttribute('aria-label') }; });
+      const head = () => page.evaluate(() => { const e = document.querySelector('.lists-totals'); return { get: +e.dataset.get, craft: +e.dataset.craft, earnAttr: e.hasAttribute('data-earn'), text: e.textContent.replace(/\s+/g, ' '), label: e.getAttribute('aria-label') }; });
       await lOpenList(page, 'Sky', 'get'); await lOpenAll(page);
       let secs = await lSecs(page), h = await head();
       const plan = await page.evaluate(() => window.__lists.plan('c1', true)), sky = plan.lines['28063|normal|0'];
       ck.engineUnchanged = !!sky && sky.by === 'other' && sky.got === 200 && plan.shop.other.includes('28063|normal|0');
       ck.earnSection = lItemsIn(secs, 'earn').join() === '28063' && lItemsIn(secs, 'other').length === 0 && lItemsIn(secs, 'market').length === 0;
       ck.sectionHead = (await page.locator('.gsec[data-sec=earn] .sec-title').textContent()) === 'Currencies to earn' && /to earn/.test(secs.earn[0].text) && secs.earn[0].text.includes('This is a currency: it is earned, not bought');
-      ck.headApart = h.get === 1 && h.craft === 0 && h.earn === 200 && /200to earn/.test(h.text) && /1 to get, 0 to craft, 200 to earn\./.test(h.label);
+      ck.headApart = h.get === 1 && h.craft === 0 && !h.earnAttr && !/to earn/.test(h.text) && !/to earn/.test(h.label) && /earn/i.test(secs.earn[0].text); // changed for the approved mock-ups (Q6): the band no longer carries a summed "to earn" figure (it was "200 to earn"); the scrip is counted apart in its own chapter and not in the units to get
       // a market way stored for the scrip
       await lSeed(page, (S, sec) => S.setWay(sec, 'c1', 28063, { by: 'market' }).section);
       await lOpenList(page, 'Sky', 'get'); await lOpenAll(page);
@@ -7949,9 +7949,9 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       secs = await lSecs(page); h = await head();
       const g = await page.evaluate(() => { const p = window.__lists.plan('c2', true), cur = window.__lists.data().currencies; const ln = Object.values(p.lines); return { cur, earn: ln.filter((l) => l.by === 'other' && cur.includes(l.item)).reduce((n, l) => n + l.got, 0), get: ln.filter((l) => l.by !== 'craft' && l.by !== 'have' && !(l.by === 'other' && cur.includes(l.item))).reduce((n, l) => n + l.got, 0) }; });
       ck.gearTomestone = lItemsIn(secs, 'earn').includes(48) && lItemsIn(secs, 'earn').every((i) => g.cur.includes(i)) && lItemsIn(secs, 'other').every((i) => !g.cur.includes(i)) && lItemsIn(secs, 'earn').length >= 2;
-      ck.gearFigures = h.earn === g.earn && h.earn > 0 && h.get === g.get;
+      ck.gearFigures = g.earn > 0 && !h.earnAttr && !/to earn/.test(h.text) && h.get === g.get; // changed (Q6): the gear list's currency is still planned (g.earn > 0) but is not shown as a summed figure; the units to get still leave it out
       ck.noErrors = real(errors).length === 0 && external.every((u) => u.startsWith('https://universalis.app/'));
-      record('C179', 'Lists page, currencies (real data): the Skybuilders\' Scrip of a Skysteel Ingot and the tomestone of the gear list are in "Currencies to earn", not in Other or on the market, counted apart in the head ("200 to earn") and not in the totals to get; the engine still plans them as "other"; a stored market way says "This is a currency: it is earned, not bought"',
+      record('C179', 'Lists page, currencies (real data): the Skybuilders\' Scrip of a Skysteel Ingot and the tomestone of the gear list are in "Currencies to earn", not in Other or on the market, counted apart in its own chapter (the band shows no summed "to earn" figure) and not in the totals to get; the engine still plans them as "other"; a stored market way says "This is a currency: it is earned, not bought"',
         Object.values(ck).every(Boolean), { ck, h, g: { earn: g.earn, get: g.get }, earn: secs.earn && secs.earn.map((r) => r.item), other: (secs.other || []).map((r) => r.item), errors: real(errors), external });
       void server;
     });
@@ -8254,7 +8254,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       }
       // F1: with no drawer or sheet in the way, the only text boxes and selects are the add fields, the desktop steppers and the crafting-log fields (and the character of a Restored list, a field of the step it is for)
       all('input:not([type=checkbox]):not([type=radio]):not([type=hidden]), select, textarea').filter((f) => !f.closest('.lsheet, .drawer, .sr')).forEach((f) => {
-        const ok = f.closest('.add-bar, .fields') || f.getAttribute('data-f') === 'restorechar' || f.closest('.stepper'); // P8 (owner, Q3): the have box is a field at rest in every To get and Wanted row, on a phone too
+        const ok = f.closest('.lm-add, .fields') || f.getAttribute('data-f') === 'restorechar' || f.closest('.stepper'); // P8 (owner, Q3): the have box is a field at rest in every To get and Wanted row, on a phone too
         if (!ok) add('f1Fields', 'a field at rest: ' + nm(f));
       });
       // A6: every tap target at least 40 px high at 360 px (a card's whole face is its link)
@@ -8291,6 +8291,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         if (e.scrollHeight > e.clientHeight + 1 && cs.overflowY !== 'auto' && cs.overflowY !== 'scroll' && cs.overflowY !== 'visible' && e.textContent.trim()) add('clipped', 'text cut at the bottom: ' + nm(e));
       });
       // R7 (sixth round): zone and city sub-heads have room: at least 24 px high, so a face taller than the local one never cuts them (the hosted run failed at 14 px)
+      all('.lr *').forEach((e) => { const cs = getComputedStyle(e), r = e.getBoundingClientRect(); if (r.width > 10 && r.height > 10 && /(^|\s)50%|9999px|99px/.test(cs.borderTopLeftRadius)) add('noStrayCircle', 'a round box ' + Math.round(r.width) + ' px wide in a row: ' + nm(e)); }); // U6: the "·" between the facts and its link took the shared round .dot (18 px); no element inside a row may be a circle
       all('.zone-head, .ae-head').forEach((h) => { const r = h.getBoundingClientRect(); if (r.height < 23.5) add('subHeads', Math.round(r.height) + ' px high: ' + nm(h)); });
       const y0 = window.scrollY, ae = document.activeElement;
       all('.lists-main button, .lists-main a[href], .lists-main select, .lists-main input, .lists-main summary, .lists-tabs button, #lstatus button, #lstatus summary').filter((e) => !e.closest('.sr') && !e.disabled && (e.tagName === 'SUMMARY' || !e.closest('details:not([open])'))).forEach((e) => {
@@ -8409,6 +8410,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       ['f2Stamps', "const l = document.querySelector('.gsec[data-sec=gather] .get-row .l1'); const s = document.createElement('span'); s.className = 'role role-gather'; s.textContent = 'Gather'; l.appendChild(s);"],
       ['clipped', "const e = document.querySelector('.get-row .lr .opener'); e.style.overflow = 'hidden'; e.style.whiteSpace = 'nowrap'; e.style.width = '60px'; e.style.display = 'block';"],
       ['focus', "const b = document.querySelector('.get-row .lbtn-r'); b.style.outline = '0';"],
+      ['noStrayCircle', "document.querySelector('.get-row .lr .lsep').className = 'lsep dot';"],
       ['subHeads', "const h = document.querySelector('.zone-head'); h.style.display = 'flex'; h.style.minHeight = '0'; h.style.height = '14px'; h.style.padding = '0 16px';"],
       ['p1Sideways', "document.documentElement.style.minWidth = '700px';"]
     ];
@@ -8417,7 +8419,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       const w = [await dr1Walk({ width: 1440, height: 1000 }, 'light', 'desktop-light'), await dr1Walk({ width: 360, height: 800 }, 'dark', 'phone-dark')];
       // B7: the phone again in light, and in three themes besides the default (one dark, one light, one dark)
       for (const [scheme, theme] of [['light', null], ['dark', 'abyssal-oath'], ['light', 'uldah-sultanate-gilt'], ['dark', 'electrope-skyline']]) w.push(await dr1Walk({ width: 360, height: 800 }, scheme, 'phone-' + scheme + '-' + (theme || 'default'), theme));
-      const RULES = ['p1Sideways', 'a2Controls', 'a2Bordered', 'a1Primary', 'f1Filled', 'p2Rest', 'p2Open', 'p3First', 'p3Rows', 't2Digit', 't2Label', 's1Status', 'f1Fields', 'a6Taps', 'icons', 'noMore', 'iconName', 'f2Stamps', 'clipped', 'focus', 'subHeads'];
+      const RULES = ['p1Sideways', 'a2Controls', 'a2Bordered', 'a1Primary', 'f1Filled', 'p2Rest', 'p2Open', 'p3First', 'p3Rows', 't2Digit', 't2Label', 's1Status', 'f1Fields', 'a6Taps', 'icons', 'noMore', 'iconName', 'f2Stamps', 'clipped', 'focus', 'subHeads', 'noStrayCircle'];
       const ck = {};
       RULES.forEach((r) => { ck[r] = w.every((x) => !(x.problems[r] || []).length); });
       ck.screens = w.every((x) => x.screens.length === 21 && x.screens.includes('combined-craft'));
@@ -8901,7 +8903,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         await lSeedLists(page, [{ name: 'Scrip', charId: 'c2', items: [[28063, 7], [5056, 1], [5056, 1, { hq: true }]] }]);
         await lSeed(page, (S, sec) => { const id = Object.keys(sec.lists).filter((k) => sec.lists[k].name === 'Scrip')[0]; let t = 90000; sec = S.addStep(sec, id, 'First', { now: t++ }).section; sec = S.addStep(sec, id, 'Second', { now: t++ }).section; return sec; });
         await lOpenList(page, 'Scrip', 'get');
-        ck.phaseEarn = await page.evaluate(() => { const tabs = [...document.querySelectorAll('.step-tab .st-fig')]; return tabs.length >= 2 && tabs.some((t) => +t.dataset.earn === 7 && /7 to earn/.test(t.textContent)); });
+        ck.phaseEarn = await page.evaluate(() => { const tabs = [...document.querySelectorAll('.step-tab .st-fig')]; return tabs.length >= 2 && tabs.every((t) => !t.hasAttribute('data-earn') && !/to earn/.test(t.textContent)) && tabs.some((t) => /\d+ to get · \d+ to craft$/.test(t.textContent)); }); // changed (Q6): a phase tab no longer carries a summed "to earn" figure (it said "7 to earn"); it keeps the units to get and to craft
         await lTab(page, 'wanted');
         const rowTxt = async (it, q) => (await page.locator('.wanted-row[data-item="' + it + '"][data-q="' + q + '"]').first().textContent()).replace(/\s+/g, ' ');
         const nqTxt = await rowTxt(5056, 'nq'), hqTxt = await rowTxt(5056, 'hq');
@@ -8946,14 +8948,15 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         ck.restoredCard = rc.filled && rc.filledCount === 1 && rc.gap >= 8 && rc.remove;
         await page.evaluate(async () => { await CC.transact((raw) => { const d = CC.checkDoc(raw); delete d.modules.lists.targets['l9zzzzzzzzzz.t1aaaaaaaaaa']; d.updated = Date.now(); return d; }); await window.__lists.reload(); });
         await lOpenList(page, 'Totals', 'get');
-        const cue = await page.evaluate(() => { const c = document.querySelector('.lhead .cap'), r = c.getBoundingClientRect(); return { text: c.innerText.trim(), w: Math.round(r.width), h: Math.round(r.height), vis: r.width > 0 && r.height > 0 && getComputedStyle(c).display !== 'none' }; });
+        const cue = { cap: await page.evaluate(() => !!document.querySelector('.lhead .cap')) };
+        await page.click('.lhead [data-act=settings]'); await page.waitForSelector('.lsheet .totals-line'); cue.text = (await page.textContent('.lsheet .totals-line')).trim(); await page.click('.lsheet .lx');
         seen.cue = cue;
-        ck.characterTotalsCue = cue.vis && cue.text === 'Character totals';
+        ck.characterTotalsCue = !cue.cap && /^Totals for .+: \d+ to get · \d+ to craft$/.test(cue.text); // changed (Q6): the band has no "Character totals" caption any more; the unit totals are one line in List settings
         errs.push(...real(errors));
         await page.context().close();
       }
       ck.noErrors = errs.length === 0;
-      record('C194', 'Lists page, the sixth round\'s wording and layout (real data): the high-quality choice under "Get it by", the bulk action for all of the character\'s lists, "Earned it" for a currency, "to earn" on a phase tab, no "(ordinary)", "North America" as text with its saved key, a draft kept across a save, the ready tally from a list\'s own share, the Restored card and the phone\'s "Character totals"',
+      record('C194', 'Lists page, the sixth round\'s wording and layout (real data): the high-quality choice under "Get it by", the bulk action for all of the character\'s lists, "Earned it" for a currency, no "to earn" figure on a phase tab, no "(ordinary)", "North America" as text with its saved key, a draft kept across a save, the ready tally from a list\'s own share, the Restored card and the unit totals in List settings (no "Character totals" caption)',
         Object.values(ck).every(Boolean), { ck, seen, errors: errs });
       void server;
     });
@@ -9339,24 +9342,24 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       await p8Seed(page, 3); await p8OpenFromHome(page);
       for (const t of ['get', 'craft', 'wanted']) {
         await lTab(page, t);
-        ck['box' + t] = (await page.locator('.add-bar [data-f=search]').count()) === 1 && /Amount to add/.test(await page.textContent('.add-bar .lfld.a .lab')) && (await page.locator('.add-bar').evaluate((e) => e.getBoundingClientRect().top < 420));
+        ck['box' + t] = (await page.locator('.lm-add [data-f=search]').count()) === 1 && /Amount to add/.test(await page.textContent('.lm-add .lm-amt .ol-lbl')) && (await page.locator('header.ol-hdr .lm-add').evaluate((e) => e.getBoundingClientRect().top < 200)); // changed for the approved mock-ups: the box is in the page header (it was in the list head)
       }
       await lTab(page, 'get');
       const n0 = lTargets(await lStored(page)).length;
-      await page.locator('.add-bar [data-f=search]').click(); await page.keyboard.type('Mythril Ingot');
+      await page.locator('.lm-add [data-f=search]').click(); await page.keyboard.type('Mythril Ingot');
       await page.waitForSelector('.hits-box .hit');
       const first = await page.locator('.hits-box .hit').first().getAttribute('data-item');
       await page.keyboard.press('Enter'); await lSettle(page); await page.waitForTimeout(200);
       const after = lTargets(await lStored(page));
       ck.addedFirstMatch = after.length === n0 + 1 && after.some((t) => String(t.item) === first);
-      ck.boxCleared = (await page.inputValue('.add-bar [data-f=search]')) === '' && (await page.locator('.hits-box .hit').count()) === 0;
-      ck.cursorKept = await page.evaluate(() => document.activeElement === document.querySelector('.add-bar [data-f=search]'));
+      ck.boxCleared = (await page.inputValue('.lm-add [data-f=search]')) === '' && (await page.locator('.hits-box .hit').count()) === 0;
+      ck.cursorKept = await page.evaluate(() => document.activeElement === document.querySelector('.lm-add [data-f=search]'));
       await page.keyboard.press('Enter'); await lSettle(page); await page.waitForTimeout(200);
       ck.secondEnterAddsNothing = lTargets(await lStored(page)).length === n0 + 1;
       await page.keyboard.type('Mythril Nugget'); await page.waitForSelector('.hits-box .hit'); await page.keyboard.press('Enter'); await page.keyboard.press('Enter'); await lSettle(page); await page.waitForTimeout(300);
       ck.fastDoubleEnterAddsOnce = lTargets(await lStored(page)).length === n0 + 2;
       ck.noErrors = real(c.errors).length === 0 && c.external.length === 0;
-      record('C205', 'Lists page, add box (real data): in the head of To get, To craft and Wanted with the label "Amount to add"; typing and Enter adds the first match once, the box clears and keeps the cursor, a second Enter (even at once) adds nothing',
+      record('C205', 'Lists page, add box (real data): in the page header over To get, To craft and Wanted with the label "Amount to add"; typing and Enter adds the first match once, the box clears and keeps the cursor, a second Enter (even at once) adds nothing',
         Object.values(ck).every(Boolean), { ck, first, errors: real(c.errors) });
       await c.ctx.close(); void server;
     });
@@ -9428,7 +9431,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       ck.haveFocusAndText = !!before && before.f === 'have' && !!after && after.f === 'have' && after.row === before.row && after.v === '37';
       ck.scrollKept = !!after && Math.abs(after.y - before.y) <= 1 && before.y > 0;
       await page.evaluate(() => window.scrollTo(0, 0));
-      await page.locator('.add-bar [data-f=search]').click(); await page.keyboard.type('Irons'); await page.keyboard.press('ArrowLeft'); await page.keyboard.press('ArrowLeft');
+      await page.locator('.lm-add [data-f=search]').click(); await page.keyboard.type('Irons'); await page.keyboard.press('ArrowLeft'); await page.keyboard.press('ArrowLeft');
       const b2 = await keyOf(); await page.evaluate(() => window.__lists.reload()); await page.waitForTimeout(300); const a2 = await keyOf();
       ck.searchTextAndCaret = !!a2 && a2.f === 'search' && a2.v === 'Irons' && a2.at === 3 && b2.at === 3;
       ck.noErrors = real(c.errors).length === 0 && c.external.length === 0;
@@ -10206,6 +10209,121 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       void server;
     });
 
+    // ── C222 (match-the-mock-ups batch A: U1, U6 to U9, U11, U15; rulings Q1, Q3, Q6, 2026-12-01) The header's add box, the answer band, the rail and the chapter titles as drawn, real data, 1,440 and 360 px. Each assertion is shown failing on a broken copy made in the page. ──
+    await guard('C222', async () => {
+      const server = await start(PORT5), ck = {}, seen = {}, errs = [];
+      const DAYN = 4200000, HOURN = 175000, baseN = 400000 * DAYN, LONG = 'The long list of what my crafter makes before the next patch';
+      const timed2 = Object.keys(LD.gather).map(Number).filter((i) => LDplain(i) && !LD.sellers[i] && !LD.trades[i] && LD.gather[i][0][0] !== 2 && LD.gather[i].length === 1 && LD.gather[i][0][7].length && LD.gather[i][0][8] > 0 && !(LD.items[i][1] & 8)).slice(0, 2).map((i) => [i, 1]);
+      const KICK = { get: 'Still to get:', craft: 'Still to craft:', wanted: 'Wanted on this list:' }, WORDS = { get: ['Open now', 'Later', 'Done', 'No way'], craft: ['Can make now', 'Waiting', 'Done'], wanted: ['Ready', 'To do', 'Done'] };
+      const measure = (page) => page.evaluate(() => {
+        const q = (s) => document.querySelector(s), t = (e) => (e ? e.textContent.replace(/\s+/g, ' ').trim() : null), vis = (e) => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden';
+        const h1 = q('.lhead h1'), add = q('.lm-add'), hdr = q('header.ol-hdr'), mark = q('.ol-mark');
+        const tab = (l) => [...document.querySelectorAll('.ltab')].filter((b) => t(b.querySelector('.tl')) === l)[0];
+        return {
+          kick: t(q('.lhead .kick')), h1: h1 ? { text: t(h1), fits: h1.scrollWidth <= h1.clientWidth, overflow: getComputedStyle(h1).textOverflow } : null, state: t(q('.lhead .state')), huge: q('.lh-huge b') ? +q('.lh-huge b').textContent : null,
+          blocks: [...document.querySelectorAll('.lhead .ol-sl-ans .ol-sb')].map((b) => [t(b.querySelector('i')), +t(b.querySelector('b'))]),
+          add: add ? { inHeader: !!hdr && hdr.contains(add), inBand: !!q('.lhead') && q('.lhead').contains(add), shown: vis(add), count: document.querySelectorAll('[data-f=search]').length, top: add.getBoundingClientRect().top, markBottom: mark.getBoundingClientRect().bottom, amtW: Math.round(q('.lm-amt').getBoundingClientRect().width), label: t(q('.lm-add label[for=addq]')), amtLabel: t(q('.lm-amt label')), button: t(q('.lm-add button')) } : null,
+          rail: [...document.querySelectorAll('.ltab')].map((b) => [t(b.querySelector('.tl')), t(b.querySelector('.tn')), vis(b.querySelector('.tn'))]), tabCount: (l) => null,
+          titles: [...document.querySelectorAll('.sec-title')].map(t), chev: [...document.querySelectorAll('.ol-chap')].map((c) => [c.classList.contains('ol-closed'), c.querySelectorAll('.ol-chev').length, !!c.querySelector('.ol-num .ol-chev')]),
+          rows: { get: document.querySelectorAll('.get-row').length, craft: document.querySelectorAll('.craft-row').length, wanted: document.querySelectorAll('.wanted-row').length },
+          text: (q('main') || document.body).innerText + ' ' + (hdr ? hdr.innerText : '')
+        };
+      });
+      const sumOf = (m, ws) => m.blocks.filter((b) => ws.includes(b[0])).reduce((n, b) => n + b[1], 0);
+      for (const [tag, vp] of [['1440', { width: 1440, height: 1000 }], ['360', { width: 360, height: 800 }]]) {
+        const phone = tag === '360', c = await p10Page(vp, null, { time: baseN + 14 * HOURN }), page = c.page;
+        await p10Seed(page, LONG, [[5357, 2], [14268, 2], [44141, 2], [1602, 1], ...timed2]); await p10Seed(page, 'Second', [[1602, 1]]);
+        const out = seen[tag] = {};
+        // the add box: absent on Your lists
+        await p8Home(page);
+        const home = await measure(page);
+        ck['addAbsentOnYourLists' + tag] = home.add !== null && !home.add.shown;
+        await p10Open(page, LONG); await lOpenAll(page); await lSettled(page);
+        const okAdd = (m) => !!m.add && m.add.inHeader && !m.add.inBand && m.add.shown && m.add.count === 1 && m.add.label === 'Add an item' && m.add.amtLabel === 'Amount to add' && m.add.button === 'Add' && (!phone || (m.add.top >= m.add.markBottom - 1 && Math.abs(m.add.amtW - 76) <= 2));
+        const okBand = (m, tb) => m.kick === KICK[tb] && !!m.h1 && m.h1.text === LONG && m.h1.fits && m.h1.overflow !== 'ellipsis' && /^\d+ wanted items? · /.test(m.state) && /prices: /.test(m.state) && /game data /.test(m.state) && !/…|\.\.\./.test(m.h1.text);
+        const okBlocks = (m, tb) => { const w = m.blocks.map((b) => b[0]); return JSON.stringify(w.filter((x) => WORDS[tb].includes(x))) === JSON.stringify(w) && WORDS[tb].slice(0, tb === 'get' ? 3 : 3).every((x) => w.includes(x)) && (tb !== 'get' || !w.includes('No way') || m.blocks.find((b) => b[0] === 'No way')[1] > 0) && sumOf(m, tb === 'get' ? ['Open now', 'Later', 'No way'] : tb === 'craft' ? ['Can make now', 'Waiting'] : ['Ready', 'To do']) === m.huge; };
+        const okRail = (m, tb) => JSON.stringify(m.rail.map((r) => r[0])) === JSON.stringify(['Your lists', 'To get', 'To craft', 'Wanted']) && m.rail.every((r) => /^\d+$/.test(r[1] || '')) && (phone ? m.rail.every((r) => r[2] === false) : m.rail.every((r) => r[2] === true));
+        const mm = {};
+        for (const tb of ['get', 'craft', 'wanted']) {
+          await lTab(page, tb); await lSettled(page); mm[tb] = await measure(page);
+          ck['addInHeader' + tag + tb] = okAdd(mm[tb]);
+          ck['bandWords' + tag + tb] = okBand(mm[tb], tb);
+          ck['bandBlocks' + tag + tb] = okBlocks(mm[tb], tb);
+          ck['railWords' + tag + tb] = okRail(mm[tb], tb);
+        }
+        const rc = (m, l) => +(m.rail.filter((r) => r[0] === l)[0] || [])[1];
+        ck['railCounts' + tag] = rc(mm.get, 'To get') === mm.get.huge && rc(mm.get, 'Your lists') === 2 && rc(mm.craft, 'To craft') === mm.craft.rows.craft && rc(mm.wanted, 'Wanted') === mm.wanted.huge && mm.wanted.huge === mm.wanted.rows.wanted;
+        out.get = { kick: mm.get.kick, state: mm.get.state, blocks: mm.get.blocks, huge: mm.get.huge, rail: mm.get.rail }; out.craft = { blocks: mm.craft.blocks, huge: mm.craft.huge }; out.wanted = { blocks: mm.wanted.blocks, huge: mm.wanted.huge };
+        // Q1: the list's name, with a small gear, is the control that opens List settings (no bordered button)
+        const q1 = () => page.evaluate(() => ({ gear: document.querySelectorAll('.lhead h1 [data-act=settings] svg').length, bordered: document.querySelectorAll('.lhead .lbtn-o, .lhead [data-act=settings].lbtn-o').length, others: document.querySelectorAll('[data-act=settings]').length }));
+        const okQ1 = (g) => g.gear === 1 && g.bordered === 0 && g.others === 1;
+        ck['nameOpensSettings' + tag] = okQ1(await q1());
+        await page.click('.lhead h1 [data-act=settings]'); await page.waitForSelector('.lsheet.settings-sheet'); ck['nameOpensSettingsSheet' + tag] = /^Totals for .+: \d+ to get · \d+ to craft$/.test((await page.textContent('.lsheet .totals-line')).trim()); await page.click('.lsheet .lx'); await page.waitForSelector('.lscrim', { state: 'detached' });
+        await page.evaluate(() => document.querySelector('.lhead h1 [data-act=settings]').classList.add('lbtn-o')); ck['nameOpensSettingsSeenFailing' + tag] = okQ1(await q1()) === false;
+        await page.reload(); await lReady(page); await page.waitForSelector('.lhead h1');
+        // the combined view and the log: no box
+        await p8Home(page); const ticks = page.locator('[data-f=tick]'); for (let i = 0; i < await ticks.count(); i++) await ticks.nth(i).check(); await lSettle(page);
+        await page.click('[data-act=combined]'); await page.waitForSelector('.lhead.combined'); const comb = await measure(page);
+        ck['addAbsentOnCombined' + tag] = !comb.add.shown && comb.kick === KICK.get;
+        await p8Home(page); await page.click('[data-act=from-log]'); await page.waitForSelector('.log-screen'); const lg = await measure(page);
+        ck['addAbsentOnLog' + tag] = !lg.add.shown; await page.click('[data-act=log-cancel]'); await page.waitForSelector('.list-card');
+        // broken copies: each assertion must fail on its own wrong page
+        await p10Open(page, LONG); await lOpenAll(page); await lSettled(page);
+        { // addInHeader: the box moved into the band
+          await page.evaluate(() => document.querySelector('.lhead').appendChild(document.querySelector('.lm-add')));
+          ck['addInHeaderSeenFailing' + tag] = okAdd(await measure(page)) === false; await page.evaluate(() => window.__lists.reload()); await page.reload(); await lReady(page); await page.waitForSelector('.lhead h1');
+        }
+        { // bandWords: the name cut with "..."
+          await page.evaluate(() => { const h = document.querySelector('.lhead h1'); h.style.cssText = 'white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px;display:block'; });
+          ck['bandWordsSeenFailing' + tag] = okBand(await measure(page), 'get') === false;
+          await page.reload(); await lReady(page); await page.waitForSelector('.lhead h1');
+        }
+        { // bandBlocks: one block one too high; railWords: units written on the rail
+          const g = await measure(page);
+          await page.evaluate(() => { const b = document.querySelector('.lhead .ol-sl-ans .ol-sb b'); b.textContent = String(+b.textContent + 1); });
+          ck['bandBlocksSeenFailing' + tag] = okBlocks(await measure(page), 'get') === false && okBlocks(g, 'get') === true;
+          await page.evaluate(() => { const n = [...document.querySelectorAll('.ltab .tn')][1]; n.textContent = '383 to get'; });
+          ck['railWordsSeenFailing' + tag] = okRail(await measure(page), 'get') === false;
+          await page.reload(); await lReady(page); await page.waitForSelector('.lhead h1');
+        }
+        // chapterTitles: no "(gil)"; the words as drawn; a closed chapter holds the chevron left of its numeral, an open one none
+        await lOpenAll(page); const t0 = await measure(page);
+        const okTitles = (m) => m.titles.length >= 2 && m.titles.every((x) => !/\(gil\)/.test(x)) && m.titles.includes('Buy from a merchant') && m.titles.includes('Trade for a currency') && !m.titles.includes('Trade for other currencies');
+        const okChev = (m) => m.chev.length >= 2 && m.chev.every(([closed, n, inNum]) => (closed ? n === 1 && inNum : n === 0));
+        ck['chapterTitles' + tag] = okTitles(t0); ck['chapterChevronOpen' + tag] = okChev(t0);
+        await page.click('.sec-toggle[data-sec=vendor]'); await lSettled(page); const t1 = await measure(page); ck['chapterChevronClosed' + tag] = okChev(t1) && t1.chev.some((x) => x[0]);
+        await page.evaluate(() => { document.querySelector('.sec-title').textContent = 'Buy from a merchant (gil)'; });
+        ck['chapterTitlesSeenFailing' + tag] = okTitles(await measure(page)) === false;
+        await page.reload(); await lReady(page); await page.waitForSelector('.lhead h1'); await lOpenAll(page);
+        // noSummedEarn: three currencies are asked for; each figure is the engine's own and no element reads their sum followed by "to earn"
+        const cur = await page.evaluate(() => { const eng = LISTS.currencyTotals(__lists.data(), __lists.plan('u')); return { eng: Object.fromEntries(Object.keys(eng).map((k) => [k, eng[k].amount])), shown: [...document.querySelectorAll('.cur[data-amount]')].map((e) => [e.dataset.cur, +e.dataset.amount]) }; });
+        const sumCur = Object.values(cur.eng).reduce((a, b) => a + b, 0);
+        const summed = async () => (await page.evaluate((s) => document.body.innerText.replace(/,/g, '').includes(s + ' to earn') || /\d\s*to earn/i.test(document.body.innerText) || [...document.querySelectorAll('[data-earn]')].length > 0, String(sumCur)));
+        ck['noSummedEarn' + tag] = Object.keys(cur.eng).length >= 2 && cur.shown.length >= 2 && cur.shown.every(([k, a]) => cur.eng[k] === a) && (await summed()) === false;
+        await page.evaluate((s) => { const p = document.createElement('p'); p.textContent = s + ' to earn'; document.querySelector('.lhead').appendChild(p); }, String(sumCur));
+        ck['noSummedEarnSeenFailing' + tag] = (await summed()) === true;
+        out.cur = cur;
+        if (phone) {
+          // statusClear: a row opened and edited; the status bar does not cover the opened row's action line (the line scrolled to the middle of the screen); broken copy: the bar put over the line
+          await page.reload(); await lReady(page); await page.waitForSelector('.lhead h1'); await lOpenAll(page);
+          const row = page.locator('.get-row:not(:has(.lr.done)):has([data-act=row])').first(); await lOpen(row); await lSettled(page);
+          await row.locator('input[data-f=have]').first().fill('1'); await row.locator('input[data-f=have]').first().press('Enter'); await lSettle(page);
+          const geo = () => page.evaluate(() => { const st = document.getElementById('lstatus').getBoundingClientRect(), dw = document.querySelector('.get-row.open .drawer'), ln = dw && (dw.querySelector('.acts-row') || dw.lastElementChild); if (ln) ln.scrollIntoView({ block: 'center' }); const l = ln && ln.getBoundingClientRect(), s2 = document.getElementById('lstatus').getBoundingClientRect(), bar = document.querySelector('.lists-tabs').getBoundingClientRect(); return { st: s2.toJSON(), ln: l && l.toJSON(), gap: Math.round(bar.top - s2.bottom), shown: s2.width > 0 && s2.height > 0 && !document.getElementById('lstatus').classList.contains('empty') && !document.getElementById('lstatus').classList.contains('faded') }; });
+          const clear = (g) => g.shown && !!g.ln && !(g.st.left < g.ln.right && g.st.right > g.ln.left && g.st.top < g.ln.bottom && g.st.bottom > g.ln.top);
+          const g0 = await geo(); out.status = g0;
+          ck.statusClear = clear(g0) && g0.gap === 10; // its bottom edge is 10 px above the bottom bar
+          await page.evaluate(() => { const dw = document.querySelector('.get-row.open .drawer'), r = (dw.querySelector('.acts-row') || dw.lastElementChild).getBoundingClientRect(); document.getElementById('lstatus').style.bottom = Math.round(window.innerHeight - r.bottom) + 'px'; });
+          const g1 = await page.evaluate(() => { const st = document.getElementById('lstatus').getBoundingClientRect(), dw = document.querySelector('.get-row.open .drawer'), r = (dw.querySelector('.acts-row') || dw.lastElementChild).getBoundingClientRect(); return { st: st.toJSON(), ln: r.toJSON(), shown: st.width > 0 }; });
+          ck.statusClearSeenFailing = clear(g1) === false;
+        }
+        errs.push(...real(c.errors)); await c.ctx.close();
+      }
+      ck.noErrors = errs.length === 0;
+      record('C222', 'Lists page, as drawn in the approved mock-ups (real data, 1,440 and 360 px; owner rulings Q1, Q3 and Q6 of 2026-12-01): the add box is in the page header with its labels "Add an item" and "Amount to add" and "Add" (on a phone one row under the mark, amount 76 px) over To get, To craft and Wanted and absent on Your lists, the combined view and the log; the list\'s name with a small gear is the one control for List settings (no bordered button; the sheet holds the unit totals line); the band names its screen ("Still to get:", "Still to craft:", "Wanted on this list:"), shows the whole list name without "..." and the italic line, and its blocks add up to the huge figure (To get: Open now, Later, No way = rows left; To craft: Can make now + Waiting; Wanted: Ready + To do); the rail reads Your lists, To get, To craft, Wanted with row counts (a phone: words only); chapter titles have no "(gil)", a closed chapter holds its chevron left of the numeral; no summed "to earn" figure anywhere and every currency figure is the engine\'s own; on a phone the status bar sits 10 px above the bottom bar and clear of an opened row\'s action line; each assertion was broken once on purpose and seen failing',
+        Object.values(ck).every(Boolean), { ck, seen, errors: errs });
+      void server;
+    });
+
     // ── C211 (P10) Three trade items in three currencies show three figures (Storm Seal, Allagan Tomestone of Poetics, Allagan Tomestone of Mathematics) under the answer band and on the "Currencies to earn" head, each the engine's figure and none a sum; a list without a trade shows none; at 1,440 and 360 px. ──
     await guard('C211', async () => {
       const server = await start(PORT5), ck = {}, seen = {}, errs = [];
@@ -10215,14 +10333,14 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         await p10Open(page, 'Trades');
         const exp = await page.evaluate(() => { const P = __lists.plan('u'), out = {}; Object.values(P.lines).forEach((l) => { if (l.by === 'trade' && l.offer) l.offer.cur.forEach((c) => { if (c[0] !== 1) out[c[0]] = (out[c[0]] || 0) + l.trades * c[1]; }); }); const eng = LISTS.currencyTotals(__lists.data(), P); return { out, eng: Object.fromEntries(Object.keys(eng).map((k) => [k, eng[k].amount])), names: Object.fromEntries(Object.keys(out).map((k) => [k, __lists.data().items[k][0]])) }; });
         const shown = async (where) => page.evaluate((w) => [...document.querySelectorAll('.cur-totals[data-where=' + w + '] .cur')].filter((e) => e.offsetParent !== null).map((e) => [e.dataset.cur, +e.dataset.amount, e.textContent.trim()]), where);
-        const band = await shown('first'), head = await shown('head');
+        const band = await shown('first'), head = await shown('head'), tradeHead = await shown('trade');
         const ids = Object.keys(exp.out);
         ck['threeCurrencies' + tag] = ids.length === 3 && JSON.stringify(exp.out) === JSON.stringify(exp.eng);
         const fig = (rows) => rows.length === 3 && rows.every((r) => exp.out[r[0]] === r[1] && r[2] === Number(r[1]).toLocaleString('en-US') + ' ' + exp.names[r[0]]);
-        ck['band' + tag] = tag === '1440' ? fig(band) : band.length === 0; ck['head' + tag] = fig(head);
+        ck['band' + tag] = band.length === 0; ck['head' + tag] = fig(head); ck['tradeHead' + tag] = fig(tradeHead); // changed (Q3): no "Trades need" line in the first chapter head (it was three figures at 1,440 px); the figures are on the "Trade for a currency" head and the "Currencies to earn" head only
         const sum = Object.values(exp.out).reduce((a, b) => a + b, 0), txt = await page.evaluate(() => [...document.querySelectorAll('.cur-totals')].map((e) => e.textContent).join(' | '));
         ck['noSum' + tag] = !txt.replace(/,/g, '').split(/\D+/).includes(String(sum)) && head.length === 3;
-        ck['underBand' + tag] = tag === '360' || await page.evaluate(() => { const b = document.querySelector('.cur-totals[data-where=first]'), h = document.querySelector('.lhead'), c = b && b.closest('.ol-chap'); return !!b && !!h && !!c && h.getBoundingClientRect().bottom <= c.getBoundingClientRect().top + 1 && c.getBoundingClientRect().top - h.getBoundingClientRect().bottom < 40 && b.getBoundingClientRect().top >= c.getBoundingClientRect().top - 1 && b.getBoundingClientRect().bottom <= c.getBoundingClientRect().bottom + 1; });
+        ck['onlyTwoHeads' + tag] = await page.evaluate(() => { const l = [...document.querySelectorAll('.cur-totals')]; return l.length >= 2 && l.every((e) => ['trade', 'earn'].includes((e.closest('.gsec') || {}).dataset && e.closest('.gsec').dataset.sec) && !!e.closest('.ol-chap')); }); // the "Trades need" line sits in a chapter head, and only in these two
         ck['noSideways' + tag] = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
         seen[tag] = { exp: exp.out, band: band.map((r) => r[2]) };
         // a list with no trade shows no currency figure
@@ -10232,7 +10350,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         errs.push(...real(c.errors)); await c.ctx.close();
       }
       ck.noErrors = errs.length === 0;
-      record('C211', 'Lists page, currency totals (real data, 1,440 and 360 px): three trade items in Storm Seal, Allagan Tomestone of Poetics and Allagan Tomestone of Mathematics give three figures right under the answer band (in the first chapter head, from 1,101 px) and the same three on the "Currencies to earn" head, each the engine\'s figure (LISTS.currencyTotals) and equal to trades times the price; no figure is the sum of them; a list with no trade shows none',
+      record('C211', 'Lists page, currency totals (real data, 1,440 and 360 px): three trade items in Storm Seal, Allagan Tomestone of Poetics and Allagan Tomestone of Mathematics give three figures on the "Trade for a currency" head and the same three on the "Currencies to earn" head (none under the answer band or in the first chapter head),  each the engine\'s figure (LISTS.currencyTotals) and equal to trades times the price; no figure is the sum of them; a list with no trade shows none',
         Object.values(ck).every(Boolean), { ck, seen, errors: errs });
       void server;
     });

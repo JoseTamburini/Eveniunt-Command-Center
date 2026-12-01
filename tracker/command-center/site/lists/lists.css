@@ -3,18 +3,18 @@
    Every colour is a theme token or one token of the six Lists roles in the token block below (docs/lists-colour-roles.md is generated from it). */
 
 /* ---- the frame: a rail on the left from 701 px, a bar fixed to the bottom on a phone; the page's content beside it ---- */
-.lists-layout { flex: 1; display: grid; grid-template-columns: 84px minmax(0, 1fr); width: 100%; }
+.lists-layout { flex: 1; display: grid; grid-template-columns: 88px minmax(0, 1fr); width: 100%; max-width: 1440px; margin: 0 auto; }
 .lists-tabs { display: flex; flex-direction: column; gap: 2px; padding: 12px 6px; border-right: var(--edge) solid var(--ink); background: var(--paper-2); }
 .ltab { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 56px; padding: 9px 2px 8px; border: 0; border-radius: 0; background: transparent; color: var(--ink-2); font: inherit; cursor: pointer; }
 .ltab svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; color: var(--g); }
 .ltab .tl { font: 700 12px/1 var(--f-body); letter-spacing: .06em; text-transform: uppercase; }
 .ltab .tn { font: 600 11px/1 var(--f-data); }
+@media (max-width: 700px) { .ltab .tn { display: none; } } /* a phone's bar shows the words only; the counts are on the rail from 701 px */
 .ltab[aria-selected="true"] { background: var(--slab); color: var(--on-slab); }
 .ltab[aria-selected="true"] svg { color: var(--on-slab); }
 .ltab[aria-selected="true"]::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--molten); }
 .ltab:hover:not([aria-selected="true"]) { color: var(--ink); }
-.lists-main { min-width: 0; padding: 6px 16px 72px; background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 32px 32px; }
-.lists-main > * { max-width: 1240px; }
+.lists-main { min-width: 0; padding: 6px 24px 72px; background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 32px 32px; }
 .lists-main > .lscrim { max-width: none; }
 .lists-foot { max-width: 1240px; }
 
@@ -242,13 +242,6 @@
 .fine { font-size: 12px; color: var(--ink-2); margin: 10px 0 0; }
 
 /* ---- Wanted: the add field, the results as rows whose face is the add action ---- */
-.add-bar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 16px; padding: 14px 18px; border-bottom: 1px dashed var(--ink-3); }
-.add-bar .lfld { display: flex; flex-direction: column; gap: 4px; }
-.add-bar .lfld .lab { font: 700 12px/1.2 var(--f-body); color: var(--ink); }
-.add-bar .lfld input { min-height: 48px; font: 400 16px/1 var(--f-body); }
-.add-bar .lfld.q { flex: 1 1 320px; max-width: 560px; min-width: 0; }
-.add-bar .lfld input { width: 100%; min-width: 0; box-sizing: border-box; }
-.add-bar .lfld.a { width: 88px; }
 .wanted.lines { margin: 0; }
 .tab-wanted > .fine { margin: 0; padding: 10px 18px; }
 
@@ -354,8 +347,6 @@
 .lists-main .lsheet .lfield input, .lists-main .lsheet .lfield select { background: var(--paper); border: var(--edge) solid var(--ink); padding: 0 10px; }
 .lists-main .drawer select, .lists-main .drawer input[type=number] { background: var(--paper); border: var(--edge) solid var(--ink); padding: 0 10px; }
 .lists-main .fields select { padding: 0 10px; }
-.lists-main .add-bar input { border: var(--edge) solid var(--ink); background: var(--paper); padding: 0 12px; }
-
 /* ---- the phone: the rail becomes a bar fixed to the bottom, the switcher gives way to it, every tap target is 40 px ---- */
 @media (max-width: 700px) {
   .lists-page .switcher { display: none; }
@@ -371,7 +362,7 @@
   .market-line { padding: 6px 12px; font-size: 13px; }
   .market-line .lk { min-height: 40px; display: inline-flex; align-items: center; }
   .lr { grid-template-columns: 64px minmax(0, 1fr) auto; min-height: 72px; }
-  .lists-status { left: 0; right: 0; bottom: 64px; transform: none; width: auto; min-height: 40px; padding: 6px 12px; gap: 0 14px; }
+  .lists-status { left: 0; right: 0; bottom: 74px; transform: none; width: auto; min-height: 40px; padding: 6px 12px; gap: 0 14px; }
   .lists-status .lk { min-height: 40px; display: inline-flex; align-items: center; }
   .lists-earlier summary { min-height: 40px; display: inline-flex; align-items: center; }
   .lsheet .sfoot .lk { min-height: 40px; display: inline-flex; align-items: center; }
@@ -451,9 +442,7 @@
   .createbar .lbtn-p { flex: 1; }
   .rcard { grid-template-columns: 88px minmax(0, 1fr); }
   .panel-b { padding: 14px 12px 16px; }
-  .add-bar { padding: 8px 12px; gap: 8px 10px; }
-  .add-bar .lfld.q { flex: 1 1 0; }
-  .drawer .w-edit { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 4px 12px; align-items: end; }
+      .drawer .w-edit { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 4px 12px; align-items: end; }
   .drawer .w-edit .ticks { grid-column: 1 / -1; order: 3; }
   .drawer .w-edit .amt input { width: 100%; }
   .spots li { font-size: 13px; }
@@ -550,14 +539,17 @@
 
 /* the answer band: id, one huge figure, the totals as state blocks */
 .lhead .ol-sl-id, .lists-band .ol-sl-id { flex: 1 1 0; min-width: 0; }
-.lhead h1, .lists-band h1 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lhead h1, .lists-band h1 { overflow-wrap: anywhere; white-space: normal; }
+.lhead .lh-name { display: inline-flex; align-items: center; gap: 10px; max-width: 100%; min-height: 40px; padding: 0; background: none; border: 0; border-radius: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.lhead .lh-name svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; opacity: .85; }
+.lhead .lh-name:hover svg { opacity: 1; }
+.lhead .lh-name:focus-visible { outline: 3px solid var(--on-slab); outline-offset: 3px; }
+.lhead .lh-nm { min-width: 0; overflow-wrap: anywhere; }
 .lhead .kick, .lists-band .kick { margin: 0; overflow-wrap: anywhere; }
 .lh-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; min-width: 0; margin-top: 4px; }
-.lhead .state { margin: 0; font: 13px/1.4 var(--f-body); color: var(--on-slab-2); }
+.lhead .state { margin: 0; font: italic 400 15px/1.35 var(--f-serif); color: var(--on-slab-2); }
 .lhead .state .lk { color: var(--on-slab); margin-right: 14px; font-size: 13px; }
 .lhead .state .gdv .fig { font: 600 13px/1.4 var(--f-data); }
-.lh-meta .lbtn-o { color: var(--on-slab); }
-.lh-meta .lbtn-o:hover { color: var(--on-slab); }
 .lh-acts { display: flex; flex-wrap: wrap; gap: 10px; }
 .lh-huge { display: grid; gap: 2px; flex: 0 1 auto; min-width: 0; margin-right: 40px; }
 .lh-huge > b { font: 900 96px/.82 var(--f-disp); letter-spacing: .02em; color: var(--on-slab); white-space: nowrap; }
@@ -565,8 +557,6 @@
 .lh-ans { display: flex; flex-direction: column; align-self: stretch; flex: none; margin: calc(-1 * var(--s4)) calc(-1 * var(--s5)) calc(-1 * var(--s4)) 0; }
 .lh-ans .ol-sl-ans.ol-blocks, .lists-band > .ol-sl-ans.ol-blocks { margin: 0; flex: 1; }
 .lh-ans .ol-sl-ans.ol-blocks .ol-sb:first-child { margin-left: 0; }
-.lh-ans .cap { margin: 0; padding: 6px 12px 0 24px; font: 700 12px/1.2 var(--f-body); color: var(--on-slab-2); text-align: right; }
-.cap .cap-s { display: none; }
 .lists-band > .ol-sl-ans.ol-blocks { margin: calc(-1 * var(--s4)) calc(-1 * var(--s5)) calc(-1 * var(--s4)) 0; }
 
 /* a chapter folds by one button spread over the whole head (the number, the title and the count are its face); its small count block is drawn aside, the number in the button is for a reader */
@@ -657,8 +647,8 @@
 .rcard .body { padding: 12px 18px; display: grid; gap: 8px; align-content: center; justify-items: start; }
 
 /* the wanted list's add bar and the results, the crafting log */
-.add-bar { padding: 0; border-bottom: 0; gap: 4px 10px; }
 .hit { overflow: hidden; display: grid; grid-template-columns: 88px minmax(0, 1fr); align-items: center; width: 100%; min-height: 56px; padding: 0; background: var(--slip); border: 0; border-bottom: 1px dashed var(--ink-3); border-radius: 0; text-align: left; cursor: pointer; color: var(--ink); font: inherit; }
+.hit:focus-visible { outline: 3px solid var(--seal); outline-offset: -3px; }
 .hit:hover { background-image: linear-gradient(var(--hi), var(--hi)); color: var(--ink); }
 .hit .opener { display: block; cursor: pointer; }
 .hit .role { margin-left: 4px; }
@@ -668,31 +658,29 @@
 
 @media (max-width: 700px) {
   .lists-main { gap: 6px; }
-  .ol-slab.lhead, .ol-slab.lists-band { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "id id" "huge ans"; gap: var(--s2) var(--s3); align-items: stretch; }
+  .ol-slab.lhead, .ol-slab.lists-band { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "id id" "huge ans"; gap: 2px var(--s3); padding-top: 6px; align-items: stretch; }
   .lhead .ol-sl-id, .lists-band .ol-sl-id { grid-area: id; }
   .lh-huge { grid-area: huge; margin: 0; align-self: end; }
   .lh-huge > b { font-size: 52px; }
-  .lh-huge > small { margin-top: 4px; font-size: 11px; letter-spacing: .08em; }
+  .lh-huge > small { margin-top: 2px; font-size: 11px; letter-spacing: .08em; }
   .lh-ans { grid-area: ans; margin: 0 calc(-1 * var(--s3)) calc(-1 * var(--s2)) 0; }
   .lists-band > .ol-sl-ans.ol-blocks { grid-area: ans; margin: 0 calc(-1 * var(--s3)) calc(-1 * var(--s2)) 0; }
-  .lh-ans .cap { padding: 0 8px 2px 0; font-size: 11px; line-height: 1.1; }
-  .cap .cap-s { display: inline; }
-  .lhead .cap .cap-f { display: none; }
   .lh-ans .ol-sl-ans.ol-blocks .ol-sb, .lists-band > .ol-sl-ans.ol-blocks .ol-sb { flex: 1; min-width: 0; padding: 4px 6px; }
-  .lhead .ol-sl-id, .lists-band .ol-sl-id { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "kick gear" "h1 gear" "state state"; gap: 0 8px; align-items: center; }
-  .lhead .ol-sl-id .kick, .lists-band .ol-sl-id .kick { grid-area: kick; align-self: end; }
-  .lhead .ol-sl-id h1, .lists-band .ol-sl-id h1 { grid-area: h1; align-self: start; }
-  .lh-meta { display: contents; }
-  .lhead .state, .lists-band .state { grid-area: state; }
-  .lh-meta .lbtn-o { grid-area: gear; }
-  .lhead h1, .lists-band h1 { font-size: 22px; white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
-  .lhead .state, .lists-band .state { min-width: 0; font-size: 12px; line-height: 1.1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lhead .ol-sl-id, .lists-band .ol-sl-id { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; align-items: center; }
+  .lh-meta { display: block; margin-top: 0; }
+  .lhead h1, .lists-band h1 { font-size: 22px; white-space: normal; overflow-wrap: anywhere; }
+  .lhead:not(.combined) .state .gdv { display: none; } /* the italic line keeps to one line on a phone (P3a to P3c); the mock-ups hide the whole line there */
+  .lhead.combined .st-lead { display: none; }
+  .lhead.combined .state .lk { margin-top: -8px; margin-bottom: -8px; } /* the links stay 40 px high but overlap the line above and below, so the band keeps its height */ /* the combined view's links need the line; its lists are named by the title */
+  .lhead .lh-name { gap: 8px; margin: -4px 0 -12px; } /* the tap box stays 40 px high and reaches down over the state line (no control), so the band keeps its height (P3a to P3c) */
+  .lhead .lh-name svg { width: 18px; height: 18px; }
+  .lhead .state, .lists-band .state { min-width: 0; font-size: 12px; line-height: 1.2; }
   .lhead .state .gdv .fig { font-size: 12px; line-height: 1.1; }
   .lhead .state .lk { min-height: 40px; display: inline-flex; align-items: center; font-size: 12px; margin-right: 10px; }
-  .lh-meta .lbtn-o { flex: none; min-height: 40px; padding: 0 10px; }
   .lh-acts { position: fixed; z-index: 34; left: 0; right: 0; bottom: 64px; flex-wrap: nowrap; gap: 8px; padding: 8px 12px; background: var(--paper); border-top: var(--line-2); } /* the screen's actions sit in a bar above the bottom bar: the first rows stay in view (P3a) */
   .lh-acts > * { flex: 1; min-height: 40px; padding: 0 8px; }
-  .lists-layout ~ .lists-status { bottom: 128px; }
+  .lists-layout ~ .lists-status { bottom: 74px; } /* 10 px above the bottom bar (U11); on Your lists the action bar is above it */
+  body:has(.lh-acts) .lists-layout ~ .lists-status { bottom: 138px; }
   .lists-main:has(.lh-acts) { padding-bottom: 210px; min-height: calc(100svh - 130px); } /* the page is never shorter than the screen, so the fixed action bar lies inside it */
   .lh-char { flex-wrap: nowrap; gap: 0 8px; }
   .lh-char .state { display: none; }
@@ -730,8 +718,6 @@
 }
 
 .prog .fig .ol-fig { font: 600 15px/1.1 var(--f-data); color: var(--ink); }
-
-@media (max-width: 700px) { .lists-main .add-bar input { min-height: 40px; } .add-bar .lfld input { min-height: 40px; } .add-bar .lfld { gap: 2px; } }
 
 .hits-box:empty { display: none; }
 @media (max-width: 700px) {
@@ -809,37 +795,20 @@
 }
 .showall { margin: 6px 0 0; }
 
-/* P8: the add box sits in the state line of the list head, so it costs no height (the first row keeps P3 to P4): from 701 px its labels stand beside the boxes and the state text gives way;
-   on a phone To get and To craft keep it behind the "Add" button in the head (Wanted shows it), and its labels are for a screen reader only there */
-.lh-btns { display: flex; gap: 6px; align-items: center; justify-self: end; }
-.lh-add { display: none; }
-@media (min-width: 701px) {
-  /* the box shares the line of the list's name: the head keeps its height */
-  .lhead:not(.combined) .ol-sl-id { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "kick kick" "h1 add" "state btns"; column-gap: 16px; align-items: center; }
-  .lhead:not(.combined) .ol-sl-id .kick { grid-area: kick; }
-  .lhead:not(.combined) .ol-sl-id h1 { grid-area: h1; min-width: 0; }
-  .lhead:not(.combined) .lh-meta { display: contents; }
-  .lhead:not(.combined) .lh-meta .state { grid-area: state; min-width: 0; margin-top: 4px; }
-  .lhead:not(.combined) .lh-meta .lh-btns { grid-area: btns; margin-top: 4px; }
-  .lh-meta .add-bar { grid-area: add; display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; padding: 0; justify-content: flex-end; }
-  .lh-meta .add-bar .lfld { flex-direction: row; align-items: center; gap: 6px; }
-  .lh-meta .add-bar .lfld.q { flex: 1 1 200px; width: 240px; }
-  .lh-meta .add-bar .lfld .lab { color: var(--on-slab); white-space: nowrap; }
-  .lh-meta .add-bar .lfld input { min-height: 40px; }
-  .lh-meta .add-bar .lfld.a { width: auto; flex: none; }
-  .lh-meta .add-bar .lfld.a input { width: 72px; }
-  .lh-meta .add-bar .lfld.q .lab { display: none; }
-}
+/* U1, U15: the add box lives in the page header's tool slot (index.html), as drawn: a label and a box each, an amount, "Add"; a phone: one row under the mark (box, 76 px amount, Add) */
+.lm-add { display: flex; align-items: flex-end; gap: var(--s3); flex: 1 1 auto; min-width: 0; }
+.lm-add[hidden] { display: none; }
+.lm-add .ol-fld:first-child { flex: 1 1 260px; max-width: 420px; }
+.lm-add .lm-amt { flex: 0 0 120px; }
+.lm-add .ol-btn-2 { height: 40px; min-width: 64px; }
+.lists-mast .ol-tools { align-items: flex-end; }
 @media (max-width: 700px) {
-  .lhead .ol-sl-id { grid-template-areas: "kick gear" "h1 gear" "state state" "add add"; }
-  .lh-btns { grid-area: gear; }
-  .lhead .ol-sl-id .kick { min-width: 0; } /* wraps rather than clips: "No character" is 8 px wider than the column beside the gear button at 360 px */
-  .lh-add { display: inline-flex; width: 40px; min-width: 40px !important; padding: 0 !important; }
-  .lh-meta .lh-btns .lbtn-o { grid-area: auto; }
-  .lh-meta .add-bar { grid-area: add; display: flex; padding: 0; gap: 8px; }
-  .lh-meta .add-bar.ab-closed { display: none; }
-  .add-bar:not(.ab-wanted) .lfld .lab { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); border: 0; white-space: nowrap; }
-  .lh-meta .add-bar .lfld .lab { color: var(--on-slab); }
+  .lm-add { flex: 1 1 100%; gap: 8px; }
+  .lm-add .ol-fld:first-child { flex: 1 1 auto; max-width: none; }
+  .lm-add .lm-amt { flex: 0 0 76px; }
+  .lm-add .ol-btn-2 { min-width: 56px; padding: 0 10px; }
+  .lists-mast .ol-tools { align-items: flex-end; row-gap: 2px; padding-bottom: 4px; }
+  .lists-mast .ol-tools .ol-lbl { white-space: normal; }
 }
 
 /* ---- P9 Connected rows (spec section 4): the facts line's one link, "updated", "Used in" and "Made from" ---- */

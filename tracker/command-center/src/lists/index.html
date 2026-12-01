@@ -23,6 +23,11 @@
 <script src="../look.js"></script>
 <!--ol-header word="Lists" here="lists" home="../" href="./" label="Eveniunt Lists" cls="lists-mast" menu="static"-->
   <span class="status" id="status" role="status" aria-live="polite"></span>
+  <div class="lm-add" id="addbar" hidden>
+    <div class="ol-fld"><label class="ol-lbl" for="addq">Add an item</label><input id="addq" type="text" data-f="search" placeholder="Name of an item" autocomplete="off"></div>
+    <div class="ol-fld lm-amt"><label class="ol-lbl" for="addn">Amount to add</label><input id="addn" class="ol-fig" type="text" inputmode="numeric" data-f="addqty" value="1"></div>
+    <button class="ol-btn-2" type="button" data-act="addfirst">Add</button>
+  </div>
 <!--/ol-header-->
 
 <div class="lists-layout">
