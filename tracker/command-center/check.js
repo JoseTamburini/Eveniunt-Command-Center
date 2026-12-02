@@ -11479,6 +11479,64 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       void server;
     });
 
+    // ── C233 (batch H of the match-the-mock-ups work: Z1, a phone band cut the second line of a list name under the state blocks) On every phone width (320, 360, 412 and 700 px, dark; the real faces, no web fonts, a wider face and a taller face, as C231), in each band (To get, To craft, Wanted,
+    //    Your lists), the list name's text (the Range rects of its text, not only its box) lies inside the band and does not meet the state blocks, the figure, the kicker, the state line or the gear; it takes at most two lines; a name longer than two lines ends in an ellipsis (the
+    //    line clamp), its box is not scrolled past its height and the whole name is in the title attribute. Broken copies (real edited copies of the page): the earlier style (a name box whose layout reaches 12 px up over the blocks), the clamp removed, the title attribute removed. ──
+    await guard('C233', async () => {
+      const server = await start(PORT5), ck = {}, seen = {}, errs = [], det = {};
+      const idOf = (n) => +Object.keys(LD.items).filter((i) => LD.items[i][0] === n)[0];
+      const NAMES = ['Smithing, levels 50 to 70', 'Mmmmmmmmmm Wwwwwwwwwww Mmmmmmmmmm Wwwwwwwwwww Mmmmmmmmmm Www']; // the seed's name, and one of the 60 characters the name field takes, in the widest letters
+      const items = [[idOf('Darksteel Ore'), 36], [idOf('Darksteel Nugget'), 12], [idOf("Paladin's Mighty Levin Arms"), 1]];
+      ck.picked = items.every((i) => i[0] > 0) && NAMES[1].length === 60;
+      const meas = (page) => page.evaluate(() => {
+        const band = document.querySelector('.lhead, .lists-band'), h1 = band.querySelector('h1'), nm = band.querySelector('.lh-nm') || h1, bb = band.getBoundingClientRect();
+        const rects = (el) => { const r = document.createRange(); r.selectNodeContents(el); return [...r.getClientRects()].filter((q) => q.width > 0 && q.height > 0); };
+        const box = nm.getBoundingClientRect(), all = rects(nm), vis = all.filter((q) => q.top + q.height / 2 < box.bottom - 0.5), hid = all.length - vis.length; // a clamped line is laid out but not drawn: it lies below the name's box
+        const hit = (a, q) => a.left < q.right - 0.5 && a.right > q.left + 0.5 && a.top < q.bottom - 0.5 && a.bottom > q.top + 0.5;
+        const others = [];
+        band.querySelectorAll('.ol-sl-ans, .lh-huge > *').forEach((e) => { const q = e.getBoundingClientRect(); if (q.width > 0 && q.height > 0) others.push(['blocks/figure', q]); });
+        const gear = band.querySelector('.lh-name svg'); if (gear) others.push(['gear', gear.getBoundingClientRect()]);
+        band.querySelectorAll('.ol-kick, .kick, .lh-meta .state').forEach((e) => { if (e.getClientRects().length && !e.contains(nm)) rects(e).forEach((q) => others.push(['text', q])); });
+        const lines = new Set(vis.map((q) => Math.round(q.top / 4))).size, clamp = getComputedStyle(nm).webkitLineClamp;
+        const inBand = vis.length > 0 && vis.every((q) => q.left >= bb.left - 0.5 && q.right <= bb.right + 0.5 && q.top >= bb.top - 0.5 && q.bottom <= bb.bottom + 0.5);
+        const meetsWith = []; vis.forEach((q) => others.forEach((o) => { if (hit(q, o[1])) meetsWith.push(o[0] + ' ' + [o[1].left, o[1].top, o[1].right, o[1].bottom].map(Math.round).join(',') + ' vs ' + [q.left, q.top, q.right, q.bottom].map(Math.round).join(',')); })); const meets = meetsWith.length > 0;
+        const cutGlyph = vis.some((q) => q.top < box.top - 3 || q.bottom > box.bottom + 3); // a drawn line outside the name's own box is cut by it
+        const full = (h1.getAttribute('title') || '').length > 0 && (h1.getAttribute('title') === nm.textContent || h1.getAttribute('title') === h1.textContent.trim());
+                return { lines, hid, inBand, meets, meetsWith: meetsWith.slice(0, 2),  cutGlyph, clamp, scroll: nm.scrollHeight + '/' + nm.clientHeight, titled: full, text: nm.textContent.length, bandH: Math.round(bb.height) };
+      });
+      const okName = (m, kind) => { const sh = m.scroll.split('/').map(Number), base = m.inBand && !m.meets && !m.cutGlyph && m.lines >= 1 && m.lines <= 2;
+        return kind === 'long' ? base && m.hid > 0 && m.clamp === '2' && m.titled : kind === 'short' ? base && (m.hid > 0 ? m.clamp === '2' && m.titled : sh[0] <= sh[1] + 1) : base && m.hid === 0; }; // a name past two lines ends in the clamp (its title holds the whole name); a name of one or two lines is shown whole and its box is not scrolled (a wide face can push the seed name past two lines at 320 px: it then ends in the clamp the same way)
+      for (const faces of ['real', 'none', 'dejavu', 'loma']) for (const w of [320, 360, 412, 700]) {
+        const { c, page } = await dr1Page({ width: w, height: 800 }, 'dark', undefined, undefined, faces);
+        await lSeedLists(page, NAMES.map((n) => ({ name: n, charId: 'c1', items })));
+        const key = faces + w;
+        await page.waitForSelector('.list-card');
+        const home = await meas(page); det[key + ' home'] = home; ck[key + ' Your lists'] = okName(home, 'plain');
+        for (let li = 0; li < NAMES.length; li++) {
+          for (const tab of ['get', 'craft', 'wanted']) {
+            await lOpenList(page, NAMES[li].slice(0, 12), tab); await page.waitForTimeout(150);
+            const m = await meas(page); det[key + ' n' + li + ' ' + tab] = m; ck[key + ' name' + li + ' ' + tab] = okName(m, li === 1 ? 'long' : 'short');
+            if (faces === 'real' && w === 360 && li === 0 && tab === 'get') {
+              const sty = await page.addStyleTag({ content: '.lhead .lh-name { min-height: 40px !important; margin: -4px 0 -12px !important; padding: 0 !important; } .lhead .lh-nm { max-height: none !important; line-height: normal !important; }' });
+              await page.waitForTimeout(150); seen.brokenReach = okName(await meas(page), 'short') === false; await sty.evaluate((n) => n.remove());
+            }
+            if (faces === 'real' && w === 360 && li === 1 && tab === 'get') {
+              const sty = await page.addStyleTag({ content: '.lhead .lh-nm { -webkit-line-clamp: unset !important; line-clamp: unset !important; display: block !important; overflow: visible !important; max-height: none !important; }' });
+              await page.waitForTimeout(150); seen.brokenClamp = okName(await meas(page), 'long') === false; await sty.evaluate((n) => n.remove());
+              await page.evaluate(() => document.querySelector('.lhead h1').removeAttribute('title')); seen.brokenTitle = okName(await meas(page), 'long') === false;
+              await page.evaluate(() => window.__lists.reload()); await page.waitForSelector('.lhead');
+            }
+          }
+        }
+        errs.push(...real(c.errors)); await c.ctx.close();
+      }
+      ck.seenFailing = seen.brokenReach === true && seen.brokenClamp === true && seen.brokenTitle === true;
+      ck.noErrors = errs.filter((e) => !/\.woff2|ERR_FAILED/.test(e)).length === 0;
+      record('C233', 'Lists, a phone band never cuts or overlaps a list name (320, 360, 412 and 700 px dark; real faces, no web fonts, a wider and a taller face; To get, To craft, Wanted and Your lists; the seed name and one of 60 characters): the text of the name (its Range rects) lies inside the band and meets no state block, figure, kicker, state line or gear, takes at most two lines, a name past two lines ends in the line clamp with its box not scrolled and the whole name in the title attribute; each rule seen failing on an edited copy of the page (the earlier style, no clamp, no title)',
+        Object.values(ck).every(Boolean), { ck, seen, det, errors: errs });
+      void server;
+    });
+
     // ── C211 (P10) Three trade items in three currencies show three figures (Storm Seal, Allagan Tomestone of Poetics, Allagan Tomestone of Mathematics) under the answer band and on the "Currencies to earn" head, each the engine's figure and none a sum; a list without a trade shows none; at 1,440 and 360 px. ──
     await guard('C211', async () => {
       const server = await start(PORT5), ck = {}, seen = {}, errs = [];

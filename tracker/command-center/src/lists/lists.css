@@ -1065,3 +1065,9 @@
   .lm-rc-opt { padding-top: 6px; padding-bottom: 6px; }
   .lm-pick { margin-bottom: 4px; }
 }
+
+/* ---- batch H (Z1): a phone band's list name wraps to at most two lines and the band grows by that line; a longer name ends in an ellipsis (its title attribute holds the whole name) ---- */
+@media (max-width: 700px) {
+  .lhead .lh-name { min-height: 0; margin: -6px 0 -8px; padding: 8px 0; } /* H (Z1): the tap box is the name plus 8 px above and below (40 px for one line, more for two) and the layout follows the name, so the second line is never under the state blocks */
+  .lhead .lh-nm { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; line-height: 26px; max-height: 52px; } /* 26 px lines hold the face's own text box, so no part of a line reaches under the blocks or is clipped */
+}

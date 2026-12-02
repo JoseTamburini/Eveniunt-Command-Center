@@ -121,10 +121,15 @@ Marks: **I** = intended (an owner ruling or spec line is named); **V**, **W** = 
 - **Y3** resolved: from 701 px the picker's quiet link ends its note line; ingredients 14 px, option rows and the picker's bottom margin tighter. craft-pick 236 px (mock-up 234), wanted-pick 265 px (mock-up 266). A phone keeps the link on a line of its own.
 - **Y4** resolved: at 1440 a reduction row's Price is the last labelled line of the left column (the row is 221 px, mock-up 249).
 
-No new difference (Z list): none.
+## Z1, found by the orchestrator viewing the composites after batch G (resolved in batch H)
+
+- **Z1** resolved: on a phone the band's list name ("Smithing, levels 50 to 70" wraps to two lines at 360 px) was cut by the state blocks (wanted-360, craft-360, get-open-360, wanted-pick-360). The name now wraps to at most two lines and the band grows by that line (option 1; no smaller name, no ellipsis for names that fit two lines). A name longer than two lines (the field takes 60 characters) ends in an ellipsis and its whole text is in the title attribute and in List settings. Measured at 360 px with the real seed: first row 261 px (To get with the timed line, limit 330), 185 (To craft) and 181 (Wanted) under the masthead, limit 273 (P3a); at 320 px 267, 185 and 207. A wide face at 320 px can push the seed name past two lines; it then ends in the same ellipsis. Check C233 measures the text of the name in every band at 320, 360, 412 and 700 px in four face sets.
+
+No other new difference (Z list): none.
 
 ## Pictures
 
 lists, get, get-edit, get-open, get-timed, get-reduction, get-fish, craft, craft-pick, wanted and wanted-pick, each at 1440 and 360 (22 pictures, all re-shot after batch F and viewed beside their mock-ups). Differences by picture, besides I1 to I23:
 
-- All 22 pictures re-shot after batch G and viewed beside their mock-ups in scratchpad composites: none besides I1 to I23 (Y1 to Y4 are resolved).
+- After batch G the builder of that batch viewed 5 of the composites and the orchestrator viewed the other 17; none showed a difference besides I1 to I23, but the orchestrator's view found Z1 in four 360 pictures (see above).
+- Batch H re-shot all 11 pictures at 360 (lists, get, get-edit, get-open, get-timed, get-reduction, get-fish, craft, craft-pick, wanted, wanted-pick; the 1440 pictures are unchanged and were not re-shot into the repository) and rebuilt their composites in the session's scratch folder. The builder of batch H did not view them; the orchestrator will view them.
