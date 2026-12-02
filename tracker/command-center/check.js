@@ -11537,6 +11537,67 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       void server;
     });
 
+    // ── C234 (batch I of the match-the-mock-ups work: Z2, on a phone an opened reduction row's label "PLANNED AS" ran into its value) In every opened row of To get, To craft and Wanted (merchant, timed, fish, reduction, gather, craft with its recipe picker, wanted, must-craft wanted), at 320, 360, 412, 768 and
+    //    1,440 px, in the four face sets (as C231), every label of the drawer (each .cn-h) has the Range rects of its text inside its own column (the label column of its line, less a gap) and meeting no other text or control of the drawer. Broken copy (a real edited copy of the page): the earlier
+    //    style (an absolute label of one line in a 74 px column) must fail the same predicate on the reduction row. ──
+    await guard('C234', async () => {
+      const server = await start(PORT5), ck = {}, seen = {}, errs = [], det = {}, kinds = new Set();
+      const idOf = (n) => +Object.keys(LD.items).filter((i) => LD.items[i][0] === n)[0];
+      const ITEMS = [['Darksteel Ore', 36], ['Sungilt Aethersand', 30], ['Darksteel Nugget', 12], ["Paladin's Mighty Levin Arms", 1], ["Yugr'am Salmon", 1], ['Stalk of Ramie', 6], ['Crawler Silk', 2], ['Heartfelt Gift', 1, { make: true }], ['Heartfelt Gift Component', 3], ['Earth Cluster', 4]].map((x) => [idOf(x[0]), x[1], x[2]].filter((y) => y !== undefined));
+      ck.picked = ITEMS.every((i) => i[0] > 0);
+      const lab = (page) => page.evaluate(() => {
+        const li = document.querySelector('li.open'), d = li && li.querySelector('.drawer'); if (!d) return { none: true };
+        const rects = (n) => { const r = document.createRange(); r.selectNodeContents(n); return [...r.getClientRects()].filter((q) => q.width > 0.5 && q.height > 0.5); };
+        const texts = []; const tw = document.createTreeWalker(d, NodeFilter.SHOW_TEXT);
+        for (let n = tw.nextNode(); n; n = tw.nextNode()) { if (!n.textContent.trim() || !n.parentElement.getClientRects().length) continue; const cs = getComputedStyle(n.parentElement); if (cs.visibility === 'hidden') continue; const r = document.createRange(); r.selectNodeContents(n); [...r.getClientRects()].filter((q) => q.width > 0.5 && q.height > 0.5).forEach((q) => texts.push({ n, q })); }
+        const ctl = [...d.querySelectorAll('button, input, select, textarea, svg, img')].filter((e) => { const q = e.getBoundingClientRect(); return q.width > 0 && q.height > 0 && getComputedStyle(e).opacity !== '0' && !e.closest('.cn-h'); });
+        const hit = (a, b) => a.left < b.right - 0.5 && a.right > b.left + 0.5 && a.top < b.bottom - 0.5 && a.bottom > b.top + 0.5;
+        const out = [], labels = [...d.querySelectorAll('.cn-h')].filter((e) => e.getClientRects().length);
+        labels.forEach((L) => {
+          const par = L.closest('.conn') || L.parentElement, pr = par.getBoundingClientRect(), cs = getComputedStyle(par), pad = parseFloat(cs.paddingLeft) || 0, lr = rects(L), bad = [];
+          const colRight = pad > 0 ? pr.left + pad : L.getBoundingClientRect().right; // the label's column: the left padding the line reserves for it (or, where it reserves none, the label's own box)
+          lr.forEach((q) => { if (q.left < pr.left - 0.5 || q.right > colRight - 0.5) bad.push('outside column ' + Math.round(q.right) + ' > ' + Math.round(colRight)); });
+          texts.forEach((t) => { if (L.contains(t.n)) return; lr.forEach((q) => { if (hit({ left: q.left - 2, right: q.right + 2, top: q.top, bottom: q.bottom }, t.q)) bad.push('text ' + t.n.textContent.trim().slice(0, 16)); }); });
+          ctl.forEach((e) => { if (e.contains(L)) return; const eb = e.getBoundingClientRect(), ecs = getComputedStyle(e), eq = { left: eb.left + (parseFloat(ecs.paddingLeft) || 0), right: eb.right - (parseFloat(ecs.paddingRight) || 0), top: eb.top + (parseFloat(ecs.paddingTop) || 0), bottom: eb.bottom - (parseFloat(ecs.paddingBottom) || 0) }; /* a link's 40 px hit area is padding that lies over its neighbours by design (P2b); its drawn box is the content */ lr.forEach((q) => { if (hit(q, eq)) bad.push('control ' + (e.getAttribute('data-act') || e.tagName) + ' ' + [eq.left, eq.top, eq.right, eq.bottom].map(Math.round) + ' vs ' + [q.left, q.top, q.right, q.bottom].map(Math.round)); }); });
+          out.push({ t: L.textContent.trim(), lines: new Set(lr.map((q) => Math.round(q.top / 4))).size, bad: bad.slice(0, 2) });
+        });
+        return { n: labels.length, bad: out.filter((o) => o.bad.length), words: out.map((o) => o.t), h: Math.round(li.getBoundingClientRect().height) };
+      });
+      const okLab = (m) => !m.none && m.bad.length === 0; // a row with no label has nothing to meet; labelled rows are counted below
+      const tallest = {};
+      for (const faces of ['real', 'none', 'dejavu', 'loma']) for (const w of [320, 360, 412, 768, 1440]) {
+        const { c, page } = await dr1Page({ width: w, height: 900 }, 'dark', undefined, undefined, faces);
+        await lSeedLists(page, [{ name: 'Mine', charId: 'c1', items: ITEMS }]);
+        const key = faces + w, bads = [];
+        await page.waitForSelector('.list-card');
+        let tot = 0, labelled = 0;
+        for (const tab of ['get', 'craft', 'wanted']) {
+          await lOpenList(page, 'Mine', tab); await lOpenAll(page); await page.waitForTimeout(200);
+          const n = await page.locator('.lines li.get-row, .lines li.craft-row, .lines li.wanted-row').count();
+          for (let i = 0; i < n; i++) {
+            const row = page.locator('.lines li.get-row, .lines li.craft-row, .lines li.wanted-row').nth(i);
+            await row.scrollIntoViewIfNeeded(); await lOpen(row); await page.waitForTimeout(120);
+            const m = await lab(page); tot++; if (m.n > 0) labelled++; m.words && m.words.forEach((x) => kinds.add(x));
+            if (w === 360 && faces === 'real') tallest[tab] = Math.max(tallest[tab] || 0, m.h || 0);
+            if (!okLab(m)) bads.push(tab + ' ' + i + ' ' + JSON.stringify(m.bad || m).slice(0, 200));
+            if (faces === 'real' && w === 360 && tab === 'get' && m.words && m.words.includes('Planned as') && !seen.brokenOld) {
+              const sty = await page.addStyleTag({ content: '.drawer .conn { float: none !important; display: block !important; padding-left: 74px !important; } .drawer .conn .cn-h { position: absolute !important; left: 0; top: 0; float: none !important; width: auto !important; max-width: none !important; white-space: nowrap !important; margin: 0 !important; }' });
+              await page.waitForTimeout(120); seen.brokenOld = okLab(await lab(page)) === false; await sty.evaluate((x) => x.remove());
+            }
+            await page.evaluate(() => { const o = document.querySelector('li.open [data-act=row]'); if (o && o.getAttribute('aria-expanded') === 'true') o.click(); }); await page.waitForTimeout(60);
+          }
+        }
+        det[key] = { rows: tot, labelled, bad: bads.slice(0, 3), nBad: bads.length }; ck[key] = labelled >= 20 && bads.length === 0;
+        errs.push(...real(c.errors)); await c.ctx.close();
+      }
+      ck.kinds = ['Planned as', 'Price', 'Opens'].every((k) => [...kinds].some((x) => x.toLowerCase() === k.toLowerCase()));
+      ck.seenFailing = seen.brokenOld === true;
+      ck.noErrors = errs.filter((e) => !/\.woff2|ERR_FAILED/.test(e)).length === 0;
+      record('C234', 'Lists, no label of an opened row meets its value (every row of To get, To craft and Wanted opened in turn, at 320, 360, 412, 768 and 1,440 px, real faces, no web fonts, a wider and a taller face): each label\'s text (its Range rects) lies inside its label column and meets no other text or control of the drawer; the earlier style (one line in a 74 px column) seen failing',
+        Object.values(ck).every(Boolean), { ck, seen, det, kinds: [...kinds], tallest, errors: errs });
+      void server;
+    });
+
     // ── C211 (P10) Three trade items in three currencies show three figures (Storm Seal, Allagan Tomestone of Poetics, Allagan Tomestone of Mathematics) under the answer band and on the "Currencies to earn" head, each the engine's figure and none a sum; a list without a trade shows none; at 1,440 and 360 px. ──
     await guard('C211', async () => {
       const server = await start(PORT5), ck = {}, seen = {}, errs = [];
