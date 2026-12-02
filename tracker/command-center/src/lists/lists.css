@@ -512,14 +512,9 @@
 .lr[data-st="act"] { background: var(--w); box-shadow: inset 0 0 0 2px var(--g); }
 .lr[data-st="act"], .lr[data-st="done"], .lr.done { --ink-2: var(--ink); } /* V1 fallback: the second ink is not proven on a wash, ink is (7:1) */
 .lr[data-st="done"] { background: var(--w); }
-.lr[data-have="some"]::after { content: ""; position: absolute; left: 88px; right: 0; bottom: 0; height: 4px; pointer-events: none; background: linear-gradient(var(--g), var(--g)) 0 100% / calc(var(--p) * 100%) 4px no-repeat, linear-gradient(var(--rule), var(--rule)) 0 100% / 100% 2px no-repeat; }
-.lr[data-have="some"] .stepper .fld { background: var(--w); }
-.lr[data-have="some"] .stepper .fld small { color: var(--ink); }
+/* F (X2): a row with part of its amount held has no progress line and no tint on its have box (the box with "of N" says it, as drawn); data-have and --p stay on the row */
 .lr[data-st="act"] .lbtn-r { color: var(--ink); border-color: var(--g); padding-bottom: 5px; background: linear-gradient(var(--f), var(--f)) 0 100% / 100% 5px no-repeat; }
 .lr[data-st="act"] .lbtn-r:hover, .lr[data-st="act"] .btn.lbtn-r:hover { color: var(--ink); background: linear-gradient(var(--hi), var(--hi)) 0 0 / 100% 100% no-repeat, linear-gradient(var(--f), var(--f)) 0 100% / 100% 5px no-repeat; }
-@media (max-width: 700px) {
-  .lr[data-have="some"]::after { left: 64px; }
-}
 
 /* ---- look B (docs/design-rules.md C6 to C8, T7, K9, P3a, P3b; docs/lists-rebuild-spec.md sections 6 and 12): the answer band, book chapters, one ledger per section,
    state blocks. Layout only: the shared parts (ol-slab, ol-chap, ol-sb, the state roles) come from one-look.css and are never restyled here (M6). ---- */
@@ -527,7 +522,7 @@
 .lists-main > .lscrim, .lists-main > .lsheet { position: fixed; }
 
 /* the answer band: id, one huge figure, the totals as state blocks */
-.lhead .ol-sl-id, .lists-band .ol-sl-id { flex: 1 1 0; min-width: 0; }
+.lhead .ol-sl-id, .lists-band .ol-sl-id { flex: 0 1 auto; min-width: 0; } /* F (X1): the title block is as wide as its words, so the figure's column follows it (the band spreads the three, as drawn) */
 .lhead h1, .lists-band h1 { overflow-wrap: anywhere; white-space: normal; }
 .lhead .lh-name { display: inline-flex; align-items: center; gap: 10px; max-width: 100%; min-height: 40px; padding: 0; background: none; border: 0; border-radius: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .lhead .lh-name svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; opacity: .85; }
@@ -540,7 +535,7 @@
 .lhead .state .lk { color: var(--on-slab); margin-right: 14px; font-size: 13px; }
 .lhead .state .gdv .fig { font: 600 13px/1.4 var(--f-data); }
 .lh-acts { display: flex; flex-wrap: wrap; gap: 10px; }
-.lh-huge { display: grid; gap: 2px; flex: 0 1 auto; min-width: 0; margin-right: 40px; }
+.lh-huge { display: grid; gap: 2px; flex: 0 1 auto; min-width: 0; margin-right: 0; }
 .lh-huge > b { font: 900 96px/.82 var(--f-disp); letter-spacing: .02em; color: var(--on-slab); white-space: nowrap; }
 .lh-huge > small { margin-top: 8px; font: 700 11px/1.2 var(--f-body); letter-spacing: .12em; text-transform: uppercase; color: var(--on-slab-2); }
 .lh-ans { display: flex; flex-direction: column; align-self: stretch; flex: none; margin: calc(-1 * var(--s4)) calc(-1 * var(--s5)) calc(-1 * var(--s4)) 0; }
@@ -898,7 +893,6 @@
 @media (min-width: 701px) { .lr .hv { gap: 12px; } .lr .hv .of { flex: none; width: 64px; } } /* V3: "of N" has one width, so the box lines up from row to row; room between "Have" and the box */
 .lr .hv .of .ol-fig { font-size: 15px; color: var(--ink); }
 .lr .hv .stepper .fld { width: 64px; background: var(--paper); border-left: 2px solid var(--ink); border-right: 2px solid var(--ink); }
-.lr[data-have="some"] .hv .stepper .fld { background: var(--w); }
 .lists-main .lr .hv .stepper .fld input { font-size: 17px; height: 100%; min-height: 40px; }
 .lr .st-col .prog { width: 168px; }
 .lines .lr .who .nm { font: 600 17px/1.25 var(--f-serif); }
@@ -1029,4 +1023,21 @@
   .lcard .mid p { font-size: 12px; }
   .ltab .tl { font-size: 12px; letter-spacing: .02em; } /* the bottom bar's words, 12 px as drawn */
   .lh-ans .ol-sl-ans.ol-blocks .ol-sb { height: 50px; } /* W18: the phone band's blocks are 50 px high, as drawn */
+}
+
+/* ---- batch F (X3, X11): the opened row's two columns and a phone's craft rows ---- */
+@media (max-width: 700px) {
+  .who .l2 .jicon.jf { width: 14px; height: 14px; vertical-align: -2px; } /* F (X11): the small job icon does not make the facts line taller than its text, so a craft row of a two-line name and two lines of facts is 64 px as drawn */
+  .lines .craft-row .lr .who, .lines .wanted-row .lr .who { padding-top: 0; padding-bottom: 0; }
+}
+
+.lcard .lmade { white-space: nowrap; } /* F (X14): "made 2 Dec" never wraps */
+@media (min-width: 701px) {
+  .drawer { padding-top: 8px; padding-bottom: 6px; } /* F (X3): a timed or fish row opened at 1,440 px is about 210 px, as drawn (212 and 207) */
+  .drawer .alarm-sw { min-height: 28px; }
+  .drawer .conn.alarm { margin-bottom: 4px; }
+}
+@media (max-width: 700px) {
+  .drawer .lm-acts { column-gap: 4px; } /* F (X3): "Hide position", "N more spots" and "More for this item" fit one 40 px line on 360 px */
+  .drawer .lm-acts .lbtn-o { padding-left: 10px; padding-right: 10px; }
 }

@@ -705,10 +705,22 @@
   function usesCap() { return 3; }
   // "Used in" and "Made from" of the opened row: each entry a text link with its figures and state
   // P10: the price of a row that is not a market row (a market row says its own), in the opened row: "Price: 120 gil before tax, North America (cheapest on Maduin), fetched 14:02"
+  // F (X5): the opened row says "817 gil, 22 min ago" (the figure bold); the before-tax text, the region, the cheapest world and the fetch time are the "Price details" line in the fold
+  function agoText(seen, now) {
+    var m = Math.max(0, Math.floor((now - seen) / 60000)), h = Math.floor(m / 60), d = Math.floor(h / 24);
+    return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : h < 48 ? h + ' h ago' : d + ' days ago';
+  }
+  function priceShort(pi, now) { return pi.gil && !pi.kept && pi.seen ? figHtml(pi.gil) + ' gil, ' + agoText(pi.seen, now) : null; } // a failed fetch keeps its full sentence in the row
+  function priceDetails(ln) {
+    if (ln.quality === 'hq') return '';
+    var pi = priceInfo(ln.item, Date.now(), ln.quality);
+    return priceShort(pi, Date.now()) ? '<p class="why conn price-details" data-price="' + pi.gil + '"><span class="cn-h">Price details</span> ' + esc(pi.text) + '</p>' : '';
+  }
+  function priceText(ln, now) { var pi = priceInfo(ln.item, now, ln.quality), sh = priceShort(pi, now); return sh === null ? esc(pi.text) : sh; }
   function priceOpen(ln) {
     if (ln.by === 'market' || isEarn(ln) || !(itemFlags(ln.item) & 1)) return '';
     var pi = priceInfo(ln.item, Date.now(), ln.quality);
-    return '<p class="why conn price-open" data-price="' + (pi.gil || '') + '"><span class="cn-h">Price</span> ' + esc(pi.text) + '</p>';
+    return '<p class="why conn price-open" data-price="' + (pi.gil || '') + '"><span class="cn-h">Price</span> ' + priceText(ln, Date.now()) + '</p>';
   }
   // #543 (docs/lists-research.md): a merchant who sells the item for gil for less than its materials cost. The merchant price is exact; a material costs what its cheapest
   // merchant asks, else its cheapest market listing; one material without a price and no line is said (never a guess).
@@ -824,9 +836,9 @@
     if (f.time && f.time.length === 2) out.push(['Time', pad2(f.time[0]) + ':00 to ' + pad2(f.time[1]) + ':00 Eorzea time']);
     var wn = DATA.weatherNames || {}, w = (f.weather || []).map(function (i) { return wn[i]; }).filter(Boolean), a = (f.after || []).map(function (i) { return wn[i]; }).filter(Boolean);
     if (w.length) out.push(['Weather', listWords(w) + (a.length ? ', after ' + listWords(a) : '')]);
+    var h = hookWords(f.hook); if (h) out.push(['Hookset', h]); // F (X8): Hookset before Bait, as drawn
     var bn = DATA.baitNames || {}, b = (f.bait || []).map(function (i) { return bn[i] || itemName(i); });
     if (b.length) out.push(['Bait', listWords(b.slice(0, 4)) + (b.length > 4 ? ' and ' + (b.length - 4) + ' more' : '')]);
-    var h = hookWords(f.hook); if (h) out.push(['Hookset', h]);
     if (SHADOW[f.shadow] || SPEED[f.speed]) out.push(['Shadow', [SHADOW[f.shadow] ? SHADOW[f.shadow] + ' shadow' : '', SPEED[f.speed] ? SPEED[f.speed] + ' swimmer' : ''].filter(Boolean).join(', ')]);
     return out;
   }
@@ -882,17 +894,22 @@
     var on = posOn(key, ln);
     return rb(on ? 'Hide position' : 'Show position', 'pos', ' data-k="' + esc(key) + '" aria-expanded="' + (on ? 'true' : 'false') + '"', 'lbtn-o'); // V9: a bordered button, as drawn
   }
+  function posAe(pt) { return pt.ae ? 'Aetheryte ' + esc(pt.ae.name) + ' <span class="src-d">(' + pt.ae.x + ', ' + pt.ae.y + ')</span>' : '<span class="src-d">No aetheryte known for this zone</span>'; }
+  // F (X4): while the grid is closed, the position (and its aetheryte) is a line of the fold ("More for this item"), not of the row
+  function posLine(V, key, ln, cs) {
+    var pt = positionOf(V, ln, cs);
+    if (!pt || posOn(key, ln)) return '';
+    return '<p class="why conn posline" data-pos="' + esc(pt.zone) + '"><span class="cn-h">' + (pt.who === 'Spot' ? 'Spot' : 'Position') + '</span> ' + (pt.who === 'Spot' ? '' : esc(pt.who) + ' ') + '<b class="ol-fig">' + pt.x + ', ' + pt.y + '</b> in ' + esc(pt.zone) + ' <span class="src-d">·</span> ' + posAe(pt) + '</p>';
+  }
+  // F (X3): the grid's explanation is a line of the fold
+  function gridNote(V, key, ln, cs) { return positionOf(V, ln, cs) && posOn(key, ln) ? '<p class="fine grid-note">The grid is drawn from the zone\'s map coordinates, not a picture of the map.</p>' : ''; }
   function positionBlock(V, key, ln, cs, acts) {
     var pt = positionOf(V, ln, cs);
     if (!pt) return '';
-    var ae = pt.ae ? 'Aetheryte ' + esc(pt.ae.name) + ' <span class="src-d">(' + pt.ae.x + ', ' + pt.ae.y + ')</span>' : '<span class="src-d">No aetheryte known for this zone</span>';
-    if (!posOn(key, ln)) {
-      // a phone's opened row is at its 360 px budget: the position is behind "Show position" there (it is not connected content); from 701 px it is a line of the row
-      if (NARROW.matches) return '';
-      return '<p class="why conn posline" data-pos="' + esc(pt.zone) + '"><span class="cn-h">' + (pt.who === 'Spot' ? 'Spot' : 'Position') + '</span> ' + (pt.who === 'Spot' ? '' : esc(pt.who) + ' ') + '<b class="ol-fig">' + pt.x + ', ' + pt.y + '</b> in ' + esc(pt.zone) + ' <span class="src-d">·</span> ' + ae + '</p>';
-    }
+    var ae = posAe(pt);
+    if (!posOn(key, ln)) return ''; // F (X4): the position line (where the grid is closed) is in the fold, see posLine
     return '<div class="posbox" data-pos="' + esc(pt.zone) + '">' + gridSvg(pt) + '<div class="pos-txt"><span class="pos-t">' + (pt.who === 'Spot' ? 'Spot' : esc(pt.who)) + ' <b class="ol-fig">' + pt.x + ', ' + pt.y + '</b> in ' + esc(pt.zone) + '</span><span class="pos-t">' + ae + '</span>' +
-      '<span class="pos-t src-d">The grid is drawn from the zone\'s map coordinates, not a picture of the map.</span>' + (acts ? '<p class="acts-row lm-acts">' + acts + '</p>' : '') + '</div></div>'; // E1 (V11): from 701 px the row's buttons stand under the text, beside the grid, as drawn
+      (acts ? '<p class="acts-row lm-acts">' + acts + '</p>' : '') + '</div></div>'; // E1 (V11): from 701 px the row's buttons stand under the text, beside the grid, as drawn
   }
   // Q6: the scrip (or other) trade of a reduced item, one tap away
   function tradeAlt(V, ln) {
@@ -908,7 +925,7 @@
     var off = ln.offer; if ((ln.by !== 'vendor' && ln.by !== 'trade') || !off) return '';
     var npc = ln.by === 'vendor' ? shownNpc(V, ln) : off.npc, sl = seller(npc), n = DATA.npcs && DATA.npcs[npc], pos = n && (n[2] > 0 || n[3] > 0), list = (ln.by === 'vendor' && DATA.sellers && DATA.sellers[ln.item]) || [];
     var price = ln.by === 'vendor' ? (off.gives === 1 ? gilFig(off.cur[0][1]) + ' each' : off.gives + ' for ' + gilFig(off.cur[0][1])) : esc(curText(off.cur) + (off.gives === 1 ? ' each' : ' for ' + off.gives)); // V18: the price and the position are figures, as drawn
-    return '<p class="why conn buy"><span class="cn-h">Buy</span> ' + esc(sl.name) + (sl.zone ? ', ' + esc(sl.zone) + (pos ? ' ' + figHtml(+n[2] + ',') + ' ' + figHtml(+n[3]) : '') : '') + ' · ' + price + ' · ' + x.trades + ' purchase' + (x.trades === 1 ? '' : 's') + (list.length > 1 ? ' · ' + (list.length - 1) + ' more seller' + (list.length === 2 ? '' : 's') : '') + '</p>';
+    return '<p class="why conn buy"><span class="cn-h">Buy</span> ' + esc(sl.name) + (sl.zone ? ', ' + esc(sl.zone) + (pos ? ' ' + figHtml(+n[2] + ',') + ' ' + figHtml(+n[3]) : '') : '') + ' · ' + price + (list.length > 1 ? ' · ' + (list.length - 1) + ' more seller' + (list.length === 2 ? '' : 's') : '') + '</p>';
   }
   // ---- time: the countdown is the row's window text (it moves on the 15-second tick); the line at the top of To get; the alarm ----
   var ALARM = { open: {}, fired: [] };
@@ -940,7 +957,7 @@
     if (!ws.length) return '';
     ws.sort(function (a, b) { return (a.w.open ? 0 : 1) - (b.w.open ? 0 : 1) || (a.w.open ? a.w.closesAt - b.w.closesAt : a.w.opensAt - b.w.opensAt) || (a.e.name < b.e.name ? -1 : 1); });
     var one = function (r) { return '<span class="lt-e" data-item="' + r.e.item + '">' + goLink(r.e.name, r.e.key, 'get', 'fact') + ' ' + (r.w.open ? 'open, closes in ' + esc(realDur(r.w.closesAt - now)) : 'opens in ' + esc(realDur(r.w.opensAt - now))) + '</span>'; };
-    var cap = NARROW.matches ? 2 : 3, show = ws.slice(0, cap), more = ws.length - show.length; // a phone shows two (its first row stays within 330 px, P3b)
+    var cap = NARROW.matches ? 1 : 3, show = ws.slice(0, cap), more = ws.length - show.length; // F (X9): a phone shows one name and "+N" on one line, as drawn (about 52 px; P3b stands); the others are the rows' own countdowns
     return '<p class="lists-timed" role="group" aria-label="Timed now and next" data-n="' + ws.length + '"><span class="lt-lab">Timed now and next</span><span class="lt-txt">' + show.map(one).join('<span class="lt-sep" aria-hidden="true"> · </span>') + (more > 0 ? '<span class="lt-more"> · +' + more + '</span>' : '') + '</span><span class="lt-clk">Eorzea ' + etClock(now) + '</span></p>';
   }
   // P2 (360 px opened rows): the one place a source is folded. A phone's opened row that is past its budget with its sources shows the first of each kind and "and N more"
@@ -1088,7 +1105,7 @@
     if (cs && cs.index) sp = [cs.spot].concat(sp.slice(0, cs.index), sp.slice(cs.index + 1)); // the shown spot first; every spot stays listed
     // W12: while the others are folded, a shown spot that the grid or the "Spot" line already places is not named again (its level and zone are in the facts line); what the line alone gives (a requirement, a hidden item) and the link to the others stay
     if (!all && cs && positionOf(V, ln, cs)) {
-      var xo = spotExtras(sp[0], now, true), lko = plink || (NARROW.matches && spotsLink(ln)) || '';
+      var xo = spotExtras(sp[0], now, true), lko = plink || (NARROW.matches && !posOn(ln.key, ln) && spotsLink(ln)) || ''; // F (X3): with the grid open a phone's "N more spots" stands with the buttons, not between the facts
       if (xo) return '<ul class="spots"><li><span><span class="sx">' + esc(xo) + '</span>' + (lko ? ' <span class="pos-lk">' + lko + '</span>' : '') + '</span></li></ul>';
       return lko ? '<p class="why conn spots-lk"><span class="pos-lk">' + lko + '</span></p>' : '';
     }
@@ -1218,12 +1235,13 @@
       drawer: function () {
         var pl = positionLink(V, key, ln, cs), phone = NARROW.matches, rest = vt || cs ? reasonRest(V, ln, x) : '', canAll = !outside && !covered;
         var red = ln.by === 'gather' && !ln.node && reduceOf(ln.item).length > 0; // E1 (W14): a reduction row reads Planned as, Reduce, Or trade, Used in, Price, as drawn
-        var left = (tm ? opensLine(ln, now, tm) : '') + alarmBlock(ln, tm) + (vt || cs ? '' : reasonOf(V, ln, x)) + (red ? sourcesHtml(V, key, ln) : '') + tradeAlt(V, ln) + fishSpotLine(cs) + fishHtml(ln) + (ln.by === 'gather' ? spotsBlock(V, ln, cs, '') : '') + connectHtml(V, key, V.sums) + buyLine(V, ln, x);
-        var right = priceOpen(ln) + (ln.by === 'market' ? '<p class="why">' + esc(priceInfo(ln.item, now, ln.quality).text) + (ln.quality === 'hq' ? '. The market service gives the price of the ordinary item only, so none is shown or added to the subtotal.' : '') + '</p>' : '') + (red ? '' : sourcesHtml(V, key, ln)) + (phone ? '' : cheaperLine(ln));
-        var fold = itemFold('m|' + key, rest + reduceDetail(V, ln) + (phone ? cheaperLine(ln) : '') + (tm && phone ? '<p class="fine al-fine">The alarm tones and flashes on this device only, while Lists is open.</p>' : '') + wayBlock(V, ln, hqBlock(V, ln)) + wayActs(V, ln, '', ''));
-        var prim = (canAll && !phone ? rb('Have all', 'haveall', ' data-n="' + x.short + '"', 'lbtn-p') : '') + pl + tradeBtn(ln) + (ln.by === 'gather' && !phone ? spotsLink(ln) : '');
-        // E1 (V11): from 701 px the buttons end the right column, under the position text and beside the grid when the grid is drawn (as in the mock-ups); a phone keeps its own line
+        // F (X3): from 701 px a row with its grid open has Opens, Alarm, the fish's facts, Used in, Price and Voyage in the left column and only the grid (with the spot, the aetheryte and the buttons) in the right, as drawn
         var inPos = !phone && !!positionOf(V, ln, cs) && posOn(key, ln);
+        var left = (tm ? opensLine(ln, now, tm) : '') + alarmBlock(ln, tm) + (vt || cs ? '' : reasonOf(V, ln, x)) + (red ? sourcesHtml(V, key, ln) : '') + tradeAlt(V, ln) + fishSpotLine(cs) + fishHtml(ln) + (ln.by === 'gather' ? spotsBlock(V, ln, cs, '') : '') + connectHtml(V, key, V.sums) + buyLine(V, ln, x) + (inPos ? priceOpen(ln) + (red ? '' : sourcesHtml(V, key, ln)) : '');
+        var right = inPos ? '' : priceOpen(ln) + (ln.by === 'market' ? '<p class="why conn price-open" data-price="' + (priceInfo(ln.item, now, ln.quality).gil || '') + '"><span class="cn-h">Price</span> ' + priceText(ln, now) + (ln.quality === 'hq' ? '. The market service gives the price of the ordinary item only, so none is shown or added to the subtotal.' : '') + '</p>' : '') + (red ? '' : sourcesHtml(V, key, ln));
+        var fold = itemFold('m|' + key, rest + reduceDetail(V, ln) + cheaperLine(ln) + priceDetails(ln) + posLine(V, key, ln, cs) + gridNote(V, key, ln, cs) + (tm && phone ? '<p class="fine al-fine">The alarm tones and flashes on this device only, while Lists is open.</p>' : '') + wayBlock(V, ln, hqBlock(V, ln)) + wayActs(V, ln, '', ''));
+        var prim = (canAll && !phone ? rb('Have all', 'haveall', ' data-n="' + x.short + '"', 'lbtn-p') : '') + pl + tradeBtn(ln) + (ln.by === 'gather' && (!phone || (!!positionOf(V, ln, cs) && posOn(key, ln))) ? spotsLink(ln) : '');
+        // E1 (V11): from 701 px the buttons end the right column, under the position text and beside the grid when the grid is drawn (as in the mock-ups); a phone keeps its own line
         right += positionBlock(V, key, ln, cs, inPos ? prim + fold.link : '');
         return drawerHtml({ left: left, right: right, mid: stepperBlock(name, typed, q, canAll ? rb('Have all', 'haveall', ' data-n="' + x.short + '"', 'lbtn-p') : ''), fold: fold, prim: prim, deskActs: phone ? '' : inPos ? 'in' : 'right' });
       } });
@@ -1258,7 +1276,7 @@
     rs.forEach(function (r) { byId[r.id] = r; });
     return '<div class="lm-pick" role="radiogroup" aria-label="Recipe for ' + esc(itemName(item)) + '" data-rk="' + esc(rk) + '"><h3 class="lm-h3">' + n + ' recipes. ' + (chosen ? 'You chose one; it is counted for this item.' : 'You choose; until you do, the lowest level is used.') + '</h3><div class="lm-rc-list' + (n > 3 ? ' many' : '') + '">' +
       rs.map(function (r, i) {
-        return '<label class="lm-rc-opt' + (r.id === cur ? ' lm-on' : '') + '"><input type="radio" name="rc-' + esc(rk) + '" data-f="recipe" value="' + r.id + '"' + (r.id === cur ? ' checked' : '') + '><span class="lm-rc-who">' + jobImg(JOBS[r.job], false, 'jd') + '<b>' + esc(JOBS[r.job] || 'A crafter') + '</b> level ' + r.level + (r.yield > 1 ? ', makes ' + r.yield : '') + (i === 0 ? ' <span class="lm-st">default</span>' : '') + '</span>' +
+        return '<label class="lm-rc-opt' + (r.id === cur ? ' lm-on' : '') + '"><input type="radio" name="rc-' + esc(rk) + '" data-f="recipe" value="' + r.id + '"' + (r.id === cur ? ' checked' : '') + '><span class="lm-rc-who"><b>' + esc(JOBS[r.job] || 'A crafter') + '</b> level ' + r.level + (r.yield > 1 ? ', makes ' + r.yield : '') + (i === 0 ? ' <span class="lm-st">default</span>' : '') + '</span>' +
           '<span class="lm-rc-ing">' + esc(r.ingredients.map(function (g) { return itemName(g[0]) + ' ×' + g[1]; }).join(', ')) + '</span>' +
           (r.same.length ? '<span class="lm-rc-same">Same ingredients as ' + esc(r.same.map(function (id) { return nm(byId[id]); }).join(' and ')) + '</span>' : '') + '</label>';
       }).join('') + '</div><p class="fine lm-pick-hint">The choice is kept for this item on every list, and the whole list updates at once.</p></div>';
@@ -1444,8 +1462,8 @@
   // o: num, id (a section that folds has a toggle), label, titleHtml, open, n, role, word, instr (the screen's key, on the first chapter only)
   function chapHtml(o) {
     var toggle = !!o.id, title = toggle ? '<button type="button" class="sec-toggle" data-act="sec" data-sec="' + o.id + '" aria-expanded="' + (o.open ? 'true' : 'false') + '"><span class="sec-title">' + esc(o.label) + '</span><span class="count sr">' + o.n + '</span></button>' : o.titleHtml;
-    return '<div class="ol-chap' + (toggle && !o.open ? ' ol-closed' : '') + '"><span class="ol-num" aria-hidden="true">' + (toggle && !o.open ? CHEV_B + ' ' : '') + roman(o.num) + '</span><div class="ol-ct"><h2 class="gsec-h">' + title + '</h2>' + (o.instr ? '<p class="ol-sub">' + esc(INSTR[o.instr]) + '</p>' : '') + (o.sub || '') + '</div>' +
-      '<div class="ol-sum"' + (toggle ? ' aria-hidden="true"' : '') + '>' + (o.role ? sbHtml(o.role, o.n, o.word, { sm: true, outline: o.outline, wcls: o.wcls }) : '') + '</div></div>' + (o.instr ? '<p class="lists-instr">' + esc(INSTR[o.instr]) + '</p>' : '');
+    return '<div class="ol-chap' + (toggle && !o.open ? ' ol-closed' : '') + '"><span class="ol-num" aria-hidden="true">' + (toggle && !o.open ? CHEV_B + ' ' : '') + roman(o.num) + '</span><div class="ol-ct"><h2 class="gsec-h">' + title + '</h2>' + (o.instr ? '<p class="ol-sub">' + esc(INSTR[o.instr]) + '</p>' + (o.instr === 'home' ? '' : '<p class="lists-instr">' + esc(INSTR[o.instr]) + '</p>') : '') + (o.sub || '') + '</div>' +
+      '<div class="ol-sum"' + (toggle ? ' aria-hidden="true"' : '') + '>' + (o.role ? sbHtml(o.role, o.n, o.word, { sm: true, outline: o.outline, wcls: o.wcls }) : '') + '</div></div>'; // F (X10): on a phone the instruction stands in the title column under the heading, beside the numeral, as drawn (it was a line under the whole head)
   }
   // one ledger: rows touching, dashed between them; the first row is marked so that its top rule is dropped
   function ledgerHtml(rows, cls) { return '<ul class="lines ledger' + (cls ? ' ' + cls : '') + '">' + rows.replace(/<li class="(line-row|wanted-row|left-row|log-row)/, '<li class="lfirst $1') + '</ul>'; }
@@ -1517,12 +1535,10 @@
       h1 = '<button type="button" class="lh-name" data-act="settings" aria-haspopup="dialog" aria-label="List settings for ' + esc(name) + '" aria-expanded="' + (SH.view.sheet === 'settings' ? 'true' : 'false') + '"><span class="lh-nm">' + esc(name) + '</span>' + svg(ICO.gear, 20) + '</button>';
       stateParts.push(lead);
       if (SH.view.hide) stateParts.push('completed hidden');
-      stateParts.push('prices: ' + esc(place));
     }
     // R6: the game-data version the plan is built on ("7.57h1", the first word of the data's stamp), last in the state line
-    var gdv = String(DATA.stamp || '').split(' ')[0];
-    if (gdv) stateParts.push('<span class="gdv">game data <span class="fig">' + esc(gdv) + '</span></span>');
-    return '<section class="ol-slab lhead' + (o.combined ? ' combined' : '') + '"><div class="ol-sl-id"><p class="ol-kick kick">' + kick + '</p><h1 title="' + esc(name) + '"' + (o.combined ? '' : ' aria-label="' + esc(name) + '"') + '>' + h1 + '</h1><div class="lh-meta"><p class="state">' + stateParts.join(o.combined ? ' ' : ' · ') + '</p></div></div>' +
+    var gdv = String(DATA.stamp || '').split(' ')[0], stTitle = nW + ' wanted item' + (nW === 1 ? '' : 's') + ' · ' + who + ' · prices: ' + place + (gdv ? ' · game data ' + gdv : ''); // F (X1): the line is short, as drawn; the prices region and the game-data version are in its title (and in List settings)
+    return '<section class="ol-slab lhead' + (o.combined ? ' combined' : '') + '"><div class="ol-sl-id"><p class="ol-kick kick">' + kick + '</p><h1 title="' + esc(name) + '"' + (o.combined ? '' : ' aria-label="' + esc(name) + '"') + '>' + h1 + '</h1><div class="lh-meta"><p class="state" title="' + esc(stTitle) + '">' + stateParts.join(o.combined ? ' ' : ' · ') + '</p></div></div>' +
       '<div class="lh-huge"><b>' + o.huge[0] + '</b><small>' + o.huge[1] + '</small></div>' +
       '<div class="lh-ans"><div class="ol-sl-ans ol-blocks tallies lists-totals" role="group" aria-label="' + esc(o.huge[1]) + ' on ' + esc(name) + '" data-get="' + f.get + '" data-craft="' + f.craft + '">' + bandBlocks(V, o) + '</div></div></section>';
   }
@@ -1538,7 +1554,7 @@
       '<div class="lfield"><span>Steps</span>' + (sids.length ? '<div class="stepname">' + sids.map(function (s) { return '<div>' + esc(steps[s].name) + '</div>'; }).join('') + '</div>' : '') +
       (sids.length ? '<p class="fine steps-note">A step’s figures are its share of ' + esc(V.char) + '’s plan and can move between steps and lists; the totals for ' + esc(V.char) + ' never go up when you remove something.</p>' : '') + '<div class="add-step"><label class="lfield"><span>New step</span><input type="text" data-f="stepname" maxlength="60" value="' + esc(draftOf('stepname')) + '"></label>' + '<button type="button" class="btn lbtn-o" data-act="addstep">Add a step</button></div></div>' +
       '<div class="switch-row"><button type="button" class="swb" data-act="hide" aria-pressed="' + (SH.view.hide ? 'true' : 'false') + '">Hide completed<span class="swv">' + (SH.view.hide ? 'On' : 'Off') + '</span><span class="sw" aria-hidden="true"></span></button></div>' +
-      placeSelect() + '<p class="acts-row">' + (SH.undo.length ? lk('Undo last change', 'undo', ' data-i="0" title="' + esc(SH.undo[0].label) + '"') : '') + lk('Order of ways', 'sheet', ' aria-expanded="false"') + lk('High quality for every material of all of ' + V.char + '’s lists', 'hq-all', ' title="' + esc(hqTodo(V).length ? hqTodo(V).length + ' material' + (hqTodo(V).length === 1 ? '' : 's') + ' of ' + V.char + '’s lists can be made in high quality and are not set yet; one Undo takes it all back' : 'Every material that can be made in high quality is set already') + '"') + '</p>';
+      placeSelect() + '<p class="fine gdv-line" data-gdv="' + esc(String(DATA.stamp || '').split(' ')[0]) + '">Game data <span class="ol-fig">' + esc(String(DATA.stamp || '').split(' ')[0]) + '</span></p><p class="acts-row">' + (SH.undo.length ? lk('Undo last change', 'undo', ' data-i="0" title="' + esc(SH.undo[0].label) + '"') : '') + lk('Order of ways', 'sheet', ' aria-expanded="false"') + lk('High quality for every material of all of ' + V.char + '’s lists', 'hq-all', ' title="' + esc(hqTodo(V).length ? hqTodo(V).length + ' material' + (hqTodo(V).length === 1 ? '' : 's') + ' of ' + V.char + '’s lists can be made in high quality and are not set yet; one Undo takes it all back' : 'Every material that can be made in high quality is set already') + '"') + '</p>';
     return sheetHtml('List settings', 'settings-sheet', body, '<button type="button" class="lbtn-p big" data-act="sheet-close">Done</button>');
   }
   function pricesSheet() { return sheetHtml('Market prices', 'settings-sheet', placeSelect(), '<button type="button" class="lbtn-p big" data-act="sheet-close">Done</button>'); }
@@ -1762,7 +1778,7 @@
         '<p class="acts-row rm">' + (asking ? '<span class="ask">Remove these ' + keys.length + ' wanted item' + (keys.length === 1 ? '' : 's') + '?</span> ' + btn('Remove', 'remove-orphans', '', 'lbtn-o bad') + ' ' + lk('Keep', 'keep') : '<button type="button" class="lk bad" data-act="ask-remove-orphans">Remove</button>') + '</p></div></div></section>';
     }).join('');
   }
-  function dayMonth(t) { var d = new Date(t); return d.getDate() + ' ' + MON[d.getMonth()]; }
+  function dayMonth(t) { var d = new Date(t); return d.getDate() + '\u00a0' + MON[d.getMonth()]; } // F (X14): the day and the month never part at a line end ("made 2 Dec")
   // the empty state of Your lists: a kicker, a display headline, the built sentence, three steps, the actions and a ruled-ledger panel that measures nothing
   function emptyState(lead, kicker, head, steps, acts, nrec) {
     var deco = '<div class="es-ledger" aria-hidden="true"><svg viewBox="0 0 320 240" preserveAspectRatio="xMidYMid slice" focusable="false"><path class="dl" d="M0 30H320M0 66H320M0 102H320M0 138H320M0 174H320M0 210H320"/>' +
@@ -1800,7 +1816,7 @@
         '<div class="lists-cards ledger">' + groups[c].map(function (id) {
         var l = lists[id], r = ready[id] || { ready: 0, total: 0 }, nm = l.name || 'Untitled list', lr = ROLE_L[kind(id)], changed = l.data && DATA.stamp && l.data !== DATA.stamp;
         return '<article class="list-card lcard ' + lr[0] + '" data-list="' + esc(id) + '">' + sbHtml(lr[0], lr[1], '', { wordOnly: true, outline: lr[0] === 'ol-r-slab', cls: 'cnt' }) +
-          '<div class="mid"><h3><span class="nm lnm">' + esc(nm) + '</span>' + (changed ? '<span class="lstamp r-short">Game data changed</span>' : '') + projectStamp(l) + '</h3><p class="lfacts"><span class="ol-fig">' + r.total + '</span> item' + (r.total === 1 ? '' : 's') + ' wanted, <span class="ol-fig">' + r.ready + '</span> ready' + (l.made ? ' · made ' + dayMonth(l.made) : '') + '</p></div>' +
+          '<div class="mid"><h3><span class="nm lnm">' + esc(nm) + '</span>' + (changed ? '<span class="lstamp r-short">Game data changed</span>' : '') + projectStamp(l) + '</h3><p class="lfacts"><span class="ol-fig">' + r.total + '</span> item' + (r.total === 1 ? '' : 's') + ' wanted, <span class="ol-fig">' + r.ready + '</span> ready' + (l.made ? ' · <span class="lmade">made ' + dayMonth(l.made) + '</span>' : '') + '</p></div>' +
           '<span class="lead" aria-hidden="true"></span><span class="lcv" aria-hidden="true">' + CHEV_DOWN + '</span><span class="lfig"><span class="ol-fig">' + rows[id] + '</span><small>to get</small></span>' +
           '<div class="rt"><button type="button" class="lbtn-r open" data-act="open" title="' + esc(nm) + '" aria-label="Open ' + esc(nm) + '"><span class="ot">Open</span>' + CHEV_M + '</button></div></article>';
       }).join('') + '</div></section>';
