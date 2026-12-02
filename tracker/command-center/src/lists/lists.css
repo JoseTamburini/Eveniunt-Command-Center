@@ -999,3 +999,34 @@
 .drawer .lm-quiet .lk { font-weight: 400; color: var(--ink-2); font-size: 13px; }
 /* E1 (W10): a facts line whose own words are all hidden on a phone (a reduction row's "Reduction of ..." words) leaves no "·" before the link */
 @media (max-width: 700px) { .who .l2t:has(> .dsk:only-child) + .lforw .lsep { display: none; } }
+
+/* ---- batch E2 (W1 to W9, W18, W19): the look, measured against the mock-ups; one-look.css is not touched (M6) ---- */
+@media (min-width: 701px) {
+  .lists-main { padding-top: 16px; } /* W19: the band starts 16 px under the header (108 px at 1440), as drawn */
+  .lm-add .ol-fld:first-child { flex: 0 1 145px; max-width: 145px; } /* W5: the name field is about 145 px wide, as drawn */
+}
+.lists-band > .ol-sl-ans.ol-blocks { flex: none; } /* W1: the blocks run to the band's right edge (the box is as wide as its blocks, not stretched) */
+.ol-chap > .ol-sum > .ol-sb:last-child { margin-right: 10px; } /* W4: the count block ends at the ledger's right edge (the skewed edge overhangs), as the mock-up's chapter heads */
+.ltab .tl { font: 900 13px/1 var(--f-disp); letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; } /* W6: the rail's words are the shared condensed face, on one line */
+.lists-timed { border-left-color: var(--seal); } /* W7: the seal-coloured left edge of the timed line */
+@media (min-width: 701px) { .lines .lr .lead { margin-right: 16px; } } /* W8: 16 px between the leader and "Have", as drawn */
+/* W2: Your lists card as drawn: 96 px state column (88 px block, 18 px word), a long leader to the figure, about 52 px high */
+@media (min-width: 701px) {
+  .lcard { grid-template-columns: 96px minmax(0, 1.5fr) minmax(24px, .6fr) auto auto; min-height: 52px; }
+  .lcard > .ol-sb { width: 88px; }
+  .lcard > .ol-sb b.ol-w { font-size: 18px; }
+  .lcard .mid { padding: 4px 6px 2px 20px; }
+  .lcard .mid h3 .lnm { font: 600 17px/1.2 var(--f-serif); } /* the list's name in the serif face, as drawn (the shared .nm gave it the sans) */
+}
+@media (max-width: 700px) {
+  .lcard { grid-template-columns: 52px minmax(0, 1fr) 22px auto auto; min-height: 64px; } /* W3: the state block is 52 px, the name has the room, the card is 64 px */
+  .lcard > .ol-sb { width: 52px; padding: 0 2px 0 0; }
+  .lcard > .ol-sb b.ol-w { font-size: 15px; }
+  .lcard .mid { padding: 3px 6px 3px 10px; }
+  .lcard .mid h3 { font-size: 15px; line-height: 1.15; }
+  .lcard .mid h3 .lnm { font: 600 15px/1.15 var(--f-serif); }
+  .lcard .mid h3 .lnm { white-space: normal; text-overflow: clip; overflow-wrap: anywhere; } /* the name wraps and is never cut */
+  .lcard .mid p { font-size: 12px; }
+  .ltab .tl { font-size: 12px; letter-spacing: .02em; } /* the bottom bar's words, 12 px as drawn */
+  .lh-ans .ol-sl-ans.ol-blocks .ol-sb { height: 50px; } /* W18: the phone band's blocks are 50 px high, as drawn */
+}

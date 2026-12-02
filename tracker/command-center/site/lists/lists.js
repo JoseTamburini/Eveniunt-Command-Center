@@ -1116,7 +1116,7 @@
   // a phone's opened row: minus and plus (a larger one) with the row's primary beside them
   function stepperBlock(name, typed, q, extra) { return NARROW.matches ? '<div class="inl"><span class="lab sr">One more or less</span>' + stepperHtml(name, typed, q, true) + (extra || '') + '</div>' : ''; }
   // U5: a job in words ("Blacksmith 50") with its small icon beside them (owner, 2026-12-01: both); every crafter stays listed in the opened row and the recipe picker
-  function jobFacts(job, level, cls) { return job ? '<span class="' + (cls || 'fx-j') + '">' + jobImg(job, false, 'jf') + esc(job + ' ') + figHtml(level) + '</span>' : ''; }
+  function jobFacts(job, level, cls, noIcon) { return job ? '<span class="' + (cls || 'fx-j') + '">' + (noIcon ? '' : jobImg(job, false, 'jf')) + esc(job + ' ') + figHtml(level) + '</span>' : ''; }
   // a facts-line link or the opened row's link: a real button (D3), the name and facts are not inside the row's button
   function flink(label, act, extra) { return '<button type="button" class="lfor lfb" data-act="' + act + '"' + (extra || '') + '>' + esc(label) + '</button>'; }
   var CHEV_M = CHEV.replace('class="lchev"', 'class="lchev lc-m"'), CHEV_RM = CHEV_DOWN.replace('class="lchev"', 'class="lchev lc-m"'), CHEV_RD = CHEV_DOWN.replace('class="lchev"', 'class="lchev lc-d"');
@@ -1204,7 +1204,7 @@
     } else if (ln.by === 'trade' && off) parts.push(esc(curText(off.cur)) + (off.gives === 1 ? ' each' : ' for ' + off.gives));
     else if (cs) {
       var s = cs.spot, pos = s[4] > 0 || s[5] > 0;
-      parts.push(jobFacts(GATHER_JOBS[s[0]], s[2], 'fx-j fx-gj').replace(/<\/span>$/, ' · </span>') + '\u0001', esc(s[3] || 'No zone in the game data') + (pos ? ' ' + figHtml(+s[4] + ',') + ' ' + figHtml(+s[5]) : ''), windowRow(ln, now, chosenTimed(cs)));
+      parts.push(jobFacts(GATHER_JOBS[s[0]], s[2], 'fx-j fx-gj', true).replace(/<\/span>$/, ' · </span>') + '\u0001', esc(s[3] || 'No zone in the game data') + (pos ? ' ' + figHtml(+s[4] + ',') + ' ' + figHtml(+s[5]) : ''), windowRow(ln, now, chosenTimed(cs)));
     } else if (ln.by === 'market') parts.push(priceRow(ln, now));
     else if (ln.by === 'gather') parts.push(windowRow(ln, now), '<span class="dsk">' + (!ln.node && reduceOf(ln.item).length ? 'Reduction of fish and items you gather · amount per reduction varies' : esc(firstSentence(reasonText(V, ln, x)))) + '</span>'); // V12: the opened row says "Planned as gathering" once (its first line); the row's own line says what the reduction is
     else if (ln.by === 'other') parts.push('<span class="dsk">' + esc(reasonText(V, ln, x)) + '</span>');

@@ -11120,6 +11120,83 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       void server;
     });
 
+    // ── C229 (batch E2 of the match-the-mock-ups work: W1 to W9, W18, W19) The look measured against the approved mock-ups (real data, 1,440 and 360 px, a fixed clock). Each assertion is broken once on a real edited copy of the page (its DOM or style) and must fail.
+    //    W1 the band's blocks run to its right edge; W2 a list's card: name in the serif face, about 52 px, the leader runs to the figure; W3 a phone's card: 52 px state block, the name never cut, at most 66 px;
+    //    W4 a chapter head's count block ends 10 px inside the ledger's edge; W5 the add box's name field is about 145 px (from 701 px); W6 the rail's words are the condensed face on one line; W7 the timed line's left edge is the seal colour;
+    //    W8 16 px between a row's leader and "Have"; W9 no job icon in a gather row's facts, one in a craft row's; W18 a phone's band blocks are 50 px high; W19 the band starts 16 px under the header (from 701 px). ──
+    await guard('C229', async () => {
+      const server = await start(PORT5), ck = {}, seen = {}, errs = [];
+      const DAYN = 4200000, HOURN = 175000, fixed = 400000 * DAYN + 14 * HOURN;
+      for (const [tag, vp, scheme] of [['1440', { width: 1440, height: 1000 }, 'light'], ['360', { width: 360, height: 800 }, 'dark']]) {
+        const phone = tag === '360', out = seen[tag] = {};
+        const { c, page } = await dr1Page(vp, scheme, null, fixed);
+        await dr1Seed(page); await page.waitForSelector('.list-card');
+        const broke = async (fn) => { await page.evaluate(fn); }; // a real edit of the page's own DOM or style; the same predicate is read after it
+        const reload = async () => { await page.evaluate(() => window.__lists.reload()); await page.waitForSelector('.list-card, .lhead'); };
+        // ---- the band (Your lists and To get): W1, W19, W18 ----
+        const bandM = () => page.evaluate(() => { const slab = document.querySelector('.lists-band, .lhead').getBoundingClientRect(), ans = document.querySelector('.lists-band .ol-sl-ans, .lhead .ol-sl-ans').getBoundingClientRect(), hdr = document.querySelector('header.ol-hdr').getBoundingClientRect(), sbs = [...document.querySelectorAll('.lists-band .ol-sl-ans .ol-sb, .lhead .ol-sl-ans .ol-sb')].map((e) => e.getBoundingClientRect());
+          return { gap: slab.top - hdr.bottom, slabR: slab.right, ansR: ans.right, lastR: sbs[sbs.length - 1].right, h: sbs.map((s) => Math.round(s.height)) }; });
+        const okBand = (m) => Math.abs(m.lastR - m.slabR) <= 1 && Math.abs(m.ansR - m.slabR) <= 1 && (phone ? m.h.every((x) => x >= 49 && x <= 51) : Math.abs(m.gap - 16) <= 1);
+        const b0 = await bandM(); out.band = b0; ck['bandRunsToEdge' + tag] = okBand(b0);
+        await broke(() => { const a = document.querySelector('.lists-band .ol-sl-ans'); a.style.flex = '1'; a.style.maxWidth = '300px'; a.style.justifyContent = 'flex-start'; a.style.marginRight = '300px'; document.querySelector('.lists-main').style.paddingTop = innerWidth < 701 ? '0px' : '6px'; document.querySelectorAll('.lists-band .ol-sl-ans .ol-sb').forEach((s) => { s.style.height = '41px'; s.style.alignSelf = 'flex-start'; }); });
+        ck['bandRunsToEdgeSeenFailing' + tag] = okBand(await bandM()) === false;
+        await broke(() => { document.querySelector('.lists-main').style.paddingTop = ''; }); // the edit is taken back; the page's own element stays
+        await reload();
+        // ---- the card: W2, W3 ----
+        const cardM = () => page.evaluate(() => { const c = document.querySelector('.lcard'), nm = c.querySelector('.lnm'), cs = getComputedStyle(nm), sb = c.querySelector('.ol-sb').getBoundingClientRect(), ld = c.querySelector('.lead').getBoundingClientRect(), fg = c.querySelector('.lfig').getBoundingClientRect(), r = c.getBoundingClientRect();
+          return { face: cs.fontFamily.slice(0, 20), h: Math.round(r.height), sbW: Math.round(sb.width), leadW: Math.round(ld.width), leadGap: Math.round(fg.left - ld.right), cut: [...document.querySelectorAll('.lcard .lnm')].some((e) => e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1), word: getComputedStyle(c.querySelector('.ol-sb b')).fontSize }; });
+        const okCard = (m) => /Fraunces/.test(m.face) && !m.cut && (phone ? (m.sbW >= 50 && m.sbW <= 56 && m.h <= 66) : (m.h >= 50 && m.h <= 54 && m.sbW === 88 && m.leadW >= 150 && m.leadGap <= 4 && m.word === '18px'));
+        const k0 = await cardM(); out.card = k0; ck['cardAsDrawn' + tag] = okCard(k0);
+        await broke(() => { document.querySelector('.lcard .lnm').style.fontFamily = 'Arial, sans-serif'; }); ck['cardSerifSeenFailing' + tag] = okCard(await cardM()) === false;
+        await reload();
+        await broke(() => { const e = document.querySelector('.lcard .lnm'); e.textContent = 'A list with a name that is much too long to fit on one line of a card'; e.style.whiteSpace = 'nowrap'; e.style.overflow = 'hidden'; e.style.textOverflow = 'ellipsis'; e.style.maxWidth = '120px'; e.style.display = 'block'; }); ck['cardNameCutSeenFailing' + tag] = okCard(await cardM()) === false;
+        await reload();
+        await broke(() => { const c = document.querySelector('.lcard'); c.style.minHeight = '76px'; c.querySelector('.ol-sb').style.width = '104px'; c.style.gridTemplateColumns = '112px minmax(0, 1fr) 28px auto auto'; }); ck['cardSizeSeenFailing' + tag] = okCard(await cardM()) === false;
+        await reload();
+        // ---- W4 ----
+        const sumM = () => page.evaluate(() => { const ch = document.querySelector('.lists-group .ol-chap').getBoundingClientRect(), sb = document.querySelector('.lists-group .ol-chap .ol-sum .ol-sb:last-child').getBoundingClientRect(); return { inset: Math.round(ch.right - sb.right) }; });
+        const okSum = (m) => Math.abs(m.inset - 10) <= 1;
+        const s0 = await sumM(); out.sum = s0; ck['countBlockInset' + tag] = okSum(s0);
+        await broke(() => { document.querySelector('.lists-group .ol-chap .ol-sum .ol-sb:last-child').style.marginRight = '0'; }); ck['countBlockInsetSeenFailing' + tag] = okSum(await sumM()) === false;
+        // ---- To get ----
+        await lOpenList(page, 'Plan', 'get'); await lOpenAll(page); await lSettled(page);
+        const g0 = await bandM(); out.bandGet = g0; ck['bandOnGet' + tag] = okBand(g0);
+        // W5: the add box's name field (from 701 px)
+        const addM = () => page.evaluate(() => ({ w: Math.round(document.querySelector('.lm-add .ol-fld:first-child input').getBoundingClientRect().width) }));
+        const okAdd = (m) => phone ? m.w >= 150 : Math.abs(m.w - 145) <= 3;
+        const a0 = await addM(); out.addW = a0.w; ck['addFieldWidth' + tag] = okAdd(a0);
+        await broke(() => { const f = document.querySelector('.lm-add .ol-fld:first-child'); f.style.flex = '1 1 260px'; f.style.maxWidth = innerWidth < 701 ? '100px' : '420px'; }); ck['addFieldWidthSeenFailing' + tag] = okAdd(await addM()) === false;
+        // W6: the rail's words are the condensed face on one line (the bottom bar's too)
+        const railM = () => page.evaluate(() => [...document.querySelectorAll('.lists-tabs .ltab .tl')].map((e) => { const r = e.getBoundingClientRect(), cs = getComputedStyle(e); return { face: cs.fontFamily.slice(0, 22), lines: Math.round(r.height / parseFloat(cs.fontSize)) }; }));
+        const okRail = (m) => m.length >= 4 && m.every((x) => /Big Shoulders/.test(x.face) && x.lines === 1);
+        const r0 = await railM(); out.rail = r0.map((x) => x.lines); ck['railWordsOneLine' + tag] = okRail(r0);
+        await broke(() => { const t = document.querySelectorAll('.lists-tabs .ltab .tl'); t[0].style.fontFamily = 'Arial, sans-serif'; t[1].style.display = 'block'; t[1].style.width = '16px'; t[1].style.whiteSpace = 'normal'; t[1].style.overflowWrap = 'anywhere'; }); ck['railWordsSeenFailing' + tag] = okRail(await railM()) === false;
+        // W7: the timed line's left edge is the seal colour
+        const timedM = () => page.evaluate(() => { const t = document.querySelector('.lists-timed'), p = document.createElement('i'); p.style.color = 'var(--seal)'; document.body.appendChild(p); const seal = getComputedStyle(p).color; p.remove(); const cs = getComputedStyle(t); return { n: !!t, edge: cs.borderLeftColor === seal, others: cs.borderTopColor !== seal }; });
+        const okTimed = (m) => m.n && m.edge && m.others;
+        const t0 = await timedM(); out.timed = t0; ck['timedEdgeSeal' + tag] = okTimed(t0);
+        await broke(() => { document.querySelector('.lists-timed').style.borderLeftColor = 'rgb(13, 33, 51)'; }); ck['timedEdgeSeenFailing' + tag] = okTimed(await timedM()) === false;
+        // W8 (from 701 px): 16 px between the leader and "Have"
+        const leadM = () => page.evaluate(() => { const rows = [...document.querySelectorAll('.get-row .lr:not(.open)')].filter((r) => r.querySelector('.lead') && r.querySelector('.hv-lab') && r.querySelector('.lead').offsetParent); return { n: rows.length, gaps: rows.map((r) => Math.round(r.querySelector('.hv-lab').getBoundingClientRect().left - r.querySelector('.lead').getBoundingClientRect().right)) }; });
+        const okLead = (m) => phone ? m.n === 0 : m.n >= 10 && m.gaps.every((g) => g >= 14 && g <= 20);
+        const l0 = await leadM(); out.leadGap = { n: l0.n, min: Math.min(...l0.gaps), max: Math.max(...l0.gaps) }; ck['leaderToHave' + tag] = okLead(l0);
+        await broke(() => { document.querySelectorAll('.get-row .lr .lead').forEach((e) => { e.style.marginRight = '0'; }); if (innerWidth < 701) { document.querySelectorAll('.get-row .lr .lead').forEach((e) => { e.style.display = 'block'; e.style.width = '20px'; }); } }); ck['leaderToHaveSeenFailing' + tag] = okLead(await leadM()) === false;
+        // W9: no job icon in a gather row's facts; a craft row keeps its
+        await reload(); await lOpenAll(page); await lSettled(page);
+        const iconM = () => page.evaluate(() => ({ gather: document.querySelectorAll('.get-row .who .l2 .fx-gj').length, gIcons: document.querySelectorAll('.get-row .who .l2 .jicon').length }));
+        const okIcon = (m) => m.gather >= 1 && m.gIcons === 0;
+        const i0 = await iconM(); out.icons = i0; ck['noGatherIcon' + tag] = okIcon(i0);
+        await broke(() => { const j = document.querySelector('.get-row .who .l2 .fx-gj'); j.insertAdjacentHTML('afterbegin', '<img class="jicon jf" alt="" src="classjob/miner.png" width="16" height="16">'); }); ck['noGatherIconSeenFailing' + tag] = okIcon(await iconM()) === false;
+        await lTab(page, 'craft'); await lSettled(page);
+        out.craftIcons = await page.evaluate(() => document.querySelectorAll('.craft-row .who .l2 .jicon').length); ck['craftRowKeepsIcon' + tag] = out.craftIcons >= 1;
+        out.errs = real(c.errors); errs.push(...out.errs); await c.ctx.close();
+      }
+      ck.noErrors = errs.length === 0;
+      record('C229', 'Lists, batch E2 of the match-the-mock-ups work (W1 to W9, W18, W19; real data, a fixed clock, 1,440 and 360 px): the band\'s blocks run to its right edge and start 16 px under the header from 701 px, a phone\'s blocks are 50 px high; a list\'s card has its name in the serif face, is about 52 px (a phone 66 px at most, the state block 52 px, the name never cut) and the leader runs to the figure; a chapter head\'s count block ends 10 px inside the ledger\'s edge; the add box\'s name field is about 145 px from 701 px; the rail\'s words are the condensed face on one line; the timed line\'s left edge is the seal colour; 16 px between a row\'s leader and "Have"; no job icon in a gather row\'s facts and one in a craft row\'s; each assertion seen failing on an edited copy of the page',
+        Object.values(ck).every(Boolean), { ck, seen, errors: errs });
+      void server;
+    });
+
     // ── C211 (P10) Three trade items in three currencies show three figures (Storm Seal, Allagan Tomestone of Poetics, Allagan Tomestone of Mathematics) under the answer band and on the "Currencies to earn" head, each the engine's figure and none a sum; a list without a trade shows none; at 1,440 and 360 px. ──
     await guard('C211', async () => {
       const server = await start(PORT5), ck = {}, seen = {}, errs = [];
