@@ -125,6 +125,10 @@ Marks: **I** = intended (an owner ruling or spec line is named); **V**, **W** = 
 
 - **Z1** resolved: on a phone the band's list name ("Smithing, levels 50 to 70" wraps to two lines at 360 px) was cut by the state blocks (wanted-360, craft-360, get-open-360, wanted-pick-360). The name now wraps to at most two lines and the band grows by that line (option 1; no smaller name, no ellipsis for names that fit two lines). A name longer than two lines (the field takes 60 characters) ends in an ellipsis and its whole text is in the title attribute and in List settings. Measured at 360 px with the real seed: first row 261 px (To get with the timed line, limit 330), 185 (To craft) and 181 (Wanted) under the masthead, limit 273 (P3a); at 320 px 267, 185 and 207. A wide face at 320 px can push the seed name past two lines; it then ends in the same ellipsis. Check C233 measures the text of the name in every band at 320, 360, 412 and 700 px in four face sets.
 
+## Z2, found by the orchestrator viewing get-reduction-360 after batch H (resolved in batch I)
+
+- **Z2** resolved: on a phone an opened row's label "PLANNED AS" (and "MADE FROM" on a craft row) ran into its value, being one line in a 74 px column. The label is now a float of the column's width less a 6 px gap (68 px on a phone, 110 px from 701 px), so a label longer than its column wraps onto a second line inside it and the line grows by that line; no word is broken. The tallest opened phone row at 360 px (every row of To get, To craft and Wanted, real faces) went from 468 px to 479 px (P2b aim 560). Check C234 opens every row of the three tabs at 320, 360, 412, 768 and 1440 px in the four face sets and tests every label against all other text and controls; seen failing on the earlier style.
+
 No other new difference (Z list): none.
 
 ## Pictures
@@ -133,3 +137,4 @@ lists, get, get-edit, get-open, get-timed, get-reduction, get-fish, craft, craft
 
 - After batch G the builder of that batch viewed 5 of the composites and the orchestrator viewed the other 17; none showed a difference besides I1 to I23, but the orchestrator's view found Z1 in four 360 pictures (see above).
 - Batch H re-shot all 11 pictures at 360 (lists, get, get-edit, get-open, get-timed, get-reduction, get-fish, craft, craft-pick, wanted, wanted-pick; the 1440 pictures are unchanged and were not re-shot into the repository) and rebuilt their composites in the session's scratch folder. The builder of batch H did not view them; the orchestrator will view them.
+- Batch I re-shot get-reduction-360 only (the one picture whose drawer changed; the other pictures differ from the committed ones only by the clock and the stand-in prices, and the 1440 pictures are unchanged) and rebuilt its composite in the session's scratch folder. The builder of batch I viewed a crop of the new picture and a before and after of get-open-360, not the composite; the orchestrator will view the re-shot picture.
