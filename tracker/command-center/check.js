@@ -8344,6 +8344,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
     const DR1_PLAN = [['Crawler Silk', 2], ['Rubber', 2], ['Heartfelt Gift Component', 3], ['Earth Cluster', 4], ['Wind Cluster', 4], ['Lightning Cluster', 4], ['Stalk of Ramie', 6], ['Mythril Bolt', 3], ['Titanium Ingot', 2], ['Cloud Cloth', 2], ['High House Boots', 2]];
     const dr1Page = async (vp, scheme, theme, fixedTime, faces) => {
       const c = await context({ serviceWorkers: 'block', viewport: vp, colorScheme: scheme });
+      if (faces === 'loma') await c.ctx.addInitScript(() => { document.addEventListener('DOMContentLoaded', () => { const st = document.createElement('style'); st.textContent = '.lr .of, .lr .of .ol-fig { font-family: "Loma", "WenQuanYi Zen Hei", sans-serif !important; }'; document.head.appendChild(st); }); }); // the real web faces, with the tall Thai face (Loma, which the hosted runner installs) drawing the text inside a closed row: its taller content area must not grow the row (the hosted run: 67 px of content in a 64 px row)
       if (faces === 'none' || faces === 'dejavu') await c.ctx.route('**/*.woff2', (r) => r.abort()); // the page's own web fonts do not load, so the system faces draw (as on a runner whose faces differ)
       if (faces === 'dejavu') await c.ctx.addInitScript(() => { document.addEventListener('DOMContentLoaded', () => { const st = document.createElement('style'); st.textContent = ':root,body,*{--f-body:"DejaVu Sans",sans-serif !important;--f-serif:"DejaVu Serif",serif !important;--f-data:"DejaVu Sans Mono",monospace !important;--f-disp:"DejaVu Sans",sans-serif !important;--f-kick:"DejaVu Serif",serif !important;}'; document.head.appendChild(st); }); }); // a wider, taller face than any the page draws
       if (fixedTime) await c.ctx.clock.setFixedTime(fixedTime); // R6: a screen whose text holds a window reads a fixed clock, so its length never depends on the real time
@@ -11374,12 +11375,12 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         const rows = [...document.querySelectorAll('.lists-main .lr:not(.open)')].filter((r) => r.offsetParent !== null), bad = [], hs = [];
         rows.forEach((r) => {
           const b = r.getBoundingClientRect(), h = b.height; hs.push(h);
-          const low = [...r.querySelectorAll('*')].filter((c) => !c.matches('.rowbtn, .rowbtn *') && c.getClientRects().length && c.getBoundingClientRect().bottom > b.bottom + 0.01);
+          const low = [...r.querySelectorAll('*')].filter((c) => !c.matches('.rowbtn, .rowbtn *') && c.getClientRects().length && getComputedStyle(c).display !== 'inline' && c.getBoundingClientRect().bottom > b.bottom + 0.01); // an inline box's own rect is its face's content area, which the clipped row never shows; its effect is in scrollHeight
           if (r.scrollHeight > r.clientHeight || h > 96 || Math.abs(h - Math.round(h)) > 0.02 || low.length) bad.push(r.scrollHeight + '/' + r.clientHeight + ' h' + h.toFixed(2) + ' ' + (r.querySelector('.nm') ? r.querySelector('.nm').textContent.slice(0, 20) : ''));
         });
         return { n: rows.length, bad: bad.slice(0, 4), nBad: bad.length, min: Math.min(...hs), max: Math.max(...hs) };
       });
-      for (const faces of ['real', 'none', 'dejavu']) {
+      for (const faces of ['real', 'none', 'dejavu', 'loma']) {
         const { c, page } = await dr1Page({ width: 360, height: 800 }, 'dark', undefined, undefined, faces);
         await dr1Seed(page); await dr1Get(page);
         const per = heights[faces] = {};
@@ -11387,14 +11388,15 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
           if (view !== 'get') await lTab(page, view);
           await page.waitForTimeout(250); await page.evaluate(() => window.scrollTo(0, 0));
           const r = await probe(page); per[view] = r; ck[faces + ' ' + view] = r.n >= 3 && r.nBad === 0;
+          if (faces === 'loma' && view === 'get') { const bl = await page.addStyleTag({ content: '.lr .hv .of { contain: none !important; }' }); await page.waitForTimeout(150); seen.brokenContain = (await probe(page)).nBad > 0; await bl.evaluate((n) => n.remove()); }
           if (faces === 'real' && view === 'get') {
-            const bs = await page.addStyleTag({ content: '.lr .hv .of { height: auto !important; line-height: 1 !important; } .lr .hv .of .ol-fig { line-height: 1 !important; }' });
+            const bs = await page.addStyleTag({ content: '.lr .hv .of { height: auto !important; line-height: 1 !important; contain: none !important; } .lr .hv .of .ol-fig { line-height: 1 !important; }' });
             await page.waitForTimeout(150); seen.brokenOfLine = (await probe(page)).nBad > 0; await bs.evaluate((n) => n.remove());
           }
         }
         errs.push(...c.errors); await c.ctx.close();
       }
-      ck.seenFailing = seen.brokenOfLine === true; ck.noErrors = errs.filter((e) => !/\.woff2|ERR_FAILED/.test(e)).length === 0; // an aborted font request is the test's own doing
+      ck.seenFailing = seen.brokenOfLine === true && seen.brokenContain === true; ck.noErrors = errs.filter((e) => !/\.woff2|ERR_FAILED/.test(e)).length === 0; // an aborted font request is the test's own doing
       record('C231', 'Lists, closed phone rows never cut their text (360 px dark, To get, To craft and Wanted; real faces, no web fonts, a forced taller face): each closed row has scrollHeight at most clientHeight, a whole-pixel height of at most 96 px and no part below its bottom edge; a broken copy (the "of N" line at the face\'s own height) fails it',
         Object.values(ck).every(Boolean), { ck, seen, heights, errors: errs });
       void server;
