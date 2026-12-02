@@ -8298,7 +8298,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       all('.craft-row, .wanted-row, .get-row').forEach((li) => {
         const it = +li.getAttribute('data-item'), want = li.classList.contains('get-row') ? (li.closest('.gsec') && ['gather', 'crystal'].includes(li.closest('.gsec').getAttribute('data-sec')) ? gatherers(it) : []) : crafters(it);
         // owner ruling Q2 (2026-12-01): a closed row says its job and level in words with one small icon beside them; every crafter is listed in the opened row and the recipe picker
-        const have = all('.who .jicon.jf', li.querySelector('.lr')).length, expect = want.length && !(phone && li.classList.contains('get-row')) ? 1 : 0; // a phone's gather row drops the job and level (and its icon)
+        const have = all('.who .jicon.jf', li.querySelector('.lr')).length, expect = want.length && !li.classList.contains('get-row') ? 1 : 0; // batch E2 (W9): a gather row's facts carry the job and level in words and no icon, as drawn (the icon of Q2 is for the crafter rows); a phone's gather row drops the job and level altogether
         fig.icons += have;
         if (have !== expect) add('icons', have + ' icons at rest but ' + expect + ' expected for item ' + it);
         // batch D (R2): on a phone the crafters are in the fold ("More for this item"), so they are looked for in an opened row whose fold is open (the walk opens it on 'craft-open-fold'); from 701 px they are in the row itself
