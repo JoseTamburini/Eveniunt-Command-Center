@@ -254,7 +254,7 @@ with the source; never merge or push to `main`; report what ran and what did not
 unless it says otherwise:** `npm run build` twice (the second changes nothing), `npm run test:unit`, `npm run
 test:browser`, `npm run check`. Sizes: S up to 150 changed lines, M up to 500, L more.
 
-**P0. Baseline and addresses (Haiku clerk; S).** Files: none. Steps: `npm ci`, `npm run build`, `npm run test:unit`;
+**P0. Baseline and addresses (clerk; S).** Files: none. Steps: `npm ci`, `npm run build`, `npm run test:unit`;
 note from `tracker/command-center/evidence/checks.json` whether C150 to C202, DR1 and LV2 pass. Fetch only the response
 status and size of: `https://raw.githubusercontent.com/ffxiv-teamcraft/ffxiv-teamcraft/70429e214dc952be23114df514a18223dc429449/libs/data/src/lib/json/recipes.json`
 and the same path for `reduction`, `drop-sources`, `venture-sources`, `voyage-sources`; then find where
@@ -262,7 +262,7 @@ and the same path for `reduction`, `drop-sources`, `venture-sources`, `voyage-so
 requests. Acceptance: a table of address, status, size; `git status` clean. Escalate if: a check fails before any
 change; `recipes.json` is not at the pinned commit; the CDN serves none of the files.
 
-**P1. The parity harness (Sonnet builder; L).** Files: `tracker/tools/lists-parity.js` (new: `items`, `fetch`,
+**P1. The parity harness (builder; L).** Files: `tracker/tools/lists-parity.js` (new: `items`, `fetch`,
 `report`), `tracker/tests/fixtures/teamcraft/` (`README.md`, `items.json`, `pinned.json`, `current.json`,
 `differences.json`), `tracker/tests/lists-parity.test.js`, `package.json` (`test:unit`), `tracker/data/SOURCES.md` (one
 paragraph, as the Universalis one). Steps: section 3. The tool sends a generic client name, nothing about this project.
@@ -272,20 +272,20 @@ tracker/tests/lists-parity.test.js` passes offline; the control in LP-1 fails a 
 tracker/tools/lists-parity.js report` prints every difference with its class empty. Escalate if: fewer than 30 items
 meet the rules; a fixture passes 600 kB; our plan cannot be made craft-first without an engine change.
 
-**P2. The live cross-check (Sonnet builder; M).** Files: `tracker/tests/fixtures/teamcraft/live-<date>.json`,
+**P2. The live cross-check (builder; M).** Files: `tracker/tests/fixtures/teamcraft/live-<date>.json`,
 `lists-parity.test.js` (one test, LP-14). Steps: section 3, "The live layer"; a guest session, the ad script stubbed as
 in the review, no account, nothing typed that names this project. Acceptance: LP-14 passes, or the walk was corrected
 and LP-2 rerun. Escalate if: the site cannot be driven in two attempts (then the pull request says the live layer is
 missing, and every `teamcraft` ledger entry is marked "checked against their files only").
 
-**P3. Triage and our-bug fixes (Sonnet builder; M to L, by the count found).** Files: `differences.json`; for each
+**P3. Triage and our-bug fixes (builder; M to L, by the count found).** Files: `differences.json`; for each
 `ours` entry the file at fault (`tracker/tools/lists-data.py`, `tracker/data/lists.json`, `engine.js`) and
 `lists-data.test.js` or `lists-engine.test.js`. Steps: class every difference by section 3's rules; per `ours` entry: a
 failing test first, the fix, the entry's "fixed by". Entries answered by P4 or P5 name that item. Acceptance: no
 difference without a class; every fixed entry gone from `report`. Escalate if: more than 25 `ours` entries remain after
 P4 and P5 (plan again); a fix changes a plan total that LE-1 to LE-19 or the model test pins; a class is unclear.
 
-**P4. Data: sources, merchant positions, fish facts (Sonnet builder; L).** Files: `tracker/tools/lists-data.py`,
+**P4. Data: sources, merchant positions, fish facts (builder; L).** Files: `tracker/tools/lists-data.py`,
 `tracker/data/lists.json`, `tracker/tests/lists-data.test.js`, `tracker/data/SOURCES.md`, `command-center/build.js`
 only if the page data needs the new tables passed through. Steps: from the pinned Teamcraft files add `sources`
 `{item: {reduce: [item...], drop: [[monster, zone]...], venture: [kind...], desynth: [item...], duty: [name...],
@@ -296,7 +296,7 @@ look for an allied-society marker (#2479). Each new table gets a stop rule and a
 and LP-7 lose their entries. Escalate if: `lists/data.js` passes the 1.5 MB budget (say what could be trimmed, do not
 raise it); a file is missing at the pin; the recipe count stop fires.
 
-**P5. Engine: links, the route claim, currency totals (Sonnet builder; M).** Files: `engine.js`,
+**P5. Engine: links, the route claim, currency totals (builder; M).** Files: `engine.js`,
 `tracker/tests/lists-engine.test.js`. Steps: `LISTS.links(data, plan)` (D9); `LISTS.chosenSpot` by D11 (choose as
 today, then drop to the first spot every row whose zone holds no other row's chosen spot, repeating until nothing
 changes; `why` only when `route` is above 0); `LISTS.currencyTotals(data, plan, sums)` giving one figure per currency
@@ -304,7 +304,7 @@ item. Pure, no clock, input unchanged. Acceptance: new tests LE-L1 (links both w
 a must-craft item), LE-R2f (the Wind Crystal case: a zone another item could use but did not choose gives the first
 spot and no claim), LE-C1; LE-R2a to LE-R2e and LE-R7a pass unchanged. Escalate if: LE-R2a to c cannot hold with D11.
 
-**P6. Mock-ups for the owner (Sonnet builder; M). Gate: nothing from P7 on starts before the owner approves.** Files:
+**P6. Mock-ups for the owner (builder; M). Gate: nothing from P7 on starts before the owner approves.** Files:
 `docs/lists-rebuild/mock/` (one static page per changed screen: Your lists, To get, To craft, Wanted, an opened To get
 row with links, sources, price and position, the timed line, the phone's row), loading the site's fonts, `one-look.css`
 and theme script, with real names from `lists.json` and example figures labelled as examples; screenshots at 1440 light
@@ -312,13 +312,13 @@ and 360 and 390 dark; beside each the measured figures of C6, C7, C8, T7, P2, P3
 and Q5's forms so the owner chooses from pictures. Acceptance: the pages open from the file system; the figures are in
 the hand-back; the bold test sentence per picture. Escalate if: a screen cannot meet a rule (list rule and measure).
 
-**P7. Lists into look B, behaviour unchanged (Sonnet builder; L).** Files: `src/lists/lists.css`, `lists.js` (markup
+**P7. Lists into look B, behaviour unchanged (builder; L).** Files: `src/lists/lists.css`, `lists.js` (markup
 only), `check.js` (`LOOKB_MOVED`, DR1 and LV2 where a measured figure is replaced by a look-B one),
 `tracker/tests/lists-roles.test.js`, `tools/lists-roles.js` and `docs/lists-colour-roles.md` (K9). Steps: section 6, as
 approved in P6. Acceptance: C197 to C202 pass with the Lists screens in the count; C196 (drift) passes; every C150 to
 C195 passes; pictures regenerated. Escalate if: a check must lose an assertion rather than change a figure.
 
-**P8. Entry that keeps up (Sonnet builder; L).** Files: `lists.js`, `lists.css`, `check.js`. Steps: D5 (focus, typed
+**P8. Entry that keeps up (builder; L).** Files: `lists.js`, `lists.css`, `check.js`. Steps: D5 (focus, typed
 text, caret and scroll restored after every redraw, keyed by row and field); D12; the have box at rest from 701 px (and
 on the phone as Q3 was answered); all sections open, the closed ones and the last list, view and step remembered (D6;
 a private window simply forgets); a list opens on To get; D8; the add box in the head of all three views, Enter adds
@@ -327,35 +327,35 @@ boxes typed in a row with real keys and one click, all three saved; a reload ret
 closed section stays closed; Enter adds once and a second Enter adds nothing; a covered row stays and reads done; 500
 wanted items meet Q2's budget. Escalate if: restoring focus breaks C195; a save in flight loses a typed value.
 
-**P9. Connected rows (Sonnet builder; M).** Files: `lists.js`, `lists.css`, `check.js`. Steps: section 4 "Connected",
+**P9. Connected rows (builder; M).** Files: `lists.js`, `lists.css`, `check.js`. Steps: section 4 "Connected",
 from `LISTS.links`. Acceptance: new check on real data: typing stock on a material changes the figures of its craft and
 of the wanted item without a reload, the status line names them, each "Used in" link lands on its row with the focus
 there, at 1440 and 360; P2 and P4 row heights hold. Escalate if: the facts line no longer fits 96 px on the phone.
 
-**P10. Prices and currencies (Sonnet builder; M).** Files: `lists.js`, `lists.css`, `check.js`. Steps: ask the price
+**P10. Prices and currencies (builder; M).** Files: `lists.js`, `lists.css`, `check.js`. Steps: ask the price
 service for every row of the shown plan that can be sold on the market (its own batches of 100 and 15-minute rule
 unchanged); price in the opened row, at rest on market rows; the #543 line; one figure per currency. Acceptance: new
 checks with the stand-in service: a gather row shows its price with every section state; three currencies show three
 figures and no sum; C155, C166, C174, C179, C191 pass. Escalate if: a list needs more than 10 batches in one attempt.
 
-**P11. Sources, spots and time (Sonnet builder; M).** Files: `lists.js`, `lists.css`, `check.js`. Steps: the sources of
+**P11. Sources, spots and time (builder; M).** Files: `lists.js`, `lists.css`, `check.js`. Steps: the sources of
 P4 on the opened row, in words with their kind; fish time, weather and bait; merchant position; "Show position" as Q5
 was answered; the "Timed now and next" line; the countdown; the alarm as Q4 was answered; the plan's choice as Q6 was
 answered. Acceptance: new checks at a fixed clock: Sungilt Aethersand names its reduction source and that item's node
 and window; a drop names the monster and zone; no row of the item set says "No way to get this is known" unless the
 ledger says the data has none. Escalate if: a source needs a figure the data lacks (show "amount varies", never a number).
 
-**P12. Words and states (Sonnet builder; S).** Files: `lists.js`, `check.js`. Steps: the chapter lines of section 4;
+**P12. Words and states (builder; S).** Files: `lists.js`, `check.js`. Steps: the chapter lines of section 4;
 L4 ("ready", "Mark done", "Not done"); L7 (the uncovered-craft sentence in plain words: "You recorded more crafts than
 the materials you typed cover. Check what you have."); L8. Acceptance: new checks at 1440, 360 and 390. Escalate if: a
 check quotes a sentence that must change (change the check in the same item and say so).
 
-**P13. The gate (Sonnet builder; S).** Files: `lists-parity.test.js` (the constant), `differences.json`, the evidence
+**P13. The gate (builder; S).** Files: `lists-parity.test.js` (the constant), `differences.json`, the evidence
 pictures. Steps: switch on "no open `ours` entry"; run every suite; one bold-test sentence per picture; list every
 difference between the built screens and the approved mock-ups. Acceptance: all suites pass. Escalate if: an `ours`
 entry is still open.
 
-**P14. Built copies and leftovers (Haiku clerk; S).** Files: none. Steps: `npm run build` twice, `git status`; search
+**P14. Built copies and leftovers (clerk; S).** Files: none. Steps: `npm run build` twice, `git status`; search
 the diff for personal names, addresses, private paths, keys. Acceptance: clean. Escalate if: anything is found.
 
 Records in `docs/STATE.md` and the ship decision are the orchestrator's and the owner's.
@@ -468,12 +468,12 @@ and for spearfishing speed and shadow size where the pinned files have them; and
 entries against the game's own gathering-point sheets** (not only Teamcraft's files): an entry stays `teamcraft` only
 with a sheet row cited in `proof`; otherwise it becomes `ours` and is fixed in P4.
 
-**P4b, project totals (Sonnet builder; S), after P4:** a parity test LP-15: for each workshop part in the set, the sum of
+**P4b, project totals (builder; S), after P4:** a parity test LP-15: for each workshop part in the set, the sum of
 our project phases' materials (empty stock, every phase) equals Teamcraft's total for the part's recipe. If it does not,
 the `choice` entries for that part become `ours` and are fixed. Files: `lists-parity.test.js`, `engine.js` only if a fix
 is needed.
 
-**P5a, recipe choice (Sonnet builder; M), after P5:** engine: `LISTS.recipesFor(data, item)` returns every recipe with job,
+**P5a, recipe choice (builder; M), after P5:** engine: `LISTS.recipesFor(data, item)` returns every recipe with job,
 level, yield and ingredients, and a flag for recipes whose ingredients equal another's; `LISTS.plan` uses
 `targets[].recipe` for a wanted item and `ways[owner.item].recipe` for an intermediate when set, else the lowest level.
 Screen (in P8 to P12, drawn in P6): a row whose item has more than one recipe shows "N recipes" and a picker (job, level,
