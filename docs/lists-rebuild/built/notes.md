@@ -1,6 +1,6 @@
-# Built Lists screens against the approved mock-ups, fourth comparison (after batches E1 and E2, 2026-12-02)
+# Built Lists screens against the approved mock-ups, fifth comparison (after batch F, 2026-12-02)
 
-Pictures are of the rebuilt site (branch claude/lists-rebuild at 258054f) served with `node tracker/command-center/serve.js`, real game data (7.57h1), Chromium, deviceScaleFactor 1, viewport only: 1440 x 1000 in Crystarium Dawnglass light and 360 x 800 in Azure Dragoon dark. Same state and script as before (rows opened by clicking their top-left corner): one list "Smithing, levels 50 to 70", character 1, the mock-up's 46 wanted items (generator `docs/lists-rebuild/tools/make-mock.mjs`) with its typed "have" amounts. Prices come from a stand-in for Universalis (not the market); the clock is the real one. A picture of an opened row, a picker or an edit is taken after scrolling that row into view. The row is opened through its one `[data-act=row]` button. Nothing was fixed in this step; differences are only listed.
+Pictures are of the rebuilt site (branch claude/lists-rebuild after batch F) served with `node tracker/command-center/serve.js`, real game data (7.57h1), Chromium, deviceScaleFactor 1, viewport only: 1440 x 1000 in Crystarium Dawnglass light and 360 x 800 in Azure Dragoon dark. Same state and script as before (rows opened by clicking their top-left corner): one list "Smithing, levels 50 to 70", character 1, the mock-up's 46 wanted items (generator `docs/lists-rebuild/tools/make-mock.mjs`) with its typed "have" amounts. Prices come from a stand-in for Universalis (not the market); the clock is the real one. A picture of an opened row, a picker or an edit is taken after scrolling that row into view. The row is opened through its one `[data-act=row]` button. The 22 pictures were re-shot after batch F with the same script; differences are listed below.
 
 Marks: **I** = intended (an owner ruling or spec line is named); **V**, **W** = the second and third comparisons' unintended lists, answered below as resolved or not; **X** = unintended and still there after E1 and E2. The first comparison's U1 to U15 are answered in "Old U items". I looked at every one of the 22 pairs, including wanted-pick, get-reduction-360, get-timed-360 and get-fish-1440, which the second comparison skipped. All 22 pictures were re-shot and each shows the screen its name says (get-reduction-360 shows Sungilt Aethersand opened on To get). In get-open-360, get-timed-360 and get-fish-360 the bottom bar cuts the end of the opened row (the buttons); the shot is not scrolled further.
 
@@ -27,6 +27,8 @@ Marks: **I** = intended (an owner ruling or spec line is named); **V**, **W** = 
 - **I19** Rule over mock-up (D1/D2): one filled primary per screen, so Your lists "Open" is a seal-coloured outline, not the mock-up's filled button (lists-1440, lists-360). The one filled primary is "New list"; in an opened row it is "Have all".
 - **I20** Rule over mock-up (D1/D2, P3a, P3b, P3c): the phone band keeps the figure beside the list name, not stacked under it as the mock-up draws, so the first row stays within 273, 330 or 313 px under the header (every phone picture with a band).
 - **I21** Rule over mock-up (D1/D2): the mock-up's shorter alarm wording is not used; the alarm keeps its caveat ("this device only, while Lists is open"), in the opened row at 1440 and in the fold on a phone (get-timed).
+- **I22** Owner decision (fold and short lists): after three names a list says "and N more" (the mock-up lists all five Reduce names) in get-reduction.
+- **I23** Owner ruling (the orchestrator's, batch F): the "More for this item" link stays in every opened row and under the recipe picker (extra controls stay reachable). It costs no height where the row has buttons: from 701 px it stands on the buttons' line (after "Hide position" or "N more spots"); on a phone it is last and one 40 px line (get-timed, get-fish, get-open, get-reduction; craft-pick and wanted-pick keep it on a line of its own because those rows have no buttons).
 
 ## Old U items
 
@@ -94,33 +96,36 @@ Marks: **I** = intended (an owner ruling or spec line is named); **V**, **W** = 
 - **W19** resolved: the band starts at 108 px at 1440.
 - **W20** resolved: closed timed rows say "opens in N min".
 
-## Unintended differences still there (X)
+## The fourth comparison's X1 to X14, answered after batch F
 
-- **X1** 1440 band, every picture: the big figure sits further right than the mock-up's, by about 90 px (get, get-edit, get-open, get-timed, get-fish: centre 817 against 727), about 170 to 180 px (craft, wanted: 887 and 917 against 718 and 735) and about 290 px (lists: 900 against 607). The band's italic line is also longer (adds "Character c1 · prices: North America · game data 7.57h1"), where the mock-up says "example character".
-- **X2** get, get-edit, get-open, get-timed, get-fish (both widths): a row with some of its amount held has a thin green (blue on Later, dark on Done) line under it, as long as the share held (Water Shard 9 of 18, Darksteel Ore 12 of 36, Wyvern Leather 1 of 2), and its have box is tinted green; the mock-up draws neither (Granite 45 of 90, Adamantite Greaves 1 of 2 are plain). Not on To craft or Wanted rows.
-- **X3** get-timed-1440, get-fish-1440: the opened row is about 286 px (timed) and 237 px (fish) high against the mock-up's 212 and 207 px. The grid stands in the right column under Price and Voyage and the buttons under the spot text, so the left column is empty for about 130 px (timed) and 85 px (fish); the mock-up puts the grid and the buttons beside the spot text with the list on the left. There are extra links "1 more spot" / "5 more spots" and "More for this item". At 360 (get-timed-360, get-fish-360) the grid is under the facts, not beside the buttons, and the row is at least 80 px taller than the mock-up's (the buttons are below the bottom bar); an extra "1 more spot" / "5 more spots" line stands in the list.
-- **X4** get-open-1440: the opened row is about 270 px high (mock-up 218 px): it carries a "Cheaper" paragraph (2 lines) and a "Position" line that the mock-up does not draw, and a "More for this item" link beside the buttons.
-- **X5** every opened row: the Price line reads "1,102 gil before tax, North America (cheapest on Test), fetched 02:40" (three lines on a phone) where the mock-up says "1,684 gil each, 14 min ago EXAMPLE"; no I names this wording. In get-open the Buy line ends "2 purchases", the mock-up "50 more sellers".
-- **X6** get-reduction: at 360 the Reduce line names one fish and "and 4 more", the mock-up lists all five. At 1440 Price stands in the right column above the buttons, not in the list.
-- **X7** get-open-1440, get-timed-1440, get-fish-1440, craft-pick (both widths), wanted-pick (both widths): the opened row and the picker carry a "More for this item" link the mock-up does not draw; it makes the picker rows about 40 to 48 px taller (craft-pick-1440 273 against 232 px, wanted-pick-1440 313 against 265 px).
-- **X8** get-fish: the opened row lists Fish, Bait, Hookset; the mock-up lists Fish, Hookset, Bait.
-- **X9** get-360, get-edit-360, get-open-360, get-timed-360, get-fish-360: the timed line names two sites and wraps to two lines (about 68 px high, mock-up one name and "+2" on one line, about 52 px).
-- **X10** wanted-360, craft-360, get-360: the chapter head's italic line stands under the heading across the width, not beside it; the head is about 10 to 17 px taller (wanted-360 about 75 px against 58 px).
-- **X11** craft-360, wanted-360: the closed rows with a job icon, "makes N" and a long name are about 64 px high (mock-up 55 to 62 px) because the facts or name wrap to a further line.
-- **X12** wanted-pick, craft-pick: the picker's option names carry a small job icon (no mock-up icon); Q2 names rows, not the picker.
-- **X13** lists-360: the italic line "Lists open on To get, with everything open." stands under "Character c1" (about 20 px); the mock-up has none on a phone.
-- **X14** lists-360: the card's facts wrap "made 2 / Dec" to a second line (the mock-up's "last opened today" fits one).
+- **X1** resolved except a residue of wording: the band's title block is as wide as its words and the figure's column follows it (the block centre is 767 px in To get against the mock-up's 739, 660 on Your lists against 655; craft and wanted 806 and 823 against about 760: the mock-up's italic lines are longer than "46 wanted items . Character c1"). The italic line is short; the prices region and the data version are in its title and the data version is a line of List settings.
+- **X2** resolved: no progress line, no tint on a part-held row (check C230, LV2 reworded).
+- **X3** resolved at 1440: the timed row is 210 px (mock-up 212), the fish row 200 px (207); left column Opens, Alarm, Used in, Price, Voyage (Fish, Hookset, Bait, Used in, Price for a fish), right column the grid with the spot and the aetheryte beside it and the buttons under those words; the grid's note is in the fold. The two columns are equal when a grid is drawn (the mock-up's are 1.25 to 1) so the buttons and the quiet links fit one line, so the grid stands about 64 px further left than the mock-up's. A phone: 409 to 460 px (was 432 to 449 plus the tall price lines), same order as drawn, under the 560 px rule.
+- **X4** resolved: no "Cheaper" or "Position" line in the row; both are lines of the fold ("More for this item"). The merchant row is 185 px (mock-up 218; the mock-up draws more lines for its example item).
+- **X5** resolved: "817 gil, just now" / "N min ago" (the figure bold); "Price details" (before tax, region, cheapest world, fetch time) is a line of the fold on every opened row, craft rows too; the Buy line has no "N purchases".
+- **X6** the "and N more" part is now intended (I22); the other part (at 1440 Price stands in the right column above the buttons, not in the list) was not in batch F and stands as Y4.
+- **X7** now intended (I23); on the button line from 701 px, one 40 px line on a phone.
+- **X8** resolved: Hookset before Bait.
+- **X9** resolved: a phone's timed line names one site and "+N" on one line (47 px, mock-up about 52).
+- **X10** resolved: the blurb stands in the heading's column beside the numeral (To get 58 px, mock-up 59). It is Lists' own element (the shared one hides its line on a phone, M6).
+- **X11** resolved: closed craft and wanted rows are 64 px on a phone (all wanted rows; every craft row but one whose facts run to three lines, 77 px). The mock-up's own rows measure 64 px when measured in its page (one 78 px); the 55 to 62 px read from its picture was not what its page gives.
+- **X12** resolved: no job icon on the recipe picker's options.
+- **X13** resolved: no instruction under the character on Your lists on a phone.
+- **X14** resolved: "made 2 Dec" never wraps.
+- The phone's bottom padding is 144 px against the 64 px bottom bar; the buttons of the last opened row scroll clear (C230).
+
+## Unintended differences still there (Y)
+
+- **Y1** lists-360 (and every phone band): the band's italic line ("1 character . 1 list", "46 wanted items . Character c1") shows on a phone; the mock-up's phone band has none (its shared sheet hides it). It was there in earlier pictures and had not been listed; P3a, P3b and P3c already hold the band's height.
+- **Y2** get-timed, get-fish at 1440: the grid starts at about 783 px against the mock-up's 885 (the equal columns, see X3).
+- **Y4** get-reduction-1440: the reduction row's Price stands in the right column above the buttons; the mock-up puts it in the list (left).
+- **Y3** craft-pick, wanted-pick at 1440: the picker row is still taller than the mock-up's by the quiet "More for this item" line (I23).
 
 ## Pictures
 
-lists, get, get-edit, get-open, get-timed, get-reduction, get-fish, craft, craft-pick, wanted and wanted-pick, each at 1440 and 360 (22 pictures, all as named). Differences by picture, besides I1 to I21:
+lists, get, get-edit, get-open, get-timed, get-reduction, get-fish, craft, craft-pick, wanted and wanted-pick, each at 1440 and 360 (22 pictures, all re-shot after batch F and viewed beside their mock-ups). Differences by picture, besides I1 to I23:
 
-- lists-1440: X1. lists-360: X13, X14.
-- get-1440: X1, X2. get-360: X2, X5, X9, X10.
-- get-edit: X1, X2 (both), X9 (360).
-- get-open: X1, X4, X5 (1440); X5, X9 (360).
-- get-timed: X1, X2, X3, X5 (1440); X3, X5, X9 (360).
-- get-reduction: X1, X6, X7 (1440); X6 (360).
-- get-fish: X1, X3, X5, X7, X8 (1440); X3, X5, X8 (360).
-- craft: X1 (1440); X10, X11 (360). craft-pick: X7, X12, X1 (1440); X7, X12 (360).
-- wanted: X1 (1440); X10, X11 (360). wanted-pick: X7, X12, X1 (1440); X7, X10, X12 (360).
+- lists-1440: none besides I. lists-360: Y1.
+- get, get-edit, get-open, craft, wanted (both widths): Y1 on a phone, none at 1440. get-reduction: Y4 (1440), Y1 (360).
+- get-timed, get-fish: Y2 (1440); Y1 (360).
+- craft-pick, wanted-pick: Y3 (1440).
