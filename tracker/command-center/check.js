@@ -11290,7 +11290,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         const drM = () => page.evaluate(() => { const li = document.querySelector('li.open'), d = li.querySelector('.drawer'), L = d.querySelector('.lm-l'), R = d.querySelector('.lm-r'), heads = (e) => e ? [...e.querySelectorAll(':scope > .conn > .cn-h')].map((x) => x.textContent.trim()) : [], pos = d.querySelector('.posbox'), more = d.querySelector('[data-act=edit]'), ha = d.querySelector('[data-act=haveall]'), outFold = (s) => [...d.querySelectorAll(s)].filter((e) => !e.closest('.w-made')).length;
           const mr = more ? more.getBoundingClientRect() : null, hr = ha ? ha.getBoundingClientRect() : null, price = d.querySelector('.price-open');
           const acts = d.querySelector('.lm-acts'), pr = pos ? pos.getBoundingClientRect() : null, lr = L ? L.getBoundingClientRect() : null;
-          return { h: Math.round(li.getBoundingClientRect().height), left: heads(L), right: heads(R), allHeads: [...d.querySelectorAll('.cn-h')].filter((e) => !e.closest('.w-made')).map((x) => x.textContent.trim()), posIn: pos ? pos.parentNode.className : '', btnsInPos: !!pos && !!pos.querySelector('[data-act=haveall]'), sameLine: !!mr && !!hr && Math.abs((mr.top + mr.bottom) / 2 - (hr.top + hr.bottom) / 2) <= 24, acts: acts ? Math.round(acts.getBoundingClientRect().height) : 0,
+          return { h: Math.round(li.getBoundingClientRect().height), left: heads(L), right: heads(R), allHeads: [...d.querySelectorAll('.cn-h')].filter((e) => !e.closest('.w-made')).map((x) => x.textContent.trim()), posIn: pos ? pos.parentNode.className : '', btnsInPos: !!pos && !!pos.querySelector('[data-act=haveall]'), sameLine: !!mr && !!hr && (Math.abs((mr.top + mr.bottom) / 2 - (hr.top + hr.bottom) / 2) <= 24 || (mr.top >= hr.bottom - 2 && mr.top - hr.bottom <= 14)), /* G (Y2): with the columns split as drawn the quiet link wraps directly under the buttons when they fill the line */ acts: acts ? Math.round(acts.getBoundingClientRect().height) : 0,
             cheaper: outFold('.cheaper'), posline: outFold('.posline'), note: outFold('.grid-note'), purchases: /purchase/.test(d.textContent), price: price ? price.textContent.replace(/\s+/g, ' ').trim() : '', figBold: !!(price && price.querySelector('.ol-fig')), gap: lr && pr ? Math.round(pr.bottom - lr.bottom) : 0, leftH: lr ? Math.round(lr.height) : 0 }; });
         const PRICE_SHORT = /^Price 817 gil, (just now|\d+ min ago)$/;
         // the timed row
@@ -11330,10 +11330,10 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         ck['merchantFoldHas' + tag] = await page.evaluate(() => { const f = document.querySelector('li.open .w-made'); return !!f && !!f.querySelector('.cheaper') && !!f.querySelector('.posline') && !!f.querySelector('.price-details'); });
         // ---- X7 on a picker row: the quiet link is one 40 px line on a phone ----
         await again('wanted', '.wanted-row[data-item="' + ids.pal + '"]');
-        const pickM = () => page.evaluate(() => { const li = document.querySelector('li.open'), d = li.querySelector('.drawer'), a = d.querySelector('.lm-acts'), opts = [...d.querySelectorAll('.lm-rc-opt')]; return { a: a ? Math.round(a.getBoundingClientRect().height) : 0, opts: opts.length, icons: d.querySelectorAll('.lm-rc-opt .jicon').length, who: opts.every((o) => /^[A-Z][a-z]+ level \d+/.test(o.querySelector('.lm-rc-who').textContent.trim())) }; });
+        const pickM = () => page.evaluate(() => { const li = document.querySelector('li.open'), d = li.querySelector('.drawer'), a = d.querySelector('.lm-acts') || d.querySelector('.lm-pick-hint'), opts = [...d.querySelectorAll('.lm-rc-opt')]; return { a: a ? Math.round(a.getBoundingClientRect().height) : 0, opts: opts.length, icons: d.querySelectorAll('.lm-rc-opt .jicon').length, who: opts.every((o) => /^[A-Z][a-z]+ level \d+/.test(o.querySelector('.lm-rc-who').textContent.trim())) }; });
         const okPick = (m) => m.opts >= 2 && m.icons === 0 && m.who && m.a <= 44;
         const pk0 = await pickM(); out.pick = pk0; ck['pickerPlain' + tag] = okPick(pk0);
-        await broke(() => { const o = document.querySelector('li.open .lm-rc-opt .lm-rc-who'); o.insertAdjacentHTML('afterbegin', '<img class="jicon jd" alt="" src="classjob/blacksmith.png" width="18" height="18">'); document.querySelector('li.open .lm-acts').style.height = '70px'; });
+        await broke(() => { const o = document.querySelector('li.open .lm-rc-opt .lm-rc-who'); o.insertAdjacentHTML('afterbegin', '<img class="jicon jd" alt="" src="classjob/blacksmith.png" width="18" height="18">'); document.querySelector('li.open .lm-acts, li.open .lm-pick-hint').style.height = '70px'; });
         ck['pickerPlainSeenFailing' + tag] = okPick(await pickM()) === false;
         // ---- X11 (a phone's closed craft and wanted rows are 64 px) ----
         if (phone) {
@@ -11399,6 +11399,83 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       ck.seenFailing = seen.brokenOfLine === true && seen.brokenContain === true; ck.noErrors = errs.filter((e) => !/\.woff2|ERR_FAILED/.test(e)).length === 0; // an aborted font request is the test's own doing
       record('C231', 'Lists, closed phone rows never cut their text (360 px dark, To get, To craft and Wanted; real faces, no web fonts, a forced taller face): each closed row has scrollHeight at most clientHeight, a whole-pixel height of at most 96 px and no part below its bottom edge; a broken copy (the "of N" line at the face\'s own height) fails it',
         Object.values(ck).every(Boolean), { ck, seen, heights, errors: errs });
+      void server;
+    });
+
+    // ── C232 (batch G of the match-the-mock-ups work: the last four differences Y1 to Y4; real data, the stand-in price service, a fixed clock, 1,440 and 360 px) Each assertion is broken once on a real edited copy of the page (its DOM or style) and must fail.
+    //    Y1 a phone's band has no italic line (its title attribute, the game data line of List settings and the name stay); Y2 an opened timed or fish row at 1,440 puts the grid where the mock-up does (about 880 px, the columns split about 1.25 to 1) and the quiet link stays with the buttons, the row at most 220 px;
+    //    Y3 the recipe picker's quiet "More for this item" link ends the note's line (from 701 px), so the picker row is as tall as drawn (within 8 px of 234 and 266); Y4 a reduction row's Price is the last labelled line of its left column. ──
+    await guard('C232', async () => {
+      const server = await start(PORT5), ck = {}, seen = {}, errs = [];
+      const DAYN = 4200000, HOURN = 175000, fixed = 400000 * DAYN + 14 * HOURN;
+      const idOf = (n) => +Object.keys(LD.items).filter((i) => LD.items[i][0] === n)[0];
+      const ids = { ore: idOf('Darksteel Ore'), sung: idOf('Sungilt Aethersand'), dsn: idOf('Darksteel Nugget'), pal: idOf("Paladin's Mighty Levin Arms"), fish: idOf("Yugr'am Salmon") };
+      ck.picked = Object.values(ids).every((i) => i > 0);
+      for (const [tag, vp, scheme] of [['1440', { width: 1440, height: 1000 }, 'light'], ['360', { width: 360, height: 800 }, 'dark']]) {
+        const phone = tag === '360', out = seen[tag] = {};
+        const c = await context({ serviceWorkers: 'block', viewport: vp, colorScheme: scheme }); await c.ctx.clock.setFixedTime(fixed);
+        await c.ctx.route('https://universalis.app/**', (r) => { const pid = new URL(r.request().url()).pathname.split('/').pop().split(','), items = {}; pid.forEach((id) => { items[id] = { itemID: +id, listings: [{ pricePerUnit: 817, worldName: 'Test' }], averagePrice: 100 }; }); r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(pid.length === 1 ? items[pid[0]] : { items }) }); });
+        const page = await c.ctx.newPage(); await page.goto(ROOT5 + 'lists/'); await lReady(page);
+        await lSeedLists(page, [{ name: 'Mine', charId: 'c1', items: [[ids.ore, 36], [ids.sung, 30], [ids.dsn, 12], [ids.pal, 1], [ids.fish, 1]] }]);
+        const broke = (fn, arg) => page.evaluate(fn, arg);
+        const again = async (tab, sel) => { await page.evaluate(() => window.__lists.reload()); await page.waitForSelector('[data-act=tab][data-tab=get]'); await lTab(page, tab); await lOpenAll(page); await page.waitForTimeout(250); if (sel) { await page.locator(sel).first().scrollIntoViewIfNeeded(); await lOpen(page.locator(sel).first()); } await page.waitForTimeout(250); };
+        const rowSel = (i) => '.get-row[data-item="' + i + '"]';
+        // ---- Y1: the band's italic line ----
+        const bandM = () => page.evaluate(() => { const st = document.querySelector('.lhead .state, .lists-band .state'), r = st.getBoundingClientRect(); return { shown: st.getClientRects().length > 0 && r.width > 0 && r.height > 0 && getComputedStyle(st).display !== 'none' && st.offsetParent !== null, title: st.getAttribute('title') || '', text: st.textContent.trim() }; });
+        const okBand = (m) => m.text.length > 0 && (phone ? !m.shown : m.shown);
+        await page.waitForSelector('.list-card');
+        const hb = await bandM(); out.homeBand = hb; ck['homeBandAsDrawn' + tag] = okBand(hb);
+        if (phone) { await broke(() => { document.querySelector('.lists-band .lh-meta').style.display = 'block'; }); ck['homeBandSeenFailing' + tag] = okBand(await bandM()) === false; }
+        await lOpenList(page, 'Mine', 'get'); await lOpenAll(page); await page.waitForTimeout(300);
+        const gb = await bandM(); out.band = gb; ck['bandAsDrawn' + tag] = okBand(gb) && /wanted items? · .+ · prices: .+ · game data \S+/.test(gb.title);
+        if (phone) {
+          await broke(() => { document.querySelector('.lhead .lh-meta').style.display = 'block'; });
+          ck['bandSeenFailing' + tag] = okBand(await bandM()) === false;
+          await page.evaluate(() => window.__lists.reload()); await page.waitForSelector('.lhead');
+          await page.click('[data-act=settings]'); await page.waitForSelector('.settings-sheet');
+          ck.settingsHasGameData = await page.evaluate(() => !!document.querySelector('.settings-sheet .gdv-line') && /^Game data \S+/.test(document.querySelector('.settings-sheet .gdv-line').textContent.trim()) && /List settings for Mine/.test(document.querySelector('.lhead .lh-name').getAttribute('aria-label')));
+          await page.keyboard.press('Escape'); await page.waitForTimeout(200);
+        }
+        // ---- Y2: the grid where the mock-up draws it ----
+        const drM = () => page.evaluate(() => { const li = document.querySelector('li.open'), d = li.querySelector('.drawer'), L = d.querySelector('.lm-l'), R = d.querySelector('.lm-r'), g = d.querySelector('.pos-grid'), ha = d.querySelector('[data-act=haveall]'), mo = d.querySelector('.lm-acts [data-act=edit]'), acts = d.querySelector('.lm-acts');
+          const lr = L.getBoundingClientRect(), rr = R ? R.getBoundingClientRect() : null, hr = ha ? ha.getBoundingClientRect() : null, mr = mo ? mo.getBoundingClientRect() : null;
+          return { h: Math.round(li.getBoundingClientRect().height), grid: g ? Math.round(g.getBoundingClientRect().left) : 0, ratio: rr ? +(lr.width / rr.width).toFixed(2) : 0, linkWithButtons: !!hr && !!mr && !!acts && acts.contains(mo) && (Math.abs((mr.top + mr.bottom) / 2 - (hr.top + hr.bottom) / 2) <= 24 || (mr.top >= hr.bottom - 2 && mr.top - hr.bottom <= 14)) }; });
+        const okGrid = (m) => m.grid >= 860 && m.grid <= 900 && m.ratio >= 1.15 && m.ratio <= 1.35 && m.linkWithButtons && m.h <= 220;
+        if (!phone) {
+          for (const [nm, i] of [['timed', ids.ore], ['fish', ids.fish]]) {
+            await again('get', rowSel(i));
+            const m = await drM(); out[nm + 'Grid'] = m; ck[nm + 'GridAsDrawn'] = okGrid(m);
+            if (nm === 'timed') {
+              await broke(() => { const d = document.querySelector('li.open .drawer'); d.style.paddingLeft = '22px'; d.querySelector('.lm-cols').style.gridTemplateColumns = 'minmax(0, 1fr) minmax(0, 1fr)'; });
+              ck.timedGridSeenFailing = okGrid(await drM()) === false;
+            }
+          }
+        }
+        // ---- Y4: a reduction row's Price is in the left column ----
+        await again('get', rowSel(ids.sung));
+        const redM = () => page.evaluate(() => { const d = document.querySelector('li.open .drawer'), p = d.querySelector('.price-open'), L = d.querySelector('.lm-l'), R = d.querySelector('.lm-r'), heads = [...L.querySelectorAll(':scope > .conn > .cn-h')].map((x) => x.textContent.trim()); return { price: !!p, inLeft: !!p && L.contains(p), inRight: !!p && !!R && R.contains(p), heads }; });
+        const okRed = (m) => m.price && m.inLeft && !m.inRight && m.heads[m.heads.length - 1] === 'Price';
+        const rd = await redM(); out.reduction = rd; ck['reductionPriceLeft' + tag] = okRed(rd);
+        if (!phone) {
+          await broke(() => { const d = document.querySelector('li.open .drawer'), p = d.querySelector('.price-open'); d.querySelector('.lm-r').prepend(p); });
+          ck.reductionPriceSeenFailing = okRed(await redM()) === false;
+        }
+        // ---- Y3: the picker row ----
+        await again('wanted', '.wanted-row[data-item="' + ids.pal + '"]');
+        const pickM = () => page.evaluate(() => { const li = document.querySelector('li.open'), hint = li.querySelector('.lm-pick-hint'), mo = li.querySelector('[data-act=edit]'), q = li.querySelectorAll('.lm-quiet').length; let inHint = false, same = false; if (hint && mo) { const hr = hint.getBoundingClientRect(), mr = mo.getBoundingClientRect(); inHint = hint.contains(mo); same = mr.top >= hr.top - 12 && mr.bottom <= hr.bottom + 12; } return { h: Math.round(li.getBoundingClientRect().height), inHint, same, quiet: q }; });
+        const okPick = (m) => phone ? m.quiet === 1 && !m.inHint && m.h <= 560 : m.inHint && m.same && m.quiet === 0 && Math.abs(m.h - 266) <= 8;
+        const pk = await pickM(); out.pick = pk; ck['pickRowAsDrawn' + tag] = okPick(pk);
+        await broke(() => { const li = document.querySelector('li.open'), mo = li.querySelector('[data-act=edit]'), p = document.createElement('p'); p.className = 'acts-row lm-acts lm-quiet'; mo.parentNode.removeChild(mo); p.appendChild(mo); li.querySelector('.drawer').appendChild(p); });
+        ck['pickRowSeenFailing' + tag] = okPick(await pickM()) === false;
+        if (!phone) {
+          await again('craft', '.craft-row[data-item="' + ids.dsn + '"]');
+          const cp = await pickM(); out.craftPick = cp; ck.craftPickAsDrawn = cp.inHint && cp.same && cp.quiet === 0 && Math.abs(cp.h - 234) <= 8;
+        }
+        errs.push(...real(c.errors)); await c.ctx.close();
+      }
+      ck.noErrors = errs.length === 0;
+      record('C232', 'Lists, batch G of the match-the-mock-ups work (Y1 to Y4; real data, the stand-in price service, a fixed clock, 1,440 and 360 px): a phone\'s band has no italic line (its title, the game data line of List settings and the name stay) while 1,440 keeps it; an opened timed or fish row at 1,440 has its grid at about 880 px with the columns split about 1.25 to 1, the quiet link with the buttons and the row at most 220 px; the recipe picker\'s "More for this item" link ends the note\'s line from 701 px (the row within 8 px of the mock-up\'s 234 and 266) and stands alone on a phone; a reduction row\'s Price is the last labelled line of its left column; each assertion seen failing on an edited copy of the page',
+        Object.values(ck).every(Boolean), { ck, seen, errors: errs });
       void server;
     });
 

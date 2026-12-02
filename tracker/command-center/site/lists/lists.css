@@ -1043,9 +1043,25 @@
   .drawer .lm-acts .lbtn-o { padding-left: 10px; padding-right: 10px; }
 }
 @media (min-width: 701px) {
-  .drawer .lm-cols:has(.posbox) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } /* F (X7): the right column is wide enough for the buttons and the quiet links on one line beside the grid */
-  .drawer .lm-r .lm-acts { column-gap: 10px; }
+  .drawer .lm-r .lm-acts { column-gap: 10px; } /* G (Y2): the grid's column is split 1.25 to 1 as drawn (the F rule that made it equal is gone); the quiet "More for this item" link wraps under the buttons when they do not fit one line */
 }
 @media (max-width: 700px) {
   .ol-ct > h2:has(.sec-toggle) ~ .lists-instr { margin-top: -10px; } /* F (X10): the heading's 40 px tap box is taller than its words; the blurb stands in the free part, so the head is about 58 px as drawn (the whole head is the toggle) */
+}
+
+/* ---- batch G (Y1 to Y4) ---- */
+@media (max-width: 700px) {
+  .lhead:not(.combined) .lh-meta, .lists-band:not(.log-band) .lh-meta, .lhead.combined .st-lead { display: none; } /* G (Y1): a phone's band has no italic line, as drawn; the title attribute stays, the game data and the list name are in List settings, the combined view's links stay */
+}
+@media (min-width: 1101px) {
+  .drawer { padding-left: 98px; padding-right: 22px; } /* G (Y2): the opened row's content starts where the mock-up's drawer does (the left edge of the name column, 104 px in), so the grid stands about 100 px further right than before */
+}
+@media (min-width: 701px) {
+  .lm-pick-hint .lm-more { margin-left: 14px; white-space: nowrap; } /* G (Y3): the quiet link ends the picker's note line */
+  .lm-pick-hint .lm-more .lk { font-weight: 400; color: var(--ink-2); font-size: 13px; display: inline-block; line-height: 18px; padding: 11px 0; margin: -11px 0; vertical-align: baseline; } /* a 40 px hit area through padding, no height of its own */
+}
+@media (min-width: 701px) {
+  .lm-rc-ing { font-size: 14px; line-height: 1.3; } /* G (Y3): the ingredients' line at the drawer's 14 px as drawn, so a picker row does not wrap in the narrower drawer */
+  .lm-rc-opt { padding-top: 6px; padding-bottom: 6px; }
+  .lm-pick { margin-bottom: 4px; }
 }

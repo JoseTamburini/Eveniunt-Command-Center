@@ -1148,7 +1148,7 @@
   }
   // U10: the opened row; o: top (the recipe picker, outside the fold), left and right (the two columns), mid (a phone's minus and plus line), prim (Have all, Show position, Trade instead), fold (itemFold)
   function drawerHtml(o) {
-    var acts = '<p class="acts-row lm-acts' + (o.top ? ' lm-quiet' : '') + '">' + (o.prim || '') + o.fold.link + '</p>', right = o.right || ''; // E1 (W17): under the recipe picker the only other thing is a quiet "More for this item" link after the note
+    var acts = o.linkInTop ? '' : '<p class="acts-row lm-acts' + (o.top ? ' lm-quiet' : '') + '">' + (o.prim || '') + o.fold.link + '</p>', right = o.right || ''; // E1 (W17): under the recipe picker the only other thing is a quiet "More for this item" link after the note
     if (o.deskActs === 'right') right += acts; // from 701 px the buttons end the right column (or stand beside the grid, 'in': already inside it)
     return (o.top || '') + '<div class="lm-cols"><div class="lm-l">' + o.left + '</div>' + (right ? '<div class="lm-r">' + right + '</div>' : '') + '</div>' + (o.mid || '') + (o.deskActs ? '' : acts) + o.fold.html;
   }
@@ -1237,8 +1237,8 @@
         var red = ln.by === 'gather' && !ln.node && reduceOf(ln.item).length > 0; // E1 (W14): a reduction row reads Planned as, Reduce, Or trade, Used in, Price, as drawn
         // F (X3): from 701 px a row with its grid open has Opens, Alarm, the fish's facts, Used in, Price and Voyage in the left column and only the grid (with the spot, the aetheryte and the buttons) in the right, as drawn
         var inPos = !phone && !!positionOf(V, ln, cs) && posOn(key, ln);
-        var left = (tm ? opensLine(ln, now, tm) : '') + alarmBlock(ln, tm) + (vt || cs ? '' : reasonOf(V, ln, x)) + (red ? sourcesHtml(V, key, ln) : '') + tradeAlt(V, ln) + fishSpotLine(cs) + fishHtml(ln) + (ln.by === 'gather' ? spotsBlock(V, ln, cs, '') : '') + connectHtml(V, key, V.sums) + buyLine(V, ln, x) + (inPos ? priceOpen(ln) + (red ? '' : sourcesHtml(V, key, ln)) : '');
-        var right = inPos ? '' : priceOpen(ln) + (ln.by === 'market' ? '<p class="why conn price-open" data-price="' + (priceInfo(ln.item, now, ln.quality).gil || '') + '"><span class="cn-h">Price</span> ' + priceText(ln, now) + (ln.quality === 'hq' ? '. The market service gives the price of the ordinary item only, so none is shown or added to the subtotal.' : '') + '</p>' : '') + (red ? '' : sourcesHtml(V, key, ln));
+        var left = (tm ? opensLine(ln, now, tm) : '') + alarmBlock(ln, tm) + (vt || cs ? '' : reasonOf(V, ln, x)) + (red ? sourcesHtml(V, key, ln) : '') + tradeAlt(V, ln) + fishSpotLine(cs) + fishHtml(ln) + (ln.by === 'gather' ? spotsBlock(V, ln, cs, '') : '') + connectHtml(V, key, V.sums) + buyLine(V, ln, x) + (inPos || red ? priceOpen(ln) + (red ? '' : sourcesHtml(V, key, ln)) : ''); // G (Y4): a reduction row's Price is in the left column with the other labelled lines, as drawn
+        var right = inPos ? '' : (red ? '' : priceOpen(ln)) + (ln.by === 'market' ? '<p class="why conn price-open" data-price="' + (priceInfo(ln.item, now, ln.quality).gil || '') + '"><span class="cn-h">Price</span> ' + priceText(ln, now) + (ln.quality === 'hq' ? '. The market service gives the price of the ordinary item only, so none is shown or added to the subtotal.' : '') + '</p>' : '') + (red ? '' : sourcesHtml(V, key, ln));
         var fold = itemFold('m|' + key, rest + reduceDetail(V, ln) + cheaperLine(ln) + priceDetails(ln) + posLine(V, key, ln, cs) + gridNote(V, key, ln, cs) + (tm && phone ? '<p class="fine al-fine">The alarm tones and flashes on this device only, while Lists is open.</p>' : '') + wayBlock(V, ln, hqBlock(V, ln)) + wayActs(V, ln, '', ''));
         var prim = (canAll && !phone ? rb('Have all', 'haveall', ' data-n="' + x.short + '"', 'lbtn-p') : '') + pl + tradeBtn(ln) + (ln.by === 'gather' && (!phone || (!!positionOf(V, ln, cs) && posOn(key, ln))) ? spotsLink(ln) : '');
         // E1 (V11): from 701 px the buttons end the right column, under the position text and beside the grid when the grid is drawn (as in the mock-ups); a phone keeps its own line
@@ -1269,7 +1269,7 @@
   function recipeCount(item) { return recipesOf(item).length; }
   function recipeStored(V, owner, item) { var st = (V.sc.ways[owner + '.' + item] || {}).recipe, r = st && DATA.recipes[st]; return r && r[0] === +item ? +st : 0; }
   function recipeLink(item, rk) { var n = recipeCount(item); return n > 1 ? flink(n + ' recipes', 'recipes', ' data-rk="' + esc(rk) + '"').replace('class="lfor lfb"', 'class="lfor lfb lrc"') : ''; }
-  function recipePick(V, owner, item, rk) {
+  function recipePick(V, owner, item, rk, more) { // G (Y3): from 701 px the quiet "More for this item" link (more) ends the note's line instead of having a line of its own
     var rs = E.recipesFor(DATA, item), n = rs.length; if (n < 2) return '';
     var chosen = recipeStored(V, owner, item), cur = chosen || rs[0].id, byId = {};
     var nm = function (r) { return (JOBS[r.job] || 'A crafter') + ' level ' + r.level; };
@@ -1279,7 +1279,7 @@
         return '<label class="lm-rc-opt' + (r.id === cur ? ' lm-on' : '') + '"><input type="radio" name="rc-' + esc(rk) + '" data-f="recipe" value="' + r.id + '"' + (r.id === cur ? ' checked' : '') + '><span class="lm-rc-who"><b>' + esc(JOBS[r.job] || 'A crafter') + '</b> level ' + r.level + (r.yield > 1 ? ', makes ' + r.yield : '') + (i === 0 ? ' <span class="lm-st">default</span>' : '') + '</span>' +
           '<span class="lm-rc-ing">' + esc(r.ingredients.map(function (g) { return itemName(g[0]) + ' ×' + g[1]; }).join(', ')) + '</span>' +
           (r.same.length ? '<span class="lm-rc-same">Same ingredients as ' + esc(r.same.map(function (id) { return nm(byId[id]); }).join(' and ')) + '</span>' : '') + '</label>';
-      }).join('') + '</div><p class="fine lm-pick-hint">The choice is kept for this item on every list, and the whole list updates at once.</p></div>';
+      }).join('') + '</div><p class="fine lm-pick-hint">The choice is kept for this item on every list, and the whole list updates at once.' + (more ? ' <span class="lm-more">' + more + '</span>' : '') + '</p></div>';
   }
   // D-C1: every job that can craft the item, with its level; where their materials differ, which recipe is counted and (not on a must-craft or collectable row, which keep their own recipe) a choice
   function ingKey(rid) { return JSON.stringify((DATA.recipes[rid][5] || []).map(function (i) { return [i[0], i[1]]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; })); }
@@ -1322,7 +1322,8 @@
         // R2: on a phone the recipe's facts and the crafters are in the fold (the recipe picker stays in view); V20: a row with the recipe picker shows the picker alone, the rest of the row is in the fold
         var phone = NARROW.matches, vL = reasonOf(V, ln, x), vF = recipeFacts(ln.recipe, warn), vC = crafterBlock(ln), vU = connectHtml(V, key, V.sums), vR = priceOpen(ln), vD = cheaperLine(ln) + priceDetails(ln); // F (X4, X5): "Cheaper" and the price's details are in the fold
         var foldC = (picker ? vL + vF + vC + vU + vR : phone ? vF + vC : '') + vD + madeSel + '<p class="acts-row">' + madeBtns + lk('Got it another way', 'ask-bought', ' data-mode="other"') + '</p>' + boughtBox(V, rowKey, x.short, q) + wayBlock(V, ln, hqBlock(V, ln)) + wayActs(V, ln, '', atelier ? '<a class="lk" href="../atelier/#recipe=' + ln.recipe + '">Solve in the Atelier</a>' : '');
-        return drawerHtml({ top: picker ? recipePick(V, V.owner, ln.item, rowKey2) : '', left: picker ? '' : vL + (phone ? '' : vF + vC) + vU, right: picker ? '' : vR, fold: itemFold(mk, foldC) });
+        var fd = itemFold(mk, foldC), inTop = picker && !phone;
+        return drawerHtml({ top: picker ? recipePick(V, V.owner, ln.item, rowKey2, inTop ? fd.link : '') : '', linkInTop: inTop, left: picker ? '' : vL + (phone ? '' : vF + vC) + vU, right: picker ? '' : vR, fold: fd });
       } });
   }
   function leftEntries(V) {
@@ -1894,7 +1895,8 @@
           wayActs(V, shown ? ln : null, btns, SH.view.confirm === key ? '<span class="ask">Remove this wanted item?</span> ' + rb('Remove', 'remove', '', 'lbtn-o bad') + ' ' + lk('Keep', 'keep') : '<button type="button" class="lk bad" data-act="ask-remove">Remove</button>');
         if (picker) { foldC = left + (NARROW.matches && !t.done && !mp ? stepperBlock(name, typed, q, '') : '') + foldC; left = ''; } // V20, E1 (W17): a row with the recipe picker shows the picker and its note alone; the rest, a phone's minus and plus too, is in the fold
         else if (NARROW.matches && crafts) { foldC = crafts + foldC; left = left.replace(crafts, ''); } // R2: a phone's crafters are in the fold
-        return drawerHtml({ top: picker ? recipePick(V, owner, t.item, rk) : '', left: left, right: '', mid: t.done || mp || picker ? '' : stepperBlock(name, typed, q, ''), fold: itemFold('m|' + key, foldC) });
+        var fd = itemFold('m|' + key, foldC), inTop = picker && !NARROW.matches;
+        return drawerHtml({ top: picker ? recipePick(V, owner, t.item, rk, inTop ? fd.link : '') : '', linkInTop: inTop, left: left, right: '', mid: t.done || mp || picker ? '' : stepperBlock(name, typed, q, ''), fold: fd });
       } });
   }
   // a search result is a row whose whole face is the add action: the item's name, the ways it can be had, and what it is
