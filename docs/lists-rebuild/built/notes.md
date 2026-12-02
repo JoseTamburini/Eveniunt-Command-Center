@@ -1,8 +1,8 @@
-# Built Lists screens against the approved mock-ups, second comparison (work item P13, 2026-12-01)
+# Built Lists screens against the approved mock-ups, third comparison (after batches D1 and D2, 2026-12-01)
 
-Pictures are of the rebuilt site (branch claude/lists-rebuild at d491eec) served with `node tracker/command-center/serve.js`, real game data (7.57h1), Chromium, deviceScaleFactor 1, viewport only: 1440 x 1000 in Crystarium Dawnglass light and 360 x 800 in Azure Dragoon dark. Same state as before: one list "Smithing, levels 50 to 70", character 1, the mock-up's 46 wanted items (generator `docs/lists-rebuild/tools/make-mock.mjs`) with its typed "have" amounts. Prices come from a stand-in for Universalis (not the market); the clock is the real one. A picture of an opened row, a picker or an edit is taken after scrolling that row into view. The row is opened through its one `[data-act=row]` button. Nothing was fixed; unintended differences are only listed.
+Pictures are of the rebuilt site (branch claude/lists-rebuild at dd8b3d3) served with `node tracker/command-center/serve.js`, real game data (7.57h1), Chromium, deviceScaleFactor 1, viewport only: 1440 x 1000 in Crystarium Dawnglass light and 360 x 800 in Azure Dragoon dark. Same state as before: one list "Smithing, levels 50 to 70", character 1, the mock-up's 46 wanted items (generator `docs/lists-rebuild/tools/make-mock.mjs`) with its typed "have" amounts. Prices come from a stand-in for Universalis (not the market); the clock is the real one. A picture of an opened row, a picker or an edit is taken after scrolling that row into view. The row is opened through its one `[data-act=row]` button. Nothing was fixed in this step; differences are only listed. Marks: **I** = intended, **V** = the second comparison's unintended list, **W** = unintended and still there.
 
-Marks: **I** = intended (an owner ruling or spec line is named); **V** = unintended (no ruling or spec line makes it so). Each V has one number, used in every picture it appears in. The first comparison's U1 to U15 are answered in "Old U items". Total now: 20 unintended differences (V1 to V20), all visual or small. I looked at every pair except wanted-pick, get-reduction-360, get-timed-360 and get-fish-1440, which were not opened beside their mock-up pictures.
+Marks: **I** = intended (an owner ruling or spec line is named); **V** = unintended (no ruling or spec line makes it so). Each V has one number, used in every picture it appears in. The first comparison's U1 to U15 are answered in "Old U items". The second comparison's 20 unintended differences (V1 to V20) are answered below as resolved or not; what is still different now is listed as W1 to W20. I looked at every one of the 22 pairs, including wanted-pick, get-reduction-360, get-timed-360 and get-fish-1440, which the second comparison skipped. The get-reduction picture at 360 px was first taken on the Wanted tab (the script's click landed on the row's "for the wanted item" link); the shooting script now clicks the row's top left corner, as the checks do, and both get-reduction and get-fish were taken again.
 
 ## Intended differences (all pictures unless stated)
 
@@ -24,6 +24,9 @@ Marks: **I** = intended (an owner ruling or spec line is named); **V** = uninten
 - **I16** Spec D7: "From the crafting log" and "Manage lists" are text links beside the "New list" seal (Combined view, In combined view and Remove list are in the Manage lists sheet). The mock-up draws none of these links.
 - **I17** Spec D8: the status line names only the rows whose figures really changed, so it says "Changed what you have of Darksteel Ore." and not the mock-up's drawn "3 rows followed: ...".
 - **I18** Spec D9: the opened-row and chapter words for which the mock-up draws none (Book hatched block, "Not counted") follow the spec's wording.
+- **I19** Rule over mock-up (D1/D2): one filled primary per screen, so Your lists "Open" is a seal-coloured outline, not the mock-up's filled button (lists-1440, lists-360). The one filled primary is "New list"; in an opened row it is "Have all".
+- **I20** Rule over mock-up (D1/D2, P3a, P3b, P3c): the phone band keeps the figure beside the list name, not stacked under it as the mock-up draws, so the first row stays within 273, 330 or 313 px under the header (every phone picture with a band).
+- **I21** Rule over mock-up (D1/D2): the mock-up's shorter alarm wording is not used; the alarm keeps its caveat ("this device only, while Lists is open"), in the opened row at 1440 and in the fold on a phone (get-timed).
 
 ## Old U items
 
@@ -43,41 +46,62 @@ Marks: **I** = intended (an owner ruling or spec line is named); **V** = uninten
 - U14 Your lists: mostly resolved (word, items wanted, Open, seal, band); V17 remains, I16 intended.
 - U15 phone band: not resolved (V5, V6).
 
-## Unintended differences (numbered once)
+## The second comparison's V1 to V20
 
-- **V1** The state-block word is set in a wide bold sans face; the mock-up uses its condensed display face. At 1440 "GATHER" and "TO DO" fill the block and touch its left edge (get-1440, get-edit-1440, get-reduction-1440, wanted-1440). "GOING" on Your lists is condensed as drawn.
-- **V2** The row's opener: the app draws a bare ">" (closed) or "v" (open) with no box; the mock-up draws a bordered 40 px box with "v" closed and "^" open. On a phone the app puts ">" left of the have box; the mock-up puts a small "v" at the end of the name area.
-- **V3** The have group at 1440 is not aligned from row to row (the box moves 10 px with the width of "of N", e.g. "of 18" against "of 9"), and the "HAVE" label touches the box; the mock-up's boxes line up in one column.
-- **V4** In facts lines the app sets prices, coordinates and levels in the normal weight (and, for gather rows, adds a job icon); the mock-up sets them bold in the mono face ("26,611 gil each", "27.6, 19.9").
-- **V5** On a phone the band's italic line stops after "prices: North America ." (game data is cut off), and the list name is smaller and tighter than the mock-up's.
-- **V6** The phone band: the mock-up stacks name, figure, label, then the state blocks across the full width; the app puts the figure at the left and squeezes the blocks to its right, so "OPEN NOW", "NO WAY" and "CAN MAKE NOW" wrap onto two lines (every phone picture with a band; Your lists too).
-- **V7** The timed line's names ("Darksteel Ore") are underlined links in the mock-up; in the app they are bold and not underlined (get-1440, get-360).
-- **V8** Row height at 1440 is about 57 px; the mock-up's is about 52 px, so fewer rows fit in the picture.
-- **V9** The opened row's actions: "Have all" is a small green (blue on later rows) outlined button and "Show position" a pink text link; the mock-up draws "Have all" as the primary seal-red button and "Show position" / "Hide position" as a bordered button (get-open-1440, get-timed-1440, get-reduction-1440).
-- **V10** Alarm in the opened row is a tick box in the app; the mock-up draws a switch. The app also repeats the node line for the second node ("Lv. 60 . No map position in the game data") that the mock-up does not have (get-timed-1440).
-- **V11** The mock-up draws the position grid open in get-timed and get-fish with a "Hide position" button; the app opens with the grid closed ("Show position") on all rows. Possibly a state choice, not checked in the code.
-- **V12** The opened reduction row (Sungilt Aethersand) says "Planned as gathering..." twice (under the name and as the first line) and its Reduce names are bold text, not links; the mock-up says it once and underlines the names (get-reduction-1440).
-- **V13** To craft rows have no have box and no "of N" (only the dotted leader and ">"); the mock-up draws a have box, "of N" and the chevron box on every craft row (craft-1440, craft-360).
-- **V14** To craft chapter heads carry a job icon and a three-letter code (GSM, CRP, ALC, BSM) before the title; the mock-up has the title only (craft-1440, craft-360, craft-pick-360).
-- **V15** The inactive rail and bottom-bar icons are tinted (pink "To get" on To craft and Wanted, blue "To craft" on To get); the mock-up draws them all in the muted ink.
-- **V16** Wanted: a ready row (Wind-up Qiqirn) has an outlined "READY" block and its row is not muted; the mock-up draws a filled slate block and a muted row (wanted-1440). The "Mark done" link is there as drawn.
-- **V17** Your lists: the "Open" button is blue outline in the app, seal-red in the mock-up; on a phone the row has ">" where the mock-up has "v" (lists-1440, lists-360).
-- **V18** The opened merchant row at 1440 has no "Made from" for Adamantite Nugget (the real data has no recipe for it) and the app adds a "Position" line to the right column that the mock-up shows only with its grid; the mock-up's "Used in / Made from / Buy" left column has "Buy" with "2 purchases" where the mock-up says "50 more sellers". Data and wording, small (get-open-1440).
-- **V19** After editing Darksteel Ore the mock-up marks the followed rows with an "UPDATED" tag (Darksteel Nugget in craft-pick, Darksteel Ingot on the phone); no "updated" tag shows in the app's craft-pick pictures.
-- **V20** The recipe picker's opened row has more under it in the app ("Crafted by Blacksmith, level 50.", "1 star.", Price, Used in, Made from, the sentence "need 64, have 36, to get"); the mock-up shows the picker and its note only (craft-pick-1440, craft-pick-360). The picker itself (two recipes, same words) matches.
+- **V1** resolved: the state word is the condensed display face in every picture (GATHER, TO DO, BUY, WAIT).
+- **V2** resolved: a bordered 40 px opener, down closed and up open, from 701 px; on a phone the small chevron at the end of the name.
+- **V3** resolved: the have boxes stand in one column and the label has room before its box. (The leader dots now touch the label, W8.)
+- **V4** resolved for the figures (prices, coordinates, levels are bold data figures); the job icon in gather rows stays (W9).
+- **V5** resolved: the phone's italic line runs to the end ("game data 7.57h1"). The name wraps to two lines because the figure stands beside it (I20).
+- **V6** resolved: the blocks run across the phone band's whole width and no word wraps. The figure beside the name is I20; the blocks are lower than the mock-up's (W18).
+- **V7** resolved: the timed line's names are underlined links.
+- **V8** resolved: a row at 1440 is about 53 px (the mock-up's 52 px).
+- **V9** resolved: "Have all" is the filled seal button, "Show position" and "Hide position" are bordered buttons.
+- **V10** partly: the alarm is a switch (resolved); the repeated node line stays (W12).
+- **V11** partly: the grid is open as drawn at 1440 in get-timed and get-fish; it is also open in get-open, where the mock-up draws it closed (W11).
+- **V12** resolved: "Planned as gathering" is said once. The names to reduce are plain bold text, not links, because this list has no row for them (I2).
+- **V13** resolved: every craft row has the have box and "of N".
+- **V14** resolved: the chapter heads are the job's name only.
+- **V15** resolved: the inactive rail and bottom-bar icons are in the muted ink.
+- **V16** resolved: a ready Wanted row is a filled slate block and muted.
+- **V17** resolved as ruled: "Open" is in the seal colour and not filled (I19); on a phone the chevron stands between name and figure.
+- **V18** not resolved: no "Made from" (data), "2 purchases" where the mock-up says "50 more sellers", and the position block is there because the grid is open (W11).
+- **V19** resolved in behaviour (D1: rows whose figures changed carry "updated"); not visible in the pictures, because typing 13 Darksteel Ore changes no figure of a craft row here.
+- **V20** partly: Price, Used in and Made from no longer sit under the picker; "More for this item" and, on a phone, a minus-and-plus stepper do (W17).
+
+## Unintended differences still there (W)
+
+- **W1** lists-1440: the band's three blocks end about 215 px short of the band's right edge; the mock-up's run to it.
+- **W2** lists-1440, lists-360: the list name on a card is bold sans; the mock-up sets it in the serif face. At 1440 the card is about 76 px high (mock-up 53 px) and its dotted leader is about 30 px long, not the long leader to the figure.
+- **W3** lists-360: the card's state block is about 95 px wide (mock-up 55 px), so the name is cut ("Smithing, levels 50 t..."), the facts take three lines and the card is about 86 px high (mock-up 53 px).
+- **W4** 1440, every picture with a count block ("41 LEFT", "5 LEFT", "1 LIST"): the block ends about 10 px past the ledger's right edge (1428 against 1418).
+- **W5** 1440, every picture: the add box's name field is about 420 px wide (mock-up 145 px), so the amount box and "Add" stand further right.
+- **W6** 1440, every picture: the rail's labels are a wide sans ("YOUR LISTS" on two lines); the mock-up's are condensed on one line.
+- **W7** get-1440, get-360 and every picture with the timed line: the mock-up's seal-coloured left edge on the "Timed now and next" line is not drawn.
+- **W8** 1440, every To get, To craft and Wanted row: the dotted leader runs up to the "HAVE" label; the mock-up leaves about 18 px.
+- **W9** 1440, gather rows: a job icon stands before "Miner 50", "Botanist 50", "Fisher 25" in the facts; the mock-up has none.
+- **W10** 360, gather and fish rows (get-edit, get-timed, get-reduction, get-fish): the facts line begins with a stray "·" where the job words are hidden.
+- **W11** 1440, opened rows (get-open, get-timed, get-fish): the grid is open and the buttons sit at the bottom, so the row is 330 to 375 px high with a 100 to 220 px empty gap (mock-up 195 to 215 px, with the buttons beside the grid; in get-open the grid is closed).
+- **W12** get-timed, get-fish, 1440 and 360: the opened row carries a node line ("MIN Lv. 50 Unspoiled Mineral Deposit ...", "FSH Lv. 25 Verdant Drop ...") that repeats the position the grid and spot line give; the mock-up has none.
+- **W13** get-open-360: the opened merchant row is longer than the mock-up's, with a "Cheaper" paragraph, and the Desynth line reads "Adamantite Revolver and 5 more" and then a second "and 1 more" link.
+- **W14** get-reduction: the opened row has no "Planned as" label and its Reduce text is long (positions, "always up"); on a phone the order is Price, Reduce, a minus-and-plus stepper and "Have all", and "Trade instead" is not in the picture (the row runs under the bottom bar).
+- **W15** craft-1440, craft-360, craft-pick: every craft row's facts say "N crafts · makes N" (even "1 craft · makes 1"); the mock-up says only "makes N" where more than one is made.
+- **W16** wanted-1440, wanted-360, wanted-pick: Sungilt Aethersand says "Not crafted"; the mock-up says "Reduction or a scrip trade, not crafted".
+- **W17** wanted-pick, craft-pick: under the picker the opened row has "More for this item", and on a phone (wanted-pick-360) a minus-and-plus stepper; the mock-up shows the picker and its note only.
+- **W18** 360, every picture with a band: the state blocks are about 41 px high (mock-up 50 px).
+- **W20** 360, closed timed rows (get-edit, get-timed, get-reduction, get-fish): the facts say "opens 13:00, in 37 min" with the Eorzea clock time, the mock-up says "opens in 32 min" (check C220 holds the clock-time wording; it is not changed here).
+- **W19** 1440, every picture with a band: the band starts at 97 px, the mock-up's at 108 px, so the gap under the header is about 8 px instead of 19 px.
 
 ## Pictures
 
-lists, get, get-edit, get-open, get-timed, get-reduction, get-fish, craft, craft-pick, wanted and wanted-pick, each at 1440 and 360. Differences by picture, besides I1 to I18:
+lists, get, get-edit, get-open, get-timed, get-reduction, get-fish, craft, craft-pick, wanted and wanted-pick, each at 1440 and 360 (22 pictures). Differences by picture, besides I1 to I21:
 
-- lists-1440, lists-360: V5 (360), V6 (360), V17.
-- get-1440, get-360: V1, V2, V3, V4, V6 (360), V7, V8, V15.
-- get-edit: V1, V2, V3, V4, V19 (not visible in these pictures).
-- get-open: V1, V2, V3, V9, V18.
-- get-timed: V1, V2, V3, V9, V10, V11.
-- get-reduction: V1, V9, V12.
-- get-fish: V2, V4, V11 (360).
-- craft: V1, V6 (360), V13, V14, V15.
-- craft-pick: V13, V14, V19, V20.
-- wanted: V1, V6 (360), V15, V16. Not checked: "Show all 46" after 40 rows is below the viewport.
-- wanted-pick: V1, V2, V16, V20. Not re-viewed in detail beside its mock-up picture.
+- lists-1440: W1, W2, W4, W5, W6. lists-360: W2, W3.
+- get-1440, get-360: W4, W5, W6, W7, W8, W9 (1440), W18 (360), W19 (1440).
+- get-edit: W4, W7, W8, W9 (1440), W10 and W20 (360).
+- get-open: W6, W11 (1440), W13 (360).
+- get-timed: W9 (1440), W10 and W20 (360), W11 (1440), W12.
+- get-reduction: W9 (1440), W10 and W20 (360), W14.
+- get-fish: W9 (1440), W10 (360), W11 (1440), W12.
+- craft: W4, W15, W18 (360). craft-pick: W15, W17.
+- wanted: W4, W16, W18 (360). wanted-pick: W16, W17.
