@@ -8613,11 +8613,14 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         await lSeedLists(page, [{ name: 'Ore', charId: 'c2', items: [[12538, 1]] }]);
         await lOpenList(page, 'Ore', 'get'); await lOpenAll(page);
         const stamp = await page.evaluate(() => String(window.__lists.data().stamp));
-        const head = await page.evaluate(() => { const st = document.querySelector('.lhead .state'), g = st && st.querySelector('.gdv'), f = g && g.querySelector('.fig'), cs = (e) => getComputedStyle(e);
-          return { text: st ? st.textContent : '', last: !!g && st.lastElementChild === g, gText: g ? g.textContent : '', figText: f ? f.textContent : '', gFace: g ? cs(g).fontFamily : '', fFace: f ? cs(f).fontFamily : '', size: g ? parseFloat(cs(g).fontSize) : 99, italic: !!g && cs(g).fontStyle === 'italic' }; });
-        seen[tag] = { stamp, head };
-        ck['the state line ends with the data version ' + tag] = head.last && /game data 7\.57h1$/.test(head.text) && head.text.endsWith('game data ' + stamp.split(' ')[0]);
-        ck['the words are small and in the body face, the figure in the data face ' + tag] = head.gText === 'game data 7.57h1' && head.figText === '7.57h1' && head.size <= 15 && /Fraunces/.test(head.gFace) && head.italic && /Plex Mono/.test(head.fFace); // batch A: the band's state line is the mock-up's italic serif line (it was 13 px body face); the figure stays in the data face
+        // batch F (X1): the band's italic line is short, as drawn; the data version is the end of its title and a line of List settings (small, the figure in the data face)
+        const head = await page.evaluate(() => { const st = document.querySelector('.lhead .state'); return { text: st ? st.textContent : '', title: st ? st.getAttribute('title') || '' : '' }; });
+        await page.click('[data-act=settings]'); await page.waitForSelector('.settings-sheet .gdv-line');
+        const gl = await page.evaluate(() => { const g = document.querySelector('.settings-sheet .gdv-line'), f = g.querySelector('.ol-fig'), cs = (e) => getComputedStyle(e); return { gText: g.textContent.replace(/\s+/g, ' ').trim(), figText: f ? f.textContent : '', size: parseFloat(cs(g).fontSize), fFace: f ? cs(f).fontFamily : '' }; });
+        await lSetDone(page);
+        seen[tag] = { stamp, head, gl };
+        ck['the state line\'s title ends with the data version and the line itself is short ' + tag] = /game data 7\.57h1$/.test(head.title) && head.title.endsWith('game data ' + stamp.split(' ')[0]) && !/game data|prices/.test(head.text);
+        ck['List settings says the data version, small, the figure in the data face ' + tag] = gl.gText === 'Game data 7.57h1' && gl.figText === '7.57h1' && gl.size <= 15 && /Plex Mono/.test(gl.fFace);
         await lOpen(page.locator('.gsec[data-sec=gather] .get-row').first());
         const more = page.locator('.get-row [data-act=spots]'); if (await more.count()) await more.first().click(); // every spot, not the first three
         const spots = await page.evaluate(() => [...document.querySelectorAll('.get-row .spots li')].map((e) => e.textContent));
@@ -8628,7 +8631,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         errs.push(...real(errors));
         await page.context().close();
       }
-      record('C189', 'Lists page, data version and spots without a map position: the state line of the list head ends with "game data 7.57h1" (small, italic, in the serif face as the approved mock-ups draw it, the figure in the data face); Adamantite Ore lists its placed spot first and then the spots with no map position in the game data, each with its window',
+      record('C189', 'Lists page, data version and spots without a map position: the state line of the list head is short as the approved mock-ups draw it and its title ends with "game data 7.57h1", List settings says "Game data 7.57h1" (small, the figure in the data face) (batch F, X1: it was the last words of the state line); Adamantite Ore lists its placed spot first and then the spots with no map position in the game data, each with its window',
         Object.values(ck).every(Boolean) && errs.length === 0, { ck, seen, errors: errs });
       void server;
     });
@@ -8736,11 +8739,11 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         const rows = [...document.querySelectorAll('.gsec[data-sec=gather] .lr[data-st], .gsec[data-sec=crystal] .lr[data-st]')];
         return { n: rows.length, bad: rows.filter((r) => { const l3 = (r.querySelector('.w-window') || {}).textContent || ''; /* batch B: the window is part of the one facts line */ return r.dataset.st === 'act' ? !/open now/.test(l3) : !/opens/.test(l3); }).length, act: rows.filter((r) => r.dataset.st === 'act').length, wait: rows.filter((r) => r.dataset.st === 'wait').length };
       });
+      // batch F (X2): the mock-ups draw no progress line and no tint for a part-held row (the box with "of N" says it): the row keeps data-have="some", has no ::after line and its have box is the colour of any other row's
       const progress = (page, key, need) => page.evaluate(([k, n]) => {
         const lr = document.querySelector('.get-row[data-lk="' + k + '"] .lr'); if (!lr) return { ok: false };
-        const cs = getComputedStyle(lr, '::after'), track = parseFloat(cs.width), pct = parseFloat((cs.backgroundSize || '').split(',')[0]) / 100, p = parseFloat(lr.style.getPropertyValue('--p'));
-        const fill = track * pct;
-        return { ok: lr.dataset.have === 'some' && track > 50 && Math.abs(fill - track * (1 / n)) <= 2 && Math.abs(fill - track * p) <= 2, have: lr.dataset.have, track, pct, p };
+        const cs = getComputedStyle(lr, '::after'), fld = lr.querySelector('.hv .fld'), plain = [...document.querySelectorAll('.get-row .lr:not([data-have]) .hv .fld')].find((x) => x.offsetParent);
+        return { ok: lr.dataset.have === 'some' && (cs.content === 'none' || cs.content === 'normal') && !!plain && getComputedStyle(fld).backgroundColor === getComputedStyle(plain).backgroundColor, have: lr.dataset.have, content: cs.content };
       }, [key, need]);
       for (const [vp, scheme, tag] of [[{ width: 1440, height: 1000 }, 'light', '1440-light'], [{ width: 360, height: 800 }, 'dark', '360-dark']]) {
         const desk = vp.width > 600, phone = !desk;
@@ -8786,8 +8789,8 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
           await lTab(page, 'get'); await page.waitForSelector('.get-row');
           seen.haveSome = await page.evaluate((k) => { const lr = document.querySelector('.get-row[data-lk="' + k + '"] .lr'); lr.removeAttribute('data-have'); return lr.dataset.have !== 'some'; }, pick.key);
           await page.evaluate(() => window.__lists.reload()); await page.waitForSelector('.get-row .lr'); await lOpenAll(page);
-          await page.evaluate((k) => { document.querySelector('.get-row[data-lk="' + k + '"] .lr').style.setProperty('--p', '0.9'); }, pick.key);
-          seen.fill = !(await page.evaluate(([k, n]) => { const lr = document.querySelector('.get-row[data-lk="' + k + '"] .lr'); lr.style.setProperty('background-size', '90% 4px'); const cs = getComputedStyle(lr, '::after'); return Math.abs(parseFloat(cs.width) * 0.9 - parseFloat(cs.width) / n) <= 2; }, [pick.key, pick.need]));
+          await page.evaluate(() => { const st = document.createElement('style'); st.textContent = '.lr[data-have="some"]::after { content: ""; position: absolute; left: 88px; right: 0; bottom: 0; height: 4px; background: var(--g); } .lr[data-have="some"] .hv .stepper .fld { background: var(--w); }'; document.head.appendChild(st); }); // a real edited copy of the style: the old progress line and tint
+          seen.fill = (await progress(page, pick.key, pick.need)).ok === false;
           await page.evaluate(() => { const r = document.querySelector('.gsec[data-sec=gather] .lr[data-st], .gsec[data-sec=crystal] .lr[data-st]'); r.dataset.st = r.dataset.st === 'act' ? 'wait' : 'act'; });
           const gb = await gatherState(page); seen.line3 = gb.bad > 0;
           { const pp = await probe(page, 'red'); seen.slab = !pp.headsOnSlab; }
@@ -8803,7 +8806,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       ck.noProblems = Object.keys(problems).length === 0;
       ck.eachSeenFailing = ['haveSome', 'fill', 'line3', 'slab', 'filled', 'dr1', 'flip'].every((k) => seen[k] === true);
       ck.noErrors = errs.length === 0 && external.every((u) => u.startsWith('https://universalis.app/'));
-      record('LV2', 'Lists look v2 (real data, 1,440 px light and 360 px dark): one typed item gives its row a progress line of that part, timed gather rows say "open now" or "opens" with their state, a window that opens while the page is up turns its row without a reload, the section and job heads are book chapters (no fill, ruled 2 px under), at most one filled primary, no rule of DR1\'s helper broken; each assertion was broken on purpose once and seen',
+      record('LV2', 'Lists look v2 (real data, 1,440 px light and 360 px dark): one typed item marks its row data-have="some" but draws no progress line and no tint (batch F, X2: the mock-ups draw neither), timed gather rows say "open now" or "opens" with their state, a window that opens while the page is up turns its row without a reload, the section and job heads are book chapters (no fill, ruled 2 px under), at most one filled primary, no rule of DR1\'s helper broken; each assertion was broken on purpose once and seen',
         Object.values(ck).every(Boolean), { ck, seen, problems: Object.fromEntries(Object.entries(problems).map(([k, v]) => [k, v.slice(0, 8)])), figs, errors: errs, external });
       void server;
     });
@@ -8922,7 +8925,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         await lCloseRows(page); await lSet(page);
         const bulk = await page.locator('[data-act=hq-all]').textContent();
         ck.bulkSaysAll = /^High quality for every material of all of .+’s lists$/.test(bulk.trim());
-        ck.northAmerica = await page.evaluate(() => { const sel = document.querySelector('[data-f=priceWorld]'), o = [...sel.options].map((x) => [x.value, x.textContent]); return o[0][1].startsWith('North America') && o.some((x) => x[0] === 'North-America' && x[1] === 'North America') && /prices: North America/.test(document.querySelector('.lhead .state').textContent) && !/North-America/.test(document.querySelector('.lhead .state').textContent); });
+        ck.northAmerica = await page.evaluate(() => { const sel = document.querySelector('[data-f=priceWorld]'), o = [...sel.options].map((x) => [x.value, x.textContent]); return o[0][1].startsWith('North America') && o.some((x) => x[0] === 'North-America' && x[1] === 'North America') && /prices: North America/.test(document.querySelector('.lhead .state').getAttribute('title')) && !/North-America/.test(document.querySelector('.lhead .state').getAttribute('title')); }); // batch F (X1): the region is in the state line's title (the line itself is short, as drawn)
         ck.hideSwitch = (await page.locator('.swb[data-act=hide]').textContent()).replace(/\s+/g, '') === 'HidecompletedOff';
         // a draft survives another save, and goes when sent
         await page.fill('[data-f=stepname]', 'Phase draft');
@@ -9611,7 +9614,9 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       return [...out].sort((a, b) => a - b);
     });
     const p10OpenRow = async (pg, loc) => { await loc.scrollIntoViewIfNeeded(); if (!(await loc.evaluate((e) => e.classList.contains('open')))) await loc.locator('[data-act=row]').first().click({ position: { x: 6, y: 6 } }); };
-    const PRICE_RE = /^Price 100 gil before tax, North America \(cheapest on Test\), fetched \d\d:\d\d$/;
+    // batch F (X5): the opened row says "Price 100 gil, N min ago" (the figure bold) and the old sentence is the "Price details" line of the fold; the two together keep what the old PRICE_RE protected
+    const PRICE_RE = /^Price 100 gil, (just now|\d+ min ago|\d+ h ago)$/, PRICE_DET_RE = /^Price details 100 gil before tax, North America \(cheapest on Test\), fetched \d\d:\d\d$/;
+    const p10Price = async (row) => { const tx = async (loc) => (await loc.textContent()).replace(/\s+/g, ' ').trim(); const short = await tx(row.locator('.drawer .price-open')); await lMore(row); const det = await tx(row.locator('.drawer .price-details')); return PRICE_RE.test(short) && PRICE_DET_RE.test(det) && (await row.locator('.drawer .price-open .ol-fig').count()) === 1; };
 
     // ── C210 (P10) The price service is asked for every sellable row of the shown plan, in batches of 100 (at most 10 here), whatever its section shows (open, closed, past the 40 rows): a gather row, a merchant row and a craft row each show their price in the opened row (on a phone behind "Details"); the price is asked once (the 15-minute rule), a reload asks nothing; market rows keep their price at rest. ──
     await guard('C210', async () => {
@@ -9631,13 +9636,13 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         const gItem = await g.getAttribute('data-item');
         ck['gatherTradable' + tag] = want.includes(+gItem);
         await p10OpenRow(page, g);
-        ck['gatherPrice' + tag] = PRICE_RE.test((await g.locator('.drawer .price-open').textContent()).replace(/\s+/g, ' ').trim().replace(/^Price /, 'Price '));
+        ck['gatherPrice' + tag] = (await p10Price(g));
         const sec0 = await g.evaluate((e) => e.closest('.gsec').dataset.sec);
         // every section state: the section closed and opened again shows the same price with no new request
         const n0 = c.stand.asked.length;
         await page.click('.sec-toggle[data-sec="' + sec0 + '"]'); await page.click('.sec-toggle[data-sec="' + sec0 + '"]');
         const g2 = page.locator('.get-row[data-item="' + gItem + '"]').first(); await p10OpenRow(page, g2);
-        ck['afterToggle' + tag] = PRICE_RE.test((await g2.locator('.drawer .price-open').textContent()).replace(/\s+/g, ' ').trim()) && c.stand.asked.length === n0;
+        ck['afterToggle' + tag] = (await p10Price(g2)) && c.stand.asked.length === n0;
         // the section closed from the start: all sections closed, the saved prices and the attempt record forgotten, a reload asks again for the same rows
         for (let i = 0; i < 12; i++) { const o = page.locator('.sec-toggle[aria-expanded=true]'); if (!(await o.count())) break; await o.first().click(); }
         await page.evaluate(() => { localStorage.removeItem('eveniunt-lists-prices'); localStorage.removeItem('eveniunt-lists-prices-tried'); });
@@ -9649,17 +9654,17 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         ck['rule15' + tag] = c.stand.asked.length === 0;
         await lOpenAll(page);
         const g3 = page.locator('.get-row[data-item="' + gItem + '"]').first(); await p10OpenRow(page, g3);
-        ck['priceAfterReopen' + tag] = PRICE_RE.test((await g3.locator('.drawer .price-open').textContent()).replace(/\s+/g, ' ').trim());
+        ck['priceAfterReopen' + tag] = (await p10Price(g3));
         ck['priceVisible' + tag] = await g3.locator('.drawer .price-open').isVisible(); // changed for the approved mock-ups: on the phone too, not behind 'Details' (the old phone-only assertion was 'phonePriceVisible' via the Details link)
         // a merchant row and a craft row
         const v = page.locator('.gsec[data-sec=vendor] .get-row').filter({ hasNot: page.locator('.lr.done') }).first();
         const vOk = (await v.count()) > 0 && want.includes(+(await v.getAttribute('data-item')));
         ck['vendorRow' + tag] = vOk; // the merchant row must exist and be one the service was asked about
-        if (vOk) { await p10OpenRow(page, v); ck['vendorPrice' + tag] = PRICE_RE.test((await v.locator('.drawer .price-open').textContent()).replace(/\s+/g, ' ').trim()); } else ck['vendorPrice' + tag] = false;
+        if (vOk) { await p10OpenRow(page, v); ck['vendorPrice' + tag] = (await p10Price(v)); } else ck['vendorPrice' + tag] = false;
         await lTab(page, 'craft');
         const cr = page.locator('.craft-row').first(), ci = +(await cr.getAttribute('data-item'));
         ck['craftRow' + tag] = want.includes(ci);
-        if (want.includes(ci)) { await p10OpenRow(page, cr); ck['craftPrice' + tag] = PRICE_RE.test((await cr.locator('.drawer .price-open').textContent()).replace(/\s+/g, ' ').trim()); } else ck['craftPrice' + tag] = false;
+        if (want.includes(ci)) { await p10OpenRow(page, cr); ck['craftPrice' + tag] = (await p10Price(cr)); } else ck['craftPrice' + tag] = false;
         if (phone) { await lTab(page, 'get'); ck.phoneNoDetailsLink = (await page.locator('[data-act=uses][aria-label*="price and connected"]').count()) === 0; } // changed for the approved mock-ups: the price is in the opened phone row, not behind 'Details' (it was 'phoneBehindDetails': no price in a row that is not open, which still holds)
         ck['closedRowsNoPrice' + tag] = (await page.locator('.get-row:not(.open) .price-open').count()) === 0;
         errs.push(...real(c.errors)); seen[tag].asked = c.stand.asked.length; await c.ctx.close();
@@ -9859,6 +9864,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         const near = (npc) => { let best = null; Object.keys(LD.aetherytePos).forEach((id) => { const a = LD.aetherytePos[id]; if (a[2] !== npc[1]) return; const d = (a[0] - npc[2]) ** 2 + (a[1] - npc[3]) ** 2; if (!best || d < best.d || (d === best.d && +id < best.id)) best = { d, id: +id, a }; }); return best; };
         const n1 = npcOf(vAe), b1 = near(n1);
         { const lv = await p11Open(page, vAe);
+          if (tag === '1440') await lMore(lv); // batch F (X4): while the grid is closed the position line is a line of the fold ("More for this item"), not of the row
           // V11 (batch D): from 701 px the grid is open as drawn ("Hide position" is offered); "Hide position" leaves the position as words, a line of the row; a phone has no such line
           if (tag === '1440') { ck['positionClosedOnMerchant1440'] = (await lv.locator('.drawer svg.pos-grid').count()) === 0 && (await lv.locator('.drawer .posline').count()) === 1 && /Show position/.test(await p11Text(lv, '.drawer [data-act=pos]')); } // E1 (V11): the mock-up draws the merchant row's grid closed (a spot's open, see gridSpot); "Show position" draws it
           const pl = await lv.locator('.drawer .posline').count();
@@ -9917,7 +9923,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         const line = await page.locator('.lists-timed').first().evaluate((e) => ({ txt: e.textContent.replace(/\s+/g, ' ').trim(), n: +e.dataset.n, entries: [...e.querySelectorAll('.lt-e')].map((x) => x.textContent.replace(/\s+/g, ' ').trim()), vis: e.offsetParent !== null, label: e.getAttribute('aria-label') }));
         out.line = line;
         const rowsTimed = await page.locator('.get-row:has(.w-window)').count();
-        ck['line' + tag] = line.vis && line.label === 'Timed now and next' && line.txt.startsWith('Timed now and next') && line.n === rowsTimed && line.entries.length === Math.min(tag === '360' ? 2 : 3, rowsTimed) && (rowsTimed <= (tag === '360' ? 2 : 3) || /\+\d+/.test(line.txt));
+        ck['line' + tag] = line.vis && line.label === 'Timed now and next' && line.txt.startsWith('Timed now and next') && line.n === rowsTimed && line.entries.length === Math.min(tag === '360' ? 1 : 3, rowsTimed) && (rowsTimed <= (tag === '360' ? 1 : 3) || /\+\d+/.test(line.txt)); // batch F (X9): a phone's line names one site and "+N", as drawn (it named two)
         ck['lineWords' + tag] = line.entries.every((e) => /(open, closes in \d+ (min|h)|opens in \d+ (min|h))/.test(e));
         ck['openFirst' + tag] = line.entries.every((e, i, a) => !(/opens in/.test(e) && a.slice(i + 1).some((x) => /open, closes/.test(x))));
         if (tag === '1440') ck.clockOnDesktop = /Eorzea \d\d:\d\d/.test(line.txt);
@@ -9996,7 +10002,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
     await guard('C217', async () => {
       const server = await start(PORT5), ck = {}, seen = {}, errs = [];
       const WANT = { get: 'Type what you have on a row; everything that needs it follows.', craft: 'In order: each craft comes after the crafts that make its materials.', wanted: 'What this list is for. Add items above; mark one done when you hold it.' };
-      const instr = (pg) => pg.evaluate(() => { const first = document.querySelector('.ol-chap'); return [...document.querySelectorAll('.ol-chap .ol-sub, .lists-instr')].filter((e) => e.offsetParent !== null && e.getClientRects().length).map((e) => ({ cls: e.className, txt: e.textContent.trim(), under: !!e.previousElementSibling && e.previousElementSibling === first })); });
+      const instr = (pg) => pg.evaluate(() => { const first = document.querySelector('.ol-chap'); return [...document.querySelectorAll('.ol-chap .ol-sub, .lists-instr')].filter((e) => e.offsetParent !== null && e.getClientRects().length).map((e) => ({ cls: e.className, txt: e.textContent.trim(), under: e.closest('.ol-chap') === first && e.getBoundingClientRect().top >= first.querySelector('h2').getBoundingClientRect().top + 20 })); }); // batch F (X10): on a phone the line stands in the first chapter head, under its title and beside the numeral (it was a line under the whole head)
       const okInstr = (a, want, tag) => a.length === 1 && a[0].txt === want && (tag === '1440' ? /ol-sub/.test(a[0].cls) : /lists-instr/.test(a[0].cls) && a[0].under);
       const words = (pg) => pg.evaluate(() => [...document.querySelectorAll('.gsec[data-sec=gather] .get-row')].map((r) => { const w = r.querySelector('.lr > .ol-sb b'), win = r.querySelector('.w-window'); return { word: w ? w.textContent.trim() : '', win: win ? win.textContent.trim() : '' }; }));
       const okWords = (w) => w.length >= 4 && w.every((x) => x.win === '' ? x.word === 'Gather' : /^open now/.test(x.win) ? x.word === 'Open' : /^opens/.test(x.win) && x.word === 'Later') && ['Gather', 'Open', 'Later'].every((k) => w.some((x) => x.word === k));
@@ -10019,7 +10025,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         seen[tag] = out; errs.push(...real(c.errors)); await c.ctx.close();
       }
       ck.noErrors = errs.length === 0;
-      record('C217', 'Lists page, one instruction per view and the gather words (real data, set clock, 1,440, 360 and 390 px): To get, To craft and Wanted each show exactly one visible instruction, word for word (from 701 px the first chapter\'s line, on a phone Lists\' own line directly under the first chapter head), and a gather row reads "Gather" (always up), "Open" (timed, open now) or "Later" (timed, closed); a broken copy with the line hidden and one with "Open" changed are each seen failing',
+      record('C217', 'Lists page, one instruction per view and the gather words (real data, set clock, 1,440, 360 and 390 px): To get, To craft and Wanted each show exactly one visible instruction, word for word (from 701 px the first chapter\'s line, on a phone Lists\' own line in the first chapter head under its title, batch F), and a gather row reads "Gather" (always up), "Open" (timed, open now) or "Later" (timed, closed); a broken copy with the line hidden and one with "Open" changed are each seen failing',
         Object.values(ck).every(Boolean), { ck, seen, errors: errs });
       void server;
     });
@@ -10258,7 +10264,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         const h1 = q('.lhead h1'), add = q('.lm-add'), hdr = q('header.ol-hdr'), mark = q('.ol-mark');
         const tab = (l) => [...document.querySelectorAll('.ltab')].filter((b) => t(b.querySelector('.tl')) === l)[0];
         return {
-          kick: t(q('.lhead .kick')), h1: h1 ? { text: t(h1), fits: h1.scrollWidth <= h1.clientWidth, overflow: getComputedStyle(h1).textOverflow } : null, state: t(q('.lhead .state')), huge: q('.lh-huge b') ? +q('.lh-huge b').textContent : null,
+          kick: t(q('.lhead .kick')), h1: h1 ? { text: t(h1), fits: h1.scrollWidth <= h1.clientWidth, overflow: getComputedStyle(h1).textOverflow } : null, state: t(q('.lhead .state')), title: (q('.lhead .state') || { getAttribute: () => '' }).getAttribute('title') || '', huge: q('.lh-huge b') ? +q('.lh-huge b').textContent : null,
           blocks: [...document.querySelectorAll('.lhead .ol-sl-ans .ol-sb')].map((b) => [t(b.querySelector('i')), +t(b.querySelector('b'))]),
           add: add ? { inHeader: !!hdr && hdr.contains(add), inBand: !!q('.lhead') && q('.lhead').contains(add), shown: vis(add), count: document.querySelectorAll('[data-f=search]').length, top: add.getBoundingClientRect().top, markBottom: mark.getBoundingClientRect().bottom, amtW: Math.round(q('.lm-amt').getBoundingClientRect().width), label: t(q('.lm-add label[for=addq]')), amtLabel: t(q('.lm-amt label')), button: t(q('.lm-add button')) } : null,
           rail: [...document.querySelectorAll('.ltab')].map((b) => [t(b.querySelector('.tl')), t(b.querySelector('.tn')), vis(b.querySelector('.tn'))]), tabCount: (l) => null,
@@ -10279,7 +10285,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         ck['addAbsentOnYourLists' + tag] = home.add !== null && !home.add.shown;
         await p10Open(page, LONG); await lOpenAll(page); await lSettled(page);
         const okAdd = (m) => !!m.add && m.add.inHeader && !m.add.inBand && m.add.shown && m.add.count === 1 && m.add.label === 'Add an item' && m.add.amtLabel === 'Amount to add' && m.add.button === 'Add' && (!phone || (m.add.top >= m.add.markBottom - 1 && Math.abs(m.add.amtW - 76) <= 2));
-        const okBand = (m, tb) => m.kick === KICK[tb] && !!m.h1 && m.h1.text === LONG && m.h1.fits && m.h1.overflow !== 'ellipsis' && /^\d+ wanted items? · /.test(m.state) && /prices: /.test(m.state) && /game data /.test(m.state) && !/…|\.\.\./.test(m.h1.text);
+        const okBand = (m, tb) => m.kick === KICK[tb] && !!m.h1 && m.h1.text === LONG && m.h1.fits && m.h1.overflow !== 'ellipsis' && /^\d+ wanted items? · /.test(m.state) && !/prices: |game data /.test(m.state) && /prices: /.test(m.title) && /game data /.test(m.title) && !/…|\.\.\./.test(m.h1.text); // batch F (X1): the region and the data version are in the state line's title
         // R1, R7 (batch D): the blocks count rows and add up to the rows figure of the screen, which is also the number of rows drawn and the rail's count (To get: Open now + Later + No way; To craft: Can make now + Waiting = rows left to craft;
         // Wanted: Ready + To do + Done = every wanted item, a done one included); changed: To craft was crafts against the huge figure of crafts, Wanted was Ready + To do against the huge figure, which a done item broke
         const okBlocks = (m, tb) => { const w = m.blocks.map((b) => b[0]); return JSON.stringify(w.filter((x) => WORDS[tb].includes(x))) === JSON.stringify(w) && WORDS[tb].slice(0, tb === 'get' ? 3 : 3).every((x) => w.includes(x)) && (tb !== 'get' || !w.includes('No way') || m.blocks.find((b) => b[0] === 'No way')[1] > 0) && sumOf(m, tb === 'get' ? ['Open now', 'Later', 'No way'] : tb === 'craft' ? ['Can make now', 'Waiting'] : ['Ready', 'To do', 'Done']) === m.huge && (tb === 'get' || m.huge === m.rows[tb]) && (tb !== 'craft' || m.chapSum === m.huge); };
@@ -10496,11 +10502,11 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         const hm = await homeM(); out.home = hm; out.figs = figs; out.homeClosed = await closedMax('.list-card'); ck['homeRowHeight' + tag] = out.homeClosed <= 96;
         await page.evaluate(() => { document.querySelector('.list-card').style.minHeight = '140px'; }); ck['homeRowHeightSeenFailing' + tag] = (await closedMax('.list-card')) > 96;
         await page.evaluate(() => window.__lists.reload()); await lSettle(page);
-        const okRow = (m) => m.cards.length === 4 && m.cards.every((x) => ['Going', 'Ready', 'Done'].includes(x.word) && /^\d+ items? wanted, \d+ ready( · made \d+ [A-Z][a-z]{2})?$/.test(x.facts) && x.fig === figs[x.name].fig && /Open/.test(x.open) && x.nOpen === 1 && figs[x.name].tabOn && figs[x.name].label === 'rows left to get');
+        const okRow = (m) => m.cards.length === 4 && m.cards.every((x) => ['Going', 'Ready', 'Done'].includes(x.word) && /^\d+ items? wanted, \d+ ready( · made \d+\s[A-Z][a-z]{2})?$/.test(x.facts) && x.fig === figs[x.name].fig && /Open/.test(x.open) && x.nOpen === 1 && figs[x.name].tabOn && figs[x.name].label === 'rows left to get');
         ck['homeRow' + tag] = okRow(hm);
         const okBand = (m) => m.kick === 'Left on every list:' && m.h1 === 'Your lists' && m.state === '2 characters · 4 lists' && +m.huge.replace(/,/g, '') === m.cards.reduce((n, x) => n + +x.fig.replace(/,/g, ''), 0) && m.label === 'rows left to get' && m.blocks.map((b) => b[1]).join() === 'Ready,Going,Done' && m.blocks.reduce((n, b) => n + +b[0], 0) === 4;
         ck['homeBand' + tag] = okBand(hm);
-        const okChaps = (m) => m.chaps.length === 2 && m.chaps.every((g) => /^(List|Lists)$/.test(g.w) && +g.n === g.rows && (g.w === 'List') === (g.rows === 1)) && (phone ? m.chaps[0].instr : m.chaps[0].sub) === 'Lists open on To get, with everything open.' && m.chaps[0].title === 'Alba' && m.chaps[1].title === 'Brio';
+        const okChaps = (m) => m.chaps.length === 2 && m.chaps.every((g) => /^(List|Lists)$/.test(g.w) && +g.n === g.rows && (g.w === 'List') === (g.rows === 1)) && (phone ? !m.chaps[0].instr : m.chaps[0].sub === 'Lists open on To get, with everything open.') && m.chaps[0].title === 'Alba' && m.chaps[1].title === 'Brio';
         ck['homeChapters' + tag] = okChaps(hm);
         const okSeal = (m) => m.seals.length === 1 && m.seals[0] === 'New list' && m.links.join() === 'From the crafting log,Manage lists' && !m.rail;
         ck['newListSeal' + tag] = okSeal(hm);
@@ -10909,7 +10915,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         await broke(() => { document.querySelectorAll('li.open .drawer .buy .ol-fig').forEach((e) => e.replaceWith(document.createTextNode(e.textContent))); }); ck['buyFiguresSeenFailing' + tag] = okAct(await actM()) === false;
         await page.evaluate(() => window.__lists.reload()); await lOpenAll(page); await lSettled(page);
         // V7: the timed line's names are underlined links that open their rows
-        const timedM = () => page.evaluate(() => { const es = [...document.querySelectorAll('.lists-timed .lt-e')]; return { n: es.length, ok: es.length >= 2 && es.every((e) => { const a = e.querySelector('button.lfor'); if (!a) return false; const cs = getComputedStyle(a); return a.dataset.act === 'goto' && /underline/.test(cs.textDecorationLine) && +cs.fontWeight >= 700 && a.getBoundingClientRect().height >= (innerWidth < 701 ? 39 : 10); }) }; });
+        const timedM = () => page.evaluate(() => { const es = [...document.querySelectorAll('.lists-timed .lt-e')]; return { n: es.length, ok: es.length >= (innerWidth < 701 ? 1 : 2) && es.every((e) => { const a = e.querySelector('button.lfor'); if (!a) return false; const cs = getComputedStyle(a); return a.dataset.act === 'goto' && /underline/.test(cs.textDecorationLine) && +cs.fontWeight >= 700 && a.getBoundingClientRect().height >= (innerWidth < 701 ? 39 : 10); }) }; });
         const t0 = await timedM(); out.timed = t0; ck['timedNamesAreLinks' + tag] = t0.ok;
         const lk0 = page.locator('.lists-timed button.lfor').first(), nmT = (await lk0.textContent()).trim(); await lk0.click(); await page.waitForTimeout(250);
         ck['timedLinkOpensRow' + tag] = (await page.evaluate(() => { const o = document.querySelector('li.open .nm'); return o ? o.textContent.trim() : ''; })) === nmT;
@@ -10920,12 +10926,12 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         const okRail = (m) => m.length >= 4 && m.every(Boolean);
         out.rail = await railM(); ck['railIconsUntinted' + tag] = okRail(out.rail);
         await broke(() => { document.querySelector('.lists-tabs .ltab:not([aria-selected=true]) svg').style.color = 'rgb(220, 20, 60)'; }); ck['railIconsSeenFailing' + tag] = okRail(await railM()) === false;
-        // V5, V6: the answer band (the figure above the blocks on a phone, the labels on one line, the whole italic line with the game data)
-        const bandM = () => page.evaluate(() => { const hu = document.querySelector('.lh-huge').getBoundingClientRect(), an = document.querySelector('.lh-ans').getBoundingClientRect(), band = document.querySelector('.lhead').getBoundingClientRect(), st = document.querySelector('.lhead .state'), cs = getComputedStyle(st), gd = st.querySelector('.gdv'), labs = [...document.querySelectorAll('.lhead .ol-sb i')].map((i) => Math.round(i.getBoundingClientRect().height));
-          return { above: hu.bottom <= an.top + 1, full: an.width >= band.width - 24, lab1: Math.max(...labs), whole: cs.display !== 'none' && st.scrollHeight <= st.clientHeight + 1 && cs.overflow === 'visible' && (!cs.webkitLineClamp || cs.webkitLineClamp === 'none') && !!gd && getComputedStyle(gd).display !== 'none' && /game data/.test(st.textContent), n: labs.length }; });
+        // V5, V6: the answer band (the figure above the blocks on a phone, the labels on one line, the whole short italic line; batch F: the game data is in its title)
+        const bandM = () => page.evaluate(() => { const hu = document.querySelector('.lh-huge').getBoundingClientRect(), an = document.querySelector('.lh-ans').getBoundingClientRect(), band = document.querySelector('.lhead').getBoundingClientRect(), st = document.querySelector('.lhead .state'), cs = getComputedStyle(st), labs = [...document.querySelectorAll('.lhead .ol-sb i')].map((i) => Math.round(i.getBoundingClientRect().height));
+          return { above: hu.bottom <= an.top + 1, full: an.width >= band.width - 24, lab1: Math.max(...labs), whole: cs.display !== 'none' && st.scrollHeight <= st.clientHeight + 1 && cs.overflow === 'visible' && (!cs.webkitLineClamp || cs.webkitLineClamp === 'none') && /^\d+ wanted items? · \S/.test(st.textContent.trim()), n: labs.length }; });
         const okBand = (m) => m.n >= 3 && m.whole && (!phone || (m.above && m.full && m.lab1 <= 14));
         const bd0 = await bandM(); out.band = bd0; ck['bandAsDrawn' + tag] = okBand(bd0);
-        await broke(() => { document.querySelector('.lhead .state .gdv').style.display = 'none'; }); ck['bandLineSeenFailing' + tag] = okBand(await bandM()) === false;
+        await broke(() => { const s = document.querySelector('.lhead .state'); s.style.overflow = 'hidden'; s.style.maxHeight = '6px'; }); ck['bandLineSeenFailing' + tag] = okBand(await bandM()) === false;
         if (phone) {
           await page.evaluate(() => window.__lists.reload()); await lOpenAll(page); await lSettled(page);
           await broke(() => { const h = document.querySelector('.lhead'); h.style.gridTemplateColumns = 'auto minmax(0, 1fr)'; h.style.gridTemplateAreas = '"id id" "huge ans"'; }); ck['bandFigureAboveSeenFailing' + tag] = okBand(await bandM()) === false;
@@ -11057,7 +11063,8 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
           await again('get', '.get-row[data-item="' + ids.nug + '"]');
           const merP = () => page.evaluate(() => { const li = document.querySelector('li.open'); const b = li.querySelector('[data-act=pos]'); return { grid: !!li.querySelector('.posbox'), btn: b ? b.textContent.trim() : '', line: !!li.querySelector('.posline'), inRight: !!li.querySelector('.lm-r .lm-acts [data-act=haveall]') }; });
           const okMer = (m) => !m.grid && m.btn === 'Show position' && m.line && m.inRight;
-          const mer = await merP(); out.merchant = mer; ck.merchantGridClosed = okMer(mer);
+          await lMore(page.locator('.get-row[data-item="' + ids.nug + '"]')); // batch F (X4): the position line is in the fold
+          const mer = await merP(); out.merchant = mer; ck.merchantGridClosed = okMer(mer); await page.locator('li.open [data-act=edit]').first().click(); // the fold is closed again
           await broke(() => { document.querySelector('li.open .drawer').insertAdjacentHTML('beforeend', '<div class="posbox"></div>'); });
           ck.merchantGridClosedSeenFailing = okMer(await merP()) === false;
         }
@@ -11193,6 +11200,165 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       }
       ck.noErrors = errs.length === 0;
       record('C229', 'Lists, batch E2 of the match-the-mock-ups work (W1 to W9, W18, W19; real data, a fixed clock, 1,440 and 360 px): the band\'s blocks run to its right edge and start 16 px under the header from 701 px, a phone\'s blocks are 50 px high; a list\'s card has its name in the serif face, is about 52 px (a phone 66 px at most, the state block 52 px, the name never cut) and the leader runs to the figure; a chapter head\'s count block ends 10 px inside the ledger\'s edge; the add box\'s name field is about 145 px from 701 px; the rail\'s words are the condensed face on one line; the timed line\'s left edge is the seal colour; 16 px between a row\'s leader and "Have"; no job icon in a gather row\'s facts and one in a craft row\'s; each assertion seen failing on an edited copy of the page',
+        Object.values(ck).every(Boolean), { ck, seen, errors: errs });
+      void server;
+    });
+
+    // ── C230 (batch F of the match-the-mock-ups work: X1 to X5, X7 to X14 and the phone's bottom padding; real data, the stand-in price service, a fixed clock, 1,440 and 360 px) The rest of the differences against the approved mock-ups.
+    //    Each assertion is broken once on a real edited copy of the page (its DOM or style) and must fail.
+    //    X1 the band's figure follows the title block, the italic line is short (region and data version in its title and in List settings); X2 no progress line or tint on a part-held row; X3/X4 the opened timed, fish and merchant rows as drawn (two columns, short, Cheaper, Position and the grid's note in the fold);
+    //    X5 the price says "817 gil, 22 min ago" with the details in the fold, no "N purchases"; X7 "More for this item" on the buttons' line (a phone: one 40 px line); X8 Hookset before Bait; X9 a phone's timed line is one name on one line; X10 a phone's chapter blurb stands beside the numeral;
+    //    X11 closed craft and wanted rows on a phone are 64 px; X12 no job icon in the recipe picker; X13 no instruction under the character on Your lists (a phone); X14 "made 2 Dec" never wraps; the page's bottom padding clears the bottom bar. ──
+    await guard('C230', async () => {
+      const server = await start(PORT5), ck = {}, seen = {}, errs = [];
+      const DAYN = 4200000, HOURN = 175000, fixed = 400000 * DAYN + 14 * HOURN;
+      const idOf = (n) => +Object.keys(LD.items).filter((i) => LD.items[i][0] === n)[0];
+      const ids = { ore: idOf('Darksteel Ore'), nug: idOf('Adamantite Nugget'), sung: idOf('Sungilt Aethersand'), dsn: idOf('Darksteel Nugget'), pal: idOf("Paladin's Mighty Levin Arms"), silk: idOf('Silkworm Cocoon'), almo: idOf('Almandine'), earth: idOf('Earth Cluster'), fish: idOf("Yugr'am Salmon"), ingot: idOf('Darksteel Ingot') };
+      ck.picked = Object.values(ids).every((i) => i > 0);
+      for (const [tag, vp, scheme] of [['1440', { width: 1440, height: 1000 }, 'light'], ['360', { width: 360, height: 800 }, 'dark']]) {
+        const phone = tag === '360', out = seen[tag] = {};
+        const c = await context({ serviceWorkers: 'block', viewport: vp, colorScheme: scheme }); await c.ctx.clock.setFixedTime(fixed);
+        await c.ctx.route('https://universalis.app/**', (r) => { const pid = new URL(r.request().url()).pathname.split('/').pop().split(','), items = {}; pid.forEach((id) => { items[id] = { itemID: +id, listings: [{ pricePerUnit: 817, worldName: 'Test' }], averagePrice: 100 }; }); r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(pid.length === 1 ? items[pid[0]] : { items }) }); });
+        const page = await c.ctx.newPage(); await page.goto(ROOT5 + 'lists/'); await lReady(page);
+        await lSeedLists(page, [{ name: 'Mine', charId: 'c1', items: [[ids.ore, 36], [ids.nug, 2], [ids.sung, 30], [ids.dsn, 12], [ids.pal, 1], [ids.silk, 6], [ids.almo, 4], [ids.earth, 4], [ids.fish, 1], [ids.ingot, 6]] }]);
+        const broke = (fn, arg) => page.evaluate(fn, arg); // a real edit of the page's own DOM or style; the same predicate is read after it
+        const again = async (tab, sel) => { await page.evaluate(() => window.__lists.reload()); await page.waitForSelector('[data-act=tab][data-tab=get]'); await lTab(page, tab); await lOpenAll(page); await page.waitForTimeout(250); if (sel) { await page.locator(sel).first().scrollIntoViewIfNeeded(); await lOpen(page.locator(sel).first()); } await page.waitForTimeout(250); };
+        const rowSel = (i) => '.get-row[data-item="' + i + '"]';
+        // ---- X13, X14 and X1 (Your lists): the home screen ----
+        await page.waitForSelector('.list-card');
+        const homeM = () => page.evaluate(() => { const vis = (e) => e.offsetParent !== null && e.getClientRects().length > 0, ins = [...document.querySelectorAll('.lists-instr, .ol-chap .ol-sub')].filter(vis).map((e) => e.textContent.trim()), m = document.querySelector('.lcard .lmade'), b = document.querySelector('.lists-band'), id = b.querySelector('.ol-sl-id').getBoundingClientRect(), hg = b.querySelector('.lh-huge').getBoundingClientRect(), r = b.getBoundingClientRect();
+          return { instr: ins, madeLines: m ? m.getClientRects().length : 0, made: m ? m.textContent : '', gap: Math.round(hg.left - id.right), cx: Math.round(hg.left + hg.width / 2 - r.left) }; });
+        const okHome = (m) => m.made.length > 0 && m.madeLines === 1 && (phone ? m.instr.length === 0 : m.instr.length === 1 && /^Lists open on To get/.test(m.instr[0]) && m.gap >= 0 && m.gap <= 420 && m.cx <= 700);
+        const h0 = await homeM(); out.home = h0; ck['homeAsDrawn' + tag] = okHome(h0);
+        if (phone) {
+          await broke(() => { const ct = document.querySelector('.ol-chap .ol-ct'); ct.insertAdjacentHTML('beforeend', '<p class="lists-instr" style="display:block">Lists open on To get, with everything open.</p>'); });
+          ck['homeInstrSeenFailing' + tag] = okHome(await homeM()) === false;
+          await page.evaluate(() => window.__lists.reload()); await page.waitForSelector('.list-card');
+          await broke(() => { const m = document.querySelector('.lcard .lmade'), f = document.querySelector('.lcard .lfacts'); m.style.whiteSpace = 'normal'; m.textContent = m.textContent.replace(/\u00a0/g, ' '); f.style.display = 'block'; f.style.width = '70px'; f.style.maxWidth = '70px'; f.style.whiteSpace = 'normal'; f.style.overflow = 'visible'; });
+          ck['madeWrapSeenFailing' + tag] = okHome(await homeM()) === false;
+        } else {
+          await broke(() => { const id = document.querySelector('.lists-band .ol-sl-id'); id.style.flex = '1 1 0'; id.style.minWidth = '0'; });
+          ck['homeFigureSeenFailing' + tag] = okHome(await homeM()) === false;
+        }
+        await page.evaluate(() => window.__lists.reload()); await page.waitForSelector('.list-card');
+        // ---- X1 (To get): the band ----
+        await lOpenList(page, 'Mine', 'get'); await lOpenAll(page); await page.waitForTimeout(300);
+        const bandM = () => page.evaluate(() => { const b = document.querySelector('.lhead'), id = b.querySelector('.ol-sl-id').getBoundingClientRect(), hg = b.querySelector('.lh-huge').getBoundingClientRect(), r = b.getBoundingClientRect(), st = b.querySelector('.state');
+          return { gap: Math.round(hg.left - id.right), cx: Math.round(hg.left + hg.width / 2 - r.left), line: st.textContent.replace(/\s+/g, ' ').trim(), title: st.getAttribute('title') || '' }; });
+        const okBand = (m) => /^\d+ wanted items? · .+$/.test(m.line) && !/prices|game data|\d\.\d+h?\d*$/.test(m.line) && /prices: North America/.test(m.title) && /game data \S+/.test(m.title) && (phone || (m.gap >= 0 && m.gap <= 330 && m.cx <= 640));
+        const b0 = await bandM(); out.band = b0; ck['bandAsDrawn' + tag] = okBand(b0);
+        if (!phone) { await broke(() => { const id = document.querySelector('.lhead .ol-sl-id'); id.style.flex = '1 1 0'; }); ck['bandFigureSeenFailing' + tag] = okBand(await bandM()) === false; await page.evaluate(() => window.__lists.reload()); await page.waitForSelector('.lhead'); await lOpenAll(page); }
+        await broke(() => { const st = document.querySelector('.lhead .state'); st.textContent = st.textContent + ' · prices: North America · game data 7.57h1'; });
+        ck['bandLineSeenFailing' + tag] = okBand(await bandM()) === false;
+        await page.evaluate(() => window.__lists.reload()); await page.waitForSelector('.lhead'); await lOpenAll(page);
+        // the game data version and the price region are in List settings
+        await page.click('[data-act=settings]'); await page.waitForSelector('.settings-sheet');
+        const gv = (await page.evaluate(() => window.__lists.data().stamp)).split(' ')[0];
+        const setM = () => page.evaluate((v) => { const g = document.querySelector('.settings-sheet .gdv-line'); return { gdv: g ? g.textContent.replace(/\s+/g, ' ').trim() : '', want: 'Game data ' + v, region: !!document.querySelector('.settings-sheet [data-f=priceWorld]') }; }, gv);
+        const okSet = (m) => m.gdv === m.want && m.region;
+        const s0 = await setM(); out.settings = s0; ck['settingsHasDataVersion' + tag] = okSet(s0);
+        await broke(() => { document.querySelector('.settings-sheet .gdv-line').remove(); }); ck['settingsDataVersionSeenFailing' + tag] = okSet(await setM()) === false;
+        await lSetDone(page);
+        await page.evaluate(() => window.__lists.reload()); await page.waitForSelector('.lhead'); await lOpenAll(page);
+        // ---- X9 (the timed line), X10 (a chapter head) ----
+        const timedM = () => page.evaluate(() => { const t = document.querySelector('.lists-timed'), r = t.getBoundingClientRect(); return { h: Math.round(r.height), names: t.querySelectorAll('.lt-e').length, more: !!t.querySelector('.lt-more') }; });
+        const okTimed = (m) => phone ? m.h <= 56 && m.names === 1 && m.more : m.names === 3 && m.h <= 64;
+        const t0 = await timedM(); out.timed = t0; ck['timedLine' + tag] = okTimed(t0);
+        await broke(() => { const t = document.querySelector('.lists-timed .lt-txt'), e = t.querySelector('.lt-e'); t.appendChild(e.cloneNode(true)); if (innerWidth < 701) t.appendChild(e.cloneNode(true)); else { for (let i = 0; i < 2; i++) t.appendChild(e.cloneNode(true)); } });
+        ck['timedLineSeenFailing' + tag] = okTimed(await timedM()) === false;
+        await page.evaluate(() => window.__lists.reload()); await page.waitForSelector('.lhead'); await lOpenAll(page);
+        if (phone) {
+          const chapM = () => page.evaluate(() => { const ch = document.querySelector('.ol-chap'), num = ch.querySelector('.ol-num').getBoundingClientRect(), ins = ch.querySelector('.lists-instr'), h2 = ch.querySelector('h2').getBoundingClientRect(), r = ch.getBoundingClientRect(); const ir = ins ? ins.getBoundingClientRect() : null; return { h: Math.round(r.height), beside: !!ir && ir.left >= num.right - 2 && ir.top >= h2.top + 20 && ir.bottom <= r.bottom + 1, lines: ir ? Math.round(ir.height / 14) : 0 }; });
+          const okChap = (m) => m.beside && m.h <= 66;
+          const ch0 = await chapM(); out.chap = ch0; ck.chapterBlurbBeside = okChap(ch0);
+          await broke(() => { const ch = document.querySelector('.ol-chap'), p = ch.querySelector('.lists-instr'); ch.after(p); });
+          ck.chapterBlurbSeenFailing = okChap(await chapM()) === false;
+          await page.evaluate(() => window.__lists.reload()); await page.waitForSelector('.lhead'); await lOpenAll(page);
+        }
+        // ---- X2: a row with part of its amount held has no progress line and no tint ----
+        const box = page.locator(rowSel(ids.ore) + ' [data-f=have]').first(); await page.locator(rowSel(ids.ore)).first().scrollIntoViewIfNeeded(); await box.fill('5'); await box.press('Tab'); await page.waitForTimeout(500);
+        const heldM = () => page.evaluate((i) => { const lr = document.querySelector('.get-row[data-item="' + i + '"] .lr'), other = document.querySelector('.get-row[data-item="' + (i + 0) + '"]'), after = getComputedStyle(lr, '::after'), fld = lr.querySelector('.hv .fld'), plain = [...document.querySelectorAll('.get-row .lr:not([data-have]) .hv .fld')].find((x) => x.offsetParent), bg = getComputedStyle(fld).backgroundColor, bg0 = plain ? getComputedStyle(plain).backgroundColor : ''; return { some: lr.dataset.have === 'some', content: after.content, bg, bg0, n: !!plain }; }, ids.ore);
+        const okHeld = (m) => m.some && m.n && (m.content === 'none' || m.content === 'normal') && m.bg === m.bg0;
+        const he0 = await heldM(); out.held = he0; ck['heldRowPlain' + tag] = okHeld(he0);
+        await broke(() => { const s = document.createElement('style'); s.textContent = '.lr[data-have="some"]::after { content: ""; position: absolute; left: 88px; right: 0; bottom: 0; height: 4px; background: var(--g); } .lr[data-have="some"] .hv .stepper .fld { background: var(--w); }'; document.head.appendChild(s); });
+        ck['heldRowSeenFailing' + tag] = okHeld(await heldM()) === false;
+        await page.evaluate(() => window.__lists.reload()); await page.waitForSelector('.lhead'); await lOpenAll(page);
+        // ---- X3, X4, X5, X7, X8: the opened rows ----
+        const drM = () => page.evaluate(() => { const li = document.querySelector('li.open'), d = li.querySelector('.drawer'), L = d.querySelector('.lm-l'), R = d.querySelector('.lm-r'), heads = (e) => e ? [...e.querySelectorAll(':scope > .conn > .cn-h')].map((x) => x.textContent.trim()) : [], pos = d.querySelector('.posbox'), more = d.querySelector('[data-act=edit]'), ha = d.querySelector('[data-act=haveall]'), outFold = (s) => [...d.querySelectorAll(s)].filter((e) => !e.closest('.w-made')).length;
+          const mr = more ? more.getBoundingClientRect() : null, hr = ha ? ha.getBoundingClientRect() : null, price = d.querySelector('.price-open');
+          const acts = d.querySelector('.lm-acts'), pr = pos ? pos.getBoundingClientRect() : null, lr = L ? L.getBoundingClientRect() : null;
+          return { h: Math.round(li.getBoundingClientRect().height), left: heads(L), right: heads(R), allHeads: [...d.querySelectorAll('.cn-h')].filter((e) => !e.closest('.w-made')).map((x) => x.textContent.trim()), posIn: pos ? pos.parentNode.className : '', btnsInPos: !!pos && !!pos.querySelector('[data-act=haveall]'), sameLine: !!mr && !!hr && Math.abs((mr.top + mr.bottom) / 2 - (hr.top + hr.bottom) / 2) <= 24, acts: acts ? Math.round(acts.getBoundingClientRect().height) : 0,
+            cheaper: outFold('.cheaper'), posline: outFold('.posline'), note: outFold('.grid-note'), purchases: /purchase/.test(d.textContent), price: price ? price.textContent.replace(/\s+/g, ' ').trim() : '', figBold: !!(price && price.querySelector('.ol-fig')), gap: lr && pr ? Math.round(pr.bottom - lr.bottom) : 0, leftH: lr ? Math.round(lr.height) : 0 }; });
+        const PRICE_SHORT = /^Price 817 gil, (just now|\d+ min ago)$/;
+        // the timed row
+        await again('get', rowSel(ids.ore));
+        const okTimedRow = (m) => PRICE_SHORT.test(m.price) && m.figBold && !m.purchases && m.cheaper === 0 && m.posline === 0 && m.note === 0 && (phone ? m.h <= 470 && JSON.stringify(m.allHeads.slice(0, 5)) === JSON.stringify(['Opens', 'Alarm', 'Used in', 'Price', 'Voyage']) && m.acts <= 44 : m.h <= 220 && JSON.stringify(m.left) === JSON.stringify(['Opens', 'Alarm', 'Used in', 'Price', 'Voyage']) && m.right.length === 0 && m.btnsInPos && m.sameLine);
+        const d0 = await drM(); out.timedRow = d0; ck['timedRowAsDrawn' + tag] = okTimedRow(d0);
+        await broke(() => { const li = document.querySelector('li.open'), R = li.querySelector('.lm-r') || li.querySelector('.drawer'), p = li.querySelector('.price-open'); if (innerWidth > 700) R.prepend(p); else { const x = document.createElement('p'); x.className = 'cheaper conn'; x.textContent = 'Cheaper A merchant sells this for 1 gil.'; li.querySelector('.drawer').appendChild(x); } });
+        ck['timedRowSeenFailing' + tag] = okTimedRow(await drM()) === false;
+        await again('get', rowSel(ids.ore));
+        await broke(() => { const q = document.querySelector('li.open .price-open'); q.innerHTML = '<span class="cn-h">Price</span> 817 gil before tax, North America (cheapest on Test), fetched 02:40'; });
+        ck['priceWordsSeenFailing' + tag] = okTimedRow(await drM()) === false;
+        await again('get', rowSel(ids.ore));
+        if (!phone) {
+          await broke(() => { const li = document.querySelector('li.open'), a = li.querySelector('.pos-txt .lm-acts'), m = a.querySelector('[data-act=edit]'); m.style.flexBasis = '100%'; li.querySelector('.drawer').insertAdjacentHTML('beforeend', '<div style="height:20px"></div>'); });
+          ck['moreLinkLineSeenFailing' + tag] = okTimedRow(await drM()) === false;
+          await again('get', rowSel(ids.ore));
+        }
+        await lMore(page.locator(rowSel(ids.ore)));
+        const foldM = () => page.evaluate(() => { const f = document.querySelector('li.open .w-made'); return { det: f && f.querySelector('.price-details') ? f.querySelector('.price-details').textContent.replace(/\s+/g, ' ').trim() : '', note: !!(f && f.querySelector('.grid-note')) && /map coordinates/.test(f.querySelector('.grid-note').textContent) }; });
+        const okFold = (m) => /^Price details 817 gil before tax, North America \(cheapest on Test\), fetched \d\d:\d\d$/.test(m.det) && m.note;
+        const f0 = await foldM(); out.fold = f0; ck['priceDetailsInFold' + tag] = okFold(f0);
+        await broke(() => { const f = document.querySelector('li.open .w-made'); f.querySelector('.price-details').remove(); f.querySelector('.grid-note').remove(); });
+        ck['priceDetailsSeenFailing' + tag] = okFold(await foldM()) === false;
+        // the fish row (X8 Hookset before Bait; the price and Used in after them)
+        await again('get', rowSel(ids.fish));
+        const fishOk = (m) => { const l = phone ? m.allHeads : m.left, i = (n) => l.indexOf(n); return i('Fish') >= 0 && i('Fish') < i('Hookset') && i('Hookset') < i('Bait') && i('Bait') < i('Used in') && i('Used in') < i('Price') && PRICE_SHORT.test(m.price) && (phone ? m.h <= 470 : m.h <= 220 && m.right.length === 0); };
+        const fi0 = await drM(); out.fishRow = fi0; ck['fishRowAsDrawn' + tag] = fishOk(fi0);
+        await broke(() => { const L = document.querySelector('li.open .drawer'), b = [...L.querySelectorAll('.fishf')].find((e) => e.dataset.fish === 'bait'), h = [...L.querySelectorAll('.fishf')].find((e) => e.dataset.fish === 'hookset'); if (b && h) b.parentNode.insertBefore(b, h); });
+        ck['hooksetBeforeBaitSeenFailing' + tag] = fishOk(await drM()) === false;
+        // the merchant row
+        await again('get', rowSel(ids.nug));
+        const merOk = (m) => m.cheaper === 0 && m.posline === 0 && !m.purchases && PRICE_SHORT.test(m.price) && (phone ? m.h <= 470 : m.h <= 235 && m.sameLine);
+        const me0 = await drM(); out.merchant = me0; ck['merchantRowAsDrawn' + tag] = merOk(me0);
+        await broke(() => { const d = document.querySelector('li.open .drawer'); d.querySelector('.lm-r, .lm-l').insertAdjacentHTML('beforeend', '<p class="why conn cheaper"><span class="cn-h">Cheaper</span> A merchant sells this for 2,958 gil each; crafting it costs about 10,227 gil each in materials at the prices known now.</p><p class="why conn posline"><span class="cn-h">Position</span> scrap salvager 6, 7.3 in Idyllshire</p><p class="why conn buy">2 purchases</p>'); });
+        ck['merchantRowSeenFailing' + tag] = merOk(await drM()) === false;
+        await again('get', rowSel(ids.nug)); await lMore(page.locator(rowSel(ids.nug)));
+        ck['merchantFoldHas' + tag] = await page.evaluate(() => { const f = document.querySelector('li.open .w-made'); return !!f && !!f.querySelector('.cheaper') && !!f.querySelector('.posline') && !!f.querySelector('.price-details'); });
+        // ---- X7 on a picker row: the quiet link is one 40 px line on a phone ----
+        await again('wanted', '.wanted-row[data-item="' + ids.pal + '"]');
+        const pickM = () => page.evaluate(() => { const li = document.querySelector('li.open'), d = li.querySelector('.drawer'), a = d.querySelector('.lm-acts'), opts = [...d.querySelectorAll('.lm-rc-opt')]; return { a: a ? Math.round(a.getBoundingClientRect().height) : 0, opts: opts.length, icons: d.querySelectorAll('.lm-rc-opt .jicon').length, who: opts.every((o) => /^[A-Z][a-z]+ level \d+/.test(o.querySelector('.lm-rc-who').textContent.trim())) }; });
+        const okPick = (m) => m.opts >= 2 && m.icons === 0 && m.who && m.a <= 44;
+        const pk0 = await pickM(); out.pick = pk0; ck['pickerPlain' + tag] = okPick(pk0);
+        await broke(() => { const o = document.querySelector('li.open .lm-rc-opt .lm-rc-who'); o.insertAdjacentHTML('afterbegin', '<img class="jicon jd" alt="" src="classjob/blacksmith.png" width="18" height="18">'); document.querySelector('li.open .lm-acts').style.height = '70px'; });
+        ck['pickerPlainSeenFailing' + tag] = okPick(await pickM()) === false;
+        // ---- X11 (a phone's closed craft and wanted rows are 64 px) ----
+        if (phone) {
+          await again('craft', null);
+          const rowsM = () => page.evaluate(() => ({ craft: [...document.querySelectorAll('.craft-row .lr')].filter((r) => r.offsetParent).map((r) => Math.round(r.getBoundingClientRect().height)) }));
+          const wantM = () => page.evaluate(() => [...document.querySelectorAll('.wanted-row .lr')].filter((r) => r.offsetParent).map((r) => Math.round(r.getBoundingClientRect().height)));
+          const okRows = (a) => a.length >= 3 && a.every((h) => h <= 65);
+          const rc = (await rowsM()).craft; out.craftRows = rc; ck.craftRows64 = okRows(rc);
+          await broke(() => { document.querySelectorAll('.craft-row .who .l2 .jicon').forEach((i) => { i.style.width = '26px'; i.style.height = '26px'; }); document.querySelectorAll('.craft-row .who .l2').forEach((e) => { e.style.lineHeight = '22px'; }); });
+          ck.craftRows64SeenFailing = okRows((await rowsM()).craft) === false;
+          await again('wanted', null);
+          const rw = await wantM(); out.wantedRows = rw; ck.wantedRows64 = okRows(rw);
+          await broke(() => { document.querySelectorAll('.wanted-row .who .l2').forEach((e) => { e.style.lineHeight = '26px'; }); });
+          ck.wantedRows64SeenFailing = okRows(await wantM()) === false;
+          // ---- the bottom padding: the buttons of the last opened row can be scrolled clear of the bottom bar ----
+          await again('get', null);
+          const lastSel = '.get-row:last-child';
+          await page.locator(lastSel).last().scrollIntoViewIfNeeded(); await lOpen(page.locator(lastSel).last()); await page.waitForTimeout(300);
+          const clearM = () => page.evaluate(() => { window.scrollTo(0, document.documentElement.scrollHeight); const li = document.querySelector('li.open'), bar = document.querySelector('.lists-tabs').getBoundingClientRect(), btns = [...li.querySelectorAll('.drawer button, .drawer a')].filter((b) => b.offsetParent), last = btns.reduce((m, b) => Math.max(m, b.getBoundingClientRect().bottom), 0), pad = parseFloat(getComputedStyle(document.querySelector('.lists-main')).paddingBottom); return { clear: last <= bar.top + 0.5 && btns.length > 0, pad: Math.round(pad), bar: Math.round(bar.height) }; });
+          await page.waitForTimeout(200);
+          const cl0 = await clearM(); out.clear = cl0; ck.bottomClear = cl0.clear && cl0.pad >= cl0.bar;
+          await broke(() => { document.querySelector('.lists-main').style.paddingBottom = '0px'; });
+          const cl1 = await clearM(); ck.bottomClearSeenFailing = (cl1.clear && cl1.pad >= cl1.bar) === false;
+        }
+        errs.push(...real(c.errors)); await c.ctx.close();
+      }
+      ck.noErrors = errs.length === 0;
+      record('C230', 'Lists, batch F of the match-the-mock-ups work (X1 to X5, X7 to X14, the bottom padding; real data, the stand-in price service, a fixed clock, 1,440 and 360 px): the band\'s figure follows the title block and its italic line is short (the region and the data version in its title and in List settings); a part-held row has no progress line and no tint; the opened timed, fish and merchant rows are as drawn (left column Opens, Alarm, Used in, Price, Voyage, the grid with its buttons and "More for this item" on one line, about 210 px; Cheaper, Position and the grid\'s note in the fold); the price says "817 gil, N min ago" with the details in the fold and the Buy line has no purchases; Hookset before Bait; a phone\'s timed line is one name on one line and its chapter blurb stands beside the numeral; closed craft and wanted rows are 64 px; no job icon in the recipe picker; no instruction on Your lists on a phone; "made 2 Dec" does not wrap; the page\'s bottom padding clears the bottom bar; each assertion seen failing on an edited copy of the page',
         Object.values(ck).every(Boolean), { ck, seen, errors: errs });
       void server;
     });

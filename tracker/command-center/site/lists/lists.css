@@ -1041,3 +1041,10 @@
   .drawer .lm-acts { column-gap: 4px; } /* F (X3): "Hide position", "N more spots" and "More for this item" fit one 40 px line on 360 px */
   .drawer .lm-acts .lbtn-o { padding-left: 10px; padding-right: 10px; }
 }
+@media (min-width: 701px) {
+  .drawer .lm-cols:has(.posbox) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } /* F (X7): the right column is wide enough for the buttons and the quiet links on one line beside the grid */
+  .drawer .lm-r .lm-acts { column-gap: 10px; }
+}
+@media (max-width: 700px) {
+  .ol-ct > h2:has(.sec-toggle) ~ .lists-instr { margin-top: -10px; } /* F (X10): the heading's 40 px tap box is taller than its words; the blurb stands in the free part, so the head is about 58 px as drawn (the whole head is the toggle) */
+}

@@ -712,7 +712,7 @@
   }
   function priceShort(pi, now) { return pi.gil && !pi.kept && pi.seen ? figHtml(pi.gil) + ' gil, ' + agoText(pi.seen, now) : null; } // a failed fetch keeps its full sentence in the row
   function priceDetails(ln) {
-    if (ln.quality === 'hq') return '';
+    if (ln.quality === 'hq' || isEarn(ln) || !(itemFlags(ln.item) & 1)) return '';
     var pi = priceInfo(ln.item, Date.now(), ln.quality);
     return priceShort(pi, Date.now()) ? '<p class="why conn price-details" data-price="' + pi.gil + '"><span class="cn-h">Price details</span> ' + esc(pi.text) + '</p>' : '';
   }
@@ -1320,8 +1320,8 @@
         var madeBtns = (x.crafts > 0 ? rb(x.crafts > 1 ? 'Made all' : 'Made 1', 'made', ' data-crafts="' + x.crafts + '"', 'lbtn-r') : '') + (x.crafts > 1 ? rb('Made 1', 'made', ' data-crafts="1"', 'lbtn-o') : '') + rb('Bought it', 'ask-bought', ' data-mode="bought"', 'lbtn-o');
         // the fold ("More for this item") holds the quality box, "Made all", "Made 1", "Bought it", "Got it another way", the "Get it by" choice, the order of ways, "Copy name" and the Atelier link; the crafters, Used in, Made from and the price stay in view
         // R2: on a phone the recipe's facts and the crafters are in the fold (the recipe picker stays in view); V20: a row with the recipe picker shows the picker alone, the rest of the row is in the fold
-        var phone = NARROW.matches, vL = reasonOf(V, ln, x), vF = recipeFacts(ln.recipe, warn), vC = crafterBlock(ln), vU = connectHtml(V, key, V.sums), vR = priceOpen(ln) + cheaperLine(ln);
-        var foldC = (picker ? vL + vF + vC + vU + vR : phone ? vF + vC : '') + madeSel + '<p class="acts-row">' + madeBtns + lk('Got it another way', 'ask-bought', ' data-mode="other"') + '</p>' + boughtBox(V, rowKey, x.short, q) + wayBlock(V, ln, hqBlock(V, ln)) + wayActs(V, ln, '', atelier ? '<a class="lk" href="../atelier/#recipe=' + ln.recipe + '">Solve in the Atelier</a>' : '');
+        var phone = NARROW.matches, vL = reasonOf(V, ln, x), vF = recipeFacts(ln.recipe, warn), vC = crafterBlock(ln), vU = connectHtml(V, key, V.sums), vR = priceOpen(ln), vD = cheaperLine(ln) + priceDetails(ln); // F (X4, X5): "Cheaper" and the price's details are in the fold
+        var foldC = (picker ? vL + vF + vC + vU + vR : phone ? vF + vC : '') + vD + madeSel + '<p class="acts-row">' + madeBtns + lk('Got it another way', 'ask-bought', ' data-mode="other"') + '</p>' + boughtBox(V, rowKey, x.short, q) + wayBlock(V, ln, hqBlock(V, ln)) + wayActs(V, ln, '', atelier ? '<a class="lk" href="../atelier/#recipe=' + ln.recipe + '">Solve in the Atelier</a>' : '');
         return drawerHtml({ top: picker ? recipePick(V, V.owner, ln.item, rowKey2) : '', left: picker ? '' : vL + (phone ? '' : vF + vC) + vU, right: picker ? '' : vR, fold: itemFold(mk, foldC) });
       } });
   }
