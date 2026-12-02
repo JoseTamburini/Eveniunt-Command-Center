@@ -8342,8 +8342,10 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       return { screen: o.screen, problems, fig };
     }, opts);
     const DR1_PLAN = [['Crawler Silk', 2], ['Rubber', 2], ['Heartfelt Gift Component', 3], ['Earth Cluster', 4], ['Wind Cluster', 4], ['Lightning Cluster', 4], ['Stalk of Ramie', 6], ['Mythril Bolt', 3], ['Titanium Ingot', 2], ['Cloud Cloth', 2], ['High House Boots', 2]];
-    const dr1Page = async (vp, scheme, theme, fixedTime) => {
+    const dr1Page = async (vp, scheme, theme, fixedTime, faces) => {
       const c = await context({ serviceWorkers: 'block', viewport: vp, colorScheme: scheme });
+      if (faces === 'none' || faces === 'dejavu') await c.ctx.route('**/*.woff2', (r) => r.abort()); // the page's own web fonts do not load, so the system faces draw (as on a runner whose faces differ)
+      if (faces === 'dejavu') await c.ctx.addInitScript(() => { document.addEventListener('DOMContentLoaded', () => { const st = document.createElement('style'); st.textContent = ':root,body,*{--f-body:"DejaVu Sans",sans-serif !important;--f-serif:"DejaVu Serif",serif !important;--f-data:"DejaVu Sans Mono",monospace !important;--f-disp:"DejaVu Sans",sans-serif !important;--f-kick:"DejaVu Serif",serif !important;}'; document.head.appendChild(st); }); }); // a wider, taller face than any the page draws
       if (fixedTime) await c.ctx.clock.setFixedTime(fixedTime); // R6: a screen whose text holds a window reads a fixed clock, so its length never depends on the real time
       if (theme) await c.ctx.addInitScript((a) => { try { localStorage.setItem('eveniunt-tracker-ui', JSON.stringify({ theme: a[0], look: { shared: { theme: a[1] } } })); } catch (e) { /* none */ } }, [scheme, theme]); // a theme other than the default, in one mode
       await c.ctx.route('https://universalis.app/**', (r) => {
@@ -11360,6 +11362,41 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       ck.noErrors = errs.length === 0;
       record('C230', 'Lists, batch F of the match-the-mock-ups work (X1 to X5, X7 to X14, the bottom padding; real data, the stand-in price service, a fixed clock, 1,440 and 360 px): the band\'s figure follows the title block and its italic line is short (the region and the data version in its title and in List settings); a part-held row has no progress line and no tint; the opened timed, fish and merchant rows are as drawn (left column Opens, Alarm, Used in, Price, Voyage, the grid with its buttons and "More for this item" on one line, about 210 px; Cheaper, Position and the grid\'s note in the fold); the price says "817 gil, N min ago" with the details in the fold and the Buy line has no purchases; Hookset before Bait; a phone\'s timed line is one name on one line and its chapter blurb stands beside the numeral; closed craft and wanted rows are 64 px; no job icon in the recipe picker; no instruction on Your lists on a phone; "made 2 Dec" does not wrap; the page\'s bottom padding clears the bottom bar; each assertion seen failing on an edited copy of the page',
         Object.values(ck).every(Boolean), { ck, seen, errors: errs });
+      void server;
+    });
+
+    // ── C231 (the hosted run cut the phone's To get rows by a pixel that the local run did not) Closed rows on a phone grow to their content and never cut it, whatever the face's metrics: at 360 px dark on To get, To craft and Wanted, with the real faces, with
+    //    no web fonts (the system faces draw) and with a wider, taller face forced (DejaVu), every closed row has scrollHeight <= clientHeight (no tolerance), a whole-pixel height of at most 96 px and no part below its bottom edge. Broken copy: the have group's "of N"
+    //    line given back the face's own line height (what the shipped CSS did; its 64.5 px content rounded into a cut on the runner) must fail the same predicate. Heights per view and face are kept in the evidence. ──
+    await guard('C231', async () => {
+      const server = await start(PORT5), ck = {}, seen = {}, errs = [], heights = {};
+      const probe = (page) => page.evaluate(() => {
+        const rows = [...document.querySelectorAll('.lists-main .lr:not(.open)')].filter((r) => r.offsetParent !== null), bad = [], hs = [];
+        rows.forEach((r) => {
+          const b = r.getBoundingClientRect(), h = b.height; hs.push(h);
+          const low = [...r.querySelectorAll('*')].filter((c) => !c.matches('.rowbtn, .rowbtn *') && c.getClientRects().length && c.getBoundingClientRect().bottom > b.bottom + 0.01);
+          if (r.scrollHeight > r.clientHeight || h > 96 || Math.abs(h - Math.round(h)) > 0.02 || low.length) bad.push(r.scrollHeight + '/' + r.clientHeight + ' h' + h.toFixed(2) + ' ' + (r.querySelector('.nm') ? r.querySelector('.nm').textContent.slice(0, 20) : ''));
+        });
+        return { n: rows.length, bad: bad.slice(0, 4), nBad: bad.length, min: Math.min(...hs), max: Math.max(...hs) };
+      });
+      for (const faces of ['real', 'none', 'dejavu']) {
+        const { c, page } = await dr1Page({ width: 360, height: 800 }, 'dark', undefined, undefined, faces);
+        await dr1Seed(page); await dr1Get(page);
+        const per = heights[faces] = {};
+        for (const view of ['get', 'craft', 'wanted']) {
+          if (view !== 'get') await lTab(page, view);
+          await page.waitForTimeout(250); await page.evaluate(() => window.scrollTo(0, 0));
+          const r = await probe(page); per[view] = r; ck[faces + ' ' + view] = r.n >= 3 && r.nBad === 0;
+          if (faces === 'real' && view === 'get') {
+            const bs = await page.addStyleTag({ content: '.lr .hv .of { height: auto !important; line-height: 1 !important; } .lr .hv .of .ol-fig { line-height: 1 !important; }' });
+            await page.waitForTimeout(150); seen.brokenOfLine = (await probe(page)).nBad > 0; await bs.evaluate((n) => n.remove());
+          }
+        }
+        errs.push(...c.errors); await c.ctx.close();
+      }
+      ck.seenFailing = seen.brokenOfLine === true; ck.noErrors = errs.filter((e) => !/\.woff2|ERR_FAILED/.test(e)).length === 0; // an aborted font request is the test's own doing
+      record('C231', 'Lists, closed phone rows never cut their text (360 px dark, To get, To craft and Wanted; real faces, no web fonts, a forced taller face): each closed row has scrollHeight at most clientHeight, a whole-pixel height of at most 96 px and no part below its bottom edge; a broken copy (the "of N" line at the face\'s own height) fails it',
+        Object.values(ck).every(Boolean), { ck, seen, heights, errors: errs });
       void server;
     });
 
