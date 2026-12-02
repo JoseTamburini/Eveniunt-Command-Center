@@ -1,6 +1,6 @@
-# Built Lists screens against the approved mock-ups, fifth comparison (after batch F, 2026-12-02)
+# Built Lists screens against the approved mock-ups, fifth comparison (after batch G, 2026-12-02)
 
-Pictures are of the rebuilt site (branch claude/lists-rebuild after batch F) served with `node tracker/command-center/serve.js`, real game data (7.57h1), Chromium, deviceScaleFactor 1, viewport only: 1440 x 1000 in Crystarium Dawnglass light and 360 x 800 in Azure Dragoon dark. Same state and script as before (rows opened by clicking their top-left corner): one list "Smithing, levels 50 to 70", character 1, the mock-up's 46 wanted items (generator `docs/lists-rebuild/tools/make-mock.mjs`) with its typed "have" amounts. Prices come from a stand-in for Universalis (not the market); the clock is the real one. A picture of an opened row, a picker or an edit is taken after scrolling that row into view. The row is opened through its one `[data-act=row]` button. The 22 pictures were re-shot after batch F with the same script; differences are listed below.
+Pictures are of the rebuilt site (branch claude/lists-rebuild after batch F) served with `node tracker/command-center/serve.js`, real game data (7.57h1), Chromium, deviceScaleFactor 1, viewport only: 1440 x 1000 in Crystarium Dawnglass light and 360 x 800 in Azure Dragoon dark. Same state and script as before (rows opened by clicking their top-left corner): one list "Smithing, levels 50 to 70", character 1, the mock-up's 46 wanted items (generator `docs/lists-rebuild/tools/make-mock.mjs`) with its typed "have" amounts. Prices come from a stand-in for Universalis (not the market); the clock is the real one. A picture of an opened row, a picker or an edit is taken after scrolling that row into view. The row is opened through its one `[data-act=row]` button. The 22 pictures were re-shot after batch G with the same script; differences are listed below.
 
 Marks: **I** = intended (an owner ruling or spec line is named); **V**, **W** = the second and third comparisons' unintended lists, answered below as resolved or not; **X** = unintended and still there after E1 and E2. The first comparison's U1 to U15 are answered in "Old U items". I looked at every one of the 22 pairs, including wanted-pick, get-reduction-360, get-timed-360 and get-fish-1440, which the second comparison skipped. All 22 pictures were re-shot and each shows the screen its name says (get-reduction-360 shows Sungilt Aethersand opened on To get). In get-open-360, get-timed-360 and get-fish-360 the bottom bar cuts the end of the opened row (the buttons); the shot is not scrolled further.
 
@@ -114,18 +114,17 @@ Marks: **I** = intended (an owner ruling or spec line is named); **V**, **W** = 
 - **X14** resolved: "made 2 Dec" never wraps.
 - The phone's bottom padding is 144 px against the 64 px bottom bar; the buttons of the last opened row scroll clear (C230).
 
-## Unintended differences still there (Y)
+## The fifth comparison's Y1 to Y4, answered after batch G (all four resolved)
 
-- **Y1** lists-360 (and every phone band): the band's italic line ("1 character . 1 list", "46 wanted items . Character c1") shows on a phone; the mock-up's phone band has none (its shared sheet hides it). It was there in earlier pictures and had not been listed; P3a, P3b and P3c already hold the band's height.
-- **Y2** get-timed, get-fish at 1440: the grid starts at about 783 px against the mock-up's 885 (the equal columns, see X3).
-- **Y4** get-reduction-1440: the reduction row's Price stands in the right column above the buttons; the mock-up puts it in the list (left).
-- **Y3** craft-pick, wanted-pick at 1440: the picker row is still taller than the mock-up's by the quiet "More for this item" line (I23).
+- **Y1** resolved: a phone's band has no italic line (lists-360 and every phone picture with a band); its title attribute, the game data line and the name in List settings stay, and the combined view's links stay. First rows moved up; P3a, P3b, P3c hold.
+- **Y2** resolved: at 1440 the opened row's content starts at the name column (as the mock-up's drawer) and the columns are 1.25 to 1 again; the grid is at 881 px (mock-up 880), the timed row 210 px (mock-up 215 measured in its page), the fish row 200 (208). The "More for this item" link wraps under the buttons in the timed row (they fill the line) and stands beside them in the fish row.
+- **Y3** resolved: from 701 px the picker's quiet link ends its note line; ingredients 14 px, option rows and the picker's bottom margin tighter. craft-pick 236 px (mock-up 234), wanted-pick 265 px (mock-up 266). A phone keeps the link on a line of its own.
+- **Y4** resolved: at 1440 a reduction row's Price is the last labelled line of the left column (the row is 221 px, mock-up 249).
+
+No new difference (Z list): none.
 
 ## Pictures
 
 lists, get, get-edit, get-open, get-timed, get-reduction, get-fish, craft, craft-pick, wanted and wanted-pick, each at 1440 and 360 (22 pictures, all re-shot after batch F and viewed beside their mock-ups). Differences by picture, besides I1 to I23:
 
-- lists-1440: none besides I. lists-360: Y1.
-- get, get-edit, get-open, craft, wanted (both widths): Y1 on a phone, none at 1440. get-reduction: Y4 (1440), Y1 (360).
-- get-timed, get-fish: Y2 (1440); Y1 (360).
-- craft-pick, wanted-pick: Y3 (1440).
+- All 22 pictures re-shot after batch G and viewed beside their mock-ups in scratchpad composites: none besides I1 to I23 (Y1 to Y4 are resolved).
