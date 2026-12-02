@@ -11463,18 +11463,34 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         // ---- Y3: the picker row ----
         await again('wanted', '.wanted-row[data-item="' + ids.pal + '"]');
         const pickM = () => page.evaluate(() => { const li = document.querySelector('li.open'), hint = li.querySelector('.lm-pick-hint'), mo = li.querySelector('[data-act=edit]'), q = li.querySelectorAll('.lm-quiet').length; let inHint = false, same = false; if (hint && mo) { const hr = hint.getBoundingClientRect(), mr = mo.getBoundingClientRect(); inHint = hint.contains(mo); same = mr.top >= hr.top - 12 && mr.bottom <= hr.bottom + 12; } return { h: Math.round(li.getBoundingClientRect().height), inHint, same, quiet: q }; });
-        const okPick = (m) => phone ? m.quiet === 1 && !m.inHint && m.h <= 560 : m.inHint && m.same && m.quiet === 0 && Math.abs(m.h - 266) <= 8;
+        const okPick = (m) => phone ? m.quiet === 1 && !m.inHint && m.h <= 560 : m.inHint && m.same && m.quiet === 0; // the row's height against the mock-up's own row, measured live in the same faces, is the block after this loop (a runner's wider face wraps the same words and the fixed 234 and 266 px then differ)
         const pk = await pickM(); out.pick = pk; ck['pickRowAsDrawn' + tag] = okPick(pk);
         await broke(() => { const li = document.querySelector('li.open'), mo = li.querySelector('[data-act=edit]'), p = document.createElement('p'); p.className = 'acts-row lm-acts lm-quiet'; mo.parentNode.removeChild(mo); p.appendChild(mo); li.querySelector('.drawer').appendChild(p); });
         ck['pickRowSeenFailing' + tag] = okPick(await pickM()) === false;
         if (!phone) {
           await again('craft', '.craft-row[data-item="' + ids.dsn + '"]');
-          const cp = await pickM(); out.craftPick = cp; ck.craftPickAsDrawn = cp.inHint && cp.same && cp.quiet === 0 && Math.abs(cp.h - 234) <= 8;
+          const cp = await pickM(); out.craftPick = cp; ck.craftPickAsDrawn = cp.inHint && cp.same && cp.quiet === 0;
         }
         errs.push(...real(c.errors)); await c.ctx.close();
       }
+      // The picker rows against the mock-up's own: at 1,440 px in each face set (real, no web fonts, a wider face, the tall Thai face), the built Wanted and To craft picker rows are within 8 px of the mock-up's wanted-pick.html and craft-pick.html opened rows rendered in the same browser and faces
+      const rootM = path.join(CC, '..', '..'), PORTM = PORT + 5, TYPESM = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2', '.woff': 'font/woff', '.png': 'image/png', '.svg': 'image/svg+xml', '.json': 'application/json' };
+      const srvM = http.createServer((req, res) => { const f = path.normalize(path.join(rootM, decodeURIComponent(new URL(req.url, 'http://x').pathname))); if (!f.startsWith(rootM) || !fs.existsSync(f) || !fs.statSync(f).isFile()) { res.writeHead(404); res.end('not found'); return; } res.writeHead(200, { 'content-type': TYPESM[path.extname(f)] || 'application/octet-stream' }); res.end(fs.readFileSync(f)); });
+      await new Promise((ok, no) => { srvM.once('error', no); srvM.listen(PORTM, '127.0.0.1', ok); }); openServers.push(srvM);
+      const pickDet = seen.pickLive = {};
+      for (const faces of ['real', 'none', 'dejavu', 'loma']) {
+        const { c, page } = await dr1Page({ width: 1440, height: 1000 }, 'light', undefined, fixed, faces);
+        await lSeedLists(page, [{ name: 'Mine', charId: 'c1', items: [[ids.dsn, 12], [ids.pal, 1]] }]);
+        await page.waitForSelector('.list-card'); await lOpenList(page, 'Mine', 'get');
+        const mockH = async (f) => { const mp = await c.ctx.newPage(); await mp.setViewportSize({ width: 1440, height: 1000 }); await mp.goto('http://127.0.0.1:' + PORTM + '/docs/lists-rebuild/mock/' + f); await mp.waitForSelector('.lm-opened'); await mp.waitForTimeout(400); const h = await mp.evaluate(() => Math.round(document.querySelector('.lm-opened').getBoundingClientRect().height)); await mp.close(); return h; };
+        const builtH = async (tab, sel) => { await page.evaluate(() => window.__lists.reload()); await page.waitForSelector('[data-act=tab][data-tab=get]'); await lTab(page, tab); await lOpenAll(page); await page.waitForTimeout(250); await page.locator(sel).first().scrollIntoViewIfNeeded(); await lOpen(page.locator(sel).first()); await page.waitForTimeout(250); return page.evaluate(() => Math.round(document.querySelector('li.open').getBoundingClientRect().height)); };
+        const d = pickDet[faces] = { wanted: [await builtH('wanted', '.wanted-row[data-item="' + ids.pal + '"]'), await mockH('wanted-pick.html')], craft: [await builtH('craft', '.craft-row[data-item="' + ids.dsn + '"]'), await mockH('craft-pick.html')] };
+        const near = (x) => x[0] - x[1] <= 8 && x[0] - x[1] >= (faces === 'real' || faces === 'loma' ? -8 : -16); /* the built row is never taller than the mock-up's by more than 8 px; in the two system faces (no web fonts, a wider face) the mock-up's note wraps one more line than the built one (305 against 294 px), so the built row may be up to 16 px shorter */
+        ck['pickLive' + faces] = near(d.wanted) && near(d.craft);
+        errs.push(...real(c.errors)); await c.ctx.close();
+      }
       ck.noErrors = errs.length === 0;
-      record('C232', 'Lists, batch G of the match-the-mock-ups work (Y1 to Y4; real data, the stand-in price service, a fixed clock, 1,440 and 360 px): a phone\'s band has no italic line (its title, the game data line of List settings and the name stay) while 1,440 keeps it; an opened timed or fish row at 1,440 has its grid at about 880 px with the columns split about 1.25 to 1, the quiet link with the buttons and the row at most 220 px; the recipe picker\'s "More for this item" link ends the note\'s line from 701 px (the row within 8 px of the mock-up\'s 234 and 266) and stands alone on a phone; a reduction row\'s Price is the last labelled line of its left column; each assertion seen failing on an edited copy of the page',
+      record('C232', 'Lists, batch G of the match-the-mock-ups work (Y1 to Y4; real data, the stand-in price service, a fixed clock, 1,440 and 360 px): a phone\'s band has no italic line (its title, the game data line of List settings and the name stay) while 1,440 keeps it; an opened timed or fish row at 1,440 has its grid at about 880 px with the columns split about 1.25 to 1, the quiet link with the buttons and the row at most 220 px; the recipe picker\'s "More for this item" link ends the note\'s line from 701 px (the row within 8 px of the mock-up\'s own row, measured live in the same faces: real, no web fonts, a wider face and the tall Thai face) and stands alone on a phone; a reduction row\'s Price is the last labelled line of its left column; each assertion seen failing on an edited copy of the page',
         Object.values(ck).every(Boolean), { ck, seen, errors: errs });
       void server;
     });
@@ -11559,6 +11575,11 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
           lr.forEach((q) => { if (q.left < pr.left - 0.5 || q.right > colRight - 0.5) bad.push('outside column ' + Math.round(q.right) + ' > ' + Math.round(colRight)); });
           texts.forEach((t) => { if (L.contains(t.n)) return; lr.forEach((q) => { if (hit({ left: q.left - 2, right: q.right + 2, top: q.top, bottom: q.bottom }, t.q)) bad.push('text ' + t.n.textContent.trim().slice(0, 16)); }); });
           ctl.forEach((e) => { if (e.contains(L)) return; const eb = e.getBoundingClientRect(), ecs = getComputedStyle(e), eq = { left: eb.left + (parseFloat(ecs.paddingLeft) || 0), right: eb.right - (parseFloat(ecs.paddingRight) || 0), top: eb.top + (parseFloat(ecs.paddingTop) || 0), bottom: eb.bottom - (parseFloat(ecs.paddingBottom) || 0) }; /* a link's 40 px hit area is padding that lies over its neighbours by design (P2b); its drawn box is the content */ lr.forEach((q) => { if (hit(q, eq)) bad.push('control ' + (e.getAttribute('data-act') || e.tagName) + ' ' + [eq.left, eq.top, eq.right, eq.bottom].map(Math.round) + ' vs ' + [q.left, q.top, q.right, q.bottom].map(Math.round)); }); });
+          // Z3 (a) the value's text and controls, every line of them, start at or right of the label column's right edge (a hanging indent); (b) the line's box holds its label's text (none sticks out into the next line)
+          const pb = par.getBoundingClientRect(), colR = colRight;
+          texts.forEach((t) => { if (L.contains(t.n) || !par.contains(t.n)) return; if (t.q.left < colR - 0.5) bad.push('value text under label ' + t.n.textContent.trim().slice(0, 16) + ' ' + Math.round(t.q.left) + ' < ' + Math.round(colR)); });
+          ctl.forEach((e) => { if (!par.contains(e) || e.contains(L)) return; const eb = e.getBoundingClientRect(), ecs = getComputedStyle(e), el = eb.left + (parseFloat(ecs.paddingLeft) || 0); if (el < colR - 0.5) bad.push('control under label ' + (e.getAttribute('data-act') || e.tagName) + ' ' + Math.round(el) + ' < ' + Math.round(colR)); });
+          lr.forEach((q) => { if (q.top < pb.top - 0.5 || q.bottom > pb.bottom + 0.5) bad.push('label outside its line ' + Math.round(q.top) + '-' + Math.round(q.bottom) + ' vs ' + Math.round(pb.top) + '-' + Math.round(pb.bottom)); });
           out.push({ t: L.textContent.trim(), lines: new Set(lr.map((q) => Math.round(q.top / 4))).size, bad: bad.slice(0, 2) });
         });
         return { n: labels.length, bad: out.filter((o) => o.bad.length), words: out.map((o) => o.t), h: Math.round(li.getBoundingClientRect().height) };
@@ -11584,6 +11605,10 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
               const sty = await page.addStyleTag({ content: '.drawer .conn { float: none !important; display: block !important; padding-left: 74px !important; } .drawer .conn .cn-h { position: absolute !important; left: 0; top: 0; float: none !important; width: auto !important; max-width: none !important; white-space: nowrap !important; margin: 0 !important; }' });
               await page.waitForTimeout(120); seen.brokenOld = okLab(await lab(page)) === false; await sty.evaluate((x) => x.remove());
             }
+            if (faces === 'real' && w === 360 && tab === 'get' && m.words && m.words.length && !seen.brokenFloat) {
+              const sty = await page.addStyleTag({ content: '.drawer .conn { padding-left: 0 !important; } .drawer .conn .cn-h { margin: 0 6px 0 0 !important; }' }); // batch I's float (cd23b75): the label's own column, the value flowing under it
+              await page.waitForTimeout(120); const mb = await lab(page); if (!mb.none && mb.bad.length) seen.brokenFloat = true; await sty.evaluate((x) => x.remove());
+            }
             await page.evaluate(() => { const o = document.querySelector('li.open [data-act=row]'); if (o && o.getAttribute('aria-expanded') === 'true') o.click(); }); await page.waitForTimeout(60);
           }
         }
@@ -11592,8 +11617,9 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       }
       ck.kinds = ['Planned as', 'Price', 'Opens'].every((k) => [...kinds].some((x) => x.toLowerCase() === k.toLowerCase()));
       ck.seenFailing = seen.brokenOld === true;
+      ck.seenFailingFloat = seen.brokenFloat === true;
       ck.noErrors = errs.filter((e) => !/\.woff2|ERR_FAILED/.test(e)).length === 0;
-      record('C234', 'Lists, no label of an opened row meets its value (every row of To get, To craft and Wanted opened in turn, at 320, 360, 412, 768 and 1,440 px, real faces, no web fonts, a wider and a taller face): each label\'s text (its Range rects) lies inside its label column and meets no other text or control of the drawer; the earlier style (one line in a 74 px column) seen failing',
+      record('C234', 'Lists, no label of an opened row meets its value (every row of To get, To craft and Wanted opened in turn, at 320, 360, 412, 768 and 1,440 px, real faces, no web fonts, a wider and a taller face): each label\'s text (its Range rects) lies inside its label column and meets no other text or control of the drawer; every line of a value starts right of the label column (a hanging indent) and the line holds its label; the earlier style (one line in a 74 px column) and batch I\'s float (the value flowing under the label) seen failing',
         Object.values(ck).every(Boolean), { ck, seen, det, kinds: [...kinds], tallest, errors: errs });
       void server;
     });
