@@ -181,6 +181,14 @@ Last updated: 2026-11-30.
     the new address carries on). The review assignment for Codex is written and pushed in the private coordination
     repository (branch `assignments/ASG-20261202-lists-rebuild-review-codex-001`), pinned to `23e84df`; the commit
     after it adds only this note, so the review of `23e84df` covers the code.
+  - **Checks at `115d393` was red (read 2026-12-02, new session).** One failure, C232, only on GitHub's runner: the
+    live comparison of the recipe-picker row with the mock-up's measured both pages while their web fonts were still
+    loading (built 294 against mock-up 313 px; here, with the fonts drawn, 266 against 266). Fixed in the check, not
+    the page: before measuring, it now loads every face the row's text uses and waits for the fonts, and it records
+    which faces were drawing; in the real and the tall-Thai face sets it requires the page's own faces (Atkinson
+    Hyperlegible, Fraunces) loaded in both pages, so a run without them fails with the reason in its evidence. No
+    tolerance changed and no page code changed. C232 alone, then the full `npm run check`, pass here; the build is
+    stable. The assignment was re-pinned to the new head.
   - **Next steps, in order.** (1) Read `Checks` at the head; if it is not green, fix, push, and re-pin the assignment
     (candidate head in its ASSIGNMENT.md, PROMPT.md and STATUS.json). (2) Give the owner the pointer prompt for Codex
     and the return prompt. (3) Rule on every finding from Codex's results, fix what is accepted, rerun the checks.
