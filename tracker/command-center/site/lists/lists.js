@@ -215,7 +215,7 @@
   }
   // R2: the window is the shown (chosen) spot's own; the engine's merged-free `timed` only stands in for data without spots
   // the words " Eorzea time" are a span of their own: a phone's row drops them (the minutes to the window say when it is) and the opened row has the whole sentence
-  function windowHtml(t) { var h = esc(t), c = h.replace(/(, closes )([0-9:]+)( Eorzea time, )/, '$1<span class="cl">$2<span class="et">$3</span></span>').replace(/\bin (about )/, 'in <span class="ab">$1</span>'); return c !== h ? c : h.replace(' Eorzea time', '<span class="et"> Eorzea time</span>'); } // L8: a phone's row keeps "open now, closes in about N min"; the closing clock is in the opened row
+  function windowHtml(t) { var h = esc(t), c = h.replace(/(, closes |^opens )([0-9:]+)( Eorzea time, )/, '$1<span class="cl">$2<span class="et">$3</span></span>').replace(/\bin (about )/, 'in <span class="ab">$1</span>'); return c !== h ? c : h.replace(' Eorzea time', '<span class="et"> Eorzea time</span>'); } // E1 (mock-up): a row says "open now, closes in N min" and "opens in N min" at every width; the Eorzea clock times and "about" are in the opened row
   var WINDOW_SRC = ' Window length from Teamcraft data.';
   function windowRow(ln, now, timed) {
     timed = timed === undefined ? ln.timed : timed;
@@ -580,7 +580,11 @@
   }
   // D-C2: a job named in a sentence ("Crafted by Weaver", "Gathered by Miner") has its picture before the name
   function withJobIcon(html) { return html.replace(new RegExp('\\b(Crafted|Gathered) by (' + JOBS.concat(GATHER_JOBS).join('|') + ')\\b'), function (m, a, j) { return a + ' by ' + jobImg(j, false, 'jd') + j; }); }
-  function reasonOf(V, ln, x) { var s = reasonText(V, ln, x); return s ? '<p class="why">' + withJobIcon(esc(s)) + '</p>' : ''; }
+  function reasonOf(V, ln, x) {
+    var s = reasonText(V, ln, x), m = /^Planned as gathering: /.exec(s);
+    if (m && ln.by === 'gather' && !ln.node) return '<p class="why conn planned"><span class="cn-h">Planned as</span> Gathering: ' + withJobIcon(esc(s.slice(m[0].length))) + '</p>'; // E1 (W14): the label as drawn
+    return s ? '<p class="why">' + withJobIcon(esc(s)) + '</p>' : '';
+  }
   // the opened gather row lists its spots, so the first sentence (which names one of them) is left out
   function reasonRest(V, ln, x) { var s = reasonText(V, ln, x), i = s.search(/\.( |$)/), r = i < 0 ? '' : s.slice(i + 1).trim(); return r ? '<p class="why">' + withJobIcon(esc(r)) + '</p>' : ''; }
   function firstSentence(s) { var i = s.search(/\.( |$)/); return i < 0 ? s : s.slice(0, i + 1); }
@@ -773,7 +777,8 @@
     var o = srcOf(item), out = [];
     if (!o) return out;
     function rest(k) { return o.more && o.more[k] ? o.more[k] : 0; }
-    if (o.reduce && o.reduce.length) out.push({ kind: 'reduce', label: 'Reduce', entries: o.reduce.map(function (i) { var rk = V && V.plan.items[i] && V.plan.items[i][0], rl = rk && V.plan.lines[rk]; return (rl ? goLink(itemName(i), rk, viewOfLine(rl), true).replace('class="lk"', 'class="lk src-n"') : '<span class="src-n">' + esc(itemName(i)) + '</span>') + ' <span class="src-d">(' + esc(spotWords(i, now)) + ')</span>'; }), more: rest('reduce'), tail: ' <span class="src-d">amount per reduction varies</span>' });
+    if (o.reduce && o.reduce.length) out.push({ kind: 'reduce', label: 'Reduce', entries: o.reduce.map(function (i) { var rk = V && V.plan.items[i] && V.plan.items[i][0], rl = rk && V.plan.lines[rk]; return rl ? goLink(itemName(i), rk, viewOfLine(rl), true).replace('class="lk"', 'class="lk src-n"') : '<span class="src-n">' + esc(itemName(i)) + '</span>'; }), more: rest('reduce'), tail: '',
+      detail: o.reduce.map(function (i) { return '<span class="src-n">' + esc(itemName(i)) + '</span> <span class="src-d">(' + esc(spotWords(i, now)) + ')</span>'; }) }); // E1 (W14): the line names what is reduced, as drawn; each one's node and window are in the fold ("More for this item")
     if (o.drop && o.drop.length) out.push({ kind: 'drop', label: 'Drops', entries: o.drop.map(function (d) { return esc(d[0]) + (d[1] ? ' in ' + esc(d[1]) : ' <span class="src-d">(zone not known)</span>'); }), more: rest('drop'), tail: '' });
     if (o.venture && o.venture.length) out.push({ kind: 'venture', label: 'Venture', entries: o.venture.map(function (v) { return esc(v) + ' <span class="src-d">(retainer venture)</span>'; }), more: rest('venture'), tail: ' <span class="src-d">amount varies</span>' });
     if (o.desynth && (o.desynth.length || rest('desynth'))) out.push({ kind: 'desynth', label: 'Desynth', entries: o.desynth.map(function (i) { return esc(itemName(i)); }), more: rest('desynth'), tail: ' <span class="src-d">desynthesising them gives it; amount varies</span>' });
@@ -784,6 +789,11 @@
   }
   // The opened row's sources, each kind on a line of its own. On a phone, a row that would pass its 360 px budget (P2) with them (SH.srcFold, found after the drawing) shows
   // the first entry of each kind and "and N more" (the pattern of "N more spots"); the links and the price are never folded.
+  // E1 (W14): the reduced items with their node and window, in the fold
+  function reduceDetail(V, ln) {
+    var L = sourceLines(ln.item, Date.now(), V).filter(function (l) { return l.kind === 'reduce'; })[0];
+    return L ? '<p class="why conn src-detail"><span class="cn-h">Where</span> ' + L.detail.join('; ') + ' <span class="src-d">amount per reduction varies</span></p>' : '';
+  }
   function sourcesHtml(V, key, ln) {
     var lines = sourceLines(ln.item, Date.now(), V);
     if (!lines.length) return '';
@@ -795,7 +805,7 @@
     return lines.map(function (L) {
       var shown = fold ? L.entries.slice(0, 1) : L.entries, hid = L.entries.length - shown.length;
       return '<p class="why conn src" data-src="' + L.kind + '"><span class="cn-h">' + esc(L.label) + '</span> ' + shown.map(function (e) { return '<span class="cn-e src-e">' + e + '</span>'; }).join('') +
-        (L.more ? ' <span class="src-d">' + (L.entries.length ? 'and ' + L.more + ' more' : L.more + ' not named here') + '</span>' : '') + (hid ? ' ' + lk('and ' + hid + ' more', 'srcmore', ' data-k="' + esc(key) + '" aria-expanded="false"') : '') + L.tail + '</p>';
+        (L.more && !hid ? ' <span class="src-d">' + (L.entries.length ? 'and ' + L.more + ' more' : L.more + ' not named here') + '</span>' : '') + (hid ? ' ' + lk('and ' + (hid + (L.more || 0)) + ' more', 'srcmore', ' data-k="' + esc(key) + '" aria-expanded="false"') : '') + L.tail + '</p>';
     }).join('');
   }
   // the fish's facts (data/lists.json `fish`): time, weather, bait, hookset and tug (a rod fish) or shadow and speed (spearfishing), in words; a code with no meaning is not shown
@@ -819,6 +829,12 @@
     var h = hookWords(f.hook); if (h) out.push(['Hookset', h]);
     if (SHADOW[f.shadow] || SPEED[f.speed]) out.push(['Shadow', [SHADOW[f.shadow] ? SHADOW[f.shadow] + ' shadow' : '', SPEED[f.speed] ? SPEED[f.speed] + ' swimmer' : ''].filter(Boolean).join(', ')]);
     return out;
+  }
+  // E1 (W12): the opened row has no node line; a fish's fishing spot (or a spearfishing node) is named once on the "Fish" line, as the mock-up draws it: "Fisher 95, Marsh Ligaka in Kozama'uka"
+  function fishSpotLine(cs) {
+    if (!cs || cs.spot[0] !== 2) return '';
+    var s = cs.spot, nm = spotName(s);
+    return nm ? '<p class="why conn fishspot"><span class="cn-h">Fish</span> ' + esc((GATHER_JOBS[2] || 'Fisher') + ' ' + s[2] + ', ' + nm + (s[3] ? ' in ' + s[3] : '')) + '</p>' : '';
   }
   function fishHtml(ln) {
     return fishRows(ln.item).map(function (r) { return '<p class="why conn fishf" data-fish="' + esc(r[0].toLowerCase()) + '"><span class="cn-h">' + esc(r[0]) + '</span> ' + esc(r[1]) + '</p>'; }).join('');
@@ -849,7 +865,11 @@
   // on a phone the link ends the row's first sentence (the acts line holds the button and two links already, and a wrapped line costs 40 px of the 360)
   function withPosLink(html, link) { return html ? html.replace(/<\/p>$/, ' <span class="pos-lk">' + link + '</span></p>') : '<p class="why"><span class="pos-lk">' + link + '</span></p>'; }
   // V11: the grid is open as drawn from 701 px; on a phone it opens only while the opened row stays within 560 px (fitPos closes it after the drawing when it does not). A choice of the player stands either way.
-  function posOn(key) { var v = SH.view.pos[key]; if (v !== undefined) return !!v; return !NARROW.matches || !(SH.posFit && SH.posFit[key] === 'closed'); }
+  function posOn(key, ln) {
+    var v = SH.view.pos[key]; if (v !== undefined) return !!v;
+    SH.posDef = SH.posDef || {}; if (ln) SH.posDef[key] = ln.by === 'gather'; // E1 (V11): drawn open on a spot (gathered and fished rows), closed on a merchant row; the player's choice stands either way
+    return !!SH.posDef[key] && (!NARROW.matches || !(SH.posFit && SH.posFit[key] === 'closed'));
+  }
   function fitPos() {
     if (!NARROW.matches || !SH.view.row) return;
     var li = main.querySelector('li.open'); if (!li) return;
@@ -859,20 +879,20 @@
   }
   function positionLink(V, key, ln, cs) {
     if (!positionOf(V, ln, cs)) return '';
-    var on = posOn(key);
+    var on = posOn(key, ln);
     return rb(on ? 'Hide position' : 'Show position', 'pos', ' data-k="' + esc(key) + '" aria-expanded="' + (on ? 'true' : 'false') + '"', 'lbtn-o'); // V9: a bordered button, as drawn
   }
-  function positionBlock(V, key, ln, cs) {
+  function positionBlock(V, key, ln, cs, acts) {
     var pt = positionOf(V, ln, cs);
     if (!pt) return '';
     var ae = pt.ae ? 'Aetheryte ' + esc(pt.ae.name) + ' <span class="src-d">(' + pt.ae.x + ', ' + pt.ae.y + ')</span>' : '<span class="src-d">No aetheryte known for this zone</span>';
-    if (!posOn(key)) {
+    if (!posOn(key, ln)) {
       // a phone's opened row is at its 360 px budget: the position is behind "Show position" there (it is not connected content); from 701 px it is a line of the row
       if (NARROW.matches) return '';
       return '<p class="why conn posline" data-pos="' + esc(pt.zone) + '"><span class="cn-h">' + (pt.who === 'Spot' ? 'Spot' : 'Position') + '</span> ' + (pt.who === 'Spot' ? '' : esc(pt.who) + ' ') + '<b class="ol-fig">' + pt.x + ', ' + pt.y + '</b> in ' + esc(pt.zone) + ' <span class="src-d">·</span> ' + ae + '</p>';
     }
     return '<div class="posbox" data-pos="' + esc(pt.zone) + '">' + gridSvg(pt) + '<div class="pos-txt"><span class="pos-t">' + (pt.who === 'Spot' ? 'Spot' : esc(pt.who)) + ' <b class="ol-fig">' + pt.x + ', ' + pt.y + '</b> in ' + esc(pt.zone) + '</span><span class="pos-t">' + ae + '</span>' +
-      '<span class="pos-t src-d">The grid is drawn from the zone\'s map coordinates, not a picture of the map.</span></div></div>';
+      '<span class="pos-t src-d">The grid is drawn from the zone\'s map coordinates, not a picture of the map.</span>' + (acts ? '<p class="acts-row lm-acts">' + acts + '</p>' : '') + '</div></div>'; // E1 (V11): from 701 px the row's buttons stand under the text, beside the grid, as drawn
   }
   // Q6: the scrip (or other) trade of a reduced item, one tap away
   function tradeAlt(V, ln) {
@@ -1062,10 +1082,16 @@
   }
   // V10: the opened row names the shown spot (the first line) and keeps every other spot behind "N more spots": the mock-up's row does not repeat a node line for each node
   var SPOT_LIM = 1;
-  function spotsBlock(ln, cs, plink) {
+  function spotsBlock(V, ln, cs, plink) {
     var sp = spotsOf(ln.item), all = !!SH.view.spots[ln.key], now = Date.now(), lim = SPOT_LIM;
     if (!sp.length) return '';
     if (cs && cs.index) sp = [cs.spot].concat(sp.slice(0, cs.index), sp.slice(cs.index + 1)); // the shown spot first; every spot stays listed
+    // W12: while the others are folded, a shown spot that the grid or the "Spot" line already places is not named again (its level and zone are in the facts line); what the line alone gives (a requirement, a hidden item) and the link to the others stay
+    if (!all && cs && positionOf(V, ln, cs)) {
+      var xo = spotExtras(sp[0], now, true), lko = plink || (NARROW.matches && spotsLink(ln)) || '';
+      if (xo) return '<ul class="spots"><li><span><span class="sx">' + esc(xo) + '</span>' + (lko ? ' <span class="pos-lk">' + lko + '</span>' : '') + '</span></li></ul>';
+      return lko ? '<p class="why conn spots-lk"><span class="pos-lk">' + lko + '</span></p>' : '';
+    }
     var h = '<ul class="spots">' + (all ? sp : sp.slice(0, lim)).map(function (s, i) {
       var x = spotExtras(s, now, NARROW.matches && i === 0 && !!chosenTimed({ spot: s })); // a phone's opened row says the shown spot's window once, on its "Opens" line (P2b)
       return '<li>' + (jobTag(GATHER_JOBS[s[0]], 'jd') || '') + '<span>' + esc(spotText(s)) + (x ? ' <span class="sx">' + esc(x) + '</span>' : '') + (i === 0 && (plink || (NARROW.matches && spotsLink(ln))) ? ' <span class="pos-lk">' + (plink || spotsLink(ln)) + '</span>' : '') + '</span></li>';
@@ -1105,7 +1131,9 @@
   }
   // U10: the opened row; o: top (the recipe picker, outside the fold), left and right (the two columns), mid (a phone's minus and plus line), prim (Have all, Show position, Trade instead), fold (itemFold)
   function drawerHtml(o) {
-    return (o.top || '') + '<div class="lm-cols"><div class="lm-l">' + o.left + '</div>' + (o.right ? '<div class="lm-r">' + o.right + '</div>' : '') + '</div>' + (o.mid || '') + '<p class="acts-row lm-acts">' + (o.prim || '') + o.fold.link + '</p>' + o.fold.html;
+    var acts = '<p class="acts-row lm-acts' + (o.top ? ' lm-quiet' : '') + '">' + (o.prim || '') + o.fold.link + '</p>', right = o.right || ''; // E1 (W17): under the recipe picker the only other thing is a quiet "More for this item" link after the note
+    if (o.deskActs === 'right') right += acts; // from 701 px the buttons end the right column (or stand beside the grid, 'in': already inside it)
+    return (o.top || '') + '<div class="lm-cols"><div class="lm-l">' + o.left + '</div>' + (right ? '<div class="lm-r">' + right + '</div>' : '') + '</div>' + (o.mid || '') + (o.deskActs ? '' : acts) + o.fold.html;
   }
   function offerKey(o) { return o.key; }
   function offerText(o, item) { return seller(o.npc).name + ': ' + curText(o.cur) + ' for ' + o.gives + (item ? ' ' + itemName(item) : ''); }
@@ -1162,6 +1190,8 @@
     }
     return 'ol-r-back';
   }
+  // the facts line's parts, joined by " · "; a part that ends with the mark \u0001 carries its own separator (inside a span a phone hides) and takes none after it
+  function joinFacts(a) { var h = '', glue = false; a.filter(Boolean).forEach(function (p) { var g = p.slice(-1) === '\u0001'; if (g) p = p.slice(0, -1); h += (h && !glue ? ' · ' : '') + p; glue = g; }); return h; }
   function getRow(V, key, x) {
     var ln = V.plan.lines[key], name = itemName(ln.item), q = ln.quality, typed = typedOf(V, ln.item, q), held = heldFor(V, key), now = Date.now(), outside = ln.by === 'have', covered = !outside && x.short === 0 && x.need > 0; // D8: a covered row stays and reads done
     var sp = ln.by === 'gather' ? spotsOf(ln.item) : [], cs = sp.length ? chosenSpot(ln.item, V) : null, off = ln.offer, vt = ln.by === 'vendor' || ln.by === 'trade';
@@ -1174,24 +1204,28 @@
     } else if (ln.by === 'trade' && off) parts.push(esc(curText(off.cur)) + (off.gives === 1 ? ' each' : ' for ' + off.gives));
     else if (cs) {
       var s = cs.spot, pos = s[4] > 0 || s[5] > 0;
-      parts.push(jobFacts(GATHER_JOBS[s[0]], s[2], 'fx-j fx-gj'), esc(s[3] || 'No zone in the game data') + (pos ? ' ' + figHtml(+s[4] + ',') + ' ' + figHtml(+s[5]) : ''), windowRow(ln, now, chosenTimed(cs)));
+      parts.push(jobFacts(GATHER_JOBS[s[0]], s[2], 'fx-j fx-gj').replace(/<\/span>$/, ' · </span>') + '\u0001', esc(s[3] || 'No zone in the game data') + (pos ? ' ' + figHtml(+s[4] + ',') + ' ' + figHtml(+s[5]) : ''), windowRow(ln, now, chosenTimed(cs)));
     } else if (ln.by === 'market') parts.push(priceRow(ln, now));
     else if (ln.by === 'gather') parts.push(windowRow(ln, now), '<span class="dsk">' + (!ln.node && reduceOf(ln.item).length ? 'Reduction of fish and items you gather · amount per reduction varies' : esc(firstSentence(reasonText(V, ln, x)))) + '</span>'); // V12: the opened row says "Planned as gathering" once (its first line); the row's own line says what the reduction is
     else if (ln.by === 'other') parts.push('<span class="dsk">' + esc(reasonText(V, ln, x)) + '</span>');
     else if (ln.by === 'have') parts.push('<span class="dsk">' + esc(firstSentence(reasonText(V, ln, x))) + '</span>');
     if (held.length) parts.push('<span class="held">' + esc(held.join(', ')) + '</span>');
-    var l2 = (V.combined ? '<span class="wp2">' + wayPill(ln, false) + '</span>' : '') + parts.filter(Boolean).join(' · ');
+    var l2 = (V.combined ? '<span class="wp2">' + wayPill(ln, false) + '</span>' : '') + joinFacts(parts); // W10: the separator after the gatherer's job and level is inside the span a phone hides, so no "·" stands first
     var word = covered ? 'Done' : outside ? 'Not typed' : earn ? 'Earn' : ln.by === 'gather' ? (nw ? (nw.open ? 'Open' : 'Later') : 'Gather') : ln.by === 'vendor' ? 'Buy' : ln.by === 'trade' ? 'Trade' : ln.by === 'market' ? 'Market' : ln.by === 'other' ? (srcKinds(ln.item).length ? 'Other' : 'None') : 'Get';
     return rowHtml({ st: covered ? 'done' : nw ? (nw.open ? 'act' : 'wait') : '', p: x.given > 0 && x.need > 0 ? x.given / x.need : null, cls: 'line-row get-row', attrs: rowAttrs(V, key, ln, q), role: covered ? 'ol-r-slab' : getRole(ln, nw, earn, outside, now), rk: 'g|' + key, word: word, done: covered, outline: covered,
       name: name, upd: updTag('l|' + key), stamps: (V.combined ? '<span class="wp1">' + wayPill(ln, false) + '</span>' : '') + stamp(ln), l2: l2, link: factsLink(V, key, V.sums),
       mid: haveGroup(name, typed, q, x.need),
       drawer: function () {
         var pl = positionLink(V, key, ln, cs), phone = NARROW.matches, rest = vt || cs ? reasonRest(V, ln, x) : '', canAll = !outside && !covered;
-        var left = (tm ? opensLine(ln, now, tm) : '') + alarmBlock(ln, tm) + (vt || cs ? '' : reasonOf(V, ln, x)) + tradeAlt(V, ln) + fishHtml(ln) + (ln.by === 'gather' ? spotsBlock(ln, cs, '') : '') + connectHtml(V, key, V.sums) + buyLine(V, ln, x);
-        var right = priceOpen(ln) + (ln.by === 'market' ? '<p class="why">' + esc(priceInfo(ln.item, now, ln.quality).text) + (ln.quality === 'hq' ? '. The market service gives the price of the ordinary item only, so none is shown or added to the subtotal.' : '') + '</p>' : '') + sourcesHtml(V, key, ln) + cheaperLine(ln) + positionBlock(V, key, ln, cs);
-        var fold = itemFold('m|' + key, rest + (tm && phone ? '<p class="fine al-fine">The alarm tones and flashes on this device only, while Lists is open.</p>' : '') + wayBlock(V, ln, hqBlock(V, ln)) + wayActs(V, ln, '', ''));
-        return drawerHtml({ left: left, right: right, mid: stepperBlock(name, typed, q, canAll ? rb('Have all', 'haveall', ' data-n="' + x.short + '"', 'lbtn-p') : ''), fold: fold,
-          prim: (canAll && !phone ? rb('Have all', 'haveall', ' data-n="' + x.short + '"', 'lbtn-p') : '') + pl + tradeBtn(ln) + (ln.by === 'gather' && !phone ? spotsLink(ln) : '') });
+        var red = ln.by === 'gather' && !ln.node && reduceOf(ln.item).length > 0; // E1 (W14): a reduction row reads Planned as, Reduce, Or trade, Used in, Price, as drawn
+        var left = (tm ? opensLine(ln, now, tm) : '') + alarmBlock(ln, tm) + (vt || cs ? '' : reasonOf(V, ln, x)) + (red ? sourcesHtml(V, key, ln) : '') + tradeAlt(V, ln) + fishSpotLine(cs) + fishHtml(ln) + (ln.by === 'gather' ? spotsBlock(V, ln, cs, '') : '') + connectHtml(V, key, V.sums) + buyLine(V, ln, x);
+        var right = priceOpen(ln) + (ln.by === 'market' ? '<p class="why">' + esc(priceInfo(ln.item, now, ln.quality).text) + (ln.quality === 'hq' ? '. The market service gives the price of the ordinary item only, so none is shown or added to the subtotal.' : '') + '</p>' : '') + (red ? '' : sourcesHtml(V, key, ln)) + (phone ? '' : cheaperLine(ln));
+        var fold = itemFold('m|' + key, rest + reduceDetail(V, ln) + (phone ? cheaperLine(ln) : '') + (tm && phone ? '<p class="fine al-fine">The alarm tones and flashes on this device only, while Lists is open.</p>' : '') + wayBlock(V, ln, hqBlock(V, ln)) + wayActs(V, ln, '', ''));
+        var prim = (canAll && !phone ? rb('Have all', 'haveall', ' data-n="' + x.short + '"', 'lbtn-p') : '') + pl + tradeBtn(ln) + (ln.by === 'gather' && !phone ? spotsLink(ln) : '');
+        // E1 (V11): from 701 px the buttons end the right column, under the position text and beside the grid when the grid is drawn (as in the mock-ups); a phone keeps its own line
+        var inPos = !phone && !!positionOf(V, ln, cs) && posOn(key, ln);
+        right += positionBlock(V, key, ln, cs, inPos ? prim + fold.link : '');
+        return drawerHtml({ left: left, right: right, mid: stepperBlock(name, typed, q, canAll ? rb('Have all', 'haveall', ' data-n="' + x.short + '"', 'lbtn-p') : ''), fold: fold, prim: prim, deskActs: phone ? '' : inPos ? 'in' : 'right' });
       } });
   }
   function makeProgress(V, item, recipe) {
@@ -1256,8 +1290,8 @@
     var ln = V.plan.lines[key], name = itemName(ln.item), q = madeQuality(V.sc, V.owner, ln, key), spare = V.plan.spare[key] || 0, rowKey = 'L|' + key, mp = ln.part === 'make' ? makeProgress(V, ln.item, ln.recipe) : null;
     var mqs = ln.part === 'make' ? madeQualities(V.sc, V.owner, ln.item, ln.recipe) : [];
     var warn = bookWarn(V, ln), picker = ln.part !== 'make' && ln.part !== 'coll' && recipeCount(ln.item) > 1, rowKey2 = 'c|' + key, rr = DATA.recipes[ln.recipe];
-    // U12: no Master book, Expert, Specialist or stars stamp beside the name (the opened row's sentence says them; the quality stamps stay); a book that is not ticked is the block "Book" and the facts begin with "Book not ticked: <book>"
-    var l2 = [warn ? '<span class="bk-f">Book not ticked: ' + esc(warn.name) + '</span>' : '', jobFacts(JOBS[rr[2]], rr[3]), '<span class="w-count">' + x.crafts + ' craft' + (x.crafts === 1 ? '' : 's') + '</span>', 'makes ' + x.makes, spare ? 'spare: ' + spare : '', mp ? '<span class="cr">' + mp.crafted + ' of ' + mp.qty + ' crafted</span>' : ''].filter(Boolean).join(' · ');
+    // W15: "makes N" only when N is more than one and no "N crafts" (the mock-ups draw neither); U12: no Master book, Expert, Specialist or stars stamp beside the name (the opened row's sentence says them; the quality stamps stay); a book that is not ticked is the block "Book" and the facts begin with "Book not ticked: <book>"
+    var l2 = [warn ? '<span class="bk-f">Book not ticked: ' + esc(warn.name) + '</span>' : '', jobFacts(JOBS[rr[2]], rr[3]), x.makes > 1 ? 'makes ' + x.makes : '', spare ? 'spare: ' + spare : '', mp ? '<span class="cr">' + mp.crafted + ' of ' + mp.qty + ' crafted</span>' : ''].filter(Boolean).join(' · ');
     var fl = factsLink(V, key, V.sums), link = fl + (picker ? (fl ? '<span class="lsep"> · </span>' : '') + recipeLink(ln.item, rowKey2) : '');
     return rowHtml({ st: matsInHand(V, ln) ? 'act' : 'wait', cls: 'line-row craft-row', attrs: rowAttrs(V, key, ln, q), role: warn ? 'ol-r-locked' : matsInHand(V, ln) ? 'ol-r-back' : 'ol-r-idle', rk: 'c|' + key, word: warn ? 'Book' : matsInHand(V, ln) ? 'Make' : 'Wait', name: name,
       upd: updTag('l|' + key), stamps: (V.combined ? wayPill(ln, true) : '') + stamp(ln), l2: l2, link: link, ocls: warn ? 'bk' : '',
@@ -1800,6 +1834,16 @@
     var x = ln && V.sums && V.sums[ln.key];
     return !!ln && (x ? x.short === 0 : ln.short === 0);
   }
+  // W16: an item planned without crafting says how the plan gets it, in the mock-up's words ("Reduction or a scrip trade, not crafted"); only a way the plan has or the data offers is named
+  function notCraftedWords(ln) {
+    if (!ln) return 'Not crafted';
+    if (ln.by === 'gather' && !ln.node && reduceOf(ln.item).length) return 'Reduction' + (offersFor(ln.item, 'normal').trade.length ? ' or a scrip trade' : '') + ', not crafted';
+    if (ln.by === 'gather') return 'Gathered, not crafted';
+    if (ln.by === 'vendor') return 'Bought from a merchant, not crafted';
+    if (ln.by === 'trade') return 'Traded for, not crafted';
+    if (ln.by === 'market') return 'Bought on the market, not crafted';
+    return 'Not crafted';
+  }
   function renderRow(V, listId, h, key) {
     var sc = V.sc, plan = V.plan, t = sc.targets[key], owner = S.ownerOf(h), ln = t.done ? null : lineFor(plan, t), q = qualityOf(t, ln);
     var have = sc.have[owner + '.' + t.item], typed = (have && have[q]) || 0, name = itemName(t.item), recs = recipesOf(t.item), rk = 'w|' + key;
@@ -1808,7 +1852,7 @@
     var rid = t.make || t.coll ? recipeOfTarget(t) : recipeStored(V, owner, t.item) || recs[0] || 0, rr = rid && DATA.recipes[rid], mp = t.make && rr ? { crafted: Math.min(t.crafted || 0, t.qty), qty: t.qty } : null; // a must-craft item with no usable recipe cannot be crafted: it keeps the have box with the plan's need
     // U5, U13: "{Job} {level} · N recipes · Mark done" (the link only when ready); the quality words ("High quality", "Collectable", "Must craft") and the step name stay as words; no way pill and no stamp beside the name
     var gone = !DATA.items[t.item] || (t.make && !recs.length);
-    var l2 = [rr ? jobFacts(JOBS[rr[2]], rr[3]) : 'Not crafted', t.coll ? '<span class="fq">Collectable</span>' : t.hq ? '<span class="fq">High quality</span>' : '', t.make ? '<span class="fq">Must craft</span>' : '', gone ? '<span class="fq gone">no longer in the game data</span>' : '', mp ? '<span class="cr">' + mp.crafted + ' of ' + mp.qty + ' crafted</span>' : '', stepName ? '<span class="stepn">' + esc(stepName) + '</span>' : ''].filter(Boolean).join(' · ');
+    var l2 = [rr ? jobFacts(JOBS[rr[2]], rr[3]) : notCraftedWords(ln), t.coll ? '<span class="fq">Collectable</span>' : t.hq ? '<span class="fq">High quality</span>' : '', t.make ? '<span class="fq">Must craft</span>' : '', gone ? '<span class="fq gone">no longer in the game data</span>' : '', mp ? '<span class="cr">' + mp.crafted + ' of ' + mp.qty + ' crafted</span>' : '', stepName ? '<span class="stepn">' + esc(stepName) + '</span>' : ''].filter(Boolean).join(' · ');
     var link = (picker ? recipeLink(t.item, rk) : '') + (ready && !t.done ? (picker ? '<span class="lsep"> · </span>' : '') + flink('Mark done', 'done') : '');
     return rowHtml({ cls: 'wanted-row' + (t.done ? ' done' : '') + (ready && !t.done ? ' wready' : ''), attrs: ' data-key="' + esc(key) + '" data-item="' + t.item + '" data-q="' + q + '" data-owner="' + esc(owner) + '"', role: t.done || ready ? 'ol-r-slab' : 'ol-r-out', rk: rk, word: t.done ? 'Done' : ready ? 'Ready' : 'To do',
       name: name, upd: updTag('w|' + key), l2: l2, link: link, done: t.done, outline: false, st: t.done ? 'done' : '', p: !t.done && t.make && t.crafted > 0 && t.qty > 0 ? t.crafted / t.qty : null,
@@ -1832,9 +1876,9 @@
         var btns = t.done ? rb('Not done', 'done', '', 'lbtn-o') : (isCurrency(t.item) ? rb('Earned it', 'ask-bought', ' data-mode="earned"', 'lbtn-o') : rb('Bought it', 'ask-bought', '', 'lbtn-o')) + rb('Mark done', 'done', '', 'lbtn-o'); // R5: also here when the row is ready (the link on the row stays)
         var foldC = (shown && !isCrafted(ln) ? wayBlock(V, ln) : '') + ed + (SH.view.bought === key && !t.done ? boughtBox(V, key, need, q) : '') +
           wayActs(V, shown ? ln : null, btns, SH.view.confirm === key ? '<span class="ask">Remove this wanted item?</span> ' + rb('Remove', 'remove', '', 'lbtn-o bad') + ' ' + lk('Keep', 'keep') : '<button type="button" class="lk bad" data-act="ask-remove">Remove</button>');
-        if (picker) { foldC = left + foldC; left = ''; } // V20: a row with the recipe picker shows the picker alone; the rest is in the fold
+        if (picker) { foldC = left + (NARROW.matches && !t.done && !mp ? stepperBlock(name, typed, q, '') : '') + foldC; left = ''; } // V20, E1 (W17): a row with the recipe picker shows the picker and its note alone; the rest, a phone's minus and plus too, is in the fold
         else if (NARROW.matches && crafts) { foldC = crafts + foldC; left = left.replace(crafts, ''); } // R2: a phone's crafters are in the fold
-        return drawerHtml({ top: picker ? recipePick(V, owner, t.item, rk) : '', left: left, right: '', mid: t.done || mp ? '' : stepperBlock(name, typed, q, ''), fold: itemFold('m|' + key, foldC) });
+        return drawerHtml({ top: picker ? recipePick(V, owner, t.item, rk) : '', left: left, right: '', mid: t.done || mp || picker ? '' : stepperBlock(name, typed, q, ''), fold: itemFold('m|' + key, foldC) });
       } });
   }
   // a search result is a row whose whole face is the add action: the item's name, the ways it can be had, and what it is
@@ -2037,7 +2081,7 @@
       case 'recipes': { var rrk = b.getAttribute('data-rk'); SH.view.row = rrk; SH.view.bought = null; SH.view.confirm = null; render(); var pk2 = main.querySelector('.lm-pick[data-rk="' + rrk + '"] input:checked'); if (pk2) pk2.focus(); break; }
       case 'goto': gotoRow(b.getAttribute('data-view'), b.getAttribute('data-to')); break;
       case 'uses': { var uk = b.getAttribute('data-k'); SH.view.uses[uk] = !SH.view.uses[uk]; render(); break; }
-      case 'pos': { var pk = b.getAttribute('data-k'); SH.view.pos[pk] = !posOn(pk); render(); break; }
+      case 'pos': { var pk = b.getAttribute('data-k'); SH.view.pos[pk] = !posOn(pk, null); render(); break; }
       case 'srcmore': { var mk = b.getAttribute('data-k'); SH.view.srcAll[mk] = true; render(); break; }
       case 'spots': { var sk = b.getAttribute('data-k'); SH.view.spots[sk] = !SH.view.spots[sk]; render(); break; }
       case 'offers': { var ok2 = b.getAttribute('data-k'); SH.view.offers[ok2] = !SH.view.offers[ok2]; render(); break; }

@@ -990,3 +990,12 @@
 @media (min-width: 701px) {
   .who .l2.hasfor:has(.dsk) { display: flex; }
 }
+
+/* E1 (V11): from 701 px the row's buttons end the right column, under the position text and beside the grid when it is drawn */
+.pos-txt .acts-row { margin: 6px 0 0; gap: 6px 14px; }
+.drawer .lm-r > .acts-row { margin-top: 10px; }
+/* E1 (W17): under the recipe picker the "More for this item" link is a quiet one after the note */
+.drawer .lm-quiet { margin-top: 2px; }
+.drawer .lm-quiet .lk { font-weight: 400; color: var(--ink-2); font-size: 13px; }
+/* E1 (W10): a facts line whose own words are all hidden on a phone (a reduction row's "Reduction of ..." words) leaves no "·" before the link */
+@media (max-width: 700px) { .who .l2t:has(> .dsk:only-child) + .lforw .lsep { display: none; } }
