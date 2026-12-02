@@ -166,7 +166,15 @@ Last updated: 2026-11-30.
 
 ## Built, waiting for the owner's `ship`
 
-Nothing.
+- **Lists rebuilt in look B, matched to the approved mock-ups** (pull request 17, branch `claude/lists-rebuild`,
+  2026-12-02). Three linked views opening on To get, every section open, the "More for this item" fold on every row,
+  the recipe picker, the device-only Alarm, the zone grid, reduction planned as gathering with the trade one tap away,
+  and the owner's rulings of 2026-12-01 (name with a gear for List settings; crafter in words plus a small icon; minus
+  and plus on desktop rows only; the band counts rows, unit totals in the tabs; no summed "to earn"). Parity with
+  Teamcraft: no open difference on our side (`tracker/tests/lists-parity.test.js`). Full `npm run check` 237 of 237 (C26b
+  not run: push service unreachable from the session); unit and browser tests pass; build stable; save.js unchanged.
+  Comparison against the mock-ups: `docs/lists-rebuild/built/notes.md` (intended differences I1 to I23 with their
+  ruling or rule; four small differences Y1 to Y4 left). Next after `ship`: the Atelier move (A1 to A7).
 
 ## Next
 
