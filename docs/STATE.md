@@ -171,10 +171,21 @@ Last updated: 2026-11-30.
   the recipe picker, the device-only Alarm, the zone grid, reduction planned as gathering with the trade one tap away,
   and the owner's rulings of 2026-12-01 (name with a gear for List settings; crafter in words plus a small icon; minus
   and plus on desktop rows only; the band counts rows, unit totals in the tabs; no summed "to earn"). Parity with
-  Teamcraft: no open difference on our side (`tracker/tests/lists-parity.test.js`). Full `npm run check` 237 of 237 (C26b
-  not run: push service unreachable from the session); unit and browser tests pass; build stable; save.js unchanged.
-  Comparison against the mock-ups: `docs/lists-rebuild/built/notes.md` (intended differences I1 to I23 with their
-  ruling or rule; four small differences Y1 to Y4 left). Next after `ship`: the Atelier move (A1 to A7).
+  Teamcraft: no open difference on our side (`tracker/tests/lists-parity.test.js`). Full `npm run check` 241 of 241 at
+  `23e84df` (C26b not run: push service unreachable from the session); unit and browser tests pass; build stable;
+  save.js unchanged. Comparison against the mock-ups: `docs/lists-rebuild/built/notes.md` (intended differences I1 to
+  I23 with their ruling or rule; Y1 to Y4 and the faults Z1 to Z3 found since are resolved, checks C232 to C234).
+  - **Where it stands (2026-12-02).** The owner's order: fix the four differences (done), then an independent review
+    by Codex, then `ship`. The GitHub `Checks` result at `23e84df` was not yet read when the repositories moved to a
+    new GitHub address (the session that built this could no longer use GitHub's interface; a new session started on
+    the new address carries on). The review assignment for Codex is written and pushed in the private coordination
+    repository (branch `assignments/ASG-20261202-lists-rebuild-review-codex-001`), pinned to `23e84df`; the commit
+    after it adds only this note, so the review of `23e84df` covers the code.
+  - **Next steps, in order.** (1) Read `Checks` at the head; if it is not green, fix, push, and re-pin the assignment
+    (candidate head in its ASSIGNMENT.md, PROMPT.md and STATUS.json). (2) Give the owner the pointer prompt for Codex
+    and the return prompt. (3) Rule on every finding from Codex's results, fix what is accepted, rerun the checks.
+    (4) Ship Request to the owner; on `ship`, squash-merge pull request 17 at its head and record it here.
+    (5) Then the Atelier move (A1 to A7).
 
 ## Next
 
