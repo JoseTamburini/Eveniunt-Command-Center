@@ -1031,6 +1031,8 @@
 @media (max-width: 700px) {
   .who .l2 .jicon.jf { width: 14px; height: 14px; vertical-align: -2px; } /* F (X11): the small job icon does not make the facts line taller than its text, so a craft row of a two-line name and two lines of facts is 64 px as drawn */
   .lines .craft-row .lr .who, .lines .wanted-row .lr .who { padding-top: 0; padding-bottom: 0; }
+  .who .l2.hasfor .jicon.jf { vertical-align: top; } /* review F3: the 14 px job icon fills its 14 px line, never 1 px above it (a facts line of 15 px put the last line on the row's bottom edge, where a tall fallback face's text spilled 1 px past the clipped row) */
+  .lines .craft-row .lr .who:has(.lfor), .lines .wanted-row .lr .who:has(.lfor) { padding-bottom: 2px; } /* review F3: room for the "materials ready" link's underline (3 to 5 px under the baseline, below its 14 px line), which the row's bottom edge cut even in the real faces */
 }
 
 .lcard .lmade { white-space: nowrap; } /* F (X14): "made 2 Dec" never wraps */

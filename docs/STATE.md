@@ -194,11 +194,38 @@ Last updated: 2026-11-30.
     request; the structural assertions for that fault (the link ends the note's line, no separate quiet line) are
     unchanged and pass on the runner, each seen failing on a broken copy; the live upper bound itself was not seen
     failing on a broken copy. No page code changed. C232 passes here; the assignment is re-pinned to the new head.
-  - **Next steps, in order.** (1) Read `Checks` at the head; if it is not green, fix, push, and re-pin the assignment
-    (candidate head in its ASSIGNMENT.md, PROMPT.md and STATUS.json). (2) Give the owner the pointer prompt for Codex
-    and the return prompt. (3) Rule on every finding from Codex's results, fix what is accepted, rerun the checks.
-    (4) Ship Request to the owner; on `ship`, squash-merge pull request 17 at its head and record it here.
-    (5) Then the Atelier move (A1 to A7).
+  - **Checks green at `c4bab61`** (2026-12-03, 241 of 241, C26b not run); the Codex assignment was re-pinned there.
+    Process note: the re-pin rewrote a package already pushed, which `standards/assignment-completion.md` in
+    Continuity says cannot back a COMPLETE (the package must stay as first introduced); the result came back PARTIAL
+    anyway, and later rounds use a new assignment ID instead of a re-pin.
+  - **Codex review, round 1 (`ASG-20261202-lists-rebuild-review-codex-001`, returned 2026-12-03): FAIL, PARTIAL.**
+    Results at `502c216` in the private coordination repository. Codex is of another family (OpenAI); it says its
+    coverage was partial (questions 1, 2, 3, 5, 6 and 7 not completed: figures, layout sweep, picture-by-picture
+    comparison, Teamcraft ledger, every action by keyboard and touch). Rulings:
+    - **F1 MAJOR, accepted, fixed (`7ab5b24`).** The Alarm watched only the list on screen, against the owner's Q4 B
+      ("while Lists is open") and the switch's own words; C216 had asserted the narrower behaviour (a builder's
+      choice, never an owner ruling or a recorded intended difference). Now every alarmed item still wanted as a
+      gathering line in any list is watched on every screen of Lists (each list's chosen spot); C216 asserts it on
+      Your lists, with another list open, once across screens and never when off, each seen failing on a broken copy
+      (a test-only switch, `state.watchOff`, keeps the watch set empty for the wait; the first broken copy, which
+      emptied the set every 10 s, was timing-dependent and is replaced).
+    - **F2 MINOR, accepted, fixed (`7ab5b24`).** C232's live picker comparison had lost its lower bound; it now also
+      requires the built row at least 0.8 of the mock-up's and every recipe option, the note and the link inside an
+      unclipped row; a squashed copy is seen failing.
+    - **F3 MINOR, accepted, fixed.** Reproduced here with a tall fallback face (WenQuanYi Zen Hei): the phone's To
+      craft row for Heartfelt Gift was cut by 1 px (65 against 64, Codex's figures). Cause: the facts line's job icon
+      sat 1 px above its line, so the last line lay on the row's clipped bottom edge, where a tall face's text spills
+      past its 14 px line. The diagnosis also found the "materials ready" link's underline on that row cut off with
+      the real faces. Two phone rules: the icon aligned to its line, 2 px of room under facts that hold that link.
+      That row is now 65 px with the real faces (C230 allows up to 65). C230 to C234 pass; C231 also passes with 30
+      forced system-face combinations. Left: with IPAPGothic (baseline 12 px down) about 1 px of that underline is
+      still cut on some rows, as before the change.
+    - **Not a finding of this change:** `lists-model.test.js` (unchanged here) has a 20-second time limit that Codex's
+      slower machine missed (20.0 and 22.8 s), which stops `npm run test:unit` before its later suites there.
+  - **Next steps, in order.** (1) Full `npm run check` and `Checks` green at the new head. (2) Round 2 of the Codex
+    review as a new assignment: confirm F1 to F3 and finish what round 1 left open; give the owner its pointer and
+    return prompts. (3) Rule on its findings, fix, rerun. (4) Ship Request; on `ship`, squash-merge pull request 17 at
+    its head and record it here. (5) Then the Atelier move (A1 to A7).
 
 ## Next
 

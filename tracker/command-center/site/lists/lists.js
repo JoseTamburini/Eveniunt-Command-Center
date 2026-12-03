@@ -978,6 +978,7 @@
   // SH.watch is the alarmed items still wanted as a gathering line in at least one list, with the window of that list's chosen spot; built on each redraw and when an alarm is switched
   function wkey(e) { return e.item + '|' + e.hours.join(',') + '|' + e.minutes; }
   function watchBuild() {
+    if (SH.watchOff) { SH.watch = []; return; } // the checks' broken copy only (window.__lists.state.watchOff): nothing watched, as when the alarm followed the screen and the screen had no timed rows
     var out = [], seen = {};
     try {
       if (!SH.problem && Object.keys(UI.alarms || {}).length) {

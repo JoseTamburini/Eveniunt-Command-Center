@@ -10006,7 +10006,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
           errs.push(...real(c2.errors)); await c2.ctx.close();
           { // the broken copy of the checks above: the same waits with the watch set emptied (the screen's own rows are all the alarm would have): nothing fires on Your lists or with another list open
             const { cx: c3, pg: pg3, A2: A3, B2: B3 } = await setup();
-            const emptied = async (pg, cx, ms) => { for (let t = 0; t < ms; t += 10000) { await pg.evaluate(() => { window.__lists.state.watch = []; }); await cx.page.clock.runFor(Math.min(10000, ms - t)); } }; // the watch set kept empty (a redraw would rebuild it, so it is emptied before every ten seconds)
+            const emptied = async (pg, cx, ms) => { await pg.evaluate(() => { window.__lists.state.watchOff = true; window.__lists.state.watch = []; }); await cx.page.clock.runFor(ms); await pg.evaluate(() => { window.__lists.state.watchOff = false; }); }; // the broken copy: the page's test switch keeps the watch set empty for the whole wait (a redraw cannot rebuild it), then is cleared
             if (A3 && B3) {
               await pg3.click('[data-act=back]'); await pg3.waitForSelector('.list-card');
               await emptied(pg3, c3, B3.opens + 45000); await pg3.waitForTimeout(150);
