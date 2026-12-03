@@ -225,7 +225,7 @@
   }
   function tickWindows() {
     var now = Date.now();
-    SH.timed = currentTimed(); // the timed rows of the screen on view, whichever step it is on (To get, To craft, Wanted)
+    SH.timed = currentTimed(); // the timed rows of the screen on view, whichever step it is on (To get, To craft, Wanted); the alarm watches SH.watch instead (every list)
     alarmTick(now);
     [].forEach.call(main.querySelectorAll('.w-window'), function (el) {
       var hrs = el.getAttribute('data-hours').split(',').map(Number), mins = +el.getAttribute('data-mins'), t = windowText(hrs, mins, now);
@@ -974,10 +974,31 @@
     var on = !!UI.alarms[ln.item];
     return '<p class="why conn alarm"><span class="cn-h">Alarm</span> <label class="alarm-sw"><input type="checkbox" role="switch" aria-checked="' + (on ? 'true' : 'false') + '" data-f="alarm" data-item="' + ln.item + '"' + (on ? ' checked' : '') + '> <span class="al-sw" aria-hidden="true"></span><span>Tone and flash when it opens<span class="al-note"> (this device only, while Lists is open)</span></span></label></p>';
   }
+  // the alarm watches every list of the save, not the screen on view (owner ruling Q4 B: "only while Lists is open"):
+  // SH.watch is the alarmed items still wanted as a gathering line in at least one list, with the window of that list's chosen spot; built on each redraw and when an alarm is switched
+  function wkey(e) { return e.item + '|' + e.hours.join(',') + '|' + e.minutes; }
+  function watchBuild() {
+    var out = [], seen = {};
+    try {
+      if (!SH.problem && Object.keys(UI.alarms || {}).length) {
+        var sc = sec(), now = Date.now();
+        Object.keys(sc.lists).forEach(function (id) {
+          var V = buildV([id], S.ownerOf(sc.lists[id]));
+          timedNow(V, sumShares(V.plan, [id], null), now).forEach(function (e) {
+            if (!UI.alarms[e.item]) return;
+            var k = wkey(e); if (seen[k]) return; seen[k] = 1; out.push(e);
+            if (ALARM.open[k] === undefined) { var w = E.nextWindow(e.hours, e.minutes, now); ALARM.open[k] = !!(w && w.open); } // a window already open when watching starts never fires
+          });
+        });
+      }
+    } catch (e) { out = []; }
+    Object.keys(ALARM.open).forEach(function (k) { if (!seen[k]) delete ALARM.open[k]; }); // a window no longer watched is forgotten: when it is watched again, its state is taken afresh (never a tone for a window already open)
+    SH.watch = out;
+  }
   function setAlarm(item, on) {
     if (on) UI.alarms[item] = 1; else delete UI.alarms[item];
-    var e = (SH.timed || []).filter(function (t) { return t.item === item; })[0], w = e && E.nextWindow(e.hours, e.minutes, Date.now());
-    ALARM.open[item] = !!(w && w.open); // switched on while the window is open: no tone for a window that is already open
+    watchBuild();
+    if (on) SH.watch.forEach(function (e) { if (e.item === item) { var w = E.nextWindow(e.hours, e.minutes, Date.now()); ALARM.open[wkey(e)] = !!(w && w.open); } }); // switched on while the window is open: no tone for a window that is already open
     saveUi();
   }
   var AUDIO = null; // one AudioContext for the page, made on first use and reused for every tone
@@ -993,11 +1014,11 @@
     var els = [].slice.call(main.querySelectorAll('.lists-timed .lt-e[data-item="' + item + '"], .get-row[data-item="' + item + '"] .lr')), n = 0;
     (function step() { els.forEach(function (e) { e.classList.toggle('alarm-flash', n % 2 === 0); }); if (++n <= 5) setTimeout(step, 350); else els.forEach(function (e) { e.classList.remove('alarm-flash'); }); })();
   }
-  // on the tick: the alarm of a node that has just opened (only the rows of the To get screen on view), the timed line
+  // on the tick, on every screen of Lists: the alarm of a node that has just opened (any list of the save, SH.watch; the flash only where its row or timed-line entry is on screen), then the timed line
   function alarmTick(now) {
-    (SH.timed || []).forEach(function (e) {
-      var w = E.nextWindow(e.hours, e.minutes, now), open = !!(w && w.open), was = ALARM.open[e.item];
-      ALARM.open[e.item] = open;
+    (SH.watch || []).forEach(function (e) {
+      var k = wkey(e), w = E.nextWindow(e.hours, e.minutes, now), open = !!(w && w.open), was = ALARM.open[k];
+      ALARM.open[k] = open;
       if (UI.alarms[e.item] && open && was === false) { ALARM.fired.push({ item: e.item, at: now, tone: tone() }); flash(e.item); }
     });
     var el = main.querySelector('.lists-timed');
@@ -1650,7 +1671,7 @@
     return loadCore().then(function () { openLog(o); render(); }, function (e) { SH.note = e.message; render(); });
   }
   function renderLog() {
-    SH.timed = []; ALARM.open = {};
+    SH.timed = [];
     var V = SH.view.log, chars = SH.chars || [], job = V.job, pages = job != null ? logPages(job) : [], pg = V.page != null ? pages[V.page] : null;
     var kc = pg && V.char ? logCounts(V.char, job, V.page) : null;
     var band = '<section class="ol-slab lists-band log-band"><div class="ol-sl-id"><p class="ol-kick kick">Crafting log</p><h1>From the crafting log</h1><div class="lh-meta"><p class="state' + (kc && kc.missing.length ? ' log-count' : '') + '">' + (kc && kc.missing.length ? kc.missing.length + ' of ' + kc.total + ' not ticked in the Tracker' : pg ? esc(LOG_JOBS[job] + ': ' + pg[0]) : 'Choose a job and a page') + '</p></div></div><div class="lh-huge"><b>' + (kc ? kc.missing.length : '–') + '</b><small>recipes missing</small></div>' +
@@ -1789,7 +1810,7 @@
       (steps ? '<ol class="es-steps">' + steps.map(function (s, i) { return '<li class="es-step"><b class="' + ['r-craft', 'r-gather', 'r-market'][i] + '">' + (i + 1) + '</b><span><strong>' + esc(s[0]) + '</strong>' + esc(s[1]) + '</span></li>'; }).join('') + '</ol>' : '') + '<div class="es-act">' + acts + '</div></div>' + deco + '</section>';
   }
   function renderHome() {
-    SH.timed = []; ALARM.open = {};
+    SH.timed = [];
     var sc = sec(), lists = sc.lists, ids = sortedIds(lists), restored = orphansHtml(sc), sheet = SH.view.sheet === 'new' ? newSheet() : '';
     RAIL = { kind: 'home', lists: ids.length };
     if (!ids.length) {
@@ -1993,7 +2014,7 @@
     if (sh && ae && sh.contains(ae)) keep = { f: ae.getAttribute('data-f'), act: ae.getAttribute('data-act'), way: ae.getAttribute('data-way'), at: ae.selectionStart, end: ae.selectionEnd, val: ae.value };
     var top = sh ? sh.scrollTop : 0, wasSheet = sh ? SH.view.sheet : null;
     paintStatus();
-    if (SH.problem) { addEl.hidden = true; SH.timed = []; ALARM.open = {}; RAIL = { kind: 'home' }; tabsEl.innerHTML = railHtml(); tabsEl.parentNode.classList.add('solo'); main.innerHTML = '<div class="lists-note"><b>The save cannot be used here.</b> ' + esc(SH.problem) + ' Nothing has been written over it.' + (SH.note ? ' ' + esc(SH.note) : '') + '</div>'; return; }
+    if (SH.problem) { addEl.hidden = true; SH.timed = []; SH.watch = []; RAIL = { kind: 'home' }; tabsEl.innerHTML = railHtml(); tabsEl.parentNode.classList.add('solo'); main.innerHTML = '<div class="lists-note"><b>The save cannot be used here.</b> ' + esc(SH.problem) + ' Nothing has been written over it.' + (SH.note ? ' ' + esc(SH.note) : '') + '</div>'; return; }
     if (!SH.view.sheet) SH.drafts = {}; // no sheet open, nothing kept
     PR.want = []; PR.dirty = false;
     RAIL = { kind: 'home' };
@@ -2003,6 +2024,7 @@
       loadPrices(false); // the one automatic attempt of this place (the service's own 15-minute gate decides)
     }
     paintAdd();
+    watchBuild(); // the alarm's watch set, once per redraw (the tick only reads it)
     tabsEl.innerHTML = railHtml();
     tabsEl.parentNode.classList.toggle('solo', tabsEl.querySelectorAll('.ltab').length < 2); // finding 17: one entry is no bar and no rail
     var ns = main.querySelector('.lsheet');

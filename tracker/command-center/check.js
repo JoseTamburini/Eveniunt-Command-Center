@@ -9908,7 +9908,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       void server;
     });
 
-    // ── C216 (P11) Time at a set clock: the "Timed now and next" line (open ones first, closing soonest; at most three and "+N"; none without a timed row; on a phone the first row within 330 px while it is shown), the countdown on the rows moving with the clock, and the Alarm switch (off by default, kept on this device and never in the save, a tone and flash once when the node opens, none for a switch that is off). ──
+    // ── C216 (P11) Time at a set clock: the "Timed now and next" line (open ones first, closing soonest; at most three and "+N"; none without a timed row; on a phone the first row within 330 px while it is shown), the countdown on the rows moving with the clock, and the Alarm switch (off by default, kept on this device and never in the save, a tone and flash once when the node opens, on any screen of Lists and for any list of the save, none for a switch that is off). ──
     await guard('C216', async () => {
       const server = await start(PORT5), ck = {}, seen = {}, errs = [];
       const DAY = 4200000, HOUR = 175000, base = 400000 * DAY;
@@ -9958,38 +9958,70 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         ck['alarmFires' + tag] = fired.length >= 1 && fired.every((f) => f.item === A) && fired.filter((f) => f.item === A).length === 1 && typeof fired[0].tone === 'boolean';
         ck['alarmOnlyWhereOn' + tag] = !fired.some((f) => f.item === B);
         errs.push(...real(c.errors)); await c.ctx.close();
-        { // A0: the alarm follows the screen on view. On To craft it still fires (the tick rebuilds the timed rows itself, so a state that never drew To get is enough); after leaving the list nothing fires; one AudioContext serves every tone
-          const c2 = await p11Start(vp, 'Timed2', timedItems.map((i) => [i, 1]), { install: true, time: base + 14 * HOUR }), pg2 = c2.page;
-          await pg2.evaluate(() => { window.__acCount = 0; const O = window.AudioContext; window.AudioContext = function () { window.__acCount++; return new O(); }; });
-          const wins = await pg2.evaluate(([h]) => [...document.querySelectorAll('.get-row')].map((r) => +r.dataset.item).map((i) => [i, h[i]]).map(([i, hm]) => { const w = LISTS.nextWindow(hm[0], hm[1], Date.now()); return { item: i, opens: w.open ? null : w.opensAt - Date.now() }; }).filter((x) => x.opens !== null), [Object.fromEntries(timedItems.map((i) => [i, [LD.gather[i][0][7], LD.gather[i][0][8]]]))]);
-          wins.sort((x, y) => x.opens - y.opens);
-          const A2 = wins[0], B2 = wins.filter((x) => x.opens >= A2.opens + 60000)[0];
+        { // A0: the alarm watches every list of the save while Lists is open. On To craft it still fires (the tick rebuilds the timed rows itself, so a state that never drew To get is enough); after leaving the list, on Your lists, the second alarmed node still fires, once; with another list on screen an alarmed node of the first still fires; a node left off never fires; going back and forth across one opening fires once; one AudioContext serves every tone
+          const setup = async () => {
+            const cx = await p11Start(vp, 'Timed2', timedItems.map((i) => [i, 1]), { install: true, time: base + 14 * HOUR }), pg = cx.page;
+            await pg.evaluate(() => { window.__acCount = 0; const O = window.AudioContext; window.AudioContext = function () { window.__acCount++; return new O(); }; });
+            const wins = await pg.evaluate(([h]) => [...document.querySelectorAll('.get-row')].map((r) => +r.dataset.item).map((i) => [i, h[i]]).map(([i, hm]) => { const w = LISTS.nextWindow(hm[0], hm[1], Date.now()); return { item: i, opens: w.open ? null : w.opensAt - Date.now() }; }).filter((x) => x.opens !== null), [Object.fromEntries(timedItems.map((i) => [i, [LD.gather[i][0][7], LD.gather[i][0][8]]]))]);
+            wins.sort((x, y) => x.opens - y.opens);
+            const a = wins[0], b = wins.filter((x) => x.opens >= a.opens + 60000)[0];
+            if (a && b) for (const it of [a.item, b.item]) { const r2 = await p11Open(pg, it); await r2.locator('.drawer input[data-f=alarm]').check(); }
+            return { cx, pg, A2: a, B2: b };
+          };
+          const { cx: c2, pg: pg2, A2, B2 } = await setup();
+          const firedItems = (pg) => pg.evaluate(() => window.__lists.alarms().fired.map((f) => f.item));
           ck['pairFound' + tag] = !!(A2 && B2);
           if (A2 && B2) {
-            for (const it of [A2.item, B2.item]) { const r2 = await p11Open(pg2, it); await r2.locator('.drawer input[data-f=alarm]').check(); }
             await lTab(pg2, 'craft'); await pg2.evaluate(() => { window.__lists.state.timed = []; }); // a screen that never drew To get
             const f0 = await pg2.evaluate(() => window.__lists.alarms().fired.length);
             await c2.page.clock.runFor(A2.opens + 45000); await pg2.waitForTimeout(150);
-            const f1 = await pg2.evaluate(() => window.__lists.alarms().fired.map((f) => f.item));
+            const f1 = await firedItems(pg2);
             out.craft = { A: A2, B: B2, f0, f1 };
             ck['alarmOnCraftView' + tag] = f1.length === f0 + 1 && f1[f1.length - 1] === A2.item;
             await pg2.click('[data-act=back]'); await pg2.waitForSelector('.list-card'); // leaving the list
             await c2.page.clock.runFor(B2.opens - A2.opens + 45000); await pg2.waitForTimeout(150);
-            ck['alarmClearedOnLeave' + tag] = (await pg2.evaluate(() => window.__lists.alarms().fired.length)) === f1.length;
-            // control (the broken copy of the check above: the same wait on a screen that was not left fires): back in the list, a day later both windows open again
+            const f1b = await firedItems(pg2);
+            ck['alarmFiresOnYourLists' + tag] = f1b.length === f1.length + 1 && f1b[f1b.length - 1] === B2.item && f1b.filter((i) => i === B2.item).length === 1;
+            // another list on screen: the first list's alarmed nodes fire a day later; one opening is one tone however the player moves between screens; a node left off never fires
+            await p10Seed(pg2, 'Other', plainItems.map((i) => [i, 1]));
+            const DAYMS = 4200000, nextOpen = (pg, item) => pg.evaluate(([i, h]) => { const w = LISTS.nextWindow(h[0], h[1], Date.now()); return { open: w.open, ms: w.open ? w.closesAt - Date.now() : w.opensAt - Date.now() }; }, [item, [LD.gather[item][0][7], LD.gather[item][0][8]]]);
+            const countOf = async (it) => (await firedItems(pg2)).filter((i) => i === it).length;
+            let na = await nextOpen(pg2, A2.item); if (na.open) { await c2.page.clock.runFor(na.ms + 1000); na = await nextOpen(pg2, A2.item); } // its window is shut before the opening is waited for
+            await p10Open(pg2, 'Other'); const a0 = await countOf(A2.item), all0 = (await firedItems(pg2)).length;
+            await c2.page.clock.runFor(Math.max(na.ms - 10000, 0)); await c2.page.clock.runFor(20000); await pg2.waitForTimeout(100); // the opening is crossed with the other list on screen
+            const a1 = await countOf(A2.item);
+            ck['alarmFiresWithOtherListOpen' + tag] = a1 === a0 + 1;
+            await p8Home(pg2); await c2.page.clock.runFor(40000); await p10Open(pg2, 'Timed2'); await p8Home(pg2); await p10Open(pg2, 'Other'); await c2.page.clock.runFor(40000); await p8Home(pg2); await c2.page.clock.runFor(40000); await pg2.waitForTimeout(100);
+            ck['alarmOnceAcrossScreens' + tag] = (await countOf(A2.item)) === a1; // one opening, one tone, however the player moves between screens
+            const f2 = await firedItems(pg2); out.other = { f1b, f2, a0, a1 };
+            ck['alarmOffNeverFires' + tag] = f2.every((i) => i === A2.item || i === B2.item) && f2.length >= all0 + 1;
+            // control (the first list on screen: a day later both windows open again)
             await p10Open(pg2, 'Timed2');
-            await c2.page.clock.runFor(4200000 + 90000); await pg2.waitForTimeout(150);
-            const f2 = await pg2.evaluate(() => window.__lists.alarms().fired.map((f) => f.item));
-            ck['alarmFiresWhenStaying' + tag] = f2.length >= f1.length + 2 && f2.includes(B2.item);
-            out.audio = { count: await pg2.evaluate(() => window.__acCount), f2 };
-            ck['oneAudioContext' + tag] = (await pg2.evaluate(() => window.__acCount)) === 1 && f2.length >= 3;
+            await c2.page.clock.runFor(DAYMS + 90000); await pg2.waitForTimeout(150);
+            const f3 = await firedItems(pg2);
+            ck['alarmFiresWhenStaying' + tag] = f3.length >= f2.length + 2 && f3.includes(B2.item);
+            out.audio = { count: await pg2.evaluate(() => window.__acCount), f3 };
+            ck['oneAudioContext' + tag] = (await pg2.evaluate(() => window.__acCount)) === 1 && f3.length >= 3;
           }
           errs.push(...real(c2.errors)); await c2.ctx.close();
+          { // the broken copy of the checks above: the same waits with the watch set emptied (the screen's own rows are all the alarm would have): nothing fires on Your lists or with another list open
+            const { cx: c3, pg: pg3, A2: A3, B2: B3 } = await setup();
+            const emptied = async (pg, cx, ms) => { for (let t = 0; t < ms; t += 10000) { await pg.evaluate(() => { window.__lists.state.watch = []; }); await cx.page.clock.runFor(Math.min(10000, ms - t)); } }; // the watch set kept empty (a redraw would rebuild it, so it is emptied before every ten seconds)
+            if (A3 && B3) {
+              await pg3.click('[data-act=back]'); await pg3.waitForSelector('.list-card');
+              await emptied(pg3, c3, B3.opens + 45000); await pg3.waitForTimeout(150);
+              ck['alarmYourListsSeenFailing' + tag] = (await firedItems(pg3)).length === 0; // the check "fires on Your lists" fails on this copy
+              await p10Seed(pg3, 'Other', plainItems.map((i) => [i, 1])); await p10Open(pg3, 'Other');
+              await emptied(pg3, c3, 4200000 + 90000); await pg3.waitForTimeout(150);
+              ck['alarmOtherListSeenFailing' + tag] = (await firedItems(pg3)).length === 0; // the check "fires with another list open" fails on this copy
+            }
+            errs.push(...real(c3.errors)); await c3.ctx.close();
+          }
         }
         seen[tag] = out;
       }
       ck.noErrors = errs.length === 0;
-      record('C216', 'Lists page, time (real data, set clock, 1,440 and 360 px): "Timed now and next" shows at most three nodes, open ones first, with "+N" for the rest, is absent without a timed row and keeps a phone\'s first row within 330 px; the row countdown falls with the clock; the Alarm switch is off by default, kept on this device and not in the save, and fires once, for the node that opens, and for no node left off; the alarm also fires on To craft, with the timed rows rebuilt by the tick itself (seen failing on the build before this fix), fires nothing once the list is left (the same wait inside the list fires, as the control), and every tone shares one AudioContext (counted by wrapping the constructor)',
+      record('C216', 'Lists page, time (real data, set clock, 1,440 and 360 px): "Timed now and next" shows at most three nodes, open ones first, with "+N" for the rest, is absent without a timed row and keeps a phone\'s first row within 330 px; the row countdown falls with the clock; the Alarm switch is off by default, kept on this device and not in the save, and fires once, for the node that opens, and for no node left off; the alarm also fires on To craft, with the timed rows rebuilt by the tick itself (seen failing on the build before this fix), and watches every list of the save while Lists is open: on Your lists the second alarmed node fires once, with another list on screen an alarmed node of the first list fires once however the player moves between screens, a node left off never fires (the same waits with the watch set emptied fire nothing: seen failing), and every tone shares one AudioContext (counted by wrapping the constructor)',
         Object.values(ck).every(Boolean), { ck, seen, errors: errs });
       void server;
     });
@@ -11473,7 +11505,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         }
         errs.push(...real(c.errors)); await c.ctx.close();
       }
-      // The picker rows against the mock-up's own: at 1,440 px in each face set (real, no web fonts, a wider face, the tall Thai face), the built Wanted and To craft picker rows are within 8 px of the mock-up's wanted-pick.html and craft-pick.html opened rows rendered in the same browser and faces
+      // The picker rows against the mock-up's own: at 1,440 px in each face set (real, no web fonts, a wider face, the tall Thai face), the built Wanted and To craft picker rows are at most 8 px taller and at least 0.8 of the height of the mock-up's wanted-pick.html and craft-pick.html opened rows rendered in the same browser and faces, and show whole (no clipped content; every recipe option, the note and "More for this item" inside the row); a copy with the row clipped to 120 px is seen failing (pickLiveSeenFailing)
       const rootM = path.join(CC, '..', '..'), PORTM = PORT + 5, TYPESM = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2', '.woff': 'font/woff', '.png': 'image/png', '.svg': 'image/svg+xml', '.json': 'application/json' };
       const srvM = http.createServer((req, res) => { const f = path.normalize(path.join(rootM, decodeURIComponent(new URL(req.url, 'http://x').pathname))); if (!f.startsWith(rootM) || !fs.existsSync(f) || !fs.statSync(f).isFile()) { res.writeHead(404); res.end('not found'); return; } res.writeHead(200, { 'content-type': TYPESM[path.extname(f)] || 'application/octet-stream' }); res.end(fs.readFileSync(f)); });
       await new Promise((ok, no) => { srvM.once('error', no); srvM.listen(PORTM, '127.0.0.1', ok); }); openServers.push(srvM);
@@ -11486,16 +11518,20 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         await lSeedLists(page, [{ name: 'Mine', charId: 'c1', items: [[ids.dsn, 12], [ids.pal, 1]] }]);
         await page.waitForSelector('.list-card'); await lOpenList(page, 'Mine', 'get');
         const mockH = async (f) => { const mp = await c.ctx.newPage(); await mp.setViewportSize({ width: 1440, height: 1000 }); await mp.goto('http://127.0.0.1:' + PORTM + '/docs/lists-rebuild/mock/' + f); await mp.waitForSelector('.lm-opened'); const fc = await settleFaces(mp, '.lm-opened'); await mp.waitForTimeout(400); const h = await mp.evaluate(() => Math.round(document.querySelector('.lm-opened').getBoundingClientRect().height)); await mp.close(); return [h, fc]; };
-        const builtH = async (tab, sel) => { await page.evaluate(() => window.__lists.reload()); await page.waitForSelector('[data-act=tab][data-tab=get]'); await lTab(page, tab); await lOpenAll(page); await page.waitForTimeout(250); await page.locator(sel).first().scrollIntoViewIfNeeded(); await lOpen(page.locator(sel).first()); const fc = await settleFaces(page, 'li.open'); await page.waitForTimeout(250); return [await page.evaluate(() => Math.round(document.querySelector('li.open').getBoundingClientRect().height)), fc]; };
+        const picked = (pg) => pg.evaluate(() => { const li = document.querySelector('li.open'), r = li.getBoundingClientRect(), inside = (e) => { const b = e.getBoundingClientRect(); return b.width > 0 && b.height > 0 && b.left >= r.left - 1 && b.right <= r.right + 1 && b.top >= r.top - 1 && b.bottom <= r.bottom + 1; }, opts = [...li.querySelectorAll('.lm-rc-opt')], hint = li.querySelector('.lm-pick-hint'), more = [...li.querySelectorAll('[data-act=edit]')].filter((e) => /More for this item/.test(e.textContent)); return { h: Math.round(r.height), noClip: li.scrollHeight <= li.clientHeight + 1, opts: opts.length, hint: !!hint, more: more.length, shown: opts.length > 0 && !!hint && more.length > 0 && opts.every(inside) && inside(hint) && more.every(inside) }; });
+        const builtH = async (tab, sel) => { await page.evaluate(() => window.__lists.reload()); await page.waitForSelector('[data-act=tab][data-tab=get]'); await lTab(page, tab); await lOpenAll(page); await page.waitForTimeout(250); await page.locator(sel).first().scrollIntoViewIfNeeded(); await lOpen(page.locator(sel).first()); const fc = await settleFaces(page, 'li.open'); await page.waitForTimeout(250); return [await page.evaluate(() => Math.round(document.querySelector('li.open').getBoundingClientRect().height)), fc, await picked(page)]; };
         const bw = await builtH('wanted', '.wanted-row[data-item="' + ids.pal + '"]'), mw = await mockH('wanted-pick.html'), bc = await builtH('craft', '.craft-row[data-item="' + ids.dsn + '"]'), mc = await mockH('craft-pick.html');
         const d = pickDet[faces] = { wanted: [bw[0], mw[0]], craft: [bc[0], mc[0]], faces: { built: bw[1], mock: mw[1] } };
         if (faces === 'real' || faces === 'loma') ck['pickFaces' + faces] = [bw, mw, bc, mc].every((x) => WEBF.every((f) => x[1].includes(f))); // the page's own faces draw both rows before either is measured (the hosted run measured both while they were still loading: 294 against 313 px)
-        const near = (x) => x[0] - x[1] <= 8; /* the built row is never taller than the mock-up's by more than 8 px (the fault: the link on a line of its own makes the row taller). No lower bound: the two rows' notes differ in words, and where a machine draws the same faces wider (the hosted runner, with the web faces loaded in both pages: built 294 against mock-up 313 px, here 266 against 266) the mock-up's note wraps more lines than the built one */
-        ck['pickLive' + faces] = near(d.wanted) && near(d.craft);
+        const near = (x) => x[0] - x[1] <= 8 && x[0] >= 0.8 * x[1]; /* the built row is never taller than the mock-up's by more than 8 px (the fault: the link on a line of its own makes the row taller) and never squashed below 0.8 of it (a 100 px row against 266 passed the upper bound alone). The two rows' notes differ in words, and where a machine draws the same faces wider (the hosted runner, with the web faces loaded in both pages: built 294 against mock-up 313 px, here 266 against 266) the mock-up's note wraps more lines than the built one, so the lower bound is loose */
+        const brokenSeen = faces === 'real' ? await (async () => { await page.addStyleTag({ content: 'li.open { max-height: 120px !important; overflow: hidden !important; }' }); await page.waitForTimeout(100); const b = await picked(page); return !(b.h >= 0.8 * mc[0] && b.noClip && b.shown); })() : null; // the squashed copy must fail the lower bound or the visibility check
+        d.visible = { wanted: bw[2], craft: bc[2] };
+        ck['pickLive' + faces] = near(d.wanted) && near(d.craft) && [bw[2], bc[2]].every((v) => v.noClip && v.shown);
+        if (faces === 'real') ck.pickLiveSeenFailing = brokenSeen === true;
         errs.push(...real(c.errors)); await c.ctx.close();
       }
       ck.noErrors = errs.length === 0;
-      record('C232', 'Lists, batch G of the match-the-mock-ups work (Y1 to Y4; real data, the stand-in price service, a fixed clock, 1,440 and 360 px): a phone\'s band has no italic line (its title, the game data line of List settings and the name stay) while 1,440 keeps it; an opened timed or fish row at 1,440 has its grid at about 880 px with the columns split about 1.25 to 1, the quiet link with the buttons and the row at most 220 px; the recipe picker\'s "More for this item" link ends the note\'s line from 701 px (the row never more than 8 px taller than the mock-up\'s own row, measured live in the same faces once they have loaded, the page\'s own faces seen drawing both rows: real, no web fonts, a wider face and the tall Thai face) and stands alone on a phone; a reduction row\'s Price is the last labelled line of its left column; each assertion seen failing on an edited copy of the page',
+      record('C232', 'Lists, batch G of the match-the-mock-ups work (Y1 to Y4; real data, the stand-in price service, a fixed clock, 1,440 and 360 px): a phone\'s band has no italic line (its title, the game data line of List settings and the name stay) while 1,440 keeps it; an opened timed or fish row at 1,440 has its grid at about 880 px with the columns split about 1.25 to 1, the quiet link with the buttons and the row at most 220 px; the recipe picker\'s "More for this item" link ends the note\'s line from 701 px (the row never more than 8 px taller than, nor under 0.8 of, the mock-up\'s own row and showing every option, the note and the link whole, measured live in the same faces once they have loaded, the page\'s own faces seen drawing both rows: real, no web fonts, a wider face and the tall Thai face; a row clipped to 120 px seen failing) and stands alone on a phone; a reduction row\'s Price is the last labelled line of its left column; each assertion seen failing on an edited copy of the page',
         Object.values(ck).every(Boolean), { ck, seen, errors: errs });
       void server;
     });
