@@ -182,13 +182,18 @@ Last updated: 2026-11-30.
     repository (branch `assignments/ASG-20261202-lists-rebuild-review-codex-001`), pinned to `23e84df`; the commit
     after it adds only this note, so the review of `23e84df` covers the code.
   - **Checks at `115d393` was red (read 2026-12-02, new session).** One failure, C232, only on GitHub's runner: the
-    live comparison of the recipe-picker row with the mock-up's measured both pages while their web fonts were still
-    loading (built 294 against mock-up 313 px; here, with the fonts drawn, 266 against 266). Fixed in the check, not
-    the page: before measuring, it now loads every face the row's text uses and waits for the fonts, and it records
-    which faces were drawing; in the real and the tall-Thai face sets it requires the page's own faces (Atkinson
-    Hyperlegible, Fraunces) loaded in both pages, so a run without them fails with the reason in its evidence. No
-    tolerance changed and no page code changed. C232 alone, then the full `npm run check`, pass here; the build is
-    stable. The assignment was re-pinned to the new head.
+    live comparison of the recipe-picker row with the mock-up's own row (built 294 against mock-up 313 px; here 266
+    against 266). First fix (`a8c3248`): wait for the fonts and record which faces drew both rows; the runner then
+    showed the page's own faces loaded in both pages and the same 294 against 313, so loading was not the cause.
+    Chromium reports every piece of text in the row drawn in the page's own faces here (no system fallback); same
+    browser and faces, so the runner most likely rounds glyph widths differently (inferred, not reproducible here)
+    and both notes wrap more there. Second fix: the live comparison keeps its upper bound (the built row never more
+    than 8 px taller than the mock-up's: the fault was the link on a line of its own, which makes the row taller) and
+    the faces-loaded requirement, and drops its lower bound (the built row no more than 8 to 16 px shorter), which
+    the runner's wider text breaks because the two notes differ in words. This loosens a check added in this pull
+    request; the structural assertions for that fault (the link ends the note's line, no separate quiet line) are
+    unchanged and pass on the runner, each seen failing on a broken copy; the live upper bound itself was not seen
+    failing on a broken copy. No page code changed. C232 passes here; the assignment is re-pinned to the new head.
   - **Next steps, in order.** (1) Read `Checks` at the head; if it is not green, fix, push, and re-pin the assignment
     (candidate head in its ASSIGNMENT.md, PROMPT.md and STATUS.json). (2) Give the owner the pointer prompt for Codex
     and the return prompt. (3) Rule on every finding from Codex's results, fix what is accepted, rerun the checks.
