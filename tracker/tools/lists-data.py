@@ -54,6 +54,8 @@ Output tables (all ids are game row ids; compact arrays):
   sellers {item: [[npc, price]...]}   every gil seller of an item (an offer whose only currency is gil, normal quality, no
           Grand Company rank, giving whole units: the gil per unit, only when the offer's gil divides by what it gives, and a
           known seller), cheapest first, then lowest npc id; the planned offer in `trades` is unchanged.
+  locked  {"npc|item": questId}   a seller of `sellers` whose every shop that gives the item has an unlock quest (GilShop.Quest, lowest id
+          when several); questNames {questId: name} (Quest.Name) for the quests used. Rank-only locks are not in the data.
   books   {recipe: bookItem}   the master book a recipe needs (Recipe.SecretRecipeBook, via the sheet SecretRecipeBook);
           exactly the recipes with flag 32. bookNames {bookItem: "Master Carpenter I"}.
   projects  {resultItem: [kind, [part...]]}   Free Company workshop parts from the company-craft sheets. kind 0 submarine
@@ -82,7 +84,7 @@ The build stops, writing nothing, when: a fetch fails; a recipe names an item mi
 below 1; a trade gives fewer than 1 or has no currency; the recipes form a loop; the stamp is longer than 40
 characters; or the recipe count differs from EXPECT_RECIPES; a node with a map position has no GatheringPoint row, a different
 gathering type or point type in the sheets, or a position that the sheets' own X and Z do not give in the game's map
-scale; a node that is written has a name that cannot be derived; a spot's folklore book differs from the sheet's; a job
+scale; a node that is written has a name that cannot be derived; a spot's folklore book differs from the sheet's; a count of locked seller offers outside EXPECT_LOCKED; a locked shop's quest with no name; a job
 icon is missing, not a PNG or over 16 kB; a master book that is not in SecretRecipeBook or has no name; a submarine or airship part
 whose sequence has no part, whose part has no phases or a phase with no supply item, or whose supply item, amount or sets cannot be
 read; or the count of submarine parts differs from EXPECT_SUBMARINE (40) or of airship parts from EXPECT_AIRSHIP (28); a source item
@@ -96,6 +98,7 @@ DM_COMMIT = "44948e4cda5846eab0baa9872122a888fcc4f1b1"  # xivapi/ffxiv-dataminin
 TC_COMMIT = "70429e214dc952be23114df514a18223dc429449"  # ffxiv-teamcraft/ffxiv-teamcraft, 2026-11-07 (MIT)
 GAME_VERSION = "7.57h1"
 EXPECT_RECIPES = 13892  # the count of the first run (2026-11-22), see data/SOURCES.md
+EXPECT_LOCKED = (50, 2000)  # stop rule: quest-locked gil seller offers (npc|item), bounds set from the first run (2026-12-04, see data/SOURCES.md)
 EXPECT_SUBMARINE = 40  # submarine parts (CompanyCraftSequence.Category 7): 10 classes x 4 parts, 2026-11-23
 EXPECT_AIRSHIP = 28  # airship parts (Category 5): 7 hull types x 4 parts
 
@@ -111,6 +114,8 @@ CACHE = opt("--cache", "") or tempfile.mkdtemp(prefix="lists-data-")
 EXPECT = int(opt("--expect-recipes", EXPECT_RECIPES))
 EXPECT_SUB = int(opt("--expect-submarine", EXPECT_SUBMARINE))
 EXPECT_AIR = int(opt("--expect-airship", EXPECT_AIRSHIP))
+if "--expect-locked" in args:  # "min,max", for tests on a made-up cache
+    EXPECT_LOCKED = tuple(int(x) for x in opt("--expect-locked", "").split(","))
 
 
 def stop(msg):
@@ -302,6 +307,8 @@ def build():
     # ---- offers (every distinct one), indexed by the item they give
     offers = {}  # item -> {key: [gives, currencies, hq, rank, npc]}
     gil_sellers = {}  # item -> {(npc, gil per unit)}: every seller of a gil-only, normal-quality, rank-free offer that gives whole units
+    GILSHOP_QUEST = {k: i(v.get("Quest")) for k, v in sheet("GilShop").items()}  # unlock quest of each gil shop (0: none)
+    shop_quests = {}  # (npc, item) -> [unlock quest of each shop of the npc that gives the item, 0 when it has none]
     for shop in tc("shops"):
         npc = min([n for n in shop.get("npcs") or [] if n], default=0)
         for tr in shop.get("trades") or []:
@@ -318,6 +325,7 @@ def build():
                 if len(cur) == 1 and cur[0][0] == 1 and not hq and not rank and cur[0][1] % it["amount"] == 0:
                     for n in shop.get("npcs") or []:
                         if n:
+                            shop_quests.setdefault((n, it["id"]), []).append(GILSHOP_QUEST.get(shop.get("id"), 0) if shop.get("type") == "GilShop" else 0)
                             gil_sellers.setdefault(it["id"], set()).add((n, cur[0][1] // it["amount"]))
                 slot = offers.setdefault(it["id"], {})
                 if key in slot:
@@ -537,6 +545,22 @@ def build():
     currencies = sorted({c for lst in trades.values() for o in lst for c, _ in o[1] if c != 1 and not items[c][1] & 1})
     sellers_of = {it: [[n, p] for p, n in sorted((p, n) for n, p in found)] for it, found in sorted(gil_sellers.items()) if it in closure}
     sellers.update(n for lst in sellers_of.values() for n, _ in lst)
+    # a kept seller is locked when every shop of that npc that gives the item needs an unlock quest (the lowest quest id is recorded)
+    locked = {}
+    for it, lst in sellers_of.items():
+        for n, _ in lst:
+            qs = shop_quests.get((n, it)) or [0]
+            if all(qs):
+                locked["%d|%d" % (n, it)] = min(qs)
+    if not (EXPECT_LOCKED[0] <= len(locked) <= EXPECT_LOCKED[1]):
+        stop("%d quest-locked seller offers, expected %d to %d" % (len(locked), EXPECT_LOCKED[0], EXPECT_LOCKED[1]))
+    QUEST = sheet("Quest")
+    quest_names = {}
+    for q in sorted(set(locked.values())):
+        nm = clean(QUEST.get(q, {}).get("Name"))
+        if not nm:
+            stop("unlock quest %d of a shop is not in Quest with a name" % q)
+        quest_names[str(q)] = nm
     NPC = tc("npcs")
     npcs = {}
     for n in sorted(sellers):
@@ -773,7 +797,7 @@ def build():
         stop("the stamp is %d characters" % len(stamp))
     return {"stamp": stamp, "items": items, "recipes": recipes, "crafters": crafters, "gather": gather,
             "nodeNames": node_names, "aetherytes": aeth_used, "aetherytePos": aeth_pos, "trades": trades, "npcs": npcs,
-            "currencies": currencies, "sellers": sellers_of, "books": books, "bookNames": book_names, "projects": projects,
+            "currencies": currencies, "sellers": sellers_of, "locked": locked, "questNames": quest_names, "books": books, "bookNames": book_names, "projects": projects,
             "sources": sources, "fish": fish, "baitNames": bait_names, "weatherNames": weather_names}
 
 
@@ -809,12 +833,13 @@ def main():
     print("lists-data.py: wrote %s: %d recipes, %d items, %d gil offers, %d other offers, %d bytes" % (
         OUT, len(out["recipes"]), len(out["items"]), gil, other, len(text.encode("utf-8"))))
     print("lists-data.py: %d market items, %d currencies, %d items with several gil sellers, %d master-book recipes, %d books, "
-          "%d submarine and %d airship parts, %d phases, %d supply items" % (
+          "%d submarine and %d airship parts, %d phases, %d supply items, %d quest-locked seller offers (%d quests)" % (
               sum(1 for v in out["items"].values() if v[1] & 1), len(out["currencies"]),
               sum(1 for v in out["sellers"].values() if len(v) > 1), len(out["books"]), len(out["bookNames"]),
               sum(1 for v in out["projects"].values() if v[0] == 0), sum(1 for v in out["projects"].values() if v[0] == 1),
               sum(len(pt) for _, parts in out["projects"].values() for pt in parts),
-              sum(len(ph) for _, parts in out["projects"].values() for pt in parts for ph in pt)))
+              sum(len(ph) for _, parts in out["projects"].values() for pt in parts for ph in pt),
+              len(out["locked"]), len(out["questNames"])))
 
 
 if __name__ == "__main__":

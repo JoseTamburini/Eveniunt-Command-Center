@@ -60,11 +60,27 @@
     for (var i = 0; i < raw.length; i++) {
       var o = raw[i], isHq = o[2] ? 'hq' : 'normal';
       if (isHq !== q) continue;
-      var off = { gives: o[0], cur: o[1], hq: o[2] ? 1 : 0, rank: o[3] || 0, npc: o[4], key: o[4] + '.' + o[0] + '.' + o[1][0][0] };
+      var off = { gives: o[0], cur: o[1], hq: o[2] ? 1 : 0, rank: o[3] || 0, npc: o[4], key: o[4] + '.' + o[0] + '.' + o[1][0][0], lockedQuest: 0 };
+      if (o[1].length === 1 && o[1][0][0] === 1) lockOffer(ctx.data, item, off);
       (o[1].length === 1 && o[1][0][0] === 1 ? got.gil : got.trade).push(off);
     }
     ctx.ix.offers[ck] = got;
     return got;
+  }
+  // #2479: a gil offer is quest-locked when every seller of it (data.sellers, at the offer's price per unit) has a shop that needs an unlock quest
+  // (data.locked { "npc|item": questId }); then off.lockedQuest is that quest (the lowest id), else 0. When some sellers are open, the planned
+  // seller (off.npc) is the lowest open one. An offer none of the sellers list is judged by its own npc.
+  function lockOffer(data, item, off) {
+    var lk = data.locked;
+    if (!lk) return;
+    var list = (data.sellers && data.sellers[item]) || EMPTY, price = off.cur[0][1], open = 0, quest = 0, any = false, i, q;
+    for (i = 0; i < list.length; i++) {
+      if (list[i][1] * off.gives !== price) continue;
+      any = true; q = lk[list[i][0] + '|' + item] || 0;
+      if (!q) { if (!open || list[i][0] < open) open = list[i][0]; } else if (!quest || q < quest) quest = q;
+    }
+    if (!any) { off.lockedQuest = lk[off.npc + '|' + item] || 0; return; }
+    if (open) { off.lockedQuest = 0; off.npc = open; } else off.lockedQuest = quest;
   }
   function betterGil(a, b, s) {
     var ta = cdiv(s, a.gives) * a.cur[0][1], tb = cdiv(s, b.gives) * b.cur[0][1];
@@ -75,8 +91,9 @@
     return a.npc < b.npc;
   }
   function pickGil(offers, s) {
-    var best = null;
-    for (var i = 0; i < offers.length; i++) if (!best || betterGil(offers[i], best, s)) best = offers[i];
+    var best = null, open = false, i;
+    for (i = 0; i < offers.length; i++) if (!offers[i].lockedQuest) open = true;
+    for (i = 0; i < offers.length; i++) if ((!open || !offers[i].lockedQuest) && (!best || betterGil(offers[i], best, s))) best = offers[i];
     return best;
   }
   function betterTrade(a, b) {
@@ -124,6 +141,12 @@
       default: return false;
     }
   }
+  // #2479: every gil offer of the item is quest-locked (a merchant behind a quest ranks after every other way).
+  function vendorLocked(ctx, item, q) {
+    var g = offersOf(ctx, item, q).gil;
+    for (var i = 0; i < g.length; i++) if (!g[i].lockedQuest) return false;
+    return g.length > 0;
+  }
   // The way of an item in one quality ('normal' or 'hq'): fixed by the data, the order and the stored way (D12, D14).
   function wayOf(ctx, item, q) {
     var ck = item + '|' + q, c = ctx.wc[ck];
@@ -137,7 +160,9 @@
       return r;
     }
     if (w.by && avail(w.by)) res = make(w.by, 'chosen');
-    for (var i = 0; !res && i < ctx.order.length; i++) if (avail(ctx.order[i])) res = make(ctx.order[i], 'order');
+    var lockedV = vendorLocked(ctx, item, q), i;
+    for (i = 0; !res && i < ctx.order.length; i++) if (avail(ctx.order[i]) && !(lockedV && ctx.order[i] === 'vendor')) res = make(ctx.order[i], 'order');
+    if (!res && lockedV) res = make('vendor', 'order'); // the locked merchant is the only way
     if (!res) res = { by: 'other', why: 'none', recipe: 0, offer: null, _o: null };
     ctx.wc[ck] = res;
     return res;
@@ -165,6 +190,11 @@
   L.waysFor = function (data, itemId, quality, storedRecipe) {
     var ctx = makeCtx(data, {}), item = +itemId, q = quality === 'hq' ? 'hq' : 'normal', w = { recipe: storedRecipe };
     return DEFAULT_ORDER.filter(function (by) { return by !== 'have' && isAvail(ctx, item, q, by, w); });
+  };
+  // #2479: the sellers of an item with their unlock quest: [[npc, gil per unit, questId or 0]...] (data.sellers order), for the seller list.
+  L.sellersFor = function (data, itemId) {
+    var lk = data.locked || {};
+    return ((data.sellers && data.sellers[+itemId]) || EMPTY).map(function (r) { return [r[0], r[1], lk[r[0] + '|' + (+itemId)] || 0]; });
   };
   L.offersFor = function (data, itemId, quality) { return offersOf(makeCtx(data, {}), +itemId, quality === 'hq' ? 'hq' : 'normal'); };
 
@@ -387,7 +417,9 @@
       var node = by === 'gather' ? data.gather[item] : null;
       out[ln.key] = {
         key: ln.key, item: item, part: ln.part, need: need, given: given, outside: tot.outside, short: short, by: by, why: why, recipe: recipe,
-        offer: offer ? { key: offer.key, npc: offer.npc, gives: offer.gives, cur: offer.cur, hq: offer.hq, rank: offer.rank } : null,
+        offer: offer ? { key: offer.key, npc: offer.npc, gives: offer.gives, cur: offer.cur, hq: offer.hq, rank: offer.rank, lockedQuest: offer.lockedQuest || 0 } : null,
+        lockedQuest: by === 'vendor' && offer.lockedQuest ? offer.lockedQuest : 0,
+        lockedQuestName: by === 'vendor' && offer.lockedQuest ? ((data.questNames && data.questNames[offer.lockedQuest]) || '') : '',
         crafts: tot.crafts, trades: tot.trades, makes: tot.makes, got: tot.got, spare: by === 'have' ? 0 : tot.makes + tot.got - short,
         cost: by === 'market' && costUnknown ? null : tot.cost, timed: node && Array.isArray(node[3]) && node[3].length ? { hours: node[3], minutes: node[4] } : null,
         from: from, quality: QUALITY[ln.part], job: by === 'craft' ? rec[2] : null, yield: by === 'craft' ? yld : null,
@@ -712,13 +744,14 @@
   // unit]...] (data.sellers), planned: the planned offer's npc, placeOf(npc) the seller's place, visits { place: rows of the plan that go
   // there, not counting this one }. Among the sellers at the planned seller's price, the one in the most visited place; on a tie the
   // planned seller, then the lowest npc id. A planned seller that is not in the list (a quantity that does not divide) stays.
-  L.shownSeller = function (list, planned, placeOf, visits) {
+  // lockOf (optional): npc -> quest id or 0; a locked seller is never shown when the planned one is open (#2479).
+  L.shownSeller = function (list, planned, placeOf, visits, lockOf) {
     var price = null, i;
     for (i = 0; i < (list || []).length; i++) if (list[i][0] === planned) price = list[i][1];
     if (price === null) return planned;
     var best = planned, bestN = (visits && visits[placeOf(planned)]) || 0;
     for (i = 0; i < list.length; i++) {
-      if (list[i][1] !== price || list[i][0] === planned) continue;
+      if (list[i][1] !== price || list[i][0] === planned || (lockOf && lockOf(list[i][0]) && !lockOf(planned))) continue;
       var n = (visits && visits[placeOf(list[i][0])]) || 0;
       if (n > bestN || (n === bestN && best !== planned && list[i][0] < best)) { best = list[i][0]; bestN = n; }
     }

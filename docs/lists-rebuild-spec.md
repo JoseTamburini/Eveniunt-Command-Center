@@ -194,7 +194,7 @@ browser checks in `check.js`. "New" checks take the next free ids; the builder r
 | #40, #39 | already fixed | `replay #40 and #39`, ST-1 |
 | #1119 buy or gather per list | already fixed, per character (owner Q4 of 2026-11-22) | C150, C163, LE-18 |
 | #543 prefer the merchant when cheaper than crafting | partly: merchant first, "Craft it instead". Fix: the opened row shows the merchant price beside the market cost of the materials when all are priced | LE-17, C161; new check in P10 |
-| #2479 ignore tribal vendors | open: the pinned shop file marks no allied-society seller. P4 looks for a marker in Teamcraft's files; found: an "allied society" word on the seller and a list setting; not found: escalate | new test in P4, or the escalation |
+| #2479 ignore tribal vendors | fixed: quest-locked merchants (GilShop.Quest) rank after other ways; rank-only locks are not in the data | `LD-2479`, `LE-2479a` to `LE-2479e` |
 | #2951, #2622 ignore vendor items | already fixed: "I have enough of this" and the order of ways | C163, LE-R18 |
 | KupoTradeMaster (craft or buy per row) | already fixed | C162, C163 |
 | #922, #1196, #2400 slow large lists | fixed while sections were closed; opening all changes this: Q2 and the new 500-item check | C154 restated in P8 |

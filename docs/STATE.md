@@ -222,10 +222,47 @@ Last updated: 2026-11-30.
       still cut on some rows, as before the change.
     - **Not a finding of this change:** `lists-model.test.js` (unchanged here) has a 20-second time limit that Codex's
       slower machine missed (20.0 and 22.8 s), which stops `npm run test:unit` before its later suites there.
-  - **Next steps, in order.** (1) Full `npm run check` and `Checks` green at the new head. (2) Round 2 of the Codex
-    review as a new assignment: confirm F1 to F3 and finish what round 1 left open; give the owner its pointer and
-    return prompts. (3) Rule on its findings, fix, rerun. (4) Ship Request; on `ship`, squash-merge pull request 17 at
-    its head and record it here. (5) Then the Atelier move (A1 to A7).
+  - **Checks green at `6d97e4e`** (2026-12-03); round 2 was dispatched there as a new assignment.
+  - **Codex review, round 2 (`ASG-20261203-lists-rebuild-review-codex-002`, returned 2026-12-04): FAIL, PARTIAL.**
+    Results at `7b9f204` in the private coordination repository. Confirmed: F1 fixed for Your lists and another
+    list (alarm transitions sampled), F2's lower bound and squash control, F3's 1 px case. Coverage still partial on
+    every item (sampled, not exhaustive). Rulings, all accepted:
+    - **R2-1 MAJOR, fixed:** a double click on "Have all" added the shortfall twice (10 needed, 20 saved). The click
+      now aims at what you had plus the shortfall; the queued write sets the stock to the larger of that and the
+      current stock, so a second click changes nothing.
+    - **R2-2 MAJOR, fixed:** a double click on a search result added the item twice and left the search filled; it
+      now goes through the same guard as Add and clears the search after the write.
+    - **R2-3 MAJOR, fixed on the owner's decision (2026-12-04: "fix it now"):** the planner could send a player to a
+      merchant locked behind a quest (Sun Lemon: the Sahagin vendor, quest "Clutch and Kin"); Teamcraft complaint
+      #2479, open since the spec. The game's GilShop sheet names each shop's unlock quest: the data now marks 343
+      locked merchant offers (15 quests); a locked merchant ranks after every other way, the cheapest open seller is
+      planned, and the row says "needs the quest …". Rank-only locks are not in the data. Aldgoat Horn, sold for gil
+      only by a locked merchant, is now planned as a trade (ledger entry added, Teamcraft buys it).
+    - **R2-8, R2-9, R2-10 MAJOR, fixed:** from 701 to 1100 px the header's add form overlapped the navigation (15 px
+      of sideways scroll), a long list name was squeezed to one word a line with the big figure covered, and row facts
+      ran under the stepper. In that width range only: the add form on its own row, the band stacked as on a phone
+      (name up to 3 lines, figure clear, blocks underneath), facts kept in the name column. New check C235 at 701, 768,
+      900, 1024 and 1100, light and dark.
+    - **R2-13 MAJOR, fixed:** a Wanted row's "of N" showed the character-wide need (two lists wanting 5 and 2 both
+      read "of 7"); it now shows the list's own share, the figure its To get row shows.
+    - **R2-4 MINOR, fixed:** two nodes of one item opening in the same tick gave two tones; now one.
+    - **R2-12 MINOR, fixed:** each stock box is named with its item (and quality), not only "I have".
+    - **R2-5, R2-6, R2-7, R2-11 MINOR, fixed:** C232 and C223 check real visibility of each recipe option; C152
+      asserts the remaining 5 again; C160 pairs each state block's role with its word; C172 rejects the other list's
+      crafted bar at any progress. C231's broken copy no longer needs the Loma face (it failed on the reviewer's
+      machine, which lacks it).
+    - New check C236 (double clicks, the Wanted figure, stock-box names, one tone a tick, the locked merchant), each
+      part seen failing on a broken copy. `save.js` and `store.js` remain identical to the base.
+    - C213 adjusted (a consequence of R2-3): the re-planned seed now crafts Steel and Cobalt Ingot, which have two
+      recipes; their opened phone rows show the recipe picker as drawn (craft-pick mock-up) with Made from behind
+      "More for this item", which C213 had not foreseen. It now requires exactly that for a picker row and the old
+      rule for every other row.
+    - Process note: round 2's prompt pointed "round 1's results" at round 2's own directory (an identifier replaced
+      everywhere); Codex found round 1's results on their own branch. Round 3's prompt names both earlier branches.
+  - **Next steps, in order.** (1) Full checks and `Checks` green at the new head. (2) Round 3 of the Codex review as a
+    new assignment (the last follow-up round the owner's request covers): confirm round 2's fixes and complete the
+    remaining coverage; give the owner its pointer and return prompts. (3) Rule, fix, rerun. (4) Ship Request; on
+    `ship`, squash-merge pull request 17 at its head and record it here. (5) Then the Atelier move (A1 to A7).
 
 ## Next
 

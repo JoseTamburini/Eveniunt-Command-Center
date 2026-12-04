@@ -603,8 +603,10 @@
     if (!off || !list || !V.plan.shop) return off && off.npc;
     var own = seller(off.npc).zone, vis = Object.assign({}, visitsOf(V));
     if (own && vis[own] && V.plan.shop.vendor.some(function (k) { return V.plan.lines[k] === ln; })) vis[own]--; // the row's own place does not count for itself
-    return E.shownSeller(list, off.npc, function (n) { return seller(n).zone; }, vis);
+    return E.shownSeller(list, off.npc, function (n) { return seller(n).zone; }, vis, function (n) { return !!(DATA.locked && DATA.locked[n + '|' + ln.item]); });
   }
+  // #2479: a merchant whose shop needs a quest says so, in words (the quest's name from the data)
+  function lockWords(npc, item) { var q = DATA.locked && DATA.locked[npc + '|' + item]; return q ? 'needs the quest ' + esc((DATA.questNames && DATA.questNames[q]) || 'an unlock quest') : ''; }
   function matsOf(V) { return V.mats || (V.mats = E.materialsOf(DATA, V.plan)); }
   // a material that can be had in high quality by crafting or from a merchant (the market's "high quality" is not a way the plan can make)
   function hqAble(V, item) { return canHq(item) && waysOf(V, item, 'hq').some(function (w) { return w !== 'market'; }); }
@@ -925,7 +927,7 @@
     var off = ln.offer; if ((ln.by !== 'vendor' && ln.by !== 'trade') || !off) return '';
     var npc = ln.by === 'vendor' ? shownNpc(V, ln) : off.npc, sl = seller(npc), n = DATA.npcs && DATA.npcs[npc], pos = n && (n[2] > 0 || n[3] > 0), list = (ln.by === 'vendor' && DATA.sellers && DATA.sellers[ln.item]) || [];
     var price = ln.by === 'vendor' ? (off.gives === 1 ? gilFig(off.cur[0][1]) + ' each' : off.gives + ' for ' + gilFig(off.cur[0][1])) : esc(curText(off.cur) + (off.gives === 1 ? ' each' : ' for ' + off.gives)); // V18: the price and the position are figures, as drawn
-    return '<p class="why conn buy"><span class="cn-h">Buy</span> ' + esc(sl.name) + (sl.zone ? ', ' + esc(sl.zone) + (pos ? ' ' + figHtml(+n[2] + ',') + ' ' + figHtml(+n[3]) : '') : '') + ' · ' + price + (list.length > 1 ? ' · ' + (list.length - 1) + ' more seller' + (list.length === 2 ? '' : 's') : '') + '</p>';
+    return '<p class="why conn buy"><span class="cn-h">Buy</span> ' + esc(sl.name) + (sl.zone ? ', ' + esc(sl.zone) + (pos ? ' ' + figHtml(+n[2] + ',') + ' ' + figHtml(+n[3]) : '') : '') + (ln.by === 'vendor' && lockWords(npc, ln.item) ? ' · ' + lockWords(npc, ln.item) : '') + ' · ' + price + (list.length > 1 ? ' · ' + (list.length - 1) + ' more seller' + (list.length === 2 ? '' : 's') : '') + '</p>';
   }
   // ---- time: the countdown is the row's window text (it moves on the 15-second tick); the line at the top of To get; the alarm ----
   var ALARM = { open: {}, fired: [] };
@@ -1017,10 +1019,11 @@
   }
   // on the tick, on every screen of Lists: the alarm of a node that has just opened (any list of the save, SH.watch; the flash only where its row or timed-line entry is on screen), then the timed line
   function alarmTick(now) {
+    var firedNow = {}; // one tone, flash and record per item per tick
     (SH.watch || []).forEach(function (e) {
       var k = wkey(e), w = E.nextWindow(e.hours, e.minutes, now), open = !!(w && w.open), was = ALARM.open[k];
       ALARM.open[k] = open;
-      if (UI.alarms[e.item] && open && was === false) { ALARM.fired.push({ item: e.item, at: now, tone: tone() }); flash(e.item); }
+      if (UI.alarms[e.item] && open && was === false && !firedNow[e.item]) { firedNow[e.item] = 1; ALARM.fired.push({ item: e.item, at: now, tone: tone() }); flash(e.item); }
     });
     var el = main.querySelector('.lists-timed');
     if (el && SH.timed) { var h = timedLineHtml(SH.timed, now); if (h) { var t = document.createElement('div'); t.innerHTML = h; var n2 = t.firstChild; if (n2 && n2.textContent !== el.textContent) el.replaceWith(n2); } }
@@ -1146,7 +1149,8 @@
   function stepperHtml(name, typed, q, btns) {
     var minus = '<button type="button" class="stp" data-act="minus" aria-label="One less ' + esc(name) + '">' + svg(ICO.minus, 14) + '</button>', plus = '<button type="button" class="stp" data-act="plus" aria-label="One more ' + esc(name) + '">' + svg(ICO.plus, 14) + '</button>';
     if (btns) return '<span class="stepper big btns" role="group" aria-label="One more or less">' + minus + plus + '</span>';
-    return '<span class="stepper" role="group" aria-label="I have">' + minus + '<label class="fld"><input type="number" inputmode="numeric" min="0" max="999999" data-f="have" data-q="' + q + '" value="' + typed + '" aria-label="I have"></label>' + plus + '</span>';
+    var nm = 'I have, ' + esc(name) + (q === 'hq' ? ', high quality' : q === 'coll' ? ', collectable' : '');
+    return '<span class="stepper" role="group" aria-label="' + nm + '">' + minus + '<label class="fld"><input type="number" inputmode="numeric" min="0" max="999999" data-f="have" data-q="' + q + '" value="' + typed + '" aria-label="' + nm + '"></label>' + plus + '</span>';
   }
   // U4: "Have", the number box (with minus and plus from 701 px) and "of N" (N is what the row needs); a phone shows the box with "of N" under it
   function haveGroup(name, typed, q, need) { return '<span class="hv"><span class="hv-lab">Have</span>' + stepperHtml(name, typed, q) + '<span class="of">of <span class="ol-fig">' + need + '</span></span></span>'; }
@@ -1240,6 +1244,7 @@
       var sl = seller(shownNpc(V, ln)), g = off.cur[0][1];
       parts.push('<span class="fx-n">' + esc(sl.name) + (sl.zone ? ', ' : '') + '</span>' + esc(sl.zone));
       parts.push(off.gives === 1 ? gilFig(g) + '<span class="fx-e"> each</span>' : off.gives + ' for ' + gilFig(g));
+      if (lockWords(shownNpc(V, ln), ln.item)) parts.push(lockWords(shownNpc(V, ln), ln.item));
     } else if (ln.by === 'trade' && off) parts.push(esc(curText(off.cur)) + (off.gives === 1 ? ' each' : ' for ' + off.gives));
     else if (cs) {
       var s = cs.spot, pos = s[4] > 0 || s[5] > 0;
@@ -1895,7 +1900,7 @@
     var link = (picker ? recipeLink(t.item, rk) : '') + (ready && !t.done ? (picker ? '<span class="lsep"> · </span>' : '') + flink('Mark done', 'done') : '');
     return rowHtml({ cls: 'wanted-row' + (t.done ? ' done' : '') + (ready && !t.done ? ' wready' : ''), attrs: ' data-key="' + esc(key) + '" data-item="' + t.item + '" data-q="' + q + '" data-owner="' + esc(owner) + '"', role: t.done || ready ? 'ol-r-slab' : 'ol-r-out', rk: rk, word: t.done ? 'Done' : ready ? 'Ready' : 'To do',
       name: name, upd: updTag('w|' + key), l2: l2, link: link, done: t.done, outline: false, st: t.done ? 'done' : '', p: !t.done && t.make && t.crafted > 0 && t.qty > 0 ? t.crafted / t.qty : null,
-      mid: t.done ? '' : mp ? progHtml(mp) : haveGroup(name, typed, q, ln ? ln.need : t.qty),
+      mid: t.done ? '' : mp ? progHtml(mp) : haveGroup(name, typed, q, ln ? ((V.sums && V.sums[ln.key]) || (V.sumsAll || (V.sumsAll = sumShares(plan, V.ids, null)))[ln.key] || ln).need : t.qty), // R2-13: this list's own share, the figure its To get row shows (not the owner-wide line)
       drawer: function () {
         var left = '';
         if (shown) left += reasonOf(V, ln, null);
@@ -2146,8 +2151,10 @@
       }
       case 'showall': SH.view.all[uiKey() + '|' + b.getAttribute('data-sec')] = true; render(); break;
       case 'add': {
+        if (SH.adding) break;
         var qty = addN.value || '1', item = +b.getAttribute('data-item'), rid = recipesOf(item)[0] || 0;
-        act(function (s) { return labeled(S.addTarget(s, listId, { item: item, recipe: rid, qty: qty }, CTX()), 'Added ' + itemName(item)); });
+        SH.adding = true;
+        act(function (s) { return labeled(S.addTarget(s, listId, { item: item, recipe: rid, qty: qty }, CTX()), 'Added ' + itemName(item)); }, { after: function () { SH.view.search = ''; } }).then(function () { SH.adding = false; }, function () { SH.adding = false; });
         break;
       }
       case 'addstep': { var sn = main.querySelector('[data-f=stepname]').value, dk = draftKey('stepname'); act(function (s) { return S.addStep(s, listId, sn, CTX()); }, { after: function () { delete SH.drafts[dk]; } }); break; }
@@ -2155,7 +2162,12 @@
       case 'ask-remove': SH.view.confirm = r.key; render(); break;
       case 'remove': SH.view.confirm = null; act(function (s) { return labeled(S.removeTarget(s, r.list, r.tid), 'Removed ' + itemName(r.item)); }); break;
       case 'minus': case 'plus': act(function (s) { return labeled(S.adjustHave(s, c.owner, c.item, c.q, a === 'plus' ? 1 : -1), 'Changed what you have of ' + itemName(c.item)); }, { item: c.item }); break;
-      case 'haveall': { var n = +b.getAttribute('data-n') || 0; act(function (s) { return labeled(S.adjustHave(s, c.owner, c.item, c.q, n), 'Had all of ' + itemName(c.item)); }, { item: c.item }); break; }
+      case 'haveall': {
+        // idempotent: the target is the stock shown now plus the shortfall drawn; a second click while the first is queued only asks for the same target
+        var n = +b.getAttribute('data-n') || 0, hv0 = sec().have[c.owner + '.' + c.item], target = ((hv0 && hv0[c.q]) || 0) + n;
+        act(function (s) { var hv = s.have && s.have[c.owner + '.' + c.item], cur = (hv && hv[c.q]) || 0; return labeled(S.setHave(s, c.owner, c.item, c.q, Math.max(cur, target)), 'Had all of ' + itemName(c.item)); }, { item: c.item });
+        break;
+      }
       case 'setway': { var by = b.getAttribute('data-by'); act(function (s) { return labeled(S.setWay(s, c.owner, c.item, { by: by, offer: null }), 'Chose how to get ' + itemName(c.item)); }); break; }
       case 'ask-bought': SH.view.bought = c.lk ? 'L|' + c.lk : c.key; SH.view.mode = b.getAttribute('data-mode') || 'bought'; render(); var bn = main.querySelector('[data-f=boughtn]'); if (bn) { bn.focus(); bn.select(); } break;
       case 'cancel-bought': SH.view.bought = null; render(); break;

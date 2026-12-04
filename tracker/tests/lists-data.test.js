@@ -47,6 +47,8 @@ function writeCache(dir, o) {
   const w = (f, t) => fs.writeFileSync(path.join(dir, f), t);
   w(DM + '/Item.csv', csv(ITEM_HEAD, ITEMS.map(([id, name]) => ({ '#': id, Name: name, IsUntradable: 'False', CanBeHq: 'True', AlwaysCollectable: 'False', PriceMid: 5, ItemSearchCategory: id === 1 || id === 14 ? 0 : 1 }))));
   // made-up master book, company-craft sheets (R1): one submarine part (Gadget, 2 phases) and one airship part (Nail, 1 phase)
+  w(DM + '/GilShop.csv', csv(['#', 'Name', 'Quest'], o.gilshops || []));
+  w(DM + '/Quest.csv', csv(['#', 'Name'], o.quests || []));
   w(DM + '/SecretRecipeBook.csv', csv(['#', 'Name', 'Item'], o.books || [{ '#': 1, Name: 'Master Test I', Item: 13 }]));
   const C = o.company || {};
   w(DM + '/CompanyCraftSequence.csv', csv(['#', 'ResultItem', 'Category', 'CompanyCraftPart[0]', 'CompanyCraftPart[1]'], C.seq || [
@@ -104,7 +106,7 @@ const SHOPS = () => [
 function tmp() { return fs.mkdtempSync(path.join(os.tmpdir(), 'lists-data-test-')); }
 function run(cache, out, recipes, proj) {
   const p = proj || [0, 0];  // the made-up cache has no 40 submarine and 28 airship parts: the expected counts are given
-  return spawnSync('python3', ['-I', TOOL, '--cache', cache, '--out', out, '--expect-recipes', String(recipes), '--expect-submarine', String(p[0]), '--expect-airship', String(p[1])], { encoding: 'utf8' });
+  return spawnSync('python3', ['-I', TOOL, '--cache', cache, '--out', out, '--expect-recipes', String(recipes), '--expect-submarine', String(p[0]), '--expect-airship', String(p[1]), '--expect-locked', '0,2000'], { encoding: 'utf8' });
 }
 
 // ---------------------------------------------------------------- the committed file
@@ -783,4 +785,18 @@ test('LD-33 aetheryte positions (P11): quoted from Teamcraft aetherytes.json at 
   assert.ok(zones.has('Azys Lla') && zones.has('The Sea of Clouds'));
   const src = fs.readFileSync(path.join(__dirname, '..', 'data', 'SOURCES.md'), 'utf8');
   assert.ok(src.includes('`aetherytePos`'), 'SOURCES.md records the table');
+});
+
+// #2479 (2026-12-04): quest-locked merchants come from GilShop.Quest
+test('LD-2479 locked marks the seller offers whose shops need a quest; the Sahagin vendor of Sun Lemon needs quest 66911', () => {
+  assert.equal(D.locked['1008907|4811'], 66911);
+  assert.equal(D.questNames['66911'], 'Clutch and Kin');
+  const keys = Object.keys(D.locked);
+  assert.ok(keys.length >= 50 && keys.length <= 2000, 'locked count ' + keys.length + ' is within the stop rule');
+  for (const k of keys) {
+    const [npc, item] = k.split('|').map(Number);
+    assert.ok((D.sellers[item] || []).some((s) => s[0] === npc), k + ' is a kept seller');
+    assert.ok(D.questNames[D.locked[k]], k + ' has a quest name');
+  }
+  assert.ok(Object.keys(D.questNames).every((q) => keys.some((k) => D.locked[k] === +q)));
 });

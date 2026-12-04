@@ -618,3 +618,50 @@ test('LE-Q6 an item with reduction sources and no node is planned as gathering, 
   const d2 = clone(D); const gi = Object.keys(D.gather)[0]; d2.sources = { [gi]: { reduce: [100] } };
   assert.deepEqual(line(plan([list('A', [T('a', +gi, 1)])], {}, d2), +gi).node, line(plan([list('A', [T('a', +gi, 1)])]), +gi).node);
 });
+
+// #2479 (owner, 2026-12-04): a merchant locked behind a quest ranks after every other way (GilShop.Quest in data.locked)
+function lockedData() {
+  const d = clone(D);
+  d.gather[191] = [0, 1, 'Test Meadow', 0, 0];
+  d.items[191] = ['Lemon', 1, 28]; d.trades[191] = [[1, [[1, 28]], 0, 0, 5191]];
+  d.items[190] = ['Locked Only', 0, 30]; d.trades[190] = [[1, [[1, 30]], 0, 0, 5190]];
+  d.sellers = { 101: [[5101, 50]], 190: [[5190, 30]], 191: [[5191, 28]] };
+  d.locked = { '5101|101': 777, '5190|190': 888, '5191|191': 777 };
+  d.questNames = { 777: 'Test Quest', 888: 'Other Quest' };
+  return d;
+}
+test('LE-2479a a locked merchant ranks after gathering and the market; the open way is planned', () => {
+  const d = lockedData(), l = line(plan([list('A', [T('a', 191, 3)])], {}, d), 191);
+  assert.deepEqual([l.by, l.lockedQuest], ['gather', 0]);
+  delete d.gather[191];
+  assert.equal(line(plan([list('A', [T('a', 191, 3)])], {}, d), 191).by, 'market');
+  assert.equal(line(plan([list('A', [T('a', 101, 3)])], {}, d), 101).by, 'craft', 'item 101 has a recipe: the craft ranks before the locked merchant');
+  assert.equal(line(plan([list('A', [T('a', 101, 3)])], {}, D), 101).by, 'vendor', 'without the lock table the vendor still comes first');
+});
+test('LE-2479b an item whose only way is a locked merchant stays bought and carries the quest', () => {
+  const l = line(plan([list('A', [T('a', 190, 2)])], {}, lockedData()), 190);
+  assert.deepEqual([l.by, l.lockedQuest, l.lockedQuestName, l.offer.lockedQuest, l.trades], ['vendor', 888, 'Other Quest', 888, 2]);
+});
+test('LE-2479c with one locked and one open seller the cheapest open seller is planned', () => {
+  const d = lockedData();
+  d.sellers[101] = [[5101, 50], [5102, 50]];
+  const l = line(plan([list('A', [T('a', 101, 1)])], { ways: { 101: { by: 'vendor' } } }, d), 101);
+  assert.deepEqual([l.by, l.offer.npc, l.lockedQuest], ['vendor', 5102, 0]);
+  assert.deepEqual(L.sellersFor(d, 101), [[5101, 50, 777], [5102, 50, 0]]);
+  // an open seller at a higher price still beats a locked cheaper one
+  const e = lockedData();
+  e.trades[101] = [[1, [[1, 50]], 0, 0, 5101], [1, [[1, 80]], 0, 0, 5103]]; e.sellers[101] = [[5101, 50], [5103, 80]];
+  const m = line(plan([list('A', [T('a', 101, 1)])], {}, e), 101);
+  assert.deepEqual([m.by, m.offer.npc, m.cost], ['vendor', 5103, 80]);
+});
+test('LE-2479d the player\'s explicit buy choice keeps the locked vendor and shows the quest', () => {
+  const d = lockedData(), l = line(plan([list('A', [T('a', 101, 3)])], { ways: { 101: { by: 'vendor' } } }, d), 101);
+  assert.deepEqual([l.by, l.why, l.lockedQuest, l.lockedQuestName], ['vendor', 'chosen', 777, 'Test Quest']);
+});
+test('LE-2479e real data: Sun Lemon (only the Sahagin vendor sells it, behind a quest) is planned as gathering', () => {
+  const R = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'lists.json'), 'utf8'));
+  const l = line(L.plan(R, inp([list('A', [T('a', 4811, 3)])])), 4811);
+  assert.deepEqual([l.by, l.lockedQuest], ['gather', 0]);
+  const v = line(L.plan(R, inp([list('A', [T('a', 4811, 3)])], { ways: { 4811: { by: 'vendor' } } })), 4811);
+  assert.deepEqual([v.by, v.lockedQuest, v.lockedQuestName], ['vendor', 66911, 'Clutch and Kin']);
+});
