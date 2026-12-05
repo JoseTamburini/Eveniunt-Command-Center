@@ -367,7 +367,10 @@
       if (res.capped) SH.note = SH.note ? SH.note + ' ' + S.lines.capped : S.lines.capped; // a count was kept at 999,999
       render();
     }, function (e) {
-      if (job.o.rebase && attempt < 3 && e && /another tab since/.test(e.message)) return refresh().then(function () { return doJob(job, attempt + 1); }, function () { return null; }); // a relative stock change: worked out again on the newest saved copy
+      if (job.o.rebase && attempt < 3 && e && /another tab since/.test(e.message)) return refresh().then(function () { return doJob(job, attempt + 1); }, function () { return refused(e); }); // a relative stock change: worked out again on the newest saved copy; if the newest copy cannot be read, the refusal below says so (review R4-2: never dropped silently)
+      return refused(e);
+    });
+    function refused(e) {
       // A refused write: show the saved copy again and say so; edits waiting behind it were made on the old copy and are dropped.
       SH.queue.length = 0;
       var elsewhere = !!(e && /on another device or in another tab/.test(e.message)); // the store's refusals (LI1 to LI5) all say so
@@ -380,7 +383,7 @@
         SH.problem = 'The saved data could not be reloaded after a refused save; reload the page to continue.';
         SH.note = 'Not saved on this device: ' + (e && e.message) + ' ' + SH.problem; render();
       });
-    });
+    }
   }
   // No Undo for the two actions on a "Restored list": the save refuses a write that makes a wanted item without its list again (LI2), so an Undo would only be refused.
   function noUndo(res) { if (res && res.entry) dropEntry(res.entry); }
@@ -2116,6 +2119,7 @@
       case 'log-cancel': SH.view.log = null; render(); break;
       case 'log-char': SH.view.log.char = b.getAttribute('data-char'); render(); break;
       case 'log-create': {
+        if (SH.forming) break; // review R4-1: checked before the edit is queued, as the other create actions do
         var LV = SH.view.log, ids = logCounts(LV.char, LV.job, LV.page).missing, lch = LV.char;
         once(act(logCreate(lch, LV.job, LV.page, ids), { after: function (x) { SH.view.log = null; if (x.id) openList(x.id); SH.view.tab = 'craft'; } }));
         break;

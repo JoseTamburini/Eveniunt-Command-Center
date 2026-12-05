@@ -8981,10 +8981,12 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         const tr = page.locator('.get-row[data-item="' + coke + '"]'); await lMore(tr);
         const trText = (await tr.locator('.drawer').textContent()).replace(/\s+/g, ' ');
         seen.trade = trText.slice(0, 300);
-        const tradeOk = (t) => /(Chosen trade: [^:]+: .+ for 2 Coke|Buy [^·]+ · .+ each)/.test(t) && /Coke/.test(t) && /\b2\b/.test(t); // the drawer names the selected item and its amount (2 Coke)
-        ck.tradeEndsWithItem = tradeOk(trText);
-        await tr.locator('.drawer').evaluate((e) => { e.textContent = 'Buy Unrelated Merchant · 1 wrong currency each'; }); // a broken copy: the drawer text replaced
-        const brokenTr = (await tr.locator('.drawer').textContent()).replace(/\s+/g, ' ');
+        // the Buy line of Coke's own row is the chosen trade: its seller, what it asks and how many Coke it gives (review R4-3: one sentence, not words anywhere in the drawer)
+        const buyLine = async () => ((await tr.locator('.drawer .conn.buy').first().textContent()) || '').replace(/\s+/g, ' ').trim();
+        const tradeOk = (t) => /^Buy [^·]+ · 1 Ixali Oaknot for 2$/.test(t);
+        seen.buyLine = await buyLine(); ck.tradeEndsWithItem = tradeOk(seen.buyLine);
+        await tr.locator('.drawer .conn.buy').first().evaluate((e) => { e.textContent = 'Buy Unrelated Merchant · 1 wrong currency each. Need 2 items. Coke is unavailable.'; }); // a broken copy (the reviewer's counterexample): the Buy line replaced by unrelated words holding "2" and "Coke"
+        const brokenTr = await buyLine();
         ck.tradeEndsWithItemSeenFailing = brokenTr.includes('Unrelated') && tradeOk(brokenTr) === false;
         errs.push(...real(errors));
         await page.context().close();
@@ -11908,7 +11910,8 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         nolock: [['{ DATA = d; }', '{ d.locked = {}; DATA = d; }']],
         nowords: [["return q ? 'needs the quest '", "return false ? 'needs the quest '"]],
         pickname: [[` aria-label="' + esc(n + ' recipes for ' + itemName(item)) + '"`, '']],
-        once: [['SH.forming = true; var done', 'var done']]
+        once: [['SH.forming = true; var done', 'var done']],
+        logguard: [["        if (SH.forming) break; // review R4-1: checked before the edit is queued, as the other create actions do\n", '']]
       };
       const open = async (vp, broken, clock) => {
         const c = await context({ serviceWorkers: 'block', viewport: vp });
@@ -12048,9 +12051,22 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         ck['doubleCreateOnce' + tag] = d.lists === 1 && d.lists2 === 1 && d.steps === 1;
         ck['doubleCreateSeenFailing' + tag] = d2.lists2 === 2 && d2.steps === 2;
       }
+      // (i) review R4-1: a rapid double click on Create on the crafting-log screen makes one list, also after a reload
+      const logTwice = async (broken) => {
+        const c = await open({ width: 1440, height: 1000 }, broken), page = c.page;
+        await lSeedTracker(page, { ticks: { c1: {}, c2: {} }, excl: { c1: {}, c2: {} }, vals: { c1: {}, c2: {} }, avail: {}, settings: {} });
+        const first = await page.evaluate(() => window.__lists.data().log[0][0][1][0]);
+        await page.goto('about:blank'); await page.goto(ROOT5 + 'lists/#from=0.' + first + '&char=c1'); await lReady(page); await page.waitForSelector('.log-screen');
+        await page.locator('[data-act=log-create]').dblclick({ delay: 0 }); await lSettle(page); await page.waitForTimeout(400);
+        const count = () => page.evaluate(async () => { const d = CC.checkDoc((await CC.read()).raw), ls = Object.values((d.modules.lists || {}).lists || {}); return ls.filter((l) => /Level 1-5/.test(l.name)).length; });
+        const n = await count(); await page.reload(); await lReady(page); const n2 = await count();
+        errs.push(...real(c.errors)); await c.ctx.close(); return { n, n2 };
+      };
+      { const l1 = await logTwice(), l2 = await logTwice('logguard'); seen.i = [l1, l2];
+        ck.logCreateOnce = l1.n === 1 && l1.n2 === 1; ck.logCreateSeenFailing = l2.n === 2 && l2.n2 === 2; }
       ck.patched = Object.keys(BROKEN).every((k) => seen['patched_' + k] >= 1);
       ck.noErrors = errs.length === 0;
-      record('C236', 'Lists, review round 2 (real data, 1,440 and 360 px): a double-click on Have all leaves the stock at the need (also after a reload), a double-click on a search result adds one target and empties the search, two lists of one character wanting 5 and 2 of an item show of 5 and of 2 on their Wanted rows (also after a reload), two stock boxes have different names holding their item names, and two watch entries of one item opening together give one fired record; each is seen failing on a copy of the page with the old code put back',
+      record('C236', 'Lists, review round 2 (real data, 1,440 and 360 px): a double-click on Have all leaves the stock at the need (also after a reload), a double-click on a search result adds one target and empties the search, two lists of one character wanting 5 and 2 of an item show of 5 and of 2 on their Wanted rows (also after a reload), two stock boxes have different names holding their item names, and two watch entries of one item opening together give one fired record; a rapid double click on Create on the crafting-log screen makes one list (also after a reload); each is seen failing on a copy of the page with the old code put back',
         Object.values(ck).every(Boolean), { ck, seen, errors: errs });
       void server;
     });
@@ -12065,7 +12081,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       const idOf = (n) => +Object.keys(LD.items).filter((i) => LD.items[i][0] === n)[0];
       const ORE = idOf('Darksteel Ore'), SUNG = idOf('Sungilt Aethersand'), MULTI = 5061, VP = { width: 1440, height: 1000 };
       ck.picked = ORE > 0 && SUNG > 0;
-      const BROKEN = { dojob: [['if (!isUndo && !job.o.typed) {', 'if (false) {'], ['attempt < 3', 'attempt < 0']] };
+      const BROKEN = { dojob: [['if (!isUndo && !job.o.typed) {', 'if (false) {'], ['attempt < 3', 'attempt < 0']], retryread: [['function () { return refused(e); }', 'function () { return null; }']] };
       const open = async (broken) => {
         const c = await context({ serviceWorkers: 'block', viewport: VP });
         await c.ctx.route('https://universalis.app/**', (r) => { const pid = new URL(r.request().url()).pathname.split('/').pop().split(','), items = {}; pid.forEach((id) => { items[id] = { itemID: +id, listings: [{ pricePerUnit: 100, worldName: 'Test' }], averagePrice: 100 }; }); r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(pid.length === 1 ? items[pid[0]] : { items }) }); });
@@ -12143,9 +12159,34 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
           await p11Open(c.a, ORE); await p11Open(c.b, ORE);
         }
         seen.e = got; ck.simultaneous = ok; errs.push(...real(c.errors)); await c.ctx.close(); }
-      ck.patched = seen.patched_dojob >= 1;
+      // (f) a refused plus in a stale tab whose re-read of the save then fails is not dropped silently: with one failing read the refusal note shows and the box shows the saved 4; with every read failing the page says the data could not be reloaded; (g) a second plus queued behind it is not lost silently
+      const armRead = (pg, always) => pg.evaluate((al) => { if (!window.__origRead) window.__origRead = CC.read; let armed = true; CC.read = function () { if (armed) { if (!al) armed = false; return Promise.reject(new Error('read failed (check)')); } return window.__origRead.apply(this, arguments); }; }, !!always);
+      const disarmRead = (pg) => pg.evaluate(() => { if (window.__origRead) CC.read = window.__origRead; });
+      const boxOre = async (pg) => (await pg.locator('.get-row[data-item="' + ORE + '"] input[data-f=have]:visible').first().inputValue());
+      const bodyText = (pg) => pg.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
+      const retryRead = async (broken, mode) => {
+        const c = await open(broken); await seedOre(c); await hold(c.a, true); await hold(c.b, true);
+        await step(c.a, 'plus'); const first = await stockOf(c.a);
+        await armRead(c.b, mode === 'always');
+        if (mode === 'two') { await c.b.evaluate((i) => { const b = document.querySelector('.get-row[data-item="' + i + '"] [data-act=plus]'); b.click(); b.click(); }, ORE); await lSettle(c.b).catch(() => {}); }
+        else { const li = await p11Open(c.b, ORE); await li.locator('[data-act=plus]:visible').first().click(); await lSettle(c.b).catch(() => {}); }
+        await c.b.waitForTimeout(400);
+        const out = { first, note: (await lNote(c.b)).slice(0, 200), text: (await bodyText(c.b)).includes('could not be reloaded after a refused save'), undo: await c.b.locator('[data-act=undo][data-i="0"]').count() };
+        await disarmRead(c.b); out.saved = await stockOf(c.a);
+        if (mode === 'once') out.box = await boxOre(c.b).catch(() => null);
+        await c.b.reload(); await lReady(c.b); out.after = await stockOf(c.b);
+        errs.push(...real(c.errors)); await c.ctx.close(); return out;
+      };
+      { const f1 = await retryRead(null, 'once'), f1b = await retryRead('retryread', 'once'), f2 = await retryRead(null, 'always'), f2b = await retryRead('retryread', 'always'), g1 = await retryRead(null, 'two'), g1b = await retryRead('retryread', 'two'); seen.f = [f1, f1b, f2, f2b]; seen.g = [g1, g1b];
+        ck.retryReadNote = f1.first === 4 && f1.note.includes('Not saved on this device') && f1.box === '4' && f1.undo === 0 && f1.saved === 4 && f1.after === 4;
+        ck.retryReadSeenFailing = !f1b.note.includes('Not saved on this device') && f1b.undo === 0;
+        ck.retryReadAlwaysProblem = f2.text === true && f2.note.includes('Not saved on this device') && f2.saved === 4 && f2.after === 4;
+        ck.retryReadAlwaysSeenFailing = f2b.text === false && !f2b.note.includes('Not saved on this device');
+        ck.queuedBehindNotLost = g1.note.includes('Not saved on this device') && g1.saved === 4 && g1.after === 4;
+        ck.queuedBehindSeenFailing = !g1b.note.includes('Not saved on this device'); }
+      ck.patched = seen.patched_dojob >= 1 && seen.patched_retryread >= 1;
       ck.noErrors = errs.length === 0;
-      record('C237', 'Lists, review round 3 (R3-2; real data, 1,440 px, two pages of one save, one held stale): plus once in each stale tab saves 5 from 3 and minus once in each saves 1; Undo in the second tab goes back one step from its own write, never to the start; after Undo 4 to 3 a stale tab\'s plus saves 4; a stale duplicate Mark done, Trade instead, recipe choice and Remove list is refused with the "changed on another device or in another tab since" note, offers no Undo and leaves the first tab\'s change saved after a reload; two simultaneous plus clicks save 5, ten times; each is seen failing on a copy with the old code put back',
+      record('C237', 'Lists, review round 3 (R3-2; real data, 1,440 px, two pages of one save, one held stale): plus once in each stale tab saves 5 from 3 and minus once in each saves 1; Undo in the second tab goes back one step from its own write, never to the start; after Undo 4 to 3 a stale tab\'s plus saves 4; a stale duplicate Mark done, Trade instead, recipe choice and Remove list is refused with the "changed on another device or in another tab since" note, offers no Undo and leaves the first tab\'s change saved after a reload; two simultaneous plus clicks save 5, ten times; (review round 4, R4-2) a refused plus in a stale tab whose re-read then fails shows the "Not saved on this device" note (one failing read: the box shows the saved 4, no Undo, 4 after a reload; every read failing: the page says the data could not be reloaded) and a second plus queued behind it is not lost silently; each is seen failing on a copy with the old code put back',
         Object.values(ck).every(Boolean), { ck, seen, errors: errs });
       void server;
     });

@@ -281,9 +281,25 @@ Last updated: 2026-11-30.
       requires the trade's item and amount again.
   - **Owner decision (2026-12-05):** one more, focused Codex round on these fixes, then the Ship Request (the
     original request's three review rounds were used).
-  - **Next steps, in order.** (1) Full checks and `Checks` green at the new head. (2) Round 4 (focused) as a new
-    assignment; give the owner its pointer and return prompts. (3) Rule, fix, rerun. (4) Ship Request; on `ship`,
-    squash-merge pull request 17 at its head and record it here. (5) Then the Atelier move (A1 to A7).
+  - **Checks green at `0ee94e8`** (2026-12-05); round 4 was dispatched there.
+  - **Codex review, round 4, focused (`ASG-20261205-lists-rebuild-review-codex-004`, returned 2026-12-05): FAIL,
+    PARTIAL.** Results at `42369ff` in the private coordination repository. Confirmed: both tabs' plus and minus
+    saved (5 and 1 from 3, ten races 5), a stale Undo refused, stale duplicates refused with the note and no Undo,
+    stale removal of a changed item refused; tablet-width rows complete (every closed row within 64 px, no overlap,
+    1440 and 360 unchanged in measured geometry); four of five create guards; recipe names. Rulings, all accepted:
+    - **R4-2 MAJOR, fixed:** when the two-tab retry could not read the newest copy (an injected read failure), the
+      plus was dropped with no note and the page kept the old figure, and edits queued behind it were lost too. That
+      path now takes the existing refused-save recovery: the note "Not saved on this device", the saved copy shown,
+      or, if the save cannot be read at all, the request to reload.
+    - **R4-1 MINOR, fixed:** Create from the crafting log checked its double-click guard after queueing; now before.
+    - **R4-3 MINOR, fixed:** C194 reads the Buy line of Coke's row alone and requires the chosen trade ("1 Ixali
+      Oaknot for 2"); the reviewer's counterexample fails it.
+    - Recorded, not asserted by the reviewer: in an unheld race a done toggle flipped back and a list removal went
+      through after another tab changed its item; the event order was not established (the held-stale versions of
+      both are refused).
+  - **Next steps, in order.** (1) Full checks and `Checks` green at the new head. (2) Ship Request to the owner (the
+    round-4 fixes were checked by Claude only). (3) On `ship`, squash-merge pull request 17 at its head and record it
+    here. (4) Then the Atelier move (A1 to A7).
 
 ## Next
 
