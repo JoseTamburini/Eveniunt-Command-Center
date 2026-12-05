@@ -8981,7 +8981,11 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         const tr = page.locator('.get-row[data-item="' + coke + '"]'); await lMore(tr);
         const trText = (await tr.locator('.drawer').textContent()).replace(/\s+/g, ' ');
         seen.trade = trText.slice(0, 300);
-        ck.tradeEndsWithItem = /(Chosen trade: [^:]+: .+ for \d+ Coke|Buy [^·]+ · .+ (each|for \d+))/.test(trText); // batch B: the sentence "Traded by ..." is the opened row's Buy line ("seller, zone · price each"); a list of other offers still ends with the item
+        const tradeOk = (t) => /(Chosen trade: [^:]+: .+ for 2 Coke|Buy [^·]+ · .+ each)/.test(t) && /Coke/.test(t) && /\b2\b/.test(t); // the drawer names the selected item and its amount (2 Coke)
+        ck.tradeEndsWithItem = tradeOk(trText);
+        await tr.locator('.drawer').evaluate((e) => { e.textContent = 'Buy Unrelated Merchant · 1 wrong currency each'; }); // a broken copy: the drawer text replaced
+        const brokenTr = (await tr.locator('.drawer').textContent()).replace(/\s+/g, ' ');
+        ck.tradeEndsWithItemSeenFailing = brokenTr.includes('Unrelated') && tradeOk(brokenTr) === false;
         errs.push(...real(errors));
         await page.context().close();
       }
@@ -11422,6 +11426,9 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
     //    line given back the face's own line height (what the shipped CSS did; its 64.5 px content rounded into a cut on the runner) must fail the same predicate. Heights per view and face are kept in the evidence. ──
     await guard('C231', async () => {
       const server = await start(PORT5), ck = {}, seen = {}, errs = [], heights = {};
+      // is the named face really installed? a face the browser cannot resolve falls back, so its text measures like the fallback alone (in both a monospace and a serif fallback)
+      const lomaInstalled = (name) => { const w = (font, t) => { const sp = document.createElement('span'); sp.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;font-size:72px;font-family:' + font; sp.textContent = t; document.body.appendChild(sp); const r = sp.getBoundingClientRect().width; sp.remove(); return r; }; const t = 'mmmmmmmmmmlli0Oกขฟหกดเ'; return w('"' + name + '", monospace', t) !== w('monospace', t) || w('"' + name + '", serif', t) !== w('serif', t); };
+      { const cd = await context({ serviceWorkers: 'block' }), pd = await cd.ctx.newPage(); await pd.goto(ROOT5 + 'lists/'); await lReady(pd); seen.lomaDetectorSaysAbsentForMissing = (await pd.evaluate(lomaInstalled, 'NoSuchFace123')) === false; ck.lomaDetectorSaysAbsentForMissing = seen.lomaDetectorSaysAbsentForMissing; await cd.ctx.close(); }
       const probe = (page) => page.evaluate(() => {
         const rows = [...document.querySelectorAll('.lists-main .lr:not(.open)')].filter((r) => r.offsetParent !== null), bad = [], hs = [];
         rows.forEach((r) => {
@@ -11440,7 +11447,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
           await page.waitForTimeout(250); await page.evaluate(() => window.scrollTo(0, 0));
           const r = await probe(page); per[view] = r; ck[faces + ' ' + view] = r.n >= 3 && r.nBad === 0;
           if (faces === 'loma' && view === 'get') { // an extra case, only where the Thai face Loma is installed (the hosted runner has it); the face-independent control is the 'real' one below
-            seen.lomaAvailable = await page.evaluate(() => document.fonts.check('12px Loma'));
+            seen.lomaAvailable = await page.evaluate(lomaInstalled, 'Loma'); // a really installed face (document.fonts.check is true for any name)
             if (seen.lomaAvailable) { const bl = await page.addStyleTag({ content: '.lr .hv .of { contain: none !important; }' }); await page.waitForTimeout(150); seen.brokenContainLoma = (await probe(page)).nBad > 0; await bl.evaluate((n) => n.remove()); }
           }
           if (faces === 'real' && view === 'get') { // face-independent: a forced taller line box with the containment removed cuts a row whatever faces are installed
@@ -11759,7 +11766,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       const server = await start(PORT5), ck = {}, seen = {}, errs = [], det = {};
       const idOf = (n) => +Object.keys(LD.items).filter((i) => LD.items[i][0] === n)[0];
       const NAME = 'A very long list name to test wrapping and the complete sett';
-      const items = [['Sun Lemon', 6], ['Darksteel Ore', 36], ['Darksteel Nugget', 12], ["Paladin's Mighty Levin Arms", 1]].map((x) => [idOf(x[0]), x[1]]);
+      const items = [['Sun Lemon', 6], ['Darksteel Ore', 36], ['Darksteel Nugget', 12], ["Paladin's Mighty Levin Arms", 1], ['Ancient Lumber', 4], ['Wolfram Ingot', 3], ['Petrified Orb', 2], ['Oriental Striking Dummy', 1], ['Tier 4 Aquarium', 1], ['Straight Stepping Stumps', 2]].map((x) => [idOf(x[0]), x[1]]);
       ck.picked = items.every((i) => i[0] > 0) && NAME.length === 60;
       const sunId = idOf('Sun Lemon');
       const mHead = (page) => page.evaluate((() => {
@@ -11805,15 +11812,34 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         });
         return { n, bad: bad.slice(0, 3), nBad: bad.length };
       }));
+      const mClosed = (page) => page.evaluate((() => { // R3-1: every closed row at most 64 px, its facts meeting no state block, stepper, button or chevron, nothing cut off inside it
+        const rects = (el) => { const r = document.createRange(); r.selectNodeContents(el); return [...r.getClientRects()].filter((q) => q.width > 0.5 && q.height > 0.5); };
+        const hit = (a, b) => a.left < b.right - 0.5 && a.right > b.left + 0.5 && a.top < b.bottom - 0.5 && a.bottom > b.top + 0.5;
+        const fmt = (q) => [q.left, q.top, q.right, q.bottom].map(Math.round).join(',');
+        const tall = [], bad = [], over = []; let n = 0, maxH = 0, maxName = '';
+        document.querySelectorAll('.lines li').forEach((li) => {
+          const lr = li.querySelector('.lr'), btn = li.querySelector('[data-act=row]'); if (!lr || !btn || btn.getAttribute('aria-expanded') !== 'false' || !lr.getClientRects().length) return;
+          const who = lr.querySelector('.who'); if (!who) return; n++;
+          const name = (li.querySelector('.nm') || li).textContent.trim().slice(0, 22), h = Math.round(li.getBoundingClientRect().height);
+          if (h > maxH) { maxH = h; maxName = name; } if (h > 64) tall.push(name + ' ' + h);
+          if (lr.scrollHeight > lr.clientHeight || li.scrollHeight > li.clientHeight) over.push(name);
+          const ctl = [...lr.querySelectorAll(':scope > .ol-sb, :scope > .st-col, :scope > .rowbtn, .stepper, .hv, button, .lchev')].filter((e) => { const q = e.getBoundingClientRect(); return q.width > 0 && q.height > 0 && getComputedStyle(e).visibility !== 'hidden' && !(q.left <= who.getBoundingClientRect().left && q.right >= who.getBoundingClientRect().right); });
+          const facts = [...who.querySelectorAll('.l2, .l3')].filter((e) => e.getClientRects().length);
+          const clip = (f, q) => { let r = { left: q.left, right: q.right, top: q.top, bottom: q.bottom }; for (let k = f; k && k !== li; k = k.parentElement) { if (getComputedStyle(k).overflow === 'visible') continue; const b = k.getBoundingClientRect(); r = { left: Math.max(r.left, b.left), right: Math.min(r.right, b.right), top: Math.max(r.top, b.top), bottom: Math.min(r.bottom, b.bottom) }; } return r; };
+          facts.forEach((f) => rects(f).map((q) => clip(f, q)).filter((q) => q.right > q.left && q.bottom > q.top).forEach((q) => ctl.forEach((e) => { if (!who.contains(e) || e.classList.contains('lchev')) if (hit(q, e.getBoundingClientRect())) bad.push(name + ': ' + fmt(q) + ' x ' + (e.className || e.tagName) + ' ' + fmt(e.getBoundingClientRect())); })));
+        });
+        return { n, maxH, maxName, tall: tall.slice(0, 4), nTall: tall.length, bad: bad.slice(0, 3), nBad: bad.length, over: over.slice(0, 4), nOver: over.length };
+      }));
       const sw = (page) => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
       const all = async (page, w, tag, det0) => {
-        const r = { sw: true, head: 0, band: 0, bandH: true, rows: 0, openRows: 0, rowsSeen: 0, details: [] };
+        const r = { sw: true, head: 0, band: 0, bandH: true, rows: 0, openRows: 0, rowsSeen: 0, closed: 0, closedSeen: 0, maxClosed: 0, maxClosedName: '', details: [] };
         for (const tab of ['get', 'craft', 'wanted']) {
           await lOpenList(page, NAME.slice(0, 12), tab); await lOpenAll(page); await page.waitForTimeout(150);
           if (!(await sw(page))) r.sw = false;
           const h = await mHead(page); if (h.nBad) { r.head++; r.details.push(tab + ' head ' + h.bad.join(' | ')); }
           const b = await mBand(page); if (b.nBad || !b.uncovered || !b.inView || b.lines > 3 || b.blocks < 1) { r.band++; r.details.push(tab + ' band ' + JSON.stringify(b)); } if (w === 768 && b.h > 360) r.bandH = false;
           const m = await mRows(page); r.rowsSeen += m.n; if (m.nBad) { r.rows++; r.details.push(tab + ' rows ' + m.bad.join(' | ')); }
+          const cl = await mClosed(page); r.closedSeen += cl.n; if (cl.maxH > r.maxClosed) { r.maxClosed = cl.maxH; r.maxClosedName = tab + ': ' + cl.maxName; } if (cl.nTall || cl.nBad || cl.nOver) { r.closed++; r.details.push(tab + ' closed ' + JSON.stringify(cl)); }
           const li = tab === 'get' ? page.locator('.get-row[data-item="' + sunId + '"]').first() : page.locator('.lines li.craft-row, .lines li.wanted-row').first();
           if (await li.count()) { await li.scrollIntoViewIfNeeded(); await lOpen(li); await page.waitForTimeout(150); const o = await mRows(page); r.openRows += o.n; if (o.nBad) { r.rows++; r.details.push(tab + ' open ' + o.bad.join(' | ')); } if (!(await sw(page))) r.sw = false; }
         }
@@ -11829,11 +11855,12 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         ck[scheme + w + ' header'] = r.head === 0;
         ck[scheme + w + ' band'] = r.band === 0 && r.bandH;
         ck[scheme + w + ' rows'] = r.rows === 0 && r.rowsSeen >= 6 && r.openRows >= 3;
+        ck[scheme + w + ' closed rows'] = r.closed === 0 && r.closedSeen >= 18;
         errs.push(...real(c.errors)); await c.ctx.close();
       }
       { // the page with this batch's CSS left out (the block between the two C235 marks of lists.css)
         const { c, page } = await dr1Page({ width: 768, height: 900 }, 'dark');
-        const css = fs.readFileSync(path.join(__dirname, 'src', 'lists', 'lists.css'), 'utf8').replace(/\/\* C235-begin[\s\S]*?\/\* C235-end \*\//g, '');
+        const css = fs.readFileSync(path.join(__dirname, 'src', 'lists', 'lists.css'), 'utf8').replace(/\/\* C235-begin[\s\S]*?\/\* C235-end \*\//g, '').replace(/\/\* C235b-begin[\s\S]*?\/\* C235b-end \*\//g, '');
         await c.ctx.route('**/lists/lists.css*', (r) => r.fulfill({ status: 200, contentType: 'text/css', body: css }));
         await page.reload(); await lReady(page);
         await lSeedLists(page, [{ name: NAME, charId: 'c1', items }]);
@@ -11842,8 +11869,19 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         seen.brokenScroll = r.sw === false; seen.brokenHeader = r.head > 0; seen.brokenBand = r.band > 0 || r.bandH === false; seen.brokenRows = r.rows > 0;
         errs.push(...real(c.errors)); await c.ctx.close();
       }
+      { // the page with the rules of review R3-1 left out (the block between the two C235b marks of lists.css): the closed rows are tall again
+        const { c, page } = await dr1Page({ width: 701, height: 800 }, 'light');
+        const css = fs.readFileSync(path.join(__dirname, 'src', 'lists', 'lists.css'), 'utf8').replace(/\/\* C235b-begin[\s\S]*?\/\* C235b-end \*\//g, '');
+        await c.ctx.route('**/lists/lists.css*', (r) => r.fulfill({ status: 200, contentType: 'text/css', body: css }));
+        await page.reload(); await lReady(page);
+        await lSeedLists(page, [{ name: NAME, charId: 'c1', items }]);
+        await page.waitForSelector('.list-card');
+        const r = await all(page, 701, 'broken-closed'); det.brokenClosed = { closed: r.closed, maxClosed: r.maxClosed, maxClosedName: r.maxClosedName };
+        seen.closedRowsSeenFailing = r.closed > 0 && r.maxClosed > 64;
+        errs.push(...real(c.errors)); await c.ctx.close();
+      }
       ck.seenFailing = seen.brokenScroll === true && seen.brokenHeader === true && seen.brokenBand === true && seen.brokenRows === true;
-      ck.seenFailingScroll = seen.brokenScroll === true; ck.seenFailingHeader = seen.brokenHeader === true; ck.seenFailingBand = seen.brokenBand === true; ck.seenFailingRows = seen.brokenRows === true;
+      ck.seenFailingScroll = seen.brokenScroll === true; ck.seenFailingHeader = seen.brokenHeader === true; ck.seenFailingBand = seen.brokenBand === true; ck.seenFailingRows = seen.brokenRows === true; ck.closedRowsSeenFailing = seen.closedRowsSeenFailing === true;
       ck.noErrors = errs.filter((e) => !/\.woff2|ERR_FAILED/.test(e)).length === 0;
       record('C235', 'Lists, the widths between a phone and the desktop (701, 768, 900, 1,024 and 1,100 px, light and dark; real data, a list of a 60-character name with Sun Lemon, Darksteel Ore and a crafted item; To get, To craft and Wanted): the page has no sideways scroll; in the header no text or control (the navigation, the add box, its labels) meets another; in the band the name (at most three lines), the big figure and each state block meet none of each other, the figure is drawn uncovered and the band is at most 360 px high at 768; the facts text of every row at rest and of one opened row meets no stepper, button or chevron; each rule seen failing on the page with this batch\'s CSS left out',
         Object.values(ck).every(Boolean), { ck, seen, det, errors: errs });
@@ -11868,7 +11906,9 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         name: [["var nm = 'I have, ' + esc(name) + (q === 'hq' ? ', high quality' : q === 'coll' ? ', collectable' : '');", "var nm = 'I have';"]],
         alarm: [[' && !firedNow[e.item]', '']],
         nolock: [['{ DATA = d; }', '{ d.locked = {}; DATA = d; }']],
-        nowords: [["return q ? 'needs the quest '", "return false ? 'needs the quest '"]]
+        nowords: [["return q ? 'needs the quest '", "return false ? 'needs the quest '"]],
+        pickname: [[` aria-label="' + esc(n + ' recipes for ' + itemName(item)) + '"`, '']],
+        once: [['SH.forming = true; var done', 'var done']]
       };
       const open = async (vp, broken, clock) => {
         const c = await context({ serviceWorkers: 'block', viewport: vp });
@@ -11983,9 +12023,129 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         ck['lockedWords' + tag] = !!g.pick && !!g.quest && g.buy.includes('needs the quest ' + g.quest) && g.closed.includes('needs the quest ' + g.quest);
         ck['lockedWordsSeenFailing' + tag] = !g2.pick || !g2.buy.includes('needs the quest');
       }
+      // (g) two recipe-picker buttons of different items have different accessible names holding the item names; (h) a double click on Create makes one list and on Add a step one step, also after a reload
+      const MULTI = [5061, 5060], pickNames = async (vp, broken) => {
+        const c = await open(vp, broken), page = c.page;
+        await lSeedLists(page, [{ name: 'Pick', charId: 'c1', items: [[MULTI[0], 3], [MULTI[1], 1]] }]); await p10Open(page, 'Pick'); await lTab(page, 'wanted');
+        const out = await page.evaluate((ids) => ids.map((i) => { const b = document.querySelector('.wanted-row[data-item="' + i + '"] .lrc'); return b ? [b.getAttribute('aria-label') || b.textContent.trim(), b.textContent.trim()] : null; }), MULTI);
+        errs.push(...real(c.errors)); await c.ctx.close(); return out;
+      };
+      const dblForms = async (vp, broken) => {
+        const c = await open(vp, broken), page = c.page, out = {};
+        await page.click('[data-act=new]'); await page.fill('[data-f=newname]', 'Twice'); await page.locator('[data-act=create]').dblclick({ delay: 0 }); await lSettle(page); await page.waitForTimeout(250);
+        const readAll = () => page.evaluate(async () => { const r = await CC.read(), d = CC.checkDoc(r.raw), ls = (d.modules.lists || {}).lists || {}, ids = Object.keys(ls).filter((k) => ls[k].name === 'Twice'); return { lists: ids.length, steps: ids.reduce((n, k) => n + Object.keys(ls[k].steps || {}).length, 0) }; });
+        out.lists = (await readAll()).lists;
+        await lSet(page); await page.waitForSelector('[data-f=stepname]'); await page.fill('[data-f=stepname]', 'Twice step');
+        await page.locator('[data-act=addstep]').dblclick({ delay: 0 }); await lSettle(page); await page.waitForTimeout(250);
+        await page.reload(); await lReady(page); const a = await readAll(); out.lists2 = a.lists; out.steps = a.steps;
+        errs.push(...real(c.errors)); await c.ctx.close(); return out;
+      };
+      for (const [tag, vp] of [['1440', { width: 1440, height: 1000 }], ['360', { width: 360, height: 800 }]]) {
+        const pn = await pickNames(vp), pn2 = await pickNames(vp, 'pickname'); seen['g' + tag] = [pn, pn2];
+        ck['pickerNames' + tag] = pn.every(Boolean) && pn[0][0] !== pn[1][0] && pn[0][0].includes(LDname(MULTI[0])) && pn[1][0].includes(LDname(MULTI[1])) && pn.every((x) => /2 recipes/.test(x[1]));
+        ck['pickerNamesSeenFailing' + tag] = !!pn2[0] && !!pn2[1] && pn2[0][0] === pn2[1][0];
+        const d = await dblForms(vp), d2 = await dblForms(vp, 'once'); seen['h' + tag] = [d, d2];
+        ck['doubleCreateOnce' + tag] = d.lists === 1 && d.lists2 === 1 && d.steps === 1;
+        ck['doubleCreateSeenFailing' + tag] = d2.lists2 === 2 && d2.steps === 2;
+      }
       ck.patched = Object.keys(BROKEN).every((k) => seen['patched_' + k] >= 1);
       ck.noErrors = errs.length === 0;
       record('C236', 'Lists, review round 2 (real data, 1,440 and 360 px): a double-click on Have all leaves the stock at the need (also after a reload), a double-click on a search result adds one target and empties the search, two lists of one character wanting 5 and 2 of an item show of 5 and of 2 on their Wanted rows (also after a reload), two stock boxes have different names holding their item names, and two watch entries of one item opening together give one fired record; each is seen failing on a copy of the page with the old code put back',
+        Object.values(ck).every(Boolean), { ck, seen, errors: errs });
+      void server;
+    });
+
+    // ── C237 (review round 3: R3-2; real data, 1,440 px, two pages of one browser context on one save) Lists applies every edit to the latest saved copy and names the units it changed (LI5), so a stale tab
+    //    cannot save a result worked out from an old figure nor an Undo that reverses the other tab's change. A page is held stale with __lists.hold. (a) stock 3, plus once in each stale tab saves 5, minus once in
+    //    each saves 1; (b) Undo in the second tab goes back one step from its own write (4), never to the starting 3; (c) after Undo 4 to 3 in one tab a stale tab's plus saves 4; (d) a stale duplicate Mark done,
+    //    Trade instead, recipe choice and Remove list creates no Undo that reverses the first tab's change; (e) two plus clicks at the same moment (no hold) save 5, ten times.
+    //    Each of (a) to (d) is seen failing on a broken copy: the page's own lists.js served with the old doJob put back (a route that rewrites the expressions). ──
+    await guard('C237', async () => {
+      const server = await start(PORT5), ck = {}, seen = {}, errs = [];
+      const idOf = (n) => +Object.keys(LD.items).filter((i) => LD.items[i][0] === n)[0];
+      const ORE = idOf('Darksteel Ore'), SUNG = idOf('Sungilt Aethersand'), MULTI = 5061, VP = { width: 1440, height: 1000 };
+      ck.picked = ORE > 0 && SUNG > 0;
+      const BROKEN = { dojob: [['if (!isUndo && !job.o.typed) {', 'if (false) {'], ['attempt < 3', 'attempt < 0']] };
+      const open = async (broken) => {
+        const c = await context({ serviceWorkers: 'block', viewport: VP });
+        await c.ctx.route('https://universalis.app/**', (r) => { const pid = new URL(r.request().url()).pathname.split('/').pop().split(','), items = {}; pid.forEach((id) => { items[id] = { itemID: +id, listings: [{ pricePerUnit: 100, worldName: 'Test' }], averagePrice: 100 }; }); r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(pid.length === 1 ? items[pid[0]] : { items }) }); });
+        if (broken) await c.ctx.route('**/lists/lists.js', async (r) => {
+          const resp = await r.fetch(); let body = await resp.text(), hit = 0;
+          for (const [from, to] of BROKEN[broken]) if (body.includes(from)) { body = body.replace(from, () => to); hit++; }
+          seen['patched_' + broken] = hit; await r.fulfill({ status: 200, contentType: 'text/javascript', body });
+        });
+        const a = await c.ctx.newPage(), b = await c.ctx.newPage();
+        for (const p of [a, b]) { await p.goto(ROOT5 + 'lists/'); await lReady(p); }
+        return Object.assign(c, { a, b });
+      };
+      const stockOf = (pg) => pg.evaluate(async (i) => { const r = await CC.read(), d = CC.checkDoc(r.raw), h = d.modules.lists && d.modules.lists.have && d.modules.lists.have['c1.' + i]; return h ? h.nq || 0 : 0; }, ORE);
+      const hold = (pg, on) => pg.evaluate((o) => window.__lists.hold(o), on);
+      const showOre = async (pg) => { await p8Home(pg); await p10Open(pg, 'Mine'); await lOpenAll(pg); await p11Open(pg, ORE); };
+      const step = async (pg, act) => { const li = await p11Open(pg, ORE); await li.locator('[data-act=' + act + ']:visible').first().click(); await lSettle(pg); };
+      const undo = async (pg) => { const u = pg.locator('[data-act=undo][data-i="0"]'); const n = await u.count(); if (n) { await u.first().click(); await lSettle(pg); } return n; };
+      const seedOre = async (c, need) => { await lSeedLists(c.a, [{ name: 'Mine', charId: 'c1', items: [[ORE, need || 100]], have: { [ORE]: 3 } }]); await c.b.evaluate(() => window.__lists.reload()); await lSettle(c.b); await showOre(c.a); await showOre(c.b); };
+      // (a) and (b)
+      const plusMinus = async (broken, op) => {
+        const c = await open(broken); await seedOre(c);
+        await hold(c.a, true); await hold(c.b, true);
+        await step(c.a, op); await step(c.b, op);
+        const out = { start: 3, saved: await stockOf(c.a) };
+        if (op === 'plus') { out.undoOffered = await undo(c.b); out.afterUndo = await stockOf(c.b); }
+        errs.push(...real(c.errors)); await c.ctx.close(); return out;
+      };
+      // (c)
+      const afterUndo = async (broken) => {
+        const c = await open(broken); await seedOre(c);
+        await step(c.a, 'plus'); const first = await stockOf(c.a);
+        await c.b.evaluate(() => window.__lists.reload()); await lSettle(c.b); await showOre(c.b); await hold(c.b, true);
+        const u = await undo(c.a), back = await stockOf(c.a);
+        await step(c.b, 'plus'); const out = { first, u, back, saved: await stockOf(c.b) };
+        errs.push(...real(c.errors)); await c.ctx.close(); return out;
+      };
+      // (d)
+      const KINDS = {
+        done: { spec: [{ name: 'Mine', charId: 'c1', items: [[ORE, 5]] }], show: async (p) => { await showOre(p); await lTab(p, 'wanted'); }, act: async (p) => { await (await lMore(lRow(p, ORE))).locator('[data-act=done]:visible').first().click(); },
+          kept: (s) => Object.values(s.targets || {}).some((t) => t.done) },
+        trade: { spec: [{ name: 'Mine', charId: 'c1', items: [[SUNG, 1]] }], show: async (p) => { await p8Home(p); await p10Open(p, 'Mine'); await lOpenAll(p); await p11Open(p, SUNG); }, act: async (p) => { const li = await p11Open(p, SUNG); await li.locator('.drawer [data-act=setway][data-by=trade]').click(); },
+          kept: (s) => Object.values(s.ways || {}).some((w) => w.by === 'trade') },
+        recipe: { spec: [{ name: 'Mine', charId: 'c1', items: [[MULTI, 3]] }], show: async (p) => { await p8Home(p); await p10Open(p, 'Mine'); await lTab(p, 'wanted'); }, act: async (p) => { const r = lRow(p, MULTI); await r.locator('.lrc').first().click(); await p.locator('.lm-pick input[data-f=recipe]').nth(1).check(); },
+          kept: (s) => Object.values(s.ways || {}).some((w) => w.recipe) },
+        remove: { spec: [{ name: 'Mine', charId: 'c1', items: [[ORE, 5]] }], show: async (p) => { await p8Home(p); }, act: async (p) => { await lManage(p); await p.click('.mg-list [data-act=ask-remove-list]'); await p.click('[data-act=remove-list]'); },
+          kept: (s) => Object.keys(s.lists || {}).length === 0 }
+      };
+      const dup = async (kind, broken) => {
+        const K = KINDS[kind], c = await open(broken); await lSeedLists(c.a, K.spec); await c.b.evaluate(() => window.__lists.reload()); await lSettle(c.b);
+        await K.show(c.a); await K.show(c.b); await hold(c.b, true);
+        await K.act(c.a); await lSettle(c.a); if (kind === 'remove') await lManageDone(c.a);
+        const first = K.kept(await lStored(c.a));
+        await K.act(c.b); await lSettle(c.b); if (kind === 'remove') await lManageDone(c.b);
+        const bOffer = await c.b.locator('[data-act=undo][data-i="0"]').count(), note = await lNote(c.b);
+        await undo(c.b); await hold(c.b, false); await c.b.reload(); await lReady(c.b);
+        const out = { first, bOffer, note: note.slice(0, 160), kept: K.kept(await lStored(c.b)) };
+        errs.push(...real(c.errors)); await c.ctx.close(); return out;
+      };
+      const p1 = await plusMinus(null, 'plus'), p1b = await plusMinus('dojob', 'plus'), m1 = await plusMinus(null, 'minus'), m1b = await plusMinus('dojob', 'minus'); seen.a = [p1, p1b, m1, m1b];
+      ck.plusBothKept = p1.saved === 5; ck.minusBothKept = m1.saved === 1;
+      ck.plusSeenFailing = p1b.saved === 4; ck.minusSeenFailing = m1b.saved === 2;
+      ck.undoOneStep = p1.undoOffered === 1 && p1.afterUndo === 4; ck.undoSeenFailing = p1b.afterUndo === 3;
+      const u1 = await afterUndo(null), u1b = await afterUndo('dojob'); seen.c = [u1, u1b];
+      ck.afterUndoPlus = u1.first === 4 && u1.back === 3 && u1.saved === 4; ck.afterUndoSeenFailing = u1b.back === 3 && u1b.saved === 5;
+      for (const kind of Object.keys(KINDS)) {
+        const d = await dup(kind, null), d2 = await dup(kind, 'dojob'); seen['d_' + kind] = [d, d2];
+        ck['dup_' + kind] = d.first === true && d.bOffer === 0 && d.kept === true && d.note.includes('Not saved on this device: This was changed on another device or in another tab since.');
+        ck['dup_' + kind + 'SeenFailing'] = d2.first === true && d2.bOffer >= 1 && d2.kept === false;
+      }
+      // (e) no hold: two plus clicks at the same moment
+      { const c = await open(null); await seedOre(c); const lis = [await p11Open(c.a, ORE), await p11Open(c.b, ORE)], got = []; let ok = true;
+        for (let t = 0; t < 10; t++) {
+          await Promise.all([lis[0].locator('[data-act=plus]:visible').first().click(), lis[1].locator('[data-act=plus]:visible').first().click()]);
+          await lSettle(c.a); await lSettle(c.b); const s = await stockOf(c.a); got.push(s); if (s !== 3 + 2 * (t + 1)) ok = false;
+          await p11Open(c.a, ORE); await p11Open(c.b, ORE);
+        }
+        seen.e = got; ck.simultaneous = ok; errs.push(...real(c.errors)); await c.ctx.close(); }
+      ck.patched = seen.patched_dojob >= 1;
+      ck.noErrors = errs.length === 0;
+      record('C237', 'Lists, review round 3 (R3-2; real data, 1,440 px, two pages of one save, one held stale): plus once in each stale tab saves 5 from 3 and minus once in each saves 1; Undo in the second tab goes back one step from its own write, never to the start; after Undo 4 to 3 a stale tab\'s plus saves 4; a stale duplicate Mark done, Trade instead, recipe choice and Remove list is refused with the "changed on another device or in another tab since" note, offers no Undo and leaves the first tab\'s change saved after a reload; two simultaneous plus clicks save 5, ten times; each is seen failing on a copy with the old code put back',
         Object.values(ck).every(Boolean), { ck, seen, errors: errs });
       void server;
     });

@@ -259,10 +259,31 @@ Last updated: 2026-11-30.
       rule for every other row.
     - Process note: round 2's prompt pointed "round 1's results" at round 2's own directory (an identifier replaced
       everywhere); Codex found round 1's results on their own branch. Round 3's prompt names both earlier branches.
-  - **Next steps, in order.** (1) Full checks and `Checks` green at the new head. (2) Round 3 of the Codex review as a
-    new assignment (the last follow-up round the owner's request covers): confirm round 2's fixes and complete the
-    remaining coverage; give the owner its pointer and return prompts. (3) Rule, fix, rerun. (4) Ship Request; on
-    `ship`, squash-merge pull request 17 at its head and record it here. (5) Then the Atelier move (A1 to A7).
+  - **Checks green at `430a8e9`** (2026-12-04); round 3 was dispatched there.
+  - **Codex review, round 3 (`ASG-20261204-lists-rebuild-review-codex-003`, returned 2026-12-05): FAIL, PARTIAL.**
+    Results at `391b410` in the private coordination repository. Confirmed: R2-1, 2, 3, 4, 13 and the check repairs;
+    data safety complete against its case list; behaviour, checks, layout, mock-ups and parity still sampled. Rulings,
+    all accepted:
+    - **R3-2 MAJOR, fixed on the owner's decision (2026-12-05: "fix it before shipping"):** with Lists open in two
+      tabs, a plus pressed in each could save 4 from 3 and an Undo in one tab could reverse the other tab's change;
+      the same was true of today's live app (the write path is unchanged since the base). Every edit except a typed
+      count now writes on condition that the values it changes are still as this tab saw them (the save's existing
+      conditional write, LI5); plus, minus and Have all are worked out again on the newest copy when refused (three
+      tries); any other stale edit is refused with the existing note and makes no Undo. A first design that rebased
+      every edit on the newest copy let a stale tab remove an item another tab had changed (checks C149 and C175
+      caught it) and was replaced before any commit. New check C237. `save.js` and `store.js` unchanged.
+    - **R3-1 MAJOR, fixed:** from 701 to 1100 px a closed row with long facts grew to 556 px (an older, more specific
+      rule beat the facts clamp); facts now take at most 2 lines and the name one; tallest closed row 55 to 56 px at
+      701, 768, 900, 1024 and 1100 (C235 extended with long-fact rows).
+    - **R3-3, R3-4, R3-5, R3-6 MINOR, fixed:** C231 detects an installed Loma by measuring (the browser's font check
+      says yes for any name); recipe buttons are named with their item; Create, Add a step and three other create
+      actions (from the crafting log, from a project, the restored card) are guarded against a double click; C194
+      requires the trade's item and amount again.
+  - **Owner decision (2026-12-05):** one more, focused Codex round on these fixes, then the Ship Request (the
+    original request's three review rounds were used).
+  - **Next steps, in order.** (1) Full checks and `Checks` green at the new head. (2) Round 4 (focused) as a new
+    assignment; give the owner its pointer and return prompts. (3) Rule, fix, rerun. (4) Ship Request; on `ship`,
+    squash-merge pull request 17 at its head and record it here. (5) Then the Atelier move (A1 to A7).
 
 ## Next
 

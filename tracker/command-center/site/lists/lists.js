@@ -329,16 +329,35 @@
     return SH.busy;
   }
   function dropEntry(entry) { SH.undo = SH.undo.filter(function (e) { return e !== entry; }); }
-  function doJob(job) {
-    var res = job.f(SH.sec || S.emptySection()), isUndo = !!job.o.undoOf;
+  // R3-2: an edit is applied to the tab's own copy and written with the merge and its rules as always, plus a conditional write (LI5): the units the edit changes are
+  // expected to be stored as this tab saw them, so a stale tab cannot save a result worked out from an old figure nor an Undo of another tab's change.
+  // Plus, minus and Have all (opts.rebase) are relative to the stock: when refused they are worked out again on the newest saved copy (three tries in all).
+  // A typed stock (opts.typed) is an absolute value and keeps writing without the condition; an Undo keeps the store's own condition.
+  function refresh() {
+    return CC.read().then(function (r) {
+      var doc = r.raw == null ? CC.emptyDoc() : CC.checkDoc(r.raw);
+      SH.rev = r.rev; SH.chars = doc.chars; SH.tracker = doc.modules.tracker || null; SH.sec = doc.modules.lists || null; SH.base = SH.sec ? clone(SH.sec) : null; syncPrefs();
+    });
+  }
+  function changedUnits(seen, result) {
+    var A = CC.flatModules({ lists: seen }), B = CC.flatModules({ lists: result }), out = {};
+    B.forEach(function (v, k) { if (!A.has(k) || A.get(k) !== v) out[k] = A.has(k) ? A.get(k) : null; });
+    A.forEach(function (v, k) { if (!B.has(k)) out[k] = v; });
+    return out;
+  }
+  function doJob(job, attempt) {
+    attempt = attempt || 1;
+    var seen = SH.sec || S.emptySection(), res = job.f(seen), isUndo = !!job.o.undoOf;
     if (res.error) {
       SH.note = res.error; SH.rest = null;
       if (isUndo) dropEntry(job.o.undoOf);
       render(); return null;
     }
     if (!res.entry && !res.expect) { if (res.capped) SH.note = S.lines.capped; render(); return null; } // nothing changed (a cleared amount keeps the old one)
+    var expect = res.expect;
+    if (!isUndo && !job.o.typed) { expect = changedUnits(seen, res.section); if (res.expect) Object.keys(res.expect).forEach(function (k) { expect[k] = res.expect[k]; }); }
     var figBefore = figsNow(); // P9: the figures of every row before this change, to name the rows that follow it
-    return CC.writeSection('lists', res.section, { rev: SH.rev, base: SH.base, expect: res.expect }).then(function (r) {
+    return CC.writeSection('lists', res.section, { rev: SH.rev, base: SH.base, expect: expect }).then(function (r) {
       SH.rev = r.rev; SH.base = clone(r.section); SH.sec = r.section; SH.chars = r.doc.chars; SH.tracker = (r.doc.modules && r.doc.modules.tracker) || SH.tracker;
       SH.note = ''; SH.rest = null;
       if (isUndo) dropEntry(job.o.undoOf);
@@ -348,6 +367,7 @@
       if (res.capped) SH.note = SH.note ? SH.note + ' ' + S.lines.capped : S.lines.capped; // a count was kept at 999,999
       render();
     }, function (e) {
+      if (job.o.rebase && attempt < 3 && e && /another tab since/.test(e.message)) return refresh().then(function () { return doJob(job, attempt + 1); }, function () { return null; }); // a relative stock change: worked out again on the newest saved copy
       // A refused write: show the saved copy again and say so; edits waiting behind it were made on the old copy and are dropped.
       SH.queue.length = 0;
       var elsewhere = !!(e && /on another device or in another tab/.test(e.message)); // the store's refusals (LI1 to LI5) all say so
@@ -1295,7 +1315,7 @@
   // longer has) the lowest level is used; a stored id is never rewritten here. Not on a must-craft or collectable line: those keep their own recipe (W14).
   function recipeCount(item) { return recipesOf(item).length; }
   function recipeStored(V, owner, item) { var st = (V.sc.ways[owner + '.' + item] || {}).recipe, r = st && DATA.recipes[st]; return r && r[0] === +item ? +st : 0; }
-  function recipeLink(item, rk) { var n = recipeCount(item); return n > 1 ? flink(n + ' recipes', 'recipes', ' data-rk="' + esc(rk) + '"').replace('class="lfor lfb"', 'class="lfor lfb lrc"') : ''; }
+  function recipeLink(item, rk) { var n = recipeCount(item); return n > 1 ? flink(n + ' recipes', 'recipes', ' data-rk="' + esc(rk) + '" aria-label="' + esc(n + ' recipes for ' + itemName(item)) + '"').replace('class="lfor lfb"', 'class="lfor lfb lrc"') : ''; }
   function recipePick(V, owner, item, rk, more) { // G (Y3): from 701 px the quiet "More for this item" link (more) ends the note's line instead of having a line of its own
     var rs = E.recipesFor(DATA, item), n = rs.length; if (n < 2) return '';
     var chosen = recipeStored(V, owner, item), cur = chosen || rs[0].id, byId = {};
@@ -2086,6 +2106,8 @@
     return out;
   }
   function openList(id) { SH.view.row = null; SH.view.notice = false; SH.view.noticeAll = false; SH.view.more = null; SH.view.list = id; SH.view.combined = false; SH.view.search = ''; SH.view.confirm = null; SH.view.bought = null; SH.view.step = null; SH.view.sheet = false; SH.note = ''; }
+  // one rapid double activation of a create form makes one thing: the pending flag is cleared when the write settles
+  function once(p) { if (SH.forming) return; SH.forming = true; var done = function () { SH.forming = false; }; p.then(done, done); }
   function onClick(ev) {
     var b = ev.target.closest('[data-act]'); if (!b || b.disabled) return;
     var a = b.getAttribute('data-act'), r = rowOf(b), c = ctxOf(b), listId = SH.view.list, card = b.closest('[data-list]');
@@ -2095,7 +2117,7 @@
       case 'log-char': SH.view.log.char = b.getAttribute('data-char'); render(); break;
       case 'log-create': {
         var LV = SH.view.log, ids = logCounts(LV.char, LV.job, LV.page).missing, lch = LV.char;
-        act(logCreate(lch, LV.job, LV.page, ids), { after: function (x) { SH.view.log = null; if (x.id) openList(x.id); SH.view.tab = 'craft'; } });
+        once(act(logCreate(lch, LV.job, LV.page, ids), { after: function (x) { SH.view.log = null; if (x.id) openList(x.id); SH.view.tab = 'craft'; } }));
         break;
       }
       case 'manage': SH.view.sheet = 'manage'; SH.view.confirm = null; render(); break;
@@ -2103,7 +2125,8 @@
       case 'cancel-new': SH.view.form = false; SH.view.sheet = false; render(); refocusOpener(); break;
       case 'create': {
         var form = main.querySelector('[data-form=new]'), name = form.querySelector('[data-f=newname]').value, ch = form.querySelector('[data-f=newchar]').value || null;
-        act(function (s) { var x = S.newList(s, { name: name, charId: ch, stamp: DATA.stamp }, CTX()); return x; }, { after: function (x) { SH.view.form = false; SH.view.sheet = false; if (x.id) openList(x.id); SH.view.tab = 'wanted'; } });
+        if (SH.forming) break;
+        once(act(function (s) { var x = S.newList(s, { name: name, charId: ch, stamp: DATA.stamp }, CTX()); return x; }, { after: function (x) { SH.view.form = false; SH.view.sheet = false; if (x.id) openList(x.id); SH.view.tab = 'wanted'; } }));
         break;
       }
       case 'open': openList(card.getAttribute('data-list')); SH.view.tab = 'get'; render(); break;
@@ -2141,12 +2164,12 @@
       case 'keep': SH.view.confirm = null; SH.view.more = null; render(); break;
       case 'ask-remove-orphans': SH.view.confirm = 'orphan:' + b.closest('[data-orphan]').getAttribute('data-orphan'); render(); break;
       case 'remove-orphans': { var oid = b.closest('[data-orphan]').getAttribute('data-orphan'); SH.view.confirm = null; act(function (s) { return S.removeOrphans(s, oid); }, { after: noUndo }); break; }
-      case 'restore-orphans': { var rid2 = b.closest('[data-orphan]').getAttribute('data-orphan'); var rch = b.closest('[data-orphan]').querySelector('[data-f=restorechar]'), rchar = rch && rch.value ? rch.value : null; act(function (s) { return S.restoreList(s, rid2, CTX(), rchar); }, { after: noUndo }); break; }
+      case 'restore-orphans': { var rid2 = b.closest('[data-orphan]').getAttribute('data-orphan'); var rch = b.closest('[data-orphan]').querySelector('[data-f=restorechar]'), rchar = rch && rch.value ? rch.value : null; if (SH.forming) break; once(act(function (s) { return S.restoreList(s, rid2, CTX(), rchar); }, { after: noUndo })); break; }
       case 'remove-list': { var lid = card.getAttribute('data-list'); SH.view.confirm = null; SH.view.more = null; act(function (s) { return S.removeList(s, lid); }); break; }
       case 'add-project': {
         var pitem = +b.getAttribute('data-item'), pj = projectOf(pitem), pch = (sec().lists[listId] || {}).charId || null;
-        if (!pj) break;
-        act(function (s) { return S.fromProject(s, { name: itemName(pitem), charId: pch, stamp: DATA.stamp, project: pj }, CTX()); }, { after: function (x) { if (x.id) { openList(x.id); SH.view.tab = 'get'; } } });
+        if (!pj || SH.forming) break;
+        once(act(function (s) { return S.fromProject(s, { name: itemName(pitem), charId: pch, stamp: DATA.stamp, project: pj }, CTX()); }, { after: function (x) { if (x.id) { openList(x.id); SH.view.tab = 'get'; } } }));
         break;
       }
       case 'showall': SH.view.all[uiKey() + '|' + b.getAttribute('data-sec')] = true; render(); break;
@@ -2157,15 +2180,15 @@
         act(function (s) { return labeled(S.addTarget(s, listId, { item: item, recipe: rid, qty: qty }, CTX()), 'Added ' + itemName(item)); }, { after: function () { SH.view.search = ''; } }).then(function () { SH.adding = false; }, function () { SH.adding = false; });
         break;
       }
-      case 'addstep': { var sn = main.querySelector('[data-f=stepname]').value, dk = draftKey('stepname'); act(function (s) { return S.addStep(s, listId, sn, CTX()); }, { after: function () { delete SH.drafts[dk]; } }); break; }
+      case 'addstep': { if (SH.forming) break; var sn = main.querySelector('[data-f=stepname]').value, dk = draftKey('stepname'); once(act(function (s) { return S.addStep(s, listId, sn, CTX()); }, { after: function () { delete SH.drafts[dk]; } })); break; }
       case 'done': { var t = sec().targets[r.key]; act(function (s) { return labeled(S.setDone(s, r.list, r.tid, !(t && t.done)), (t && t.done ? 'Marked not done: ' : 'Marked done: ') + itemName(r.item)); }); break; }
       case 'ask-remove': SH.view.confirm = r.key; render(); break;
       case 'remove': SH.view.confirm = null; act(function (s) { return labeled(S.removeTarget(s, r.list, r.tid), 'Removed ' + itemName(r.item)); }); break;
-      case 'minus': case 'plus': act(function (s) { return labeled(S.adjustHave(s, c.owner, c.item, c.q, a === 'plus' ? 1 : -1), 'Changed what you have of ' + itemName(c.item)); }, { item: c.item }); break;
+      case 'minus': case 'plus': act(function (s) { return labeled(S.adjustHave(s, c.owner, c.item, c.q, a === 'plus' ? 1 : -1), 'Changed what you have of ' + itemName(c.item)); }, { item: c.item, rebase: true }); break;
       case 'haveall': {
         // idempotent: the target is the stock shown now plus the shortfall drawn; a second click while the first is queued only asks for the same target
         var n = +b.getAttribute('data-n') || 0, hv0 = sec().have[c.owner + '.' + c.item], target = ((hv0 && hv0[c.q]) || 0) + n;
-        act(function (s) { var hv = s.have && s.have[c.owner + '.' + c.item], cur = (hv && hv[c.q]) || 0; return labeled(S.setHave(s, c.owner, c.item, c.q, Math.max(cur, target)), 'Had all of ' + itemName(c.item)); }, { item: c.item });
+        act(function (s) { var hv = s.have && s.have[c.owner + '.' + c.item], cur = (hv && hv[c.q]) || 0; return labeled(S.setHave(s, c.owner, c.item, c.q, Math.max(cur, target)), 'Had all of ' + itemName(c.item)); }, { item: c.item, rebase: true });
         break;
       }
       case 'setway': { var by = b.getAttribute('data-by'); act(function (s) { return labeled(S.setWay(s, c.owner, c.item, { by: by, offer: null }), 'Chose how to get ' + itemName(c.item)); }); break; }
@@ -2238,7 +2261,7 @@
     if (el.__sv === el.value) return;
     var c = ctxOf(el); if (!c) return;
     el.__sv = el.value;
-    act(function (s) { return labeled(S.setHave(s, c.owner, c.item, el.getAttribute('data-q'), el.value), 'Changed what you have of ' + itemName(c.item)); }, { item: c.item });
+    act(function (s) { return labeled(S.setHave(s, c.owner, c.item, el.getAttribute('data-q'), el.value), 'Changed what you have of ' + itemName(c.item)); }, { item: c.item, typed: true });
   }
   main.addEventListener('keydown', function (ev) {
     var el = ev.target, f = el.getAttribute && el.getAttribute('data-f');
