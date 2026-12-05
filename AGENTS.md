@@ -26,9 +26,21 @@ Each review iteration must run on a different model than the previous iteration,
 
 Give each reviewer the actual files and evidence, never your summaries of them. Incorporate their findings, fix, and iterate until a full iteration returns nothing material.
 
-If the council subagents are not available in this environment (for example, the repository was not trusted, or this is a sandboxed session), run the same review perspectives yourself in a single model, iterate by the same rules, and disclose plainly in the council log that the cross-model check did not happen.
+If the council subagents are not available in this environment (for example, the repository was not trusted, or this is a sandboxed session), run the same review perspectives yourself in a single model, iterate by the same rules, and disclose plainly in the Stress Test section's residual-risk line that the cross-model check did not happen.
 
-Deliver with a visible council log: what each model flagged, what changed as a result, which critiques were rejected and why, and the residual risk. Keep the log to one or two lines for routine work.
+Deliver with a visible end-of-turn section titled "The Stress Test", separated from the answer by a horizontal rule (---), with two sub-sections. Every substantive answer, verdict, or code change gets the section; trivial or mechanical replies skip it.
+
+### The Council
+
+Each reviewer's full findings, every reviewer every time: council-adversary and council-factchecker here, council-premortem as The Pre-Mortem below. Each entry says what it flagged, what changed as a result, and which critiques were rejected and why. A reviewer that found nothing material reports what it checked and that it came back clean; never invent findings to fill the slot. A reviewer skipped by the rotation rule is named as skipped, with the reason.
+
+**President's ruling:** what was adopted, which critiques were rejected and why, and what changed between iterations. This line carries the pass note.
+
+### The Pre-Mortem
+
+council-premortem's failure scenarios as bullets: the chain of events, the evidence for each link, likelihood, covered or open, and the concrete change that prevents each.
+
+**Residual risk:** what the council could not resolve, and whether the cross-model check happened.
 
 ## 3. Building: the code workflow
 
@@ -40,7 +52,7 @@ Disclose unexecuted tests, limitations, and assumptions plainly. If something wa
 
 ## 4. Every substantive deliverable
 
-End with the pass note: what changed between review passes, or a plain statement that a pass found nothing material. Findings are stated factually with evidence, no praise in verdicts.
+End with The Stress Test section defined in section 2. Its President's ruling line carries the pass note: what changed between review passes, or a plain statement that a pass found nothing material. Findings are stated factually with evidence, no praise in verdicts.
 
 On-demand audit: when the owner says "red-team it", critique the answer just delivered through the council and return the findings and a revised version.
 
