@@ -60,11 +60,27 @@
     for (var i = 0; i < raw.length; i++) {
       var o = raw[i], isHq = o[2] ? 'hq' : 'normal';
       if (isHq !== q) continue;
-      var off = { gives: o[0], cur: o[1], hq: o[2] ? 1 : 0, rank: o[3] || 0, npc: o[4], key: o[4] + '.' + o[0] + '.' + o[1][0][0] };
+      var off = { gives: o[0], cur: o[1], hq: o[2] ? 1 : 0, rank: o[3] || 0, npc: o[4], key: o[4] + '.' + o[0] + '.' + o[1][0][0], lockedQuest: 0 };
+      if (o[1].length === 1 && o[1][0][0] === 1) lockOffer(ctx.data, item, off);
       (o[1].length === 1 && o[1][0][0] === 1 ? got.gil : got.trade).push(off);
     }
     ctx.ix.offers[ck] = got;
     return got;
+  }
+  // #2479: a gil offer is quest-locked when every seller of it (data.sellers, at the offer's price per unit) has a shop that needs an unlock quest
+  // (data.locked { "npc|item": questId }); then off.lockedQuest is that quest (the lowest id), else 0. When some sellers are open, the planned
+  // seller (off.npc) is the lowest open one. An offer none of the sellers list is judged by its own npc.
+  function lockOffer(data, item, off) {
+    var lk = data.locked;
+    if (!lk) return;
+    var list = (data.sellers && data.sellers[item]) || EMPTY, price = off.cur[0][1], open = 0, quest = 0, any = false, i, q;
+    for (i = 0; i < list.length; i++) {
+      if (list[i][1] * off.gives !== price) continue;
+      any = true; q = lk[list[i][0] + '|' + item] || 0;
+      if (!q) { if (!open || list[i][0] < open) open = list[i][0]; } else if (!quest || q < quest) quest = q;
+    }
+    if (!any) { off.lockedQuest = lk[off.npc + '|' + item] || 0; return; }
+    if (open) { off.lockedQuest = 0; off.npc = open; } else off.lockedQuest = quest;
   }
   function betterGil(a, b, s) {
     var ta = cdiv(s, a.gives) * a.cur[0][1], tb = cdiv(s, b.gives) * b.cur[0][1];
@@ -75,8 +91,9 @@
     return a.npc < b.npc;
   }
   function pickGil(offers, s) {
-    var best = null;
-    for (var i = 0; i < offers.length; i++) if (!best || betterGil(offers[i], best, s)) best = offers[i];
+    var best = null, open = false, i;
+    for (i = 0; i < offers.length; i++) if (!offers[i].lockedQuest) open = true;
+    for (i = 0; i < offers.length; i++) if ((!open || !offers[i].lockedQuest) && (!best || betterGil(offers[i], best, s))) best = offers[i];
     return best;
   }
   function betterTrade(a, b) {
@@ -118,10 +135,17 @@
       case 'craft': var rid = recipeChoice(ctx, item, w.recipe); return !!rid && (q === 'normal' || (data.recipes[rid][6] & 1) === 1);
       case 'vendor': return offersOf(ctx, item, q).gil.length > 0;
       case 'trade': return offersOf(ctx, item, q).trade.length > 0;
-      case 'gather': return q === 'normal' && !!(data.gather && data.gather[item]);
+      // Q6 (owner, 2026-12-01): an item that only aetherial reduction gives (a node-less item with reduction sources) is planned as gathering, the trade (scrips) one tap away
+      case 'gather': return q === 'normal' && !!((data.gather && data.gather[item]) || (data.sources && data.sources[item] && data.sources[item].reduce && data.sources[item].reduce.length));
       case 'market': return (flagsOf(data, item) & 1) === 1;
       default: return false;
     }
+  }
+  // #2479: every gil offer of the item is quest-locked (a merchant behind a quest ranks after every other way).
+  function vendorLocked(ctx, item, q) {
+    var g = offersOf(ctx, item, q).gil;
+    for (var i = 0; i < g.length; i++) if (!g[i].lockedQuest) return false;
+    return g.length > 0;
   }
   // The way of an item in one quality ('normal' or 'hq'): fixed by the data, the order and the stored way (D12, D14).
   function wayOf(ctx, item, q) {
@@ -136,7 +160,9 @@
       return r;
     }
     if (w.by && avail(w.by)) res = make(w.by, 'chosen');
-    for (var i = 0; !res && i < ctx.order.length; i++) if (avail(ctx.order[i])) res = make(ctx.order[i], 'order');
+    var lockedV = vendorLocked(ctx, item, q), i;
+    for (i = 0; !res && i < ctx.order.length; i++) if (avail(ctx.order[i]) && !(lockedV && ctx.order[i] === 'vendor')) res = make(ctx.order[i], 'order');
+    if (!res && lockedV) res = make('vendor', 'order'); // the locked merchant is the only way
     if (!res) res = { by: 'other', why: 'none', recipe: 0, offer: null, _o: null };
     ctx.wc[ck] = res;
     return res;
@@ -146,10 +172,29 @@
     return { by: r.by, why: r.why, recipe: r.recipe, offer: r.offer };
   };
 
+  // P5a: every recipe of an item, the default first (lowest level, then lowest id): { id, job, level, yield, ingredients: [[item, amount]...],
+  // same: [ids of the other recipes with the same ingredients] }. Nothing for an item that has no recipe. The player's choice is stored in
+  // ways[owner.item].recipe, which LISTS.plan already follows (an unknown or foreign id falls back to the default).
+  L.recipesFor = function (data, itemId) {
+    var ids = (index(data).ofItem[+itemId] || EMPTY), key = {}, out = [], i, j;
+    function k(rid) { return JSON.stringify(data.recipes[rid][5].map(function (g) { return [g[0], g[1]]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; })); }
+    for (i = 0; i < ids.length; i++) key[ids[i]] = k(ids[i]);
+    for (i = 0; i < ids.length; i++) {
+      var r = data.recipes[ids[i]], same = [];
+      for (j = 0; j < ids.length; j++) if (j !== i && key[ids[j]] === key[ids[i]]) same.push(ids[j]);
+      out.push({ id: ids[i], job: r[2], level: r[3], yield: r[1], ingredients: r[5].map(function (g) { return [g[0], g[1]]; }), same: same });
+    }
+    return out;
+  };
   // The ways an item has in one quality, in the default order (stored recipe optional), and its offers: the page's lists of choices (R6).
   L.waysFor = function (data, itemId, quality, storedRecipe) {
     var ctx = makeCtx(data, {}), item = +itemId, q = quality === 'hq' ? 'hq' : 'normal', w = { recipe: storedRecipe };
     return DEFAULT_ORDER.filter(function (by) { return by !== 'have' && isAvail(ctx, item, q, by, w); });
+  };
+  // #2479: the sellers of an item with their unlock quest: [[npc, gil per unit, questId or 0]...] (data.sellers order), for the seller list.
+  L.sellersFor = function (data, itemId) {
+    var lk = data.locked || {};
+    return ((data.sellers && data.sellers[+itemId]) || EMPTY).map(function (r) { return [r[0], r[1], lk[r[0] + '|' + (+itemId)] || 0]; });
   };
   L.offersFor = function (data, itemId, quality) { return offersOf(makeCtx(data, {}), +itemId, quality === 'hq' ? 'hq' : 'normal'); };
 
@@ -325,7 +370,8 @@
       if (!o) o = s.lines[key] = { need: 0, given: 0, outside: 0, short: 0, crafts: 0, trades: 0, got: 0, makes: 0, cost: 0, from: zero(), fromDirect: zero() };
       return o;
     }
-    function childPart(m) { var w = ctx.ways[m]; return w && w.hq ? 'hq' : 'normal'; }
+    var hqKids = {}; // the materials a craft asks for in high quality (their way says so): LISTS.links needs it to find the line a craft feeds
+    function childPart(m) { var w = ctx.ways[m]; if (w && w.hq) { hqKids[m] = 1; return 'hq'; } return 'normal'; }
 
     function settleLine(ln, pool, takeOrder, isCut) {
       var cs = Object.keys(ln.cs).map(function (x) { return ln.cs[x]; });
@@ -370,8 +416,10 @@
       }
       var node = by === 'gather' ? data.gather[item] : null;
       out[ln.key] = {
-        item: item, part: ln.part, need: need, given: given, outside: tot.outside, short: short, by: by, why: why, recipe: recipe,
-        offer: offer ? { key: offer.key, npc: offer.npc, gives: offer.gives, cur: offer.cur, hq: offer.hq, rank: offer.rank } : null,
+        key: ln.key, item: item, part: ln.part, need: need, given: given, outside: tot.outside, short: short, by: by, why: why, recipe: recipe,
+        offer: offer ? { key: offer.key, npc: offer.npc, gives: offer.gives, cur: offer.cur, hq: offer.hq, rank: offer.rank, lockedQuest: offer.lockedQuest || 0 } : null,
+        lockedQuest: by === 'vendor' && offer.lockedQuest ? offer.lockedQuest : 0,
+        lockedQuestName: by === 'vendor' && offer.lockedQuest ? ((data.questNames && data.questNames[offer.lockedQuest]) || '') : '',
         crafts: tot.crafts, trades: tot.trades, makes: tot.makes, got: tot.got, spare: by === 'have' ? 0 : tot.makes + tot.got - short,
         cost: by === 'market' && costUnknown ? null : tot.cost, timed: node && Array.isArray(node[3]) && node[3].length ? { hours: node[3], minutes: node[4] } : null,
         from: from, quality: QUALITY[ln.part], job: by === 'craft' ? rec[2] : null, yield: by === 'craft' ? yld : null,
@@ -443,7 +491,7 @@
     });
     unknown.sort(byNum);
     var cutOut = {}; Object.keys(cut.notes).forEach(function (c) { cutOut[c] = cut.notes[c]; notes.push({ kind: 'cut', item: +c, text: cut.notes[c] }); });
-    return { lines: out, items: itemsOut, shares: sharesOut, order: orderOut, shop: shop, gil: { vendor: gilVendor, market: gilMarket, unknown: unknown }, spare: spare, left: left, leftover: leftover, cut: cutOut, notes: notes, stepOf: stepOf };
+    return { lines: out, items: itemsOut, shares: sharesOut, order: orderOut, shop: shop, gil: { vendor: gilVendor, market: gilMarket, unknown: unknown }, spare: spare, left: left, leftover: leftover, cut: cutOut, notes: notes, stepOf: stepOf, hqKids: hqKids };
   };
 
   // ------------------------------------------------------------------------------------------------ stock and records
@@ -563,17 +611,106 @@
     }
     return { lines: lines };
   };
+  // D11 (docs/lists-rebuild-spec.md): choose as before (the zone the most other rows could use, then the lowest level, then the table's order), then
+  // drop to the item's first spot every row whose chosen zone holds no other row's chosen spot, and repeat until nothing changes. So "on your
+  // route" is said only when another row really goes to that zone. Computed once per plan and spots table for every row of the plan.
+  var CC = typeof WeakMap === 'function' ? new WeakMap() : null;
+  function firstChoice(sp, zones, own, isRow) {
+    var best = -1, bestN = 0, j, n;
+    for (j = 0; j < sp.length; j++) {
+      n = sp[j][3] ? (zones[sp[j][3]] || 0) - (isRow && own[sp[j][3]] ? 1 : 0) : 0;
+      if (best < 0 || n > bestN || (n === bestN && sp[j][2] < sp[best][2])) { best = j; bestN = n; }
+    }
+    return best;
+  }
+  function ownZones(sp) { var o = {}, j; for (j = 0; j < sp.length; j++) if (sp[j][3]) o[sp[j][3]] = 1; return o; }
+  function chosenAll(ctx) {
+    var plan = ctx.plan, key = plan && typeof plan === 'object' ? plan : null, hit = CC && key && CC.get(key);
+    if (hit && hit.spots === ctx.spots) return hit.res;
+    var zones = zoneRows(ctx), rows = {}, idx = {}, k, ln, it, sp, changed, z, other;
+    for (k in (plan && plan.lines) || {}) {
+      ln = plan.lines[k];
+      if (ln && ln.by === 'gather') { sp = ctx.spots && ctx.spots[ln.item]; if (sp && sp.length) rows[ln.item] = 1; }
+    }
+    for (it in rows) idx[it] = firstChoice(ctx.spots[it], zones, ownZones(ctx.spots[it]), true);
+    function supports(item, zone) { var c = 0, o; for (o in rows) if (o !== String(item) && ctx.spots[o][idx[o]][3] === zone) c++; return c; }
+    do {
+      changed = false; other = {};
+      for (it in rows) { z = ctx.spots[it][idx[it]][3]; other[it] = z ? supports(it, z) : 0; }
+      for (it in rows) if (idx[it] > 0 && !other[it]) { idx[it] = 0; changed = true; }
+    } while (changed);
+    var res = { idx: idx, rows: rows, supports: supports };
+    if (CC && key) CC.set(key, { spots: ctx.spots, res: res });
+    return res;
+  }
   L.chosenSpot = function (item, ctx) {
     var sp = ctx && ctx.spots && ctx.spots[item];
     if (!sp || !sp.length) return null;
-    var zones = zoneRows(ctx), own = {}, best = -1, bestN = 0, j, n, isGather = false, k;
-    for (k in (ctx.plan && ctx.plan.lines) || {}) if (ctx.plan.lines[k].item === +item && ctx.plan.lines[k].by === 'gather') { isGather = true; break; }
-    for (j = 0; j < sp.length; j++) if (sp[j][3]) own[sp[j][3]] = 1;
-    for (j = 0; j < sp.length; j++) {
-      n = sp[j][3] ? (zones[sp[j][3]] || 0) - (isGather && own[sp[j][3]] ? 1 : 0) : 0;
-      if (best < 0 || n > bestN || (n === bestN && sp[j][2] < sp[best][2])) { best = j; bestN = n; }
+    var all = chosenAll(ctx), best, route, z;
+    if (all.rows[item]) { best = all.idx[item]; }
+    else { // an item that is not a gather row of the plan: the same rule, kept only when a row goes to that zone
+      best = firstChoice(sp, zoneRows(ctx), {}, false);
+      if (best > 0 && !all.supports(item, sp[best][3])) best = 0;
     }
-    return { spot: sp[best], index: best, route: best ? bestN : 0, why: best ? 'Chosen: on your route in ' + sp[best][3] : '' };
+    z = sp[best][3]; route = best && z ? all.supports(item, z) : 0;
+    return { spot: sp[best], index: best, route: route, why: route > 0 ? 'Chosen: on your route in ' + z : '' };
+  };
+  // D9: how the rows of a plan are connected, worked out from the plan alone (never stored). Per plan line key: `feeds`, what the line is
+  // for: { kind: 'craft', key, item, amount } for each craft line that uses it, amount = crafts times the recipe's amount, and one
+  // { kind: 'wanted', amount } for the part that is wanted itself (its need less what crafts and trades ask of it); `needs`, what the line
+  // asks for: { kind: 'material', key, item, amount } for a craft's materials, { kind: 'currency', key, item, amount } for a trade's
+  // currencies (gil is not a line). Both lists are in item then key order. A material goes to its high-quality line when the plan
+  // says the craft asked for high quality (plan.hqKids), else to its ordinary line.
+  L.links = function (data, plan) {
+    var lines = (plan && plan.lines) || {}, hq = (plan && plan.hqKids) || {}, out = {}, keys = Object.keys(lines), i, j;
+    keys.forEach(function (k) { out[k] = { feeds: [], needs: [] }; });
+    function target(m, firstPart) {
+      var a = m + '|' + firstPart + '|0', b = m + '|' + (firstPart === 'hq' ? 'normal' : 'hq') + '|0';
+      return lines[a] ? a : lines[b] ? b : null;
+    }
+    function link(from, kind, m, amount, part) {
+      var to = target(m, part); if (!to || amount <= 0) return;
+      out[from].needs.push({ kind: kind, key: to, item: m, amount: amount });
+      out[to].feeds.push({ kind: 'craft', key: from, item: lines[from].item, amount: amount });
+    }
+    keys.forEach(function (k) {
+      var ln = lines[k], rec, ing, cur;
+      if (ln.by === 'craft' && ln.crafts > 0 && (rec = data.recipes && data.recipes[ln.recipe])) {
+        ing = rec[5];
+        for (j = 0; j < ing.length; j++) link(k, 'material', ing[j][0], ln.crafts * ing[j][1], hq[ing[j][0]] ? 'hq' : 'normal');
+      } else if (ln.by === 'trade' && ln.trades > 0 && ln.offer) {
+        cur = ln.offer.cur || [];
+        for (j = 0; j < cur.length; j++) if (cur[j][0] !== 1) link(k, 'currency', cur[j][0], ln.trades * cur[j][1], 'normal');
+      }
+    });
+    keys.forEach(function (k) {
+      var f = out[k].feeds, taken = 0, rest;
+      for (i = 0; i < f.length; i++) taken += f[i].amount;
+      rest = lines[k].need - taken;
+      if (rest > 0) f.push({ kind: 'wanted', amount: rest });
+      function by(a, b) { return a.item - b.item || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0); }
+      out[k].needs.sort(by);
+      f.sort(function (a, b) { return (a.kind === 'wanted') - (b.kind === 'wanted') || (a.kind === 'wanted' ? 0 : by(a, b)); });
+    });
+    return out;
+  };
+  // The trade currencies of the plan, one figure per currency item (never a sum across currencies; gil is not here). sums is optional,
+  // { lineKey: { trades } } of the rows on screen (as LISTS.gatherScope reads it); without it every trade line of the plan counts.
+  // Returns { currencyItem: { item, amount, lines: [lineKey...] } } for the currencies with an amount above 0.
+  L.currencyTotals = function (data, plan, sums) {
+    var out = {}, lines = (plan && plan.lines) || {};
+    Object.keys(lines).sort().forEach(function (k) {
+      var ln = lines[k];
+      if (ln.by !== 'trade' || !ln.offer) return;
+      var n = sums ? nat(sums[k] && sums[k].trades) : nat(ln.trades), cur = ln.offer.cur || [], j;
+      if (!n) return;
+      for (j = 0; j < cur.length; j++) {
+        if (cur[j][0] === 1) continue;
+        var e = out[cur[j][0]] || (out[cur[j][0]] = { item: cur[j][0], amount: 0, lines: [] });
+        e.amount += n * cur[j][1]; if (e.lines.indexOf(k) < 0) e.lines.push(k);
+      }
+    });
+    return out;
   };
   // ------------------------------------------------------------------------------------------------ R3 (docs/lists-redteam.md): the page's pure helpers
   // Rows of a route in two levels. rows: [{ key, a, b, rank, name }]: a the first level's label (a zone, a city; '' when none), b the second
@@ -607,13 +744,14 @@
   // unit]...] (data.sellers), planned: the planned offer's npc, placeOf(npc) the seller's place, visits { place: rows of the plan that go
   // there, not counting this one }. Among the sellers at the planned seller's price, the one in the most visited place; on a tie the
   // planned seller, then the lowest npc id. A planned seller that is not in the list (a quantity that does not divide) stays.
-  L.shownSeller = function (list, planned, placeOf, visits) {
+  // lockOf (optional): npc -> quest id or 0; a locked seller is never shown when the planned one is open (#2479).
+  L.shownSeller = function (list, planned, placeOf, visits, lockOf) {
     var price = null, i;
     for (i = 0; i < (list || []).length; i++) if (list[i][0] === planned) price = list[i][1];
     if (price === null) return planned;
     var best = planned, bestN = (visits && visits[placeOf(planned)]) || 0;
     for (i = 0; i < list.length; i++) {
-      if (list[i][1] !== price || list[i][0] === planned) continue;
+      if (list[i][1] !== price || list[i][0] === planned || (lockOf && lockOf(list[i][0]) && !lockOf(planned))) continue;
       var n = (visits && visits[placeOf(list[i][0])]) || 0;
       if (n > bestN || (n === bestN && best !== planned && list[i][0] < best)) { best = list[i][0]; bestN = n; }
     }

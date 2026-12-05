@@ -1,0 +1,2195 @@
+{
+ "lists-1440-crystarium-dawnglass-light": {
+  "sideways": false,
+  "headerBottom": 92,
+  "headerHeight": 92,
+  "rowsAtRest": 3,
+  "restMax": 52,
+  "restMin": 52,
+  "openedHeights": [],
+  "rowsInView": 3,
+  "rowsInViewRest": 3,
+  "visibleBottom": 1000,
+  "firstRowFromHeader": 249,
+  "firstRowTop": 341,
+  "controlsMax": 1,
+  "controlsMin": 1,
+  "primariesMax": 1,
+  "tapMin": 40,
+  "namesFactsClipped": [],
+  "largest": {
+   "size": 96,
+   "text": "95"
+  },
+  "hugeSize": 96,
+  "hugeText": "95",
+  "slabInView": true,
+  "monoWithoutDigit": [],
+  "under11px": [],
+  "chapters": 2,
+  "chapMin": 66,
+  "ledgerRule": "2px solid",
+  "leaderWidth": 308,
+  "bandGap": 16,
+  "blockMinHeight": 134,
+  "rowFigure": "IBM Plex Mono 600 17px",
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "scrolledTo": 0
+ },
+ "lists-360-azure-dragoon-dark": {
+  "sideways": false,
+  "headerBottom": 113,
+  "headerHeight": 113,
+  "rowsAtRest": 3,
+  "restMax": 64,
+  "restMin": 64,
+  "openedHeights": [],
+  "rowsInView": 3,
+  "rowsInViewRest": 3,
+  "visibleBottom": 678,
+  "firstRowFromHeader": 257,
+  "firstRowTop": 371,
+  "controlsMax": 1,
+  "controlsMin": 1,
+  "primariesMax": 0,
+  "tapMin": 44,
+  "namesFactsClipped": [],
+  "largest": {
+   "size": 52,
+   "text": "95"
+  },
+  "hugeSize": 52,
+  "hugeText": "95",
+  "slabInView": true,
+  "monoWithoutDigit": [],
+  "under11px": [
+   "Eveniunt"
+  ],
+  "chapters": 2,
+  "chapMin": 50,
+  "ledgerRule": "2px solid",
+  "leaderWidth": 0,
+  "bandGap": 2,
+  "blockMinHeight": 54,
+  "rowFigure": "IBM Plex Mono 600 17px",
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "scrolledTo": 0
+ },
+ "lists-390-azure-dragoon-dark": {
+  "sideways": false,
+  "headerBottom": 113,
+  "headerHeight": 113,
+  "rowsAtRest": 3,
+  "restMax": 64,
+  "restMin": 64,
+  "openedHeights": [],
+  "rowsInView": 3,
+  "rowsInViewRest": 3,
+  "visibleBottom": 722,
+  "firstRowFromHeader": 257,
+  "firstRowTop": 371,
+  "controlsMax": 1,
+  "controlsMin": 1,
+  "primariesMax": 0,
+  "tapMin": 44,
+  "namesFactsClipped": [],
+  "largest": {
+   "size": 52,
+   "text": "95"
+  },
+  "hugeSize": 52,
+  "hugeText": "95",
+  "slabInView": true,
+  "monoWithoutDigit": [],
+  "under11px": [
+   "Eveniunt"
+  ],
+  "chapters": 2,
+  "chapMin": 50,
+  "ledgerRule": "2px solid",
+  "leaderWidth": 0,
+  "bandGap": 2,
+  "blockMinHeight": 54,
+  "rowFigure": "IBM Plex Mono 600 17px",
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "scrolledTo": 0
+ },
+ "get-1440-crystarium-dawnglass-light": {
+  "sideways": false,
+  "headerBottom": 92,
+  "headerHeight": 92,
+  "rowsAtRest": 97,
+  "restMax": 52,
+  "restMin": 52,
+  "openedHeights": [],
+  "rowsInView": 11,
+  "rowsInViewRest": 11,
+  "visibleBottom": 1000,
+  "firstRowFromHeader": 304,
+  "firstRowTop": 396,
+  "controlsMax": 2,
+  "controlsMin": 2,
+  "primariesMax": 0,
+  "tapMin": 40,
+  "namesFactsClipped": [],
+  "largest": {
+   "size": 96,
+   "text": "94"
+  },
+  "hugeSize": 96,
+  "hugeText": "94",
+  "slabInView": true,
+  "monoWithoutDigit": [],
+  "under11px": [],
+  "chapters": 5,
+  "chapMin": 66,
+  "ledgerRule": "2px solid",
+  "leaderWidth": 263,
+  "bandGap": 16,
+  "blockMinHeight": 134,
+  "rowFigure": "IBM Plex Mono 600 17px",
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "scrolledTo": 0
+ },
+ "get-360-azure-dragoon-dark": {
+  "sideways": false,
+  "headerBottom": 156,
+  "headerHeight": 156,
+  "rowsAtRest": 97,
+  "restMax": 78,
+  "restMin": 64,
+  "openedHeights": [],
+  "rowsInView": 3,
+  "rowsInViewRest": 3,
+  "visibleBottom": 744,
+  "firstRowFromHeader": 325,
+  "firstRowTop": 481,
+  "controlsMax": 2,
+  "controlsMin": 2,
+  "primariesMax": 0,
+  "tapMin": 40,
+  "namesFactsClipped": [],
+  "largest": {
+   "size": 52,
+   "text": "94"
+  },
+  "hugeSize": 52,
+  "hugeText": "94",
+  "slabInView": true,
+  "monoWithoutDigit": [],
+  "under11px": [
+   "Eveniunt"
+  ],
+  "chapters": 5,
+  "chapMin": 50,
+  "ledgerRule": "2px solid",
+  "leaderWidth": 0,
+  "bandGap": 2,
+  "blockMinHeight": 54,
+  "rowFigure": "IBM Plex Mono 600 17px",
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 1,
+    "first": [
+     "first row starts 325 px under the header"
+    ]
+   }
+  },
+  "scrolledTo": 0
+ },
+ "get-390-azure-dragoon-dark": {
+  "sideways": false,
+  "headerBottom": 156,
+  "headerHeight": 156,
+  "rowsAtRest": 97,
+  "restMax": 78,
+  "restMin": 64,
+  "openedHeights": [],
+  "rowsInView": 4,
+  "rowsInViewRest": 4,
+  "visibleBottom": 788,
+  "firstRowFromHeader": 325,
+  "firstRowTop": 481,
+  "controlsMax": 2,
+  "controlsMin": 2,
+  "primariesMax": 0,
+  "tapMin": 40,
+  "namesFactsClipped": [],
+  "largest": {
+   "size": 52,
+   "text": "94"
+  },
+  "hugeSize": 52,
+  "hugeText": "94",
+  "slabInView": true,
+  "monoWithoutDigit": [],
+  "under11px": [
+   "Eveniunt"
+  ],
+  "chapters": 5,
+  "chapMin": 50,
+  "ledgerRule": "2px solid",
+  "leaderWidth": 0,
+  "bandGap": 2,
+  "blockMinHeight": 54,
+  "rowFigure": "IBM Plex Mono 600 17px",
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 1,
+    "first": [
+     "first row starts 325 px under the header"
+    ]
+   }
+  },
+  "scrolledTo": 0
+ },
+ "get-edit-1440-crystarium-dawnglass-light": {
+  "sideways": false,
+  "headerBottom": 92,
+  "headerHeight": 92,
+  "rowsAtRest": 42,
+  "restMax": 52,
+  "restMin": 52,
+  "openedHeights": [],
+  "rowsInView": 6,
+  "rowsInViewRest": 6,
+  "visibleBottom": 923,
+  "firstRowFromHeader": 468,
+  "firstRowTop": 560,
+  "controlsMax": 2,
+  "controlsMin": 2,
+  "primariesMax": 0,
+  "tapMin": 40,
+  "namesFactsClipped": [],
+  "largest": {
+   "size": 96,
+   "text": "94"
+  },
+  "hugeSize": 96,
+  "hugeText": "94",
+  "slabInView": true,
+  "monoWithoutDigit": [],
+  "under11px": [],
+  "chapters": 5,
+  "chapMin": 66,
+  "ledgerRule": "2px solid",
+  "leaderWidth": 263,
+  "bandGap": 16,
+  "blockMinHeight": 134,
+  "rowFigure": "IBM Plex Mono 600 17px",
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "scrolledTo": 0
+ },
+ "get-edit-360-azure-dragoon-dark": {
+  "sideways": false,
+  "headerBottom": 156,
+  "headerHeight": 156,
+  "rowsAtRest": 42,
+  "restMax": 78,
+  "restMin": 64,
+  "openedHeights": [],
+  "rowsInView": 0,
+  "rowsInViewRest": 0,
+  "visibleBottom": 667,
+  "firstRowFromHeader": 437,
+  "firstRowTop": 593,
+  "controlsMax": 2,
+  "controlsMin": 2,
+  "primariesMax": 0,
+  "tapMin": 40,
+  "namesFactsClipped": [],
+  "largest": {
+   "size": 52,
+   "text": "94"
+  },
+  "hugeSize": 52,
+  "hugeText": "94",
+  "slabInView": true,
+  "monoWithoutDigit": [],
+  "under11px": [
+   "Eveniunt"
+  ],
+  "chapters": 5,
+  "chapMin": 50,
+  "ledgerRule": "2px solid",
+  "leaderWidth": 0,
+  "bandGap": 2,
+  "blockMinHeight": 54,
+  "rowFigure": "IBM Plex Mono 600 17px",
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 2,
+    "first": [
+     "first row starts 437 px under the header",
+     "only 0 rows wholly in view"
+    ]
+   }
+  },
+  "scrolledTo": 0
+ },
+ "get-edit-390-azure-dragoon-dark": {
+  "sideways": false,
+  "headerBottom": 156,
+  "headerHeight": 156,
+  "rowsAtRest": 42,
+  "restMax": 77,
+  "restMin": 64,
+  "openedHeights": [],
+  "rowsInView": 1,
+  "rowsInViewRest": 1,
+  "visibleBottom": 711,
+  "firstRowFromHeader": 437,
+  "firstRowTop": 593,
+  "controlsMax": 2,
+  "controlsMin": 2,
+  "primariesMax": 0,
+  "tapMin": 40,
+  "namesFactsClipped": [],
+  "largest": {
+   "size": 52,
+   "text": "94"
+  },
+  "hugeSize": 52,
+  "hugeText": "94",
+  "slabInView": true,
+  "monoWithoutDigit": [],
+  "under11px": [
+   "Eveniunt"
+  ],
+  "chapters": 5,
+  "chapMin": 50,
+  "ledgerRule": "2px solid",
+  "leaderWidth": 0,
+  "bandGap": 2,
+  "blockMinHeight": 54,
+  "rowFigure": "IBM Plex Mono 600 17px",
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 2,
+    "first": [
+     "first row starts 437 px under the header",
+     "only 1 rows wholly in view"
+    ]
+   }
+  },
+  "scrolledTo": 0
+ },
+ "get-open-1440-crystarium-dawnglass-light": {
+  "sideways": false,
+  "headerBottom": 92,
+  "headerHeight": 92,
+  "rowsAtRest": 96,
+  "restMax": 52,
+  "restMin": 52,
+  "openedHeights": [
+   218
+  ],
+  "rowsInView": 8,
+  "rowsInViewRest": 7,
+  "visibleBottom": 1000,
+  "firstRowFromHeader": 304,
+  "firstRowTop": 396,
+  "controlsMax": 2,
+  "controlsMin": 2,
+  "primariesMax": 0,
+  "tapMin": 40,
+  "namesFactsClipped": [],
+  "largest": {
+   "size": 96,
+   "text": "94"
+  },
+  "hugeSize": 96,
+  "hugeText": "94",
+  "slabInView": true,
+  "monoWithoutDigit": [],
+  "under11px": [],
+  "chapters": 5,
+  "chapMin": 66,
+  "ledgerRule": "2px solid",
+  "leaderWidth": 263,
+  "bandGap": 16,
+  "blockMinHeight": 134,
+  "rowFigure": "IBM Plex Mono 600 17px",
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "scrolledTo": 0
+ },
+ "get-open-360-azure-dragoon-dark": {
+  "sideways": false,
+  "headerBottom": 156,
+  "headerHeight": 156,
+  "rowsAtRest": 96,
+  "restMax": 78,
+  "restMin": 64,
+  "openedHeights": [
+   333
+  ],
+  "rowsInView": 0,
+  "rowsInViewRest": 0,
+  "visibleBottom": 744,
+  "firstRowFromHeader": 325,
+  "firstRowTop": 481,
+  "controlsMax": 2,
+  "controlsMin": 2,
+  "primariesMax": 0,
+  "tapMin": 40,
+  "namesFactsClipped": [],
+  "largest": {
+   "size": 52,
+   "text": "94"
+  },
+  "hugeSize": 52,
+  "hugeText": "94",
+  "slabInView": true,
+  "monoWithoutDigit": [],
+  "under11px": [
+   "Eveniunt",
+   "Used in",
+   "Made from",
+   "Buy"
+  ],
+  "chapters": 5,
+  "chapMin": 50,
+  "ledgerRule": "2px solid",
+  "leaderWidth": 0,
+  "bandGap": 2,
+  "blockMinHeight": 54,
+  "rowFigure": "IBM Plex Mono 600 17px",
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 2,
+    "first": [
+     "first row starts 325 px under the header",
+     "only 0 rows wholly in view"
+    ]
+   }
+  },
+  "scrolledTo": 411
+ },
+ "get-open-390-azure-dragoon-dark": {
+  "sideways": false,
+  "headerBottom": 156,
+  "headerHeight": 156,
+  "rowsAtRest": 96,
+  "restMax": 78,
+  "restMin": 64,
+  "openedHeights": [
+   333
+  ],
+  "rowsInView": 0,
+  "rowsInViewRest": 0,
+  "visibleBottom": 788,
+  "firstRowFromHeader": 325,
+  "firstRowTop": 481,
+  "controlsMax": 2,
+  "controlsMin": 2,
+  "primariesMax": 0,
+  "tapMin": 40,
+  "namesFactsClipped": [],
+  "largest": {
+   "size": 52,
+   "text": "94"
+  },
+  "hugeSize": 52,
+  "hugeText": "94",
+  "slabInView": true,
+  "monoWithoutDigit": [],
+  "under11px": [
+   "Eveniunt",
+   "Used in",
+   "Made from",
+   "Buy"
+  ],
+  "chapters": 5,
+  "chapMin": 50,
+  "ledgerRule": "2px solid",
+  "leaderWidth": 0,
+  "bandGap": 2,
+  "blockMinHeight": 54,
+  "rowFigure": "IBM Plex Mono 600 17px",
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 2,
+    "first": [
+     "first row starts 325 px under the header",
+     "only 0 rows wholly in view"
+    ]
+   }
+  },
+  "scrolledTo": 411
+ },
+ "get-timed-1440-crystarium-dawnglass-light": {
+  "sideways": false,
+  "headerBottom": 92,
+  "headerHeight": 92,
+  "rowsAtRest": 41,
+  "restMax": 52,
+  "restMin": 52,
+  "openedHeights": [
+   215
+  ],
+  "rowsInView": 5,
+  "rowsInViewRest": 4,
+  "visibleBottom": 1000,
+  "firstRowFromHeader": 468,
+  "firstRowTop": 560,
+  "controlsMax": 2,
+  "controlsMin": 2,
+  "primariesMax": 0,
+  "tapMin": 40,
+  "namesFactsClipped": [],
+  "largest": {
+   "size": 96,
+   "text": "94"
+  },
+  "hugeSize": 96,
+  "hugeText": "94",
+  "slabInView": true,
+  "monoWithoutDigit": [],
+  "under11px": [],
+  "chapters": 5,
+  "chapMin": 66,
+  "ledgerRule": "2px solid",
+  "leaderWidth": 263,
+  "bandGap": 16,
+  "blockMinHeight": 134,
+  "rowFigure": "IBM Plex Mono 600 17px",
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "scrolledTo": 0
+ },
+ "get-timed-360-azure-dragoon-dark": {
+  "sideways": false,
+  "headerBottom": 156,
+  "headerHeight": 156,
+  "rowsAtRest": 41,
+  "restMax": 78,
+  "restMin": 64,
+  "openedHeights": [
+   344
+  ],
+  "rowsInView": 2,
+  "rowsInViewRest": 2,
+  "visibleBottom": 744,
+  "firstRowFromHeader": 437,
+  "firstRowTop": 593,
+  "controlsMax": 2,
+  "controlsMin": 2,
+  "primariesMax": 0,
+  "tapMin": 40,
+  "namesFactsClipped": [],
+  "largest": {
+   "size": 52,
+   "text": "94"
+  },
+  "hugeSize": 52,
+  "hugeText": "94",
+  "slabInView": true,
+  "monoWithoutDigit": [],
+  "under11px": [
+   "Eveniunt",
+   "Opens",
+   "Alarm",
+   "Used in"
+  ],
+  "chapters": 5,
+  "chapMin": 50,
+  "ledgerRule": "2px solid",
+  "leaderWidth": 0,
+  "bandGap": 2,
+  "blockMinHeight": 54,
+  "rowFigure": "IBM Plex Mono 600 17px",
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 2,
+    "first": [
+     "first row starts 437 px under the header",
+     "only 2 rows wholly in view"
+    ]
+   }
+  },
+  "scrolledTo": 728
+ },
+ "get-timed-390-azure-dragoon-dark": {
+  "sideways": false,
+  "headerBottom": 156,
+  "headerHeight": 156,
+  "rowsAtRest": 41,
+  "restMax": 77,
+  "restMin": 64,
+  "openedHeights": [
+   343
+  ],
+  "rowsInView": 3,
+  "rowsInViewRest": 3,
+  "visibleBottom": 788,
+  "firstRowFromHeader": 437,
+  "firstRowTop": 593,
+  "controlsMax": 2,
+  "controlsMin": 2,
+  "primariesMax": 0,
+  "tapMin": 40,
+  "namesFactsClipped": [],
+  "largest": {
+   "size": 52,
+   "text": "94"
+  },
+  "hugeSize": 52,
+  "hugeText": "94",
+  "slabInView": true,
+  "monoWithoutDigit": [],
+  "under11px": [
+   "Eveniunt",
+   "Opens",
+   "Alarm",
+   "Used in"
+  ],
+  "chapters": 5,
+  "chapMin": 50,
+  "ledgerRule": "2px solid",
+  "leaderWidth": 0,
+  "bandGap": 2,
+  "blockMinHeight": 54,
+  "rowFigure": "IBM Plex Mono 600 17px",
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 1,
+    "first": [
+     "first row starts 437 px under the header"
+    ]
+   }
+  },
+  "scrolledTo": 715
+ },
+ "get-reduction-1440-crystarium-dawnglass-light": {
+  "sideways": false,
+  "headerBottom": 92,
+  "headerHeight": 92,
+  "rowsAtRest": 41,
+  "restMax": 52,
+  "restMin": 52,
+  "openedHeights": [
+   249
+  ],
+  "rowsInView": 4,
+  "rowsInViewRest": 3,
+  "visibleBottom": 1000,
+  "firstRowFromHeader": 468,
+  "firstRowTop": 560,
+  "controlsMax": 2,
+  "controlsMin": 2,
+  "primariesMax": 0,
+  "tapMin": 40,
+  "namesFactsClipped": [],
+  "largest": {
+   "size": 96,
+   "text": "94"
+  },
+  "hugeSize": 96,
+  "hugeText": "94",
+  "slabInView": true,
+  "monoWithoutDigit": [],
+  "under11px": [],
+  "chapters": 5,
+  "chapMin": 66,
+  "ledgerRule": "2px solid",
+  "leaderWidth": 263,
+  "bandGap": 16,
+  "blockMinHeight": 134,
+  "rowFigure": "IBM Plex Mono 600 17px",
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "scrolledTo": 0
+ },
+ "get-reduction-360-azure-dragoon-dark": {
+  "sideways": false,
+  "headerBottom": 156,
+  "headerHeight": 156,
+  "rowsAtRest": 41,
+  "restMax": 78,
+  "restMin": 64,
+  "openedHeights": [
+   320
+  ],
+  "rowsInView": 0,
+  "rowsInViewRest": 0,
+  "visibleBottom": 744,
+  "firstRowFromHeader": 437,
+  "firstRowTop": 593,
+  "controlsMax": 2,
+  "controlsMin": 2,
+  "primariesMax": 0,
+  "tapMin": 40,
+  "namesFactsClipped": [],
+  "largest": {
+   "size": 52,
+   "text": "94"
+  },
+  "hugeSize": 52,
+  "hugeText": "94",
+  "slabInView": true,
+  "monoWithoutDigit": [],
+  "under11px": [
+   "Eveniunt",
+   "Planned as",
+   "Reduce",
+   "Or trade"
+  ],
+  "chapters": 5,
+  "chapMin": 50,
+  "ledgerRule": "2px solid",
+  "leaderWidth": 0,
+  "bandGap": 2,
+  "blockMinHeight": 54,
+  "rowFigure": "IBM Plex Mono 600 17px",
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 2,
+    "first": [
+     "first row starts 437 px under the header",
+     "only 0 rows wholly in view"
+    ]
+   }
+  },
+  "scrolledTo": 523
+ },
+ "get-reduction-390-azure-dragoon-dark": {
+  "sideways": false,
+  "headerBottom": 156,
+  "headerHeight": 156,
+  "rowsAtRest": 41,
+  "restMax": 77,
+  "restMin": 64,
+  "openedHeights": [
+   320
+  ],
+  "rowsInView": 0,
+  "rowsInViewRest": 0,
+  "visibleBottom": 788,
+  "firstRowFromHeader": 437,
+  "firstRowTop": 593,
+  "controlsMax": 2,
+  "controlsMin": 2,
+  "primariesMax": 0,
+  "tapMin": 40,
+  "namesFactsClipped": [],
+  "largest": {
+   "size": 52,
+   "text": "94"
+  },
+  "hugeSize": 52,
+  "hugeText": "94",
+  "slabInView": true,
+  "monoWithoutDigit": [],
+  "under11px": [
+   "Eveniunt",
+   "Planned as",
+   "Reduce",
+   "Or trade"
+  ],
+  "chapters": 5,
+  "chapMin": 50,
+  "ledgerRule": "2px solid",
+  "leaderWidth": 0,
+  "bandGap": 2,
+  "blockMinHeight": 54,
+  "rowFigure": "IBM Plex Mono 600 17px",
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 2,
+    "first": [
+     "first row starts 437 px under the header",
+     "only 0 rows wholly in view"
+    ]
+   }
+  },
+  "scrolledTo": 523
+ },
+ "get-fish-1440-crystarium-dawnglass-light": {
+  "sideways": false,
+  "headerBottom": 92,
+  "headerHeight": 92,
+  "rowsAtRest": 41,
+  "restMax": 52,
+  "restMin": 52,
+  "openedHeights": [
+   208
+  ],
+  "rowsInView": 5,
+  "rowsInViewRest": 4,
+  "visibleBottom": 1000,
+  "firstRowFromHeader": 468,
+  "firstRowTop": 560,
+  "controlsMax": 2,
+  "controlsMin": 2,
+  "primariesMax": 0,
+  "tapMin": 40,
+  "namesFactsClipped": [],
+  "largest": {
+   "size": 96,
+   "text": "94"
+  },
+  "hugeSize": 96,
+  "hugeText": "94",
+  "slabInView": true,
+  "monoWithoutDigit": [],
+  "under11px": [],
+  "chapters": 5,
+  "chapMin": 66,
+  "ledgerRule": "2px solid",
+  "leaderWidth": 263,
+  "bandGap": 16,
+  "blockMinHeight": 134,
+  "rowFigure": "IBM Plex Mono 600 17px",
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "scrolledTo": 0
+ },
+ "get-fish-360-azure-dragoon-dark": {
+  "sideways": false,
+  "headerBottom": 156,
+  "headerHeight": 156,
+  "rowsAtRest": 41,
+  "restMax": 77,
+  "restMin": 64,
+  "openedHeights": [
+   309
+  ],
+  "rowsInView": 1,
+  "rowsInViewRest": 1,
+  "visibleBottom": 744,
+  "firstRowFromHeader": 437,
+  "firstRowTop": 593,
+  "controlsMax": 2,
+  "controlsMin": 2,
+  "primariesMax": 0,
+  "tapMin": 40,
+  "namesFactsClipped": [],
+  "largest": {
+   "size": 52,
+   "text": "94"
+  },
+  "hugeSize": 52,
+  "hugeText": "94",
+  "slabInView": true,
+  "monoWithoutDigit": [],
+  "under11px": [
+   "Eveniunt",
+   "Fish",
+   "Hookset",
+   "Bait"
+  ],
+  "chapters": 5,
+  "chapMin": 50,
+  "ledgerRule": "2px solid",
+  "leaderWidth": 0,
+  "bandGap": 2,
+  "blockMinHeight": 54,
+  "rowFigure": "IBM Plex Mono 600 17px",
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 2,
+    "first": [
+     "first row starts 437 px under the header",
+     "only 1 rows wholly in view"
+    ]
+   }
+  },
+  "scrolledTo": 597
+ },
+ "get-fish-390-azure-dragoon-dark": {
+  "sideways": false,
+  "headerBottom": 156,
+  "headerHeight": 156,
+  "rowsAtRest": 41,
+  "restMax": 77,
+  "restMin": 64,
+  "openedHeights": [
+   292
+  ],
+  "rowsInView": 1,
+  "rowsInViewRest": 1,
+  "visibleBottom": 788,
+  "firstRowFromHeader": 437,
+  "firstRowTop": 593,
+  "controlsMax": 2,
+  "controlsMin": 2,
+  "primariesMax": 0,
+  "tapMin": 40,
+  "namesFactsClipped": [],
+  "largest": {
+   "size": 52,
+   "text": "94"
+  },
+  "hugeSize": 52,
+  "hugeText": "94",
+  "slabInView": true,
+  "monoWithoutDigit": [],
+  "under11px": [
+   "Eveniunt",
+   "Fish",
+   "Hookset",
+   "Bait"
+  ],
+  "chapters": 5,
+  "chapMin": 50,
+  "ledgerRule": "2px solid",
+  "leaderWidth": 0,
+  "bandGap": 2,
+  "blockMinHeight": 54,
+  "rowFigure": "IBM Plex Mono 600 17px",
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 2,
+    "first": [
+     "first row starts 437 px under the header",
+     "only 1 rows wholly in view"
+    ]
+   }
+  },
+  "scrolledTo": 597
+ },
+ "craft-1440-crystarium-dawnglass-light": {
+  "sideways": false,
+  "headerBottom": 92,
+  "headerHeight": 92,
+  "rowsAtRest": 29,
+  "restMax": 52,
+  "restMin": 52,
+  "openedHeights": [],
+  "rowsInView": 9,
+  "rowsInViewRest": 9,
+  "visibleBottom": 1000,
+  "firstRowFromHeader": 249,
+  "firstRowTop": 341,
+  "controlsMax": 2,
+  "controlsMin": 2,
+  "primariesMax": 0,
+  "tapMin": 40,
+  "namesFactsClipped": [],
+  "largest": {
+   "size": 96,
+   "text": "25"
+  },
+  "hugeSize": 96,
+  "hugeText": "25",
+  "slabInView": true,
+  "monoWithoutDigit": [],
+  "under11px": [],
+  "chapters": 8,
+  "chapMin": 66,
+  "ledgerRule": "2px solid",
+  "leaderWidth": 263,
+  "bandGap": 16,
+  "blockMinHeight": 134,
+  "rowFigure": "IBM Plex Mono 600 17px",
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "scrolledTo": 0
+ },
+ "craft-360-azure-dragoon-dark": {
+  "sideways": false,
+  "headerBottom": 156,
+  "headerHeight": 156,
+  "rowsAtRest": 29,
+  "restMax": 78,
+  "restMin": 64,
+  "openedHeights": [],
+  "rowsInView": 3,
+  "rowsInViewRest": 3,
+  "visibleBottom": 744,
+  "firstRowFromHeader": 266,
+  "firstRowTop": 423,
+  "controlsMax": 2,
+  "controlsMin": 2,
+  "primariesMax": 0,
+  "tapMin": 40,
+  "namesFactsClipped": [],
+  "largest": {
+   "size": 52,
+   "text": "25"
+  },
+  "hugeSize": 52,
+  "hugeText": "25",
+  "slabInView": true,
+  "monoWithoutDigit": [],
+  "under11px": [
+   "Eveniunt"
+  ],
+  "chapters": 8,
+  "chapMin": 50,
+  "ledgerRule": "2px solid",
+  "leaderWidth": 0,
+  "bandGap": 2,
+  "blockMinHeight": 54,
+  "rowFigure": "IBM Plex Mono 600 17px",
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "scrolledTo": 0
+ },
+ "craft-390-azure-dragoon-dark": {
+  "sideways": false,
+  "headerBottom": 156,
+  "headerHeight": 156,
+  "rowsAtRest": 29,
+  "restMax": 64,
+  "restMin": 64,
+  "openedHeights": [],
+  "rowsInView": 4,
+  "rowsInViewRest": 4,
+  "visibleBottom": 788,
+  "firstRowFromHeader": 266,
+  "firstRowTop": 423,
+  "controlsMax": 2,
+  "controlsMin": 2,
+  "primariesMax": 0,
+  "tapMin": 40,
+  "namesFactsClipped": [],
+  "largest": {
+   "size": 52,
+   "text": "25"
+  },
+  "hugeSize": 52,
+  "hugeText": "25",
+  "slabInView": true,
+  "monoWithoutDigit": [],
+  "under11px": [
+   "Eveniunt"
+  ],
+  "chapters": 8,
+  "chapMin": 50,
+  "ledgerRule": "2px solid",
+  "leaderWidth": 0,
+  "bandGap": 2,
+  "blockMinHeight": 54,
+  "rowFigure": "IBM Plex Mono 600 17px",
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "scrolledTo": 0
+ },
+ "craft-pick-1440-crystarium-dawnglass-light": {
+  "sideways": false,
+  "headerBottom": 92,
+  "headerHeight": 92,
+  "rowsAtRest": 9,
+  "restMax": 52,
+  "restMin": 52,
+  "openedHeights": [
+   234
+  ],
+  "rowsInView": 1,
+  "rowsInViewRest": 0,
+  "visibleBottom": 923,
+  "firstRowFromHeader": 575,
+  "firstRowTop": 667,
+  "controlsMax": 2,
+  "controlsMin": 2,
+  "primariesMax": 0,
+  "tapMin": 40,
+  "namesFactsClipped": [],
+  "largest": {
+   "size": 96,
+   "text": "25"
+  },
+  "hugeSize": 96,
+  "hugeText": "25",
+  "slabInView": true,
+  "monoWithoutDigit": [],
+  "under11px": [],
+  "chapters": 8,
+  "chapMin": 66,
+  "ledgerRule": "2px solid",
+  "leaderWidth": 263,
+  "bandGap": 16,
+  "blockMinHeight": 134,
+  "rowFigure": "IBM Plex Mono 600 17px",
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "scrolledTo": 0
+ },
+ "craft-pick-360-azure-dragoon-dark": {
+  "sideways": false,
+  "headerBottom": 156,
+  "headerHeight": 156,
+  "rowsAtRest": 9,
+  "restMax": 78,
+  "restMin": 64,
+  "openedHeights": [
+   231
+  ],
+  "rowsInView": 0,
+  "rowsInViewRest": 0,
+  "visibleBottom": 667,
+  "firstRowFromHeader": 490,
+  "firstRowTop": 647,
+  "controlsMax": 2,
+  "controlsMin": 2,
+  "primariesMax": 0,
+  "tapMin": 40,
+  "namesFactsClipped": [],
+  "largest": {
+   "size": 52,
+   "text": "25"
+  },
+  "hugeSize": 52,
+  "hugeText": "25",
+  "slabInView": true,
+  "monoWithoutDigit": [],
+  "under11px": [
+   "Eveniunt"
+  ],
+  "chapters": 8,
+  "chapMin": 50,
+  "ledgerRule": "2px solid",
+  "leaderWidth": 0,
+  "bandGap": 2,
+  "blockMinHeight": 54,
+  "rowFigure": "IBM Plex Mono 600 17px",
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 2,
+    "first": [
+     "first row starts 490 px under the header",
+     "only 0 rows wholly in view"
+    ]
+   }
+  },
+  "scrolledTo": 577
+ },
+ "craft-pick-390-azure-dragoon-dark": {
+  "sideways": false,
+  "headerBottom": 156,
+  "headerHeight": 156,
+  "rowsAtRest": 9,
+  "restMax": 64,
+  "restMin": 64,
+  "openedHeights": [
+   231
+  ],
+  "rowsInView": 0,
+  "rowsInViewRest": 0,
+  "visibleBottom": 711,
+  "firstRowFromHeader": 490,
+  "firstRowTop": 647,
+  "controlsMax": 2,
+  "controlsMin": 2,
+  "primariesMax": 0,
+  "tapMin": 40,
+  "namesFactsClipped": [],
+  "largest": {
+   "size": 52,
+   "text": "25"
+  },
+  "hugeSize": 52,
+  "hugeText": "25",
+  "slabInView": true,
+  "monoWithoutDigit": [],
+  "under11px": [
+   "Eveniunt"
+  ],
+  "chapters": 8,
+  "chapMin": 50,
+  "ledgerRule": "2px solid",
+  "leaderWidth": 0,
+  "bandGap": 2,
+  "blockMinHeight": 54,
+  "rowFigure": "IBM Plex Mono 600 17px",
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 2,
+    "first": [
+     "first row starts 490 px under the header",
+     "only 0 rows wholly in view"
+    ]
+   }
+  },
+  "scrolledTo": 577
+ },
+ "wanted-1440-crystarium-dawnglass-light": {
+  "sideways": false,
+  "headerBottom": 92,
+  "headerHeight": 92,
+  "rowsAtRest": 40,
+  "restMax": 52,
+  "restMin": 52,
+  "openedHeights": [],
+  "rowsInView": 12,
+  "rowsInViewRest": 12,
+  "visibleBottom": 1000,
+  "firstRowFromHeader": 249,
+  "firstRowTop": 341,
+  "controlsMax": 2,
+  "controlsMin": 2,
+  "primariesMax": 0,
+  "tapMin": 40,
+  "namesFactsClipped": [],
+  "largest": {
+   "size": 96,
+   "text": "46"
+  },
+  "hugeSize": 96,
+  "hugeText": "46",
+  "slabInView": true,
+  "monoWithoutDigit": [],
+  "under11px": [],
+  "chapters": 1,
+  "chapMin": 66,
+  "ledgerRule": "2px solid",
+  "leaderWidth": 263,
+  "bandGap": 16,
+  "blockMinHeight": 134,
+  "rowFigure": "IBM Plex Mono 600 17px",
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "scrolledTo": 0
+ },
+ "wanted-360-azure-dragoon-dark": {
+  "sideways": false,
+  "headerBottom": 156,
+  "headerHeight": 156,
+  "rowsAtRest": 40,
+  "restMax": 64,
+  "restMin": 64,
+  "openedHeights": [],
+  "rowsInView": 5,
+  "rowsInViewRest": 5,
+  "visibleBottom": 744,
+  "firstRowFromHeader": 266,
+  "firstRowTop": 423,
+  "controlsMax": 2,
+  "controlsMin": 2,
+  "primariesMax": 0,
+  "tapMin": 40,
+  "namesFactsClipped": [],
+  "largest": {
+   "size": 52,
+   "text": "46"
+  },
+  "hugeSize": 52,
+  "hugeText": "46",
+  "slabInView": true,
+  "monoWithoutDigit": [],
+  "under11px": [
+   "Eveniunt"
+  ],
+  "chapters": 1,
+  "chapMin": 59,
+  "ledgerRule": "2px solid",
+  "leaderWidth": 0,
+  "bandGap": 2,
+  "blockMinHeight": 54,
+  "rowFigure": "IBM Plex Mono 600 17px",
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "scrolledTo": 0
+ },
+ "wanted-390-azure-dragoon-dark": {
+  "sideways": false,
+  "headerBottom": 156,
+  "headerHeight": 156,
+  "rowsAtRest": 40,
+  "restMax": 64,
+  "restMin": 64,
+  "openedHeights": [],
+  "rowsInView": 5,
+  "rowsInViewRest": 5,
+  "visibleBottom": 788,
+  "firstRowFromHeader": 266,
+  "firstRowTop": 423,
+  "controlsMax": 2,
+  "controlsMin": 2,
+  "primariesMax": 0,
+  "tapMin": 40,
+  "namesFactsClipped": [],
+  "largest": {
+   "size": 52,
+   "text": "46"
+  },
+  "hugeSize": 52,
+  "hugeText": "46",
+  "slabInView": true,
+  "monoWithoutDigit": [],
+  "under11px": [
+   "Eveniunt"
+  ],
+  "chapters": 1,
+  "chapMin": 59,
+  "ledgerRule": "2px solid",
+  "leaderWidth": 0,
+  "bandGap": 2,
+  "blockMinHeight": 54,
+  "rowFigure": "IBM Plex Mono 600 17px",
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "scrolledTo": 0
+ },
+ "wanted-pick-1440-crystarium-dawnglass-light": {
+  "sideways": false,
+  "headerBottom": 92,
+  "headerHeight": 92,
+  "rowsAtRest": 39,
+  "restMax": 52,
+  "restMin": 52,
+  "openedHeights": [
+   266
+  ],
+  "rowsInView": 8,
+  "rowsInViewRest": 7,
+  "visibleBottom": 1000,
+  "firstRowFromHeader": 249,
+  "firstRowTop": 341,
+  "controlsMax": 2,
+  "controlsMin": 2,
+  "primariesMax": 0,
+  "tapMin": 40,
+  "namesFactsClipped": [],
+  "largest": {
+   "size": 96,
+   "text": "46"
+  },
+  "hugeSize": 96,
+  "hugeText": "46",
+  "slabInView": true,
+  "monoWithoutDigit": [],
+  "under11px": [],
+  "chapters": 1,
+  "chapMin": 66,
+  "ledgerRule": "2px solid",
+  "leaderWidth": 263,
+  "bandGap": 16,
+  "blockMinHeight": 134,
+  "rowFigure": "IBM Plex Mono 600 17px",
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "scrolledTo": 0
+ },
+ "wanted-pick-360-azure-dragoon-dark": {
+  "sideways": false,
+  "headerBottom": 156,
+  "headerHeight": 156,
+  "rowsAtRest": 39,
+  "restMax": 64,
+  "restMin": 64,
+  "openedHeights": [
+   331
+  ],
+  "rowsInView": 0,
+  "rowsInViewRest": 0,
+  "visibleBottom": 744,
+  "firstRowFromHeader": 266,
+  "firstRowTop": 423,
+  "controlsMax": 2,
+  "controlsMin": 2,
+  "primariesMax": 0,
+  "tapMin": 40,
+  "namesFactsClipped": [],
+  "largest": {
+   "size": 52,
+   "text": "46"
+  },
+  "hugeSize": 52,
+  "hugeText": "46",
+  "slabInView": true,
+  "monoWithoutDigit": [],
+  "under11px": [
+   "Eveniunt"
+  ],
+  "chapters": 1,
+  "chapMin": 59,
+  "ledgerRule": "2px solid",
+  "leaderWidth": 0,
+  "bandGap": 2,
+  "blockMinHeight": 54,
+  "rowFigure": "IBM Plex Mono 600 17px",
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 1,
+    "first": [
+     "only 0 rows wholly in view"
+    ]
+   }
+  },
+  "scrolledTo": 353
+ },
+ "wanted-pick-390-azure-dragoon-dark": {
+  "sideways": false,
+  "headerBottom": 156,
+  "headerHeight": 156,
+  "rowsAtRest": 39,
+  "restMax": 64,
+  "restMin": 64,
+  "openedHeights": [
+   331
+  ],
+  "rowsInView": 1,
+  "rowsInViewRest": 0,
+  "visibleBottom": 788,
+  "firstRowFromHeader": 266,
+  "firstRowTop": 423,
+  "controlsMax": 2,
+  "controlsMin": 2,
+  "primariesMax": 0,
+  "tapMin": 40,
+  "namesFactsClipped": [],
+  "largest": {
+   "size": 52,
+   "text": "46"
+  },
+  "hugeSize": 52,
+  "hugeText": "46",
+  "slabInView": true,
+  "monoWithoutDigit": [],
+  "under11px": [
+   "Eveniunt"
+  ],
+  "chapters": 1,
+  "chapMin": 59,
+  "ledgerRule": "2px solid",
+  "leaderWidth": 0,
+  "bandGap": 2,
+  "blockMinHeight": 54,
+  "rowFigure": "IBM Plex Mono 600 17px",
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 1,
+    "first": [
+     "only 1 rows wholly in view"
+    ]
+   }
+  },
+  "scrolledTo": 353
+ }
+}

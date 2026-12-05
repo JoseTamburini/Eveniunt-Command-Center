@@ -13,8 +13,11 @@ section "Lists"):
     SpearfishingNotebook, FishingSpot, SecretRecipeBook, CompanyCraftSequence, CompanyCraftPart, CompanyCraftProcess,
     CompanyCraftSupplyItem.
     Game data (c) SQUARE ENIX CO., LTD.
+    P4 adds BNpcName, RetainerTask, RetainerTaskRandom and ContentFinderCondition (names of monsters, venture kinds and duties).
   * FFXIV Teamcraft (MIT): shops.json (offers), nodes.json, gathering-items.json, fishing-sources.json,
     fishing-spots.json, npcs.json, aetherytes.json; the 11 job icons of the same commit (apps/client/src/assets/icons/classjob).
+    P4 adds reduction, drop-sources, monsters, venture-sources, desynth, instance-sources, voyage-sources, fate-sources, fates and
+    spearfishing-sources, and reads data/fish-tracker.json and the FATE lists of data/tracker-data.json.
 
 Output tables (all ids are game row ids; compact arrays):
   stamp   "<game version> <8 of sheet commit> <8 of Teamcraft commit>", at most 40 characters
@@ -37,21 +40,41 @@ Output tables (all ids are game row ids; compact arrays):
           node's name row 0. An item whose nodes have no map position has one entry with x and y 0 and the zone if known.
   nodeNames  {row: "Rocky Outcrop"}   the names of the rows used, from the game sheet GatheringPointName.
   aetherytes  {id: name}   the aetherytes named in gather (Teamcraft aetherytes.json, type 0; names from PlaceName).
+  aetherytePos  {id: [x, y, zone, name]}   P11: every named aetheryte of Teamcraft's aetherytes.json (type 0) with a zone and a position, x and y as
+          Teamcraft gives them (one decimal; the scale of its node and NPC positions, not checked against the game), zone the PlaceName of its
+          zoneid (the key `npcs` and `gather` use). The position grid marks the aetheryte of a spot (gather's own id) or the nearest of a
+          seller's zone; where none is here, no aetheryte is drawn.
   crafters  {item: [[recipe, job, level]...]}   every recipe of an item, lowest level then lowest recipe id first (the
           counted recipe of the engine is the first).
   trades  {item: [[gives, [[currency, amount]...], hq 0/1, gcRank or 0, npc]...]}   gil-only offers first.
-  npcs    {npc: [name, zone]}   sellers named in trades whose name or place is known.
+  npcs    {npc: [name, zone, x, y]}   sellers named in trades whose name or place is known; x and y (one decimal, the game's map
+          scale) are Teamcraft's npcs.json position, 0 and 0 when it holds none or the zone is unknown.
   currencies  [item...]   the items that are the non-gil price of a kept trade and are not on the market board (flag 1 off):
           tomestones, scrips, seals, tokens. Sorted ids.
   sellers {item: [[npc, price]...]}   every gil seller of an item (an offer whose only currency is gil, normal quality, no
           Grand Company rank, giving whole units: the gil per unit, only when the offer's gil divides by what it gives, and a
           known seller), cheapest first, then lowest npc id; the planned offer in `trades` is unchanged.
+  locked  {"npc|item": questId}   a seller of `sellers` whose every shop that gives the item has an unlock quest (GilShop.Quest, lowest id
+          when several); questNames {questId: name} (Quest.Name) for the quests used. Rank-only locks are not in the data.
   books   {recipe: bookItem}   the master book a recipe needs (Recipe.SecretRecipeBook, via the sheet SecretRecipeBook);
           exactly the recipes with flag 32. bookNames {bookItem: "Master Carpenter I"}.
   projects  {resultItem: [kind, [part...]]}   Free Company workshop parts from the company-craft sheets. kind 0 submarine
           part (CompanyCraftSequence.Category 7), 1 airship part (Category 5). A part is a list of phases in order (the
           three CompanyCraftProcess rows of a CompanyCraftPart); a phase is [[item, amountPerSet, sets]...] with the item
           of CompanyCraftSupplyItem, SetQuantity and SetsRequired (the phase needs amountPerSet x sets of each).
+  sources {item: {reduce: [item...], drop: [[monster, zone]...], venture: [kind...], desynth: [item...], duty: [name...],
+          fate: [[name, zone, level]...], voyage: 1, more: {kind: n}}}   P4, only the kinds an item has, for items of the file only;
+          at most six entries per kind and, in `more`, the count of the rest. reduce: items that reduce into the item (they join
+          the file with their nodes; the six chosen are the ones already in the file first, then the lowest ids); desynth: items
+          that desynthesise into it, named only when already in the file (the rest are counted); drop: monster (BNpcName) and its most
+          common zone in monsters.json ("" when that file has no spawn); venture: the RetainerTaskRandom names; duty: the
+          ContentFinderCondition names of Teamcraft's instance ids (a negative id has no sheet row and is only counted); fate: name,
+          zone (the group the Tracker's FATE lists use) and level; voyage 1: a submarine or airship voyage gives it.
+  fish    {item: {hook: [[hookset, tug]...], bait: [item...], speed, shadow, time: [start hour, end hour], weather: [id...],
+          after: [id...], path: [step...]}}   P4: hook, bait (distinct over the spots) from Teamcraft's fishing-sources, in Teamcraft's own
+          codes; speed and shadow (spearfishing) from spearfishing-sources, its codes; time (left out for all day), weather, after (the
+          weather before) and path (the best bait chain, a step being one item or a list of items that all work) from data/fish-tracker.json.
+  baitNames {item: name}, weatherNames {id: name}   the names the fish table uses.
   changes [{from, to, recipes: {id: [old row or null, new row]}, gone: {id: old row}}]   (the `log` table is added by W6)
 
 Closure: the file holds every item that is a recipe's result or ingredient and every currency of a kept offer, and for
@@ -61,10 +84,13 @@ The build stops, writing nothing, when: a fetch fails; a recipe names an item mi
 below 1; a trade gives fewer than 1 or has no currency; the recipes form a loop; the stamp is longer than 40
 characters; or the recipe count differs from EXPECT_RECIPES; a node with a map position has no GatheringPoint row, a different
 gathering type or point type in the sheets, or a position that the sheets' own X and Z do not give in the game's map
-scale; a node that is written has a name that cannot be derived; a spot's folklore book differs from the sheet's; a job
+scale; a node that is written has a name that cannot be derived; a spot's folklore book differs from the sheet's; a count of locked seller offers outside EXPECT_LOCKED; a locked shop's quest with no name; a job
 icon is missing, not a PNG or over 16 kB; a master book that is not in SecretRecipeBook or has no name; a submarine or airship part
 whose sequence has no part, whose part has no phases or a phase with no supply item, or whose supply item, amount or sets cannot be
-read; or the count of submarine parts differs from EXPECT_SUBMARINE (40) or of airship parts from EXPECT_AIRSHIP (28).
+read; or the count of submarine parts differs from EXPECT_SUBMARINE (40) or of airship parts from EXPECT_AIRSHIP (28); a source item
+(reduce or desynth) is not in Item; a dropping monster has no BNpcName name; a venture task is not a RetainerTask with a
+RetainerTaskRandom name; a positive instance id has no ContentFinderCondition row; a FATE source has no name in fates.json; a spearfishing
+item has several speeds or sizes; a bait or weather id has no name.
 """
 import csv, io, json, os, re, sys, tempfile, urllib.request
 
@@ -72,6 +98,7 @@ DM_COMMIT = "44948e4cda5846eab0baa9872122a888fcc4f1b1"  # xivapi/ffxiv-dataminin
 TC_COMMIT = "70429e214dc952be23114df514a18223dc429449"  # ffxiv-teamcraft/ffxiv-teamcraft, 2026-11-07 (MIT)
 GAME_VERSION = "7.57h1"
 EXPECT_RECIPES = 13892  # the count of the first run (2026-11-22), see data/SOURCES.md
+EXPECT_LOCKED = (50, 2000)  # stop rule: quest-locked gil seller offers (npc|item), bounds set from the first run (2026-12-04, see data/SOURCES.md)
 EXPECT_SUBMARINE = 40  # submarine parts (CompanyCraftSequence.Category 7): 10 classes x 4 parts, 2026-11-23
 EXPECT_AIRSHIP = 28  # airship parts (Category 5): 7 hull types x 4 parts
 
@@ -87,6 +114,8 @@ CACHE = opt("--cache", "") or tempfile.mkdtemp(prefix="lists-data-")
 EXPECT = int(opt("--expect-recipes", EXPECT_RECIPES))
 EXPECT_SUB = int(opt("--expect-submarine", EXPECT_SUBMARINE))
 EXPECT_AIR = int(opt("--expect-airship", EXPECT_AIRSHIP))
+if "--expect-locked" in args:  # "min,max", for tests on a made-up cache
+    EXPECT_LOCKED = tuple(int(x) for x in opt("--expect-locked", "").split(","))
 
 
 def stop(msg):
@@ -278,6 +307,8 @@ def build():
     # ---- offers (every distinct one), indexed by the item they give
     offers = {}  # item -> {key: [gives, currencies, hq, rank, npc]}
     gil_sellers = {}  # item -> {(npc, gil per unit)}: every seller of a gil-only, normal-quality, rank-free offer that gives whole units
+    GILSHOP_QUEST = {k: i(v.get("Quest")) for k, v in sheet("GilShop").items()}  # unlock quest of each gil shop (0: none)
+    shop_quests = {}  # (npc, item) -> [unlock quest of each shop of the npc that gives the item, 0 when it has none]
     for shop in tc("shops"):
         npc = min([n for n in shop.get("npcs") or [] if n], default=0)
         for tr in shop.get("trades") or []:
@@ -294,6 +325,7 @@ def build():
                 if len(cur) == 1 and cur[0][0] == 1 and not hq and not rank and cur[0][1] % it["amount"] == 0:
                     for n in shop.get("npcs") or []:
                         if n:
+                            shop_quests.setdefault((n, it["id"]), []).append(GILSHOP_QUEST.get(shop.get("id"), 0) if shop.get("type") == "GilShop" else 0)
                             gil_sellers.setdefault(it["id"], set()).add((n, cur[0][1] // it["amount"]))
                 slot = offers.setdefault(it["id"], {})
                 if key in slot:
@@ -361,9 +393,129 @@ def build():
         for phases in parts:
             for sup in phases:
                 closure.update(a for a, _, _ in sup)
+    # ---- sources (P4): the Teamcraft source files, for items of the file only; the items that reduce or desynthesise into an item
+    # (at most six, the ones already in the file first, then the lowest ids) join the closure; desynthesis sources never do, with their own sources and offers
+    RED, DESY, DROP, MON, VEN = tc("reduction"), tc("desynth"), tc("drop-sources"), tc("monsters"), tc("venture-sources")
+    INS, VOY, FSRC2, FATES = tc("instance-sources"), tc("voyage-sources"), tc("fate-sources"), tc("fates")
+    BNPC, RTASK, RRAND, CFC = sheet("BNpcName"), sheet("RetainerTask"), sheet("RetainerTaskRandom"), sheet("ContentFinderCondition")
+    # a FATE's zone: the game's Fate sheet and Teamcraft's fates.json hold only a layout id (SOURCES.md), so the zone is the group the
+    # Tracker's own FATE lists (data/tracker-data.json, sections fates-*) put the FATE in; a group that says it was never placed gives ""
+    fate_zone = {}
+    for sec in json.load(open(os.path.join(ROOT, "data", "tracker-data.json"), encoding="utf-8"))["sections"]:
+        if sec["id"].startswith("fates-"):
+            for g in sec["g"]:
+                for e in g["e"]:
+                    fate_zone[str(e["i"])] = "" if g["t"].startswith("Never placed") else g["t"]
+    duty_name = {}
+    for r in CFC.values():
+        if i(r.get("ContentLinkType")) == 1 and clean(r.get("Name")):
+            duty_name.setdefault(i(r.get("Content")), clean(r["Name"]))
+    base_closure = set(closure)
+    CAP = 6
+
+    def ucfirst(t):
+        return t[:1].upper() + t[1:]
+
+    def word_title(t):
+        return " ".join(w.capitalize() for w in clean(t).split())
+
+    def zone_of_fate(fid):
+        return fate_zone.get(str(fid), "")
+
+    sources, sources_more = {}, {}
+
+    def sources_of(it):
+        """{kind: ...} for one item, or {}; items to add to the closure are returned apart."""
+        out, more, join = {}, {}, []
+        k = str(it)
+
+        def pick_items(ids):
+            ids = sorted(set(ids), key=lambda x: (x not in base_closure, x))
+            for x in ids:
+                if x not in ITEM:
+                    stop("source item %d of item %d is not in Item" % (x, it))
+            return ids[:CAP], len(ids) - CAP
+        if k in RED:  # items that reduce into this one join the file (their nodes and windows are what a player needs)
+            keep, rest = pick_items(RED[k])
+            out["reduce"] = sorted(keep)
+            join += keep
+            if rest > 0:
+                more["reduce"] = rest
+        if k in DESY:  # desynthesis sources are gear and similar: only those already in the file are named, the rest are counted
+            ids = sorted(set(DESY[k]))
+            for x in ids:
+                if x not in ITEM:
+                    stop("desynth source item %d of item %d is not in Item" % (x, it))
+            have = [x for x in ids if x in base_closure][:CAP]
+            out["desynth"] = have
+            if len(ids) > len(have):
+                more["desynth"] = len(ids) - len(have)
+        if k in DROP:
+            rows = []
+            for mid in sorted(set(DROP[k])):
+                mon, bn = MON.get(str(mid)) or {}, BNPC.get(mid)  # a monster without a spawn in monsters.json keeps no zone
+                if not bn or not clean(bn.get("Singular")):
+                    stop("drop source: monster %s of item %d is not in BNpcName with a name" % (mid, it))
+                zones = {}
+                for p in mon.get("positions") or []:
+                    z = place.get(i(p.get("zoneid")), "")
+                    if z:
+                        zones[z] = zones.get(z, 0) + 1
+                zone = sorted(zones.items(), key=lambda p: (-p[1], p[0]))[0][0] if zones else ""
+                rows.append([word_title(bn["Singular"]), zone])
+            out["drop"] = rows[:CAP]
+            if len(rows) > CAP:
+                more["drop"] = len(rows) - CAP
+        if k in VEN:
+            kinds = set()
+            for t in VEN[k]:
+                task = RTASK.get(t)
+                if not task or i(task.get("Task")) not in RRAND or not clean(RRAND[i(task["Task"])].get("Name")):
+                    stop("venture source: task %s of item %d is not a RetainerTask with a RetainerTaskRandom name" % (t, it))
+                kinds.add(clean(RRAND[i(task["Task"])]["Name"]))
+            kinds = sorted(kinds)
+            out["venture"] = kinds[:CAP]
+            if len(kinds) > CAP:
+                more["venture"] = len(kinds) - CAP
+        if k in INS:
+            names, unnamed = set(), 0
+            for d in INS[k]:
+                if d < 0:  # Teamcraft's own negative ids (21 of them in the pinned file): no sheet row names them; counted, never guessed
+                    unnamed += 1
+                    continue
+                if d not in duty_name:
+                    stop("duty source: instance %s of item %d has no ContentFinderCondition row" % (d, it))
+                names.add(ucfirst(duty_name[d]))
+            names = sorted(names)
+            out["duty"] = names[:CAP]
+            if len(names) > CAP or unnamed:
+                more["duty"] = max(len(names) - CAP, 0) + unnamed
+        if k in FSRC2:
+            rows = []
+            for fid in sorted(set(FSRC2[k])):
+                fr = FATES.get(str(fid))
+                if not fr or not clean((fr.get("name") or {}).get("en")):
+                    stop("fate source: FATE %s of item %d is not in fates.json with a name" % (fid, it))
+                rows.append([clean(fr["name"]["en"]), zone_of_fate(fid), i(fr.get("level"))])
+            out["fate"] = rows[:CAP]
+            if len(rows) > CAP:
+                more["fate"] = len(rows) - CAP
+        if k in VOY and VOY[k]:
+            out["voyage"] = 1
+        if more:
+            out["more"] = more
+        return out, join
+
     todo = sorted(closure)
     while todo:
         it = todo.pop()
+        src, join = sources_of(it)
+        if src:
+            sources[it] = src
+        for x in join:
+            if x not in closure:
+                closure.add(x)
+                todo.append(x)
         for o in offers.get(it, {}).values():
             for c, _ in o[1]:
                 if c not in closure:
@@ -393,6 +545,22 @@ def build():
     currencies = sorted({c for lst in trades.values() for o in lst for c, _ in o[1] if c != 1 and not items[c][1] & 1})
     sellers_of = {it: [[n, p] for p, n in sorted((p, n) for n, p in found)] for it, found in sorted(gil_sellers.items()) if it in closure}
     sellers.update(n for lst in sellers_of.values() for n, _ in lst)
+    # a kept seller is locked when every shop of that npc that gives the item needs an unlock quest (the lowest quest id is recorded)
+    locked = {}
+    for it, lst in sellers_of.items():
+        for n, _ in lst:
+            qs = shop_quests.get((n, it)) or [0]
+            if all(qs):
+                locked["%d|%d" % (n, it)] = min(qs)
+    if not (EXPECT_LOCKED[0] <= len(locked) <= EXPECT_LOCKED[1]):
+        stop("%d quest-locked seller offers, expected %d to %d" % (len(locked), EXPECT_LOCKED[0], EXPECT_LOCKED[1]))
+    QUEST = sheet("Quest")
+    quest_names = {}
+    for q in sorted(set(locked.values())):
+        nm = clean(QUEST.get(q, {}).get("Name"))
+        if not nm:
+            stop("unlock quest %d of a shop is not in Quest with a name" % q)
+        quest_names[str(q)] = nm
     NPC = tc("npcs")
     npcs = {}
     for n in sorted(sellers):
@@ -400,7 +568,11 @@ def build():
         name = clean((r.get("en") or "")) if isinstance(r.get("en"), str) else ""
         zone = place.get(i((r.get("position") or {}).get("zoneid")), "")
         if name or zone:
-            npcs[n] = [name, zone]
+            pos = r.get("position") or {}
+            px, py = round(f(pos.get("x")), 1), round(f(pos.get("y")), 1)
+            if not zone:
+                px = py = 0.0  # a position only counts with the zone it is in
+            npcs[n] = [name, zone, px, py]  # x and y: Teamcraft's npcs.json (the game's map scale), 0 and 0 when it holds none
 
     # ---- gather: nodes first, then fishing
     NODES, GITEMS = tc("nodes"), tc("gathering-items")
@@ -451,6 +623,14 @@ def build():
     # the nearest aetheryte of a map (type 0 of Teamcraft's aetherytes.json), named by PlaceName
     AE = [a for a in tc("aetherytes") if a.get("type") == 0]
     aeth_used = {}
+    # P11: the position of every named aetheryte (type 0), for the position grid: {id: [x, y, zone, name]} in Teamcraft's own scale (the one its node and NPC
+    # positions use; the aetheryte positions themselves are not checked against the game). The zone is the PlaceName of the aetheryte's zoneid, the key the
+    # sellers (npcs) and the spots use. One that has no name, no zone or no position is left out (no grid is drawn where a coordinate is missing).
+    aeth_pos = {}
+    for a in AE:
+        zn, nm = place.get(i(a.get("zoneid")), ""), place.get(i(a.get("nameid")), "")
+        if zn and nm and isinstance(a.get("x"), (int, float)) and isinstance(a.get("y"), (int, float)) and (a["x"] or a["y"]):
+            aeth_pos[a["id"]] = [round(f(a["x"]), 1), round(f(a["y"]), 1), zn, nm]
 
     def nearest(map_id, x, y):
         best = None
@@ -564,12 +744,61 @@ def build():
         crafters.setdefault(recipes[rid][0], []).append([rid, recipes[rid][2], recipes[rid][3]])
     node_names = {r: " ".join(w.capitalize() for w in clean(PNAME[r].get("Singular")).split()) for r in sorted(used_rows)}
 
+    # ---- fish facts (P4): hookset and tug and bait from Teamcraft's fishing-sources, speed and shadow size from its spearfishing-sources,
+    # time, weather and the best bait path from data/fish-tracker.json (ff14-fish-tracker-app, pinned there); rod fish and spearfishing fish of the file only
+    SPEARS = tc("spearfishing-sources")
+    FT = json.load(open(os.path.join(ROOT, "data", "fish-tracker.json"), encoding="utf-8"))
+    FT_FISH, FT_WEATHER = FT.get("FISH", {}), FT.get("WEATHER_TYPES", {})
+    fish, bait_names, weather_names = {}, {}, {}
+
+    def bait_id(b):
+        if b not in ITEM or not clean(ITEM[b].get("Name")):
+            stop("fish bait item %s is not in Item with a name" % b)
+        bait_names[b] = clean(ITEM[b]["Name"])
+        return b
+
+    def weather_ids(ws):
+        out = []
+        for w in ws or []:
+            if str(w) not in FT_WEATHER:
+                stop("fish weather %s is not in the fish tracker's WEATHER_TYPES" % w)
+            weather_names[w] = FT_WEATHER[str(w)]["name_en"]
+            out.append(w)
+        return out
+    for it in sorted(closure):
+        k = str(it)
+        src, sp, ft = FSRC.get(k) or [], SPEARS.get(k) or [], FT_FISH.get(k)
+        if not src and not sp and not ft:
+            continue
+        row = {}
+        if src:
+            row["hook"] = sorted({(s["hookset"], s["tug"]) for s in src})
+            row["hook"] = [list(h) for h in row["hook"]]
+            row["bait"] = sorted(bait_id(b) for b in {s["bait"] for s in src if s.get("bait")})
+        if sp:
+            if len({(s["speed"], s["shadowSize"]) for s in sp}) != 1:
+                stop("spearfishing item %d has several speeds or shadow sizes" % it)
+            row["speed"], row["shadow"] = sp[0]["speed"], sp[0]["shadowSize"]
+        if ft:
+            if (ft.get("startHour"), ft.get("endHour")) not in ((0, 24), (None, None)) and ft.get("startHour") is not None:
+                row["time"] = [ft["startHour"], ft["endHour"]]
+            w = weather_ids(ft.get("weatherSet"))
+            if w:
+                row["weather"] = w
+            pw = weather_ids(ft.get("previousWeatherSet"))
+            if pw:
+                row["after"] = pw
+            if ft.get("bestCatchPath"):
+                row["path"] = [[bait_id(x) for x in b] if isinstance(b, list) else bait_id(b) for b in ft["bestCatchPath"]]  # a step is one item, or several that all work
+        fish[it] = row
+
     stamp = "%s %s %s" % (GAME_VERSION, DM_COMMIT[:8], TC_COMMIT[:8])
     if len(stamp) > 40:
         stop("the stamp is %d characters" % len(stamp))
     return {"stamp": stamp, "items": items, "recipes": recipes, "crafters": crafters, "gather": gather,
-            "nodeNames": node_names, "aetherytes": aeth_used, "trades": trades, "npcs": npcs,
-            "currencies": currencies, "sellers": sellers_of, "books": books, "bookNames": book_names, "projects": projects}
+            "nodeNames": node_names, "aetherytes": aeth_used, "aetherytePos": aeth_pos, "trades": trades, "npcs": npcs,
+            "currencies": currencies, "sellers": sellers_of, "locked": locked, "questNames": quest_names, "books": books, "bookNames": book_names, "projects": projects,
+            "sources": sources, "fish": fish, "baitNames": bait_names, "weatherNames": weather_names}
 
 
 def main():
@@ -604,12 +833,13 @@ def main():
     print("lists-data.py: wrote %s: %d recipes, %d items, %d gil offers, %d other offers, %d bytes" % (
         OUT, len(out["recipes"]), len(out["items"]), gil, other, len(text.encode("utf-8"))))
     print("lists-data.py: %d market items, %d currencies, %d items with several gil sellers, %d master-book recipes, %d books, "
-          "%d submarine and %d airship parts, %d phases, %d supply items" % (
+          "%d submarine and %d airship parts, %d phases, %d supply items, %d quest-locked seller offers (%d quests)" % (
               sum(1 for v in out["items"].values() if v[1] & 1), len(out["currencies"]),
               sum(1 for v in out["sellers"].values() if len(v) > 1), len(out["books"]), len(out["bookNames"]),
               sum(1 for v in out["projects"].values() if v[0] == 0), sum(1 for v in out["projects"].values() if v[0] == 1),
               sum(len(pt) for _, parts in out["projects"].values() for pt in parts),
-              sum(len(ph) for _, parts in out["projects"].values() for pt in parts for ph in pt)))
+              sum(len(ph) for _, parts in out["projects"].values() for pt in parts for ph in pt),
+              len(out["locked"]), len(out["questNames"])))
 
 
 if __name__ == "__main__":
