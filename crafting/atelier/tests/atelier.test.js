@@ -19,6 +19,7 @@ async function open(opts = {}) {
   const ctx = await browser.newContext(Object.assign({ viewport: { width: 1440, height: 1000 } }, opts.context || {}));
   if (opts.stored) await ctx.addInitScript(([k, v]) => { for (let i = 0; i < k.length; i++) if (v[i] !== null) localStorage.setItem(k[i], JSON.stringify(v[i])); }, [Object.keys(opts.stored), Object.values(opts.stored)]);
   if (opts.blockStorage) await ctx.addInitScript(() => { Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked'); } }); });
+  if (opts.init) await ctx.addInitScript(opts.init);
   const page = await ctx.newPage();
   const errors = [], external = [];
   page.on('pageerror', e => errors.push(e.message));
@@ -753,5 +754,81 @@ test('AT-F4: a save from another page changes Control while a new value is typed
   await solved(page);
   assert.equal(await page.evaluate(() => window.__atelier.S.result.req.stats.control), 4700);
   assert.equal(await page.inputValue('[data-stat=control]'), '4700');
+  await ctx.close();
+});
+
+// A normal recipe at stats too low for its full target: the best macro falls short (T3 tests)
+async function solveShort(page) {
+  await setStats(page, 7, { craftsmanship: 2500, control: 1800, cp: 300, level: 100 });
+  await pickRecipe(page, 'Rarefied Tacos de Carne Asada', 35829);
+  await page.evaluate(() => { window.__atelier.S.savedCfg.loadFromSaved = false; });
+  await page.click('[data-act=solve]');
+  await solved(page);
+}
+
+test('AT-A5: a stat changed after a solve leaves the result on screen, marked out of date, copyable; a new recipe clears it', async () => {
+  const { ctx, page } = await open();
+  await setStats(page, 7, { craftsmanship: 4900, control: 4800, cp: 620, level: 100 });
+  await pickRecipe(page, 'Rarefied Tacos de Carne Asada', 35829);
+  await page.evaluate(() => { window.__atelier.S.savedCfg.loadFromSaved = false; });
+  await page.click('[data-act=solve]');
+  await solved(page);
+  const cards = await page.locator('.card').count();
+  assert.ok(cards >= 1);
+  await page.fill('[data-stat=control]', '4700'); await page.dispatchEvent('[data-stat=control]', 'change');
+  assert.equal(await page.locator('.card').count(), cards, 'the result stays');
+  assert.ok(await page.locator('text=Settings changed since this solve. Solve again.').isVisible());
+  assert.ok(await page.locator('.verdict.stale').isVisible());
+  assert.equal(await page.evaluate(() => window.__atelier.S.result.stale), true);
+  await page.evaluate(() => { window.__copied = null; navigator.clipboard.writeText = t => { window.__copied = t; return Promise.resolve(); }; });
+  await page.click('[data-act=copy-macro] >> nth=0');
+  assert.ok(await page.evaluate(() => window.__copied && window.__copied.length > 10), 'Copy still works');
+  await page.click('[data-act=solve]');
+  await page.waitForFunction(() => window.__atelier.S.solving);
+  await solved(page);
+  assert.equal(await page.locator('.verdict.stale').count(), 0, 'a new solve clears the note');
+  await page.fill('[data-stat=control]', '4600'); await page.dispatchEvent('[data-stat=control]', 'change');
+  assert.equal(await page.evaluate(() => window.__atelier.S.result.stale), true);
+  await pickRecipe(page, 'Rarefied Tacos de Carne Asada', 35829);
+  assert.equal(await page.evaluate(() => window.__atelier.S.result), null, 'a new recipe clears it');
+  await ctx.close();
+});
+
+test('AT-A3: a normal recipe that falls short starts no background solve and offers the button; a change stops the check at once', async () => {
+  const { ctx, page } = await open({ init: () => { window.__solverPosts = 0; const W = window.Worker; window.Worker = function (...a) { const w = new W(...a); const pm = w.postMessage.bind(w); w.postMessage = (...m) => { window.__solverPosts++; return pm(...m); }; return w; }; } });
+  await solveShort(page);
+  const r = await result(page);
+  assert.equal(r.v.normalOk, false, 'the macro falls short');
+  const posts0 = await page.evaluate(() => window.__solverPosts);
+  assert.equal(await page.evaluate(() => !!window.__atelier.S.result.escalation), false, 'no background solve on a normal recipe that falls short');
+  await page.waitForTimeout(1500);
+  assert.equal(await page.evaluate(() => window.__solverPosts), posts0, 'no background solve on a normal recipe that falls short (no solver messages)');
+  assert.ok(await page.locator('[data-act=try-food]').isVisible());
+  await page.click('[data-act=try-food]');
+  assert.ok(await page.evaluate(() => window.__atelier.jobs()) >= 1 || await page.evaluate(() => !!window.__atelier.S.result.escalation), 'the check runs');
+  await page.fill('[data-stat=control]', '1790'); await page.dispatchEvent('[data-stat=control]', 'change');
+  await page.waitForFunction(() => window.__atelier.jobs() === 0, null, { timeout: 1000 });
+  const t0 = Date.now();
+  await page.click('[data-act=solve]');
+  await page.waitForFunction(() => window.__atelier.S.solving);
+  await solved(page);
+  const text = await page.locator('#pane-rotation').innerText();
+  assert.ok(!/reliable/i.test(text), 'no "reliable" on a normal recipe');
+  assert.ok(Date.now() - t0 < 60000);
+  await ctx.close();
+});
+
+test('AT-A5b: a stat changed while the main solve runs: the finished result arrives marked out of date', async () => {
+  const { ctx, page } = await open();
+  await setStats(page, 7, { craftsmanship: 4900, control: 4800, cp: 620, level: 100 });
+  await pickRecipe(page, 'Rarefied Tacos de Carne Asada', 35829);
+  await page.evaluate(() => { window.__atelier.S.savedCfg.loadFromSaved = false; });
+  await page.click('[data-act=solve]');
+  await page.waitForFunction(() => window.__atelier.S.solving);
+  await page.fill('[data-stat=control]', '4700'); await page.dispatchEvent('[data-stat=control]', 'change');
+  await page.waitForFunction(() => window.__atelier.S.result && !window.__atelier.S.solving, null, { timeout: 300000 });
+  assert.equal(await page.evaluate(() => window.__atelier.S.result.stale), true);
+  assert.ok(await page.locator('text=Settings changed since this solve. Solve again.').isVisible());
+  assert.ok(await page.locator('.verdict.stale').isVisible());
   await ctx.close();
 });

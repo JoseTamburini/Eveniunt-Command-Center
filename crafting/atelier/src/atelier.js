@@ -197,7 +197,7 @@
     if (cur === null) SH.section.unassigned = profileFromS(); else SH.section.chars[cur] = profileFromS();
     S.char = cid || null;
     applyProfile(cid ? SH.section.chars[cid] || null : SH.section.unassigned);
-    S.invalid = {}; persist(); S.result = null; renderCrafter(); renderRotation();
+    S.invalid = {}; persist(); stopBackground(true); S.result = null; renderCrafter(); renderRotation();
   }
   function switcherHtml() {
     if (!SH.chars.length) return '<p class="help crafter-who-help">Set up your characters in the Tracker to keep crafter stats for each of them.</p>';
@@ -405,6 +405,14 @@
     solver.jobs = {};
     startSolverWorker();
   }
+  // D7: stop every solver job in flight (the food-and-medicine check included), so the next solve never waits behind them
+  // A change typed while the main solve runs lets that solve finish (it solves the settings it started with); a recipe,
+  // mode or character change (all = true) stops it too.
+  function stopBackground(all) {
+    if (Object.keys(solver.jobs).length && (all || !S.solving)) cancelSolves();
+    var r = S.result;
+    if (r && r.escalation && !r.escalation.done) r.escalation = null;
+  }
   var guideWorker = null, guideSeq = 0;
   function guideAsk(state, st, opt) {
     if (!guideWorker) {
@@ -478,16 +486,17 @@
       var c = findCached(req);
       if (c) { showResult(req, c.actions, 0, true); return; }
     }
+    stopBackground();
     if (S.solving) cancelSolves();
     var t0 = performance.now();
-    S.solving = { nodes: 0, t0: t0, partial: null };
+    var mine = S.solving = { nodes: 0, t0: t0, partial: null };
     S.result = null;
     refreshCrafter(); renderRotation();
     var tick = setInterval(function () { if (S.solving) updateSolveMeta(); }, 100);
     solveAsync(req, function (n) { if (S.solving) S.solving.nodes = n; }, function (acts) { if (S.solving) S.solving.partial = acts; }).then(function (r) {
       clearInterval(tick);
-      if (!S.solving) return;
-      var dur = (performance.now() - t0) / 1000;
+      if (S.solving !== mine) return;
+      var dur = (performance.now() - t0) / 1000, changed = !!mine.changed;
       S.solving = null;
       if (r.error) {
         if (r.error === 'Interrupted') { refreshCrafter(); renderRotation(); return; }
@@ -496,7 +505,7 @@
         return;
       }
       addHistory(req, r.actions, dur);
-      showResult(req, r.actions, dur, false);
+      showResult(req, r.actions, dur, false, changed);
     });
   }
   function updateSolveMeta() {
@@ -528,14 +537,15 @@
     } else v.reliable = normalOk;
     return v;
   }
-  function showResult(req, actions, dur, fromHistory) {
+  function showResult(req, actions, dur, fromHistory, stale) {
     var v;
     try { v = evaluate(req, actions); } catch (e) { S.result = { error: e.message, req: req }; renderRotation(); return; }
-    S.result = { req: req, actions: actions, duration: dur, fromHistory: fromHistory, v: v, guideEst: null, escalation: null };
+    S.result = { req: req, actions: actions, duration: dur, fromHistory: fromHistory, v: v, guideEst: null, escalation: null, stale: !!stale };
     refreshCrafter(); renderRotation();
+    if (stale) return; // settings changed while it was solving: shown out of date, no guide estimate, no food check
     if (S.pane !== 'rotation' && window.matchMedia('(max-width: 860px)').matches) { setPane('rotation'); window.scrollTo(0, 0); }
     if (isExpert() && !v.reliable) estimateGuide(S.result);
-    if (!v.reliable) escalate(S.result);
+    if (!v.reliable && isExpert()) escalate(S.result); // Q1: on other recipes the 'Try food and medicine' button runs it
   }
   function estimateGuide(res) {
     var gst = res.v.gst;
@@ -566,7 +576,7 @@
     renderRotation();
     var i = 0;
     (function next() {
-      if (S.result !== res) return;
+      if (S.result !== res || res.stale || !res.escalation) return;
       if (i >= steps.length) { res.escalation.done = true; renderRotation(); return; }
       res.escalation.step = i + 1;
       renderRotation();
@@ -576,7 +586,7 @@
       var cached = findCached(req);
       var go = cached ? Promise.resolve({ actions: cached.actions }) : solveAsync(req);
       go.then(function (r) {
-        if (S.result !== res) return;
+        if (S.result !== res || res.stale || !res.escalation) return;
         if (!r.error && r.actions && r.actions.length) {
           var v = evaluate(req, r.actions);
           if (v.reliable) { res.escalation = { done: true, found: { loadout: loadout, actions: r.actions, req: req, v: v } }; renderRotation(); return; }
@@ -980,20 +990,24 @@
   function foodView(res) {
     var h = '';
     var e = res.escalation;
-    if (e && e.found) {
+    if (res.stale) return h;
+    if (!e && !isExpert() && !res.v.reliable) {
+      h += '<div class="row"><button class="btn" data-act="try-food">Try food and medicine</button></div>';
+    } else if (e && e.found) {
       var lf = consumable(MEALS, e.found.loadout.food), lp = consumable(POTIONS, e.found.loadout.potion);
       h += '<div class="verdict food"><div class="seal"><span>Eat<br>first</span></div><div><h3>Food fixes it</h3><p>' + (lf ? 'Eat ' + esc(clean(lf.name)) + ' HQ' : '') + (lp ? ' and drink ' + esc(clean(lp.name)) + ' HQ' : '') +
         ': the macro then reaches ' + fmt(e.found.v.rs.targetQuality) + ' quality with no lucky conditions' + (e.found.v.mc ? ' and in every simulated craft' : '') + '.</p></div><button class="btn apply act" data-act="apply-loadout">Apply loadout</button></div>';
     } else if (e && !e.done) {
       h += '<div class="verdict pending"><div class="seal">' + e.step + '/' + e.total + '</div><div><h3>Trying food and medicine</h3><p>Re-solving with the best ' + (e.step === 1 ? 'food' : 'food and medicine') + ' to see whether the macro becomes reliable.</p></div></div>';
     } else if (e && e.done && e.total) {
-      h += '<div class="dim" style="font-size:13px">Checked the best food' + (e.total > 1 ? ' and medicine' : '') + ': the macro still does not become reliable.</div>';
+      h += '<div class="dim" style="font-size:13px">Checked the best food' + (e.total > 1 ? ' and medicine' : '') + (isExpert() ? ': the macro still does not become reliable.' : ': the macro still falls short of the target.') + '</div>';
     }
     return h;
   }
   function resultView(res) {
     var v = res.v, rs = v.rs;
-    var h = verdictView(res);
+    var h = res.stale ? '<div class="verdict pending stale"><div class="seal"><span>Out of<br>date</span></div><div><h3>Out of date</h3><p>Settings changed since this solve. Solve again.</p></div></div>' : '';
+    h += verdictView(res);
     var rec = !isExpert() || v.reliable || res.dismissed;
     var item = S.recipe;
     var hqTxt, failed = !v.complete;
@@ -1336,6 +1350,7 @@
     S.solver.ssh = c ? c.ssh : 0;
     if (c && c.tiers) S.target.kind = 'c3';
     else if (S.target.kind.charAt(0) === 'c' && S.target.kind !== 'custom') S.target.kind = 'full';
+    stopBackground(true);
     S.result = null;
   }
   // The hand-over link from Lists, atelier/#recipe=<id>: select that recipe, show it, then remove the hash. Nothing is saved
@@ -1355,13 +1370,14 @@
     document.querySelectorAll('.tabs button').forEach(function (b) { b.classList.toggle('on', b.dataset.pane === p); });
     document.querySelectorAll('.bench > section').forEach(function (s) { s.classList.toggle('on', s.id === 'pane-' + p); });
   }
-  function configChanged() { S.result = null; persist(); refreshCrafter(); renderRotation(); }
+  function markStale() { if (S.solving) S.solving.changed = true; stopBackground(); if (S.result && S.result.actions) S.result.stale = true; else S.result = null; } // D6: the result stays, marked out of date
+  function configChanged() { markStale(); persist(); refreshCrafter(); renderRotation(); }
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-act]');
     if (!b || b.closest('dialog')) { if (!e.target.closest('.combo')) document.querySelectorAll('.combo-list').forEach(function (l) { l.classList.add('hidden'); }); return; }
     var act = b.dataset.act, v = b.dataset.v;
     switch (act) {
-      case 'mode': S.mode = v; S.result = null; persist(); renderRecipe(); renderCrafter(); renderRotation(); break;
+      case 'mode': S.mode = v; stopBackground(true); S.result = null; persist(); renderRecipe(); renderCrafter(); renderRotation(); break;
       case 'recipe': selectRecipe(+v); persist(); document.querySelectorAll('.item.on').forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on'); renderSpec(); renderCrafter(); renderRotation(); break;
       case 'iqmode': S.iqMode = v; renderSpec(); configChanged(); break;
       case 'hq': { var i = +b.dataset.i, ing = S.recipe.ingredients[i]; S.hqMat[i] = Math.max(0, Math.min(ing.amount, S.hqMat[i] + (+b.dataset.d))); renderSpec(); configChanged(); break; }
@@ -1373,7 +1389,7 @@
         if (box) { box.scrollIntoView({ block: 'center', behavior: 'smooth' }); box.classList.remove('flash'); void box.offsetWidth; box.classList.add('flash'); }
         break;
       }
-      case 'job': S.job = +v; S.result = null; persist(); if (S.activeJobOnly) renderResults(); renderCrafter(); renderRotation(); break;
+      case 'job': S.job = +v; markStale(); persist(); if (S.activeJobOnly) renderResults(); renderCrafter(); renderRotation(); break;
       case 'copy-all': { var st = stats(); S.stats = S.stats.map(function () { return Object.assign({}, st); }); persist(); toast(t('Copy to all jobs') + ' ✓'); break; }
       case 'copy-cfg': copyText(B.config_to_ron(JSON.stringify({ selected_job: S.job, crafter_stats: S.stats.map(function (x) { return { craftsmanship: x.craftsmanship, control: x.control, cp: x.cp, level: x.level, manipulation: x.manipulation, heart_and_soul: x.heartAndSoul, quick_innovation: x.quickInnovation }; }) }))); break;
       case 'paste-cfg': pasteDialog(); break;
@@ -1382,6 +1398,7 @@
       case 'pick-food': S.food = { id: +b.dataset.id, hq: b.dataset.hq === '1' }; configChanged(); renderCrafter(); break;
       case 'pick-potion': S.potion = { id: +b.dataset.id, hq: b.dataset.hq === '1' }; configChanged(); renderCrafter(); break;
       case 'solve': solveNow(); break;
+      case 'try-food': if (S.result && S.result.actions && !S.result.stale && !S.result.escalation) escalate(S.result); break;
       case 'cancel': cancelSolves(); S.solving = null; refreshCrafter(); renderRotation(); break;
       case 'guide': openGuide(); break;
       case 'apply-loadout': applyLoadout(); break;
@@ -1420,7 +1437,7 @@
     if (!nf) return;
     var r = readNumber(el, nf.lo, nf.hi);
     if (r.msg) { S.invalid[nf.key] = { text: el.value, msg: r.msg }; showNote(el, r.msg); }
-    else { delete S.invalid[nf.key]; showNote(el, ''); nf.set(r.v); S.result = null; scheduleShared(); renderRotation(); }
+    else { delete S.invalid[nf.key]; showNote(el, ''); nf.set(r.v); markStale(); scheduleShared(); renderRotation(); }
     refreshCrafter();
   }
   var searchTimer = null;
@@ -1769,5 +1786,5 @@
     var nav = document.querySelector('.ol-nav'); if (nav) nav.hidden = false;
     handover(home, 'Atelier');
   })();
-  window.__atelier = { SH: SH, switchChar: switchChar, flush: writeShared, S: S, threads: function () { return CORES; }, iconUrl: iconUrl, enName: function (k) { return EN_NAME[k]; }, solveNow: solveNow, openGuide: openGuide, guideReport: guideReport, call: function () { return call.apply(null, arguments); } };
+  window.__atelier = { jobs: function () { return Object.keys(solver.jobs).length; }, SH: SH, switchChar: switchChar, flush: writeShared, S: S, threads: function () { return CORES; }, iconUrl: iconUrl, enName: function (k) { return EN_NAME[k]; }, solveNow: solveNow, openGuide: openGuide, guideReport: guideReport, call: function () { return call.apply(null, arguments); } };
 })();
