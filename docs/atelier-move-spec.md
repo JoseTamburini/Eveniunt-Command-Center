@@ -372,4 +372,14 @@ woven picture of the rotation and a graph. All three forms are drawn in the mock
 - C. Keep things as they are: any change clears the result. Cost: none. You lose the reference while adjusting.
 - Recommendation: A.
 
+**Owner's rulings on the mock-ups (2026-12-06).** (1) The mock-ups in `docs/atelier-move/` are approved as the
+target for T6 and T7. (2) The shared header overflows from 701 to about 1,070 px on the live Home (1,071 px wide) and
+Submersibles (989 px) pages (measured on the built site; Lists fixed its own header, Settings fits): it is fixed
+**inside this move**, in the shared header (`shell.css` / `one-look.css`), for every page: the navigation wraps onto its
+own row from 701 to 1,100 px, with no sideways scroll on any page; the T6 escalation "the shared stylesheet must change"
+is lifted for the header only, and C240 checks every page (Home, Tracker, Atelier, Lists, Submersibles, Settings), not
+only the Atelier. (3) Phone Recipe part (P3a): before a recipe is picked, the band shrinks to one short line (title and
+count) on a phone; the full band returns once a recipe is chosen; the first recipe then starts within 330 px of the
+header, the owner's limit for this one screen (written into `docs/design-rules.md` as an exception to P3a by T7).
+
 **First item to run:** T0, with T1 beside it. T2 may start once T0 is clean.
