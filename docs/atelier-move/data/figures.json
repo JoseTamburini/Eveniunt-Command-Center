@@ -1,0 +1,4164 @@
+{
+ "_note": "Made by docs/atelier-move/tools/capture.mjs from the built Atelier. Figures are examples of one local run.",
+ "sc": {
+  "normal": {
+   "job": 7,
+   "stats": {
+    "level": 100,
+    "craftsmanship": 4900,
+    "control": 4800,
+    "cp": 620,
+    "manipulation": true,
+    "heartAndSoul": false,
+    "quickInnovation": false
+   },
+   "recipeId": 35829,
+   "hqMat": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "food": "",
+   "potion": "",
+   "eff": "Craftsmanship\n4,900\n·\nControl\n4,800\n·\nCP\n620\n·",
+   "target": {
+    "kind": "full",
+    "value": 0
+   },
+   "cosmicTool": true,
+   "actions": [
+    18,
+    21,
+    9,
+    5,
+    19,
+    19,
+    19,
+    14,
+    30,
+    8,
+    9,
+    19,
+    21,
+    8,
+    11,
+    29,
+    6,
+    20,
+    20,
+    20,
+    20
+   ],
+   "duration": 31.760800000000046,
+   "fromHistory": false,
+   "error": null,
+   "rs": {
+    "adversarial": false,
+    "backloadProgress": false,
+    "baseProgress": 261,
+    "baseQuality": 266,
+    "initialQuality": 0,
+    "jobLevel": 100,
+    "maxCp": 620,
+    "maxDurability": 80,
+    "maxProgress": 6600,
+    "maxQuality": 12000,
+    "sshCharges": 0,
+    "targetQuality": 12000
+   },
+   "steps": [
+    {
+     "cp": 614,
+     "durability": 70,
+     "progress": 0,
+     "quality": 798
+    },
+    {
+     "cp": 582,
+     "durability": 60,
+     "progress": 391,
+     "quality": 1117
+    },
+    {
+     "cp": 564,
+     "durability": 60,
+     "progress": 391,
+     "quality": 1117
+    },
+    {
+     "cp": 508,
+     "durability": 60,
+     "progress": 391,
+     "quality": 1117
+    },
+    {
+     "cp": 468,
+     "durability": 50,
+     "progress": 391,
+     "quality": 2154
+    },
+    {
+     "cp": 428,
+     "durability": 40,
+     "progress": 391,
+     "quality": 3351
+    },
+    {
+     "cp": 388,
+     "durability": 30,
+     "progress": 391,
+     "quality": 4707
+    },
+    {
+     "cp": 381,
+     "durability": 25,
+     "progress": 860,
+     "quality": 4707
+    },
+    {
+     "cp": 381,
+     "durability": 25,
+     "progress": 860,
+     "quality": 4707
+    },
+    {
+     "cp": 349,
+     "durability": 25,
+     "progress": 860,
+     "quality": 4707
+    },
+    {
+     "cp": 331,
+     "durability": 25,
+     "progress": 860,
+     "quality": 4707
+    },
+    {
+     "cp": 291,
+     "durability": 25,
+     "progress": 860,
+     "quality": 7234
+    },
+    {
+     "cp": 259,
+     "durability": 15,
+     "progress": 1251,
+     "quality": 8032
+    },
+    {
+     "cp": 227,
+     "durability": 15,
+     "progress": 1251,
+     "quality": 8032
+    },
+    {
+     "cp": 203,
+     "durability": 5,
+     "progress": 1251,
+     "quality": 12022
+    },
+    {
+     "cp": 91,
+     "durability": 80,
+     "progress": 1251,
+     "quality": 12022
+    },
+    {
+     "cp": 73,
+     "durability": 80,
+     "progress": 1251,
+     "quality": 12022
+    },
+    {
+     "cp": 55,
+     "durability": 60,
+     "progress": 2660,
+     "quality": 12022
+    },
+    {
+     "cp": 37,
+     "durability": 40,
+     "progress": 4069,
+     "quality": 12022
+    },
+    {
+     "cp": 19,
+     "durability": 20,
+     "progress": 5478,
+     "quality": 12022
+    },
+    {
+     "cp": 1,
+     "durability": 0,
+     "progress": 6887,
+     "quality": 12022
+    }
+   ],
+   "quality": 12022,
+   "complete": true,
+   "normalOk": true,
+   "reliable": true,
+   "mc": null,
+   "errorAt": -1,
+   "guideEst": null,
+   "esc": null,
+   "hqText": "T3 Tier 3 collectable",
+   "assume": "Calculated assuming Normal conditon on every step · 21 steps, 57 seconds · Elapsed time: 31.76s",
+   "gauges": [
+    [
+     "Progress",
+     "6,600 / 6,600 (+287)"
+    ],
+    [
+     "Quality",
+     "12,000 / 12,000 (+22)"
+    ],
+    [
+     "Durability",
+     "0 / 80"
+    ],
+    [
+     "CP",
+     "1 / 620"
+    ]
+   ],
+   "verdictClass": "",
+   "verdictText": "",
+   "foodText": "",
+   "dimText": " | ",
+   "thLabels": [
+    "Inner Quiet",
+    "Innovation",
+    "Great Strides",
+    "Veneration",
+    "Waste Not",
+    "Trained Perf."
+   ],
+   "cols": [
+    {
+     "n": 1,
+     "name": "Reflect",
+     "kind": "Q",
+     "bad": false,
+     "icon": "7-reflect",
+     "threads": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "n": 2,
+     "name": "Delicate Synthesis",
+     "kind": "P",
+     "bad": false,
+     "icon": "7-delicate-synthesis",
+     "threads": [
+      "fo:2",
+      "",
+      "",
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "n": 3,
+     "name": "Innovation",
+     "kind": "B",
+     "bad": false,
+     "icon": "7-innovation",
+     "threads": [
+      "o:3",
+      "",
+      "",
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "n": 4,
+     "name": "Waste Not",
+     "kind": "B",
+     "bad": false,
+     "icon": "7-waste-not",
+     "threads": [
+      "o:3",
+      "fo",
+      "",
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "n": 5,
+     "name": "Preparatory Touch",
+     "kind": "Q",
+     "bad": false,
+     "icon": "7-preparatory-touch",
+     "threads": [
+      "o:3",
+      "o",
+      "",
+      "",
+      "fo",
+      ""
+     ]
+    },
+    {
+     "n": 6,
+     "name": "Preparatory Touch",
+     "kind": "Q",
+     "bad": false,
+     "icon": "7-preparatory-touch",
+     "threads": [
+      "o:5",
+      "o",
+      "",
+      "",
+      "o",
+      ""
+     ]
+    },
+    {
+     "n": 7,
+     "name": "Preparatory Touch",
+     "kind": "Q",
+     "bad": false,
+     "icon": "7-preparatory-touch",
+     "threads": [
+      "o:7",
+      "lo",
+      "",
+      "",
+      "o",
+      ""
+     ]
+    },
+    {
+     "n": 8,
+     "name": "Careful Synthesis",
+     "kind": "P",
+     "bad": false,
+     "icon": "7-careful-synthesis",
+     "threads": [
+      "o:9",
+      "",
+      "",
+      "",
+      "lo",
+      ""
+     ]
+    },
+    {
+     "n": 9,
+     "name": "Trained Perfection",
+     "kind": "O",
+     "bad": false,
+     "icon": "7-trained-perfection",
+     "threads": [
+      "o:9",
+      "",
+      "",
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "n": 10,
+     "name": "Great Strides",
+     "kind": "B",
+     "bad": false,
+     "icon": "7-great-strides",
+     "threads": [
+      "o:9",
+      "",
+      "",
+      "",
+      "",
+      "fo"
+     ]
+    },
+    {
+     "n": 11,
+     "name": "Innovation",
+     "kind": "B",
+     "bad": false,
+     "icon": "7-innovation",
+     "threads": [
+      "o:9",
+      "",
+      "fo",
+      "",
+      "",
+      "o"
+     ]
+    },
+    {
+     "n": 12,
+     "name": "Preparatory Touch",
+     "kind": "Q",
+     "bad": false,
+     "icon": "7-preparatory-touch",
+     "threads": [
+      "o:9",
+      "fo",
+      "lo",
+      "",
+      "",
+      "lo"
+     ]
+    },
+    {
+     "n": 13,
+     "name": "Delicate Synthesis",
+     "kind": "P",
+     "bad": false,
+     "icon": "7-delicate-synthesis",
+     "threads": [
+      "o:10",
+      "o",
+      "",
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "n": 14,
+     "name": "Great Strides",
+     "kind": "B",
+     "bad": false,
+     "icon": "7-great-strides",
+     "threads": [
+      "o:10",
+      "o",
+      "",
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "n": 15,
+     "name": "Byregot's Blessing",
+     "kind": "Q",
+     "bad": false,
+     "icon": "7-byregot-s-blessing",
+     "threads": [
+      "lo:10",
+      "lo",
+      "flo",
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "n": 16,
+     "name": "Immaculate Mend",
+     "kind": "R",
+     "bad": false,
+     "icon": "7-immaculate-mend",
+     "threads": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "n": 17,
+     "name": "Veneration",
+     "kind": "B",
+     "bad": false,
+     "icon": "7-veneration",
+     "threads": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "n": 18,
+     "name": "Groundwork",
+     "kind": "P",
+     "bad": false,
+     "icon": "7-groundwork",
+     "threads": [
+      "",
+      "",
+      "",
+      "fo",
+      "",
+      ""
+     ]
+    },
+    {
+     "n": 19,
+     "name": "Groundwork",
+     "kind": "P",
+     "bad": false,
+     "icon": "7-groundwork",
+     "threads": [
+      "",
+      "",
+      "",
+      "o",
+      "",
+      ""
+     ]
+    },
+    {
+     "n": 20,
+     "name": "Groundwork",
+     "kind": "P",
+     "bad": false,
+     "icon": "7-groundwork",
+     "threads": [
+      "",
+      "",
+      "",
+      "o",
+      "",
+      ""
+     ]
+    },
+    {
+     "n": 21,
+     "name": "Groundwork",
+     "kind": "P",
+     "bad": false,
+     "icon": "7-groundwork",
+     "threads": [
+      "",
+      "",
+      "",
+      "lo",
+      "",
+      ""
+     ]
+    }
+   ],
+   "cards": [
+    {
+     "head": [
+      "Card 1 / 2",
+      "40 s"
+     ],
+     "text": "/ac \"Reflect\" <wait.3>\n/ac \"Delicate Synthesis\" <wait.3>\n/ac \"Innovation\" <wait.2>\n/ac \"Waste Not\" <wait.2>\n/ac \"Preparatory Touch\" <wait.3>\n/ac \"Preparatory Touch\" <wait.3>\n/ac \"Preparatory Touch\" <wait.3>\n/ac \"Careful Synthesis\" <wait.3>\n/ac \"Trained Perfection\" <wait.3>\n/ac \"Great Strides\" <wait.2>\n/ac \"Innovation\" <wait.2>\n/ac \"Preparatory Touch\" <wait.3>\n/ac \"Delicate Synthesis\" <wait.3>\n/ac \"Great Strides\" <wait.2>\n/ac \"Byregot's Blessing\" <wait.3>"
+    },
+    {
+     "head": [
+      "Card 2 / 2",
+      "17 s"
+     ],
+     "text": "/ac \"Immaculate Mend\" <wait.3>\n/ac \"Veneration\" <wait.2>\n/ac \"Groundwork\" <wait.3>\n/ac \"Groundwork\" <wait.3>\n/ac \"Groundwork\" <wait.3>\n/ac \"Groundwork\" <wait.3>"
+    }
+   ],
+   "specText": "CUL · rlvl 690 · Lv100 | Rarefied Tacos de Carne Asada | Progress | 6,600 | Quality | 12,000 | Durability | 80 | HQ | Got HQ materials? | Set them before you solve: they add starting quality, and the solver plans around it. | Use all HQ | HQ materials | HQ materials | Custom | Dark Rye Flour | − | 0 / 2 | + | Copy item name",
+   "solveText": "Solve\nCtrl ↵",
+   "warnText": "HQ\nUsing HQ materials? This recipe takes them. Set them first; the solve depends on it.\nSet ↗",
+   "recipe": {
+    "alwaysCollectable": true,
+    "durability": 80,
+    "expert": false,
+    "id": 35829,
+    "ingredients": [
+     {
+      "amount": 2,
+      "hqable": true,
+      "itemId": 36077,
+      "name": "Dark Rye Flour"
+     }
+    ],
+    "itemId": 44232,
+    "job": 7,
+    "level": 100,
+    "maxLevelScaling": 0,
+    "name": "Rarefied Tacos de Carne Asada ",
+    "progress": 6600,
+    "quality": 12000,
+    "reqControl": 0,
+    "reqCraftsmanship": 0,
+    "rlvl": 690,
+    "stellarMission": null
+   }
+  },
+  "short": {
+   "job": 7,
+   "stats": {
+    "level": 100,
+    "craftsmanship": 4900,
+    "control": 4800,
+    "cp": 620,
+    "manipulation": true,
+    "heartAndSoul": false,
+    "quickInnovation": false
+   },
+   "recipeId": 37824,
+   "hqMat": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "food": "",
+   "potion": "",
+   "eff": "Craftsmanship\n4,900\n·\nControl\n4,800\n·\nCP\n620\n·",
+   "target": {
+    "kind": "full",
+    "value": 0
+   },
+   "cosmicTool": true,
+   "actions": [
+    18,
+    1,
+    27,
+    9,
+    6,
+    21,
+    21,
+    21,
+    25,
+    29,
+    6,
+    5,
+    20,
+    20,
+    20,
+    14,
+    30,
+    6,
+    20,
+    9,
+    21,
+    21,
+    8,
+    11,
+    0
+   ],
+   "duration": 19.958800000000046,
+   "fromHistory": false,
+   "error": null,
+   "rs": {
+    "adversarial": false,
+    "backloadProgress": false,
+    "baseProgress": 261,
+    "baseQuality": 266,
+    "initialQuality": 0,
+    "jobLevel": 100,
+    "maxCp": 620,
+    "maxDurability": 70,
+    "maxProgress": 10040,
+    "maxQuality": 21200,
+    "sshCharges": 0,
+    "targetQuality": 21200
+   },
+   "steps": [
+    {
+     "cp": 614,
+     "durability": 60,
+     "progress": 0,
+     "quality": 798
+    },
+    {
+     "cp": 596,
+     "durability": 50,
+     "progress": 0,
+     "quality": 1117
+    },
+    {
+     "cp": 572,
+     "durability": 40,
+     "progress": 0,
+     "quality": 1462
+    },
+    {
+     "cp": 554,
+     "durability": 40,
+     "progress": 0,
+     "quality": 1462
+    },
+    {
+     "cp": 536,
+     "durability": 40,
+     "progress": 0,
+     "quality": 1462
+    },
+    {
+     "cp": 504,
+     "durability": 30,
+     "progress": 587,
+     "quality": 2060
+    },
+    {
+     "cp": 472,
+     "durability": 20,
+     "progress": 1174,
+     "quality": 2698
+    },
+    {
+     "cp": 440,
+     "durability": 10,
+     "progress": 1761,
+     "quality": 3376
+    },
+    {
+     "cp": 422,
+     "durability": 5,
+     "progress": 2465,
+     "quality": 3376
+    },
+    {
+     "cp": 310,
+     "durability": 70,
+     "progress": 2465,
+     "quality": 3376
+    },
+    {
+     "cp": 292,
+     "durability": 70,
+     "progress": 2465,
+     "quality": 3376
+    },
+    {
+     "cp": 236,
+     "durability": 70,
+     "progress": 2465,
+     "quality": 3376
+    },
+    {
+     "cp": 218,
+     "durability": 60,
+     "progress": 3874,
+     "quality": 3376
+    },
+    {
+     "cp": 200,
+     "durability": 50,
+     "progress": 5283,
+     "quality": 3376
+    },
+    {
+     "cp": 182,
+     "durability": 40,
+     "progress": 6692,
+     "quality": 3376
+    },
+    {
+     "cp": 175,
+     "durability": 35,
+     "progress": 7161,
+     "quality": 3376
+    },
+    {
+     "cp": 175,
+     "durability": 35,
+     "progress": 7161,
+     "quality": 3376
+    },
+    {
+     "cp": 157,
+     "durability": 35,
+     "progress": 7161,
+     "quality": 3376
+    },
+    {
+     "cp": 139,
+     "durability": 35,
+     "progress": 8570,
+     "quality": 3376
+    },
+    {
+     "cp": 121,
+     "durability": 35,
+     "progress": 8570,
+     "quality": 3376
+    },
+    {
+     "cp": 89,
+     "durability": 25,
+     "progress": 9157,
+     "quality": 4094
+    },
+    {
+     "cp": 57,
+     "durability": 15,
+     "progress": 9744,
+     "quality": 4852
+    },
+    {
+     "cp": 25,
+     "durability": 15,
+     "progress": 9744,
+     "quality": 4852
+    },
+    {
+     "cp": 1,
+     "durability": 5,
+     "progress": 9744,
+     "quality": 8842
+    },
+    {
+     "cp": 1,
+     "durability": 0,
+     "progress": 10057,
+     "quality": 8842
+    }
+   ],
+   "quality": 8842,
+   "complete": true,
+   "normalOk": false,
+   "reliable": false,
+   "mc": null,
+   "errorAt": -1,
+   "guideEst": null,
+   "esc": {
+    "done": false,
+    "found": null,
+    "step": 1,
+    "total": 2
+   },
+   "hqText": "12% HQ",
+   "assume": "Calculated assuming Normal conditon on every step · 25 steps, 68 seconds · Elapsed time: 19.96s",
+   "gauges": [
+    [
+     "Progress",
+     "10,040 / 10,040 (+17)"
+    ],
+    [
+     "Quality",
+     "8,842 / 21,200"
+    ],
+    [
+     "Durability",
+     "0 / 70"
+    ],
+    [
+     "CP",
+     "1 / 620"
+    ]
+   ],
+   "verdictClass": "verdict pending",
+   "verdictText": "≈\nShort of the target\n\nThe best macro reaches 8,842 of 21,200 quality.",
+   "foodText": "",
+   "dimText": " |  | ",
+   "thLabels": [
+    "Inner Quiet",
+    "Innovation",
+    "Great Strides",
+    "Veneration",
+    "Waste Not",
+    "Trained Perf."
+   ],
+   "cols": [
+    {
+     "n": 1,
+     "name": "Reflect",
+     "kind": "Q",
+     "bad": false,
+     "icon": "7-reflect",
+     "threads": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "n": 2,
+     "name": "Basic Touch",
+     "kind": "Q",
+     "bad": false,
+     "icon": "7-basic-touch",
+     "threads": [
+      "fo:2",
+      "",
+      "",
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "n": 3,
+     "name": "Refined Touch",
+     "kind": "Q",
+     "bad": false,
+     "icon": "7-refined-touch",
+     "threads": [
+      "o:3",
+      "",
+      "",
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "n": 4,
+     "name": "Innovation",
+     "kind": "B",
+     "bad": false,
+     "icon": "7-innovation",
+     "threads": [
+      "o:5",
+      "",
+      "",
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "n": 5,
+     "name": "Veneration",
+     "kind": "B",
+     "bad": false,
+     "icon": "7-veneration",
+     "threads": [
+      "o:5",
+      "fo",
+      "",
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "n": 6,
+     "name": "Delicate Synthesis",
+     "kind": "P",
+     "bad": false,
+     "icon": "7-delicate-synthesis",
+     "threads": [
+      "o:5",
+      "o",
+      "",
+      "fo",
+      "",
+      ""
+     ]
+    },
+    {
+     "n": 7,
+     "name": "Delicate Synthesis",
+     "kind": "P",
+     "bad": false,
+     "icon": "7-delicate-synthesis",
+     "threads": [
+      "o:6",
+      "o",
+      "",
+      "o",
+      "",
+      ""
+     ]
+    },
+    {
+     "n": 8,
+     "name": "Delicate Synthesis",
+     "kind": "P",
+     "bad": false,
+     "icon": "7-delicate-synthesis",
+     "threads": [
+      "o:7",
+      "lo",
+      "",
+      "o",
+      "",
+      ""
+     ]
+    },
+    {
+     "n": 9,
+     "name": "Prudent Synthesis",
+     "kind": "P",
+     "bad": false,
+     "icon": "7-prudent-synthesis",
+     "threads": [
+      "o:8",
+      "",
+      "",
+      "lo",
+      "",
+      ""
+     ]
+    },
+    {
+     "n": 10,
+     "name": "Immaculate Mend",
+     "kind": "R",
+     "bad": false,
+     "icon": "7-immaculate-mend",
+     "threads": [
+      "o:8",
+      "",
+      "",
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "n": 11,
+     "name": "Veneration",
+     "kind": "B",
+     "bad": false,
+     "icon": "7-veneration",
+     "threads": [
+      "o:8",
+      "",
+      "",
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "n": 12,
+     "name": "Waste Not",
+     "kind": "B",
+     "bad": false,
+     "icon": "7-waste-not",
+     "threads": [
+      "o:8",
+      "",
+      "",
+      "fo",
+      "",
+      ""
+     ]
+    },
+    {
+     "n": 13,
+     "name": "Groundwork",
+     "kind": "P",
+     "bad": false,
+     "icon": "7-groundwork",
+     "threads": [
+      "o:8",
+      "",
+      "",
+      "o",
+      "fo",
+      ""
+     ]
+    },
+    {
+     "n": 14,
+     "name": "Groundwork",
+     "kind": "P",
+     "bad": false,
+     "icon": "7-groundwork",
+     "threads": [
+      "o:8",
+      "",
+      "",
+      "o",
+      "o",
+      ""
+     ]
+    },
+    {
+     "n": 15,
+     "name": "Groundwork",
+     "kind": "P",
+     "bad": false,
+     "icon": "7-groundwork",
+     "threads": [
+      "o:8",
+      "",
+      "",
+      "lo",
+      "o",
+      ""
+     ]
+    },
+    {
+     "n": 16,
+     "name": "Careful Synthesis",
+     "kind": "P",
+     "bad": false,
+     "icon": "7-careful-synthesis",
+     "threads": [
+      "o:8",
+      "",
+      "",
+      "",
+      "lo",
+      ""
+     ]
+    },
+    {
+     "n": 17,
+     "name": "Trained Perfection",
+     "kind": "O",
+     "bad": false,
+     "icon": "7-trained-perfection",
+     "threads": [
+      "o:8",
+      "",
+      "",
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "n": 18,
+     "name": "Veneration",
+     "kind": "B",
+     "bad": false,
+     "icon": "7-veneration",
+     "threads": [
+      "o:8",
+      "",
+      "",
+      "",
+      "",
+      "fo"
+     ]
+    },
+    {
+     "n": 19,
+     "name": "Groundwork",
+     "kind": "P",
+     "bad": false,
+     "icon": "7-groundwork",
+     "threads": [
+      "o:8",
+      "",
+      "",
+      "fo",
+      "",
+      "lo"
+     ]
+    },
+    {
+     "n": 20,
+     "name": "Innovation",
+     "kind": "B",
+     "bad": false,
+     "icon": "7-innovation",
+     "threads": [
+      "o:8",
+      "",
+      "",
+      "o",
+      "",
+      ""
+     ]
+    },
+    {
+     "n": 21,
+     "name": "Delicate Synthesis",
+     "kind": "P",
+     "bad": false,
+     "icon": "7-delicate-synthesis",
+     "threads": [
+      "o:8",
+      "fo",
+      "",
+      "o",
+      "",
+      ""
+     ]
+    },
+    {
+     "n": 22,
+     "name": "Delicate Synthesis",
+     "kind": "P",
+     "bad": false,
+     "icon": "7-delicate-synthesis",
+     "threads": [
+      "o:9",
+      "o",
+      "",
+      "lo",
+      "",
+      ""
+     ]
+    },
+    {
+     "n": 23,
+     "name": "Great Strides",
+     "kind": "B",
+     "bad": false,
+     "icon": "7-great-strides",
+     "threads": [
+      "o:10",
+      "o",
+      "",
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "n": 24,
+     "name": "Byregot's Blessing",
+     "kind": "Q",
+     "bad": false,
+     "icon": "7-byregot-s-blessing",
+     "threads": [
+      "lo:10",
+      "lo",
+      "flo",
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "n": 25,
+     "name": "Basic Synthesis",
+     "kind": "P",
+     "bad": false,
+     "icon": "7-basic-synthesis",
+     "threads": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+     ]
+    }
+   ],
+   "cards": [
+    {
+     "head": [
+      "Card 1 / 2",
+      "41 s"
+     ],
+     "text": "/ac \"Reflect\" <wait.3>\n/ac \"Basic Touch\" <wait.3>\n/ac \"Refined Touch\" <wait.3>\n/ac \"Innovation\" <wait.2>\n/ac \"Veneration\" <wait.2>\n/ac \"Delicate Synthesis\" <wait.3>\n/ac \"Delicate Synthesis\" <wait.3>\n/ac \"Delicate Synthesis\" <wait.3>\n/ac \"Prudent Synthesis\" <wait.3>\n/ac \"Immaculate Mend\" <wait.3>\n/ac \"Veneration\" <wait.2>\n/ac \"Waste Not\" <wait.2>\n/ac \"Groundwork\" <wait.3>\n/ac \"Groundwork\" <wait.3>\n/ac \"Groundwork\" <wait.3>"
+    },
+    {
+     "head": [
+      "Card 2 / 2",
+      "27 s"
+     ],
+     "text": "/ac \"Careful Synthesis\" <wait.3>\n/ac \"Trained Perfection\" <wait.3>\n/ac \"Veneration\" <wait.2>\n/ac \"Groundwork\" <wait.3>\n/ac \"Innovation\" <wait.2>\n/ac \"Delicate Synthesis\" <wait.3>\n/ac \"Delicate Synthesis\" <wait.3>\n/ac \"Great Strides\" <wait.2>\n/ac \"Byregot's Blessing\" <wait.3>\n/ac \"Basic Synthesis\" <wait.3>"
+    }
+   ],
+   "specText": "CUL · rlvl 770 · Lv100 | Nachos | Progress | 10,040 | Quality | 21,200 | Durability | 70 | Requirement: 5620 Craftsmanship, 5080 Control. | HQ | Got HQ materials? | Set them before you solve: they add starting quality, and the solver plans around it. | Use all HQ | HQ materials | HQ materials | Custom | Ut'ohmu Chili Sauce | − | 0 / 2 | + | Garlean Cheese | − | 0 / 1 | + | Copy item name",
+   "solveText": "Solve\nCtrl ↵",
+   "warnText": "Your stats are below the minimum requirement for this recipe.\nHQ\nUsing HQ materials? This recipe takes them. Set them first; the solve depends on it.\nSet ↗",
+   "recipe": {
+    "alwaysCollectable": false,
+    "durability": 70,
+    "expert": false,
+    "id": 37824,
+    "ingredients": [
+     {
+      "amount": 2,
+      "hqable": true,
+      "itemId": 43973,
+      "name": "Ut'ohmu Chili Sauce"
+     },
+     {
+      "amount": 1,
+      "hqable": true,
+      "itemId": 36081,
+      "name": "Garlean Cheese"
+     }
+    ],
+    "itemId": 49239,
+    "job": 7,
+    "level": 100,
+    "maxLevelScaling": 0,
+    "name": "Nachos",
+    "progress": 10040,
+    "quality": 21200,
+    "reqControl": 5080,
+    "reqCraftsmanship": 5620,
+    "rlvl": 770,
+    "stellarMission": null
+   },
+   "escFinal": {
+    "done": true,
+    "found": false
+   }
+  },
+  "expertGuide": {
+   "job": 0,
+   "stats": {
+    "level": 100,
+    "craftsmanship": 3300,
+    "control": 3400,
+    "cp": 540,
+    "manipulation": true,
+    "heartAndSoul": false,
+    "quickInnovation": false
+   },
+   "recipeId": 34415,
+   "hqMat": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "food": "",
+   "potion": "",
+   "eff": "Craftsmanship\n3,300\n·\nControl\n3,400\n·\nCP\n540\n·",
+   "target": {
+    "kind": "full",
+    "value": 0
+   },
+   "cosmicTool": true,
+   "actions": [
+    18,
+    6,
+    9,
+    21,
+    21,
+    21,
+    16,
+    29,
+    30,
+    6,
+    20,
+    21,
+    21,
+    21,
+    9,
+    16,
+    26,
+    8,
+    11,
+    0
+   ],
+   "duration": 8.57540000000014,
+   "fromHistory": false,
+   "error": null,
+   "rs": {
+    "adversarial": false,
+    "backloadProgress": false,
+    "baseProgress": 237,
+    "baseQuality": 296,
+    "initialQuality": 0,
+    "jobLevel": 100,
+    "maxCp": 540,
+    "maxDurability": 50,
+    "maxProgress": 4672,
+    "maxQuality": 15656,
+    "sshCharges": 0,
+    "targetQuality": 15656
+   },
+   "steps": [
+    {
+     "cp": 534,
+     "durability": 40,
+     "progress": 0,
+     "quality": 888
+    },
+    {
+     "cp": 516,
+     "durability": 40,
+     "progress": 0,
+     "quality": 888
+    },
+    {
+     "cp": 498,
+     "durability": 40,
+     "progress": 0,
+     "quality": 888
+    },
+    {
+     "cp": 466,
+     "durability": 30,
+     "progress": 533,
+     "quality": 1420
+    },
+    {
+     "cp": 434,
+     "durability": 20,
+     "progress": 1066,
+     "quality": 1997
+    },
+    {
+     "cp": 402,
+     "durability": 10,
+     "progress": 1599,
+     "quality": 2618
+    },
+    {
+     "cp": 377,
+     "durability": 5,
+     "progress": 1599,
+     "quality": 3284
+    },
+    {
+     "cp": 265,
+     "durability": 50,
+     "progress": 1599,
+     "quality": 3284
+    },
+    {
+     "cp": 265,
+     "durability": 50,
+     "progress": 1599,
+     "quality": 3284
+    },
+    {
+     "cp": 247,
+     "durability": 50,
+     "progress": 1599,
+     "quality": 3284
+    },
+    {
+     "cp": 229,
+     "durability": 50,
+     "progress": 2878,
+     "quality": 3284
+    },
+    {
+     "cp": 197,
+     "durability": 40,
+     "progress": 3411,
+     "quality": 3757
+    },
+    {
+     "cp": 165,
+     "durability": 30,
+     "progress": 3944,
+     "quality": 4260
+    },
+    {
+     "cp": 133,
+     "durability": 20,
+     "progress": 4477,
+     "quality": 4792
+    },
+    {
+     "cp": 115,
+     "durability": 20,
+     "progress": 4477,
+     "quality": 4792
+    },
+    {
+     "cp": 90,
+     "durability": 15,
+     "progress": 4477,
+     "quality": 5635
+    },
+    {
+     "cp": 58,
+     "durability": 15,
+     "progress": 4477,
+     "quality": 6523
+    },
+    {
+     "cp": 26,
+     "durability": 15,
+     "progress": 4477,
+     "quality": 6523
+    },
+    {
+     "cp": 2,
+     "durability": 5,
+     "progress": 4477,
+     "quality": 10963
+    },
+    {
+     "cp": 2,
+     "durability": 0,
+     "progress": 4761,
+     "quality": 10963
+    }
+   ],
+   "quality": 10963,
+   "complete": true,
+   "normalOk": false,
+   "reliable": false,
+   "mc": {
+    "n": 3000,
+    "hits": 21,
+    "complete": 3000
+   },
+   "errorAt": -1,
+   "guideEst": {
+    "pTarget": 0.015869140625,
+    "pComplete": 1,
+    "n": 8192,
+    "meanQuality": 10659,
+    "se": 0.0013807280812239136
+   },
+   "esc": {
+    "done": true,
+    "found": null,
+    "step": 2,
+    "total": 2
+   },
+   "hqText": "T1 Tier 1 collectable",
+   "assume": "Calculated assuming Normal conditon on every step · 20 steps, 55 seconds · Elapsed time: 8.58s",
+   "gauges": [
+    [
+     "Progress",
+     "4,672 / 4,672 (+89)"
+    ],
+    [
+     "Quality",
+     "10,963 / 15,656"
+    ],
+    [
+     "Durability",
+     "0 / 50"
+    ],
+    [
+     "CP",
+     "2 / 540"
+    ]
+   ],
+   "verdictClass": "verdict guide",
+   "verdictText": "Use the\n\nguide\nUse the step-by-step guide\n\nThis macro is not reliable here: it reaches 15,656 in 1% of simulated crafts and falls short with no lucky conditions. The guide reacts to every condition (live guide: at least ~2%).\n\nStart guide\nUse the macro anyway",
+   "foodText": "",
+   "dimText": "Checked the best food and medicine: the macro still does not become reliable. |  |  |  | ",
+   "thLabels": [
+    "Inner Quiet",
+    "Innovation",
+    "Great Strides",
+    "Veneration",
+    "Trained Perf."
+   ],
+   "cols": [
+    {
+     "n": 1,
+     "name": "Reflect",
+     "kind": "Q",
+     "bad": false,
+     "icon": "0-reflect",
+     "threads": [
+      "",
+      "",
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "n": 2,
+     "name": "Veneration",
+     "kind": "B",
+     "bad": false,
+     "icon": "0-veneration",
+     "threads": [
+      "fo:2",
+      "",
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "n": 3,
+     "name": "Innovation",
+     "kind": "B",
+     "bad": false,
+     "icon": "0-innovation",
+     "threads": [
+      "o:2",
+      "",
+      "",
+      "fo",
+      ""
+     ]
+    },
+    {
+     "n": 4,
+     "name": "Delicate Synthesis",
+     "kind": "P",
+     "bad": false,
+     "icon": "0-delicate-synthesis",
+     "threads": [
+      "o:2",
+      "fo",
+      "",
+      "o",
+      ""
+     ]
+    },
+    {
+     "n": 5,
+     "name": "Delicate Synthesis",
+     "kind": "P",
+     "bad": false,
+     "icon": "0-delicate-synthesis",
+     "threads": [
+      "o:3",
+      "o",
+      "",
+      "o",
+      ""
+     ]
+    },
+    {
+     "n": 6,
+     "name": "Delicate Synthesis",
+     "kind": "P",
+     "bad": false,
+     "icon": "0-delicate-synthesis",
+     "threads": [
+      "o:4",
+      "o",
+      "",
+      "lo",
+      ""
+     ]
+    },
+    {
+     "n": 7,
+     "name": "Prudent Touch",
+     "kind": "Q",
+     "bad": false,
+     "icon": "0-prudent-touch",
+     "threads": [
+      "o:5",
+      "lo",
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "n": 8,
+     "name": "Immaculate Mend",
+     "kind": "R",
+     "bad": false,
+     "icon": "0-immaculate-mend",
+     "threads": [
+      "o:6",
+      "",
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "n": 9,
+     "name": "Trained Perfection",
+     "kind": "O",
+     "bad": false,
+     "icon": "0-trained-perfection",
+     "threads": [
+      "o:6",
+      "",
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "n": 10,
+     "name": "Veneration",
+     "kind": "B",
+     "bad": false,
+     "icon": "0-veneration",
+     "threads": [
+      "o:6",
+      "",
+      "",
+      "",
+      "fo"
+     ]
+    },
+    {
+     "n": 11,
+     "name": "Groundwork",
+     "kind": "P",
+     "bad": false,
+     "icon": "0-groundwork",
+     "threads": [
+      "o:6",
+      "",
+      "",
+      "fo",
+      "lo"
+     ]
+    },
+    {
+     "n": 12,
+     "name": "Delicate Synthesis",
+     "kind": "P",
+     "bad": false,
+     "icon": "0-delicate-synthesis",
+     "threads": [
+      "o:6",
+      "",
+      "",
+      "o",
+      ""
+     ]
+    },
+    {
+     "n": 13,
+     "name": "Delicate Synthesis",
+     "kind": "P",
+     "bad": false,
+     "icon": "0-delicate-synthesis",
+     "threads": [
+      "o:7",
+      "",
+      "",
+      "o",
+      ""
+     ]
+    },
+    {
+     "n": 14,
+     "name": "Delicate Synthesis",
+     "kind": "P",
+     "bad": false,
+     "icon": "0-delicate-synthesis",
+     "threads": [
+      "o:8",
+      "",
+      "",
+      "lo",
+      ""
+     ]
+    },
+    {
+     "n": 15,
+     "name": "Innovation",
+     "kind": "B",
+     "bad": false,
+     "icon": "0-innovation",
+     "threads": [
+      "o:9",
+      "",
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "n": 16,
+     "name": "Prudent Touch",
+     "kind": "Q",
+     "bad": false,
+     "icon": "0-prudent-touch",
+     "threads": [
+      "o:9",
+      "fo",
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "n": 17,
+     "name": "Trained Finesse",
+     "kind": "Q",
+     "bad": false,
+     "icon": "0-trained-finesse",
+     "threads": [
+      "o:10",
+      "o",
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "n": 18,
+     "name": "Great Strides",
+     "kind": "B",
+     "bad": false,
+     "icon": "0-great-strides",
+     "threads": [
+      "o:10",
+      "o",
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "n": 19,
+     "name": "Byregot's Blessing",
+     "kind": "Q",
+     "bad": false,
+     "icon": "0-byregot-s-blessing",
+     "threads": [
+      "lo:10",
+      "lo",
+      "flo",
+      "",
+      ""
+     ]
+    },
+    {
+     "n": 20,
+     "name": "Basic Synthesis",
+     "kind": "P",
+     "bad": false,
+     "icon": "0-basic-synthesis",
+     "threads": [
+      "",
+      "",
+      "",
+      "",
+      ""
+     ]
+    }
+   ],
+   "cards": [
+    {
+     "head": [
+      "Card 1 / 2",
+      "41 s"
+     ],
+     "text": "/ac \"Reflect\" <wait.3>\n/ac \"Veneration\" <wait.2>\n/ac \"Innovation\" <wait.2>\n/ac \"Delicate Synthesis\" <wait.3>\n/ac \"Delicate Synthesis\" <wait.3>\n/ac \"Delicate Synthesis\" <wait.3>\n/ac \"Prudent Touch\" <wait.3>\n/ac \"Immaculate Mend\" <wait.3>\n/ac \"Trained Perfection\" <wait.3>\n/ac \"Veneration\" <wait.2>\n/ac \"Groundwork\" <wait.3>\n/ac \"Delicate Synthesis\" <wait.3>\n/ac \"Delicate Synthesis\" <wait.3>\n/ac \"Delicate Synthesis\" <wait.3>\n/ac \"Innovation\" <wait.2>"
+    },
+    {
+     "head": [
+      "Card 2 / 2",
+      "14 s"
+     ],
+     "text": "/ac \"Prudent Touch\" <wait.3>\n/ac \"Trained Finesse\" <wait.3>\n/ac \"Great Strides\" <wait.2>\n/ac \"Byregot's Blessing\" <wait.3>\n/ac \"Basic Synthesis\" <wait.3>"
+    }
+   ],
+   "specText": "CRP · rlvl 511 · Lv80 | Expert recipe | Grade 3 Artisanal Skybuilders' Goldsmithing Bench | Progress | 4,672 | Quality | 15,656 | Durability | 50 | Requirement: 2620 Craftsmanship, 2540 Control. | Conditions: Normal, Good, Centered, Sturdy, Pliant | Copy item name",
+   "solveText": "Solve\nCtrl ↵\nSkip to the step-by-step guide →",
+   "warnText": "",
+   "recipe": {
+    "alwaysCollectable": true,
+    "durability": 50,
+    "expert": true,
+    "id": 34415,
+    "ingredients": [],
+    "itemId": 31224,
+    "job": 0,
+    "level": 80,
+    "maxLevelScaling": 0,
+    "name": "Grade 3 Artisanal Skybuilders' Goldsmithing Bench ",
+    "progress": 4672,
+    "quality": 15656,
+    "reqControl": 2540,
+    "reqCraftsmanship": 2620,
+    "rlvl": 511,
+    "stellarMission": null
+   },
+   "escFinal": {
+    "done": true,
+    "found": false
+   }
+  },
+  "expertMacro": {
+   "job": 0,
+   "stats": {
+    "level": 100,
+    "craftsmanship": 3600,
+    "control": 3500,
+    "cp": 580,
+    "manipulation": true,
+    "heartAndSoul": false,
+    "quickInnovation": false
+   },
+   "recipeId": 34415,
+   "hqMat": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "food": "",
+   "potion": "",
+   "eff": "Craftsmanship\n3,600\n·\nControl\n3,500\n·\nCP\n580\n·",
+   "target": {
+    "kind": "full",
+    "value": 0
+   },
+   "cosmicTool": true,
+   "actions": [
+    18,
+    15,
+    9,
+    16,
+    6,
+    21,
+    21,
+    25,
+    25,
+    6,
+    9,
+    21,
+    21,
+    21,
+    30,
+    8,
+    9,
+    19,
+    26,
+    8,
+    11,
+    14
+   ],
+   "duration": 8.631,
+   "fromHistory": false,
+   "error": null,
+   "rs": {
+    "adversarial": false,
+    "backloadProgress": false,
+    "baseProgress": 259,
+    "baseQuality": 304,
+    "initialQuality": 0,
+    "jobLevel": 100,
+    "maxCp": 580,
+    "maxDurability": 50,
+    "maxProgress": 4672,
+    "maxQuality": 15656,
+    "sshCharges": 0,
+    "targetQuality": 15656
+   },
+   "steps": [
+    {
+     "cp": 574,
+     "durability": 40,
+     "progress": 0,
+     "quality": 912
+    },
+    {
+     "cp": 478,
+     "durability": 40,
+     "progress": 0,
+     "quality": 912
+    },
+    {
+     "cp": 460,
+     "durability": 45,
+     "progress": 0,
+     "quality": 912
+    },
+    {
+     "cp": 435,
+     "durability": 45,
+     "progress": 0,
+     "quality": 1459
+    },
+    {
+     "cp": 417,
+     "durability": 50,
+     "progress": 0,
+     "quality": 1459
+    },
+    {
+     "cp": 385,
+     "durability": 45,
+     "progress": 582,
+     "quality": 2051
+    },
+    {
+     "cp": 353,
+     "durability": 40,
+     "progress": 1164,
+     "quality": 2689
+    },
+    {
+     "cp": 335,
+     "durability": 40,
+     "progress": 1863,
+     "quality": 2689
+    },
+    {
+     "cp": 317,
+     "durability": 40,
+     "progress": 2562,
+     "quality": 2689
+    },
+    {
+     "cp": 299,
+     "durability": 45,
+     "progress": 2562,
+     "quality": 2689
+    },
+    {
+     "cp": 281,
+     "durability": 45,
+     "progress": 2562,
+     "quality": 2689
+    },
+    {
+     "cp": 249,
+     "durability": 35,
+     "progress": 3144,
+     "quality": 3373
+    },
+    {
+     "cp": 217,
+     "durability": 25,
+     "progress": 3726,
+     "quality": 4102
+    },
+    {
+     "cp": 185,
+     "durability": 15,
+     "progress": 4308,
+     "quality": 4877
+    },
+    {
+     "cp": 185,
+     "durability": 15,
+     "progress": 4308,
+     "quality": 4877
+    },
+    {
+     "cp": 153,
+     "durability": 15,
+     "progress": 4308,
+     "quality": 4877
+    },
+    {
+     "cp": 135,
+     "durability": 15,
+     "progress": 4308,
+     "quality": 4877
+    },
+    {
+     "cp": 95,
+     "durability": 15,
+     "progress": 4308,
+     "quality": 7613
+    },
+    {
+     "cp": 63,
+     "durability": 15,
+     "progress": 4308,
+     "quality": 8525
+    },
+    {
+     "cp": 31,
+     "durability": 15,
+     "progress": 4308,
+     "quality": 8525
+    },
+    {
+     "cp": 7,
+     "durability": 5,
+     "progress": 4308,
+     "quality": 13085
+    },
+    {
+     "cp": 0,
+     "durability": 0,
+     "progress": 4774,
+     "quality": 13085
+    }
+   ],
+   "quality": 13085,
+   "complete": true,
+   "normalOk": false,
+   "reliable": false,
+   "mc": {
+    "n": 3000,
+    "hits": 443,
+    "complete": 3000
+   },
+   "errorAt": -1,
+   "guideEst": {
+    "pTarget": 0.08349609375,
+    "pComplete": 1,
+    "n": 2048,
+    "meanQuality": 12269,
+    "se": 0.006112730699190484
+   },
+   "esc": {
+    "done": true,
+    "found": true
+   },
+   "hqText": "T2 Tier 2 collectable",
+   "assume": "Calculated assuming Normal conditon on every step · 22 steps, 58 seconds · Elapsed time: 8.63s",
+   "gauges": [
+    [
+     "Progress",
+     "4,672 / 4,672 (+102)"
+    ],
+    [
+     "Quality",
+     "13,085 / 15,656"
+    ],
+    [
+     "Durability",
+     "0 / 50"
+    ],
+    [
+     "CP",
+     "0 / 580"
+    ]
+   ],
+   "verdictClass": "verdict guide",
+   "verdictText": "Use the\n\nguide\nUse the step-by-step guide\n\nThis macro is not reliable here: it reaches 15,656 in 15% of simulated crafts and falls short with no lucky conditions. The guide reacts to every condition (live guide: at least ~8%).\n\nStart guide\nUse the macro anyway",
+   "foodText": "Eat\nfirst\nFood fixes it\n\nEat All i Pebre HQ: the macro then reaches 15,656 quality with no lucky conditions and in every simulated craft.\n\nApply loadout",
+   "dimText": " |  |  |  | ",
+   "thLabels": [
+    "Inner Quiet",
+    "Innovation",
+    "Great Strides",
+    "Veneration",
+    "Manipulation",
+    "Trained Perf."
+   ],
+   "cols": [
+    {
+     "n": 1,
+     "name": "Reflect",
+     "kind": "Q",
+     "bad": false,
+     "icon": "0-reflect",
+     "threads": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "n": 2,
+     "name": "Manipulation",
+     "kind": "R",
+     "bad": false,
+     "icon": "0-manipulation",
+     "threads": [
+      "fo:2",
+      "",
+      "",
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "n": 3,
+     "name": "Innovation",
+     "kind": "B",
+     "bad": false,
+     "icon": "0-innovation",
+     "threads": [
+      "o:2",
+      "",
+      "",
+      "",
+      "fo",
+      ""
+     ]
+    },
+    {
+     "n": 4,
+     "name": "Prudent Touch",
+     "kind": "Q",
+     "bad": false,
+     "icon": "0-prudent-touch",
+     "threads": [
+      "o:2",
+      "fo",
+      "",
+      "",
+      "o",
+      ""
+     ]
+    },
+    {
+     "n": 5,
+     "name": "Veneration",
+     "kind": "B",
+     "bad": false,
+     "icon": "0-veneration",
+     "threads": [
+      "o:3",
+      "o",
+      "",
+      "",
+      "o",
+      ""
+     ]
+    },
+    {
+     "n": 6,
+     "name": "Delicate Synthesis",
+     "kind": "P",
+     "bad": false,
+     "icon": "0-delicate-synthesis",
+     "threads": [
+      "o:3",
+      "o",
+      "",
+      "fo",
+      "o",
+      ""
+     ]
+    },
+    {
+     "n": 7,
+     "name": "Delicate Synthesis",
+     "kind": "P",
+     "bad": false,
+     "icon": "0-delicate-synthesis",
+     "threads": [
+      "o:4",
+      "lo",
+      "",
+      "o",
+      "o",
+      ""
+     ]
+    },
+    {
+     "n": 8,
+     "name": "Prudent Synthesis",
+     "kind": "P",
+     "bad": false,
+     "icon": "0-prudent-synthesis",
+     "threads": [
+      "o:5",
+      "",
+      "",
+      "o",
+      "o",
+      ""
+     ]
+    },
+    {
+     "n": 9,
+     "name": "Prudent Synthesis",
+     "kind": "P",
+     "bad": false,
+     "icon": "0-prudent-synthesis",
+     "threads": [
+      "o:5",
+      "",
+      "",
+      "lo",
+      "o",
+      ""
+     ]
+    },
+    {
+     "n": 10,
+     "name": "Veneration",
+     "kind": "B",
+     "bad": false,
+     "icon": "0-veneration",
+     "threads": [
+      "o:5",
+      "",
+      "",
+      "",
+      "lo",
+      ""
+     ]
+    },
+    {
+     "n": 11,
+     "name": "Innovation",
+     "kind": "B",
+     "bad": false,
+     "icon": "0-innovation",
+     "threads": [
+      "o:5",
+      "",
+      "",
+      "fo",
+      "",
+      ""
+     ]
+    },
+    {
+     "n": 12,
+     "name": "Delicate Synthesis",
+     "kind": "P",
+     "bad": false,
+     "icon": "0-delicate-synthesis",
+     "threads": [
+      "o:5",
+      "fo",
+      "",
+      "o",
+      "",
+      ""
+     ]
+    },
+    {
+     "n": 13,
+     "name": "Delicate Synthesis",
+     "kind": "P",
+     "bad": false,
+     "icon": "0-delicate-synthesis",
+     "threads": [
+      "o:6",
+      "o",
+      "",
+      "o",
+      "",
+      ""
+     ]
+    },
+    {
+     "n": 14,
+     "name": "Delicate Synthesis",
+     "kind": "P",
+     "bad": false,
+     "icon": "0-delicate-synthesis",
+     "threads": [
+      "o:7",
+      "o",
+      "",
+      "lo",
+      "",
+      ""
+     ]
+    },
+    {
+     "n": 15,
+     "name": "Trained Perfection",
+     "kind": "O",
+     "bad": false,
+     "icon": "0-trained-perfection",
+     "threads": [
+      "o:8",
+      "lo",
+      "",
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "n": 16,
+     "name": "Great Strides",
+     "kind": "B",
+     "bad": false,
+     "icon": "0-great-strides",
+     "threads": [
+      "o:8",
+      "",
+      "",
+      "",
+      "",
+      "fo"
+     ]
+    },
+    {
+     "n": 17,
+     "name": "Innovation",
+     "kind": "B",
+     "bad": false,
+     "icon": "0-innovation",
+     "threads": [
+      "o:8",
+      "",
+      "fo",
+      "",
+      "",
+      "o"
+     ]
+    },
+    {
+     "n": 18,
+     "name": "Preparatory Touch",
+     "kind": "Q",
+     "bad": false,
+     "icon": "0-preparatory-touch",
+     "threads": [
+      "o:8",
+      "fo",
+      "lo",
+      "",
+      "",
+      "lo"
+     ]
+    },
+    {
+     "n": 19,
+     "name": "Trained Finesse",
+     "kind": "Q",
+     "bad": false,
+     "icon": "0-trained-finesse",
+     "threads": [
+      "o:10",
+      "o",
+      "",
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "n": 20,
+     "name": "Great Strides",
+     "kind": "B",
+     "bad": false,
+     "icon": "0-great-strides",
+     "threads": [
+      "o:10",
+      "o",
+      "",
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "n": 21,
+     "name": "Byregot's Blessing",
+     "kind": "Q",
+     "bad": false,
+     "icon": "0-byregot-s-blessing",
+     "threads": [
+      "lo:10",
+      "lo",
+      "flo",
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "n": 22,
+     "name": "Careful Synthesis",
+     "kind": "P",
+     "bad": false,
+     "icon": "0-careful-synthesis",
+     "threads": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+     ]
+    }
+   ],
+   "cards": [
+    {
+     "head": [
+      "Card 1 / 2",
+      "40 s"
+     ],
+     "text": "/ac \"Reflect\" <wait.3>\n/ac \"Manipulation\" <wait.2>\n/ac \"Innovation\" <wait.2>\n/ac \"Prudent Touch\" <wait.3>\n/ac \"Veneration\" <wait.2>\n/ac \"Delicate Synthesis\" <wait.3>\n/ac \"Delicate Synthesis\" <wait.3>\n/ac \"Prudent Synthesis\" <wait.3>\n/ac \"Prudent Synthesis\" <wait.3>\n/ac \"Veneration\" <wait.2>\n/ac \"Innovation\" <wait.2>\n/ac \"Delicate Synthesis\" <wait.3>\n/ac \"Delicate Synthesis\" <wait.3>\n/ac \"Delicate Synthesis\" <wait.3>\n/ac \"Trained Perfection\" <wait.3>"
+    },
+    {
+     "head": [
+      "Card 2 / 2",
+      "18 s"
+     ],
+     "text": "/ac \"Great Strides\" <wait.2>\n/ac \"Innovation\" <wait.2>\n/ac \"Preparatory Touch\" <wait.3>\n/ac \"Trained Finesse\" <wait.3>\n/ac \"Great Strides\" <wait.2>\n/ac \"Byregot's Blessing\" <wait.3>\n/ac \"Careful Synthesis\" <wait.3>"
+    }
+   ],
+   "specText": "CRP · rlvl 511 · Lv80 | Expert recipe | Grade 3 Artisanal Skybuilders' Goldsmithing Bench | Progress | 4,672 | Quality | 15,656 | Durability | 50 | Requirement: 2620 Craftsmanship, 2540 Control. | Conditions: Normal, Good, Centered, Sturdy, Pliant | Copy item name",
+   "solveText": "Solve\nCtrl ↵\nSkip to the step-by-step guide →",
+   "warnText": "",
+   "recipe": {
+    "alwaysCollectable": true,
+    "durability": 50,
+    "expert": true,
+    "id": 34415,
+    "ingredients": [],
+    "itemId": 31224,
+    "job": 0,
+    "level": 80,
+    "maxLevelScaling": 0,
+    "name": "Grade 3 Artisanal Skybuilders' Goldsmithing Bench ",
+    "progress": 4672,
+    "quality": 15656,
+    "reqControl": 2540,
+    "reqCraftsmanship": 2620,
+    "rlvl": 511,
+    "stellarMission": null
+   },
+   "escFinal": {
+    "done": true,
+    "found": true
+   }
+  },
+  "expertReliable": {
+   "job": 0,
+   "stats": {
+    "level": 100,
+    "craftsmanship": 4200,
+    "control": 4000,
+    "cp": 600,
+    "manipulation": true,
+    "heartAndSoul": false,
+    "quickInnovation": false
+   },
+   "recipeId": 34415,
+   "hqMat": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "food": "",
+   "potion": "",
+   "eff": "Craftsmanship\n4,200\n·\nControl\n4,000\n·\nCP\n600\n·",
+   "target": {
+    "kind": "full",
+    "value": 0
+   },
+   "cosmicTool": true,
+   "actions": [
+    18,
+    15,
+    6,
+    10,
+    20,
+    20,
+    21,
+    9,
+    19,
+    19,
+    1,
+    7,
+    30,
+    8,
+    9,
+    19,
+    21,
+    8,
+    11,
+    0
+   ],
+   "duration": 13.194300000000046,
+   "fromHistory": false,
+   "error": null,
+   "rs": {
+    "adversarial": false,
+    "backloadProgress": false,
+    "baseProgress": 302,
+    "baseQuality": 342,
+    "initialQuality": 0,
+    "jobLevel": 100,
+    "maxCp": 600,
+    "maxDurability": 50,
+    "maxProgress": 4672,
+    "maxQuality": 15656,
+    "sshCharges": 0,
+    "targetQuality": 15656
+   },
+   "steps": [
+    {
+     "cp": 594,
+     "durability": 40,
+     "progress": 0,
+     "quality": 1026
+    },
+    {
+     "cp": 498,
+     "durability": 40,
+     "progress": 0,
+     "quality": 1026
+    },
+    {
+     "cp": 480,
+     "durability": 45,
+     "progress": 0,
+     "quality": 1026
+    },
+    {
+     "cp": 382,
+     "durability": 50,
+     "progress": 0,
+     "quality": 1026
+    },
+    {
+     "cp": 364,
+     "durability": 45,
+     "progress": 1630,
+     "quality": 1026
+    },
+    {
+     "cp": 346,
+     "durability": 40,
+     "progress": 3260,
+     "quality": 1026
+    },
+    {
+     "cp": 314,
+     "durability": 40,
+     "progress": 3939,
+     "quality": 1436
+    },
+    {
+     "cp": 296,
+     "durability": 45,
+     "progress": 3939,
+     "quality": 1436
+    },
+    {
+     "cp": 256,
+     "durability": 40,
+     "progress": 3939,
+     "quality": 2769
+    },
+    {
+     "cp": 216,
+     "durability": 35,
+     "progress": 3939,
+     "quality": 4308
+    },
+    {
+     "cp": 198,
+     "durability": 30,
+     "progress": 3939,
+     "quality": 5180
+    },
+    {
+     "cp": 180,
+     "durability": 25,
+     "progress": 3939,
+     "quality": 6334
+    },
+    {
+     "cp": 180,
+     "durability": 25,
+     "progress": 3939,
+     "quality": 6334
+    },
+    {
+     "cp": 148,
+     "durability": 25,
+     "progress": 3939,
+     "quality": 6334
+    },
+    {
+     "cp": 130,
+     "durability": 25,
+     "progress": 3939,
+     "quality": 6334
+    },
+    {
+     "cp": 90,
+     "durability": 25,
+     "progress": 3939,
+     "quality": 9583
+    },
+    {
+     "cp": 58,
+     "durability": 15,
+     "progress": 4392,
+     "quality": 10609
+    },
+    {
+     "cp": 26,
+     "durability": 15,
+     "progress": 4392,
+     "quality": 10609
+    },
+    {
+     "cp": 2,
+     "durability": 5,
+     "progress": 4392,
+     "quality": 15739
+    },
+    {
+     "cp": 2,
+     "durability": 0,
+     "progress": 4754,
+     "quality": 15739
+    }
+   ],
+   "quality": 15739,
+   "complete": true,
+   "normalOk": true,
+   "reliable": true,
+   "mc": {
+    "n": 3000,
+    "hits": 3000,
+    "complete": 3000
+   },
+   "errorAt": -1,
+   "guideEst": null,
+   "esc": null,
+   "hqText": "T3 Tier 3 collectable",
+   "assume": "Calculated assuming Normal conditon on every step · 20 steps, 53 seconds · Elapsed time: 13.19s",
+   "gauges": [
+    [
+     "Progress",
+     "4,672 / 4,672 (+82)"
+    ],
+    [
+     "Quality",
+     "15,656 / 15,656 (+83)"
+    ],
+    [
+     "Durability",
+     "0 / 50"
+    ],
+    [
+     "CP",
+     "2 / 600"
+    ]
+   ],
+   "verdictClass": "verdict reliable",
+   "verdictText": "Fit\nto run\nMacro is reliable\n\nIt reaches 15,656 quality with no lucky conditions and in all 3,000 simulated crafts. Just run it.\n\nGuide anyway",
+   "foodText": "",
+   "dimText": " |  |  |  |  | ",
+   "thLabels": [
+    "Inner Quiet",
+    "Innovation",
+    "Great Strides",
+    "Veneration",
+    "Waste Not",
+    "Manipulation",
+    "Trained Perf."
+   ],
+   "cols": [
+    {
+     "n": 1,
+     "name": "Reflect",
+     "kind": "Q",
+     "bad": false,
+     "icon": "0-reflect",
+     "threads": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "n": 2,
+     "name": "Manipulation",
+     "kind": "R",
+     "bad": false,
+     "icon": "0-manipulation",
+     "threads": [
+      "fo:2",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "n": 3,
+     "name": "Veneration",
+     "kind": "B",
+     "bad": false,
+     "icon": "0-veneration",
+     "threads": [
+      "o:2",
+      "",
+      "",
+      "",
+      "",
+      "fo",
+      ""
+     ]
+    },
+    {
+     "n": 4,
+     "name": "Waste Not II",
+     "kind": "B",
+     "bad": false,
+     "icon": "0-waste-not-ii",
+     "threads": [
+      "o:2",
+      "",
+      "",
+      "fo",
+      "",
+      "o",
+      ""
+     ]
+    },
+    {
+     "n": 5,
+     "name": "Groundwork",
+     "kind": "P",
+     "bad": false,
+     "icon": "0-groundwork",
+     "threads": [
+      "o:2",
+      "",
+      "",
+      "o",
+      "fo",
+      "o",
+      ""
+     ]
+    },
+    {
+     "n": 6,
+     "name": "Groundwork",
+     "kind": "P",
+     "bad": false,
+     "icon": "0-groundwork",
+     "threads": [
+      "o:2",
+      "",
+      "",
+      "o",
+      "o",
+      "o",
+      ""
+     ]
+    },
+    {
+     "n": 7,
+     "name": "Delicate Synthesis",
+     "kind": "P",
+     "bad": false,
+     "icon": "0-delicate-synthesis",
+     "threads": [
+      "o:2",
+      "",
+      "",
+      "lo",
+      "o",
+      "o",
+      ""
+     ]
+    },
+    {
+     "n": 8,
+     "name": "Innovation",
+     "kind": "B",
+     "bad": false,
+     "icon": "0-innovation",
+     "threads": [
+      "o:3",
+      "",
+      "",
+      "",
+      "o",
+      "o",
+      ""
+     ]
+    },
+    {
+     "n": 9,
+     "name": "Preparatory Touch",
+     "kind": "Q",
+     "bad": false,
+     "icon": "0-preparatory-touch",
+     "threads": [
+      "o:3",
+      "fo",
+      "",
+      "",
+      "o",
+      "o",
+      ""
+     ]
+    },
+    {
+     "n": 10,
+     "name": "Preparatory Touch",
+     "kind": "Q",
+     "bad": false,
+     "icon": "0-preparatory-touch",
+     "threads": [
+      "o:5",
+      "o",
+      "",
+      "",
+      "o",
+      "lo",
+      ""
+     ]
+    },
+    {
+     "n": 11,
+     "name": "Basic Touch",
+     "kind": "Q",
+     "bad": false,
+     "icon": "0-basic-touch",
+     "threads": [
+      "o:7",
+      "o",
+      "",
+      "",
+      "o",
+      "",
+      ""
+     ]
+    },
+    {
+     "n": 12,
+     "name": "Standard Touch",
+     "kind": "Q",
+     "bad": false,
+     "icon": "0-standard-touch",
+     "threads": [
+      "o:8",
+      "lo",
+      "",
+      "",
+      "lo",
+      "",
+      ""
+     ]
+    },
+    {
+     "n": 13,
+     "name": "Trained Perfection",
+     "kind": "O",
+     "bad": false,
+     "icon": "0-trained-perfection",
+     "threads": [
+      "o:9",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "n": 14,
+     "name": "Great Strides",
+     "kind": "B",
+     "bad": false,
+     "icon": "0-great-strides",
+     "threads": [
+      "o:9",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "fo"
+     ]
+    },
+    {
+     "n": 15,
+     "name": "Innovation",
+     "kind": "B",
+     "bad": false,
+     "icon": "0-innovation",
+     "threads": [
+      "o:9",
+      "",
+      "fo",
+      "",
+      "",
+      "",
+      "o"
+     ]
+    },
+    {
+     "n": 16,
+     "name": "Preparatory Touch",
+     "kind": "Q",
+     "bad": false,
+     "icon": "0-preparatory-touch",
+     "threads": [
+      "o:9",
+      "fo",
+      "lo",
+      "",
+      "",
+      "",
+      "lo"
+     ]
+    },
+    {
+     "n": 17,
+     "name": "Delicate Synthesis",
+     "kind": "P",
+     "bad": false,
+     "icon": "0-delicate-synthesis",
+     "threads": [
+      "o:10",
+      "o",
+      "",
+      "",
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "n": 18,
+     "name": "Great Strides",
+     "kind": "B",
+     "bad": false,
+     "icon": "0-great-strides",
+     "threads": [
+      "o:10",
+      "o",
+      "",
+      "",
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "n": 19,
+     "name": "Byregot's Blessing",
+     "kind": "Q",
+     "bad": false,
+     "icon": "0-byregot-s-blessing",
+     "threads": [
+      "lo:10",
+      "lo",
+      "flo",
+      "",
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "n": 20,
+     "name": "Basic Synthesis",
+     "kind": "P",
+     "bad": false,
+     "icon": "0-basic-synthesis",
+     "threads": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+     ]
+    }
+   ],
+   "cards": [
+    {
+     "head": [
+      "Card 1 / 2",
+      "39 s"
+     ],
+     "text": "/ac \"Reflect\" <wait.3>\n/ac \"Manipulation\" <wait.2>\n/ac \"Veneration\" <wait.2>\n/ac \"Waste Not II\" <wait.2>\n/ac \"Groundwork\" <wait.3>\n/ac \"Groundwork\" <wait.3>\n/ac \"Delicate Synthesis\" <wait.3>\n/ac \"Innovation\" <wait.2>\n/ac \"Preparatory Touch\" <wait.3>\n/ac \"Preparatory Touch\" <wait.3>\n/ac \"Basic Touch\" <wait.3>\n/ac \"Standard Touch\" <wait.3>\n/ac \"Trained Perfection\" <wait.3>\n/ac \"Great Strides\" <wait.2>\n/ac \"Innovation\" <wait.2>"
+    },
+    {
+     "head": [
+      "Card 2 / 2",
+      "14 s"
+     ],
+     "text": "/ac \"Preparatory Touch\" <wait.3>\n/ac \"Delicate Synthesis\" <wait.3>\n/ac \"Great Strides\" <wait.2>\n/ac \"Byregot's Blessing\" <wait.3>\n/ac \"Basic Synthesis\" <wait.3>"
+    }
+   ],
+   "specText": "CRP · rlvl 511 · Lv80 | Expert recipe | Grade 3 Artisanal Skybuilders' Goldsmithing Bench | Progress | 4,672 | Quality | 15,656 | Durability | 50 | Requirement: 2620 Craftsmanship, 2540 Control. | Conditions: Normal, Good, Centered, Sturdy, Pliant | Copy item name",
+   "solveText": "Solve\nCtrl ↵\nSkip to the step-by-step guide →",
+   "warnText": "",
+   "recipe": {
+    "alwaysCollectable": true,
+    "durability": 50,
+    "expert": true,
+    "id": 34415,
+    "ingredients": [],
+    "itemId": 31224,
+    "job": 0,
+    "level": 80,
+    "maxLevelScaling": 0,
+    "name": "Grade 3 Artisanal Skybuilders' Goldsmithing Bench ",
+    "progress": 4672,
+    "quality": 15656,
+    "reqControl": 2540,
+    "reqCraftsmanship": 2620,
+    "rlvl": 511,
+    "stellarMission": null
+   }
+  },
+  "cosmic": {
+   "job": 0,
+   "stats": {
+    "level": 100,
+    "craftsmanship": 4200,
+    "control": 4000,
+    "cp": 600,
+    "manipulation": true,
+    "heartAndSoul": false,
+    "quickInnovation": false
+   },
+   "recipeId": 36184,
+   "hqMat": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "food": "",
+   "potion": "",
+   "eff": "Craftsmanship\n4,200\n·\nControl\n4,000\n·\nCP\n600\n·",
+   "target": {
+    "kind": "c3",
+    "value": 0
+   },
+   "cosmicTool": true,
+   "actions": [
+    18,
+    9,
+    19,
+    10,
+    19,
+    19,
+    9,
+    19,
+    17,
+    8,
+    11,
+    20
+   ],
+   "duration": 2.2223999999999067,
+   "fromHistory": false,
+   "error": null,
+   "rs": {
+    "adversarial": false,
+    "backloadProgress": false,
+    "baseProgress": 224,
+    "baseQuality": 226,
+    "initialQuality": 0,
+    "jobLevel": 100,
+    "maxCp": 600,
+    "maxDurability": 80,
+    "maxProgress": 726,
+    "maxQuality": 12960,
+    "sshCharges": 0,
+    "targetQuality": 9080
+   },
+   "steps": [
+    {
+     "cp": 594,
+     "durability": 70,
+     "progress": 0,
+     "quality": 678
+    },
+    {
+     "cp": 576,
+     "durability": 70,
+     "progress": 0,
+     "quality": 678
+    },
+    {
+     "cp": 536,
+     "durability": 50,
+     "progress": 0,
+     "quality": 1491
+    },
+    {
+     "cp": 438,
+     "durability": 50,
+     "progress": 0,
+     "quality": 1491
+    },
+    {
+     "cp": 398,
+     "durability": 40,
+     "progress": 0,
+     "quality": 2440
+    },
+    {
+     "cp": 358,
+     "durability": 30,
+     "progress": 0,
+     "quality": 3524
+    },
+    {
+     "cp": 340,
+     "durability": 30,
+     "progress": 0,
+     "quality": 3524
+    },
+    {
+     "cp": 300,
+     "durability": 20,
+     "progress": 0,
+     "quality": 4744
+    },
+    {
+     "cp": 254,
+     "durability": 15,
+     "progress": 0,
+     "quality": 5761
+    },
+    {
+     "cp": 222,
+     "durability": 15,
+     "progress": 0,
+     "quality": 5761
+    },
+    {
+     "cp": 198,
+     "durability": 10,
+     "progress": 0,
+     "quality": 9151
+    },
+    {
+     "cp": 180,
+     "durability": 0,
+     "progress": 806,
+     "quality": 9151
+    }
+   ],
+   "quality": 9151,
+   "complete": true,
+   "normalOk": true,
+   "reliable": true,
+   "mc": null,
+   "errorAt": -1,
+   "guideEst": null,
+   "esc": null,
+   "hqText": "T3 Cosmic tier 3 of 3",
+   "assume": "Calculated assuming Normal conditon on every step · 12 steps, 32 seconds · Elapsed time: 2.22s",
+   "gauges": [
+    [
+     "Progress",
+     "726 / 726 (+80)"
+    ],
+    [
+     "Quality",
+     "9,151 / 12,960"
+    ],
+    [
+     "Durability",
+     "0 / 80"
+    ],
+    [
+     "CP",
+     "180 / 600"
+    ]
+   ],
+   "verdictClass": "",
+   "verdictText": "",
+   "foodText": "",
+   "dimText": " |  |  |  |  |  | ",
+   "thLabels": [
+    "Inner Quiet",
+    "Innovation",
+    "Great Strides",
+    "Waste Not"
+   ],
+   "cols": [
+    {
+     "n": 1,
+     "name": "Reflect",
+     "kind": "Q",
+     "bad": false,
+     "icon": "0-reflect",
+     "threads": [
+      "",
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "n": 2,
+     "name": "Innovation",
+     "kind": "B",
+     "bad": false,
+     "icon": "0-innovation",
+     "threads": [
+      "fo:2",
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "n": 3,
+     "name": "Preparatory Touch",
+     "kind": "Q",
+     "bad": false,
+     "icon": "0-preparatory-touch",
+     "threads": [
+      "o:2",
+      "fo",
+      "",
+      ""
+     ]
+    },
+    {
+     "n": 4,
+     "name": "Waste Not II",
+     "kind": "B",
+     "bad": false,
+     "icon": "0-waste-not-ii",
+     "threads": [
+      "o:4",
+      "o",
+      "",
+      ""
+     ]
+    },
+    {
+     "n": 5,
+     "name": "Preparatory Touch",
+     "kind": "Q",
+     "bad": false,
+     "icon": "0-preparatory-touch",
+     "threads": [
+      "o:4",
+      "o",
+      "",
+      "fo"
+     ]
+    },
+    {
+     "n": 6,
+     "name": "Preparatory Touch",
+     "kind": "Q",
+     "bad": false,
+     "icon": "0-preparatory-touch",
+     "threads": [
+      "o:6",
+      "lo",
+      "",
+      "o"
+     ]
+    },
+    {
+     "n": 7,
+     "name": "Innovation",
+     "kind": "B",
+     "bad": false,
+     "icon": "0-innovation",
+     "threads": [
+      "o:8",
+      "",
+      "",
+      "o"
+     ]
+    },
+    {
+     "n": 8,
+     "name": "Preparatory Touch",
+     "kind": "Q",
+     "bad": false,
+     "icon": "0-preparatory-touch",
+     "threads": [
+      "o:8",
+      "fo",
+      "",
+      "o"
+     ]
+    },
+    {
+     "n": 9,
+     "name": "Advanced Touch",
+     "kind": "Q",
+     "bad": false,
+     "icon": "0-advanced-touch",
+     "threads": [
+      "o:10",
+      "o",
+      "",
+      "o"
+     ]
+    },
+    {
+     "n": 10,
+     "name": "Great Strides",
+     "kind": "B",
+     "bad": false,
+     "icon": "0-great-strides",
+     "threads": [
+      "o:10",
+      "o",
+      "",
+      "o"
+     ]
+    },
+    {
+     "n": 11,
+     "name": "Byregot's Blessing",
+     "kind": "Q",
+     "bad": false,
+     "icon": "0-byregot-s-blessing",
+     "threads": [
+      "lo:10",
+      "lo",
+      "flo",
+      "o"
+     ]
+    },
+    {
+     "n": 12,
+     "name": "Groundwork",
+     "kind": "P",
+     "bad": false,
+     "icon": "0-groundwork",
+     "threads": [
+      "",
+      "",
+      "",
+      "lo"
+     ]
+    }
+   ],
+   "cards": [
+    {
+     "head": [
+      "Card 1 / 1",
+      "32 s"
+     ],
+     "text": "/ac \"Reflect\" <wait.3>\n/ac \"Innovation\" <wait.2>\n/ac \"Preparatory Touch\" <wait.3>\n/ac \"Waste Not II\" <wait.2>\n/ac \"Preparatory Touch\" <wait.3>\n/ac \"Preparatory Touch\" <wait.3>\n/ac \"Innovation\" <wait.2>\n/ac \"Preparatory Touch\" <wait.3>\n/ac \"Advanced Touch\" <wait.3>\n/ac \"Great Strides\" <wait.2>\n/ac \"Byregot's Blessing\" <wait.3>\n/ac \"Groundwork\" <wait.3>"
+    }
+   ],
+   "specText": "CRP · rlvl 690 · Lv100 | Cosmic · B | Habitat Insulation | Progress | 726 | Quality | 12,960 | Durability | 80 | Copy item name",
+   "solveText": "Solve\nCtrl ↵",
+   "warnText": "",
+   "recipe": {
+    "alwaysCollectable": true,
+    "durability": 80,
+    "expert": false,
+    "id": 36184,
+    "ingredients": [],
+    "itemId": 48292,
+    "job": 0,
+    "level": 100,
+    "maxLevelScaling": 100,
+    "name": "Habitat Insulation ",
+    "progress": 726,
+    "quality": 12960,
+    "reqControl": 0,
+    "reqCraftsmanship": 0,
+    "rlvl": 690,
+    "stellarMission": 16
+   }
+  }
+ },
+ "start": {
+  "job": 0,
+  "activeJobOnly": true,
+  "count": 1588,
+  "countText": "1,588 recipes · crafting-log order",
+  "heads": 95,
+  "rows": [
+   {
+    "h": "Lv 1–58"
+   },
+   {
+    "job": "CRP",
+    "name": "Maple Lumber",
+    "lv": "1"
+   },
+   {
+    "job": "CRP",
+    "name": "Maple Clogs",
+    "lv": "1"
+   },
+   {
+    "job": "CRP",
+    "name": "Maple Shortbow",
+    "lv": "2"
+   },
+   {
+    "job": "CRP",
+    "name": "Bone Harpoon",
+    "lv": "3"
+   },
+   {
+    "job": "CRP",
+    "name": "Maple Pattens",
+    "lv": "4"
+   },
+   {
+    "job": "CRP",
+    "name": "Amateur's Grinding Wheel",
+    "lv": "4"
+   },
+   {
+    "job": "CRP",
+    "name": "Square Maple Shield",
+    "lv": "5"
+   },
+   {
+    "job": "CRP",
+    "name": "Amateur's Spinning Wheel",
+    "lv": "5"
+   },
+   {
+    "h": "Lv 6–1010"
+   },
+   {
+    "job": "CRP",
+    "name": "Maple Cane",
+    "lv": "6"
+   },
+   {
+    "job": "CRP",
+    "name": "Bronze Spear",
+    "lv": "6"
+   },
+   {
+    "job": "CRP",
+    "name": "Maple Longbow",
+    "lv": "7"
+   },
+   {
+    "job": "CRP",
+    "name": "Maple Fishing Rod",
+    "lv": "8"
+   },
+   {
+    "job": "CRP",
+    "name": "Maple Crook",
+    "lv": "8"
+   },
+   {
+    "job": "CRP",
+    "name": "Plumed Maple Shortbow",
+    "lv": "9"
+   },
+   {
+    "job": "CRP",
+    "name": "Round Shield",
+    "lv": "9"
+   },
+   {
+    "job": "CRP",
+    "name": "Ash Lumber",
+    "lv": "10"
+   },
+   {
+    "job": "CRP",
+    "name": "Ash Macuahuitl",
+    "lv": "10"
+   },
+   {
+    "job": "CRP",
+    "name": "Ramhorn Harpoon",
+    "lv": "10"
+   },
+   {
+    "h": "Lv 11–1511"
+   },
+   {
+    "job": "CRP",
+    "name": "Ragstone Grinding Wheel",
+    "lv": "11"
+   },
+   {
+    "job": "CRP",
+    "name": "Ash Spinning Wheel",
+    "lv": "12"
+   },
+   {
+    "job": "CRP",
+    "name": "Amateur's Fishing Rod",
+    "lv": "12"
+   },
+   {
+    "job": "CRP",
+    "name": "Feathered Harpoon",
+    "lv": "13"
+   },
+   {
+    "job": "CRP",
+    "name": "Ash Radical",
+    "lv": "13"
+   },
+   {
+    "job": "CRP",
+    "name": "Brass Spear",
+    "lv": "14"
+   },
+   {
+    "job": "CRP",
+    "name": "Ash Pattens",
+    "lv": "14"
+   },
+   {
+    "job": "CRP",
+    "name": "Ash Mask",
+    "lv": "14"
+   },
+   {
+    "job": "CRP",
+    "name": "Wrapped Maple Longbow",
+    "lv": "15"
+   },
+   {
+    "job": "CRP",
+    "name": "Ash Shortbow",
+    "lv": "15"
+   },
+   {
+    "job": "CRP",
+    "name": "Square Ash Shield",
+    "lv": "15"
+   },
+   {
+    "h": "Lv 16–2011"
+   },
+   {
+    "job": "CRP",
+    "name": "Elm Lumber",
+    "lv": "16"
+   },
+   {
+    "job": "CRP",
+    "name": "Elm Fishing Rod",
+    "lv": "16"
+   },
+   {
+    "job": "CRP",
+    "name": "Iron Spear",
+    "lv": "17"
+   },
+   {
+    "job": "CRP",
+    "name": "Elm Cane",
+    "lv": "18"
+   },
+   {
+    "job": "CRP",
+    "name": "Elm Longbow",
+    "lv": "19"
+   },
+   {
+    "job": "CRP",
+    "name": "Initiate's Spinning Wheel",
+    "lv": "19"
+   },
+   {
+    "job": "CRP",
+    "name": "Elm Crook",
+    "lv": "19"
+   }
+  ],
+  "stats": {
+   "level": 100,
+   "craftsmanship": 4900,
+   "control": 4800,
+   "cp": 620,
+   "manipulation": true,
+   "heartAndSoul": false,
+   "quickInnovation": false
+  },
+  "allJobsCount": 13892,
+  "expertCount": 544,
+  "perJob": [
+   1588,
+   1968,
+   1477,
+   2254,
+   1880,
+   2004,
+   1627,
+   1094
+  ],
+  "emptyText": "III\nMacro\nHow to make it\nEveniunt Network Command Center\nPick a recipe. Set your stats. Solve.\n\nThe Atelier finds the best macro with Raphael's solver, prints it ready to paste, and for expert recipes checks whether the macro holds up against every material condition. If it does not, it hands you a live step-by-step guide instead.\n\nOffline\n7 languages\n544 expert recipes\nSaved macros & solve history",
+  "srcs": {
+   "datamining": "xivapi/ffxiv-datamining 44948e4c",
+   "raphael": "KonaeAkira/raphael-rs 723b17e"
+  }
+ },
+ "search": {
+  "query": "Rarefied Tacos",
+  "countText": "4 recipes found",
+  "rows": [
+   {
+    "job": "CUL",
+    "name": "Rarefied Tacos de Carne Asada",
+    "lv": "100"
+   },
+   {
+    "job": "ARM",
+    "name": "Rarefied Titanium Gold Thorned Corselet",
+    "lv": "97"
+   },
+   {
+    "job": "WVR",
+    "name": "Rarefied Thunderyards Silk Culottes",
+    "lv": "100"
+   },
+   {
+    "job": "BSM",
+    "name": "Rarefied Mountain Chromite Fists",
+    "lv": "91"
+   }
+  ]
+ },
+ "foodList": [
+  "All i Pebre HQ i750 · Control +5% (max 115) · CP +26% (max 100)",
+  "All i Pebre i750 · Control +4% (max 92) · CP +21% (max 80)",
+  "Ceviche HQ i720 · Craftsmanship +5% (max 150) · CP +26% (max 96)"
+ ],
+ "picked": {
+  "food": "All i Pebre (HQ)",
+  "eff": "Craftsmanship | 4,900 | · | Control | 4,915 | +115 | CP | 720 | +100",
+  "spec": "CUL · rlvl 690 · Lv100 | Rarefied Tacos de Carne Asada | Progress | 6,600 | Quality | 12,000 | Durability | 80 | HQ | Got HQ materials? | Set them before you solve: they add starting quality, and the solver plans around it. | Use all HQ | HQ materials | HQ materials | Custom | Dark Rye Flour | − | 0 / 2 | + | Copy item name",
+  "crafter": "II | Crafter stats | Who is making it | ⧉ | ⇩ | Set up your characters in the Tracker to keep crafter stats for each of them. | CRP | BSM | ARM | GSM | LTW | WVR | ALC | CUL | Craftsmanship | Control | CP | Job level | Manipulation | Heart and Soul | Quick Innovation | Cosmic tool (Good ×1.75) | Copy to all jobs | Food | ✕ | Potion | Craftsmanship | 4,900 | · | Control | 4,915 | +115 | CP | 720 | +100 | Target quality | 0% quality · 0 | 50% quality · 6,000 | 55% quality · 6,600 | 75% quality · 9,000 | 95% quality · 11,400 | 100% quality · 12,000 | Custom | Ensure 100% reliability | Backload progress | Solution must reach target quality | HQ | Using HQ materials? This recipe takes them. Set them first; the solve depends on it. | Set ↗ | Solve | Ctrl ↵",
+  "solve": "Solve | Ctrl ↵",
+  "stats": {
+   "level": 100,
+   "craftsmanship": 4900,
+   "control": 4800,
+   "cp": 620,
+   "manipulation": true,
+   "heartAndSoul": false,
+   "quickInnovation": false
+  },
+  "recipe": {
+   "alwaysCollectable": true,
+   "durability": 80,
+   "expert": false,
+   "id": 35829,
+   "ingredients": [
+    {
+     "amount": 2,
+     "hqable": true,
+     "itemId": 36077,
+     "name": "Dark Rye Flour"
+    }
+   ],
+   "itemId": 44232,
+   "job": 7,
+   "level": 100,
+   "maxLevelScaling": 0,
+   "name": "Rarefied Tacos de Carne Asada ",
+   "progress": 6600,
+   "quality": 12000,
+   "reqControl": 0,
+   "reqCraftsmanship": 0,
+   "rlvl": 690,
+   "stellarMission": null
+  }
+ },
+ "guide": {
+  "action": {
+   "key": "Reflect",
+   "name": "Reflect",
+   "kind": "Q",
+   "cp": 6,
+   "dur": 10
+  },
+  "reason": "Opener: Reflect gives 300% quality and two Inner Quiet stacks.",
+  "estimate": {
+   "pTarget": 0.017333984375,
+   "n": 8192
+  },
+  "target": 15656,
+  "state": {
+   "progress": 0,
+   "quality": 0,
+   "durability": 50,
+   "cp": 540,
+   "step": 0,
+   "cond": "Normal"
+  },
+  "st": {
+   "maxProgress": 4672,
+   "maxQuality": 15656,
+   "maxDurability": 50,
+   "maxCp": 540
+  },
+  "orbs": [
+   [
+    "Normal N",
+    "Good G",
+    "Centered C",
+    "Sturdy S",
+    "Pliant L"
+   ]
+  ],
+  "text": "Grade 3 Artisanal Skybuilders' Goldsmithing Bench · step-by-step | Undo | U | Restart | ✕ Back to the workbook | Esc | Do this next | Reflect | Opener: Reflect gives 300% quality and two Inner Quiet stacks. | Simulated chance to reach the target: at least ~2% · 8,192 sims | After using it in game, the new condition is | Normal | N | Good | G | Centered | C | Sturdy | S | Pliant | L | I used a different action… | Progress | 0 / 4,672 | Quality | 0 / 15,656 | Durability | 50 / 50 | CP | 540 / 540 | Condition | Normal | Step 0 | No active effects | Correct state | History · 0",
+  "tileSrc": "icon",
+  "job": 0,
+  "icon": "0-reflect"
+ },
+ "solving": {
+  "meta": "1 nodes visited\n11.3 s",
+  "solve": "Cancel | 1 nodes visited | 11.3 s",
+  "rot": "III | Macro | How to make it | Solving ... | Working it out… | Raphael is searching every rotation for this recipe on this device. Hard expert recipes can take a minute offline. In a hurry? The step-by-step guide needs no solve. | Start the guide now | Saved macros & solve history",
+  "recipe": "Grade 3 Artisanal Skybuilders' Goldsmithing Bench "
+ },
+ "missions": {
+  "count": 1584,
+  "countText": "1,584 mission recipes",
+  "rows": [
+   {
+    "h": "D CRP · Multi-purpose Fiberboard Sinus Ardorum",
+    "rank": "D",
+    "zone": "Sinus Ardorum",
+    "spans": [
+     "D",
+     "CRP · Multi-purpose Fiberboard",
+     "Sinus Ardorum"
+    ]
+   },
+   {
+    "job": "CRP",
+    "name": "Standard High-density Fiberboard",
+    "lv": "100",
+    "rank": "",
+    "id": 36165
+   },
+   {
+    "h": "D CRP · Fieldwork Fuel Sinus Ardorum",
+    "rank": "D",
+    "zone": "Sinus Ardorum",
+    "spans": [
+     "D",
+     "CRP · Fieldwork Fuel",
+     "Sinus Ardorum"
+    ]
+   },
+   {
+    "job": "CRP",
+    "name": "Fieldwork Firewood",
+    "lv": "100",
+    "rank": "",
+    "id": 36166
+   },
+   {
+    "h": "D CRP · Gathering Miscellany Sinus Ardorum",
+    "rank": "D",
+    "zone": "Sinus Ardorum",
+    "spans": [
+     "D",
+     "CRP · Gathering Miscellany",
+     "Sinus Ardorum"
+    ]
+   },
+   {
+    "job": "CRP",
+    "name": "Survey Bracelet",
+    "lv": "100",
+    "rank": "",
+    "id": 36167
+   },
+   {
+    "h": "D CRP · Essential Research Materials Sinus Ardorum",
+    "rank": "D",
+    "zone": "Sinus Ardorum",
+    "spans": [
+     "D",
+     "CRP · Essential Research Materials",
+     "Sinus Ardorum"
+    ]
+   },
+   {
+    "job": "CRP",
+    "name": "Researcher's Lumber",
+    "lv": "100",
+    "rank": "",
+    "id": 36168
+   },
+   {
+    "h": "D CRP · Charcoal Longevity Testing Sinus Ardorum",
+    "rank": "D",
+    "zone": "Sinus Ardorum",
+    "spans": [
+     "D",
+     "CRP · Charcoal Longevity Testing",
+     "Sinus Ardorum"
+    ]
+   },
+   {
+    "job": "CRP",
+    "name": "Fieldwork Charcoal",
+    "lv": "100",
+    "rank": "",
+    "id": 36169
+   },
+   {
+    "h": "D CRP · General-purpose Bedding Sinus Ardorum",
+    "rank": "D",
+    "zone": "Sinus Ardorum",
+    "spans": [
+     "D",
+     "CRP · General-purpose Bedding",
+     "Sinus Ardorum"
+    ]
+   },
+   {
+    "job": "CRP",
+    "name": "Habitat Bed",
+    "lv": "100",
+    "rank": "",
+    "id": 36170
+   },
+   {
+    "h": "D CRP · Work Ladders Sinus Ardorum",
+    "rank": "D",
+    "zone": "Sinus Ardorum",
+    "spans": [
+     "D",
+     "CRP · Work Ladders",
+     "Sinus Ardorum"
+    ]
+   },
+   {
+    "job": "CRP",
+    "name": "Work Ladder",
+    "lv": "100",
+    "rank": "",
+    "id": 36685
+   }
+  ]
+ },
+ "cosmicId": 36184,
+ "cosmicData": {
+  "tiers": [
+   3890,
+   6480,
+   9080
+  ],
+  "pct": [
+   30,
+   50,
+   70
+  ],
+  "planet": "sinus-ardorum",
+  "rank": "B",
+  "mm": 0,
+  "ssh": 0
+ },
+ "defaults": {
+  "macro": {
+   "splitMacro": true,
+   "includeDelay": true,
+   "extraDelay": 0,
+   "notificationEnabled": false,
+   "defaultNotification": true,
+   "notificationSound": 1,
+   "customNotificationFormat": "/echo Macro #{index} finished <se.1>",
+   "differentLastNotification": false,
+   "customLastNotificationFormat": "/echo Craft finished <se.2>",
+   "avoidSingleActionMacro": false,
+   "introEnabled": false,
+   "defaultIntro": true,
+   "customIntroFormat": "/mlock"
+  },
+  "solver": {
+   "adversarial": false,
+   "backload": false,
+   "mustReach": false,
+   "ssh": 0
+  },
+  "sshName": "Refined Touch",
+  "cosmicSolveText": "Solve | Ctrl ↵",
+  "cosmicCrafter": "II | Crafter stats | Who is making it | ⧉ | ⇩ | Set up your characters in the Tracker to keep crafter stats for each of them. | CRP | BSM | ARM | GSM | LTW | WVR | ALC | CUL | Craftsmanship | Control | CP | Job level | Manipulation | Heart and Soul | Quick Innovation | Cosmic tool (Good ×1.75) | Copy to all jobs | Food | Potion | Craftsmanship | 4,200 | · | Control | 4,000 | · | CP | 600 | · | Target quality | 0% quality · 0 | 50% quality · 6,480 | 55% quality · 7,128 | 75% quality · 9,720 | 95% quality · 12,312 | 100% quality · 12,960 | Cosmic tier 1 · 3,890 | Cosmic tier 2 · 6,480 | Cosmic tier 3 · 9,080 | Custom | Ensure 100% reliability | Backload progress | Solution must reach target quality | Stellar Steady Hand | Solve | Ctrl ↵"
+ },
+ "custom": {
+  "fields": [
+   {
+    "key": "rlvl",
+    "type": "text",
+    "value": "690",
+    "label": "Recipe Level:"
+   },
+   {
+    "key": "jobLevel",
+    "type": "text",
+    "value": "100",
+    "label": "Level:"
+   },
+   {
+    "key": "maxProgress",
+    "type": "text",
+    "value": "6600",
+    "label": "Progress"
+   },
+   {
+    "key": "maxQuality",
+    "type": "text",
+    "value": "12000",
+    "label": "Quality"
+   },
+   {
+    "key": "maxDurability",
+    "type": "text",
+    "value": "80",
+    "label": "Durability"
+   },
+   {
+    "key": "expert",
+    "type": "checkbox",
+    "value": false,
+    "label": "Expert recipe"
+   },
+   {
+    "key": "override",
+    "type": "checkbox",
+    "value": false,
+    "label": "Override per 100% efficiency values"
+   }
+  ],
+  "custom": {
+   "rlvl": 690,
+   "jobLevel": 100,
+   "maxProgress": 6600,
+   "maxQuality": 12000,
+   "maxDurability": 80,
+   "expert": false,
+   "override": false,
+   "baseProgress": 0,
+   "baseQuality": 0
+  }
+ },
+ "customResult": {
+  "n": 12,
+  "quality": 6529,
+  "rs": {
+   "adversarial": false,
+   "backloadProgress": false,
+   "baseProgress": 224,
+   "baseQuality": 226,
+   "initialQuality": 0,
+   "jobLevel": 100,
+   "maxCp": 600,
+   "maxDurability": 80,
+   "maxProgress": 3000,
+   "maxQuality": 6000,
+   "sshCharges": 0,
+   "targetQuality": 6000
+  },
+  "custom": {
+   "rlvl": 690,
+   "jobLevel": 100,
+   "maxProgress": 3000,
+   "maxQuality": 6000,
+   "maxDurability": 80,
+   "expert": false,
+   "override": false,
+   "baseProgress": 0,
+   "baseQuality": 0
+  }
+ },
+ "history": {
+  "history": [
+   {
+    "name": "Habitat Insulation",
+    "job": 0,
+    "n": 12,
+    "duration": 4.3565,
+    "custom": true
+   },
+   {
+    "name": "Habitat Insulation",
+    "job": 0,
+    "n": 12,
+    "duration": 2.2223999999999067,
+    "custom": false
+   },
+   {
+    "name": "Grade 3 Artisanal Skybuilders' Goldsmithing Bench",
+    "job": 0,
+    "n": 20,
+    "duration": 13.194300000000046,
+    "custom": false
+   },
+   {
+    "name": "Grade 3 Artisanal Skybuilders' Goldsmithing Bench",
+    "job": 0,
+    "n": 22,
+    "duration": 8.631,
+    "custom": false
+   },
+   {
+    "name": "Grade 3 Artisanal Skybuilders' Goldsmithing Bench",
+    "job": 0,
+    "n": 20,
+    "duration": 8.57540000000014,
+    "custom": false
+   },
+   {
+    "name": "Nachos",
+    "job": 7,
+    "n": 25,
+    "duration": 19.958800000000046,
+    "custom": false
+   },
+   {
+    "name": "Rarefied Tacos de Carne Asada",
+    "job": 7,
+    "n": 21,
+    "duration": 31.760800000000046,
+    "custom": false
+   }
+  ],
+  "saved": [
+   {
+    "name": "Rarefied Tacos de Carne Asada",
+    "job": 7,
+    "n": 21,
+    "duration": 31.760800000000046
+   }
+  ],
+  "max": 50
+ },
+ "paste": {
+  "text": "Paste config here to load | Load | Cancel",
+  "ph": "(selected_job:0,crafter_stats:(...))"
+ },
+ "settings": {
+  "text": "Settings | Appearance | Visual style | Mode | System | Light | Dark | Theme | ⤓ | ⧉ | ⇩ | Aa | Crystarium Dawnglass | ⌄ | Accent | Default | ⌄ | Background | #D9E8F5 | Foreground | #0D2133 | Advanced | Workbook | Layout | Default | Compact | Load saved rotations when initiating solve | Default operation on clicking Load button: | Rotation only | Rotation + recipe | Rotation + recipe + food and potion | Solve history size | Guide thinking time | 0.2 s | 0.5 s | 1 s | 2 s | Condition rate model | Teamcraft estimates | Craftimizer estimates | Compute threads: 1. Opened from a file, browsers do not allow multi-threaded WebAssembly, so the solver uses one core. Use the installable app for multi-core solving. Settings are saved in this browser. | Close",
+  "sel": [
+   {
+    "id": "s-layout",
+    "value": "Default",
+    "options": [
+     "Default",
+     "Compact"
+    ]
+   },
+   {
+    "id": "s-op",
+    "value": "Rotation only",
+    "options": [
+     "Rotation only",
+     "Rotation + recipe",
+     "Rotation + recipe + food and potion"
+    ]
+   },
+   {
+    "id": "s-gms",
+    "value": "0.5 s",
+    "options": [
+     "0.2 s",
+     "0.5 s",
+     "1 s",
+     "2 s"
+    ]
+   },
+   {
+    "id": "s-cm",
+    "value": "Teamcraft estimates",
+    "options": [
+     "Teamcraft estimates",
+     "Craftimizer estimates"
+    ]
+   }
+  ],
+  "hist": "50"
+ },
+ "errors": []
+}

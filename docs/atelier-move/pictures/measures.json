@@ -1,0 +1,7412 @@
+{
+ "start-1440-crystarium-dawnglass-light": {
+  "sideways": false,
+  "scrollWidth": 1440,
+  "headerBottom": 92,
+  "headerHeight": 92,
+  "view": "recipe",
+  "barTop": 1000,
+  "bars": 0,
+  "headerOverlap": [],
+  "headerOutside": [],
+  "headerRight": 1416,
+  "jobsHeight": 40,
+  "jobsWidth": 425,
+  "firstRecipeRow": 417,
+  "recipeRowsInView": 12,
+  "searchTop": 255,
+  "solveBar": null,
+  "sealRect": {
+   "top": 1075,
+   "bottom": 1139,
+   "left": 736,
+   "right": 886,
+   "h": 64,
+   "w": 150
+  },
+  "sealInViewport": false,
+  "sealH": 64,
+  "firstMacroRow": null,
+  "firstMacroRowFromHeader": null,
+  "firstCopy": null,
+  "firstCopyUnderBar": null,
+  "firstCopyInViewport": null,
+  "macroRowMax": null,
+  "macroRowOpenMax": [],
+  "cardTallest": null,
+  "cardTextVisible": null,
+  "firstCardTop": null,
+  "laneRestMax": null,
+  "laneOpened": [],
+  "laneControls": [],
+  "lanePrimaries": [],
+  "rowFigure": null,
+  "hugeSize": 96,
+  "hugeText": "1,588",
+  "bandGap": 16,
+  "bandHeight": 137,
+  "blockMinHeight": 134,
+  "blocks": 1,
+  "blockWords": [
+   "No recipePick one"
+  ],
+  "blockRoles": [
+   "ol-r-locked+hatch"
+  ],
+  "chapters": 3,
+  "chapMin": 66,
+  "monoWithoutDigit": [],
+  "under11px": [],
+  "tapBelow": [],
+  "tapWant": 36,
+  "primaryMax": 0,
+  "sealsOnScreen": 1,
+  "status": null,
+  "fieldNote": null,
+  "sealDisabled": true,
+  "largest": {
+   "size": 96,
+   "text": "1,588"
+  },
+  "slabInView": true,
+  "p3aApplies": false,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "scrolledTo": 0
+ },
+ "start-360-azure-dragoon-dark": {
+  "sideways": false,
+  "scrollWidth": 360,
+  "headerBottom": 128,
+  "headerHeight": 128,
+  "view": "recipe",
+  "barTop": 744,
+  "bars": 56,
+  "headerOverlap": [],
+  "headerOutside": [],
+  "headerRight": 348,
+  "jobsHeight": null,
+  "jobsWidth": null,
+  "firstRecipeRow": 450,
+  "recipeRowsInView": 4,
+  "searchTop": 247,
+  "solveBar": null,
+  "sealRect": null,
+  "sealInViewport": null,
+  "sealH": null,
+  "firstMacroRow": null,
+  "firstMacroRowFromHeader": null,
+  "firstCopy": null,
+  "firstCopyUnderBar": null,
+  "firstCopyInViewport": null,
+  "macroRowMax": null,
+  "macroRowOpenMax": [],
+  "cardTallest": null,
+  "cardTextVisible": null,
+  "firstCardTop": null,
+  "laneRestMax": null,
+  "laneOpened": [],
+  "laneControls": [],
+  "lanePrimaries": [],
+  "rowFigure": null,
+  "hugeSize": 52,
+  "hugeText": "1,588",
+  "bandGap": 2,
+  "bandHeight": 189,
+  "blockMinHeight": 58,
+  "blocks": 1,
+  "blockWords": [
+   "No recipePick one"
+  ],
+  "blockRoles": [
+   "ol-r-locked+hatch"
+  ],
+  "chapters": 1,
+  "chapMin": 44,
+  "monoWithoutDigit": [],
+  "under11px": [
+   "Eveniunt"
+  ],
+  "tapBelow": [],
+  "tapWant": 40,
+  "primaryMax": 0,
+  "sealsOnScreen": 0,
+  "status": null,
+  "fieldNote": null,
+  "sealDisabled": true,
+  "largest": {
+   "size": 52,
+   "text": "1,588"
+  },
+  "slabInView": true,
+  "p3aApplies": true,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 1,
+    "first": [
+     "first row starts 450 px under the header (limit 273)"
+    ]
+   }
+  },
+  "scrolledTo": 0
+ },
+ "start-390-azure-dragoon-dark": {
+  "sideways": false,
+  "scrollWidth": 390,
+  "headerBottom": 128,
+  "headerHeight": 128,
+  "view": "recipe",
+  "barTop": 788,
+  "bars": 56,
+  "headerOverlap": [],
+  "headerOutside": [],
+  "headerRight": 378,
+  "jobsHeight": null,
+  "jobsWidth": null,
+  "firstRecipeRow": 450,
+  "recipeRowsInView": 5,
+  "searchTop": 247,
+  "solveBar": null,
+  "sealRect": null,
+  "sealInViewport": null,
+  "sealH": null,
+  "firstMacroRow": null,
+  "firstMacroRowFromHeader": null,
+  "firstCopy": null,
+  "firstCopyUnderBar": null,
+  "firstCopyInViewport": null,
+  "macroRowMax": null,
+  "macroRowOpenMax": [],
+  "cardTallest": null,
+  "cardTextVisible": null,
+  "firstCardTop": null,
+  "laneRestMax": null,
+  "laneOpened": [],
+  "laneControls": [],
+  "lanePrimaries": [],
+  "rowFigure": null,
+  "hugeSize": 52,
+  "hugeText": "1,588",
+  "bandGap": 2,
+  "bandHeight": 189,
+  "blockMinHeight": 58,
+  "blocks": 1,
+  "blockWords": [
+   "No recipePick one"
+  ],
+  "blockRoles": [
+   "ol-r-locked+hatch"
+  ],
+  "chapters": 1,
+  "chapMin": 44,
+  "monoWithoutDigit": [],
+  "under11px": [
+   "Eveniunt"
+  ],
+  "tapBelow": [],
+  "tapWant": 40,
+  "primaryMax": 0,
+  "sealsOnScreen": 0,
+  "status": null,
+  "fieldNote": null,
+  "sealDisabled": true,
+  "largest": {
+   "size": 52,
+   "text": "1,588"
+  },
+  "slabInView": true,
+  "p3aApplies": true,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 1,
+    "first": [
+     "first row starts 450 px under the header (limit 273)"
+    ]
+   }
+  },
+  "scrolledTo": 0
+ },
+ "start-768-crystarium-dawnglass-light": {
+  "sideways": false,
+  "scrollWidth": 768,
+  "headerBottom": 200,
+  "headerHeight": 200,
+  "view": "recipe",
+  "barTop": 1024,
+  "bars": 0,
+  "headerOverlap": [],
+  "headerOutside": [],
+  "headerRight": 744,
+  "jobsHeight": 40,
+  "jobsWidth": 425,
+  "firstRecipeRow": 503,
+  "recipeRowsInView": 8,
+  "searchTop": 341,
+  "solveBar": null,
+  "sealRect": {
+   "top": 2792,
+   "bottom": 2856,
+   "left": 24,
+   "right": 174,
+   "h": 64,
+   "w": 150
+  },
+  "sealInViewport": false,
+  "sealH": 64,
+  "firstMacroRow": null,
+  "firstMacroRowFromHeader": null,
+  "firstCopy": null,
+  "firstCopyUnderBar": null,
+  "firstCopyInViewport": null,
+  "macroRowMax": null,
+  "macroRowOpenMax": [],
+  "cardTallest": null,
+  "cardTextVisible": null,
+  "firstCardTop": null,
+  "laneRestMax": null,
+  "laneOpened": [],
+  "laneControls": [],
+  "lanePrimaries": [],
+  "rowFigure": null,
+  "hugeSize": 96,
+  "hugeText": "1,588",
+  "bandGap": 16,
+  "bandHeight": 223,
+  "blockMinHeight": 66,
+  "blocks": 1,
+  "blockWords": [
+   "No recipePick one"
+  ],
+  "blockRoles": [
+   "ol-r-locked+hatch"
+  ],
+  "chapters": 3,
+  "chapMin": 66,
+  "monoWithoutDigit": [],
+  "under11px": [],
+  "tapBelow": [],
+  "tapWant": 36,
+  "primaryMax": 0,
+  "sealsOnScreen": 1,
+  "status": null,
+  "fieldNote": null,
+  "sealDisabled": true,
+  "largest": {
+   "size": 96,
+   "text": "1,588"
+  },
+  "slabInView": true,
+  "p3aApplies": false,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "scrolledTo": 0
+ },
+ "start-1024-crystarium-dawnglass-light": {
+  "sideways": false,
+  "scrollWidth": 1024,
+  "headerBottom": 160,
+  "headerHeight": 160,
+  "view": "recipe",
+  "barTop": 768,
+  "bars": 0,
+  "headerOverlap": [],
+  "headerOutside": [],
+  "headerRight": 1000,
+  "jobsHeight": 40,
+  "jobsWidth": 425,
+  "firstRecipeRow": 503,
+  "recipeRowsInView": 2,
+  "searchTop": 341,
+  "solveBar": null,
+  "sealRect": {
+   "top": 2327,
+   "bottom": 2391,
+   "left": 557,
+   "right": 708,
+   "h": 64,
+   "w": 150
+  },
+  "sealInViewport": false,
+  "sealH": 64,
+  "firstMacroRow": null,
+  "firstMacroRowFromHeader": null,
+  "firstCopy": null,
+  "firstCopyUnderBar": null,
+  "firstCopyInViewport": null,
+  "macroRowMax": null,
+  "macroRowOpenMax": [],
+  "cardTallest": null,
+  "cardTextVisible": null,
+  "firstCardTop": null,
+  "laneRestMax": null,
+  "laneOpened": [],
+  "laneControls": [],
+  "lanePrimaries": [],
+  "rowFigure": null,
+  "hugeSize": 96,
+  "hugeText": "1,588",
+  "bandGap": 16,
+  "bandHeight": 223,
+  "blockMinHeight": 66,
+  "blocks": 1,
+  "blockWords": [
+   "No recipePick one"
+  ],
+  "blockRoles": [
+   "ol-r-locked+hatch"
+  ],
+  "chapters": 3,
+  "chapMin": 66,
+  "monoWithoutDigit": [],
+  "under11px": [],
+  "tapBelow": [],
+  "tapWant": 36,
+  "primaryMax": 0,
+  "sealsOnScreen": 1,
+  "status": null,
+  "fieldNote": null,
+  "sealDisabled": true,
+  "largest": {
+   "size": 96,
+   "text": "1,588"
+  },
+  "slabInView": true,
+  "p3aApplies": false,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "scrolledTo": 0
+ },
+ "picked-1440-crystarium-dawnglass-light": {
+  "sideways": false,
+  "scrollWidth": 1440,
+  "headerBottom": 92,
+  "headerHeight": 92,
+  "view": "recipe",
+  "barTop": 942,
+  "bars": 58,
+  "headerOverlap": [],
+  "headerOutside": [],
+  "headerRight": 1416,
+  "jobsHeight": 40,
+  "jobsWidth": 425,
+  "firstRecipeRow": 417,
+  "recipeRowsInView": 4,
+  "searchTop": 255,
+  "solveBar": null,
+  "sealRect": {
+   "top": 1310,
+   "bottom": 1374,
+   "left": 736,
+   "right": 886,
+   "h": 64,
+   "w": 150
+  },
+  "sealInViewport": false,
+  "sealH": 64,
+  "firstMacroRow": null,
+  "firstMacroRowFromHeader": null,
+  "firstCopy": null,
+  "firstCopyUnderBar": null,
+  "firstCopyInViewport": null,
+  "macroRowMax": null,
+  "macroRowOpenMax": [],
+  "cardTallest": null,
+  "cardTextVisible": null,
+  "firstCardTop": null,
+  "laneRestMax": null,
+  "laneOpened": [],
+  "laneControls": [],
+  "lanePrimaries": [],
+  "rowFigure": null,
+  "hugeSize": 96,
+  "hugeText": "12,000",
+  "bandGap": 16,
+  "bandHeight": 137,
+  "blockMinHeight": 134,
+  "blocks": 3,
+  "blockWords": [
+   "Not solvedPress Solve",
+   "80Durability",
+   "620CP"
+  ],
+  "blockRoles": [
+   "ol-r-locked+hatch",
+   "ol-r-slab",
+   "ol-r-slab"
+  ],
+  "chapters": 3,
+  "chapMin": 66,
+  "monoWithoutDigit": [],
+  "under11px": [],
+  "tapBelow": [],
+  "tapWant": 36,
+  "primaryMax": 1,
+  "sealsOnScreen": 1,
+  "status": {
+   "tag": "div",
+   "role": "status",
+   "h": 42,
+   "text": "Switched to Culinarian for this recipe."
+  },
+  "fieldNote": "CP is at most 2000",
+  "sealDisabled": true,
+  "largest": {
+   "size": 96,
+   "text": "12,000"
+  },
+  "slabInView": true,
+  "p3aApplies": false,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "scrolledTo": 0
+ },
+ "picked-360-azure-dragoon-dark": {
+  "sideways": false,
+  "scrollWidth": 360,
+  "headerBottom": 128,
+  "headerHeight": 128,
+  "view": "recipe",
+  "barTop": 635,
+  "bars": 165,
+  "headerOverlap": [],
+  "headerOutside": [],
+  "headerRight": 348,
+  "jobsHeight": null,
+  "jobsWidth": null,
+  "firstRecipeRow": 504,
+  "recipeRowsInView": 0,
+  "searchTop": 302,
+  "solveBar": {
+   "top": 678,
+   "bottom": 744,
+   "left": 0,
+   "right": 360,
+   "h": 66,
+   "w": 360
+  },
+  "sealRect": {
+   "top": 688,
+   "bottom": 736,
+   "left": 12,
+   "right": 348,
+   "h": 48,
+   "w": 336
+  },
+  "sealInViewport": true,
+  "sealH": 48,
+  "firstMacroRow": null,
+  "firstMacroRowFromHeader": null,
+  "firstCopy": null,
+  "firstCopyUnderBar": null,
+  "firstCopyInViewport": null,
+  "macroRowMax": null,
+  "macroRowOpenMax": [],
+  "cardTallest": null,
+  "cardTextVisible": null,
+  "firstCardTop": null,
+  "laneRestMax": null,
+  "laneOpened": [],
+  "laneControls": [],
+  "lanePrimaries": [],
+  "rowFigure": null,
+  "hugeSize": 52,
+  "hugeText": "12,000",
+  "bandGap": 2,
+  "bandHeight": 244,
+  "blockMinHeight": 88,
+  "blocks": 3,
+  "blockWords": [
+   "Not solvedPress Solve",
+   "80Durability",
+   "620CP"
+  ],
+  "blockRoles": [
+   "ol-r-locked+hatch",
+   "ol-r-slab",
+   "ol-r-slab"
+  ],
+  "chapters": 1,
+  "chapMin": 44,
+  "monoWithoutDigit": [],
+  "under11px": [
+   "Eveniunt"
+  ],
+  "tapBelow": [],
+  "tapWant": 40,
+  "primaryMax": 1,
+  "sealsOnScreen": 1,
+  "status": {
+   "tag": "div",
+   "role": "status",
+   "h": 33,
+   "text": "Switched to Culinarian for this recipe."
+  },
+  "fieldNote": "CP is at most 2000",
+  "sealDisabled": true,
+  "largest": {
+   "size": 52,
+   "text": "12,000"
+  },
+  "slabInView": true,
+  "p3aApplies": true,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 2,
+    "first": [
+     "first row starts 504 px under the header (limit 273)",
+     "only 0 rows wholly in view"
+    ]
+   }
+  },
+  "scrolledTo": 0
+ },
+ "picked-390-azure-dragoon-dark": {
+  "sideways": false,
+  "scrollWidth": 390,
+  "headerBottom": 128,
+  "headerHeight": 128,
+  "view": "recipe",
+  "barTop": 679,
+  "bars": 165,
+  "headerOverlap": [],
+  "headerOutside": [],
+  "headerRight": 378,
+  "jobsHeight": null,
+  "jobsWidth": null,
+  "firstRecipeRow": 480,
+  "recipeRowsInView": 1,
+  "searchTop": 277,
+  "solveBar": {
+   "top": 722,
+   "bottom": 788,
+   "left": 0,
+   "right": 390,
+   "h": 66,
+   "w": 390
+  },
+  "sealRect": {
+   "top": 732,
+   "bottom": 780,
+   "left": 12,
+   "right": 378,
+   "h": 48,
+   "w": 366
+  },
+  "sealInViewport": true,
+  "sealH": 48,
+  "firstMacroRow": null,
+  "firstMacroRowFromHeader": null,
+  "firstCopy": null,
+  "firstCopyUnderBar": null,
+  "firstCopyInViewport": null,
+  "macroRowMax": null,
+  "macroRowOpenMax": [],
+  "cardTallest": null,
+  "cardTextVisible": null,
+  "firstCardTop": null,
+  "laneRestMax": null,
+  "laneOpened": [],
+  "laneControls": [],
+  "lanePrimaries": [],
+  "rowFigure": null,
+  "hugeSize": 52,
+  "hugeText": "12,000",
+  "bandGap": 2,
+  "bandHeight": 219,
+  "blockMinHeight": 88,
+  "blocks": 3,
+  "blockWords": [
+   "Not solvedPress Solve",
+   "80Durability",
+   "620CP"
+  ],
+  "blockRoles": [
+   "ol-r-locked+hatch",
+   "ol-r-slab",
+   "ol-r-slab"
+  ],
+  "chapters": 1,
+  "chapMin": 44,
+  "monoWithoutDigit": [],
+  "under11px": [
+   "Eveniunt"
+  ],
+  "tapBelow": [],
+  "tapWant": 40,
+  "primaryMax": 1,
+  "sealsOnScreen": 1,
+  "status": {
+   "tag": "div",
+   "role": "status",
+   "h": 33,
+   "text": "Switched to Culinarian for this recipe."
+  },
+  "fieldNote": "CP is at most 2000",
+  "sealDisabled": true,
+  "largest": {
+   "size": 52,
+   "text": "12,000"
+  },
+  "slabInView": true,
+  "p3aApplies": true,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 2,
+    "first": [
+     "first row starts 480 px under the header (limit 273)",
+     "only 1 rows wholly in view"
+    ]
+   }
+  },
+  "scrolledTo": 0
+ },
+ "picked-768-crystarium-dawnglass-light": {
+  "sideways": false,
+  "scrollWidth": 768,
+  "headerBottom": 200,
+  "headerHeight": 200,
+  "view": "recipe",
+  "barTop": 966,
+  "bars": 58,
+  "headerOverlap": [],
+  "headerOutside": [],
+  "headerRight": 744,
+  "jobsHeight": 40,
+  "jobsWidth": 425,
+  "firstRecipeRow": 617,
+  "recipeRowsInView": 3,
+  "searchTop": 455,
+  "solveBar": null,
+  "sealRect": {
+   "top": 2352,
+   "bottom": 2416,
+   "left": 24,
+   "right": 174,
+   "h": 64,
+   "w": 150
+  },
+  "sealInViewport": false,
+  "sealH": 64,
+  "firstMacroRow": null,
+  "firstMacroRowFromHeader": null,
+  "firstCopy": null,
+  "firstCopyUnderBar": null,
+  "firstCopyInViewport": null,
+  "macroRowMax": null,
+  "macroRowOpenMax": [],
+  "cardTallest": null,
+  "cardTextVisible": null,
+  "firstCardTop": null,
+  "laneRestMax": null,
+  "laneOpened": [],
+  "laneControls": [],
+  "lanePrimaries": [],
+  "rowFigure": null,
+  "hugeSize": 96,
+  "hugeText": "12,000",
+  "bandGap": 16,
+  "bandHeight": 337,
+  "blockMinHeight": 76,
+  "blocks": 3,
+  "blockWords": [
+   "Not solvedPress Solve",
+   "80Durability",
+   "620CP"
+  ],
+  "blockRoles": [
+   "ol-r-locked+hatch",
+   "ol-r-slab",
+   "ol-r-slab"
+  ],
+  "chapters": 3,
+  "chapMin": 66,
+  "monoWithoutDigit": [],
+  "under11px": [],
+  "tapBelow": [],
+  "tapWant": 36,
+  "primaryMax": 1,
+  "sealsOnScreen": 1,
+  "status": {
+   "tag": "div",
+   "role": "status",
+   "h": 42,
+   "text": "Switched to Culinarian for this recipe."
+  },
+  "fieldNote": "CP is at most 2000",
+  "sealDisabled": true,
+  "largest": {
+   "size": 96,
+   "text": "12,000"
+  },
+  "slabInView": true,
+  "p3aApplies": false,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "scrolledTo": 0
+ },
+ "picked-1024-crystarium-dawnglass-light": {
+  "sideways": false,
+  "scrollWidth": 1024,
+  "headerBottom": 160,
+  "headerHeight": 160,
+  "view": "recipe",
+  "barTop": 710,
+  "bars": 58,
+  "headerOverlap": [],
+  "headerOutside": [],
+  "headerRight": 1000,
+  "jobsHeight": 40,
+  "jobsWidth": 425,
+  "firstRecipeRow": 513,
+  "recipeRowsInView": 1,
+  "searchTop": 351,
+  "solveBar": null,
+  "sealRect": {
+   "top": 1736,
+   "bottom": 1800,
+   "left": 557,
+   "right": 708,
+   "h": 64,
+   "w": 150
+  },
+  "sealInViewport": false,
+  "sealH": 64,
+  "firstMacroRow": null,
+  "firstMacroRowFromHeader": null,
+  "firstCopy": null,
+  "firstCopyUnderBar": null,
+  "firstCopyInViewport": null,
+  "macroRowMax": null,
+  "macroRowOpenMax": [],
+  "cardTallest": null,
+  "cardTextVisible": null,
+  "firstCardTop": null,
+  "laneRestMax": null,
+  "laneOpened": [],
+  "laneControls": [],
+  "lanePrimaries": [],
+  "rowFigure": null,
+  "hugeSize": 96,
+  "hugeText": "12,000",
+  "bandGap": 16,
+  "bandHeight": 233,
+  "blockMinHeight": 76,
+  "blocks": 3,
+  "blockWords": [
+   "Not solvedPress Solve",
+   "80Durability",
+   "620CP"
+  ],
+  "blockRoles": [
+   "ol-r-locked+hatch",
+   "ol-r-slab",
+   "ol-r-slab"
+  ],
+  "chapters": 3,
+  "chapMin": 66,
+  "monoWithoutDigit": [],
+  "under11px": [],
+  "tapBelow": [],
+  "tapWant": 36,
+  "primaryMax": 1,
+  "sealsOnScreen": 1,
+  "status": {
+   "tag": "div",
+   "role": "status",
+   "h": 42,
+   "text": "Switched to Culinarian for this recipe."
+  },
+  "fieldNote": "CP is at most 2000",
+  "sealDisabled": true,
+  "largest": {
+   "size": 96,
+   "text": "12,000"
+  },
+  "slabInView": true,
+  "p3aApplies": false,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "scrolledTo": 0
+ },
+ "picked-crafter-360-azure-dragoon-dark": {
+  "sideways": false,
+  "scrollWidth": 360,
+  "headerBottom": 128,
+  "headerHeight": 128,
+  "view": "crafter",
+  "barTop": 635,
+  "bars": 165,
+  "headerOverlap": [],
+  "headerOutside": [],
+  "headerRight": 348,
+  "jobsHeight": 44,
+  "jobsWidth": 336,
+  "firstRecipeRow": null,
+  "recipeRowsInView": null,
+  "searchTop": null,
+  "solveBar": {
+   "top": 678,
+   "bottom": 744,
+   "left": 0,
+   "right": 360,
+   "h": 66,
+   "w": 360
+  },
+  "sealRect": {
+   "top": 688,
+   "bottom": 736,
+   "left": 12,
+   "right": 348,
+   "h": 48,
+   "w": 336
+  },
+  "sealInViewport": true,
+  "sealH": 48,
+  "firstMacroRow": null,
+  "firstMacroRowFromHeader": null,
+  "firstCopy": null,
+  "firstCopyUnderBar": null,
+  "firstCopyInViewport": null,
+  "macroRowMax": null,
+  "macroRowOpenMax": [],
+  "cardTallest": null,
+  "cardTextVisible": null,
+  "firstCardTop": null,
+  "laneRestMax": null,
+  "laneOpened": [],
+  "laneControls": [],
+  "lanePrimaries": [],
+  "rowFigure": null,
+  "hugeSize": 52,
+  "hugeText": "12,000",
+  "bandGap": 2,
+  "bandHeight": 244,
+  "blockMinHeight": 88,
+  "blocks": 3,
+  "blockWords": [
+   "Not solvedPress Solve",
+   "80Durability",
+   "620CP"
+  ],
+  "blockRoles": [
+   "ol-r-locked+hatch",
+   "ol-r-slab",
+   "ol-r-slab"
+  ],
+  "chapters": 1,
+  "chapMin": 44,
+  "monoWithoutDigit": [],
+  "under11px": [
+   "Eveniunt"
+  ],
+  "tapBelow": [],
+  "tapWant": 40,
+  "primaryMax": 0,
+  "sealsOnScreen": 1,
+  "status": {
+   "tag": "div",
+   "role": "status",
+   "h": 33,
+   "text": "Switched to Culinarian for this recipe."
+  },
+  "fieldNote": "CP is at most 2000",
+  "sealDisabled": true,
+  "largest": {
+   "size": 52,
+   "text": "12,000"
+  },
+  "slabInView": true,
+  "p3aApplies": false,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "scrolledTo": 561
+ },
+ "picked-crafter-390-azure-dragoon-dark": {
+  "sideways": false,
+  "scrollWidth": 390,
+  "headerBottom": 128,
+  "headerHeight": 128,
+  "view": "crafter",
+  "barTop": 679,
+  "bars": 165,
+  "headerOverlap": [],
+  "headerOutside": [],
+  "headerRight": 378,
+  "jobsHeight": 44,
+  "jobsWidth": 366,
+  "firstRecipeRow": null,
+  "recipeRowsInView": null,
+  "searchTop": null,
+  "solveBar": {
+   "top": 722,
+   "bottom": 788,
+   "left": 0,
+   "right": 390,
+   "h": 66,
+   "w": 390
+  },
+  "sealRect": {
+   "top": 732,
+   "bottom": 780,
+   "left": 12,
+   "right": 378,
+   "h": 48,
+   "w": 366
+  },
+  "sealInViewport": true,
+  "sealH": 48,
+  "firstMacroRow": null,
+  "firstMacroRowFromHeader": null,
+  "firstCopy": null,
+  "firstCopyUnderBar": null,
+  "firstCopyInViewport": null,
+  "macroRowMax": null,
+  "macroRowOpenMax": [],
+  "cardTallest": null,
+  "cardTextVisible": null,
+  "firstCardTop": null,
+  "laneRestMax": null,
+  "laneOpened": [],
+  "laneControls": [],
+  "lanePrimaries": [],
+  "rowFigure": null,
+  "hugeSize": 52,
+  "hugeText": "12,000",
+  "bandGap": 2,
+  "bandHeight": 219,
+  "blockMinHeight": 88,
+  "blocks": 3,
+  "blockWords": [
+   "Not solvedPress Solve",
+   "80Durability",
+   "620CP"
+  ],
+  "blockRoles": [
+   "ol-r-locked+hatch",
+   "ol-r-slab",
+   "ol-r-slab"
+  ],
+  "chapters": 1,
+  "chapMin": 44,
+  "monoWithoutDigit": [],
+  "under11px": [
+   "Eveniunt"
+  ],
+  "tapBelow": [],
+  "tapWant": 40,
+  "primaryMax": 0,
+  "sealsOnScreen": 1,
+  "status": {
+   "tag": "div",
+   "role": "status",
+   "h": 33,
+   "text": "Switched to Culinarian for this recipe."
+  },
+  "fieldNote": "CP is at most 2000",
+  "sealDisabled": true,
+  "largest": {
+   "size": 52,
+   "text": "12,000"
+  },
+  "slabInView": true,
+  "p3aApplies": false,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "scrolledTo": 537
+ },
+ "solving-1440-crystarium-dawnglass-light": {
+  "sideways": false,
+  "scrollWidth": 1440,
+  "headerBottom": 92,
+  "headerHeight": 92,
+  "view": "crafter",
+  "barTop": 1000,
+  "bars": 0,
+  "headerOverlap": [],
+  "headerOutside": [],
+  "headerRight": 1416,
+  "jobsHeight": 40,
+  "jobsWidth": 425,
+  "firstRecipeRow": 432,
+  "recipeRowsInView": 1,
+  "searchTop": 270,
+  "solveBar": null,
+  "sealRect": null,
+  "sealInViewport": null,
+  "sealH": null,
+  "firstMacroRow": null,
+  "firstMacroRowFromHeader": null,
+  "firstCopy": null,
+  "firstCopyUnderBar": null,
+  "firstCopyInViewport": null,
+  "macroRowMax": null,
+  "macroRowOpenMax": [],
+  "cardTallest": null,
+  "cardTextVisible": null,
+  "firstCardTop": null,
+  "laneRestMax": null,
+  "laneOpened": [],
+  "laneControls": [],
+  "lanePrimaries": [],
+  "rowFigure": null,
+  "hugeSize": 96,
+  "hugeText": "15,656",
+  "bandGap": 16,
+  "bandHeight": 152,
+  "blockMinHeight": 149,
+  "blocks": 3,
+  "blockWords": [
+   "Solving11.3 s",
+   "50Durability",
+   "600CP"
+  ],
+  "blockRoles": [
+   "ol-r-out",
+   "ol-r-slab",
+   "ol-r-slab"
+  ],
+  "chapters": 3,
+  "chapMin": 66,
+  "monoWithoutDigit": [],
+  "under11px": [],
+  "tapBelow": [],
+  "tapWant": 36,
+  "primaryMax": 0,
+  "sealsOnScreen": 0,
+  "status": null,
+  "fieldNote": null,
+  "sealDisabled": false,
+  "largest": {
+   "size": 96,
+   "text": "15,656"
+  },
+  "slabInView": true,
+  "p3aApplies": false,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "scrolledTo": 0
+ },
+ "solving-360-azure-dragoon-dark": {
+  "sideways": false,
+  "scrollWidth": 360,
+  "headerBottom": 128,
+  "headerHeight": 128,
+  "view": "crafter",
+  "barTop": 678,
+  "bars": 122,
+  "headerOverlap": [],
+  "headerOutside": [],
+  "headerRight": 348,
+  "jobsHeight": 44,
+  "jobsWidth": 336,
+  "firstRecipeRow": null,
+  "recipeRowsInView": null,
+  "searchTop": null,
+  "solveBar": {
+   "top": 678,
+   "bottom": 744,
+   "left": 0,
+   "right": 360,
+   "h": 66,
+   "w": 360
+  },
+  "sealRect": null,
+  "sealInViewport": null,
+  "sealH": null,
+  "firstMacroRow": null,
+  "firstMacroRowFromHeader": null,
+  "firstCopy": null,
+  "firstCopyUnderBar": null,
+  "firstCopyInViewport": null,
+  "macroRowMax": null,
+  "macroRowOpenMax": [],
+  "cardTallest": null,
+  "cardTextVisible": null,
+  "firstCardTop": null,
+  "laneRestMax": null,
+  "laneOpened": [],
+  "laneControls": [],
+  "lanePrimaries": [],
+  "rowFigure": null,
+  "hugeSize": 52,
+  "hugeText": "15,656",
+  "bandGap": 2,
+  "bandHeight": 234,
+  "blockMinHeight": 54,
+  "blocks": 3,
+  "blockWords": [
+   "Solving11.3 s",
+   "50Durability",
+   "600CP"
+  ],
+  "blockRoles": [
+   "ol-r-out",
+   "ol-r-slab",
+   "ol-r-slab"
+  ],
+  "chapters": 1,
+  "chapMin": 44,
+  "monoWithoutDigit": [],
+  "under11px": [
+   "Eveniunt"
+  ],
+  "tapBelow": [],
+  "tapWant": 40,
+  "primaryMax": 0,
+  "sealsOnScreen": 0,
+  "status": null,
+  "fieldNote": null,
+  "sealDisabled": false,
+  "largest": {
+   "size": 52,
+   "text": "15,656"
+  },
+  "slabInView": true,
+  "p3aApplies": false,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "scrolledTo": 0
+ },
+ "solving-390-azure-dragoon-dark": {
+  "sideways": false,
+  "scrollWidth": 390,
+  "headerBottom": 128,
+  "headerHeight": 128,
+  "view": "crafter",
+  "barTop": 722,
+  "bars": 122,
+  "headerOverlap": [],
+  "headerOutside": [],
+  "headerRight": 378,
+  "jobsHeight": 44,
+  "jobsWidth": 366,
+  "firstRecipeRow": null,
+  "recipeRowsInView": null,
+  "searchTop": null,
+  "solveBar": {
+   "top": 722,
+   "bottom": 788,
+   "left": 0,
+   "right": 390,
+   "h": 66,
+   "w": 390
+  },
+  "sealRect": null,
+  "sealInViewport": null,
+  "sealH": null,
+  "firstMacroRow": null,
+  "firstMacroRowFromHeader": null,
+  "firstCopy": null,
+  "firstCopyUnderBar": null,
+  "firstCopyInViewport": null,
+  "macroRowMax": null,
+  "macroRowOpenMax": [],
+  "cardTallest": null,
+  "cardTextVisible": null,
+  "firstCardTop": null,
+  "laneRestMax": null,
+  "laneOpened": [],
+  "laneControls": [],
+  "lanePrimaries": [],
+  "rowFigure": null,
+  "hugeSize": 52,
+  "hugeText": "15,656",
+  "bandGap": 2,
+  "bandHeight": 210,
+  "blockMinHeight": 54,
+  "blocks": 3,
+  "blockWords": [
+   "Solving11.3 s",
+   "50Durability",
+   "600CP"
+  ],
+  "blockRoles": [
+   "ol-r-out",
+   "ol-r-slab",
+   "ol-r-slab"
+  ],
+  "chapters": 1,
+  "chapMin": 44,
+  "monoWithoutDigit": [],
+  "under11px": [
+   "Eveniunt"
+  ],
+  "tapBelow": [],
+  "tapWant": 40,
+  "primaryMax": 0,
+  "sealsOnScreen": 0,
+  "status": null,
+  "fieldNote": null,
+  "sealDisabled": false,
+  "largest": {
+   "size": 52,
+   "text": "15,656"
+  },
+  "slabInView": true,
+  "p3aApplies": false,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "scrolledTo": 0
+ },
+ "solved-1440-crystarium-dawnglass-light": {
+  "sideways": false,
+  "scrollWidth": 1440,
+  "headerBottom": 92,
+  "headerHeight": 92,
+  "view": "macro",
+  "barTop": 1000,
+  "bars": 0,
+  "headerOverlap": [],
+  "headerOutside": [],
+  "headerRight": 1416,
+  "jobsHeight": 40,
+  "jobsWidth": 425,
+  "firstRecipeRow": 417,
+  "recipeRowsInView": 1,
+  "searchTop": 255,
+  "solveBar": null,
+  "sealRect": {
+   "top": 1075,
+   "bottom": 1139,
+   "left": 736,
+   "right": 969,
+   "h": 64,
+   "w": 233
+  },
+  "sealInViewport": false,
+  "sealH": 64,
+  "firstMacroRow": null,
+  "firstMacroRowFromHeader": null,
+  "firstCopy": null,
+  "firstCopyUnderBar": null,
+  "firstCopyInViewport": null,
+  "macroRowMax": null,
+  "macroRowOpenMax": [],
+  "cardTallest": 408,
+  "cardTextVisible": true,
+  "firstCardTop": 1141,
+  "laneRestMax": null,
+  "laneOpened": [],
+  "laneControls": [],
+  "lanePrimaries": [],
+  "rowFigure": null,
+  "hugeSize": 96,
+  "hugeText": "T3",
+  "bandGap": 16,
+  "bandHeight": 137,
+  "blockMinHeight": 134,
+  "blocks": 4,
+  "blockWords": [
+   "DoneProgress",
+   "100%Quality",
+   "0Durability",
+   "1CP left"
+  ],
+  "blockRoles": [
+   "ol-r-back",
+   "ol-r-back",
+   "ol-r-slab",
+   "ol-r-slab"
+  ],
+  "chapters": 3,
+  "chapMin": 66,
+  "monoWithoutDigit": [],
+  "under11px": [],
+  "tapBelow": [],
+  "tapWant": 36,
+  "primaryMax": 1,
+  "sealsOnScreen": 1,
+  "status": null,
+  "fieldNote": null,
+  "sealDisabled": false,
+  "largest": {
+   "size": 96,
+   "text": "T3"
+  },
+  "slabInView": true,
+  "p3aApplies": false,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "scrolledTo": 1139
+ },
+ "solved-360-azure-dragoon-dark": {
+  "sideways": false,
+  "scrollWidth": 360,
+  "headerBottom": 128,
+  "headerHeight": 128,
+  "view": "macro",
+  "barTop": 744,
+  "bars": 56,
+  "headerOverlap": [],
+  "headerOutside": [],
+  "headerRight": 348,
+  "jobsHeight": null,
+  "jobsWidth": null,
+  "firstRecipeRow": null,
+  "recipeRowsInView": null,
+  "searchTop": null,
+  "solveBar": null,
+  "sealRect": null,
+  "sealInViewport": null,
+  "sealH": null,
+  "firstMacroRow": {
+   "top": 415,
+   "bottom": 479,
+   "left": 14,
+   "right": 346,
+   "h": 64,
+   "w": 332
+  },
+  "firstMacroRowFromHeader": 288,
+  "firstCopy": {
+   "top": 427,
+   "bottom": 467,
+   "left": 227,
+   "right": 294,
+   "h": 40,
+   "w": 67
+  },
+  "firstCopyUnderBar": false,
+  "firstCopyInViewport": true,
+  "macroRowMax": 65,
+  "macroRowOpenMax": [],
+  "cardTallest": null,
+  "cardTextVisible": null,
+  "firstCardTop": null,
+  "laneRestMax": null,
+  "laneOpened": [],
+  "laneControls": [],
+  "lanePrimaries": [],
+  "rowFigure": null,
+  "hugeSize": 52,
+  "hugeText": "T3",
+  "bandGap": 2,
+  "bandHeight": 210,
+  "blockMinHeight": 54,
+  "blocks": 4,
+  "blockWords": [
+   "DoneProgress",
+   "100%Quality",
+   "0Durability",
+   "1CP left"
+  ],
+  "blockRoles": [
+   "ol-r-back",
+   "ol-r-back",
+   "ol-r-slab",
+   "ol-r-slab"
+  ],
+  "chapters": 1,
+  "chapMin": 50,
+  "monoWithoutDigit": [],
+  "under11px": [
+   "Eveniunt"
+  ],
+  "tapBelow": [],
+  "tapWant": 40,
+  "primaryMax": 1,
+  "sealsOnScreen": 0,
+  "status": null,
+  "fieldNote": null,
+  "sealDisabled": false,
+  "largest": {
+   "size": 52,
+   "text": "T3"
+  },
+  "slabInView": true,
+  "p3aApplies": false,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "scrolledTo": 289
+ },
+ "solved-390-azure-dragoon-dark": {
+  "sideways": false,
+  "scrollWidth": 390,
+  "headerBottom": 128,
+  "headerHeight": 128,
+  "view": "macro",
+  "barTop": 788,
+  "bars": 56,
+  "headerOverlap": [],
+  "headerOutside": [],
+  "headerRight": 378,
+  "jobsHeight": null,
+  "jobsWidth": null,
+  "firstRecipeRow": null,
+  "recipeRowsInView": null,
+  "searchTop": null,
+  "solveBar": null,
+  "sealRect": null,
+  "sealInViewport": null,
+  "sealH": null,
+  "firstMacroRow": {
+   "top": 391,
+   "bottom": 455,
+   "left": 14,
+   "right": 376,
+   "h": 64,
+   "w": 362
+  },
+  "firstMacroRowFromHeader": 263,
+  "firstCopy": {
+   "top": 403,
+   "bottom": 443,
+   "left": 257,
+   "right": 324,
+   "h": 40,
+   "w": 67
+  },
+  "firstCopyUnderBar": false,
+  "firstCopyInViewport": true,
+  "macroRowMax": 65,
+  "macroRowOpenMax": [],
+  "cardTallest": null,
+  "cardTextVisible": null,
+  "firstCardTop": null,
+  "laneRestMax": null,
+  "laneOpened": [],
+  "laneControls": [],
+  "lanePrimaries": [],
+  "rowFigure": null,
+  "hugeSize": 52,
+  "hugeText": "T3",
+  "bandGap": 2,
+  "bandHeight": 185,
+  "blockMinHeight": 54,
+  "blocks": 4,
+  "blockWords": [
+   "DoneProgress",
+   "100%Quality",
+   "0Durability",
+   "1CP left"
+  ],
+  "blockRoles": [
+   "ol-r-back",
+   "ol-r-back",
+   "ol-r-slab",
+   "ol-r-slab"
+  ],
+  "chapters": 1,
+  "chapMin": 50,
+  "monoWithoutDigit": [],
+  "under11px": [
+   "Eveniunt"
+  ],
+  "tapBelow": [],
+  "tapWant": 40,
+  "primaryMax": 1,
+  "sealsOnScreen": 0,
+  "status": null,
+  "fieldNote": null,
+  "sealDisabled": false,
+  "largest": {
+   "size": 52,
+   "text": "T3"
+  },
+  "slabInView": true,
+  "p3aApplies": false,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "scrolledTo": 265
+ },
+ "solved-768-crystarium-dawnglass-light": {
+  "sideways": false,
+  "scrollWidth": 768,
+  "headerBottom": 200,
+  "headerHeight": 200,
+  "view": "macro",
+  "barTop": 1024,
+  "bars": 0,
+  "headerOverlap": [],
+  "headerOutside": [],
+  "headerRight": 744,
+  "jobsHeight": 40,
+  "jobsWidth": 425,
+  "firstRecipeRow": 513,
+  "recipeRowsInView": 1,
+  "searchTop": 351,
+  "solveBar": null,
+  "sealRect": {
+   "top": 1835,
+   "bottom": 1899,
+   "left": 24,
+   "right": 257,
+   "h": 64,
+   "w": 233
+  },
+  "sealInViewport": false,
+  "sealH": 64,
+  "firstMacroRow": null,
+  "firstMacroRowFromHeader": null,
+  "firstCopy": null,
+  "firstCopyUnderBar": null,
+  "firstCopyInViewport": null,
+  "macroRowMax": null,
+  "macroRowOpenMax": [],
+  "cardTallest": 408,
+  "cardTextVisible": true,
+  "firstCardTop": 2413,
+  "laneRestMax": null,
+  "laneOpened": [],
+  "laneControls": [],
+  "lanePrimaries": [],
+  "rowFigure": null,
+  "hugeSize": 96,
+  "hugeText": "T3",
+  "bandGap": 16,
+  "bandHeight": 233,
+  "blockMinHeight": 76,
+  "blocks": 4,
+  "blockWords": [
+   "DoneProgress",
+   "100%Quality",
+   "0Durability",
+   "1CP left"
+  ],
+  "blockRoles": [
+   "ol-r-back",
+   "ol-r-back",
+   "ol-r-slab",
+   "ol-r-slab"
+  ],
+  "chapters": 3,
+  "chapMin": 66,
+  "monoWithoutDigit": [],
+  "under11px": [],
+  "tapBelow": [],
+  "tapWant": 36,
+  "primaryMax": 1,
+  "sealsOnScreen": 1,
+  "status": null,
+  "fieldNote": null,
+  "sealDisabled": false,
+  "largest": {
+   "size": 96,
+   "text": "T3"
+  },
+  "slabInView": true,
+  "p3aApplies": false,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "scrolledTo": 1899
+ },
+ "solved-1024-crystarium-dawnglass-light": {
+  "sideways": false,
+  "scrollWidth": 1024,
+  "headerBottom": 160,
+  "headerHeight": 160,
+  "view": "macro",
+  "barTop": 768,
+  "bars": 0,
+  "headerOverlap": [],
+  "headerOutside": [],
+  "headerRight": 1000,
+  "jobsHeight": 40,
+  "jobsWidth": 425,
+  "firstRecipeRow": 513,
+  "recipeRowsInView": 1,
+  "searchTop": 351,
+  "solveBar": null,
+  "sealRect": {
+   "top": 1344,
+   "bottom": 1408,
+   "left": 557,
+   "right": 790,
+   "h": 64,
+   "w": 233
+  },
+  "sealInViewport": false,
+  "sealH": 64,
+  "firstMacroRow": null,
+  "firstMacroRowFromHeader": null,
+  "firstCopy": null,
+  "firstCopyUnderBar": null,
+  "firstCopyInViewport": null,
+  "macroRowMax": null,
+  "macroRowOpenMax": [],
+  "cardTallest": 408,
+  "cardTextVisible": true,
+  "firstCardTop": 2003,
+  "laneRestMax": null,
+  "laneOpened": [],
+  "laneControls": [],
+  "lanePrimaries": [],
+  "rowFigure": null,
+  "hugeSize": 96,
+  "hugeText": "T3",
+  "bandGap": 16,
+  "bandHeight": 233,
+  "blockMinHeight": 76,
+  "blocks": 4,
+  "blockWords": [
+   "DoneProgress",
+   "100%Quality",
+   "0Durability",
+   "1CP left"
+  ],
+  "blockRoles": [
+   "ol-r-back",
+   "ol-r-back",
+   "ol-r-slab",
+   "ol-r-slab"
+  ],
+  "chapters": 3,
+  "chapMin": 66,
+  "monoWithoutDigit": [],
+  "under11px": [],
+  "tapBelow": [],
+  "tapWant": 36,
+  "primaryMax": 1,
+  "sealsOnScreen": 1,
+  "status": null,
+  "fieldNote": null,
+  "sealDisabled": false,
+  "largest": {
+   "size": 96,
+   "text": "T3"
+  },
+  "slabInView": true,
+  "p3aApplies": false,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "scrolledTo": 1449
+ },
+ "solved-open-360-azure-dragoon-dark": {
+  "sideways": false,
+  "scrollWidth": 360,
+  "headerBottom": 128,
+  "headerHeight": 128,
+  "view": "macro",
+  "barTop": 744,
+  "bars": 56,
+  "headerOverlap": [],
+  "headerOutside": [],
+  "headerRight": 348,
+  "jobsHeight": null,
+  "jobsWidth": null,
+  "firstRecipeRow": null,
+  "recipeRowsInView": null,
+  "searchTop": null,
+  "solveBar": null,
+  "sealRect": null,
+  "sealInViewport": null,
+  "sealH": null,
+  "firstMacroRow": {
+   "top": 415,
+   "bottom": 757,
+   "left": 14,
+   "right": 346,
+   "h": 342,
+   "w": 332
+  },
+  "firstMacroRowFromHeader": 288,
+  "firstCopy": {
+   "top": 427,
+   "bottom": 467,
+   "left": 227,
+   "right": 294,
+   "h": 40,
+   "w": 67
+  },
+  "firstCopyUnderBar": false,
+  "firstCopyInViewport": true,
+  "macroRowMax": 65,
+  "macroRowOpenMax": [
+   342
+  ],
+  "cardTallest": null,
+  "cardTextVisible": null,
+  "firstCardTop": null,
+  "laneRestMax": null,
+  "laneOpened": [],
+  "laneControls": [],
+  "lanePrimaries": [],
+  "rowFigure": null,
+  "hugeSize": 52,
+  "hugeText": "T3",
+  "bandGap": 2,
+  "bandHeight": 210,
+  "blockMinHeight": 54,
+  "blocks": 4,
+  "blockWords": [
+   "DoneProgress",
+   "100%Quality",
+   "0Durability",
+   "1CP left"
+  ],
+  "blockRoles": [
+   "ol-r-back",
+   "ol-r-back",
+   "ol-r-slab",
+   "ol-r-slab"
+  ],
+  "chapters": 1,
+  "chapMin": 50,
+  "monoWithoutDigit": [],
+  "under11px": [
+   "Eveniunt"
+  ],
+  "tapBelow": [],
+  "tapWant": 40,
+  "primaryMax": 1,
+  "sealsOnScreen": 0,
+  "status": null,
+  "fieldNote": null,
+  "sealDisabled": false,
+  "largest": {
+   "size": 52,
+   "text": "T3"
+  },
+  "slabInView": true,
+  "p3aApplies": false,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "scrolledTo": 289
+ },
+ "solved-open-390-azure-dragoon-dark": {
+  "sideways": false,
+  "scrollWidth": 390,
+  "headerBottom": 128,
+  "headerHeight": 128,
+  "view": "macro",
+  "barTop": 788,
+  "bars": 56,
+  "headerOverlap": [],
+  "headerOutside": [],
+  "headerRight": 378,
+  "jobsHeight": null,
+  "jobsWidth": null,
+  "firstRecipeRow": null,
+  "recipeRowsInView": null,
+  "searchTop": null,
+  "solveBar": null,
+  "sealRect": null,
+  "sealInViewport": null,
+  "sealH": null,
+  "firstMacroRow": {
+   "top": 391,
+   "bottom": 733,
+   "left": 14,
+   "right": 376,
+   "h": 342,
+   "w": 362
+  },
+  "firstMacroRowFromHeader": 263,
+  "firstCopy": {
+   "top": 403,
+   "bottom": 443,
+   "left": 257,
+   "right": 324,
+   "h": 40,
+   "w": 67
+  },
+  "firstCopyUnderBar": false,
+  "firstCopyInViewport": true,
+  "macroRowMax": 65,
+  "macroRowOpenMax": [
+   342
+  ],
+  "cardTallest": null,
+  "cardTextVisible": null,
+  "firstCardTop": null,
+  "laneRestMax": null,
+  "laneOpened": [],
+  "laneControls": [],
+  "lanePrimaries": [],
+  "rowFigure": null,
+  "hugeSize": 52,
+  "hugeText": "T3",
+  "bandGap": 2,
+  "bandHeight": 185,
+  "blockMinHeight": 54,
+  "blocks": 4,
+  "blockWords": [
+   "DoneProgress",
+   "100%Quality",
+   "0Durability",
+   "1CP left"
+  ],
+  "blockRoles": [
+   "ol-r-back",
+   "ol-r-back",
+   "ol-r-slab",
+   "ol-r-slab"
+  ],
+  "chapters": 1,
+  "chapMin": 50,
+  "monoWithoutDigit": [],
+  "under11px": [
+   "Eveniunt"
+  ],
+  "tapBelow": [],
+  "tapWant": 40,
+  "primaryMax": 1,
+  "sealsOnScreen": 0,
+  "status": null,
+  "fieldNote": null,
+  "sealDisabled": false,
+  "largest": {
+   "size": 52,
+   "text": "T3"
+  },
+  "slabInView": true,
+  "p3aApplies": false,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "scrolledTo": 265
+ },
+ "short-1440-crystarium-dawnglass-light": {
+  "sideways": false,
+  "scrollWidth": 1440,
+  "headerBottom": 92,
+  "headerHeight": 92,
+  "view": "macro",
+  "barTop": 1000,
+  "bars": 0,
+  "headerOverlap": [],
+  "headerOutside": [],
+  "headerRight": 1416,
+  "jobsHeight": 40,
+  "jobsWidth": 425,
+  "firstRecipeRow": 417,
+  "recipeRowsInView": 1,
+  "searchTop": 255,
+  "solveBar": null,
+  "sealRect": {
+   "top": 1075,
+   "bottom": 1139,
+   "left": 736,
+   "right": 969,
+   "h": 64,
+   "w": 233
+  },
+  "sealInViewport": false,
+  "sealH": 64,
+  "firstMacroRow": null,
+  "firstMacroRowFromHeader": null,
+  "firstCopy": null,
+  "firstCopyUnderBar": null,
+  "firstCopyInViewport": null,
+  "macroRowMax": null,
+  "macroRowOpenMax": [],
+  "cardTallest": 408,
+  "cardTextVisible": true,
+  "firstCardTop": 1311,
+  "laneRestMax": null,
+  "laneOpened": [],
+  "laneControls": [],
+  "lanePrimaries": [],
+  "rowFigure": null,
+  "hugeSize": 96,
+  "hugeText": "12%",
+  "bandGap": 16,
+  "bandHeight": 137,
+  "blockMinHeight": 134,
+  "blocks": 4,
+  "blockWords": [
+   "DoneProgress",
+   "41%Quality",
+   "0Durability",
+   "1CP left"
+  ],
+  "blockRoles": [
+   "ol-r-back",
+   "ol-r-idle",
+   "ol-r-slab",
+   "ol-r-slab"
+  ],
+  "chapters": 3,
+  "chapMin": 66,
+  "monoWithoutDigit": [],
+  "under11px": [],
+  "tapBelow": [],
+  "tapWant": 36,
+  "primaryMax": 1,
+  "sealsOnScreen": 1,
+  "status": null,
+  "fieldNote": null,
+  "sealDisabled": false,
+  "largest": {
+   "size": 96,
+   "text": "12%"
+  },
+  "slabInView": true,
+  "p3aApplies": false,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "scrolledTo": 1139
+ },
+ "short-360-azure-dragoon-dark": {
+  "sideways": false,
+  "scrollWidth": 360,
+  "headerBottom": 128,
+  "headerHeight": 128,
+  "view": "macro",
+  "barTop": 744,
+  "bars": 56,
+  "headerOverlap": [],
+  "headerOutside": [],
+  "headerRight": 348,
+  "jobsHeight": null,
+  "jobsWidth": null,
+  "firstRecipeRow": null,
+  "recipeRowsInView": null,
+  "searchTop": null,
+  "solveBar": null,
+  "sealRect": null,
+  "sealInViewport": null,
+  "sealH": null,
+  "firstMacroRow": {
+   "top": 604,
+   "bottom": 668,
+   "left": 14,
+   "right": 346,
+   "h": 64,
+   "w": 332
+  },
+  "firstMacroRowFromHeader": 476,
+  "firstCopy": {
+   "top": 616,
+   "bottom": 656,
+   "left": 227,
+   "right": 294,
+   "h": 40,
+   "w": 67
+  },
+  "firstCopyUnderBar": false,
+  "firstCopyInViewport": true,
+  "macroRowMax": 65,
+  "macroRowOpenMax": [],
+  "cardTallest": null,
+  "cardTextVisible": null,
+  "firstCardTop": null,
+  "laneRestMax": null,
+  "laneOpened": [],
+  "laneControls": [],
+  "lanePrimaries": [],
+  "rowFigure": null,
+  "hugeSize": 52,
+  "hugeText": "12%",
+  "bandGap": 2,
+  "bandHeight": 185,
+  "blockMinHeight": 54,
+  "blocks": 4,
+  "blockWords": [
+   "DoneProgress",
+   "41%Quality",
+   "0Durability",
+   "1CP left"
+  ],
+  "blockRoles": [
+   "ol-r-back",
+   "ol-r-idle",
+   "ol-r-slab",
+   "ol-r-slab"
+  ],
+  "chapters": 1,
+  "chapMin": 50,
+  "monoWithoutDigit": [],
+  "under11px": [
+   "Eveniunt"
+  ],
+  "tapBelow": [],
+  "tapWant": 40,
+  "primaryMax": 1,
+  "sealsOnScreen": 0,
+  "status": null,
+  "fieldNote": null,
+  "sealDisabled": false,
+  "largest": {
+   "size": 52,
+   "text": "12%"
+  },
+  "slabInView": true,
+  "p3aApplies": false,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "scrolledTo": 265
+ },
+ "short-390-azure-dragoon-dark": {
+  "sideways": false,
+  "scrollWidth": 390,
+  "headerBottom": 128,
+  "headerHeight": 128,
+  "view": "macro",
+  "barTop": 788,
+  "bars": 56,
+  "headerOverlap": [],
+  "headerOutside": [],
+  "headerRight": 378,
+  "jobsHeight": null,
+  "jobsWidth": null,
+  "firstRecipeRow": null,
+  "recipeRowsInView": null,
+  "searchTop": null,
+  "solveBar": null,
+  "sealRect": null,
+  "sealInViewport": null,
+  "sealH": null,
+  "firstMacroRow": {
+   "top": 603,
+   "bottom": 667,
+   "left": 14,
+   "right": 376,
+   "h": 64,
+   "w": 362
+  },
+  "firstMacroRowFromHeader": 476,
+  "firstCopy": {
+   "top": 615,
+   "bottom": 655,
+   "left": 257,
+   "right": 324,
+   "h": 40,
+   "w": 67
+  },
+  "firstCopyUnderBar": false,
+  "firstCopyInViewport": true,
+  "macroRowMax": 65,
+  "macroRowOpenMax": [],
+  "cardTallest": null,
+  "cardTextVisible": null,
+  "firstCardTop": null,
+  "laneRestMax": null,
+  "laneOpened": [],
+  "laneControls": [],
+  "lanePrimaries": [],
+  "rowFigure": null,
+  "hugeSize": 52,
+  "hugeText": "12%",
+  "bandGap": 2,
+  "bandHeight": 185,
+  "blockMinHeight": 54,
+  "blocks": 4,
+  "blockWords": [
+   "DoneProgress",
+   "41%Quality",
+   "0Durability",
+   "1CP left"
+  ],
+  "blockRoles": [
+   "ol-r-back",
+   "ol-r-idle",
+   "ol-r-slab",
+   "ol-r-slab"
+  ],
+  "chapters": 1,
+  "chapMin": 50,
+  "monoWithoutDigit": [],
+  "under11px": [
+   "Eveniunt"
+  ],
+  "tapBelow": [],
+  "tapWant": 40,
+  "primaryMax": 1,
+  "sealsOnScreen": 0,
+  "status": null,
+  "fieldNote": null,
+  "sealDisabled": false,
+  "largest": {
+   "size": 52,
+   "text": "12%"
+  },
+  "slabInView": true,
+  "p3aApplies": false,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "scrolledTo": 265
+ },
+ "stale-1440-crystarium-dawnglass-light": {
+  "sideways": false,
+  "scrollWidth": 1440,
+  "headerBottom": 92,
+  "headerHeight": 92,
+  "view": "macro",
+  "barTop": 1000,
+  "bars": 0,
+  "headerOverlap": [],
+  "headerOutside": [],
+  "headerRight": 1416,
+  "jobsHeight": 40,
+  "jobsWidth": 425,
+  "firstRecipeRow": 417,
+  "recipeRowsInView": 1,
+  "searchTop": 255,
+  "solveBar": null,
+  "sealRect": {
+   "top": 1075,
+   "bottom": 1139,
+   "left": 736,
+   "right": 969,
+   "h": 64,
+   "w": 233
+  },
+  "sealInViewport": false,
+  "sealH": 64,
+  "firstMacroRow": null,
+  "firstMacroRowFromHeader": null,
+  "firstCopy": null,
+  "firstCopyUnderBar": null,
+  "firstCopyInViewport": null,
+  "macroRowMax": null,
+  "macroRowOpenMax": [],
+  "cardTallest": 404,
+  "cardTextVisible": true,
+  "firstCardTop": 1311,
+  "laneRestMax": null,
+  "laneOpened": [],
+  "laneControls": [],
+  "lanePrimaries": [],
+  "rowFigure": null,
+  "hugeSize": 96,
+  "hugeText": "T3",
+  "bandGap": 16,
+  "bandHeight": 137,
+  "blockMinHeight": 134,
+  "blocks": 5,
+  "blockWords": [
+   "OldOut of date",
+   "DoneProgress",
+   "100%Quality",
+   "0Durability",
+   "1CP left"
+  ],
+  "blockRoles": [
+   "ol-r-idle",
+   "ol-r-idle",
+   "ol-r-idle",
+   "ol-r-slab",
+   "ol-r-slab"
+  ],
+  "chapters": 3,
+  "chapMin": 66,
+  "monoWithoutDigit": [],
+  "under11px": [],
+  "tapBelow": [],
+  "tapWant": 36,
+  "primaryMax": 1,
+  "sealsOnScreen": 1,
+  "status": null,
+  "fieldNote": null,
+  "sealDisabled": false,
+  "largest": {
+   "size": 96,
+   "text": "T3"
+  },
+  "slabInView": true,
+  "p3aApplies": false,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "scrolledTo": 1139
+ },
+ "stale-360-azure-dragoon-dark": {
+  "sideways": false,
+  "scrollWidth": 360,
+  "headerBottom": 128,
+  "headerHeight": 128,
+  "view": "macro",
+  "barTop": 744,
+  "bars": 56,
+  "headerOverlap": [],
+  "headerOutside": [],
+  "headerRight": 348,
+  "jobsHeight": null,
+  "jobsWidth": null,
+  "firstRecipeRow": null,
+  "recipeRowsInView": null,
+  "searchTop": null,
+  "solveBar": null,
+  "sealRect": null,
+  "sealInViewport": null,
+  "sealH": null,
+  "firstMacroRow": {
+   "top": 640,
+   "bottom": 704,
+   "left": 14,
+   "right": 346,
+   "h": 64,
+   "w": 332
+  },
+  "firstMacroRowFromHeader": 512,
+  "firstCopy": {
+   "top": 652,
+   "bottom": 692,
+   "left": 230,
+   "right": 294,
+   "h": 40,
+   "w": 64
+  },
+  "firstCopyUnderBar": false,
+  "firstCopyInViewport": true,
+  "macroRowMax": 65,
+  "macroRowOpenMax": [],
+  "cardTallest": null,
+  "cardTextVisible": null,
+  "firstCardTop": null,
+  "laneRestMax": null,
+  "laneOpened": [],
+  "laneControls": [],
+  "lanePrimaries": [],
+  "rowFigure": null,
+  "hugeSize": 52,
+  "hugeText": "T3",
+  "bandGap": 2,
+  "bandHeight": 222,
+  "blockMinHeight": 66,
+  "blocks": 5,
+  "blockWords": [
+   "OldOut of date",
+   "DoneProgress",
+   "100%Quality",
+   "0Durability",
+   "1CP left"
+  ],
+  "blockRoles": [
+   "ol-r-idle",
+   "ol-r-idle",
+   "ol-r-idle",
+   "ol-r-slab",
+   "ol-r-slab"
+  ],
+  "chapters": 1,
+  "chapMin": 50,
+  "monoWithoutDigit": [],
+  "under11px": [
+   "Eveniunt"
+  ],
+  "tapBelow": [],
+  "tapWant": 40,
+  "primaryMax": 1,
+  "sealsOnScreen": 0,
+  "status": null,
+  "fieldNote": null,
+  "sealDisabled": false,
+  "largest": {
+   "size": 52,
+   "text": "T3"
+  },
+  "slabInView": true,
+  "p3aApplies": false,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "scrolledTo": 301
+ },
+ "stale-390-azure-dragoon-dark": {
+  "sideways": false,
+  "scrollWidth": 390,
+  "headerBottom": 128,
+  "headerHeight": 128,
+  "view": "macro",
+  "barTop": 788,
+  "bars": 56,
+  "headerOverlap": [],
+  "headerOutside": [],
+  "headerRight": 378,
+  "jobsHeight": null,
+  "jobsWidth": null,
+  "firstRecipeRow": null,
+  "recipeRowsInView": null,
+  "searchTop": null,
+  "solveBar": null,
+  "sealRect": null,
+  "sealInViewport": null,
+  "sealH": null,
+  "firstMacroRow": {
+   "top": 615,
+   "bottom": 679,
+   "left": 14,
+   "right": 376,
+   "h": 64,
+   "w": 362
+  },
+  "firstMacroRowFromHeader": 488,
+  "firstCopy": {
+   "top": 627,
+   "bottom": 667,
+   "left": 260,
+   "right": 324,
+   "h": 40,
+   "w": 64
+  },
+  "firstCopyUnderBar": false,
+  "firstCopyInViewport": true,
+  "macroRowMax": 65,
+  "macroRowOpenMax": [],
+  "cardTallest": null,
+  "cardTextVisible": null,
+  "firstCardTop": null,
+  "laneRestMax": null,
+  "laneOpened": [],
+  "laneControls": [],
+  "lanePrimaries": [],
+  "rowFigure": null,
+  "hugeSize": 52,
+  "hugeText": "T3",
+  "bandGap": 2,
+  "bandHeight": 197,
+  "blockMinHeight": 66,
+  "blocks": 5,
+  "blockWords": [
+   "OldOut of date",
+   "DoneProgress",
+   "100%Quality",
+   "0Durability",
+   "1CP left"
+  ],
+  "blockRoles": [
+   "ol-r-idle",
+   "ol-r-idle",
+   "ol-r-idle",
+   "ol-r-slab",
+   "ol-r-slab"
+  ],
+  "chapters": 1,
+  "chapMin": 50,
+  "monoWithoutDigit": [],
+  "under11px": [
+   "Eveniunt"
+  ],
+  "tapBelow": [],
+  "tapWant": 40,
+  "primaryMax": 1,
+  "sealsOnScreen": 0,
+  "status": null,
+  "fieldNote": null,
+  "sealDisabled": false,
+  "largest": {
+   "size": 52,
+   "text": "T3"
+  },
+  "slabInView": true,
+  "p3aApplies": false,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "scrolledTo": 277
+ },
+ "expert-guide-1440-crystarium-dawnglass-light": {
+  "sideways": false,
+  "scrollWidth": 1440,
+  "headerBottom": 92,
+  "headerHeight": 92,
+  "view": "macro",
+  "barTop": 1000,
+  "bars": 0,
+  "headerOverlap": [],
+  "headerOutside": [],
+  "headerRight": 1416,
+  "jobsHeight": 40,
+  "jobsWidth": 425,
+  "firstRecipeRow": 432,
+  "recipeRowsInView": 1,
+  "searchTop": 270,
+  "solveBar": null,
+  "sealRect": {
+   "top": 1090,
+   "bottom": 1154,
+   "left": 736,
+   "right": 969,
+   "h": 64,
+   "w": 233
+  },
+  "sealInViewport": false,
+  "sealH": 64,
+  "firstMacroRow": null,
+  "firstMacroRowFromHeader": null,
+  "firstCopy": null,
+  "firstCopyUnderBar": null,
+  "firstCopyInViewport": null,
+  "macroRowMax": null,
+  "macroRowOpenMax": [],
+  "cardTallest": 408,
+  "cardTextVisible": true,
+  "firstCardTop": 1426,
+  "laneRestMax": null,
+  "laneOpened": [],
+  "laneControls": [],
+  "lanePrimaries": [],
+  "rowFigure": null,
+  "hugeSize": 96,
+  "hugeText": "T1",
+  "bandGap": 16,
+  "bandHeight": 152,
+  "blockMinHeight": 149,
+  "blocks": 4,
+  "blockWords": [
+   "DoneProgress",
+   "70%Quality",
+   "0Durability",
+   "2CP left"
+  ],
+  "blockRoles": [
+   "ol-r-back",
+   "ol-r-idle",
+   "ol-r-slab",
+   "ol-r-slab"
+  ],
+  "chapters": 3,
+  "chapMin": 66,
+  "monoWithoutDigit": [],
+  "under11px": [],
+  "tapBelow": [],
+  "tapWant": 36,
+  "primaryMax": 1,
+  "sealsOnScreen": 1,
+  "status": null,
+  "fieldNote": null,
+  "sealDisabled": false,
+  "largest": {
+   "size": 96,
+   "text": "T1"
+  },
+  "slabInView": true,
+  "p3aApplies": false,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "scrolledTo": 1154
+ },
+ "expert-guide-360-azure-dragoon-dark": {
+  "sideways": false,
+  "scrollWidth": 360,
+  "headerBottom": 128,
+  "headerHeight": 128,
+  "view": "macro",
+  "barTop": 744,
+  "bars": 56,
+  "headerOverlap": [],
+  "headerOutside": [],
+  "headerRight": 348,
+  "jobsHeight": null,
+  "jobsWidth": null,
+  "firstRecipeRow": null,
+  "recipeRowsInView": null,
+  "searchTop": null,
+  "solveBar": null,
+  "sealRect": null,
+  "sealInViewport": null,
+  "sealH": null,
+  "firstMacroRow": {
+   "top": 686,
+   "bottom": 750,
+   "left": 14,
+   "right": 346,
+   "h": 64,
+   "w": 332
+  },
+  "firstMacroRowFromHeader": 559,
+  "firstCopy": {
+   "top": 698,
+   "bottom": 738,
+   "left": 227,
+   "right": 294,
+   "h": 40,
+   "w": 67
+  },
+  "firstCopyUnderBar": false,
+  "firstCopyInViewport": true,
+  "macroRowMax": 65,
+  "macroRowOpenMax": [],
+  "cardTallest": null,
+  "cardTextVisible": null,
+  "firstCardTop": null,
+  "laneRestMax": null,
+  "laneOpened": [],
+  "laneControls": [],
+  "lanePrimaries": [],
+  "rowFigure": null,
+  "hugeSize": 52,
+  "hugeText": "T1",
+  "bandGap": 2,
+  "bandHeight": 234,
+  "blockMinHeight": 54,
+  "blocks": 4,
+  "blockWords": [
+   "DoneProgress",
+   "70%Quality",
+   "0Durability",
+   "2CP left"
+  ],
+  "blockRoles": [
+   "ol-r-back",
+   "ol-r-idle",
+   "ol-r-slab",
+   "ol-r-slab"
+  ],
+  "chapters": 1,
+  "chapMin": 50,
+  "monoWithoutDigit": [],
+  "under11px": [
+   "Eveniunt"
+  ],
+  "tapBelow": [],
+  "tapWant": 40,
+  "primaryMax": 1,
+  "sealsOnScreen": 0,
+  "status": null,
+  "fieldNote": null,
+  "sealDisabled": false,
+  "largest": {
+   "size": 52,
+   "text": "T1"
+  },
+  "slabInView": true,
+  "p3aApplies": false,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "scrolledTo": 313
+ },
+ "expert-guide-390-azure-dragoon-dark": {
+  "sideways": false,
+  "scrollWidth": 390,
+  "headerBottom": 128,
+  "headerHeight": 128,
+  "view": "macro",
+  "barTop": 788,
+  "bars": 56,
+  "headerOverlap": [],
+  "headerOutside": [],
+  "headerRight": 378,
+  "jobsHeight": null,
+  "jobsWidth": null,
+  "firstRecipeRow": null,
+  "recipeRowsInView": null,
+  "searchTop": null,
+  "solveBar": null,
+  "sealRect": null,
+  "sealInViewport": null,
+  "sealH": null,
+  "firstMacroRow": {
+   "top": 662,
+   "bottom": 726,
+   "left": 14,
+   "right": 376,
+   "h": 64,
+   "w": 362
+  },
+  "firstMacroRowFromHeader": 534,
+  "firstCopy": {
+   "top": 674,
+   "bottom": 714,
+   "left": 257,
+   "right": 324,
+   "h": 40,
+   "w": 67
+  },
+  "firstCopyUnderBar": false,
+  "firstCopyInViewport": true,
+  "macroRowMax": 65,
+  "macroRowOpenMax": [],
+  "cardTallest": null,
+  "cardTextVisible": null,
+  "firstCardTop": null,
+  "laneRestMax": null,
+  "laneOpened": [],
+  "laneControls": [],
+  "lanePrimaries": [],
+  "rowFigure": null,
+  "hugeSize": 52,
+  "hugeText": "T1",
+  "bandGap": 2,
+  "bandHeight": 210,
+  "blockMinHeight": 54,
+  "blocks": 4,
+  "blockWords": [
+   "DoneProgress",
+   "70%Quality",
+   "0Durability",
+   "2CP left"
+  ],
+  "blockRoles": [
+   "ol-r-back",
+   "ol-r-idle",
+   "ol-r-slab",
+   "ol-r-slab"
+  ],
+  "chapters": 1,
+  "chapMin": 50,
+  "monoWithoutDigit": [],
+  "under11px": [
+   "Eveniunt"
+  ],
+  "tapBelow": [],
+  "tapWant": 40,
+  "primaryMax": 1,
+  "sealsOnScreen": 0,
+  "status": null,
+  "fieldNote": null,
+  "sealDisabled": false,
+  "largest": {
+   "size": 52,
+   "text": "T1"
+  },
+  "slabInView": true,
+  "p3aApplies": false,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "scrolledTo": 289
+ },
+ "expert-macro-1440-crystarium-dawnglass-light": {
+  "sideways": false,
+  "scrollWidth": 1440,
+  "headerBottom": 92,
+  "headerHeight": 92,
+  "view": "macro",
+  "barTop": 1000,
+  "bars": 0,
+  "headerOverlap": [],
+  "headerOutside": [],
+  "headerRight": 1416,
+  "jobsHeight": 40,
+  "jobsWidth": 425,
+  "firstRecipeRow": 432,
+  "recipeRowsInView": 1,
+  "searchTop": 270,
+  "solveBar": null,
+  "sealRect": {
+   "top": 1090,
+   "bottom": 1154,
+   "left": 736,
+   "right": 969,
+   "h": 64,
+   "w": 233
+  },
+  "sealInViewport": false,
+  "sealH": 64,
+  "firstMacroRow": null,
+  "firstMacroRowFromHeader": null,
+  "firstCopy": null,
+  "firstCopyUnderBar": null,
+  "firstCopyInViewport": null,
+  "macroRowMax": null,
+  "macroRowOpenMax": [],
+  "cardTallest": 408,
+  "cardTextVisible": true,
+  "firstCardTop": 1492,
+  "laneRestMax": null,
+  "laneOpened": [],
+  "laneControls": [],
+  "lanePrimaries": [],
+  "rowFigure": null,
+  "hugeSize": 96,
+  "hugeText": "T2",
+  "bandGap": 16,
+  "bandHeight": 152,
+  "blockMinHeight": 149,
+  "blocks": 4,
+  "blockWords": [
+   "DoneProgress",
+   "83%Quality",
+   "0Durability",
+   "0CP left"
+  ],
+  "blockRoles": [
+   "ol-r-back",
+   "ol-r-idle",
+   "ol-r-slab",
+   "ol-r-slab"
+  ],
+  "chapters": 3,
+  "chapMin": 66,
+  "monoWithoutDigit": [],
+  "under11px": [],
+  "tapBelow": [],
+  "tapWant": 36,
+  "primaryMax": 1,
+  "sealsOnScreen": 1,
+  "status": null,
+  "fieldNote": null,
+  "sealDisabled": false,
+  "largest": {
+   "size": 96,
+   "text": "T2"
+  },
+  "slabInView": true,
+  "p3aApplies": false,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "scrolledTo": 1154
+ },
+ "expert-macro-360-azure-dragoon-dark": {
+  "sideways": false,
+  "scrollWidth": 360,
+  "headerBottom": 128,
+  "headerHeight": 128,
+  "view": "macro",
+  "barTop": 744,
+  "bars": 56,
+  "headerOverlap": [],
+  "headerOutside": [],
+  "headerRight": 348,
+  "jobsHeight": null,
+  "jobsWidth": null,
+  "firstRecipeRow": null,
+  "recipeRowsInView": null,
+  "searchTop": null,
+  "solveBar": null,
+  "sealRect": null,
+  "sealInViewport": null,
+  "sealH": null,
+  "firstMacroRow": {
+   "top": 630,
+   "bottom": 694,
+   "left": 14,
+   "right": 346,
+   "h": 64,
+   "w": 332
+  },
+  "firstMacroRowFromHeader": 503,
+  "firstCopy": {
+   "top": 642,
+   "bottom": 682,
+   "left": 227,
+   "right": 294,
+   "h": 40,
+   "w": 67
+  },
+  "firstCopyUnderBar": false,
+  "firstCopyInViewport": true,
+  "macroRowMax": 65,
+  "macroRowOpenMax": [],
+  "cardTallest": null,
+  "cardTextVisible": null,
+  "firstCardTop": null,
+  "laneRestMax": null,
+  "laneOpened": [],
+  "laneControls": [],
+  "lanePrimaries": [],
+  "rowFigure": null,
+  "hugeSize": 52,
+  "hugeText": "T2",
+  "bandGap": 2,
+  "bandHeight": 234,
+  "blockMinHeight": 54,
+  "blocks": 4,
+  "blockWords": [
+   "DoneProgress",
+   "83%Quality",
+   "0Durability",
+   "0CP left"
+  ],
+  "blockRoles": [
+   "ol-r-back",
+   "ol-r-idle",
+   "ol-r-slab",
+   "ol-r-slab"
+  ],
+  "chapters": 1,
+  "chapMin": 50,
+  "monoWithoutDigit": [],
+  "under11px": [
+   "Eveniunt"
+  ],
+  "tapBelow": [],
+  "tapWant": 40,
+  "primaryMax": 1,
+  "sealsOnScreen": 0,
+  "status": null,
+  "fieldNote": null,
+  "sealDisabled": false,
+  "largest": {
+   "size": 52,
+   "text": "T2"
+  },
+  "slabInView": true,
+  "p3aApplies": false,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "scrolledTo": 313
+ },
+ "expert-macro-390-azure-dragoon-dark": {
+  "sideways": false,
+  "scrollWidth": 390,
+  "headerBottom": 128,
+  "headerHeight": 128,
+  "view": "macro",
+  "barTop": 788,
+  "bars": 56,
+  "headerOverlap": [],
+  "headerOutside": [],
+  "headerRight": 378,
+  "jobsHeight": null,
+  "jobsWidth": null,
+  "firstRecipeRow": null,
+  "recipeRowsInView": null,
+  "searchTop": null,
+  "solveBar": null,
+  "sealRect": null,
+  "sealInViewport": null,
+  "sealH": null,
+  "firstMacroRow": {
+   "top": 606,
+   "bottom": 670,
+   "left": 14,
+   "right": 376,
+   "h": 64,
+   "w": 362
+  },
+  "firstMacroRowFromHeader": 478,
+  "firstCopy": {
+   "top": 618,
+   "bottom": 658,
+   "left": 257,
+   "right": 324,
+   "h": 40,
+   "w": 67
+  },
+  "firstCopyUnderBar": false,
+  "firstCopyInViewport": true,
+  "macroRowMax": 65,
+  "macroRowOpenMax": [],
+  "cardTallest": null,
+  "cardTextVisible": null,
+  "firstCardTop": null,
+  "laneRestMax": null,
+  "laneOpened": [],
+  "laneControls": [],
+  "lanePrimaries": [],
+  "rowFigure": null,
+  "hugeSize": 52,
+  "hugeText": "T2",
+  "bandGap": 2,
+  "bandHeight": 210,
+  "blockMinHeight": 54,
+  "blocks": 4,
+  "blockWords": [
+   "DoneProgress",
+   "83%Quality",
+   "0Durability",
+   "0CP left"
+  ],
+  "blockRoles": [
+   "ol-r-back",
+   "ol-r-idle",
+   "ol-r-slab",
+   "ol-r-slab"
+  ],
+  "chapters": 1,
+  "chapMin": 50,
+  "monoWithoutDigit": [],
+  "under11px": [
+   "Eveniunt"
+  ],
+  "tapBelow": [],
+  "tapWant": 40,
+  "primaryMax": 1,
+  "sealsOnScreen": 0,
+  "status": null,
+  "fieldNote": null,
+  "sealDisabled": false,
+  "largest": {
+   "size": 52,
+   "text": "T2"
+  },
+  "slabInView": true,
+  "p3aApplies": false,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "scrolledTo": 289
+ },
+ "guide-1440-crystarium-dawnglass-light": {
+  "sideways": false,
+  "scrollWidth": 1440,
+  "headerBottom": 92,
+  "headerHeight": 92,
+  "view": "macro",
+  "barTop": 1000,
+  "bars": 0,
+  "headerOverlap": [],
+  "headerOutside": [],
+  "headerRight": 1416,
+  "jobsHeight": 40,
+  "jobsWidth": 425,
+  "firstRecipeRow": 432,
+  "recipeRowsInView": 1,
+  "searchTop": 270,
+  "solveBar": null,
+  "sealRect": {
+   "top": 1090,
+   "bottom": 1154,
+   "left": 736,
+   "right": 969,
+   "h": 64,
+   "w": 233
+  },
+  "sealInViewport": false,
+  "sealH": 64,
+  "firstMacroRow": null,
+  "firstMacroRowFromHeader": null,
+  "firstCopy": null,
+  "firstCopyUnderBar": null,
+  "firstCopyInViewport": null,
+  "macroRowMax": null,
+  "macroRowOpenMax": [],
+  "cardTallest": 408,
+  "cardTextVisible": true,
+  "firstCardTop": 1797,
+  "laneRestMax": null,
+  "laneOpened": [],
+  "laneControls": [],
+  "lanePrimaries": [],
+  "rowFigure": null,
+  "hugeSize": 96,
+  "hugeText": "T1",
+  "bandGap": 16,
+  "bandHeight": 152,
+  "blockMinHeight": 149,
+  "blocks": 4,
+  "blockWords": [
+   "DoneProgress",
+   "70%Quality",
+   "0Durability",
+   "2CP left"
+  ],
+  "blockRoles": [
+   "ol-r-back",
+   "ol-r-idle",
+   "ol-r-slab",
+   "ol-r-slab"
+  ],
+  "chapters": 3,
+  "chapMin": 66,
+  "monoWithoutDigit": [],
+  "under11px": [],
+  "tapBelow": [],
+  "tapWant": 36,
+  "primaryMax": 1,
+  "sealsOnScreen": 1,
+  "status": null,
+  "fieldNote": null,
+  "sealDisabled": false,
+  "largest": {
+   "size": 96,
+   "text": "T1"
+  },
+  "slabInView": true,
+  "p3aApplies": false,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "scrolledTo": 1154
+ },
+ "guide-360-azure-dragoon-dark": {
+  "sideways": false,
+  "scrollWidth": 360,
+  "headerBottom": 128,
+  "headerHeight": 128,
+  "view": "macro",
+  "barTop": 744,
+  "bars": 56,
+  "headerOverlap": [],
+  "headerOutside": [],
+  "headerRight": 348,
+  "jobsHeight": null,
+  "jobsWidth": null,
+  "firstRecipeRow": null,
+  "recipeRowsInView": null,
+  "searchTop": null,
+  "solveBar": null,
+  "sealRect": null,
+  "sealInViewport": null,
+  "sealH": null,
+  "firstMacroRow": {
+   "top": 1773,
+   "bottom": 1837,
+   "left": 14,
+   "right": 346,
+   "h": 64,
+   "w": 332
+  },
+  "firstMacroRowFromHeader": 1645,
+  "firstCopy": {
+   "top": 1785,
+   "bottom": 1825,
+   "left": 227,
+   "right": 294,
+   "h": 40,
+   "w": 67
+  },
+  "firstCopyUnderBar": true,
+  "firstCopyInViewport": false,
+  "macroRowMax": 65,
+  "macroRowOpenMax": [],
+  "cardTallest": null,
+  "cardTextVisible": null,
+  "firstCardTop": null,
+  "laneRestMax": null,
+  "laneOpened": [],
+  "laneControls": [],
+  "lanePrimaries": [],
+  "rowFigure": null,
+  "hugeSize": 52,
+  "hugeText": "T1",
+  "bandGap": 2,
+  "bandHeight": 234,
+  "blockMinHeight": 54,
+  "blocks": 4,
+  "blockWords": [
+   "DoneProgress",
+   "70%Quality",
+   "0Durability",
+   "2CP left"
+  ],
+  "blockRoles": [
+   "ol-r-back",
+   "ol-r-idle",
+   "ol-r-slab",
+   "ol-r-slab"
+  ],
+  "chapters": 1,
+  "chapMin": 50,
+  "monoWithoutDigit": [],
+  "under11px": [
+   "Eveniunt"
+  ],
+  "tapBelow": [],
+  "tapWant": 40,
+  "primaryMax": 1,
+  "sealsOnScreen": 0,
+  "status": null,
+  "fieldNote": null,
+  "sealDisabled": false,
+  "largest": {
+   "size": 52,
+   "text": "T1"
+  },
+  "slabInView": true,
+  "p3aApplies": false,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "scrolledTo": 313
+ },
+ "guide-390-azure-dragoon-dark": {
+  "sideways": false,
+  "scrollWidth": 390,
+  "headerBottom": 128,
+  "headerHeight": 128,
+  "view": "macro",
+  "barTop": 788,
+  "bars": 56,
+  "headerOverlap": [],
+  "headerOutside": [],
+  "headerRight": 378,
+  "jobsHeight": null,
+  "jobsWidth": null,
+  "firstRecipeRow": null,
+  "recipeRowsInView": null,
+  "searchTop": null,
+  "solveBar": null,
+  "sealRect": null,
+  "sealInViewport": null,
+  "sealH": null,
+  "firstMacroRow": {
+   "top": 1749,
+   "bottom": 1813,
+   "left": 14,
+   "right": 376,
+   "h": 64,
+   "w": 362
+  },
+  "firstMacroRowFromHeader": 1621,
+  "firstCopy": {
+   "top": 1761,
+   "bottom": 1801,
+   "left": 257,
+   "right": 324,
+   "h": 40,
+   "w": 67
+  },
+  "firstCopyUnderBar": true,
+  "firstCopyInViewport": false,
+  "macroRowMax": 65,
+  "macroRowOpenMax": [],
+  "cardTallest": null,
+  "cardTextVisible": null,
+  "firstCardTop": null,
+  "laneRestMax": null,
+  "laneOpened": [],
+  "laneControls": [],
+  "lanePrimaries": [],
+  "rowFigure": null,
+  "hugeSize": 52,
+  "hugeText": "T1",
+  "bandGap": 2,
+  "bandHeight": 210,
+  "blockMinHeight": 54,
+  "blocks": 4,
+  "blockWords": [
+   "DoneProgress",
+   "70%Quality",
+   "0Durability",
+   "2CP left"
+  ],
+  "blockRoles": [
+   "ol-r-back",
+   "ol-r-idle",
+   "ol-r-slab",
+   "ol-r-slab"
+  ],
+  "chapters": 1,
+  "chapMin": 50,
+  "monoWithoutDigit": [],
+  "under11px": [
+   "Eveniunt"
+  ],
+  "tapBelow": [],
+  "tapWant": 40,
+  "primaryMax": 1,
+  "sealsOnScreen": 0,
+  "status": null,
+  "fieldNote": null,
+  "sealDisabled": false,
+  "largest": {
+   "size": 52,
+   "text": "T1"
+  },
+  "slabInView": true,
+  "p3aApplies": false,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "scrolledTo": 289
+ },
+ "guide-768-crystarium-dawnglass-light": {
+  "sideways": false,
+  "scrollWidth": 768,
+  "headerBottom": 200,
+  "headerHeight": 200,
+  "view": "macro",
+  "barTop": 1024,
+  "bars": 0,
+  "headerOverlap": [],
+  "headerOutside": [],
+  "headerRight": 744,
+  "jobsHeight": 40,
+  "jobsWidth": 425,
+  "firstRecipeRow": 654,
+  "recipeRowsInView": 1,
+  "searchTop": 492,
+  "solveBar": null,
+  "sealRect": {
+   "top": 2071,
+   "bottom": 2135,
+   "left": 24,
+   "right": 257,
+   "h": 64,
+   "w": 233
+  },
+  "sealInViewport": false,
+  "sealH": 64,
+  "firstMacroRow": null,
+  "firstMacroRowFromHeader": null,
+  "firstCopy": null,
+  "firstCopyUnderBar": null,
+  "firstCopyInViewport": null,
+  "macroRowMax": null,
+  "macroRowOpenMax": [],
+  "cardTallest": 408,
+  "cardTextVisible": true,
+  "firstCardTop": 3409,
+  "laneRestMax": null,
+  "laneOpened": [],
+  "laneControls": [],
+  "lanePrimaries": [],
+  "rowFigure": null,
+  "hugeSize": 96,
+  "hugeText": "T1",
+  "bandGap": 16,
+  "bandHeight": 374,
+  "blockMinHeight": 76,
+  "blocks": 4,
+  "blockWords": [
+   "DoneProgress",
+   "70%Quality",
+   "0Durability",
+   "2CP left"
+  ],
+  "blockRoles": [
+   "ol-r-back",
+   "ol-r-idle",
+   "ol-r-slab",
+   "ol-r-slab"
+  ],
+  "chapters": 3,
+  "chapMin": 66,
+  "monoWithoutDigit": [],
+  "under11px": [],
+  "tapBelow": [],
+  "tapWant": 36,
+  "primaryMax": 1,
+  "sealsOnScreen": 1,
+  "status": null,
+  "fieldNote": null,
+  "sealDisabled": false,
+  "largest": {
+   "size": 96,
+   "text": "T1"
+  },
+  "slabInView": true,
+  "p3aApplies": false,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "scrolledTo": 2135
+ },
+ "guide-1024-crystarium-dawnglass-light": {
+  "sideways": false,
+  "scrollWidth": 1024,
+  "headerBottom": 160,
+  "headerHeight": 160,
+  "view": "macro",
+  "barTop": 768,
+  "bars": 0,
+  "headerOverlap": [],
+  "headerOutside": [],
+  "headerRight": 1000,
+  "jobsHeight": 40,
+  "jobsWidth": 425,
+  "firstRecipeRow": 617,
+  "recipeRowsInView": 0,
+  "searchTop": 455,
+  "solveBar": null,
+  "sealRect": {
+   "top": 1490,
+   "bottom": 1554,
+   "left": 557,
+   "right": 790,
+   "h": 64,
+   "w": 233
+  },
+  "sealInViewport": false,
+  "sealH": 64,
+  "firstMacroRow": null,
+  "firstMacroRowFromHeader": null,
+  "firstCopy": null,
+  "firstCopyUnderBar": null,
+  "firstCopyInViewport": null,
+  "macroRowMax": null,
+  "macroRowOpenMax": [],
+  "cardTallest": 408,
+  "cardTextVisible": true,
+  "firstCardTop": 2902,
+  "laneRestMax": null,
+  "laneOpened": [],
+  "laneControls": [],
+  "lanePrimaries": [],
+  "rowFigure": null,
+  "hugeSize": 96,
+  "hugeText": "T1",
+  "bandGap": 16,
+  "bandHeight": 337,
+  "blockMinHeight": 76,
+  "blocks": 4,
+  "blockWords": [
+   "DoneProgress",
+   "70%Quality",
+   "0Durability",
+   "2CP left"
+  ],
+  "blockRoles": [
+   "ol-r-back",
+   "ol-r-idle",
+   "ol-r-slab",
+   "ol-r-slab"
+  ],
+  "chapters": 3,
+  "chapMin": 66,
+  "monoWithoutDigit": [],
+  "under11px": [],
+  "tapBelow": [],
+  "tapWant": 36,
+  "primaryMax": 1,
+  "sealsOnScreen": 1,
+  "status": null,
+  "fieldNote": null,
+  "sealDisabled": false,
+  "largest": {
+   "size": 96,
+   "text": "T1"
+  },
+  "slabInView": true,
+  "p3aApplies": false,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "scrolledTo": 1606
+ },
+ "missions-1440-crystarium-dawnglass-light": {
+  "sideways": false,
+  "scrollWidth": 1440,
+  "headerBottom": 92,
+  "headerHeight": 92,
+  "view": "recipe",
+  "barTop": 1000,
+  "bars": 0,
+  "headerOverlap": [],
+  "headerOutside": [],
+  "headerRight": 1416,
+  "jobsHeight": 40,
+  "jobsWidth": 425,
+  "firstRecipeRow": 455,
+  "recipeRowsInView": 5,
+  "searchTop": 255,
+  "solveBar": null,
+  "sealRect": {
+   "top": 1075,
+   "bottom": 1139,
+   "left": 736,
+   "right": 886,
+   "h": 64,
+   "w": 150
+  },
+  "sealInViewport": false,
+  "sealH": 64,
+  "firstMacroRow": null,
+  "firstMacroRowFromHeader": null,
+  "firstCopy": null,
+  "firstCopyUnderBar": null,
+  "firstCopyInViewport": null,
+  "macroRowMax": null,
+  "macroRowOpenMax": [],
+  "cardTallest": null,
+  "cardTextVisible": null,
+  "firstCardTop": null,
+  "laneRestMax": null,
+  "laneOpened": [],
+  "laneControls": [],
+  "lanePrimaries": [],
+  "rowFigure": null,
+  "hugeSize": 96,
+  "hugeText": "1,588",
+  "bandGap": 16,
+  "bandHeight": 137,
+  "blockMinHeight": 134,
+  "blocks": 1,
+  "blockWords": [
+   "No recipePick one"
+  ],
+  "blockRoles": [
+   "ol-r-locked+hatch"
+  ],
+  "chapters": 3,
+  "chapMin": 66,
+  "monoWithoutDigit": [],
+  "under11px": [],
+  "tapBelow": [],
+  "tapWant": 36,
+  "primaryMax": 0,
+  "sealsOnScreen": 1,
+  "status": null,
+  "fieldNote": null,
+  "sealDisabled": true,
+  "largest": {
+   "size": 96,
+   "text": "1,588"
+  },
+  "slabInView": true,
+  "p3aApplies": false,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "scrolledTo": 0
+ },
+ "missions-360-azure-dragoon-dark": {
+  "sideways": false,
+  "scrollWidth": 360,
+  "headerBottom": 128,
+  "headerHeight": 128,
+  "view": "recipe",
+  "barTop": 744,
+  "bars": 56,
+  "headerOverlap": [],
+  "headerOutside": [],
+  "headerRight": 348,
+  "jobsHeight": null,
+  "jobsWidth": null,
+  "firstRecipeRow": 492,
+  "recipeRowsInView": 2,
+  "searchTop": 247,
+  "solveBar": null,
+  "sealRect": null,
+  "sealInViewport": null,
+  "sealH": null,
+  "firstMacroRow": null,
+  "firstMacroRowFromHeader": null,
+  "firstCopy": null,
+  "firstCopyUnderBar": null,
+  "firstCopyInViewport": null,
+  "macroRowMax": null,
+  "macroRowOpenMax": [],
+  "cardTallest": null,
+  "cardTextVisible": null,
+  "firstCardTop": null,
+  "laneRestMax": null,
+  "laneOpened": [],
+  "laneControls": [],
+  "lanePrimaries": [],
+  "rowFigure": null,
+  "hugeSize": 52,
+  "hugeText": "1,588",
+  "bandGap": 2,
+  "bandHeight": 189,
+  "blockMinHeight": 58,
+  "blocks": 1,
+  "blockWords": [
+   "No recipePick one"
+  ],
+  "blockRoles": [
+   "ol-r-locked+hatch"
+  ],
+  "chapters": 1,
+  "chapMin": 44,
+  "monoWithoutDigit": [],
+  "under11px": [
+   "Eveniunt"
+  ],
+  "tapBelow": [],
+  "tapWant": 40,
+  "primaryMax": 0,
+  "sealsOnScreen": 0,
+  "status": null,
+  "fieldNote": null,
+  "sealDisabled": true,
+  "largest": {
+   "size": 52,
+   "text": "1,588"
+  },
+  "slabInView": true,
+  "p3aApplies": true,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 2,
+    "first": [
+     "first row starts 492 px under the header (limit 273)",
+     "only 2 rows wholly in view"
+    ]
+   }
+  },
+  "scrolledTo": 0
+ },
+ "missions-390-azure-dragoon-dark": {
+  "sideways": false,
+  "scrollWidth": 390,
+  "headerBottom": 128,
+  "headerHeight": 128,
+  "view": "recipe",
+  "barTop": 788,
+  "bars": 56,
+  "headerOverlap": [],
+  "headerOutside": [],
+  "headerRight": 378,
+  "jobsHeight": null,
+  "jobsWidth": null,
+  "firstRecipeRow": 492,
+  "recipeRowsInView": 2,
+  "searchTop": 247,
+  "solveBar": null,
+  "sealRect": null,
+  "sealInViewport": null,
+  "sealH": null,
+  "firstMacroRow": null,
+  "firstMacroRowFromHeader": null,
+  "firstCopy": null,
+  "firstCopyUnderBar": null,
+  "firstCopyInViewport": null,
+  "macroRowMax": null,
+  "macroRowOpenMax": [],
+  "cardTallest": null,
+  "cardTextVisible": null,
+  "firstCardTop": null,
+  "laneRestMax": null,
+  "laneOpened": [],
+  "laneControls": [],
+  "lanePrimaries": [],
+  "rowFigure": null,
+  "hugeSize": 52,
+  "hugeText": "1,588",
+  "bandGap": 2,
+  "bandHeight": 189,
+  "blockMinHeight": 58,
+  "blocks": 1,
+  "blockWords": [
+   "No recipePick one"
+  ],
+  "blockRoles": [
+   "ol-r-locked+hatch"
+  ],
+  "chapters": 1,
+  "chapMin": 44,
+  "monoWithoutDigit": [],
+  "under11px": [
+   "Eveniunt"
+  ],
+  "tapBelow": [],
+  "tapWant": 40,
+  "primaryMax": 0,
+  "sealsOnScreen": 0,
+  "status": null,
+  "fieldNote": null,
+  "sealDisabled": true,
+  "largest": {
+   "size": 52,
+   "text": "1,588"
+  },
+  "slabInView": true,
+  "p3aApplies": true,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 2,
+    "first": [
+     "first row starts 492 px under the header (limit 273)",
+     "only 2 rows wholly in view"
+    ]
+   }
+  },
+  "scrolledTo": 0
+ },
+ "cosmic-1440-crystarium-dawnglass-light": {
+  "sideways": false,
+  "scrollWidth": 1440,
+  "headerBottom": 92,
+  "headerHeight": 92,
+  "view": "macro",
+  "barTop": 1000,
+  "bars": 0,
+  "headerOverlap": [],
+  "headerOutside": [],
+  "headerRight": 1416,
+  "jobsHeight": 40,
+  "jobsWidth": 425,
+  "firstRecipeRow": 433,
+  "recipeRowsInView": 1,
+  "searchTop": 255,
+  "solveBar": null,
+  "sealRect": {
+   "top": 1143,
+   "bottom": 1207,
+   "left": 736,
+   "right": 969,
+   "h": 64,
+   "w": 233
+  },
+  "sealInViewport": false,
+  "sealH": 64,
+  "firstMacroRow": null,
+  "firstMacroRowFromHeader": null,
+  "firstCopy": null,
+  "firstCopyUnderBar": null,
+  "firstCopyInViewport": null,
+  "macroRowMax": null,
+  "macroRowOpenMax": [],
+  "cardTallest": 351,
+  "cardTextVisible": true,
+  "firstCardTop": 1329,
+  "laneRestMax": null,
+  "laneOpened": [],
+  "laneControls": [],
+  "lanePrimaries": [],
+  "rowFigure": null,
+  "hugeSize": 96,
+  "hugeText": "T3",
+  "bandGap": 16,
+  "bandHeight": 137,
+  "blockMinHeight": 134,
+  "blocks": 4,
+  "blockWords": [
+   "DoneProgress",
+   "100%Quality",
+   "0Durability",
+   "180CP left"
+  ],
+  "blockRoles": [
+   "ol-r-back",
+   "ol-r-back",
+   "ol-r-slab",
+   "ol-r-slab"
+  ],
+  "chapters": 3,
+  "chapMin": 66,
+  "monoWithoutDigit": [],
+  "under11px": [],
+  "tapBelow": [],
+  "tapWant": 36,
+  "primaryMax": 1,
+  "sealsOnScreen": 1,
+  "status": null,
+  "fieldNote": null,
+  "sealDisabled": false,
+  "largest": {
+   "size": 96,
+   "text": "T3"
+  },
+  "slabInView": true,
+  "p3aApplies": false,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "scrolledTo": 1207
+ },
+ "cosmic-360-azure-dragoon-dark": {
+  "sideways": false,
+  "scrollWidth": 360,
+  "headerBottom": 128,
+  "headerHeight": 128,
+  "view": "macro",
+  "barTop": 744,
+  "bars": 56,
+  "headerOverlap": [],
+  "headerOutside": [],
+  "headerRight": 348,
+  "jobsHeight": null,
+  "jobsWidth": null,
+  "firstRecipeRow": null,
+  "recipeRowsInView": null,
+  "searchTop": null,
+  "solveBar": null,
+  "sealRect": null,
+  "sealInViewport": null,
+  "sealH": null,
+  "firstMacroRow": {
+   "top": 529,
+   "bottom": 593,
+   "left": 14,
+   "right": 346,
+   "h": 64,
+   "w": 332
+  },
+  "firstMacroRowFromHeader": 401,
+  "firstCopy": {
+   "top": 541,
+   "bottom": 581,
+   "left": 227,
+   "right": 294,
+   "h": 40,
+   "w": 67
+  },
+  "firstCopyUnderBar": false,
+  "firstCopyInViewport": true,
+  "macroRowMax": 64,
+  "macroRowOpenMax": [],
+  "cardTallest": null,
+  "cardTextVisible": null,
+  "firstCardTop": null,
+  "laneRestMax": null,
+  "laneOpened": [],
+  "laneControls": [],
+  "lanePrimaries": [],
+  "rowFigure": null,
+  "hugeSize": 52,
+  "hugeText": "T3",
+  "bandGap": 2,
+  "bandHeight": 200,
+  "blockMinHeight": 54,
+  "blocks": 4,
+  "blockWords": [
+   "DoneProgress",
+   "100%Quality",
+   "0Durability",
+   "180CP left"
+  ],
+  "blockRoles": [
+   "ol-r-back",
+   "ol-r-back",
+   "ol-r-slab",
+   "ol-r-slab"
+  ],
+  "chapters": 1,
+  "chapMin": 50,
+  "monoWithoutDigit": [],
+  "under11px": [
+   "Eveniunt"
+  ],
+  "tapBelow": [],
+  "tapWant": 40,
+  "primaryMax": 1,
+  "sealsOnScreen": 0,
+  "status": null,
+  "fieldNote": null,
+  "sealDisabled": false,
+  "largest": {
+   "size": 52,
+   "text": "T3"
+  },
+  "slabInView": true,
+  "p3aApplies": false,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "scrolledTo": 279
+ },
+ "cosmic-390-azure-dragoon-dark": {
+  "sideways": false,
+  "scrollWidth": 390,
+  "headerBottom": 128,
+  "headerHeight": 128,
+  "view": "macro",
+  "barTop": 788,
+  "bars": 56,
+  "headerOverlap": [],
+  "headerOutside": [],
+  "headerRight": 378,
+  "jobsHeight": null,
+  "jobsWidth": null,
+  "firstRecipeRow": null,
+  "recipeRowsInView": null,
+  "searchTop": null,
+  "solveBar": null,
+  "sealRect": null,
+  "sealInViewport": null,
+  "sealH": null,
+  "firstMacroRow": {
+   "top": 514,
+   "bottom": 578,
+   "left": 14,
+   "right": 376,
+   "h": 64,
+   "w": 362
+  },
+  "firstMacroRowFromHeader": 387,
+  "firstCopy": {
+   "top": 526,
+   "bottom": 566,
+   "left": 257,
+   "right": 324,
+   "h": 40,
+   "w": 67
+  },
+  "firstCopyUnderBar": false,
+  "firstCopyInViewport": true,
+  "macroRowMax": 64,
+  "macroRowOpenMax": [],
+  "cardTallest": null,
+  "cardTextVisible": null,
+  "firstCardTop": null,
+  "laneRestMax": null,
+  "laneOpened": [],
+  "laneControls": [],
+  "lanePrimaries": [],
+  "rowFigure": null,
+  "hugeSize": 52,
+  "hugeText": "T3",
+  "bandGap": 2,
+  "bandHeight": 185,
+  "blockMinHeight": 54,
+  "blocks": 4,
+  "blockWords": [
+   "DoneProgress",
+   "100%Quality",
+   "0Durability",
+   "180CP left"
+  ],
+  "blockRoles": [
+   "ol-r-back",
+   "ol-r-back",
+   "ol-r-slab",
+   "ol-r-slab"
+  ],
+  "chapters": 1,
+  "chapMin": 50,
+  "monoWithoutDigit": [],
+  "under11px": [
+   "Eveniunt"
+  ],
+  "tapBelow": [],
+  "tapWant": 40,
+  "primaryMax": 1,
+  "sealsOnScreen": 0,
+  "status": null,
+  "fieldNote": null,
+  "sealDisabled": false,
+  "largest": {
+   "size": 52,
+   "text": "T3"
+  },
+  "slabInView": true,
+  "p3aApplies": false,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "scrolledTo": 265
+ },
+ "custom-1440-crystarium-dawnglass-light": {
+  "sideways": false,
+  "scrollWidth": 1440,
+  "headerBottom": 92,
+  "headerHeight": 92,
+  "view": "recipe",
+  "barTop": 1000,
+  "bars": 0,
+  "headerOverlap": [],
+  "headerOutside": [],
+  "headerRight": 1416,
+  "jobsHeight": 40,
+  "jobsWidth": 425,
+  "firstRecipeRow": null,
+  "recipeRowsInView": null,
+  "searchTop": null,
+  "solveBar": null,
+  "sealRect": {
+   "top": 1075,
+   "bottom": 1139,
+   "left": 736,
+   "right": 969,
+   "h": 64,
+   "w": 233
+  },
+  "sealInViewport": false,
+  "sealH": 64,
+  "firstMacroRow": null,
+  "firstMacroRowFromHeader": null,
+  "firstCopy": null,
+  "firstCopyUnderBar": null,
+  "firstCopyInViewport": null,
+  "macroRowMax": null,
+  "macroRowOpenMax": [],
+  "cardTallest": null,
+  "cardTextVisible": null,
+  "firstCardTop": null,
+  "laneRestMax": null,
+  "laneOpened": [],
+  "laneControls": [],
+  "lanePrimaries": [],
+  "rowFigure": null,
+  "hugeSize": 96,
+  "hugeText": "12,000",
+  "bandGap": 16,
+  "bandHeight": 137,
+  "blockMinHeight": 134,
+  "blocks": 3,
+  "blockWords": [
+   "Not solvedPress Solve",
+   "80Durability",
+   "620CP"
+  ],
+  "blockRoles": [
+   "ol-r-locked+hatch",
+   "ol-r-slab",
+   "ol-r-slab"
+  ],
+  "chapters": 3,
+  "chapMin": 66,
+  "monoWithoutDigit": [],
+  "under11px": [],
+  "tapBelow": [],
+  "tapWant": 36,
+  "primaryMax": 0,
+  "sealsOnScreen": 1,
+  "status": null,
+  "fieldNote": null,
+  "sealDisabled": false,
+  "largest": {
+   "size": 96,
+   "text": "12,000"
+  },
+  "slabInView": true,
+  "p3aApplies": false,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "scrolledTo": 0
+ },
+ "custom-360-azure-dragoon-dark": {
+  "sideways": false,
+  "scrollWidth": 360,
+  "headerBottom": 128,
+  "headerHeight": 128,
+  "view": "recipe",
+  "barTop": 678,
+  "bars": 122,
+  "headerOverlap": [],
+  "headerOutside": [],
+  "headerRight": 348,
+  "jobsHeight": null,
+  "jobsWidth": null,
+  "firstRecipeRow": null,
+  "recipeRowsInView": null,
+  "searchTop": null,
+  "solveBar": {
+   "top": 678,
+   "bottom": 744,
+   "left": 0,
+   "right": 360,
+   "h": 66,
+   "w": 360
+  },
+  "sealRect": {
+   "top": 688,
+   "bottom": 736,
+   "left": 12,
+   "right": 348,
+   "h": 48,
+   "w": 336
+  },
+  "sealInViewport": true,
+  "sealH": 48,
+  "firstMacroRow": null,
+  "firstMacroRowFromHeader": null,
+  "firstCopy": null,
+  "firstCopyUnderBar": null,
+  "firstCopyInViewport": null,
+  "macroRowMax": null,
+  "macroRowOpenMax": [],
+  "cardTallest": null,
+  "cardTextVisible": null,
+  "firstCardTop": null,
+  "laneRestMax": null,
+  "laneOpened": [],
+  "laneControls": [],
+  "lanePrimaries": [],
+  "rowFigure": null,
+  "hugeSize": 52,
+  "hugeText": "12,000",
+  "bandGap": 2,
+  "bandHeight": 219,
+  "blockMinHeight": 88,
+  "blocks": 3,
+  "blockWords": [
+   "Not solvedPress Solve",
+   "80Durability",
+   "620CP"
+  ],
+  "blockRoles": [
+   "ol-r-locked+hatch",
+   "ol-r-slab",
+   "ol-r-slab"
+  ],
+  "chapters": 1,
+  "chapMin": 44,
+  "monoWithoutDigit": [],
+  "under11px": [
+   "Eveniunt"
+  ],
+  "tapBelow": [],
+  "tapWant": 40,
+  "primaryMax": 0,
+  "sealsOnScreen": 1,
+  "status": null,
+  "fieldNote": null,
+  "sealDisabled": false,
+  "largest": {
+   "size": 52,
+   "text": "12,000"
+  },
+  "slabInView": true,
+  "p3aApplies": true,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 2,
+    "first": [
+     "no row",
+     "only 0 rows wholly in view"
+    ]
+   }
+  },
+  "scrolledTo": 0
+ },
+ "custom-390-azure-dragoon-dark": {
+  "sideways": false,
+  "scrollWidth": 390,
+  "headerBottom": 128,
+  "headerHeight": 128,
+  "view": "recipe",
+  "barTop": 722,
+  "bars": 122,
+  "headerOverlap": [],
+  "headerOutside": [],
+  "headerRight": 378,
+  "jobsHeight": null,
+  "jobsWidth": null,
+  "firstRecipeRow": null,
+  "recipeRowsInView": null,
+  "searchTop": null,
+  "solveBar": {
+   "top": 722,
+   "bottom": 788,
+   "left": 0,
+   "right": 390,
+   "h": 66,
+   "w": 390
+  },
+  "sealRect": {
+   "top": 732,
+   "bottom": 780,
+   "left": 12,
+   "right": 378,
+   "h": 48,
+   "w": 366
+  },
+  "sealInViewport": true,
+  "sealH": 48,
+  "firstMacroRow": null,
+  "firstMacroRowFromHeader": null,
+  "firstCopy": null,
+  "firstCopyUnderBar": null,
+  "firstCopyInViewport": null,
+  "macroRowMax": null,
+  "macroRowOpenMax": [],
+  "cardTallest": null,
+  "cardTextVisible": null,
+  "firstCardTop": null,
+  "laneRestMax": null,
+  "laneOpened": [],
+  "laneControls": [],
+  "lanePrimaries": [],
+  "rowFigure": null,
+  "hugeSize": 52,
+  "hugeText": "12,000",
+  "bandGap": 2,
+  "bandHeight": 219,
+  "blockMinHeight": 88,
+  "blocks": 3,
+  "blockWords": [
+   "Not solvedPress Solve",
+   "80Durability",
+   "620CP"
+  ],
+  "blockRoles": [
+   "ol-r-locked+hatch",
+   "ol-r-slab",
+   "ol-r-slab"
+  ],
+  "chapters": 1,
+  "chapMin": 44,
+  "monoWithoutDigit": [],
+  "under11px": [
+   "Eveniunt"
+  ],
+  "tapBelow": [],
+  "tapWant": 40,
+  "primaryMax": 0,
+  "sealsOnScreen": 1,
+  "status": null,
+  "fieldNote": null,
+  "sealDisabled": false,
+  "largest": {
+   "size": 52,
+   "text": "12,000"
+  },
+  "slabInView": true,
+  "p3aApplies": true,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 2,
+    "first": [
+     "no row",
+     "only 0 rows wholly in view"
+    ]
+   }
+  },
+  "scrolledTo": 0
+ },
+ "saved-1440-crystarium-dawnglass-light": {
+  "sideways": false,
+  "scrollWidth": 1440,
+  "headerBottom": 92,
+  "headerHeight": 92,
+  "view": "macro",
+  "barTop": 1000,
+  "bars": 0,
+  "headerOverlap": [],
+  "headerOutside": [],
+  "headerRight": 1416,
+  "jobsHeight": 40,
+  "jobsWidth": 425,
+  "firstRecipeRow": 417,
+  "recipeRowsInView": 1,
+  "searchTop": 255,
+  "solveBar": null,
+  "sealRect": {
+   "top": 1075,
+   "bottom": 1139,
+   "left": 736,
+   "right": 969,
+   "h": 64,
+   "w": 233
+  },
+  "sealInViewport": false,
+  "sealH": 64,
+  "firstMacroRow": null,
+  "firstMacroRowFromHeader": null,
+  "firstCopy": null,
+  "firstCopyUnderBar": null,
+  "firstCopyInViewport": null,
+  "macroRowMax": null,
+  "macroRowOpenMax": [],
+  "cardTallest": 408,
+  "cardTextVisible": true,
+  "firstCardTop": 1141,
+  "laneRestMax": 52,
+  "laneOpened": [
+   242
+  ],
+  "laneControls": [
+   2,
+   2,
+   2,
+   2,
+   2,
+   2,
+   2
+  ],
+  "lanePrimaries": [
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "rowFigure": "IBM Plex Mono 600 17px",
+  "hugeSize": 96,
+  "hugeText": "T3",
+  "bandGap": 16,
+  "bandHeight": 137,
+  "blockMinHeight": 134,
+  "blocks": 4,
+  "blockWords": [
+   "DoneProgress",
+   "100%Quality",
+   "0Durability",
+   "1CP left"
+  ],
+  "blockRoles": [
+   "ol-r-back",
+   "ol-r-back",
+   "ol-r-slab",
+   "ol-r-slab"
+  ],
+  "chapters": 3,
+  "chapMin": 66,
+  "monoWithoutDigit": [],
+  "under11px": [],
+  "tapBelow": [],
+  "tapWant": 36,
+  "primaryMax": 1,
+  "sealsOnScreen": 1,
+  "status": null,
+  "fieldNote": null,
+  "sealDisabled": false,
+  "largest": {
+   "size": 96,
+   "text": "T3"
+  },
+  "slabInView": true,
+  "p3aApplies": false,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "scrolledTo": 1990
+ },
+ "saved-360-azure-dragoon-dark": {
+  "sideways": false,
+  "scrollWidth": 360,
+  "headerBottom": 128,
+  "headerHeight": 128,
+  "view": "macro",
+  "barTop": 744,
+  "bars": 56,
+  "headerOverlap": [],
+  "headerOutside": [],
+  "headerRight": 348,
+  "jobsHeight": null,
+  "jobsWidth": null,
+  "firstRecipeRow": null,
+  "recipeRowsInView": null,
+  "searchTop": null,
+  "solveBar": null,
+  "sealRect": null,
+  "sealInViewport": null,
+  "sealH": null,
+  "firstMacroRow": {
+   "top": 415,
+   "bottom": 479,
+   "left": 14,
+   "right": 346,
+   "h": 64,
+   "w": 332
+  },
+  "firstMacroRowFromHeader": 288,
+  "firstCopy": {
+   "top": 427,
+   "bottom": 467,
+   "left": 227,
+   "right": 294,
+   "h": 40,
+   "w": 67
+  },
+  "firstCopyUnderBar": false,
+  "firstCopyInViewport": true,
+  "macroRowMax": 65,
+  "macroRowOpenMax": [],
+  "cardTallest": null,
+  "cardTextVisible": null,
+  "firstCardTop": null,
+  "laneRestMax": 78,
+  "laneOpened": [
+   392
+  ],
+  "laneControls": [
+   2,
+   2,
+   2,
+   2,
+   2,
+   2,
+   2
+  ],
+  "lanePrimaries": [
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "rowFigure": "IBM Plex Mono 600 17px",
+  "hugeSize": 52,
+  "hugeText": "T3",
+  "bandGap": 2,
+  "bandHeight": 210,
+  "blockMinHeight": 54,
+  "blocks": 4,
+  "blockWords": [
+   "DoneProgress",
+   "100%Quality",
+   "0Durability",
+   "1CP left"
+  ],
+  "blockRoles": [
+   "ol-r-back",
+   "ol-r-back",
+   "ol-r-slab",
+   "ol-r-slab"
+  ],
+  "chapters": 1,
+  "chapMin": 50,
+  "monoWithoutDigit": [],
+  "under11px": [
+   "Eveniunt"
+  ],
+  "tapBelow": [],
+  "tapWant": 40,
+  "primaryMax": 1,
+  "sealsOnScreen": 0,
+  "status": null,
+  "fieldNote": null,
+  "sealDisabled": false,
+  "largest": {
+   "size": 52,
+   "text": "T3"
+  },
+  "slabInView": true,
+  "p3aApplies": false,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "scrolledTo": 1330
+ },
+ "saved-390-azure-dragoon-dark": {
+  "sideways": false,
+  "scrollWidth": 390,
+  "headerBottom": 128,
+  "headerHeight": 128,
+  "view": "macro",
+  "barTop": 788,
+  "bars": 56,
+  "headerOverlap": [],
+  "headerOutside": [],
+  "headerRight": 378,
+  "jobsHeight": null,
+  "jobsWidth": null,
+  "firstRecipeRow": null,
+  "recipeRowsInView": null,
+  "searchTop": null,
+  "solveBar": null,
+  "sealRect": null,
+  "sealInViewport": null,
+  "sealH": null,
+  "firstMacroRow": {
+   "top": 391,
+   "bottom": 455,
+   "left": 14,
+   "right": 376,
+   "h": 64,
+   "w": 362
+  },
+  "firstMacroRowFromHeader": 263,
+  "firstCopy": {
+   "top": 403,
+   "bottom": 443,
+   "left": 257,
+   "right": 324,
+   "h": 40,
+   "w": 67
+  },
+  "firstCopyUnderBar": false,
+  "firstCopyInViewport": true,
+  "macroRowMax": 65,
+  "macroRowOpenMax": [],
+  "cardTallest": null,
+  "cardTextVisible": null,
+  "firstCardTop": null,
+  "laneRestMax": 62,
+  "laneOpened": [
+   357
+  ],
+  "laneControls": [
+   2,
+   2,
+   2,
+   2,
+   2,
+   2,
+   2
+  ],
+  "lanePrimaries": [
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "rowFigure": "IBM Plex Mono 600 17px",
+  "hugeSize": 52,
+  "hugeText": "T3",
+  "bandGap": 2,
+  "bandHeight": 185,
+  "blockMinHeight": 54,
+  "blocks": 4,
+  "blockWords": [
+   "DoneProgress",
+   "100%Quality",
+   "0Durability",
+   "1CP left"
+  ],
+  "blockRoles": [
+   "ol-r-back",
+   "ol-r-back",
+   "ol-r-slab",
+   "ol-r-slab"
+  ],
+  "chapters": 1,
+  "chapMin": 50,
+  "monoWithoutDigit": [],
+  "under11px": [
+   "Eveniunt"
+  ],
+  "tapBelow": [],
+  "tapWant": 40,
+  "primaryMax": 1,
+  "sealsOnScreen": 0,
+  "status": null,
+  "fieldNote": null,
+  "sealDisabled": false,
+  "largest": {
+   "size": 52,
+   "text": "T3"
+  },
+  "slabInView": true,
+  "p3aApplies": false,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "scrolledTo": 1288
+ },
+ "sheets-1440-crystarium-dawnglass-light": {
+  "sideways": false,
+  "scrollWidth": 1440,
+  "headerBottom": 92,
+  "headerHeight": 92,
+  "view": "recipe",
+  "barTop": 1000,
+  "bars": 0,
+  "headerOverlap": [],
+  "headerOutside": [],
+  "headerRight": 1416,
+  "jobsHeight": 40,
+  "jobsWidth": 425,
+  "firstRecipeRow": 417,
+  "recipeRowsInView": 12,
+  "searchTop": 255,
+  "solveBar": null,
+  "sealRect": {
+   "top": 1075,
+   "bottom": 1139,
+   "left": 736,
+   "right": 886,
+   "h": 64,
+   "w": 150
+  },
+  "sealInViewport": false,
+  "sealH": 64,
+  "firstMacroRow": null,
+  "firstMacroRowFromHeader": null,
+  "firstCopy": null,
+  "firstCopyUnderBar": null,
+  "firstCopyInViewport": null,
+  "macroRowMax": null,
+  "macroRowOpenMax": [],
+  "cardTallest": null,
+  "cardTextVisible": null,
+  "firstCardTop": null,
+  "laneRestMax": null,
+  "laneOpened": [],
+  "laneControls": [],
+  "lanePrimaries": [],
+  "rowFigure": null,
+  "hugeSize": 96,
+  "hugeText": "1,588",
+  "bandGap": 16,
+  "bandHeight": 137,
+  "blockMinHeight": 134,
+  "blocks": 1,
+  "blockWords": [
+   "No recipePick one"
+  ],
+  "blockRoles": [
+   "ol-r-locked+hatch"
+  ],
+  "chapters": 4,
+  "chapMin": 64,
+  "monoWithoutDigit": [],
+  "under11px": [],
+  "tapBelow": [],
+  "tapWant": 36,
+  "primaryMax": 1,
+  "sealsOnScreen": 1,
+  "status": null,
+  "fieldNote": null,
+  "sealDisabled": true,
+  "largest": {
+   "size": 96,
+   "text": "1,588"
+  },
+  "slabInView": true,
+  "p3aApplies": false,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "scrolledTo": 0
+ },
+ "sheets-360-azure-dragoon-dark": {
+  "sideways": false,
+  "scrollWidth": 360,
+  "headerBottom": 128,
+  "headerHeight": 128,
+  "view": "recipe",
+  "barTop": 744,
+  "bars": 56,
+  "headerOverlap": [],
+  "headerOutside": [],
+  "headerRight": 348,
+  "jobsHeight": null,
+  "jobsWidth": null,
+  "firstRecipeRow": 450,
+  "recipeRowsInView": 4,
+  "searchTop": 247,
+  "solveBar": null,
+  "sealRect": null,
+  "sealInViewport": null,
+  "sealH": null,
+  "firstMacroRow": null,
+  "firstMacroRowFromHeader": null,
+  "firstCopy": null,
+  "firstCopyUnderBar": null,
+  "firstCopyInViewport": null,
+  "macroRowMax": null,
+  "macroRowOpenMax": [],
+  "cardTallest": null,
+  "cardTextVisible": null,
+  "firstCardTop": null,
+  "laneRestMax": null,
+  "laneOpened": [],
+  "laneControls": [],
+  "lanePrimaries": [],
+  "rowFigure": null,
+  "hugeSize": 52,
+  "hugeText": "1,588",
+  "bandGap": 2,
+  "bandHeight": 189,
+  "blockMinHeight": 58,
+  "blocks": 1,
+  "blockWords": [
+   "No recipePick one"
+  ],
+  "blockRoles": [
+   "ol-r-locked+hatch"
+  ],
+  "chapters": 3,
+  "chapMin": 44,
+  "monoWithoutDigit": [],
+  "under11px": [
+   "Eveniunt"
+  ],
+  "tapBelow": [],
+  "tapWant": 40,
+  "primaryMax": 1,
+  "sealsOnScreen": 0,
+  "status": null,
+  "fieldNote": null,
+  "sealDisabled": true,
+  "largest": {
+   "size": 52,
+   "text": "1,588"
+  },
+  "slabInView": true,
+  "p3aApplies": true,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 1,
+    "first": [
+     "first row starts 450 px under the header (limit 273)"
+    ]
+   }
+  },
+  "scrolledTo": 0
+ },
+ "sheets-390-azure-dragoon-dark": {
+  "sideways": false,
+  "scrollWidth": 390,
+  "headerBottom": 128,
+  "headerHeight": 128,
+  "view": "recipe",
+  "barTop": 788,
+  "bars": 56,
+  "headerOverlap": [],
+  "headerOutside": [],
+  "headerRight": 378,
+  "jobsHeight": null,
+  "jobsWidth": null,
+  "firstRecipeRow": 450,
+  "recipeRowsInView": 5,
+  "searchTop": 247,
+  "solveBar": null,
+  "sealRect": null,
+  "sealInViewport": null,
+  "sealH": null,
+  "firstMacroRow": null,
+  "firstMacroRowFromHeader": null,
+  "firstCopy": null,
+  "firstCopyUnderBar": null,
+  "firstCopyInViewport": null,
+  "macroRowMax": null,
+  "macroRowOpenMax": [],
+  "cardTallest": null,
+  "cardTextVisible": null,
+  "firstCardTop": null,
+  "laneRestMax": null,
+  "laneOpened": [],
+  "laneControls": [],
+  "lanePrimaries": [],
+  "rowFigure": null,
+  "hugeSize": 52,
+  "hugeText": "1,588",
+  "bandGap": 2,
+  "bandHeight": 189,
+  "blockMinHeight": 58,
+  "blocks": 1,
+  "blockWords": [
+   "No recipePick one"
+  ],
+  "blockRoles": [
+   "ol-r-locked+hatch"
+  ],
+  "chapters": 3,
+  "chapMin": 44,
+  "monoWithoutDigit": [],
+  "under11px": [
+   "Eveniunt"
+  ],
+  "tapBelow": [],
+  "tapWant": 40,
+  "primaryMax": 1,
+  "sealsOnScreen": 0,
+  "status": null,
+  "fieldNote": null,
+  "sealDisabled": true,
+  "largest": {
+   "size": 52,
+   "text": "1,588"
+  },
+  "slabInView": true,
+  "p3aApplies": true,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 1,
+    "first": [
+     "first row starts 450 px under the header (limit 273)"
+    ]
+   }
+  },
+  "scrolledTo": 0
+ },
+ "paste-1440-crystarium-dawnglass-light": {
+  "sideways": false,
+  "scrollWidth": 1440,
+  "headerBottom": 92,
+  "headerHeight": 92,
+  "view": "recipe",
+  "barTop": 1000,
+  "bars": 0,
+  "headerOverlap": [],
+  "headerOutside": [],
+  "headerRight": 1416,
+  "jobsHeight": 40,
+  "jobsWidth": 425,
+  "firstRecipeRow": 417,
+  "recipeRowsInView": 12,
+  "searchTop": 255,
+  "solveBar": null,
+  "sealRect": {
+   "top": 1075,
+   "bottom": 1139,
+   "left": 736,
+   "right": 886,
+   "h": 64,
+   "w": 150
+  },
+  "sealInViewport": false,
+  "sealH": 64,
+  "firstMacroRow": null,
+  "firstMacroRowFromHeader": null,
+  "firstCopy": null,
+  "firstCopyUnderBar": null,
+  "firstCopyInViewport": null,
+  "macroRowMax": null,
+  "macroRowOpenMax": [],
+  "cardTallest": null,
+  "cardTextVisible": null,
+  "firstCardTop": null,
+  "laneRestMax": null,
+  "laneOpened": [],
+  "laneControls": [],
+  "lanePrimaries": [],
+  "rowFigure": null,
+  "hugeSize": 96,
+  "hugeText": "1,588",
+  "bandGap": 16,
+  "bandHeight": 137,
+  "blockMinHeight": 134,
+  "blocks": 1,
+  "blockWords": [
+   "No recipePick one"
+  ],
+  "blockRoles": [
+   "ol-r-locked+hatch"
+  ],
+  "chapters": 2,
+  "chapMin": 66,
+  "monoWithoutDigit": [],
+  "under11px": [],
+  "tapBelow": [],
+  "tapWant": 36,
+  "primaryMax": 1,
+  "sealsOnScreen": 1,
+  "status": null,
+  "fieldNote": null,
+  "sealDisabled": true,
+  "largest": {
+   "size": 96,
+   "text": "1,588"
+  },
+  "slabInView": true,
+  "p3aApplies": false,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "scrolledTo": 0
+ },
+ "paste-360-azure-dragoon-dark": {
+  "sideways": false,
+  "scrollWidth": 360,
+  "headerBottom": 128,
+  "headerHeight": 128,
+  "view": "recipe",
+  "barTop": 744,
+  "bars": 56,
+  "headerOverlap": [],
+  "headerOutside": [],
+  "headerRight": 348,
+  "jobsHeight": null,
+  "jobsWidth": null,
+  "firstRecipeRow": 450,
+  "recipeRowsInView": 4,
+  "searchTop": 247,
+  "solveBar": null,
+  "sealRect": null,
+  "sealInViewport": null,
+  "sealH": null,
+  "firstMacroRow": null,
+  "firstMacroRowFromHeader": null,
+  "firstCopy": null,
+  "firstCopyUnderBar": null,
+  "firstCopyInViewport": null,
+  "macroRowMax": null,
+  "macroRowOpenMax": [],
+  "cardTallest": null,
+  "cardTextVisible": null,
+  "firstCardTop": null,
+  "laneRestMax": null,
+  "laneOpened": [],
+  "laneControls": [],
+  "lanePrimaries": [],
+  "rowFigure": null,
+  "hugeSize": 52,
+  "hugeText": "1,588",
+  "bandGap": 2,
+  "bandHeight": 189,
+  "blockMinHeight": 58,
+  "blocks": 1,
+  "blockWords": [
+   "No recipePick one"
+  ],
+  "blockRoles": [
+   "ol-r-locked+hatch"
+  ],
+  "chapters": 1,
+  "chapMin": 44,
+  "monoWithoutDigit": [],
+  "under11px": [
+   "Eveniunt"
+  ],
+  "tapBelow": [],
+  "tapWant": 40,
+  "primaryMax": 1,
+  "sealsOnScreen": 0,
+  "status": null,
+  "fieldNote": null,
+  "sealDisabled": true,
+  "largest": {
+   "size": 52,
+   "text": "1,588"
+  },
+  "slabInView": true,
+  "p3aApplies": true,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 1,
+    "first": [
+     "first row starts 450 px under the header (limit 273)"
+    ]
+   }
+  },
+  "scrolledTo": 0
+ },
+ "paste-390-azure-dragoon-dark": {
+  "sideways": false,
+  "scrollWidth": 390,
+  "headerBottom": 128,
+  "headerHeight": 128,
+  "view": "recipe",
+  "barTop": 788,
+  "bars": 56,
+  "headerOverlap": [],
+  "headerOutside": [],
+  "headerRight": 378,
+  "jobsHeight": null,
+  "jobsWidth": null,
+  "firstRecipeRow": 450,
+  "recipeRowsInView": 5,
+  "searchTop": 247,
+  "solveBar": null,
+  "sealRect": null,
+  "sealInViewport": null,
+  "sealH": null,
+  "firstMacroRow": null,
+  "firstMacroRowFromHeader": null,
+  "firstCopy": null,
+  "firstCopyUnderBar": null,
+  "firstCopyInViewport": null,
+  "macroRowMax": null,
+  "macroRowOpenMax": [],
+  "cardTallest": null,
+  "cardTextVisible": null,
+  "firstCardTop": null,
+  "laneRestMax": null,
+  "laneOpened": [],
+  "laneControls": [],
+  "lanePrimaries": [],
+  "rowFigure": null,
+  "hugeSize": 52,
+  "hugeText": "1,588",
+  "bandGap": 2,
+  "bandHeight": 189,
+  "blockMinHeight": 58,
+  "blocks": 1,
+  "blockWords": [
+   "No recipePick one"
+  ],
+  "blockRoles": [
+   "ol-r-locked+hatch"
+  ],
+  "chapters": 1,
+  "chapMin": 44,
+  "monoWithoutDigit": [],
+  "under11px": [
+   "Eveniunt"
+  ],
+  "tapBelow": [],
+  "tapWant": 40,
+  "primaryMax": 1,
+  "sealsOnScreen": 0,
+  "status": null,
+  "fieldNote": null,
+  "sealDisabled": true,
+  "largest": {
+   "size": 52,
+   "text": "1,588"
+  },
+  "slabInView": true,
+  "p3aApplies": true,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 1,
+    "first": [
+     "first row starts 450 px under the header (limit 273)"
+    ]
+   }
+  },
+  "scrolledTo": 0
+ },
+ "start-701-crystarium-dawnglass-light": {
+  "sideways": false,
+  "scrollWidth": 701,
+  "headerBottom": 200,
+  "headerHeight": 200,
+  "view": "recipe",
+  "barTop": 900,
+  "bars": 0,
+  "headerOverlap": [],
+  "headerOutside": [],
+  "headerRight": 677,
+  "jobsHeight": 40,
+  "jobsWidth": 425,
+  "firstRecipeRow": 503,
+  "recipeRowsInView": 5,
+  "searchTop": 341,
+  "solveBar": null,
+  "sealRect": {
+   "top": 2792,
+   "bottom": 2856,
+   "left": 24,
+   "right": 174,
+   "h": 64,
+   "w": 150
+  },
+  "sealInViewport": false,
+  "sealH": 64,
+  "firstMacroRow": null,
+  "firstMacroRowFromHeader": null,
+  "firstCopy": null,
+  "firstCopyUnderBar": null,
+  "firstCopyInViewport": null,
+  "macroRowMax": null,
+  "macroRowOpenMax": [],
+  "cardTallest": null,
+  "cardTextVisible": null,
+  "firstCardTop": null,
+  "laneRestMax": null,
+  "laneOpened": [],
+  "laneControls": [],
+  "lanePrimaries": [],
+  "rowFigure": null,
+  "hugeSize": 96,
+  "hugeText": "1,588",
+  "bandGap": 16,
+  "bandHeight": 223,
+  "blockMinHeight": 66,
+  "blocks": 1,
+  "blockWords": [
+   "No recipePick one"
+  ],
+  "blockRoles": [
+   "ol-r-locked+hatch"
+  ],
+  "chapters": 3,
+  "chapMin": 66,
+  "monoWithoutDigit": [],
+  "under11px": [],
+  "tapBelow": [],
+  "tapWant": 36,
+  "primaryMax": 0,
+  "sealsOnScreen": 1,
+  "status": null,
+  "fieldNote": null,
+  "sealDisabled": true,
+  "largest": {
+   "size": 96,
+   "text": "1,588"
+  },
+  "slabInView": true,
+  "p3aApplies": false,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  }
+ },
+ "start-1100-crystarium-dawnglass-light": {
+  "sideways": false,
+  "scrollWidth": 1100,
+  "headerBottom": 160,
+  "headerHeight": 160,
+  "view": "recipe",
+  "barTop": 900,
+  "bars": 0,
+  "headerOverlap": [],
+  "headerOutside": [],
+  "headerRight": 1076,
+  "jobsHeight": 40,
+  "jobsWidth": 425,
+  "firstRecipeRow": 503,
+  "recipeRowsInView": 6,
+  "searchTop": 341,
+  "solveBar": null,
+  "sealRect": {
+   "top": 2327,
+   "bottom": 2391,
+   "left": 598,
+   "right": 748,
+   "h": 64,
+   "w": 150
+  },
+  "sealInViewport": false,
+  "sealH": 64,
+  "firstMacroRow": null,
+  "firstMacroRowFromHeader": null,
+  "firstCopy": null,
+  "firstCopyUnderBar": null,
+  "firstCopyInViewport": null,
+  "macroRowMax": null,
+  "macroRowOpenMax": [],
+  "cardTallest": null,
+  "cardTextVisible": null,
+  "firstCardTop": null,
+  "laneRestMax": null,
+  "laneOpened": [],
+  "laneControls": [],
+  "lanePrimaries": [],
+  "rowFigure": null,
+  "hugeSize": 96,
+  "hugeText": "1,588",
+  "bandGap": 16,
+  "bandHeight": 223,
+  "blockMinHeight": 66,
+  "blocks": 1,
+  "blockWords": [
+   "No recipePick one"
+  ],
+  "blockRoles": [
+   "ol-r-locked+hatch"
+  ],
+  "chapters": 3,
+  "chapMin": 66,
+  "monoWithoutDigit": [],
+  "under11px": [],
+  "tapBelow": [],
+  "tapWant": 36,
+  "primaryMax": 0,
+  "sealsOnScreen": 1,
+  "status": null,
+  "fieldNote": null,
+  "sealDisabled": true,
+  "largest": {
+   "size": 96,
+   "text": "1,588"
+  },
+  "slabInView": true,
+  "p3aApplies": false,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  }
+ },
+ "picked-701-crystarium-dawnglass-light": {
+  "sideways": false,
+  "scrollWidth": 701,
+  "headerBottom": 200,
+  "headerHeight": 200,
+  "view": "recipe",
+  "barTop": 842,
+  "bars": 58,
+  "headerOverlap": [],
+  "headerOutside": [],
+  "headerRight": 677,
+  "jobsHeight": 40,
+  "jobsWidth": 425,
+  "firstRecipeRow": 617,
+  "recipeRowsInView": 0,
+  "searchTop": 455,
+  "solveBar": null,
+  "sealRect": {
+   "top": 2381,
+   "bottom": 2445,
+   "left": 24,
+   "right": 174,
+   "h": 64,
+   "w": 150
+  },
+  "sealInViewport": false,
+  "sealH": 64,
+  "firstMacroRow": null,
+  "firstMacroRowFromHeader": null,
+  "firstCopy": null,
+  "firstCopyUnderBar": null,
+  "firstCopyInViewport": null,
+  "macroRowMax": null,
+  "macroRowOpenMax": [],
+  "cardTallest": null,
+  "cardTextVisible": null,
+  "firstCardTop": null,
+  "laneRestMax": null,
+  "laneOpened": [],
+  "laneControls": [],
+  "lanePrimaries": [],
+  "rowFigure": null,
+  "hugeSize": 96,
+  "hugeText": "12,000",
+  "bandGap": 16,
+  "bandHeight": 337,
+  "blockMinHeight": 76,
+  "blocks": 3,
+  "blockWords": [
+   "Not solvedPress Solve",
+   "80Durability",
+   "620CP"
+  ],
+  "blockRoles": [
+   "ol-r-locked+hatch",
+   "ol-r-slab",
+   "ol-r-slab"
+  ],
+  "chapters": 3,
+  "chapMin": 66,
+  "monoWithoutDigit": [],
+  "under11px": [],
+  "tapBelow": [],
+  "tapWant": 36,
+  "primaryMax": 1,
+  "sealsOnScreen": 1,
+  "status": {
+   "tag": "div",
+   "role": "status",
+   "h": 42,
+   "text": "Switched to Culinarian for this recipe."
+  },
+  "fieldNote": "CP is at most 2000",
+  "sealDisabled": true,
+  "largest": {
+   "size": 96,
+   "text": "12,000"
+  },
+  "slabInView": true,
+  "p3aApplies": false,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  }
+ },
+ "picked-1100-crystarium-dawnglass-light": {
+  "sideways": false,
+  "scrollWidth": 1100,
+  "headerBottom": 160,
+  "headerHeight": 160,
+  "view": "recipe",
+  "barTop": 842,
+  "bars": 58,
+  "headerOverlap": [],
+  "headerOutside": [],
+  "headerRight": 1076,
+  "jobsHeight": 40,
+  "jobsWidth": 425,
+  "firstRecipeRow": 513,
+  "recipeRowsInView": 4,
+  "searchTop": 351,
+  "solveBar": null,
+  "sealRect": {
+   "top": 1736,
+   "bottom": 1800,
+   "left": 598,
+   "right": 748,
+   "h": 64,
+   "w": 150
+  },
+  "sealInViewport": false,
+  "sealH": 64,
+  "firstMacroRow": null,
+  "firstMacroRowFromHeader": null,
+  "firstCopy": null,
+  "firstCopyUnderBar": null,
+  "firstCopyInViewport": null,
+  "macroRowMax": null,
+  "macroRowOpenMax": [],
+  "cardTallest": null,
+  "cardTextVisible": null,
+  "firstCardTop": null,
+  "laneRestMax": null,
+  "laneOpened": [],
+  "laneControls": [],
+  "lanePrimaries": [],
+  "rowFigure": null,
+  "hugeSize": 96,
+  "hugeText": "12,000",
+  "bandGap": 16,
+  "bandHeight": 233,
+  "blockMinHeight": 76,
+  "blocks": 3,
+  "blockWords": [
+   "Not solvedPress Solve",
+   "80Durability",
+   "620CP"
+  ],
+  "blockRoles": [
+   "ol-r-locked+hatch",
+   "ol-r-slab",
+   "ol-r-slab"
+  ],
+  "chapters": 3,
+  "chapMin": 66,
+  "monoWithoutDigit": [],
+  "under11px": [],
+  "tapBelow": [],
+  "tapWant": 36,
+  "primaryMax": 1,
+  "sealsOnScreen": 1,
+  "status": {
+   "tag": "div",
+   "role": "status",
+   "h": 42,
+   "text": "Switched to Culinarian for this recipe."
+  },
+  "fieldNote": "CP is at most 2000",
+  "sealDisabled": true,
+  "largest": {
+   "size": 96,
+   "text": "12,000"
+  },
+  "slabInView": true,
+  "p3aApplies": false,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  }
+ },
+ "solved-701-crystarium-dawnglass-light": {
+  "sideways": false,
+  "scrollWidth": 701,
+  "headerBottom": 200,
+  "headerHeight": 200,
+  "view": "macro",
+  "barTop": 900,
+  "bars": 0,
+  "headerOverlap": [],
+  "headerOutside": [],
+  "headerRight": 677,
+  "jobsHeight": 40,
+  "jobsWidth": 425,
+  "firstRecipeRow": 617,
+  "recipeRowsInView": 1,
+  "searchTop": 455,
+  "solveBar": null,
+  "sealRect": {
+   "top": 1969,
+   "bottom": 2033,
+   "left": 24,
+   "right": 257,
+   "h": 64,
+   "w": 233
+  },
+  "sealInViewport": false,
+  "sealH": 64,
+  "firstMacroRow": null,
+  "firstMacroRowFromHeader": null,
+  "firstCopy": null,
+  "firstCopyUnderBar": null,
+  "firstCopyInViewport": null,
+  "macroRowMax": null,
+  "macroRowOpenMax": [],
+  "cardTallest": 408,
+  "cardTextVisible": true,
+  "firstCardTop": 2546,
+  "laneRestMax": null,
+  "laneOpened": [],
+  "laneControls": [],
+  "lanePrimaries": [],
+  "rowFigure": null,
+  "hugeSize": 96,
+  "hugeText": "T3",
+  "bandGap": 16,
+  "bandHeight": 337,
+  "blockMinHeight": 76,
+  "blocks": 4,
+  "blockWords": [
+   "DoneProgress",
+   "100%Quality",
+   "0Durability",
+   "1CP left"
+  ],
+  "blockRoles": [
+   "ol-r-back",
+   "ol-r-back",
+   "ol-r-slab",
+   "ol-r-slab"
+  ],
+  "chapters": 3,
+  "chapMin": 66,
+  "monoWithoutDigit": [],
+  "under11px": [],
+  "tapBelow": [],
+  "tapWant": 36,
+  "primaryMax": 1,
+  "sealsOnScreen": 1,
+  "status": null,
+  "fieldNote": null,
+  "sealDisabled": false,
+  "largest": {
+   "size": 96,
+   "text": "T3"
+  },
+  "slabInView": true,
+  "p3aApplies": false,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  }
+ },
+ "solved-1100-crystarium-dawnglass-light": {
+  "sideways": false,
+  "scrollWidth": 1100,
+  "headerBottom": 160,
+  "headerHeight": 160,
+  "view": "macro",
+  "barTop": 900,
+  "bars": 0,
+  "headerOverlap": [],
+  "headerOutside": [],
+  "headerRight": 1076,
+  "jobsHeight": 40,
+  "jobsWidth": 425,
+  "firstRecipeRow": 513,
+  "recipeRowsInView": 1,
+  "searchTop": 351,
+  "solveBar": null,
+  "sealRect": {
+   "top": 1344,
+   "bottom": 1408,
+   "left": 598,
+   "right": 830,
+   "h": 64,
+   "w": 233
+  },
+  "sealInViewport": false,
+  "sealH": 64,
+  "firstMacroRow": null,
+  "firstMacroRowFromHeader": null,
+  "firstCopy": null,
+  "firstCopyUnderBar": null,
+  "firstCopyInViewport": null,
+  "macroRowMax": null,
+  "macroRowOpenMax": [],
+  "cardTallest": 408,
+  "cardTextVisible": true,
+  "firstCardTop": 2003,
+  "laneRestMax": null,
+  "laneOpened": [],
+  "laneControls": [],
+  "lanePrimaries": [],
+  "rowFigure": null,
+  "hugeSize": 96,
+  "hugeText": "T3",
+  "bandGap": 16,
+  "bandHeight": 233,
+  "blockMinHeight": 76,
+  "blocks": 4,
+  "blockWords": [
+   "DoneProgress",
+   "100%Quality",
+   "0Durability",
+   "1CP left"
+  ],
+  "blockRoles": [
+   "ol-r-back",
+   "ol-r-back",
+   "ol-r-slab",
+   "ol-r-slab"
+  ],
+  "chapters": 3,
+  "chapMin": 66,
+  "monoWithoutDigit": [],
+  "under11px": [],
+  "tapBelow": [],
+  "tapWant": 36,
+  "primaryMax": 1,
+  "sealsOnScreen": 1,
+  "status": null,
+  "fieldNote": null,
+  "sealDisabled": false,
+  "largest": {
+   "size": 96,
+   "text": "T3"
+  },
+  "slabInView": true,
+  "p3aApplies": false,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  }
+ },
+ "guide-701-crystarium-dawnglass-light": {
+  "sideways": false,
+  "scrollWidth": 701,
+  "headerBottom": 200,
+  "headerHeight": 200,
+  "view": "macro",
+  "barTop": 900,
+  "bars": 0,
+  "headerOverlap": [],
+  "headerOutside": [],
+  "headerRight": 677,
+  "jobsHeight": 40,
+  "jobsWidth": 425,
+  "firstRecipeRow": 654,
+  "recipeRowsInView": 0,
+  "searchTop": 492,
+  "solveBar": null,
+  "sealRect": {
+   "top": 2082,
+   "bottom": 2146,
+   "left": 24,
+   "right": 257,
+   "h": 64,
+   "w": 233
+  },
+  "sealInViewport": false,
+  "sealH": 64,
+  "firstMacroRow": null,
+  "firstMacroRowFromHeader": null,
+  "firstCopy": null,
+  "firstCopyUnderBar": null,
+  "firstCopyInViewport": null,
+  "macroRowMax": null,
+  "macroRowOpenMax": [],
+  "cardTallest": 408,
+  "cardTextVisible": true,
+  "firstCardTop": 3528,
+  "laneRestMax": null,
+  "laneOpened": [],
+  "laneControls": [],
+  "lanePrimaries": [],
+  "rowFigure": null,
+  "hugeSize": 96,
+  "hugeText": "T1",
+  "bandGap": 16,
+  "bandHeight": 374,
+  "blockMinHeight": 76,
+  "blocks": 4,
+  "blockWords": [
+   "DoneProgress",
+   "70%Quality",
+   "0Durability",
+   "2CP left"
+  ],
+  "blockRoles": [
+   "ol-r-back",
+   "ol-r-idle",
+   "ol-r-slab",
+   "ol-r-slab"
+  ],
+  "chapters": 3,
+  "chapMin": 66,
+  "monoWithoutDigit": [],
+  "under11px": [],
+  "tapBelow": [],
+  "tapWant": 36,
+  "primaryMax": 1,
+  "sealsOnScreen": 1,
+  "status": null,
+  "fieldNote": null,
+  "sealDisabled": false,
+  "largest": {
+   "size": 96,
+   "text": "T1"
+  },
+  "slabInView": true,
+  "p3aApplies": false,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  }
+ },
+ "guide-1100-crystarium-dawnglass-light": {
+  "sideways": false,
+  "scrollWidth": 1100,
+  "headerBottom": 160,
+  "headerHeight": 160,
+  "view": "macro",
+  "barTop": 900,
+  "bars": 0,
+  "headerOverlap": [],
+  "headerOutside": [],
+  "headerRight": 1076,
+  "jobsHeight": 40,
+  "jobsWidth": 425,
+  "firstRecipeRow": 513,
+  "recipeRowsInView": 1,
+  "searchTop": 351,
+  "solveBar": null,
+  "sealRect": {
+   "top": 1386,
+   "bottom": 1450,
+   "left": 598,
+   "right": 830,
+   "h": 64,
+   "w": 233
+  },
+  "sealInViewport": false,
+  "sealH": 64,
+  "firstMacroRow": null,
+  "firstMacroRowFromHeader": null,
+  "firstCopy": null,
+  "firstCopyUnderBar": null,
+  "firstCopyInViewport": null,
+  "macroRowMax": null,
+  "macroRowOpenMax": [],
+  "cardTallest": 408,
+  "cardTextVisible": true,
+  "firstCardTop": 2765,
+  "laneRestMax": null,
+  "laneOpened": [],
+  "laneControls": [],
+  "lanePrimaries": [],
+  "rowFigure": null,
+  "hugeSize": 96,
+  "hugeText": "T1",
+  "bandGap": 16,
+  "bandHeight": 233,
+  "blockMinHeight": 76,
+  "blocks": 4,
+  "blockWords": [
+   "DoneProgress",
+   "70%Quality",
+   "0Durability",
+   "2CP left"
+  ],
+  "blockRoles": [
+   "ol-r-back",
+   "ol-r-idle",
+   "ol-r-slab",
+   "ol-r-slab"
+  ],
+  "chapters": 3,
+  "chapMin": 66,
+  "monoWithoutDigit": [],
+  "under11px": [],
+  "tapBelow": [],
+  "tapWant": 36,
+  "primaryMax": 1,
+  "sealsOnScreen": 1,
+  "status": null,
+  "fieldNote": null,
+  "sealDisabled": false,
+  "largest": {
+   "size": 96,
+   "text": "T1"
+  },
+  "slabInView": true,
+  "p3aApplies": false,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  }
+ },
+ "start-768-azure-dragoon-dark": {
+  "sideways": false,
+  "scrollWidth": 768,
+  "headerBottom": 200,
+  "headerHeight": 200,
+  "view": "recipe",
+  "barTop": 900,
+  "bars": 0,
+  "headerOverlap": [],
+  "headerOutside": [],
+  "headerRight": 744,
+  "jobsHeight": 40,
+  "jobsWidth": 425,
+  "firstRecipeRow": 503,
+  "recipeRowsInView": 5,
+  "searchTop": 341,
+  "solveBar": null,
+  "sealRect": {
+   "top": 2792,
+   "bottom": 2856,
+   "left": 24,
+   "right": 174,
+   "h": 64,
+   "w": 150
+  },
+  "sealInViewport": false,
+  "sealH": 64,
+  "firstMacroRow": null,
+  "firstMacroRowFromHeader": null,
+  "firstCopy": null,
+  "firstCopyUnderBar": null,
+  "firstCopyInViewport": null,
+  "macroRowMax": null,
+  "macroRowOpenMax": [],
+  "cardTallest": null,
+  "cardTextVisible": null,
+  "firstCardTop": null,
+  "laneRestMax": null,
+  "laneOpened": [],
+  "laneControls": [],
+  "lanePrimaries": [],
+  "rowFigure": null,
+  "hugeSize": 96,
+  "hugeText": "1,588",
+  "bandGap": 16,
+  "bandHeight": 223,
+  "blockMinHeight": 66,
+  "blocks": 1,
+  "blockWords": [
+   "No recipePick one"
+  ],
+  "blockRoles": [
+   "ol-r-locked+hatch"
+  ],
+  "chapters": 3,
+  "chapMin": 66,
+  "monoWithoutDigit": [],
+  "under11px": [],
+  "tapBelow": [],
+  "tapWant": 36,
+  "primaryMax": 0,
+  "sealsOnScreen": 1,
+  "status": null,
+  "fieldNote": null,
+  "sealDisabled": true,
+  "largest": {
+   "size": 96,
+   "text": "1,588"
+  },
+  "slabInView": true,
+  "p3aApplies": false,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  }
+ },
+ "start-1024-azure-dragoon-dark": {
+  "sideways": false,
+  "scrollWidth": 1024,
+  "headerBottom": 160,
+  "headerHeight": 160,
+  "view": "recipe",
+  "barTop": 900,
+  "bars": 0,
+  "headerOverlap": [],
+  "headerOutside": [],
+  "headerRight": 1000,
+  "jobsHeight": 40,
+  "jobsWidth": 425,
+  "firstRecipeRow": 503,
+  "recipeRowsInView": 6,
+  "searchTop": 341,
+  "solveBar": null,
+  "sealRect": {
+   "top": 2327,
+   "bottom": 2391,
+   "left": 557,
+   "right": 708,
+   "h": 64,
+   "w": 150
+  },
+  "sealInViewport": false,
+  "sealH": 64,
+  "firstMacroRow": null,
+  "firstMacroRowFromHeader": null,
+  "firstCopy": null,
+  "firstCopyUnderBar": null,
+  "firstCopyInViewport": null,
+  "macroRowMax": null,
+  "macroRowOpenMax": [],
+  "cardTallest": null,
+  "cardTextVisible": null,
+  "firstCardTop": null,
+  "laneRestMax": null,
+  "laneOpened": [],
+  "laneControls": [],
+  "lanePrimaries": [],
+  "rowFigure": null,
+  "hugeSize": 96,
+  "hugeText": "1,588",
+  "bandGap": 16,
+  "bandHeight": 223,
+  "blockMinHeight": 66,
+  "blocks": 1,
+  "blockWords": [
+   "No recipePick one"
+  ],
+  "blockRoles": [
+   "ol-r-locked+hatch"
+  ],
+  "chapters": 3,
+  "chapMin": 66,
+  "monoWithoutDigit": [],
+  "under11px": [],
+  "tapBelow": [],
+  "tapWant": 36,
+  "primaryMax": 0,
+  "sealsOnScreen": 1,
+  "status": null,
+  "fieldNote": null,
+  "sealDisabled": true,
+  "largest": {
+   "size": 96,
+   "text": "1,588"
+  },
+  "slabInView": true,
+  "p3aApplies": false,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  }
+ },
+ "solved-768-azure-dragoon-dark": {
+  "sideways": false,
+  "scrollWidth": 768,
+  "headerBottom": 200,
+  "headerHeight": 200,
+  "view": "macro",
+  "barTop": 900,
+  "bars": 0,
+  "headerOverlap": [],
+  "headerOutside": [],
+  "headerRight": 744,
+  "jobsHeight": 40,
+  "jobsWidth": 425,
+  "firstRecipeRow": 513,
+  "recipeRowsInView": 1,
+  "searchTop": 351,
+  "solveBar": null,
+  "sealRect": {
+   "top": 1835,
+   "bottom": 1899,
+   "left": 24,
+   "right": 257,
+   "h": 64,
+   "w": 233
+  },
+  "sealInViewport": false,
+  "sealH": 64,
+  "firstMacroRow": null,
+  "firstMacroRowFromHeader": null,
+  "firstCopy": null,
+  "firstCopyUnderBar": null,
+  "firstCopyInViewport": null,
+  "macroRowMax": null,
+  "macroRowOpenMax": [],
+  "cardTallest": 408,
+  "cardTextVisible": true,
+  "firstCardTop": 2413,
+  "laneRestMax": null,
+  "laneOpened": [],
+  "laneControls": [],
+  "lanePrimaries": [],
+  "rowFigure": null,
+  "hugeSize": 96,
+  "hugeText": "T3",
+  "bandGap": 16,
+  "bandHeight": 233,
+  "blockMinHeight": 76,
+  "blocks": 4,
+  "blockWords": [
+   "DoneProgress",
+   "100%Quality",
+   "0Durability",
+   "1CP left"
+  ],
+  "blockRoles": [
+   "ol-r-back",
+   "ol-r-back",
+   "ol-r-slab",
+   "ol-r-slab"
+  ],
+  "chapters": 3,
+  "chapMin": 66,
+  "monoWithoutDigit": [],
+  "under11px": [],
+  "tapBelow": [],
+  "tapWant": 36,
+  "primaryMax": 1,
+  "sealsOnScreen": 1,
+  "status": null,
+  "fieldNote": null,
+  "sealDisabled": false,
+  "largest": {
+   "size": 96,
+   "text": "T3"
+  },
+  "slabInView": true,
+  "p3aApplies": false,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  }
+ },
+ "solved-1024-azure-dragoon-dark": {
+  "sideways": false,
+  "scrollWidth": 1024,
+  "headerBottom": 160,
+  "headerHeight": 160,
+  "view": "macro",
+  "barTop": 900,
+  "bars": 0,
+  "headerOverlap": [],
+  "headerOutside": [],
+  "headerRight": 1000,
+  "jobsHeight": 40,
+  "jobsWidth": 425,
+  "firstRecipeRow": 513,
+  "recipeRowsInView": 1,
+  "searchTop": 351,
+  "solveBar": null,
+  "sealRect": {
+   "top": 1344,
+   "bottom": 1408,
+   "left": 557,
+   "right": 790,
+   "h": 64,
+   "w": 233
+  },
+  "sealInViewport": false,
+  "sealH": 64,
+  "firstMacroRow": null,
+  "firstMacroRowFromHeader": null,
+  "firstCopy": null,
+  "firstCopyUnderBar": null,
+  "firstCopyInViewport": null,
+  "macroRowMax": null,
+  "macroRowOpenMax": [],
+  "cardTallest": 408,
+  "cardTextVisible": true,
+  "firstCardTop": 2003,
+  "laneRestMax": null,
+  "laneOpened": [],
+  "laneControls": [],
+  "lanePrimaries": [],
+  "rowFigure": null,
+  "hugeSize": 96,
+  "hugeText": "T3",
+  "bandGap": 16,
+  "bandHeight": 233,
+  "blockMinHeight": 76,
+  "blocks": 4,
+  "blockWords": [
+   "DoneProgress",
+   "100%Quality",
+   "0Durability",
+   "1CP left"
+  ],
+  "blockRoles": [
+   "ol-r-back",
+   "ol-r-back",
+   "ol-r-slab",
+   "ol-r-slab"
+  ],
+  "chapters": 3,
+  "chapMin": 66,
+  "monoWithoutDigit": [],
+  "under11px": [],
+  "tapBelow": [],
+  "tapWant": 36,
+  "primaryMax": 1,
+  "sealsOnScreen": 1,
+  "status": null,
+  "fieldNote": null,
+  "sealDisabled": false,
+  "largest": {
+   "size": 96,
+   "text": "T3"
+  },
+  "slabInView": true,
+  "p3aApplies": false,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  }
+ }
+}
