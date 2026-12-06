@@ -682,7 +682,7 @@
   function renderResults() {
     var el = $('#results');
     if (!el) return;
-    var job = S.activeJobOnly ? S.job : -1;
+    var job = S.activeJobOnly && !S.search.trim() ? S.job : -1; // D9: a typed search looks in every job; the tick filters only the browsing list
     var h = '', n = 0;
     try {
       if (S.mode === 'missions') {
@@ -707,7 +707,7 @@
     } catch (e) { h = '<div class="empty"><p>' + esc(e.message) + '</p></div>'; }
     el.innerHTML = h || '<div class="empty"><p>' + esc('No recipes match.') + '</p></div>';
     var cnt = $('#results-count');
-    if (cnt) cnt.textContent = fmt(n) + (S.mode === 'missions' ? ' mission recipes' : ' recipes') + (S.search.trim() ? ' found' : (S.mode === 'missions' ? '' : ' · crafting-log order'));
+    if (cnt) cnt.textContent = fmt(n) + (S.mode === 'missions' ? ' mission recipes' : ' recipes') + (S.search.trim() ? ' found in all jobs' : (S.mode === 'missions' ? '' : ' · crafting-log order'));
     var on = el.querySelector('.item.on');
     if (on) el.scrollTop = Math.max(0, on.offsetTop - el.clientHeight / 2);
   }
@@ -958,28 +958,42 @@
       '<p>The Atelier finds the best macro with Raphael\'s solver, prints it ready to paste, and for expert recipes checks whether the macro holds up against every material condition. If it does not, it hands you a live step-by-step guide instead.</p>' +
       '<div class="row"><span class="tag">Offline</span><span class="tag">' + LOCALES.length + ' languages</span><span class="tag ex">' + call('expert_recipe_count') + ' expert recipes</span></div></div>';
   }
+  // D8: the one rule for an expert recipe. Rates are fractions 0..1; the guide's figure is a lower bound.
+  function verdictKind(v, guideEst) {
+    if (v.reliable) return 'reliable';
+    var pm = v.mc && v.mc.n ? v.mc.hits / v.mc.n : 0;
+    if (guideEst == null) return 'checking';
+    var pg = guideEst.pTarget;
+    // Guide estimate unavailable (choice made in T4): recommend the guide if the macro rate is under 1%, otherwise the macro.
+    if (pg == null) return pm < 0.01 ? 'guide' : 'macro';
+    if (pm < 0.01 && pg < 0.01) return 'none';
+    return pg > pm ? 'guide' : 'macro';
+  }
+  function guideText(g) { return g == null ? 'estimating the guide…' : (g.pTarget == null ? 'guide estimate unavailable' : 'live guide: at least ~' + Math.round(g.pTarget * 100) + '%'); }
   function verdictView(res) {
     var v = res.v, rs = v.rs;
     var h = '';
     if (isExpert()) {
       var macroPct = v.mc ? Math.round(v.mc.hits / v.mc.n * 100) : 0;
-      if (v.reliable) {
+      var kind = verdictKind(v, res.guideEst), g = res.guideEst;
+      var rates = 'The macro reaches ' + fmt(rs.targetQuality) + ' in ' + macroPct + '% of simulated crafts; ' + guideText(g) + '.';
+      if (kind === 'reliable') {
         h += '<div class="verdict reliable"><div class="seal"><span>Fit<br>to run</span></div><div><h3>Macro is reliable</h3><p>It reaches ' + fmt(rs.targetQuality) +
           ' quality with no lucky conditions and in all ' + fmt(v.mc.n) + ' simulated crafts. Just run it.</p></div><button class="btn sm ghost act" data-act="guide">Guide anyway</button></div>';
-      } else if (macroPct === 0 && res.guideEst && res.guideEst.pTarget != null && res.guideEst.pTarget < 0.01) {
+      } else if (kind === 'none') {
         h += '<div class="verdict pending"><div class="seal"><span>Out of<br>reach</span></div><div><h3>Out of reach at these stats</h3><p>Neither the macro nor the live guide reaches ' + fmt(rs.targetQuality) +
           ' quality in simulation. Lower the target, or see below whether food and medicine change that. The guide still aims for the most quality you can get.</p></div><button class="btn act" data-act="guide">Guide for best quality</button></div>';
+      } else if (kind === 'checking') {
+        if (!res.stale) h += '<div class="verdict pending"><div class="seal">…</div><div><h3>Checking the guide</h3><p>Comparing the live step-by-step guide with the macro, which reaches ' + fmt(rs.targetQuality) + ' in ' + macroPct + '% of simulated crafts.</p></div></div>';
+      } else if (kind === 'macro') {
+        h += '<div class="verdict macro"><div><h3>The macro is your best option here</h3><p>' + esc(rates) + '</p></div><button class="btn sm ghost act" data-act="guide">Open the guide</button></div>';
+      } else if (res.dismissed || res.guideSeen) {
+        h += '<div class="verdict slim"><div><b>The step-by-step guide is recommended here.</b> <span class="dim">' + esc(rates) + (res.dismissed ? ' You chose to use the macro anyway.' : '') + '</span></div>' +
+          '<span class="row"><button class="btn sm go-sm" data-act="guide">' + (lastGuide && !lastGuide.state.done ? 'Resume guide' : 'Open guide') + '</button>' +
+          (res.dismissed ? '' : '<button class="btn sm" data-act="use-macro">Use the macro anyway</button>') + '</span></div>';
+        return h + foodView(res);
       } else {
-        var g = res.guideEst;
-        var gtxt = g == null ? 'estimating the guide…' : (g.pTarget == null ? 'guide estimate unavailable' : 'live guide: at least ~' + Math.round(g.pTarget * 100) + '%');
-        if (res.dismissed || res.guideSeen) {
-          h += '<div class="verdict slim"><div><b>The step-by-step guide is recommended here.</b> <span class="dim">The macro reaches the target in ' + macroPct + '% of simulated crafts' + (res.dismissed ? '; you chose to use it anyway.' : '.') + '</span></div>' +
-            '<span class="row"><button class="btn sm go-sm" data-act="guide">' + (lastGuide && !lastGuide.state.done ? 'Resume guide' : 'Open guide') + '</button>' +
-            (res.dismissed ? '' : '<button class="btn sm" data-act="use-macro">Use the macro anyway</button>') + '</span></div>';
-          return h + foodView(res);
-        }
-        h += '<div class="verdict guide" role="alert"><div class="beacon"><span>Use the<br><b>guide</b></span></div><div><h3>Use the step-by-step guide</h3><p>This macro is not reliable here: it reaches ' + fmt(rs.targetQuality) +
-          ' in ' + macroPct + '% of simulated crafts' + (v.normalOk ? '' : ' and falls short with no lucky conditions') + '. The guide reacts to every condition (' + esc(gtxt) + ').</p></div>' +
+        h += '<div class="verdict guide" role="alert"><div class="beacon"><span>Use the<br><b>guide</b></span></div><div><h3>Use the step-by-step guide</h3><p>' + esc(rates) + ' The guide reacts to every condition' + (v.normalOk ? '' : '; the macro falls short with no lucky conditions') + '.</p></div>' +
           '<span class="row act"><button class="btn go" data-act="guide">Start guide</button><button class="btn sm ghost" data-act="use-macro">Use the macro anyway</button></span></div>';
       }
     } else if (!v.normalOk && v.complete) {
@@ -1008,7 +1022,8 @@
     var v = res.v, rs = v.rs;
     var h = res.stale ? '<div class="verdict pending stale"><div class="seal"><span>Out of<br>date</span></div><div><h3>Out of date</h3><p>Settings changed since this solve. Solve again.</p></div></div>' : '';
     h += verdictView(res);
-    var rec = !isExpert() || v.reliable || res.dismissed;
+    var vk = isExpert() ? verdictKind(v, res.guideEst) : '';
+    var rec = !isExpert() || vk === 'reliable' || vk === 'macro' || vk === 'checking' || res.dismissed;
     var item = S.recipe;
     var hqTxt, failed = !v.complete;
     if (failed) hqTxt = '<b><small>' + esc(t(v.errorAt >= 0 ? 'Cannot complete synthesis.' : 'Synthesis failed')) + '</small></b>';
@@ -1378,7 +1393,7 @@
     var act = b.dataset.act, v = b.dataset.v;
     switch (act) {
       case 'mode': S.mode = v; stopBackground(true); S.result = null; persist(); renderRecipe(); renderCrafter(); renderRotation(); break;
-      case 'recipe': selectRecipe(+v); persist(); document.querySelectorAll('.item.on').forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on'); renderSpec(); renderCrafter(); renderRotation(); break;
+      case 'recipe': selectRecipe(+v); if (S.recipe && typeof S.recipe.job === 'number' && JOBS[S.recipe.job] && S.recipe.job !== S.job) { S.job = S.recipe.job; renderCrafter(); toast('Switched to ' + JOBS[S.job] + ' for this recipe.'); } persist(); document.querySelectorAll('.item.on').forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on'); renderSpec(); renderCrafter(); renderRotation(); break;
       case 'iqmode': S.iqMode = v; renderSpec(); configChanged(); break;
       case 'hq': { var i = +b.dataset.i, ing = S.recipe.ingredients[i]; S.hqMat[i] = Math.max(0, Math.min(ing.amount, S.hqMat[i] + (+b.dataset.d))); renderSpec(); configChanged(); break; }
       case 'copy-item': copyText(clean(S.recipe.name)); break;
@@ -1786,5 +1801,5 @@
     var nav = document.querySelector('.ol-nav'); if (nav) nav.hidden = false;
     handover(home, 'Atelier');
   })();
-  window.__atelier = { jobs: function () { return Object.keys(solver.jobs).length; }, SH: SH, switchChar: switchChar, flush: writeShared, S: S, threads: function () { return CORES; }, iconUrl: iconUrl, enName: function (k) { return EN_NAME[k]; }, solveNow: solveNow, openGuide: openGuide, guideReport: guideReport, call: function () { return call.apply(null, arguments); } };
+  window.__atelier = { verdictKind: verdictKind, renderRotation: function () { renderRotation(); }, jobs: function () { return Object.keys(solver.jobs).length; }, SH: SH, switchChar: switchChar, flush: writeShared, S: S, threads: function () { return CORES; }, iconUrl: iconUrl, enName: function (k) { return EN_NAME[k]; }, solveNow: solveNow, openGuide: openGuide, guideReport: guideReport, call: function () { return call.apply(null, arguments); } };
 })();

@@ -125,9 +125,17 @@ test('UI: hard expert at mid stats -> guide banner, macro marked not recommended
   await solved(page);
   let r = await result(page);
   assert.equal(r.v.reliable, false);
-  assert.ok(await page.locator('.verdict.guide, .verdict.pending').first().isVisible());
-  assert.equal(await page.locator('.ribbon-flag').count(), 2, 'graph side and macro side both flagged');
-  assert.ok(await page.locator('.rot-side .ribbon-flag').isVisible(), 'macro shown but flagged');
+  // D8: the flag follows the verdict rule, which needs the guide estimate
+  await page.waitForFunction(() => window.__atelier.S.result.guideEst, null, { timeout: 60000 });
+  const kind = await page.evaluate(() => window.__atelier.verdictKind(window.__atelier.S.result.v, window.__atelier.S.result.guideEst));
+  if (kind === 'macro') {
+    assert.ok(await page.locator('.verdict.macro').isVisible());
+    assert.equal(await page.locator('.ribbon-flag').count(), 0, 'macro is the best option: nothing marked');
+  } else {
+    assert.ok(await page.locator('.verdict.guide, .verdict.pending').first().isVisible());
+    assert.equal(await page.locator('.ribbon-flag').count(), 2, 'graph side and macro side both flagged');
+    assert.ok(await page.locator('.rot-side .ribbon-flag').isVisible(), 'macro shown but flagged');
+  }
   await page.waitForFunction(() => { const e = window.__atelier.S.result.escalation; return e && (e.done || e.found); }, null, { timeout: 300000 });
   r = await result(page);
   if (r.esc.found) {
@@ -252,6 +260,7 @@ test('UI: closing the guide returns to the workbook: slim banner, macro usable o
   await pickRecipe(page, 'Grade 3 Artisanal Skybuilders\' Goldsmithing Bench', 34415);
   await page.click('[data-act=solve]');
   await solved(page);
+  await page.waitForFunction(() => window.__atelier.S.result.guideEst, null, { timeout: 60000 });
   await page.locator('.verdict [data-act=guide]').first().click();
   await page.waitForSelector('#guide:not(.hidden) .call');
   await page.waitForFunction(() => window.__atelier.S.guide && !window.__atelier.S.guide.thinking, null, { timeout: 20000 });
@@ -830,5 +839,63 @@ test('AT-A5b: a stat changed while the main solve runs: the finished result arri
   assert.equal(await page.evaluate(() => window.__atelier.S.result.stale), true);
   assert.ok(await page.locator('text=Settings changed since this solve. Solve again.').isVisible());
   assert.ok(await page.locator('.verdict.stale').isVisible());
+  await ctx.close();
+});
+
+test('AT-A2: a typed search finds another job\'s recipe with the tick on; picking it switches the job, says so, and the solve uses that job\'s stats', async () => {
+  const { ctx, page } = await open();
+  const rec = await page.evaluate(() => { const r = window.__atelier.call('search_recipes', 'Rarefied Tacos de Carne Asada', 'en', -1, 5)[0]; return { id: r.id, job: r.job }; });
+  const other = rec.job === 0 ? 1 : 0;
+  await page.click(`[data-act=job][data-v="${other}"]`);
+  await setStats(page, rec.job, { craftsmanship: 2500, control: 1800, cp: 300, level: 100 });
+  await page.click(`[data-act=job][data-v="${other}"]`);
+  assert.ok(await page.isChecked('#activejob'), 'tick is on by default');
+  await page.fill('#q', 'Rarefied Tacos de Carne Asada');
+  await page.waitForSelector(`[data-act=recipe][data-v="${rec.id}"]`);
+  assert.match(await page.textContent('#results-count'), /found in all jobs/);
+  await page.click(`[data-act=recipe][data-v="${rec.id}"]`);
+  assert.equal(await page.evaluate(() => window.__atelier.S.job), rec.job);
+  assert.match(await page.textContent('#toast'), /Switched to .+ for this recipe\./);
+  assert.equal(await page.inputValue('[data-stat=craftsmanship]'), '2500', 'the stats shown are the recipe job\'s');
+  await page.evaluate(() => { window.__atelier.S.savedCfg.loadFromSaved = false; });
+  await page.click('[data-act=solve]');
+  await solved(page);
+  assert.equal(await page.evaluate(() => window.__atelier.S.result.req.stats.craftsmanship), 2500);
+  await ctx.close();
+});
+
+test('AT-A4: verdictKind decides, and the banner and the mark agree with it', async () => {
+  const { ctx, page } = await open();
+  const vk = (pm, g) => page.evaluate(([pm, g]) => window.__atelier.verdictKind({ reliable: pm === 1, mc: { hits: Math.round(pm * 1000), n: 1000 } }, g === undefined ? null : g === 'na' ? { pTarget: null } : { pTarget: g }), [pm, g]);
+  assert.equal(await vk(0.21, 0.04), 'macro', 'macro better');
+  assert.equal(await vk(0, 0.4), 'guide', 'guide better');
+  assert.equal(await vk(0.2, 0.2), 'macro', 'equal: the macro');
+  assert.equal(await vk(0, undefined), 'checking', 'estimate missing');
+  assert.equal(await vk(0, 0.005), 'none');
+  assert.equal(await vk(1, 0.5), 'reliable');
+  // the screen: a hard expert recipe with stubbed estimates
+  await setStats(page, 0, { craftsmanship: 2900, control: 2850, cp: 560, level: 80 });
+  await pickRecipe(page, 'Grade 3 Artisanal Skybuilders\' Goldsmithing Bench', 34415);
+  await page.click('[data-act=solve]');
+  await solved(page);
+  const show = async (g) => { await page.evaluate((g) => { const A = window.__atelier; A.S.result.guideEst = g; A.S.result.guideSeen = false; A.S.result.dismissed = false; A.renderRotation(); }, g); };
+  // deterministic: pin the macro rate to 21% (the brief's figure) through the page's own state, whatever the real simulation gave
+  await page.evaluate(() => { window.__atelier.S.result.v.mc = { hits: 210, n: 1000 }; });
+  const macroPct = 21;
+  await show({ pTarget: macroPct / 100 + 0.1 });
+  assert.ok(await page.locator('.verdict.guide').isVisible());
+  assert.equal(await page.locator('.ribbon-flag').count(), 2);
+  assert.ok((await page.textContent('.verdict.guide')).includes(`${macroPct}%`));
+  await show({ pTarget: 0 });
+  {
+    assert.ok(await page.locator('.verdict.macro').isVisible());
+    assert.equal(await page.locator('.ribbon-flag').count(), 0);
+    assert.equal(await page.locator('text=Not recommended').count(), 0);
+    assert.ok((await page.textContent('.verdict.macro')).includes('best option'));
+    assert.ok((await page.textContent('.verdict.macro')).includes(`${macroPct}%`));
+  }
+  await show(null);
+  assert.ok(await page.locator('text=Checking the guide').isVisible());
+  assert.equal(await page.locator('.ribbon-flag').count(), 0);
   await ctx.close();
 });
