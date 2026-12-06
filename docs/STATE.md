@@ -297,9 +297,19 @@ Last updated: 2026-11-30.
     - Recorded, not asserted by the reviewer: in an unheld race a done toggle flipped back and a list removal went
       through after another tab changed its item; the event order was not established (the held-stale versions of
       both are refused).
-  - **Next steps, in order.** (1) Full checks and `Checks` green at the new head. (2) Ship Request to the owner (the
-    round-4 fixes were checked by Claude only). (3) On `ship`, squash-merge pull request 17 at its head and record it
-    here. (4) Then the Atelier move (A1 to A7).
+  - **Checks green at `398a0f7`** (2026-12-05, 244 of 244, C26b not run). Ship Request sent; the owner chose one more
+    focused Codex round instead (2026-12-06).
+  - **Codex review, round 5, focused (`ASG-20261206-lists-rebuild-review-codex-005`, returned 2026-12-06): PASS,
+    COMPLETE, no findings.** Results at `5af6216` in the private coordination repository. Scope: the three round-4
+    fixes only. Codex reran round 4's reproductions and a nine-case matrix of injected read failures (plus, minus,
+    Have all; once, always, with a queued edit): the player is told, the saved value is kept and shown, no Undo, no
+    loss, doubling or reversal, and a later edit works once reads resume; the crafting-log Create makes one list on a
+    mouse double click and a double Enter, and is released after a refused write; C194 fails three broken copies.
+    The completion verifier (from Continuity's `main`) raised nothing for this assignment. The review covered only
+    the round-4 fixes; earlier rounds' sampled areas stay as recorded above.
+  - **Next steps, in order.** (1) `Checks` green at the head that carries this note. (2) Ship Request to the owner.
+    (3) On `ship`, squash-merge pull request 17 at its head; the shipped record (merge commit, website published)
+    goes into `Recently shipped` with the next pull request. (4) Then the Atelier move (A1 to A7).
 
 ## Next
 
