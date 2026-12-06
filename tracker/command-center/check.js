@@ -12193,6 +12193,108 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       void server;
     });
 
+    // ── C238 and C239 (the Atelier move, T5: A1 and the focus rule on the hosted site; real mouse and keys; 1,440 and 360 px; the page's own atelier/ copy) The Atelier takes what is typed at once (the `input` event writes the state, the form is not rebuilt while typing), and no redraw takes a typed field's focus, caret or text.
+    //    C238 (A1): Craftsmanship, Control and CP typed in a row (a real click then real keys, no wait), then ONE click on Solve: the three fields keep their text, the state and the solve's request carry all three. C239 (the focus rule): while "48" is typed in Control (a) a save from another page arrives (the way AT-F2 does it: the one save is written, the other-page message sent) and (b) a solve finishes: in both the field keeps the focus, the caret (the next key lands after the text) and the text, and the next Solve uses the typed value.
+    //    Each part is seen failing on a broken copy: the page's own built script served through a route with the old behaviour put back (the value taken on `change` and the whole form rebuilt without keepFocus; keepFocus left out; the finishing solve rebuilding the whole form). ──
+    const atelierTyped = (() => {
+      const BROKEN = {
+        a1: [['if (numField(el)) applyTyped(el);', 'if (false) applyTyped(el);'], ['if (cf) { if (!S.invalid[cf.key]) persist(); }', 'if (cf) { var r_ = readNumber(el, cf.lo, cf.hi); if (!r_.msg) { cf.set(r_.v); S.result = null; } persist(); drawCrafter(); renderRotation(); }']],
+        save: [['function keepFocus(pane, render) {', 'function keepFocus(pane, render) { render(); return;']],
+        solve: [[/(guideEst: null, escalation: null[^\n]*\n\s*)refreshCrafter\(\);/, '$1drawCrafter();']]
+      };
+      const open = async (width, broken, seen) => {
+        const c = await context({ serviceWorkers: 'block', viewport: { width, height: 900 } });
+        if (broken) {
+          const patch = async (r) => {
+            const resp = await r.fetch(); let body = await resp.text(), hit = 0;
+            for (const [from, to] of BROKEN[broken]) { const b2 = typeof from === 'string' ? body.replace(from, () => to) : body.replace(from, to); if (b2 !== body) hit++; body = b2; }
+            seen['patched_' + broken] = Math.max(seen['patched_' + broken] || 0, hit);
+            await r.fulfill({ response: resp, body });
+          };
+          await c.ctx.route('**/atelier/', patch); await c.ctx.route('**/atelier/index.html', patch);
+        }
+        const page = await c.ctx.newPage();
+        await page.goto(ROOT5 + 'atelier/');
+        await page.waitForFunction(() => window.__atelier && !document.getElementById('boot'), null, { timeout: 60000 });
+        return Object.assign(c, { page });
+      };
+      const typeInto = async (page, sel, text) => { await page.click(sel); await page.keyboard.press('Control+A'); await page.keyboard.type(text, { delay: 15 }); };
+      const solvedWait = (page) => page.waitForFunction(() => window.__atelier.S.result && !window.__atelier.S.solving, null, { timeout: 300000 });
+      const smallCustom = async (page) => { await page.evaluate(() => { Object.assign(window.__atelier.S.custom, { maxProgress: 3000, maxQuality: 6000 }); }); await page.click('[data-act=mode][data-v=custom]'); const tab = page.locator('.tabs button[data-pane=crafter]'); if (await tab.isVisible()) await tab.click(); };
+      const fieldNow = (page, k) => page.evaluate((s) => { const e = document.querySelector('[data-stat=' + s + ']'); return { v: e.value, on: document.activeElement === e }; }, k);
+      const a1 = async (width, broken, seen) => {
+        const c = await open(width, broken, seen); const page = c.page;
+        await smallCustom(page);
+        await typeInto(page, '[data-stat=craftsmanship]', '5000'); await typeInto(page, '[data-stat=control]', '4900'); await typeInto(page, '[data-stat=cp]', '650');
+        const typed = await page.evaluate(() => ({ s: window.__atelier.S.stats[0], f: ['craftsmanship', 'control', 'cp'].map((k) => document.querySelector('[data-stat=' + k + ']').value) }));
+        await page.click('[data-act=solve]');
+        await page.waitForFunction(() => window.__atelier.S.solving || window.__atelier.S.result, null, { timeout: 10000 }).catch(() => {});
+        await solvedWait(page).catch(() => {});
+        const after = await page.evaluate(() => { const r = window.__atelier.S.result, q = r && r.req && r.req.stats; return { req: q ? [q.craftsmanship, q.control, q.cp] : null, f: ['craftsmanship', 'control', 'cp'].map((k) => document.querySelector('[data-stat=' + k + ']').value) }; });
+        const out = { fields: typed.f, state: [typed.s.craftsmanship, typed.s.control, typed.s.cp], req: after.req, fieldsAfter: after.f, errors: real(c.errors) };
+        await c.ctx.close(); return out;
+      };
+      const a1Ok = (o) => o.fields.join() === '5000,4900,650' && o.state.join() === '5000,4900,650' && o.req && o.req.join() === '5000,4900,650' && o.fieldsAfter.join() === '5000,4900,650' && o.errors.length === 0;
+      const savePart = async (broken, seen) => {
+        const c = await open(1440, broken, seen), page = c.page;
+        await typeInto(page, '[data-stat=control]', '48');
+        await page.waitForFunction(() => window.__atelier.SH.ready && !window.__atelier.SH.timer && window.__atelier.SH.section.chars !== undefined, null, { timeout: 10000 });
+        await page.evaluate(async () => { const A = window.__atelier, sec = JSON.parse(JSON.stringify(A.SH.section)); sec.prefs.guideMs = 321; await window.CC.writeSection('atelier', sec, { rev: A.SH.rev, base: A.SH.base }); new BroadcastChannel('eveniunt-command-center').postMessage({ page: 'another-page', rev: 'x' }); });
+        await page.waitForFunction(() => window.__atelier.S.guideMs === 321, null, { timeout: 10000 }).catch(() => {});
+        await page.waitForTimeout(300);
+        const now = await fieldNow(page, 'control');
+        await page.keyboard.type('0');
+        const out = { now, afterKey: await page.inputValue('[data-stat=control]'), state: await page.evaluate(() => window.__atelier.S.stats[0].control) };
+        await smallCustom(page).catch(() => {}); await page.click('[data-act=solve]').catch(() => {}); await solvedWait(page).catch(() => {});
+        out.req = await page.evaluate(() => { const r = window.__atelier.S.result; return r && r.req && r.req.stats.control; });
+        out.errors = real(c.errors); await c.ctx.close(); return out;
+      };
+      const solvePart = async (broken, seen) => {
+        const c = await open(1440, broken, seen), page = c.page;
+        await page.click('[data-act=job][data-v="7"]');
+        for (const [k, v] of Object.entries({ craftsmanship: 4900, control: 4800, cp: 620, level: 100 })) { await page.fill('[data-stat=' + k + ']', String(v)); await page.dispatchEvent('[data-stat=' + k + ']', 'change'); }
+        if (await page.isChecked('#activejob')) await page.uncheck('#activejob');
+        await page.fill('#q', 'Rarefied Tacos de Carne Asada'); await page.waitForSelector('[data-act=recipe][data-v="35829"]'); await page.click('[data-act=recipe][data-v="35829"]');
+        await page.evaluate(() => { window.__atelier.S.savedCfg.loadFromSaved = false; });
+        await page.click('[data-act=solve]');
+        await typeInto(page, '[data-stat=control]', '49');
+        const running = await page.evaluate(() => !!window.__atelier.S.solving);
+        await page.waitForFunction(() => !window.__atelier.S.solving, null, { timeout: 300000 });
+        const now = await fieldNow(page, 'control');
+        await page.keyboard.type('0');
+        const out = { running, now, afterKey: await page.inputValue('[data-stat=control]') };
+        await page.click('[data-act=solve]'); await solvedWait(page);
+        out.req = await page.evaluate(() => window.__atelier.S.result.req.stats.control);
+        out.errors = real(c.errors); await c.ctx.close(); return out;
+      };
+      return { a1, a1Ok, savePart, solvePart };
+    })();
+    await guard('C238', async () => {
+      const server = await start(PORT5), seen = {}, ck = {};
+      for (const w of [1440, 360]) {
+        const ok = await atelierTyped.a1(w, null, seen), bad = await atelierTyped.a1(w, 'a1', seen); seen['w' + w] = { ok, bad };
+        ck['typedAll' + w] = atelierTyped.a1Ok(ok);
+        ck['typedAll' + w + 'SeenFailing'] = !atelierTyped.a1Ok(bad);
+      }
+      ck.patched = seen.patched_a1 >= 2;
+      record('C238', 'Atelier, A1 on the hosted site (real clicks and keys, 1,440 and 360 px): Craftsmanship, Control and CP typed in a row with no wait, then one click on Solve: the three fields keep their text, the state and the solve\'s request carry 5000, 4900 and 650; seen failing on the page\'s own script with the old behaviour put back (the value taken on change and the whole form rebuilt)',
+        Object.values(ck).every(Boolean), { ck, seen });
+      void server;
+    });
+    await guard('C239', async () => {
+      const server = await start(PORT5), seen = {}, ck = {};
+      const s1 = await atelierTyped.savePart(null, seen), s2 = await atelierTyped.savePart('save', seen); seen.save = [s1, s2];
+      const okS = (o) => o.now.v === '48' && o.now.on === true && o.afterKey === '480' && o.state === 480 && o.req === 480 && o.errors.length === 0;
+      ck.saveArrivesKeepsField = okS(s1); ck.saveArrivesSeenFailing = !okS(s2);
+      const v1 = await atelierTyped.solvePart(null, seen), v2 = await atelierTyped.solvePart('solve', seen); seen.solve = [v1, v2];
+      const okV = (o) => o.running === true && o.now.v === '49' && o.now.on === true && o.afterKey === '490' && o.req === 490 && o.errors.length === 0;
+      ck.solveEndsKeepsField = okV(v1); ck.solveEndsSeenFailing = !okV(v2);
+      ck.patched = seen.patched_save >= 1 && seen.patched_solve >= 1;
+      record('C239', 'Atelier, the focus rule on the hosted site (1,440 px): while "48" is typed in Control a save from another page arrives, and while "49" is typed a solve finishes: in both the field keeps its focus and its text, the next key lands after the text, and the next Solve uses the typed value; each seen failing on the page\'s own script with the old behaviour put back (keepFocus left out; the finishing solve rebuilding the whole form)',
+        Object.values(ck).every(Boolean), { ck, seen });
+      void server;
+    });
+
   } finally {
     await browser.close(); server.close();
   }
