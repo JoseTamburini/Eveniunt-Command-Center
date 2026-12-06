@@ -54,7 +54,7 @@ test('the token block holds the six roles in both modes: a field, a graphic, a t
 const used = new Set();
 for (const r of rules) { if (T.TOKEN_RULES.includes(r.sel)) continue; for (const t of T.usedTokens(r.body)) used.add(t); }
 const theme = new Set(['--paper', '--paper-2', '--paper-3', '--slip', '--ink', '--ink-2', '--ink-3', '--rule', '--grid', '--slab', '--on-slab', '--on-slab-2', '--seal', '--on-seal', '--hi', '--molten', '--shadow', '--scrim', '--on-mid', '--ochre', '--lb-a', '--lb-b', '--lb-c']);
-const NOT_COLOUR = new Set(['--jm', '--p', '--edge', '--f-disp', '--f-kick', '--f-body', '--f-data', '--f-serif', '--r']); // --p is the part of a row typed (0 to 1), a number for the progress line (look v2), not a colour
+const NOT_COLOUR = new Set(['--s1', '--s2', '--s3', '--s4', '--s5', '--s6', '--line-2', '--line-row', '--leader', '--jm', '--p', '--edge', '--f-disp', '--f-kick', '--f-body', '--f-data', '--f-serif', '--r']); // --p is the part of a row typed (0 to 1), a number for the progress line (look v2), not a colour
 
 test('every colour token the rules use is in a role, a pointer, a theme token or a size/face', () => {
   const unknown = [...used].filter((t) => !T.roleOf[t] && !T.POINTERS[t] && !theme.has(t) && !NOT_COLOUR.has(t));
@@ -156,9 +156,9 @@ test('no rule outside the token block holds a colour: only var() of a theme toke
   for (const p of ['var(--ink)', '1px solid var(--rule)', 'var(--lr-craft-fill)', 'transparent', '"red"', 'none', '12px/1.5 var(--f-data)', 'Big Shoulders Display', 'linear-gradient(var(--hi), var(--hi))']) assert.ok(!rawColour(p), p);
 });
 
-test('monospace is for figures only (design rules T2, F4): the data face is named by four rules and no other', () => {
+test('monospace is for figures only (design rules T2, F4): the data face is named by six rules and no other', () => {
   const sel = rules.filter((r) => /var\(--f-data\)/.test(r.body.replace(/--f-[\w-]+\s*:[^;]*;/g, ''))).filter((r) => !T.TOKEN_RULES.includes(r.sel)).map((r) => r.sel).sort();
-  assert.deepEqual(sel, ['.lhead .state .gdv .fig', '.lists-main .stepper .fld input', '.ltab .tn', '.sec-sum', '.stepper .fld b', '.zc'], 'the count in the rail, the figure of a section head, the figure in a stepper (F5: the typed count is in the data face) the row count of a zone head (R3) and the data version in the list head (R6)');
+  assert.deepEqual(sel, ['.lfig .ol-fig', '.lhead .state .gdv .fig', '.lists-main .stepper .fld input', '.ltab .tn', '.prog .fig .ol-fig', '.stepper .fld b', '.zc'], 'the count in the rail, the figure of a section head, the figure in a stepper (F5: the typed count is in the data face) the row count of a zone head (R3) and the data version in the list head (R6)');
   assert.ok(!/(font-family|font):[^;}]*var\(--f-data\)[^;}]*;[^}]*text-transform:\s*uppercase/.test(body), 'no uppercase label in the data face');
 });
 
@@ -166,14 +166,14 @@ test('every role is drawn with a word: the way words, "to get N" and "N of M rea
   const ways = [...js.matchAll(/(\w+): \['(craft|gather|merchant|market)', '([A-Z][a-z]+)'\]/g)].map((m) => [m[2], m[3]]);
   assert.deepEqual(ways.map((w) => w[1]).sort(), ['Gather', 'Market', 'Merchant', 'Trade'], 'a word for each way of getting an item');
   assert.ok(js.includes("var w = craft ? ['craft', 'Craft'] : WAY_WORD[ln.by];"), 'the craft word');
-  // the count blocks of the redesign (B4 wrote this for the old rows): a row's block carries its word in the role, "to get" on short, "of M ready" on ready
-  assert.ok(js.includes("word: outside ? 'not typed' : earn ? 'to earn' : 'to get', wcls: outside || earn ? '' : 'role role-short'"), 'short is "to get N" in a count block');
-  assert.ok(js.includes('<i class="role role-ready">of \' + r.total + \' ready</i>'), 'ready is "N of M ready"');
+  // the blocks as drawn (batch C, U14): a list's row block is one word (Ready, Going or Done), the band says what its figure counts ("rows left to get") and the blocks name their words
+  assert.ok(js.includes("'rows left to get'"), 'the band says what its figure counts');
+  assert.ok(js.includes("ROLE_L = { ready: ['ol-r-back', 'Ready'], going: ['ol-r-out', 'Going'], done: ['ol-r-slab', 'Done'] }"), 'a list row\'s block is one word');
   assert.ok(js.includes("' <span class=\"role role-' + w[0] + '\">' + w[1] + '</span>'"), 'a way word is written inside its role span');
   for (const r of SIX) assert.ok(new RegExp('\\.role-' + r + '\\s*\\{').test(body), '.role-' + r + ' is in lists.css');
   assert.ok(/\.role\s*\{[^}]*border:[^}]*var\(--rt\)/.test(body), 'a role shows its edge as well as its fill');
-  // the tallies, the section heads and the rungs carry their words: "to get", "to craft", the section title, the way's name
-  assert.ok(js.includes('<span>to get</span>') && js.includes('<span>to craft</span>'), 'the tallies say what they count');
+  // the step tabs, the section heads and the rungs carry their words: "to get", "to craft", the section title, the way's name
+  assert.ok(js.includes("' to get · ' + f.craft + ' to craft"), 'the totals on a step tab say what they count');
   assert.ok(/data-label="' \+ esc\(WAY_LABEL\[w\]\)/.test(js), 'a rung names its way');
 });
 
@@ -183,12 +183,12 @@ test('the phone: the rail is a bar fixed to the bottom, the switcher gives way, 
   assert.match(body, /@media \(max-width: 700px\)/);
   assert.ok(/@media \(max-width: 700px\)\s*\{[^@]*\.lists-page \.switcher \{ display: none; \}/.test(body), 'the switcher is hidden on a phone, as in Submersibles');
   assert.ok(/\.lists-tabs \{ position: fixed;[^}]*bottom: 0;[^}]*height: 64px;/.test(body), 'a 64 px bar fixed to the bottom');
-  for (const [sel, min] of [['.ltab', 40], ['.sec-toggle', 40], ['.icon-b', 40], ['.lsheet .lx', 36], ['.lsheet .lfield input', 40], ['.lbtn-o', 40], ['.lists-bar .btn', 40], ['.lines .btn', 40], ['.lists-panel .btn', 40], ['.tick', 40], ['.lists-steps .step-tab', 40]]) {
+  for (const [sel, min] of [['.ltab', 40], ['.ol-chap .sec-toggle', 40], ['.icon-b', 40], ['.lsheet .lx', 36], ['.lsheet .lfield input', 40], ['.lbtn-o', 40], ['.lists-bar .btn', 40], ['.lines .btn', 40], ['.lists-panel .btn', 40], ['.tick', 40], ['.lists-steps .step-tab', 40]]) {
     const all = px(sel, 'min-height').concat(px(sel, 'height')); assert.ok(all.some((v) => v >= min), sel + ' is at least ' + min + ' px');
   }
   assert.ok(px('.lsheet .sfoot .lbtn-p', 'min-height').some((v) => v >= 48), 'a sheet\'s main action is 48 px high on a phone');
   assert.ok(rules.some((r) => /\.lists-form input/.test(r.sel) && /min-height:\s*40px/.test(r.body)), 'fields');
-  assert.ok(!/min-width:\s*(3|4|5|6|7|8|9)\d\dpx/.test(body.replace(/minmax\([^)]*\)/g, '')), 'no fixed minimum width of 300 px or more');
+  assert.ok(!/min-width:\s*(3|4|5|6|7|8|9)\d\dpx/.test(body.replace(/@media[^{]*/g, '').replace(/minmax\([^)]*\)/g, '')), 'no fixed minimum width of 300 px or more');
   assert.ok(!/clip-path[^;]*;[^}]*:focus/.test(body) && !rules.some((r) => /clip-path/.test(r.body) && /(button|input|select|\.lk|\.ltab|\.sec-toggle|\.icon-b|\.lbtn)/.test(r.sel)), 'no clip-path on anything that takes focus');
 });
 
@@ -215,7 +215,8 @@ test('job pictures are drawn in the row\'s ink through a mask, and read at 3:1 a
   assert.ok(r && /background-color:\s*currentColor/.test(r.body) && /color:\s*var\(--ink\)/.test(r.body), 'the glyph takes the ink of the row, not the picture\'s own pale grey');
   const jobs = ['carpenter', 'blacksmith', 'armorer', 'goldsmith', 'leatherworker', 'weaver', 'alchemist', 'culinarian', 'miner', 'botanist', 'fisher'];
   for (const j of jobs) assert.ok(new RegExp('\\.jicon\\[src\\$="' + j + '\\.png"\\]\\s*\\{\\s*--jm:\\s*url\\(classjob/' + j + '\\.png\\)').test(body), j + ' has its mask');
-  assert.ok(/\.job-head \.jicon\s*\{[^}]*color:\s*var\(--on-f\)/.test(body), 'on a job head the glyph takes the text colour of the field');
+  // look B (C6): a job head is a book chapter on the page, not a role field, so its glyph keeps the ink of the page (no rule colours it differently)
+  assert.ok(!rules.some((x) => /\.job-head|\.ol-chap \.jicon/.test(x.sel)), 'no job head on a role field, no rule that recolours the glyph in a chapter');
   const low = [];
   for (const row of THEMES) for (const mode of ['light', 'dark']) {
     const ctx = T.envOf(row, mode), e = ctx.env, where = row[1] + ' ' + mode;
@@ -226,4 +227,13 @@ test('job pictures are drawn in the row\'s ink through a mask, and read at 3:1 a
     }
   }
   assert.deepEqual(low, []);
+});
+
+test('K9 (look B): the state roles are the shared ones; no state block or row is given a kind role', () => {
+  assert.deepEqual(T.STATE.map((r) => r[0]), ['ol-r-back', 'ol-r-out', 'ol-r-idle', 'ol-r-locked', 'ol-r-slab', 'ol-r-bad']);
+  const doc = fs.readFileSync(T.DOC, 'utf8');
+  for (const r of T.STATE) assert.ok(doc.includes('`' + r[0] + '`'), r[0] + ' is in the document');
+  const KIND = /\br-(craft|gather|merchant|market|ready|short)\b/;
+  assert.ok(!js.split('\n').some((l) => /class="ol-sb /.test(l) && KIND.test(l.replace(/role-(craft|gather|merchant|market|ready|short)/g, ''))), 'no ol-sb carries a kind role');
+  assert.ok(!/\.ol-sb[^{]*\.r-(craft|gather|merchant|market|ready|short)|\.(line-row|wanted-row|left-row|craft-row|get-row)[^{]*\{[^}]*--lr-(craft|gather|merchant|market|ready|short)/.test(body), 'no rule paints a row or a block in a kind role');
 });

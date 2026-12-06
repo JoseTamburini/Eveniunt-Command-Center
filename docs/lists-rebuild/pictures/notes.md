@@ -1,0 +1,112 @@
+# Lists rebuild mock-up pictures: notes (work item P6, 2026-12-01)
+
+Made with `node docs/lists-rebuild/tools/make-mock.mjs`, then `node docs/lists-rebuild/tools/shoot.mjs`, then `node docs/lists-rebuild/tools/notes.mjs` (Chromium, deviceScaleFactor 1, viewport only). The pages are `docs/lists-rebuild/mock/*.html`; they load the built site's `fonts.css`, `shared.css`, `one-look.css` and `look.js`, the approved look-B layout of `docs/bourse/mock/bourse-mock.css` and `docs/lists-rebuild/mock/lists-mock.css`. Every page says **Mock-up · example figures** in the header. Item names, recipes, merchants and prices in gil, spots, aetherytes, sources and the fish hookset, tug and bait come from `tracker/data/lists.json` (7.57h1); what you have, market prices, the clock (Eorzea 02:10), countdowns and ages are examples.
+
+**Pictures.** 1,440 x 1,000 in Crystarium Dawnglass light; 360 x 800 and 390 x 844 in Azure Dragoon dark: 11 pages x 3 = 33, and `get-1440-crystarium-dawnglass-light-full.png` (the whole To get page, to show 40 rows then "Show all 48"). A phone picture of an opened row is taken scrolled, as after following a link (the header is not fixed and scrolls away); every figure below was measured before the scroll, at the top of the page.
+
+**How the figures were measured.** C6, C7, C8, T7, K9 and C202 (P3a) come from the look-B meter of check C197 to C202: `shoot.mjs` reads the `lookbMeter` function out of `tracker/command-center/check.js` at run time and runs it on every picture with the Lists selector map (`ledger .bm-lanes`, `row .bm-lane`, `fig .bm-ans`, `lead .bm-mid`, `huge .bm-huge > b`; the pages use the approved Bourse layout classes). `check.js` is not changed and the checks themselves were not run on these pages (they list only the four Bourse pages). A row counts as in view only when wholly between the header and the first fixed bar at the bottom (the tab bar, or a status line). P2 is the tallest closed row; "opened" is the opened row. A2 counts the bordered controls visible at rest in a closed row (buttons and boxes; text links are not counted).
+
+## 1440 px (Crystarium Dawnglass light)
+
+| Picture | C6 chapters: count, shortest head, violations | C7 ledger: rule, leader, violations | C8 band: huge figure, gap under header, smallest block, violations | T7 row figure, violations | P2 row at rest, opened | P3a first row from header, rows in view, violations | A2 controls per row, primaries | K9 violations | P4 rows in view, tallest row |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Your lists (`lists-1440-crystarium-dawnglass-light.png`) | 2, 66 px, 0 | 2px solid, 308 px, 0 | 96 px, 16 px, 134 px, 0 | IBM Plex Mono 600 17px, 0 | 52 px | n/a at 1440 | 1, 1 | 0 | 3, 52 px |
+| To get (`get-1440-crystarium-dawnglass-light.png`) | 5, 66 px, 0 | 2px solid, 263 px, 0 | 96 px, 16 px, 134 px, 0 | IBM Plex Mono 600 17px, 0 | 52 px | n/a at 1440 | 2, 0 | 0 | 11, 52 px |
+| To get after an edit (status line) (`get-edit-1440-crystarium-dawnglass-light.png`) | 5, 66 px, 0 | 2px solid, 263 px, 0 | 96 px, 16 px, 134 px, 0 | IBM Plex Mono 600 17px, 0 | 52 px | n/a at 1440 | 2, 0 | 0 | 6, 52 px |
+| To get, opened merchant row (`get-open-1440-crystarium-dawnglass-light.png`) | 5, 66 px, 0 | 2px solid, 263 px, 0 | 96 px, 16 px, 134 px, 0 | IBM Plex Mono 600 17px, 0 | 52 px, opened 218 px | n/a at 1440 | 2, 0 | 0 | 8, 52 px |
+| To get, opened timed row (`get-timed-1440-crystarium-dawnglass-light.png`) | 5, 66 px, 0 | 2px solid, 263 px, 0 | 96 px, 16 px, 134 px, 0 | IBM Plex Mono 600 17px, 0 | 52 px, opened 215 px | n/a at 1440 | 2, 0 | 0 | 5, 52 px |
+| To get, reduction row (`get-reduction-1440-crystarium-dawnglass-light.png`) | 5, 66 px, 0 | 2px solid, 263 px, 0 | 96 px, 16 px, 134 px, 0 | IBM Plex Mono 600 17px, 0 | 52 px, opened 249 px | n/a at 1440 | 2, 0 | 0 | 4, 52 px |
+| To get, opened fish row (`get-fish-1440-crystarium-dawnglass-light.png`) | 5, 66 px, 0 | 2px solid, 263 px, 0 | 96 px, 16 px, 134 px, 0 | IBM Plex Mono 600 17px, 0 | 52 px, opened 208 px | n/a at 1440 | 2, 0 | 0 | 5, 52 px |
+| To craft (`craft-1440-crystarium-dawnglass-light.png`) | 8, 66 px, 0 | 2px solid, 263 px, 0 | 96 px, 16 px, 134 px, 0 | IBM Plex Mono 600 17px, 0 | 52 px | n/a at 1440 | 2, 0 | 0 | 9, 52 px |
+| To craft, recipe picker (`craft-pick-1440-crystarium-dawnglass-light.png`) | 8, 66 px, 0 | 2px solid, 263 px, 0 | 96 px, 16 px, 134 px, 0 | IBM Plex Mono 600 17px, 0 | 52 px, opened 234 px | n/a at 1440 | 2, 0 | 0 | 1, 52 px |
+| Wanted (`wanted-1440-crystarium-dawnglass-light.png`) | 1, 66 px, 0 | 2px solid, 263 px, 0 | 96 px, 16 px, 134 px, 0 | IBM Plex Mono 600 17px, 0 | 52 px | n/a at 1440 | 2, 0 | 0 | 12, 52 px |
+| Wanted, recipe picker (`wanted-pick-1440-crystarium-dawnglass-light.png`) | 1, 66 px, 0 | 2px solid, 263 px, 0 | 96 px, 16 px, 134 px, 0 | IBM Plex Mono 600 17px, 0 | 52 px, opened 266 px | n/a at 1440 | 2, 0 | 0 | 8, 52 px |
+
+## 360 px (Azure Dragoon dark)
+
+| Picture | C6 chapters: count, shortest head, violations | C7 ledger: rule, leader, violations | C8 band: huge figure, gap under header, smallest block, violations | T7 row figure, violations | P2 row at rest, opened | P3a first row from header, rows in view, violations | A2 controls per row, primaries | K9 violations |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Your lists (`lists-360-azure-dragoon-dark.png`) | 2, 50 px, 0 | 2px solid, 0 px, 0 | 52 px, 2 px, 54 px, 0 | IBM Plex Mono 600 17px, 0 | 64 px | 257 px, 3 in view, 0 | 1, 0 | 0 |
+| To get (`get-360-azure-dragoon-dark.png`) | 5, 50 px, 0 | 2px solid, 0 px, 0 | 52 px, 2 px, 54 px, 0 | IBM Plex Mono 600 17px, 0 | 78 px | 325 px, 3 in view, 1 (**first row starts 325 px under the header**) | 2, 0 | 0 |
+| To get after an edit (status line) (`get-edit-360-azure-dragoon-dark.png`) | 5, 50 px, 0 | 2px solid, 0 px, 0 | 52 px, 2 px, 54 px, 0 | IBM Plex Mono 600 17px, 0 | 78 px | 437 px, 0 in view, 2 (**first row starts 437 px under the header; only 0 rows wholly in view**) | 2, 0 | 0 |
+| To get, opened merchant row (`get-open-360-azure-dragoon-dark.png`) | 5, 50 px, 0 | 2px solid, 0 px, 0 | 52 px, 2 px, 54 px, 0 | IBM Plex Mono 600 17px, 0 | 78 px, opened 333 px | 325 px, 0 in view, 2 (**first row starts 325 px under the header; only 0 rows wholly in view**) | 2, 0 | 0 |
+| To get, opened timed row (`get-timed-360-azure-dragoon-dark.png`) | 5, 50 px, 0 | 2px solid, 0 px, 0 | 52 px, 2 px, 54 px, 0 | IBM Plex Mono 600 17px, 0 | 78 px, opened 344 px | 437 px, 2 in view, 2 (**first row starts 437 px under the header; only 2 rows wholly in view**) | 2, 0 | 0 |
+| To get, reduction row (`get-reduction-360-azure-dragoon-dark.png`) | 5, 50 px, 0 | 2px solid, 0 px, 0 | 52 px, 2 px, 54 px, 0 | IBM Plex Mono 600 17px, 0 | 78 px, opened 320 px | 437 px, 0 in view, 2 (**first row starts 437 px under the header; only 0 rows wholly in view**) | 2, 0 | 0 |
+| To get, opened fish row (`get-fish-360-azure-dragoon-dark.png`) | 5, 50 px, 0 | 2px solid, 0 px, 0 | 52 px, 2 px, 54 px, 0 | IBM Plex Mono 600 17px, 0 | 77 px, opened 309 px | 437 px, 1 in view, 2 (**first row starts 437 px under the header; only 1 rows wholly in view**) | 2, 0 | 0 |
+| To craft (`craft-360-azure-dragoon-dark.png`) | 8, 50 px, 0 | 2px solid, 0 px, 0 | 52 px, 2 px, 54 px, 0 | IBM Plex Mono 600 17px, 0 | 78 px | 266 px, 3 in view, 0 | 2, 0 | 0 |
+| To craft, recipe picker (`craft-pick-360-azure-dragoon-dark.png`) | 8, 50 px, 0 | 2px solid, 0 px, 0 | 52 px, 2 px, 54 px, 0 | IBM Plex Mono 600 17px, 0 | 78 px, opened 231 px | 490 px, 0 in view, 2 (**first row starts 490 px under the header; only 0 rows wholly in view**) | 2, 0 | 0 |
+| Wanted (`wanted-360-azure-dragoon-dark.png`) | 1, 59 px, 0 | 2px solid, 0 px, 0 | 52 px, 2 px, 54 px, 0 | IBM Plex Mono 600 17px, 0 | 64 px | 266 px, 5 in view, 0 | 2, 0 | 0 |
+| Wanted, recipe picker (`wanted-pick-360-azure-dragoon-dark.png`) | 1, 59 px, 0 | 2px solid, 0 px, 0 | 52 px, 2 px, 54 px, 0 | IBM Plex Mono 600 17px, 0 | 64 px, opened 331 px | 266 px, 0 in view, 1 (**only 0 rows wholly in view**) | 2, 0 | 0 |
+
+## 390 px (Azure Dragoon dark)
+
+| Picture | C6 chapters: count, shortest head, violations | C7 ledger: rule, leader, violations | C8 band: huge figure, gap under header, smallest block, violations | T7 row figure, violations | P2 row at rest, opened | P3a first row from header, rows in view, violations | A2 controls per row, primaries | K9 violations |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Your lists (`lists-390-azure-dragoon-dark.png`) | 2, 50 px, 0 | 2px solid, 0 px, 0 | 52 px, 2 px, 54 px, 0 | IBM Plex Mono 600 17px, 0 | 64 px | 257 px, 3 in view, 0 | 1, 0 | 0 |
+| To get (`get-390-azure-dragoon-dark.png`) | 5, 50 px, 0 | 2px solid, 0 px, 0 | 52 px, 2 px, 54 px, 0 | IBM Plex Mono 600 17px, 0 | 78 px | 325 px, 4 in view, 1 (**first row starts 325 px under the header**) | 2, 0 | 0 |
+| To get after an edit (status line) (`get-edit-390-azure-dragoon-dark.png`) | 5, 50 px, 0 | 2px solid, 0 px, 0 | 52 px, 2 px, 54 px, 0 | IBM Plex Mono 600 17px, 0 | 77 px | 437 px, 1 in view, 2 (**first row starts 437 px under the header; only 1 rows wholly in view**) | 2, 0 | 0 |
+| To get, opened merchant row (`get-open-390-azure-dragoon-dark.png`) | 5, 50 px, 0 | 2px solid, 0 px, 0 | 52 px, 2 px, 54 px, 0 | IBM Plex Mono 600 17px, 0 | 78 px, opened 333 px | 325 px, 0 in view, 2 (**first row starts 325 px under the header; only 0 rows wholly in view**) | 2, 0 | 0 |
+| To get, opened timed row (`get-timed-390-azure-dragoon-dark.png`) | 5, 50 px, 0 | 2px solid, 0 px, 0 | 52 px, 2 px, 54 px, 0 | IBM Plex Mono 600 17px, 0 | 77 px, opened 343 px | 437 px, 3 in view, 1 (**first row starts 437 px under the header**) | 2, 0 | 0 |
+| To get, reduction row (`get-reduction-390-azure-dragoon-dark.png`) | 5, 50 px, 0 | 2px solid, 0 px, 0 | 52 px, 2 px, 54 px, 0 | IBM Plex Mono 600 17px, 0 | 77 px, opened 320 px | 437 px, 0 in view, 2 (**first row starts 437 px under the header; only 0 rows wholly in view**) | 2, 0 | 0 |
+| To get, opened fish row (`get-fish-390-azure-dragoon-dark.png`) | 5, 50 px, 0 | 2px solid, 0 px, 0 | 52 px, 2 px, 54 px, 0 | IBM Plex Mono 600 17px, 0 | 77 px, opened 292 px | 437 px, 1 in view, 2 (**first row starts 437 px under the header; only 1 rows wholly in view**) | 2, 0 | 0 |
+| To craft (`craft-390-azure-dragoon-dark.png`) | 8, 50 px, 0 | 2px solid, 0 px, 0 | 52 px, 2 px, 54 px, 0 | IBM Plex Mono 600 17px, 0 | 64 px | 266 px, 4 in view, 0 | 2, 0 | 0 |
+| To craft, recipe picker (`craft-pick-390-azure-dragoon-dark.png`) | 8, 50 px, 0 | 2px solid, 0 px, 0 | 52 px, 2 px, 54 px, 0 | IBM Plex Mono 600 17px, 0 | 64 px, opened 231 px | 490 px, 0 in view, 2 (**first row starts 490 px under the header; only 0 rows wholly in view**) | 2, 0 | 0 |
+| Wanted (`wanted-390-azure-dragoon-dark.png`) | 1, 59 px, 0 | 2px solid, 0 px, 0 | 52 px, 2 px, 54 px, 0 | IBM Plex Mono 600 17px, 0 | 64 px | 266 px, 5 in view, 0 | 2, 0 | 0 |
+| Wanted, recipe picker (`wanted-pick-390-azure-dragoon-dark.png`) | 1, 59 px, 0 | 2px solid, 0 px, 0 | 52 px, 2 px, 54 px, 0 | IBM Plex Mono 600 17px, 0 | 64 px, opened 331 px | 266 px, 1 in view, 1 (**only 1 rows wholly in view**) | 2, 0 | 0 |
+
+Limits: C6 head at least 64 px (44 on a phone), 2 px solid rule; C7 2 px solid ledger, leader at least 24 px from 701 px; C8 huge figure at least 96 px (52 on a phone), band at most 24 px under the header, a block at least 44 px high; T7 data face 600 at 15 to 20 px; P2 at most 96 px at rest and 360 px opened (phone); P3a first row at most 273 px under the header, at least 3 rows in view (phone); A2 at most the primary, the opener and one stepper (Lists: the have box counts as the stepper; on the phone the row itself is the opener); P4 at most 64 px and at least 8 rows in view (1440). Lists on 1440 shows only three rows (three lists exist), so P4's eight rows cannot be reached there.
+
+## Measured at a glance
+
+- Meter over all 33 pictures: C6 0 violations, C7 0, T7 0, K9 0, C8 0, C202 (P3a) 27.
+- P3a is judged on the screens at rest. On those, the only miss is **To get on the phone: the first row starts 325 px under the header (limit 273)**, with 3 rows in view at 360 and 4 at 390 (limit 3); Your lists (257 px), To craft (266 px) and Wanted (266 px) meet it. The 59 px between 266 and 325 is the "Timed now and next" line (two lines on a phone). Every other P3a violation listed below belongs to a state of the page, not a P3a screen: an opened row or a closed chapter head sits above the fold (get-edit, get-open, get-timed, get-reduction, get-fish, craft-pick, wanted-pick).
+- Pictures with a P3a violation: get-360-dark, get-390-dark, get-edit-360-dark, get-edit-390-dark, get-open-360-dark, get-open-390-dark, get-timed-360-dark, get-timed-390-dark, get-reduction-360-dark, get-reduction-390-dark, get-fish-360-dark, get-fish-390-dark, craft-pick-360-dark, craft-pick-390-dark, wanted-pick-360-dark, wanted-pick-390-dark.
+- Phone row at rest: tallest 78 px (limit 96). Phone opened rows: 344 px at most (limit 360).
+- No sideways scroll in any picture: true. No page errors: true. No monospace text without a digit: true.
+
+## Findings the owner or the build item needs
+
+1. **P3a, To get on the phone: 325 px, limit 273 (miss).** The cause is the "Timed now and next" line. Options: keep the line and let To get alone start its first row at about 330 px; or show the line only from 701 px and on the phone as one text link in the "Open now" block; or put it in the answer band's sub line, which the shared stylesheet hides on a phone (shown, it costs about 25 px and still misses by about 25).
+2. **The chapter heads' italic line (the instructions of section 4) is hidden on a phone by the shared stylesheet** (`one-look.css`: `.ol-chap .ol-sub` and `.ol-slab .ol-sl-sub` are `display: none` up to 700 px). The mock-up shows it on the first chapter of each view through `lists-mock.css` (class `lm-instr`), which restyles a shared part (M6); if the owner wants the instruction on the phone, the shared sheet must keep that line on the first chapter. Shown, the first row of To craft and Wanted is at 266 px, inside the limit.
+3. **Zone and seller sub-heads cannot sit between the rows of one ledger under C7** (rows must touch, one dashed line apart; the check fails a row that does not touch the one above). The mock-up sorts Gather by zone and puts the zone in the facts line. Drawn as sub-heads they would need a C7 exception or one ledger per zone.
+4. **Aetheryte coordinates are not in `tracker/data/lists.json`** (`aetherytes` holds names only). The grid draws the spot from real coordinates and the nearest aetheryte's name from the data, but the aetheryte's mark is at an example position, labelled so. Q5 A needs the coordinates added to the data (work item P4 or P11).
+5. **The phone row.** The have figure is the box (56 x 40 px) over "of N"; the row itself is the opener (one transparent button over the name and facts, with a chevron), so a closed row shows two controls: the box and the opener. "Have all" is in the opened row. On 701 px and wider the opener is a 40 px chevron button beside the box. The text links in the facts line ("for Titanium Ingot") are links, not bordered controls.
+6. **What is a drawing.** The plan behind the pages is a small walk of the recipe data in `make-mock.mjs` (merchant first, lowest-level recipe), not the engine; the 46 wanted items are every sixth recipe of levels 50 to 70 plus Darksteel Ingot, Titanium Ingot, Sungilt Aethersand and Paladin's Mighty Levin Arms. Titanium Ingot and Darksteel Ingot are sold by merchants, so the plan buys them; the picker is drawn on Darksteel Nugget (two recipes, Blacksmith and Armorer, only the crystal differs) and "Same ingredients as" on Paladin's Mighty Levin Arms (the two recipes have equal ingredients). Fish and reduction sources are listed without an amount ("not counted", "amount per reduction varies"), never as zero.
+7. **The wording of window length.** "Window length from Teamcraft data" is said once per screen in the mock-up's foot note on the real screens (S5, spec section 4); the pages here do not repeat it per row.
+
+## Bold test, one sentence per picture
+
+- `lists-1440-crystarium-dawnglass-light.png`: still tame: only three list rows exist, so the lower half of the 1440 picture is blank page under the band, the two chapters and the New list seal.
+- `lists-360-azure-dragoon-dark.png`: bold: the 52 px figure, the slab with three state blocks and the 2 px chapter rules fill the first screen.
+- `lists-390-azure-dragoon-dark.png`: bold: the 52 px figure, the slab with three state blocks and the 2 px chapter rules fill the first screen.
+- `get-1440-crystarium-dawnglass-light.png`: bold: 96 px (52 px on the phone) figure, the inverted slab with four state blocks, 2 px chapter rules and a ledger of have boxes; it does not read as a plain list.
+- `get-360-azure-dragoon-dark.png`: bold: 96 px (52 px on the phone) figure, the inverted slab with four state blocks, 2 px chapter rules and a ledger of have boxes; it does not read as a plain list.
+- `get-390-azure-dragoon-dark.png`: bold: 96 px (52 px on the phone) figure, the inverted slab with four state blocks, 2 px chapter rules and a ledger of have boxes; it does not read as a plain list.
+- `get-edit-1440-crystarium-dawnglass-light.png`: bold: the same band and ledger, with the status line saying what followed; the edited row is first, under two closed chapters.
+- `get-edit-360-azure-dragoon-dark.png`: bold: the same band and ledger, with the status line saying what followed; the edited row is first, under two closed chapters.
+- `get-edit-390-azure-dragoon-dark.png`: bold: the same band and ledger, with the status line saying what followed; the edited row is first, under two closed chapters.
+- `get-open-1440-crystarium-dawnglass-light.png`: bold: the opened row is a tinted slab-framed block with a primary and the position on one line; the figure and slab above it are the same as To get.
+- `get-open-360-azure-dragoon-dark.png`: still tame: scrolled to the opened row, so the band and its figure are out of view; the opened row itself is a framed block and the unscrolled top is the To get picture of the same width.
+- `get-open-390-azure-dragoon-dark.png`: still tame: scrolled to the opened row, so the band and its figure are out of view; the opened row itself is a framed block and the unscrolled top is the To get picture of the same width.
+- `get-timed-1440-crystarium-dawnglass-light.png`: bold: the green Open block, the countdown and the Alarm switch under the heaviest line of the page; the drawn grid gives the screen a picture.
+- `get-timed-360-azure-dragoon-dark.png`: still tame: scrolled to the opened row, so the band and its figure are out of view; the opened row itself is a framed block and the unscrolled top is the To get picture of the same width.
+- `get-timed-390-azure-dragoon-dark.png`: still tame: scrolled to the opened row, so the band and its figure are out of view; the opened row itself is a framed block and the unscrolled top is the To get picture of the same width.
+- `get-reduction-1440-crystarium-dawnglass-light.png`: bold: one opened row says reduction counts as gathering and offers the scrip trade as a button; its two fish rows sit right under it.
+- `get-reduction-360-azure-dragoon-dark.png`: still tame: scrolled to the opened row, so the band and its figure are out of view; the opened row itself is a framed block and the unscrolled top is the To get picture of the same width.
+- `get-reduction-390-azure-dragoon-dark.png`: still tame: scrolled to the opened row, so the band and its figure are out of view; the opened row itself is a framed block and the unscrolled top is the To get picture of the same width.
+- `get-fish-1440-crystarium-dawnglass-light.png`: bold: the fish row opens on hookset, bait and the drawn grid; same band and chapters as To get.
+- `get-fish-360-azure-dragoon-dark.png`: still tame: scrolled to the opened row, so the band and its figure are out of view; the opened row itself is a framed block and the unscrolled top is the To get picture of the same width.
+- `get-fish-390-azure-dragoon-dark.png`: still tame: scrolled to the opened row, so the band and its figure are out of view; the opened row itself is a framed block and the unscrolled top is the To get picture of the same width.
+- `craft-1440-crystarium-dawnglass-light.png`: bold: 25 crafts left in 96 px, amber Wait blocks against green Make, chapters numbered in crafting order.
+- `craft-360-azure-dragoon-dark.png`: bold: 25 crafts left in 96 px, amber Wait blocks against green Make, chapters numbered in crafting order.
+- `craft-390-azure-dragoon-dark.png`: bold: 25 crafts left in 96 px, amber Wait blocks against green Make, chapters numbered in crafting order.
+- `craft-pick-1440-crystarium-dawnglass-light.png`: bold: the two recipes are two framed choices, the chosen one in the state frame; the status line names the three rows that followed.
+- `craft-pick-360-azure-dragoon-dark.png`: still tame: scrolled to the opened row, so the band and its figure are out of view; the opened row itself is a framed block and the unscrolled top is the To get picture of the same width.
+- `craft-pick-390-azure-dragoon-dark.png`: still tame: scrolled to the opened row, so the band and its figure are out of view; the opened row itself is a framed block and the unscrolled top is the To get picture of the same width.
+- `wanted-1440-crystarium-dawnglass-light.png`: bold: 46 items wanted in the band and 46 rows in one ledger (40 shown, then Show all 46).
+- `wanted-360-azure-dragoon-dark.png`: bold: 46 items wanted in the band and 46 rows in one ledger (40 shown, then Show all 46).
+- `wanted-390-azure-dragoon-dark.png`: bold: 46 items wanted in the band and 46 rows in one ledger (40 shown, then Show all 46).
+- `wanted-pick-1440-crystarium-dawnglass-light.png`: bold: the picker shows "Same ingredients as" under each of the two recipes of Paladin's Mighty Levin Arms.
+- `wanted-pick-360-azure-dragoon-dark.png`: still tame: scrolled to the opened row, so the band and its figure are out of view; the opened row itself is a framed block and the unscrolled top is the To get picture of the same width.
+- `wanted-pick-390-azure-dragoon-dark.png`: still tame: scrolled to the opened row, so the band and its figure are out of view; the opened row itself is a framed block and the unscrolled top is the To get picture of the same width.
+

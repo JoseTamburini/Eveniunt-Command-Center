@@ -33,6 +33,16 @@ const ROLES = [
   six('ready', 'ready', 'a count at 0, a finished row, "N of M ready"'),
   six('short', 'short', 'something is missing: "to get", Other, Not in your typed stock, a refusal, a destructive link')
 ];
+// K9 (look B, docs/design-rules.md): a row and its state block take one state role of the shared sheet (one-look.css). The six kind roles above stay as a word and an icon
+// (the way stamps, the rail, the sheets) and no longer colour a state block or a row. [class, name, what it stands for in Lists, [tokens]]
+const STATE = [
+  ['ol-r-back', 'green', 'a node open now; a craft that can be made now', ['--back', '--on-back', '--back-s', '--back-bg']],
+  ['ol-r-out', 'blue', 'a node that opens later', ['--out', '--on-out', '--out-s', '--out-bg']],
+  ['ol-r-idle', 'amber', 'a craft waiting for materials; a price an hour old', ['--idle', '--on-idle', '--idle-s', '--idle-bg']],
+  ['ol-r-locked', 'hatched', 'no known way to get the item, or a book not ticked', ['--locked']],
+  ['ol-r-slab', 'ink', 'done, or no state', ['--slab', '--on-slab']],
+  ['ol-r-bad', 'red', 'a failed price fetch', ['--bad', '--on-bad', '--bad-s', '--bad-bg']]
+];
 // the text on any field of the six meaning roles
 const SHARED = R('shared', 'shared', 'meaning', 'the text on any field of the six meaning roles', [['--on-mid', 'on']]);
 const TONE_WORDS = { field: 'a solid ground that carries text', on: 'the text on that field', graphic: 'bands, bars, borders and marks (3:1 on the page colours)', text: 'coloured text (4.5:1 on the page colours)', wash: 'a tint under ink text (7:1)', band: 'a gradient band', shade: 'a shade over anything' };
@@ -162,6 +172,12 @@ function build() {
   out('Pointers (set on an element to the tokens of one role, never a colour of their own, not counted): ' + Object.keys(POINTERS).map((t) => '`' + t + '`').join(', ') + '.');
   out('');
   if (Object.keys(UNUSED).length) { out('Role tokens no rule reads yet: ' + Object.keys(UNUSED).map((t) => '`' + t + '`').join(', ') + '.'); out(''); }
+  out('**State roles (K9, look B).** A row and its state block take one of these roles of the shared sheet `one-look.css`; the six kind roles above (craft, gather, merchant, market, ready, short) stay as a word and an icon and colour no state block and no row.');
+  out('');
+  out('| Class | Colour | Stands for | Tokens |');
+  out('| --- | --- | --- | --- |');
+  STATE.forEach(([c, n, what, toks]) => out('| `' + c + '` | ' + n + ' | ' + what + ' | ' + toks.map((t) => '`' + t + '`').join(', ') + ' |'));
+  out('');
   out('## 2. Every tone, per theme and mode');
   out('');
   out('One table per role: 21 themes in light and dark, a hex value per token, and the hue (OKLCH degrees) of the first field or graphic tone.');
@@ -212,7 +228,7 @@ function build() {
 }
 function hueOfCss(r) { return +/oklch\(\s*[\d.]+\s+[\d.]+\s+([\d.]+)\s*\)/.exec(tokenBlocks().light['--lr-' + r + '-fill'])[1]; }
 
-module.exports = { ROLES, SHARED, SIX, POINTERS, NON_COLOUR, UNUSED, FLOORS, FORMULA, DOC, CSS, TOKEN_RULES, roleOf, usage, pointsAt, usedTokens, cssRules, decls, tokenBlocks, envOf, valueOf, rgbOf, measure, build, hueOfCss };
+module.exports = { STATE, ROLES, SHARED, SIX, POINTERS, NON_COLOUR, UNUSED, FLOORS, FORMULA, DOC, CSS, TOKEN_RULES, roleOf, usage, pointsAt, usedTokens, cssRules, decls, tokenBlocks, envOf, valueOf, rgbOf, measure, build, hueOfCss };
 
 if (require.main === module) {
   const text = build();

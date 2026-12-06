@@ -1,0 +1,170 @@
+/* Lists mock-up, look B: module layout only, on top of docs/bourse/mock/bourse-mock.css (the approved look-B pages' own layout classes). Every class lm-.
+   Colours only through the theme's tokens and the shared role pointers. No radius, no shadow. */
+.lm-norail.bm-layout { grid-template-columns: minmax(0, 1fr); }
+.lm .bm-foot { padding-left: calc(88px + var(--gut)); }
+.lm-norail ~ .bm-foot, .lm-norail + .bm-act ~ .bm-foot { padding-left: var(--gut); }
+
+/* the header's add box (F1 purpose fields: the add search and "Amount to add") */
+.lm-add { display: flex; align-items: flex-end; gap: var(--s3); flex: 1 1 auto; min-width: 0; }
+.lm-add .ol-fld:first-child { flex: 1 1 260px; max-width: 420px; }
+.lm-add .lm-amt { flex: 0 0 120px; }
+.lm-add .ol-btn-2 { height: 40px; min-width: 64px; }
+.lm .ol-tools { align-items: flex-end; }
+
+/* a row: the have box and the need, the opener */
+.lm-row .bm-who { align-content: center; }
+.lm-row .bm-facts { white-space: nowrap; }
+.lm-row .bm-facts a, .lm-drawer a { color: var(--ink); text-decoration: underline 2px var(--seal); text-underline-offset: 3px; font-weight: 700; }
+.lm-row .bm-facts .ol-fig { font-size: 12px; }
+.lm-fig { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; }
+.bm-ans-in { display: inline-flex; align-items: center; gap: 10px; }
+.lm-have { display: inline-flex; align-items: center; gap: 8px; margin: 0; }
+.lm-lab { font: 700 11px/1 var(--f-body); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); }
+.lm-have input { appearance: none; width: 64px; height: 40px; padding: 0 6px; margin: 0; border: 2px solid var(--ink); background: var(--paper); color: var(--ink); text-align: center; border-radius: 0; font: 600 17px/1 var(--f-data); }
+.lm-have input:focus { outline: 2px solid var(--seal); outline-offset: 2px; }
+.lm-of { font: 400 13px/1 var(--f-body); color: var(--ink-2); min-width: 54px; }
+.lm-t-n { display: none; }
+.lm-pick-hint { margin: 2px 0 0; }
+.lm-of .ol-fig { font: 600 17px/1 var(--f-data); color: var(--ink); }
+.lm-fig > small { font: 400 12px/1.3 var(--f-body); color: var(--ink-2); margin-left: 6px; }
+.bm-book .lm-fig .ol-fig, .lm-fig .ol-fig { font: 600 17px/1 var(--f-data); color: var(--ink); }
+.lm-row .bm-acts .bm-more { width: 40px; height: 40px; padding: 0; display: grid; place-items: center; }
+.lm-row .bm-acts .bm-more svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.lm-row .bm-acts .lm-is-open svg { transform: rotate(180deg); }
+.lm-upd { display: inline-block; font: 700 11px/1 var(--f-body); letter-spacing: .1em; text-transform: uppercase; color: var(--s); border: 1px solid var(--g); padding: 2px 5px; margin-left: 8px; vertical-align: 2px; }
+.lm-rc { white-space: nowrap; }
+.lm-row.bm-muted { opacity: .8; }
+.lm-row { min-height: 56px; }
+.lm .bm-lane.lm-row { grid-template-columns: 96px minmax(0, 1.5fr) minmax(24px, .6fr) auto auto; }
+.lm .bm-lane.lm-row > .ol-sb b.ol-w { font-size: 18px; }
+
+/* on the phone the row itself is the opener ("the row itself with a chevron", A2): one button over name and facts, drawn with a chevron; on a computer the 40 px opener stays */
+.lm-open-row { display: none; }
+/* the timed line: the next windows, one line */
+.lm-timed { display: flex; align-items: center; flex-wrap: wrap; gap: 4px var(--s4); margin: 0; padding: 8px 14px; border: 2px solid var(--ink); border-left: 8px solid var(--seal); background: var(--slip); font: 400 14px/1.35 var(--f-body); }
+.lm-timed-lab { font: 700 12px/1.2 var(--f-body); letter-spacing: .1em; text-transform: uppercase; }
+.lm-timed-txt { flex: 1 1 320px; min-width: 0; }
+.lm-timed a { color: var(--ink); font-weight: 700; text-decoration: underline 2px var(--seal); text-underline-offset: 3px; }
+.lm-timed .ol-fig { font-size: 14px; }
+.lm-timed-clk { color: var(--ink-2); font-size: 13px; }
+
+/* show all */
+.lm-showall { display: flex; align-items: center; gap: var(--s4); flex-wrap: wrap; padding-top: var(--s2); }
+
+/* the opened row: a drawer under the row's own line, inside the row */
+.lm .bm-lane.lm-row.lm-opened { max-height: none; overflow: hidden; align-items: center; background: var(--w); box-shadow: inset 0 0 0 2px var(--g); }
+.lm-drawer { grid-column: 1 / -1; padding: 6px var(--s3) var(--s4) 104px; border-top: 1px dashed var(--rule); margin-top: 4px; font: 400 14px/1.4 var(--f-body); color: var(--ink); min-width: 0; }
+.lm-cols { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: var(--s5); align-items: start; }
+.lm-dl { margin: 0; display: grid; gap: 6px; }
+.lm-dl > div { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 0 var(--s3); align-items: center; }
+.lm-dl dt { font: 700 11px/1.4 var(--f-body); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); }
+.lm-dl dd { margin: 0; min-width: 0; }
+.lm-dl .ol-fig { font-size: 13px; }
+.lm-st { color: var(--ink-2); font-size: 13px; }
+.lm-ex { font: 700 11px/1 var(--f-body); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); border: 1px dashed var(--ink-3); padding: 1px 4px; white-space: nowrap; }
+.lm-acts { display: flex; gap: var(--s2); margin-top: var(--s3); flex-wrap: wrap; }
+.lm-acts button { height: 40px; }
+.lm-switch { display: inline-flex; align-items: center; gap: 10px; min-height: 36px; }
+.lm-switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.lm-sw { position: relative; flex: none; width: 44px; height: 24px; border: 2px solid var(--ink); background: var(--paper); }
+.lm-sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; background: var(--ink); }
+.lm-switch input:checked + .lm-sw { background: var(--seal); }
+.lm-switch input:checked + .lm-sw::after { left: 22px; background: var(--on-seal); }
+.lm-switch input:focus-visible + .lm-sw { outline: 2px solid var(--seal); outline-offset: 2px; }
+.lm-h3 { margin: 0 0 6px; font: 600 16px/1.3 var(--f-serif); }
+
+/* position grid */
+.lm-pos { display: flex; gap: var(--s4); align-items: flex-start; }
+.lm-pos-txt { flex: 1 1 auto; }
+.lm-pos-txt .lm-acts { margin-top: var(--s2); }
+.lm-grid { width: 132px; height: 132px; flex: none; background: var(--paper); }
+.lm-grid .gb { fill: var(--slip); stroke: var(--ink); stroke-width: 2; }
+.lm-grid .gl { stroke: var(--rule); stroke-width: 1; stroke-dasharray: 3 3; }
+.lm-grid .gd { stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.lm-grid .ga { fill: var(--paper); stroke: var(--ink); stroke-width: 2.5; }
+.lm-grid .ga2 { fill: var(--ink); }
+.lm-grid .gs { fill: var(--seal); stroke: var(--ink); stroke-width: 2; }
+.lm-pos-txt { font: 400 13px/1.5 var(--f-body); min-width: 0; }
+.lm-pos-k { font: 700 11px/1 var(--f-body); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); margin-right: 4px; }
+
+/* the recipe picker */
+.lm-pick { display: grid; gap: var(--s2); }
+.lm-rc-opt { position: relative; display: grid; grid-template-columns: minmax(150px, .4fr) minmax(0, 1fr); gap: 2px var(--s4); padding: 8px 12px 8px 40px; border: 2px solid var(--ink); background: var(--paper); min-height: 44px; }
+.lm-rc-opt.lm-on { border-color: var(--g); box-shadow: inset 0 0 0 2px var(--g); background: var(--w); }
+.lm-rc-opt input { appearance: none; position: absolute; left: 12px; top: 12px; width: 18px; height: 18px; margin: 0; border: 2px solid var(--ink); border-radius: 50%; background: transparent; }
+.lm-rc-opt input:checked { background: radial-gradient(circle, var(--seal) 0 4px, transparent 5px); }
+.lm-rc-same { grid-column: 2; font: italic 400 14px/1.3 var(--f-serif); color: var(--ink-2); }
+.lm-rc-ing { min-width: 0; }
+
+@media (max-width: 700px) {
+  .lm .bm-foot { padding-left: var(--gut); }
+  .lm-rail { grid-template-columns: repeat(4, 1fr); }
+  .lm-add { flex: 1 1 100%; gap: 8px; }
+  .lm-add .ol-fld:first-child { flex: 1 1 auto; max-width: none; }
+  .lm-add .lm-amt { flex: 0 0 76px; }
+  .lm-add .ol-btn-2 { min-width: 56px; padding: 0 10px; }
+  .lm .ol-tools { align-items: flex-end; row-gap: 2px; padding-bottom: 4px; }
+  .lm .ol-tools .ol-lbl { white-space: normal; }
+  .lm-timed { padding: 6px 10px; border-left-width: 6px; font-size: 13px; }
+  .lm-timed-clk { display: none; }
+  .lm-timed-txt { flex-basis: 100%; }
+  /* the phone's row: state, name and facts, the have figure as a number box over "of N", the opener */
+  .lm .bm-lane.lm-row, .lm .bm-lane.lm-row.bm-thin { grid-template-columns: 56px minmax(0, 1fr) auto 40px; grid-template-rows: auto; align-items: center; gap: 0 8px; min-height: 64px; max-height: 96px; padding: 0 4px 0 0; }
+  .lm .bm-lane.lm-row > .ol-sb { grid-column: 1; grid-row: 1; width: 52px; padding: 0 8px 0 0; min-height: 56px; }
+  .lm .bm-lane.lm-row > .ol-sb b.ol-w { font-size: 15px; }
+  .lm .bm-lane.lm-row > .bm-who { grid-column: 2; grid-row: 1; padding: 4px 0; }
+  .lm .bm-lane.lm-row > .bm-mid { display: none; }
+  .lm .bm-lane.lm-row > .bm-ans { grid-column: 3; grid-row: 1; justify-self: end; padding: 0; text-align: center; flex-direction: column; align-items: stretch; gap: 2px; }
+  .lm .bm-lane.lm-row > .bm-acts { grid-column: 4; grid-row: 1; justify-self: end; }
+  .lm-row .bm-nm { white-space: normal; font-size: 15px; line-height: 1.15; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .lm-row .bm-facts { white-space: normal; font-size: 12px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .lm-have { display: block; }
+  .lm-have .lm-lab { display: none; }
+  .lm-have input { width: 56px; }
+  .lm-of { display: block; text-align: center; font-size: 12px; }
+  .lm-of .ol-fig { font-size: 13px; }
+  .lm .bm-lane.lm-row.lm-opened { max-height: none; grid-template-rows: auto auto; }
+  .lm-drawer { padding: 6px 10px 12px 10px; font-size: 13px; line-height: 1.35; }
+  .lm-cols { grid-template-columns: minmax(0, 1fr); gap: var(--s2); }
+  .lm-dl { gap: 4px; }
+  .lm-dl > div { grid-template-columns: 70px minmax(0, 1fr); gap: 0 6px; }
+  .lm-dl dt { font-size: 10px; letter-spacing: .03em; }
+  .lm-st { font-size: 12px; }
+  .lm-acts { margin-top: 6px; }
+  .lm-pos { gap: 10px; }
+  .lm-grid { width: 96px; height: 96px; }
+  .lm-pos-txt { font-size: 12px; line-height: 1.35; }
+  .lm-rc-opt { grid-template-columns: minmax(0, 1fr); padding: 6px 8px 6px 36px; }
+  .lm-rc-same { grid-column: 1; }
+  .lm .bm-status { bottom: 66px; }
+  .lm-showall .bm-hint { flex: 1 1 100%; }
+}
+@media (max-width: 700px) {
+  .lm .bm-main { padding-bottom: var(--s5); }
+  .lm .ol-chap.lm-instr .ol-sub { display: block; font-size: 12px; line-height: 1.25; }
+  .lm-t-more { display: none; }
+  .lm-t-n { display: inline; }
+  .lm-timed-lab { font-size: 11px; }
+  .lm-pick-hint { display: none; }
+  .lm-h3 { font-size: 14px; margin-bottom: 2px; }
+  .lm-rc-opt { gap: 0; padding: 4px 8px 4px 34px; min-height: 40px; }
+  .lm-rc-opt input { left: 10px; top: 8px; }
+  .lm-rc-ing, .lm-rc-same { font-size: 12px; line-height: 1.3; }
+  .lm-rc-same { font-size: 13px; }
+  .lm-pos-txt .lm-ex { display: none; }
+  .lm-x { display: none; }
+  .lm-row .bm-who { position: relative; padding-left: 8px; padding-right: 22px; }
+  .lm-row:not(.lm-listrow) .lm-open-row { display: block; position: absolute; inset: 0; z-index: 1; margin: 0; padding: 0; border: 0; background: transparent; color: var(--ink); cursor: pointer; }
+  .lm-row .lm-chev-m { position: absolute; right: 0; top: 50%; width: 18px; height: 18px; margin-top: -9px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .lm-row:not(.lm-listrow) > .bm-acts { display: none; }
+  .lm .bm-lane.lm-row:not(.lm-listrow) { grid-template-columns: 52px minmax(0, 1fr) auto; }
+  .lm-row.lm-opened .lm-chev-m { transform: rotate(180deg); }
+  .lm-row .bm-facts a { position: relative; z-index: 2; }
+  .lm-row .bm-facts { -webkit-line-clamp: 3; }
+  .lm-switch { min-height: 28px; }
+  .lm-pos-txt .lm-acts { gap: 6px; flex-wrap: nowrap; }
+  .lm-pos-txt .lm-acts button { padding: 0 8px; font-size: 13px; }
+  .lm-pos-txt .lm-acts .ol-btn-2 { min-height: 40px; }
+  .lm .bm-lane.lm-row { gap: 0 6px; }
+  .lm .bm-lane.lm-row.lm-listrow { grid-template-columns: 52px minmax(0, 1fr) auto auto; }
+}
