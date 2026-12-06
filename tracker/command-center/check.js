@@ -11895,6 +11895,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
     //    (d) two stock boxes of different items have different accessible names holding the item names; (e) two watch entries of one item opening in the same tick give one fired record.
     //    Each is seen failing on a broken copy: the page's own lists.js served with the old code put back (a route that rewrites the one expression). ──
     await guard('C236', async () => {
+      const p11OpenR = async (pg, item) => { for (let t = 0; ; t++) { try { await pg.waitForFunction(() => window.__lists && !window.__lists.state.busy && !window.__lists.state.queue.length, null, { timeout: 1500 }).catch(() => {}); return await p11Open(pg, item); } catch (e) { if (t >= 3 || !/not attached|detached|not stable|Execution context/.test(String(e))) throw e; await pg.waitForTimeout(150); } } }; // re-render between resolve and scroll/click: settle, then retry with a fresh locator
       const server = await start(PORT5), ck = {}, seen = {}, errs = [];
       const idOf = (n) => +Object.keys(LD.items).filter((i) => LD.items[i][0] === n)[0];
       const ORE = idOf('Darksteel Ore'), LEMON = idOf('Sun Lemon'), NUG = idOf('Darksteel Nugget');
@@ -11932,7 +11933,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       const doubleAll = async (vp, broken) => {
         const c = await open(vp, broken), page = c.page;
         await lSeedLists(page, [{ name: 'Mine', charId: 'c1', items: [[ORE, 10]] }]); await p10Open(page, 'Mine'); await lOpenAll(page);
-        const li = await p11Open(page, ORE), btn = li.locator('[data-act=haveall]:visible').first();
+        const li = await p11OpenR(page, ORE), btn = li.locator('[data-act=haveall]:visible').first();
         const n0 = await stockOf(page, 'c1', ORE);
         await btn.dblclick({ delay: 0 }); await lSettle(page); await page.waitForTimeout(250);
         const after = await stockOf(page, 'c1', ORE); await reload(page, 'Mine');
@@ -11967,7 +11968,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       const twoSameTick = async (vp, broken) => {
         const c = await open(vp, broken, base + 14 * HOUR), page = c.page;
         await p10Seed(page, 'Timed', [[timedA, 1]]); await p10Open(page, 'Timed'); await lOpenAll(page); await lSettled(page);
-        const li = await p11Open(page, timedA); await li.locator('.drawer input[data-f=alarm]').check(); await page.waitForTimeout(100);
+        const li = await p11OpenR(page, timedA); await li.locator('.drawer input[data-f=alarm]').check(); await page.waitForTimeout(100);
         const win = () => page.evaluate(([h, m]) => { const w = LISTS.nextWindow(h, m, Date.now()); return { open: w.open, opens: w.open ? null : w.opensAt - Date.now(), shut: w.open ? w.closesAt - Date.now() : 0 }; }, [LD.gather[timedA][0][7], LD.gather[timedA][0][8]]);
         let o = await win(); if (o.open) { await c.page.clock.runFor(o.shut + 20000); await page.waitForTimeout(100); o = await win(); } // its window is shut before the opening is waited for
         if (o.opens === null) { await c.ctx.close(); return { skipped: true }; }
@@ -12077,6 +12078,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
     //    Trade instead, recipe choice and Remove list creates no Undo that reverses the first tab's change; (e) two plus clicks at the same moment (no hold) save 5, ten times.
     //    Each of (a) to (d) is seen failing on a broken copy: the page's own lists.js served with the old doJob put back (a route that rewrites the expressions). ──
     await guard('C237', async () => {
+      const p11OpenR = async (pg, item) => { for (let t = 0; ; t++) { try { await pg.waitForFunction(() => window.__lists && !window.__lists.state.busy && !window.__lists.state.queue.length, null, { timeout: 1500 }).catch(() => {}); return await p11Open(pg, item); } catch (e) { if (t >= 3 || !/not attached|detached|not stable|Execution context/.test(String(e))) throw e; await pg.waitForTimeout(150); } } }; // re-render between resolve and scroll/click: settle, then retry with a fresh locator
       const server = await start(PORT5), ck = {}, seen = {}, errs = [];
       const idOf = (n) => +Object.keys(LD.items).filter((i) => LD.items[i][0] === n)[0];
       const ORE = idOf('Darksteel Ore'), SUNG = idOf('Sungilt Aethersand'), MULTI = 5061, VP = { width: 1440, height: 1000 };
@@ -12096,8 +12098,8 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       };
       const stockOf = (pg) => pg.evaluate(async (i) => { const r = await CC.read(), d = CC.checkDoc(r.raw), h = d.modules.lists && d.modules.lists.have && d.modules.lists.have['c1.' + i]; return h ? h.nq || 0 : 0; }, ORE);
       const hold = (pg, on) => pg.evaluate((o) => window.__lists.hold(o), on);
-      const showOre = async (pg) => { await p8Home(pg); await p10Open(pg, 'Mine'); await lOpenAll(pg); await p11Open(pg, ORE); };
-      const step = async (pg, act) => { const li = await p11Open(pg, ORE); await li.locator('[data-act=' + act + ']:visible').first().click(); await lSettle(pg); };
+      const showOre = async (pg) => { await p8Home(pg); await p10Open(pg, 'Mine'); await lOpenAll(pg); await p11OpenR(pg, ORE); };
+      const step = async (pg, act) => { const li = await p11OpenR(pg, ORE); await li.locator('[data-act=' + act + ']:visible').first().click(); await lSettle(pg); };
       const undo = async (pg) => { const u = pg.locator('[data-act=undo][data-i="0"]'); const n = await u.count(); if (n) { await u.first().click(); await lSettle(pg); } return n; };
       const seedOre = async (c, need) => { await lSeedLists(c.a, [{ name: 'Mine', charId: 'c1', items: [[ORE, need || 100]], have: { [ORE]: 3 } }]); await c.b.evaluate(() => window.__lists.reload()); await lSettle(c.b); await showOre(c.a); await showOre(c.b); };
       // (a) and (b)
@@ -12122,7 +12124,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       const KINDS = {
         done: { spec: [{ name: 'Mine', charId: 'c1', items: [[ORE, 5]] }], show: async (p) => { await showOre(p); await lTab(p, 'wanted'); }, act: async (p) => { await (await lMore(lRow(p, ORE))).locator('[data-act=done]:visible').first().click(); },
           kept: (s) => Object.values(s.targets || {}).some((t) => t.done) },
-        trade: { spec: [{ name: 'Mine', charId: 'c1', items: [[SUNG, 1]] }], show: async (p) => { await p8Home(p); await p10Open(p, 'Mine'); await lOpenAll(p); await p11Open(p, SUNG); }, act: async (p) => { const li = await p11Open(p, SUNG); await li.locator('.drawer [data-act=setway][data-by=trade]').click(); },
+        trade: { spec: [{ name: 'Mine', charId: 'c1', items: [[SUNG, 1]] }], show: async (p) => { await p8Home(p); await p10Open(p, 'Mine'); await lOpenAll(p); await p11OpenR(p, SUNG); }, act: async (p) => { const li = await p11OpenR(p, SUNG); await li.locator('.drawer [data-act=setway][data-by=trade]').click(); },
           kept: (s) => Object.values(s.ways || {}).some((w) => w.by === 'trade') },
         recipe: { spec: [{ name: 'Mine', charId: 'c1', items: [[MULTI, 3]] }], show: async (p) => { await p8Home(p); await p10Open(p, 'Mine'); await lTab(p, 'wanted'); }, act: async (p) => { const r = lRow(p, MULTI); await r.locator('.lrc').first().click(); await p.locator('.lm-pick input[data-f=recipe]').nth(1).check(); },
           kept: (s) => Object.values(s.ways || {}).some((w) => w.recipe) },
@@ -12152,11 +12154,11 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         ck['dup_' + kind + 'SeenFailing'] = d2.first === true && d2.bOffer >= 1 && d2.kept === false;
       }
       // (e) no hold: two plus clicks at the same moment
-      { const c = await open(null); await seedOre(c); const lis = [await p11Open(c.a, ORE), await p11Open(c.b, ORE)], got = []; let ok = true;
+      { const c = await open(null); await seedOre(c); const lis = [await p11OpenR(c.a, ORE), await p11OpenR(c.b, ORE)], got = []; let ok = true;
         for (let t = 0; t < 10; t++) {
           await Promise.all([lis[0].locator('[data-act=plus]:visible').first().click(), lis[1].locator('[data-act=plus]:visible').first().click()]);
           await lSettle(c.a); await lSettle(c.b); const s = await stockOf(c.a); got.push(s); if (s !== 3 + 2 * (t + 1)) ok = false;
-          await p11Open(c.a, ORE); await p11Open(c.b, ORE);
+          await p11OpenR(c.a, ORE); await p11OpenR(c.b, ORE);
         }
         seen.e = got; ck.simultaneous = ok; errs.push(...real(c.errors)); await c.ctx.close(); }
       // (f) a refused plus in a stale tab whose re-read of the save then fails is not dropped silently: with one failing read the refusal note shows and the box shows the saved 4; with every read failing the page says the data could not be reloaded; (g) a second plus queued behind it is not lost silently
@@ -12169,7 +12171,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         await step(c.a, 'plus'); const first = await stockOf(c.a);
         await armRead(c.b, mode === 'always');
         if (mode === 'two') { await c.b.evaluate((i) => { const b = document.querySelector('.get-row[data-item="' + i + '"] [data-act=plus]'); b.click(); b.click(); }, ORE); await lSettle(c.b).catch(() => {}); }
-        else { const li = await p11Open(c.b, ORE); await li.locator('[data-act=plus]:visible').first().click(); await lSettle(c.b).catch(() => {}); }
+        else { const li = await p11OpenR(c.b, ORE); await li.locator('[data-act=plus]:visible').first().click(); await lSettle(c.b).catch(() => {}); }
         await c.b.waitForTimeout(400);
         const out = { first, note: (await lNote(c.b)).slice(0, 200), text: (await bodyText(c.b)).includes('could not be reloaded after a refused save'), undo: await c.b.locator('[data-act=undo][data-i="0"]').count() };
         await disarmRead(c.b); out.saved = await stockOf(c.a);
