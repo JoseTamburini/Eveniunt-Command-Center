@@ -327,6 +327,11 @@ Records in `docs/STATE.md`, any review and the ship decision are the orchestrato
 
 ## 10. Owner questions (not decided here)
 
+**Owner's rulings (2026-12-06): Q1 A, Q2 A, Q3 A, Q4 A** (the recommendations): the food-and-medicine check runs by
+itself on expert recipes only, with a "Try food and medicine" button elsewhere; macro cards with their text visible on
+a computer, rows with Copy on a phone; the three parts in a bottom bar with a fixed Solve bar above it on a phone; an
+out-of-date result stays on screen, marked, and can still be copied.
+
 **Q1. The food-and-medicine check after a solve that falls short.** Today the app quietly runs up to two more full
 solves (about 40 seconds) on every recipe.
 - A. By itself only on expert recipes; on other recipes a button "Try food and medicine". What happens: normal solves
