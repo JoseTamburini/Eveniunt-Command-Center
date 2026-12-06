@@ -167,7 +167,11 @@
       SH.rev = r.rev; SH.chars = doc.chars;
       if (doc.modules.atelier) { SH.base = JSON.parse(JSON.stringify(doc.modules.atelier)); SH.section = doc.modules.atelier; }
       if (JSON.stringify([SH.chars, SH.section]) === before) return;
+      var fa = document.activeElement, ft = fa && numField(fa) && fa.value; // the text in the focused number box
       applySection(SH.section); renderAll(); askOwner();
+      // what the player sees in a box is what Solve uses: the typed text is put back into the state after the merge
+      var na = document.activeElement, nn = na && numField(na);
+      if (nn && ft !== null && ft === na.value) { var rr = readNumber(na, nn.lo, nn.hi); if (rr.msg || rr.v !== undefined && !(S.invalid[nn.key] === undefined && currentOf(na) === rr.v)) applyTyped(na); }
     });
   }
   if (CC) CC.onChange(reloadShared);
@@ -193,7 +197,7 @@
     if (cur === null) SH.section.unassigned = profileFromS(); else SH.section.chars[cur] = profileFromS();
     S.char = cid || null;
     applyProfile(cid ? SH.section.chars[cid] || null : SH.section.unassigned);
-    persist(); S.result = null; renderCrafter(); renderRotation();
+    S.invalid = {}; persist(); S.result = null; renderCrafter(); renderRotation();
   }
   function switcherHtml() {
     if (!SH.chars.length) return '<p class="help crafter-who-help">Set up your characters in the Tracker to keep crafter stats for each of them.</p>';
@@ -216,7 +220,8 @@
       avoidSingleActionMacro: false, introEnabled: false, defaultIntro: true, customIntroFormat: '/mlock' },
     saved: [], history: [], savedCfg: { loadFromSaved: true, op: 'rotation', maxHistory: 50 }, char: null,
     guideMs: 500, condModel: 'teamcraft', mmSecPerStep: 3,
-    pane: 'recipe', solving: null, result: null, guide: null
+    pane: 'recipe', solving: null, result: null, guide: null,
+    invalid: {} // typed values outside their limits, by field key; in memory only, never saved
   };
   (function restore() {
     var d = load();
@@ -466,6 +471,7 @@
   function solveNow(opts) {
     opts = opts || {};
     if (!hasRecipe()) { toast(t('Recipe') + ': ?'); return; }
+    if (blockedField()) { refreshCrafter(); return; } // a typed value is out of range: the note beside it says which
     var req;
     try { req = fullReq(); } catch (e) { toast(e.message); return; }
     if (S.savedCfg.loadFromSaved && !opts.force) {
@@ -476,7 +482,7 @@
     var t0 = performance.now();
     S.solving = { nodes: 0, t0: t0, partial: null };
     S.result = null;
-    renderCrafter(); renderRotation();
+    refreshCrafter(); renderRotation();
     var tick = setInterval(function () { if (S.solving) updateSolveMeta(); }, 100);
     solveAsync(req, function (n) { if (S.solving) S.solving.nodes = n; }, function (acts) { if (S.solving) S.solving.partial = acts; }).then(function (r) {
       clearInterval(tick);
@@ -484,9 +490,9 @@
       var dur = (performance.now() - t0) / 1000;
       S.solving = null;
       if (r.error) {
-        if (r.error === 'Interrupted') { renderCrafter(); renderRotation(); return; }
+        if (r.error === 'Interrupted') { refreshCrafter(); renderRotation(); return; }
         S.result = { error: r.error, req: req };
-        renderCrafter(); renderRotation();
+        refreshCrafter(); renderRotation();
         return;
       }
       addHistory(req, r.actions, dur);
@@ -526,7 +532,7 @@
     var v;
     try { v = evaluate(req, actions); } catch (e) { S.result = { error: e.message, req: req }; renderRotation(); return; }
     S.result = { req: req, actions: actions, duration: dur, fromHistory: fromHistory, v: v, guideEst: null, escalation: null };
-    renderCrafter(); renderRotation();
+    refreshCrafter(); renderRotation();
     if (S.pane !== 'rotation' && window.matchMedia('(max-width: 860px)').matches) { setPane('rotation'); window.scrollTo(0, 0); }
     if (isExpert() && !v.reliable) estimateGuide(S.result);
     if (!v.reliable) escalate(S.result);
@@ -594,7 +600,8 @@
   function paneHead(no, title, extra) {
     return '<div class="pane-head"><span class="no">' + no + '</span><div class="ttl"><h2>' + esc(title) + '</h2><em>' + esc(SUBS[no] || '') + '</em></div><span class="grow"></span>' + (extra || '') + '</div>';
   }
-  function renderRecipe() {
+  function renderRecipe() { keepFocus('#pane-recipe', drawRecipe); }
+  function drawRecipe() {
     var el = $('#pane-recipe');
     var h = paneHead('I', t('Recipe'));
     h += '<div class="pane-body recipe-body"><div class="rc-a">';
@@ -703,7 +710,7 @@
   }
   function customForm() {
     var c = S.custom;
-    var f = function (lbl, k, v) { return '<label class="field"><span class="label">' + esc(lbl) + '</span><input type="number" data-custom="' + k + '" value="' + v + '"></label>'; };
+    var f = function (lbl, k, v) { return '<label class="field"><span class="label">' + esc(lbl) + '</span>' + numInput('custom', k, lbl.replace(/:$/, ''), v) + '</label>'; };
     return '<div class="grid2">' + f(t('Recipe Level:'), 'rlvl', c.rlvl) + f(t('Level:'), 'jobLevel', c.jobLevel) + f(t('Progress'), 'maxProgress', c.maxProgress) +
       f(t('Quality'), 'maxQuality', c.maxQuality) + f(t('Durability'), 'maxDurability', c.maxDurability) + '</div>' +
       '<label class="check"><input type="checkbox" data-custom="expert"' + (c.expert ? ' checked' : '') + '> ' + esc(t('Expert recipe')) + '</label>' +
@@ -738,7 +745,7 @@
           if (!ing.hqable) return;
           h += '<div class="ing"><span>' + esc(clean(ing.name)) + '</span><span class="stepper"><button data-act="hq" data-i="' + i + '" data-d="-1" aria-label="fewer">−</button><span>' + S.hqMat[i] + ' / ' + ing.amount + '</span><button data-act="hq" data-i="' + i + '" data-d="1" aria-label="more">+</button></span></div>';
         });
-      } else h += '<label class="field"><span class="label">' + esc(t('Initial Quality:')) + '</span><input id="iqv" type="number" min="0" value="' + S.iqValue + '"></label>';
+      } else h += '<label class="field"><span class="label">' + esc(t('Initial Quality:')) + '</span><input id="iqv" type="text" inputmode="numeric" autocomplete="off" data-label="Initial quality"' + (S.invalid.iq ? ' aria-invalid="true"' : '') + ' value="' + esc(S.invalid.iq ? S.invalid.iq.text : S.iqValue) + '">' + noteHtml(S.invalid.iq) + '</label>';
       h += '</div>';
     }
     h += '<div class="row"><button class="btn sm ghost" data-act="copy-item">' + esc(t('Copy item name')) + '</button></div></div>';
@@ -758,49 +765,139 @@
   function condNames(flag) { var o = []; for (var b = 0; b < 11; b++) if (flag >> b & 1) o.push(CS.COND_NAMES[b]); return o.join(', '); }
 
   // ── rendering: crafter pane ──────────────────────────────────────────────
-  function renderCrafter() {
+  // Typed numbers: a value outside its limits is shown with a note beside the field and blocks Solve; the saved value stays the
+  // last valid one (S.invalid holds the typed text and the note until the field is fixed).
+  var STAT_LIM = { level: [1, 100], craftsmanship: [1, 9999], control: [1, 9999], cp: [1, 2000] };
+  function readNumber(el, lo, hi) {
+    var s = String(el.value).trim(), name = el.dataset.label || 'The value';
+    if (!/^\d+$/.test(s)) return { msg: 'Type a number from ' + lo + ' to ' + hi };
+    var n = +s;
+    if (n > hi) return { msg: name + ' is at most ' + hi };
+    if (n < lo) return { msg: name + ' is at least ' + lo };
+    return { v: n };
+  }
+  // The solve-feeding number field behind an element: its key, its limits and where its value lives.
+  function numField(el) {
+    var d = el.dataset || {};
+    if (d.stat) return { key: 'stat.' + S.job + '.' + d.stat, lo: STAT_LIM[d.stat][0], hi: STAT_LIM[d.stat][1], set: function (v) { stats()[d.stat] = v; } };
+    if (d.custom && el.type !== 'checkbox') return { key: 'custom.' + d.custom, lo: 0, hi: 65535, set: function (v) { S.custom[d.custom] = v; } };
+    if (el.id === 'targetv') return { key: 'target', lo: 0, hi: 65535, set: function (v) { S.target.value = v; } };
+    if (el.id === 'iqv') return { key: 'iq', lo: 0, hi: 65535, set: function (v) { S.iqValue = v; } };
+    if (d.solver === 'ssh') return { key: 'ssh', lo: 0, hi: 9, set: function (v) { S.solver.ssh = v; } };
+    return null;
+  }
+  function noteHtml(inv) { return '<span class="field-note" role="alert">' + esc(inv ? inv.msg : '') + '</span>'; }
+  function showNote(el, msg) {
+    var lab = el.closest('label') || el.parentNode, n = lab.querySelector('.field-note');
+    if (!n) { n = document.createElement('span'); n.className = 'field-note'; n.setAttribute('role', 'alert'); lab.appendChild(n); }
+    n.textContent = msg || '';
+    if (msg) el.setAttribute('aria-invalid', 'true'); else el.removeAttribute('aria-invalid');
+  }
+  function numInput(attr, k, lbl, cur, extra) {
+    var f = { stat: 'stat.' + S.job + '.', custom: 'custom.' }[attr];
+    var inv = S.invalid[(f || '') + k];
+    return '<input type="text" inputmode="numeric" autocomplete="off" data-' + attr + '="' + k + '" data-label="' + esc(lbl) + '"' + (extra || '') + (inv ? ' aria-invalid="true"' : '') + ' value="' + esc(inv ? inv.text : cur) + '">' + noteHtml(inv);
+  }
+  // Fields that block Solve while their text is out of range (only the ones that feed the solve now).
+  function blockedField() {
+    return Object.keys(S.invalid).some(function (k) {
+      if (k.indexOf('stat.') === 0) return k.split('.')[1] === String(S.job);
+      if (k.indexOf('custom.') === 0) return S.mode === 'custom';
+      if (k === 'target') return S.target.kind === 'custom';
+      if (k === 'iq') return S.iqMode === 'value' && S.mode !== 'custom';
+      return true;
+    });
+  }
+  function setIn(el, h) { if (el && el._h !== h) { el.innerHTML = h; el._h = h; } }
+  // Keeps the caret: if the focused field sits inside the pane, the same field (found by its data key or id) gets back its typed
+  // text, the focus and the caret after the pane is drawn again.
+  function focusSel(a) {
+    var d = a.dataset || {}, tn = a.tagName;
+    if (tn !== 'INPUT' && tn !== 'TEXTAREA' && tn !== 'SELECT') return '';
+    var ks = ['stat', 'custom', 'macro', 'fix', 'solver', 'combo', 'flag'];
+    for (var i = 0; i < ks.length; i++) if (d[ks[i]] !== undefined) return '[data-' + ks[i] + '="' + d[ks[i]] + '"]';
+    return a.id ? '#' + a.id : '';
+  }
+  function keepFocus(pane, render) {
+    var a = document.activeElement, root = $(pane), sel = '', val, s0 = null, s1 = null, text = false;
+    if (root && a && a !== document.body && root.contains(a)) {
+      sel = focusSel(a); text = a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && a.type !== 'checkbox' && a.type !== 'radio');
+      if (sel) { val = a.value; try { s0 = a.selectionStart; s1 = a.selectionEnd; } catch (e) { s0 = null; } }
+    }
+    render();
+    if (!sel) return;
+    var n = (root = $(pane)) && root.querySelector(sel);
+    if (!n || n === document.activeElement) return;
+    if (text && n.value !== val) n.value = val;
+    try { n.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+    if (text && s0 !== null) { try { n.setSelectionRange(s0, s1); } catch (e) { /* number boxes have no caret */ } }
+  }
+  function renderCrafter() { keepFocus('#pane-crafter', drawCrafter); }
+  function targetBoxHtml(maxQ) {
+    if (S.target.kind !== 'custom') return '';
+    var inv = S.invalid.target;
+    return '<label class="field"><input id="targetv" class="inp" type="text" inputmode="numeric" autocomplete="off" data-label="Target quality"' + (inv ? ' aria-invalid="true"' : '') + ' value="' + esc(inv ? inv.text : (S.target.value || maxQ)) + '">' + noteHtml(inv) + '</label>';
+  }
+  function maxQuality() {
+    if (!hasRecipe()) return 0;
+    try { return call('settings', JSON.stringify(baseReq())).maxQuality; } catch (e) { return 0; /* invalid recipe config */ }
+  }
+  function drawCrafter() {
     var el = $('#pane-crafter');
     var st = stats();
-    var eff = effective(st, S.food, S.potion);
     var h = paneHead('II', t('Crafter stats'), '<button class="btn sm ghost" data-act="copy-cfg" title="' + esc(t('🗐 Copy crafter config')) + '">⧉</button><button class="btn sm ghost" data-act="paste-cfg" title="' + esc(t('📋 Paste config here to load')) + '">⇩</button>');
     h += '<div class="pane-body crafter-body"><div class="cf-a">';
     h += switcherHtml();
     h += '<div class="jobs" role="group" aria-label="' + esc(t('Job')) + '">' + JOBS.map(function (j, i) { return '<button data-act="job" data-v="' + i + '" class="' + (i === S.job ? 'on' : '') + '">' + esc(j) + '</button>'; }).join('') + '</div>';
-    var nf = function (lbl, k, min, max) { return '<label class="field"><span class="label">' + esc(lbl) + '</span><input type="number" inputmode="numeric" data-stat="' + k + '" min="' + min + '" max="' + max + '" value="' + st[k] + '"></label>'; };
-    h += '<div class="grid4">' + nf(t('Craftsmanship'), 'craftsmanship', 1, 9999) + nf(t('Control'), 'control', 1, 9999) + nf('CP', 'cp', 1, 2000) + nf(t('Job level'), 'level', 1, 100) + '</div>';
+    var nf = function (lbl, k, name) { return '<label class="field"><span class="label">' + esc(lbl) + '</span>' + numInput('stat', k, name || lbl, st[k]) + '</label>'; };
+    h += '<div class="grid4">' + nf(t('Craftsmanship'), 'craftsmanship') + nf(t('Control'), 'control') + nf('CP', 'cp') + nf(t('Job level'), 'level') + '</div>';
     var ck = function (lbl, k) { return '<label class="check"><input type="checkbox" data-flag="' + k + '"' + (st[k] ? ' checked' : '') + '> ' + esc(lbl) + '</label>'; };
     h += '<div class="row" style="gap:14px">' + ck(t('Manipulation') === 'Manipulation' ? ACTIONS[15].name : t('Manipulation'), 'manipulation') + ck(ACTIONS[24].name, 'heartAndSoul') + ck(ACTIONS[28].name, 'quickInnovation') +
       '<label class="check"><input type="checkbox" id="cosmictool"' + (S.cosmicTool ? ' checked' : '') + '> Cosmic tool (Good ×1.75)</label></div>';
     h += '<div class="row"><button class="btn sm ghost" data-act="copy-all">' + esc(t('Copy to all jobs')) + '</button></div>';
     h += combo('food', t('Food'), MEALS, S.food) + combo('potion', t('Potion'), POTIONS, S.potion);
-    h += '<div class="eff">' + ['Craftsmanship', 'Control', 'CP'].map(function (k, i) {
-      var key = ['craftsmanship', 'control', 'cp'][i];
-      return '<div class="num"><span class="label">' + esc(t(k)) + '</span><b>' + fmt(eff[key]) + '</b><span class="plus">' + (eff.plus[i] ? '+' + eff.plus[i] : '·') + '</span></div>';
-    }).join('') + '</div>';
+    h += '<div class="eff" id="cf-eff"></div>';
     // solver
     h += '</div><div class="cf-b">';
-    h += '<div class="field"><span class="label">' + esc(t('Target quality')) + '</span>';
-    var maxQ = 0, rs = null;
-    if (hasRecipe()) { try { rs = call('settings', JSON.stringify(baseReq())); maxQ = rs.maxQuality; } catch (e) { /* invalid recipe config */ } }
-    h += '<select id="target" class="inp">' + targetOptions(maxQ).map(function (o) { return '<option value="' + o[0] + '"' + (S.target.kind === o[0] ? ' selected' : '') + '>' + esc(o[1]) + (o[0] !== 'custom' ? ' · ' + fmt(o[2]) : '') + '</option>'; }).join('') + '</select>';
-    if (S.target.kind === 'custom') h += '<input id="targetv" class="inp" type="number" min="0" value="' + (S.target.value || maxQ) + '">';
-    h += '</div>';
+    h += '<div class="field"><span class="label">' + esc(t('Target quality')) + '</span><select id="target" class="inp"></select><div id="cf-targetv">' + targetBoxHtml(maxQuality()) + '</div></div>';
     h += '<div class="row" style="gap:14px"><label class="check"><input type="checkbox" data-solver="adversarial"' + (S.solver.adversarial ? ' checked' : '') + '> ' + esc(t('Ensure 100% reliability')) + '</label>' +
       '<label class="check"><input type="checkbox" data-solver="backload"' + (S.solver.backload ? ' checked' : '') + '> ' + esc(t('Backload progress')) + '</label>' +
       '<label class="check"><input type="checkbox" data-solver="mustReach"' + (S.solver.mustReach ? ' checked' : '') + '> ' + esc(t('Solution must reach target quality')) + '</label></div>';
-    if (S.recipe && S.recipe.stellarMission != null || S.solver.ssh) h += '<label class="field"><span class="label">' + esc(ACTIONS[31].name) + '</span><input type="number" min="0" max="9" data-solver="ssh" value="' + S.solver.ssh + '"></label>';
-    if (rs && S.recipe && (eff.craftsmanship < S.recipe.reqCraftsmanship || eff.control < S.recipe.reqControl)) h += '<div style="color:var(--madder);font-size:13px">' + esc(t('Your stats are below the minimum requirement for this recipe.')) + '</div>';
-    var hqs = hqStatus();
-    if (hqs.unset && !S.solving) h += '<button class="hq-nudge" data-act="hq-goto"><span class="gem" aria-hidden="true">HQ</span><span><b>Using HQ materials?</b> This recipe takes them. Set them first; the solve depends on it.</span><span class="go">Set ↗</span></button>';
-    else if (hqs.set && !S.solving) h += '<div class="hq-ok"><span class="gem" aria-hidden="true">HQ</span><span>' + hqs.set + ' HQ material' + (hqs.set > 1 ? 's' : '') + ' included' + (hqs.iq ? ' · starts at ' + fmt(hqs.iq) + ' quality' : '') + '</span></div>';
-    if (S.solving) {
-      h += '<button class="shuttle busy" data-act="cancel">' + esc(t('Cancel')) + '</button><div class="solve-meta" id="solve-meta"></div>';
-    } else {
-      h += '<button class="shuttle" data-act="solve"' + (hasRecipe() ? '' : ' disabled') + '>' + esc(t('Solve')) + ' <span class="key">Ctrl ↵</span></button>';
-      if (isExpert()) h += '<button class="btn" data-act="guide" style="justify-content:center">Skip to the step-by-step guide →</button>';
-    }
-    h += '</div></div>';
+    if (S.recipe && S.recipe.stellarMission != null || S.solver.ssh) h += '<label class="field"><span class="label">' + esc(ACTIONS[31].name) + '</span>' + numInput('solver', 'ssh', ACTIONS[31].name, S.solver.ssh) + '</label>';
+    h += '<div id="cf-warn"></div><div id="cf-solve"></div></div></div>';
     el.innerHTML = h;
+    refreshCrafter();
+  }
+  // The parts of the crafter form that follow from what was typed: boosted stats, target choices, the requirement warning, the HQ
+  // reminder and the Solve block. Each is rewritten only when its text changed, so the field being typed in and a click on Solve
+  // are never replaced.
+  function refreshCrafter() {
+    if (!$('#cf-solve')) return;
+    var st = stats();
+    var eff = effective(st, S.food, S.potion);
+    setIn($('#cf-eff'), ['Craftsmanship', 'Control', 'CP'].map(function (k, i) {
+      var key = ['craftsmanship', 'control', 'cp'][i];
+      return '<div class="num"><span class="label">' + esc(t(k)) + '</span><b>' + fmt(eff[key]) + '</b><span class="plus">' + (eff.plus[i] ? '+' + eff.plus[i] : '·') + '</span></div>';
+    }).join(''));
+    var maxQ = 0, rs = null;
+    if (hasRecipe()) { try { rs = call('settings', JSON.stringify(baseReq())); maxQ = rs.maxQuality; } catch (e) { /* invalid recipe config */ } }
+    setIn($('#target'), targetOptions(maxQ).map(function (o) { return '<option value="' + o[0] + '"' + (S.target.kind === o[0] ? ' selected' : '') + '>' + esc(o[1]) + (o[0] !== 'custom' ? ' · ' + fmt(o[2]) : '') + '</option>'; }).join(''));
+    var w = '';
+    if (rs && S.recipe && (eff.craftsmanship < S.recipe.reqCraftsmanship || eff.control < S.recipe.reqControl)) w += '<div style="color:var(--madder);font-size:13px">' + esc(t('Your stats are below the minimum requirement for this recipe.')) + '</div>';
+    var hqs = hqStatus();
+    if (hqs.unset && !S.solving) w += '<button class="hq-nudge" data-act="hq-goto"><span class="gem" aria-hidden="true">HQ</span><span><b>Using HQ materials?</b> This recipe takes them. Set them first; the solve depends on it.</span><span class="go">Set ↗</span></button>';
+    else if (hqs.set && !S.solving) w += '<div class="hq-ok"><span class="gem" aria-hidden="true">HQ</span><span>' + hqs.set + ' HQ material' + (hqs.set > 1 ? 's' : '') + ' included' + (hqs.iq ? ' · starts at ' + fmt(hqs.iq) + ' quality' : '') + '</span></div>';
+    setIn($('#cf-warn'), w);
+    var b = '';
+    if (S.solving) {
+      b += '<button class="shuttle busy" data-act="cancel">' + esc(t('Cancel')) + '</button><div class="solve-meta" id="solve-meta"></div>';
+    } else {
+      var bad = blockedField();
+      b += '<button class="shuttle" data-act="solve"' + (hasRecipe() && !bad ? '' : ' disabled') + '>' + esc(t('Solve')) + ' <span class="key">Ctrl ↵</span></button>';
+      if (bad) b += '<div class="field-note" role="alert">Fix the marked field first</div>';
+      if (isExpert()) b += '<button class="btn" data-act="guide" style="justify-content:center">Skip to the step-by-step guide →</button>';
+    }
+    setIn($('#cf-solve'), b);
     if (S.solving) updateSolveMeta();
     document.body.classList.toggle('lb-charging', !!S.solving);
   }
@@ -826,7 +923,8 @@
   }
 
   // ── rendering: rotation pane ─────────────────────────────────────────────
-  function renderRotation() {
+  function renderRotation() { keepFocus('#pane-rotation', drawRotation); }
+  function drawRotation() {
     var el = $('#pane-rotation');
     var res = S.result;
     var h = paneHead('III', t('Macro'), res && res.actions ? '<button class="btn sm" data-act="save">★ ' + esc(t('Saved macros')) + '</button>' : '');
@@ -1114,7 +1212,8 @@
     guideThink();
   }
   function guideUndo() { var g = S.guide; if (!g || !g.history.length) return; g.state = g.history.pop().state; guideThink(); }
-  function renderGuide() {
+  function renderGuide() { keepFocus('#guide', drawGuide); }
+  function drawGuide() {
     var g = S.guide, el = $('#guide');
     if (!g) return;
     var s = g.state, st = g.st;
@@ -1140,7 +1239,7 @@
     h += '</div><div style="display:grid;gap:14px"><div class="gauges">' + gauge('progress', t('Progress'), s.progress, st.maxProgress) + gauge('quality', t('Quality'), s.quality, st.maxQuality, g.target) +
       gauge('durability', t('Durability'), s.durability, st.maxDurability) + gauge('cp', 'CP', s.cp, st.maxCp) +
       '<div class="row"><span class="label">Condition</span><span class="orb c' + s.cond + '" style="min-height:0;padding:4px 8px;grid-template-columns:22px auto"><span class="o"></span>' + CS.COND_NAMES[s.cond] + '</span><span class="label">Step ' + s.step + '</span></div>' +
-      '<div class="chips">' + guideBuffs(s) + '</div></div>' +
+      '<div class="chips" data-buffs>' + guideBuffs(s) + '</div></div>' +
       '<details class="drawer"><summary>Correct state</summary><div>' + correctForm(s, st) + '</div></details>' +
       '<details class="drawer"><summary>History · ' + g.history.length + '</summary><div class="hist"><ol>' + g.history.map(function (x) {
         return '<li>' + esc(CS.ACTIONS[x.action].name) + (x.ok === false ? ' <b style="color:var(--madder)">failed</b>' : '') + (x.pg ? ' +' + fmt(x.pg) + 'P' : '') + (x.qg ? ' +' + fmt(x.qg) + 'Q' : '') + ' → ' + CS.COND_NAMES[x.cond] + '</li>';
@@ -1256,7 +1355,7 @@
     document.querySelectorAll('.tabs button').forEach(function (b) { b.classList.toggle('on', b.dataset.pane === p); });
     document.querySelectorAll('.bench > section').forEach(function (s) { s.classList.toggle('on', s.id === 'pane-' + p); });
   }
-  function configChanged() { S.result = null; persist(); renderCrafter(); renderRotation(); }
+  function configChanged() { S.result = null; persist(); refreshCrafter(); renderRotation(); }
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-act]');
     if (!b || b.closest('dialog')) { if (!e.target.closest('.combo')) document.querySelectorAll('.combo-list').forEach(function (l) { l.classList.add('hidden'); }); return; }
@@ -1274,16 +1373,16 @@
         if (box) { box.scrollIntoView({ block: 'center', behavior: 'smooth' }); box.classList.remove('flash'); void box.offsetWidth; box.classList.add('flash'); }
         break;
       }
-      case 'job': S.job = +v; persist(); if (S.activeJobOnly) renderResults(); configChanged(); break;
+      case 'job': S.job = +v; S.result = null; persist(); if (S.activeJobOnly) renderResults(); renderCrafter(); renderRotation(); break;
       case 'copy-all': { var st = stats(); S.stats = S.stats.map(function () { return Object.assign({}, st); }); persist(); toast(t('Copy to all jobs') + ' ✓'); break; }
       case 'copy-cfg': copyText(B.config_to_ron(JSON.stringify({ selected_job: S.job, crafter_stats: S.stats.map(function (x) { return { craftsmanship: x.craftsmanship, control: x.control, cp: x.cp, level: x.level, manipulation: x.manipulation, heart_and_soul: x.heartAndSoul, quick_innovation: x.quickInnovation }; }) }))); break;
       case 'paste-cfg': pasteDialog(); break;
-      case 'clear-food': S.food = null; configChanged(); break;
-      case 'clear-potion': S.potion = null; configChanged(); break;
-      case 'pick-food': S.food = { id: +b.dataset.id, hq: b.dataset.hq === '1' }; configChanged(); break;
-      case 'pick-potion': S.potion = { id: +b.dataset.id, hq: b.dataset.hq === '1' }; configChanged(); break;
+      case 'clear-food': S.food = null; configChanged(); renderCrafter(); break;
+      case 'clear-potion': S.potion = null; configChanged(); renderCrafter(); break;
+      case 'pick-food': S.food = { id: +b.dataset.id, hq: b.dataset.hq === '1' }; configChanged(); renderCrafter(); break;
+      case 'pick-potion': S.potion = { id: +b.dataset.id, hq: b.dataset.hq === '1' }; configChanged(); renderCrafter(); break;
       case 'solve': solveNow(); break;
-      case 'cancel': cancelSolves(); S.solving = null; renderCrafter(); renderRotation(); break;
+      case 'cancel': cancelSolves(); S.solving = null; refreshCrafter(); renderRotation(); break;
       case 'guide': openGuide(); break;
       case 'apply-loadout': applyLoadout(); break;
       case 'save': {
@@ -1314,28 +1413,41 @@
       }
     }
   });
+  // A typed number reaches the state at once; only what follows from it is refreshed, never the field itself.
+  function currentOf(el) { var d = el.dataset || {}; if (d.stat) return stats()[d.stat]; if (d.custom) return S.custom[d.custom]; if (el.id === 'targetv') return S.target.value; if (el.id === 'iqv') return S.iqValue; return S.solver.ssh; }
+  function applyTyped(el) {
+    var nf = numField(el);
+    if (!nf) return;
+    var r = readNumber(el, nf.lo, nf.hi);
+    if (r.msg) { S.invalid[nf.key] = { text: el.value, msg: r.msg }; showNote(el, r.msg); }
+    else { delete S.invalid[nf.key]; showNote(el, ''); nf.set(r.v); S.result = null; scheduleShared(); renderRotation(); }
+    refreshCrafter();
+  }
   var searchTimer = null;
   document.addEventListener('input', function (e) {
     var el = e.target;
     if (el.id === 'q') { S.search = el.value; clearTimeout(searchTimer); searchTimer = setTimeout(renderResults, 90); }
     if (el.dataset.combo) comboOpen(el.dataset.combo, el.value);
+    if (numField(el)) applyTyped(el);
+    else if (el.dataset.macro && el.type !== 'checkbox') {
+      var mk = el.dataset.macro; S.macro[mk] = el.type === 'number' ? clampInt(el.value, 0, 16, 0) : el.value; scheduleShared(); renderRotation();
+    }
   });
   document.addEventListener('focusin', function (e) { if (e.target.dataset && e.target.dataset.combo) { e.target.select(); comboOpen(e.target.dataset.combo, ''); } });
   document.addEventListener('change', function (e) {
     var el = e.target;
     if (el.closest('dialog') || el.closest('#guide')) return;
-    if (el.id === 'activejob') { S.activeJobOnly = el.checked; persist(); renderResults(); }
+    var cf = numField(el);
+    if (cf) { if (!S.invalid[cf.key]) persist(); } // the value was taken on input; this only saves it
+    else if (el.id === 'activejob') { S.activeJobOnly = el.checked; persist(); renderResults(); }
     else if (el.id === 'zone') { S.zone = +el.value; persist(); renderResults(); }
     else if (el.id === 'crafter-char') switchChar(el.value);
-    else if (el.id === 'iqv') { S.iqValue = clampInt(el.value, 0, 65535, 0); configChanged(); }
-    else if (el.dataset.stat) { var lim = { level: [1, 100], craftsmanship: [1, 9999], control: [1, 9999], cp: [1, 2000] }[el.dataset.stat]; stats()[el.dataset.stat] = clampInt(el.value, lim[0], lim[1], stats()[el.dataset.stat]); configChanged(); }
     else if (el.dataset.flag) { stats()[el.dataset.flag] = el.checked; configChanged(); }
     else if (el.id === 'cosmictool') { S.cosmicTool = el.checked; configChanged(); }
-    else if (el.id === 'target') { S.target.kind = el.value; configChanged(); }
-    else if (el.id === 'targetv') { S.target.value = clampInt(el.value, 0, 65535, 0); configChanged(); }
-    else if (el.dataset.solver) { var k = el.dataset.solver; S.solver[k] = k === 'ssh' ? clampInt(el.value, 0, 9, 0) : el.checked; configChanged(); }
-    else if (el.dataset.custom) { var ck = el.dataset.custom; S.custom[ck] = el.type === 'checkbox' ? el.checked : clampInt(el.value, 0, 65535, S.custom[ck]); persist(); renderRecipe(); configChanged(); }
-    else if (el.dataset.macro) { var mk = el.dataset.macro; S.macro[mk] = el.type === 'checkbox' ? el.checked : (el.type === 'number' ? clampInt(el.value, 0, 16, 0) : el.value); persist(); renderRotation(); }
+    else if (el.id === 'target') { S.target.kind = el.value; delete S.invalid.target; $('#cf-targetv').innerHTML = targetBoxHtml(maxQuality()); configChanged(); }
+    else if (el.dataset.solver) { var k = el.dataset.solver; S.solver[k] = el.checked; configChanged(); }
+    else if (el.dataset.custom) { var ck = el.dataset.custom; S.custom[ck] = el.checked; persist(); renderRecipe(); configChanged(); } // the two tick boxes; a ticked override adds fields
+    else if (el.dataset.macro) { var mk = el.dataset.macro; if (el.type === 'checkbox') S.macro[mk] = el.checked; else S.macro[mk] = el.type === 'number' ? clampInt(el.value, 0, 16, 0) : el.value; persist(); if (el.type === 'checkbox') renderRotation(); }
     else if (el.id === 'locale') { S.locale = el.value; persist(); loadLocaleData(); if (S.recipeId) selectRecipe(S.recipeId); renderAll(); }
   });
   document.addEventListener('keydown', function (e) {
@@ -1354,7 +1466,7 @@
       if (btn) { e.preventDefault(); btn.click(); } else toast(CS.COND_NAMES[KEY_CONDS[k]] + ' is not possible here');
     }
   });
-  setInterval(function () { var g = S.guide; if (g && g.mmEndsAt && !g.thinking) { if (g.mmEndsAt <= Date.now()) { g.mmEndsAt = 0; guideThink(); } else renderGuide(); } }, 1000);
+  setInterval(function () { var g = S.guide; if (g && g.mmEndsAt && !g.thinking) { if (g.mmEndsAt <= Date.now()) { g.mmEndsAt = 0; guideThink(); } else setIn($('#guide [data-buffs]'), guideBuffs(g.state)); } }, 1000); // only the Material Miracle chip changes each second
 
   function applyTheme() {
     var root = document.documentElement;

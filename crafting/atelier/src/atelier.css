@@ -117,7 +117,11 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
   width: 100%; background: transparent; border: 0; border-bottom: 1.5px solid var(--ink-3); border-radius: 0;
   padding: 6px 2px; min-height: 36px;
 }
-.field input[type=number] { font: 600 21px/1.1 var(--f-serif); }
+.field input[type=number], .field input[inputmode=numeric] { font: 600 21px/1.1 var(--f-serif); }
+/* the note beside a typed number that is out of range */
+.field-note { font: 600 13px/1.25 var(--f-serif); color: var(--madder); }
+.field-note:empty { display: none; }
+.field input[aria-invalid=true] { border-color: var(--madder); }
 .field input:hover, .inp:hover { border-color: var(--ink); }
 .field input:focus, .inp:focus { outline: none; border-color: var(--seal); background: linear-gradient(transparent 70%, var(--hi) 70%); }
 select.inp, .field select { cursor: pointer; font: 600 15px var(--f-serif); background-color: var(--paper); color: var(--ink); }

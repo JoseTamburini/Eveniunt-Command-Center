@@ -614,3 +614,144 @@ test('theme: Electrope Skyline dark paints the Atelier #070a20', async () => {
   assert.equal(await paperOf(page), '#070a20');
   await ctx.close();
 });
+
+// ── typed fields keep their text (A1, the focus rule, A6) and old stored results still load (D1) ──
+// A history entry and a saved macro exactly as the build before this change wrote them (recipe 35829, job 7, default stats).
+const BASE_HIST = {"id":"hmxcdpj7e","key":"{\"stats\":{\"craftsmanship\":4900,\"control\":4800,\"cp\":620,\"level\":100,\"manipulation\":true,\"heartAndSoul\":false,\"quickInnovation\":false},\"food\":null,\"potion\":null,\"hqIngredients\":[0,0,0,0,0,0],\"adversarial\":false,\"backloadProgress\":false,\"mustReachTarget\":false,\"sshCharges\":0,\"recipeId\":35829,\"targetQuality\":12000}","name":"Rarefied Tacos de Carne Asada","req":{"stats":{"craftsmanship":4900,"control":4800,"cp":620,"level":100,"manipulation":true,"heartAndSoul":false,"quickInnovation":false},"food":null,"potion":null,"hqIngredients":[0,0,0,0,0,0],"adversarial":false,"backloadProgress":false,"mustReachTarget":false,"sshCharges":0,"recipeId":35829,"targetQuality":12000},"actions":[18,21,9,5,19,19,19,14,30,8,9,19,21,8,11,29,6,20,20,20,20],"recipeId":35829,"custom":null,"food":null,"potion":null,"job":7,"stats":{"level":100,"craftsmanship":4900,"control":4800,"cp":620,"manipulation":true,"heartAndSoul":false,"quickInnovation":false},"duration":32.32769999999995,"at":1796594047610};
+const BASE_SAVED = {"id":"smxcdpj9r","key":"{\"stats\":{\"craftsmanship\":4900,\"control\":4800,\"cp\":620,\"level\":100,\"manipulation\":true,\"heartAndSoul\":false,\"quickInnovation\":false},\"food\":null,\"potion\":null,\"hqIngredients\":[0,0,0,0,0,0],\"adversarial\":false,\"backloadProgress\":false,\"mustReachTarget\":false,\"sshCharges\":0,\"recipeId\":35829,\"targetQuality\":12000}","name":"Rarefied Tacos de Carne Asada","req":{"stats":{"craftsmanship":4900,"control":4800,"cp":620,"level":100,"manipulation":true,"heartAndSoul":false,"quickInnovation":false},"food":null,"potion":null,"hqIngredients":[0,0,0,0,0,0],"adversarial":false,"backloadProgress":false,"mustReachTarget":false,"sshCharges":0,"recipeId":35829,"targetQuality":12000},"actions":[18,21,9,5,19,19,19,14,30,8,9,19,21,8,11,29,6,20,20,20,20],"recipeId":35829,"custom":null,"food":null,"potion":null,"job":7,"stats":{"level":100,"craftsmanship":4900,"control":4800,"cp":620,"manipulation":true,"heartAndSoul":false,"quickInnovation":false},"duration":32.32769999999995,"at":1796594047610};
+async function typeInto(page, sel, text) {
+  await page.click(sel); await page.keyboard.press('Control+A'); await page.keyboard.type(text, { delay: 15 });
+}
+// a small custom recipe, so the solves in these tests are quick
+async function smallCustom(page, over) {
+  await page.evaluate((o) => { Object.assign(window.__atelier.S.custom, { maxProgress: 3000, maxQuality: 6000 }, o); }, over || {});
+  await page.click('[data-act=mode][data-v=custom]');
+}
+async function toPane(page, pane) { const tab = page.locator(`.tabs button[data-pane=${pane}]`); if (await tab.isVisible()) await tab.click(); }
+
+for (const width of [1440, 360]) {
+  test(`AT-A1 at ${width}: real clicks and keys into three stat fields in a row, then one Solve click, solve with all three values`, async () => {
+    const { ctx, page, errors } = await open({ context: { viewport: { width, height: 900 } } });
+    await smallCustom(page);
+    await toPane(page, 'crafter');
+    await typeInto(page, '[data-stat=craftsmanship]', '5000');
+    await typeInto(page, '[data-stat=control]', '4900');
+    await typeInto(page, '[data-stat=cp]', '650');
+    const vals = await page.evaluate(() => ({ s: window.__atelier.S.stats[0], f: ['craftsmanship', 'control', 'cp'].map((k) => document.querySelector(`[data-stat=${k}]`).value) }));
+    assert.deepEqual(vals.f, ['5000', '4900', '650']);
+    assert.deepEqual([vals.s.craftsmanship, vals.s.control, vals.s.cp], [5000, 4900, 650]);
+    await page.click('[data-act=solve]'); // one click: it must not be lost to a redraw
+    await solved(page);
+    const req = await page.evaluate(() => window.__atelier.S.result.req.stats);
+    assert.deepEqual([req.craftsmanship, req.control, req.cp], [5000, 4900, 650]);
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  });
+}
+
+test('AT-F1: three Custom recipe fields typed in a row with real keys, then Solve once', async () => {
+  const { ctx, page } = await open();
+  await page.click('[data-act=mode][data-v=custom]');
+  await typeInto(page, '[data-custom=maxProgress]', '3100');
+  await typeInto(page, '[data-custom=maxQuality]', '6100');
+  await typeInto(page, '[data-custom=maxDurability]', '60');
+  assert.deepEqual(await page.evaluate(() => ['maxProgress', 'maxQuality', 'maxDurability'].map((k) => document.querySelector(`[data-custom=${k}]`).value)), ['3100', '6100', '60']);
+  await page.click('[data-act=solve]');
+  await solved(page);
+  const c = await page.evaluate(() => window.__atelier.S.result.req.custom);
+  assert.deepEqual([c.maxProgress, c.maxQuality, c.maxDurability], [3100, 6100, 60]);
+  await ctx.close();
+});
+
+test('AT-F2: a save from another page arriving while "48" is typed in Control leaves the text and the focus', async () => {
+  const { ctx, page } = await open();
+  await typeInto(page, '[data-stat=control]', '48');
+  await page.waitForFunction(() => window.__atelier.SH.ready && !window.__atelier.SH.timer && window.__atelier.SH.section.chars !== undefined, null, { timeout: 10000 });
+  await page.evaluate(async () => { // the other page: it changes a preference in the one save and announces it
+    const A = window.__atelier, sec = JSON.parse(JSON.stringify(A.SH.section)); sec.prefs.guideMs = 321;
+    await window.CC.writeSection('atelier', sec, { rev: A.SH.rev, base: A.SH.base });
+    new BroadcastChannel('eveniunt-command-center').postMessage({ page: 'another-page', rev: 'x' });
+  });
+  await page.waitForFunction(() => window.__atelier.S.guideMs === 321, null, { timeout: 10000 });
+  const now = await page.evaluate(() => ({ v: document.querySelector('[data-stat=control]').value, on: document.activeElement && document.activeElement.dataset.stat }));
+  assert.deepEqual(now, { v: '48', on: 'control' });
+  await page.keyboard.type('0');
+  assert.equal(await page.inputValue('[data-stat=control]'), '480');
+  await ctx.close();
+});
+
+test('AT-F3: text typed into a stat field survives a solve finishing', async () => {
+  const { ctx, page } = await open();
+  await setStats(page, 7, { craftsmanship: 4900, control: 4800, cp: 620, level: 100 });
+  await pickRecipe(page, 'Rarefied Tacos de Carne Asada', 35829);
+  await page.evaluate(() => { window.__atelier.S.savedCfg.loadFromSaved = false; });
+  await page.click('[data-act=solve]');
+  await typeInto(page, '[data-stat=control]', '49');
+  assert.ok(await page.evaluate(() => !!window.__atelier.S.solving), 'the solve is still running while typing');
+  await page.waitForFunction(() => !window.__atelier.S.solving, null, { timeout: 300000 });
+  const now = await page.evaluate(() => ({ v: document.querySelector('[data-stat=control]').value, on: document.activeElement && document.activeElement.dataset.stat }));
+  assert.deepEqual(now, { v: '49', on: 'control' });
+  await page.keyboard.type('0');
+  assert.equal(await page.inputValue('[data-stat=control]'), '490');
+  await ctx.close();
+});
+
+test('AT-A6: an out-of-range number is said, not clamped; it blocks Solve and keeps the last valid value', async () => {
+  const { ctx, page } = await open();
+  await smallCustom(page);
+  await page.click('[data-stat=cp]'); await page.fill('[data-stat=cp]', '650620'); // as pasted: typed key by key, the prefix 650 is itself a valid value
+  const st = () => page.evaluate(() => ({ text: document.querySelector('[data-stat=cp]').value, note: document.querySelector('[data-stat=cp]').closest('label').querySelector('.field-note').textContent,
+    off: document.querySelector('[data-act=solve]').disabled, cp: window.__atelier.S.stats[0].cp, solving: !!window.__atelier.S.solving, result: !!window.__atelier.S.result, bar: document.querySelector('#cf-solve').textContent }));
+  let s = await st();
+  assert.equal(s.text, '650620'); assert.equal(s.note, 'CP is at most 2000'); assert.equal(s.off, true); assert.equal(s.cp, 620);
+  assert.match(s.bar, /Fix the marked field first/);
+  await page.keyboard.press('Control+Enter');
+  await page.waitForTimeout(400);
+  s = await st(); assert.equal(s.solving, false); assert.equal(s.result, false, 'Ctrl+Enter starts nothing');
+  await typeInto(page, '[data-stat=cp]', 'abc');
+  assert.match((await st()).note, /Type a number from 1 to 2000/);
+  await typeInto(page, '[data-stat=cp]', '650');
+  s = await st(); assert.equal(s.note, ''); assert.equal(s.off, false); assert.equal(s.cp, 650);
+  await page.click('[data-act=solve]');
+  await solved(page);
+  assert.equal(await page.evaluate(() => window.__atelier.S.result.req.stats.cp), 650);
+  await ctx.close();
+});
+
+test('AT-D1: a history entry and a saved macro written by the build before this change still load', async () => {
+  const dev = { job: 7, mode: 'recipes', recipeId: 35829, history: [BASE_HIST] };
+  let o = await open({ stored: { [DEV_KEY]: dev } });
+  assert.equal(await o.page.evaluate(() => window.__atelier.S.history.length), 1);
+  await o.page.click('[data-act=solve]');
+  await solved(o.page);
+  assert.equal((await result(o.page)).fromHistory, true, 'the stored entry is found again by its request');
+  await o.ctx.close();
+  o = await open({ stored: { [DEV_KEY]: { job: 7, mode: 'recipes', recipeId: 35829, history: [] }, 'eveniunt-atelier-v1': { saved: [BASE_SAVED], locale: 'en' } } });
+  await o.page.click('summary:has-text("Saved macros")');
+  await o.page.waitForSelector('[data-act=load-saved]', { state: 'visible' });
+  await o.page.click('[data-act=load-saved]');
+  await solved(o.page);
+  const r = await result(o.page);
+  assert.equal(r.fromHistory, true); assert.deepEqual(r.actions, BASE_SAVED.actions);
+  await o.ctx.close();
+});
+
+test('AT-F4: a save from another page changes Control while a new value is typed in it: Solve uses the typed value and the field still shows it', async () => {
+  const { ctx, page } = await open();
+  await smallCustom(page);
+  await typeInto(page, '[data-stat=control]', '4700');
+  await page.waitForFunction(() => window.__atelier.SH.ready && !window.__atelier.SH.timer, null, { timeout: 10000 });
+  await page.evaluate(async () => { // the other page sets Control to a third value in the one save
+    const A = window.__atelier, sec = JSON.parse(JSON.stringify(A.SH.section)); const prof = sec.unassigned || Object.values(sec.chars)[0];
+    prof.stats.j0.control = 4600; sec.prefs.guideMs = 322;
+    await window.CC.writeSection('atelier', sec, { rev: A.SH.rev, base: A.SH.base });
+    new BroadcastChannel('eveniunt-command-center').postMessage({ page: 'another-page', rev: 'y' });
+  });
+  await page.waitForFunction(() => window.__atelier.S.guideMs === 322, null, { timeout: 10000 });
+  assert.equal(await page.inputValue('[data-stat=control]'), '4700');
+  await page.click('[data-act=solve]');
+  await solved(page);
+  assert.equal(await page.evaluate(() => window.__atelier.S.result.req.stats.control), 4700);
+  assert.equal(await page.inputValue('[data-stat=control]'), '4700');
+  await ctx.close();
+});
