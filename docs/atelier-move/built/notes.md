@@ -8,7 +8,7 @@
 
 **Found while shooting and fixed.** The first built picture of Stellar missions had every mission's head line covering the recipe under it (`crafting/atelier/src/atelier.css`: the padding rule that clears the head was written for `.log-h` only). One line added for `.mission-h`; the built copies were rebuilt. The pictures below are of the fixed page.
 
-**Marks.** **I** = intended, with the owner ruling or spec line; **X** = not intended, nothing explained away. I looked at every one of the 49 pairs (the mock-up beside the built picture).
+**Marks.** **I** = intended, with the owner ruling or spec line; **X** = not intended, nothing explained away. I opened every one of the 49 pairs with the Read tool, the mock-up picture and the built picture side by side: 49 of 49 (not a sample). The 1440 pictures of the expert guide and the guide, and all pictures of the guide, expert-macro and Cosmic screens, were opened from the final shoot; the others were opened from the shoot just before the last two one-line fixes (the single flag, "Pick a mission first"), which changed no other picture (only the missions 1440 picture, opened again afterwards).
 
 ## Intended differences
 
@@ -22,7 +22,7 @@
 
 ## Resolved after the first comparison
 
-Each fix has a test in `crafting/atelier/tests/atelier.test.js` (AT-G1 to AT-G10) that fails on the earlier build and passes now; the pictures above were shot again.
+Each fix has a test in `crafting/atelier/tests/atelier.test.js` (AT-G1 to AT-G11) that fails on the earlier build and passes now; the pictures above were shot again.
 
 - **X1** The search label reads "Search recipes" (AT-G1).
 - **X3** Before a recipe is picked, Target quality reads "Pick a recipe first" (AT-G1).
@@ -39,6 +39,10 @@ Each fix has a test in `crafting/atelier/tests/atelier.test.js` (AT-G1 to AT-G10
 - **X22** Verdict wording as the mock-up writes it for the guide, macro, reliable and checking verdicts ("... quality in 1% of 3,000 simulated crafts"), "Start the guide", "Apply food and medicine" (AT-G7).
 - **X23** The guide's current condition button is chosen (`aria-pressed` and the filled look); the line under the guide in the work reads "The guide is open above. Close it to come back here; reopening resumes it." while the guide is open (AT-G8).
 - **X24** A Cosmic craft shows "Tier N of 3 reached" with the tier thresholds and their percentages (AT-G9).
+- **N1** Phone notes take the mock-up's padding (`--s2` above, `--s3` at the sides, 4 px gap) and 17 px title, at 360 and 390 only; a computer keeps the desktop padding (AT-G11, a box measure).
+- **N2** The "Not recommended . shown for comparison" flag is drawn once, above the macro column only (it was above both columns at 1440); the Undo key hint "U" stays where there is a keyboard (it is a real shortcut) and is hidden below 701 px (AT-G11; AT-A4 and the expert guide test now expect one flag). AT-G11 was seen failing on the earlier build (two flags where one was expected).
+- **N3** The blocked-Solve note reads "Fix the marked field first." (AT-G11 and AT-A6).
+- **N25** With Stellar missions open, Target quality reads "Pick a mission first" (AT-G11); missions 1440 shot again.
 
 Also changed, because the fixes needed it: a row's click now goes through the group head that lies over its top margin (a one-result list had its only row covered); `docs/atelier-move/tools/shoot-built.mjs` clicks the Cosmic recipe plainly, since the mission head no longer covers the row.
 
@@ -54,14 +58,27 @@ Nothing is removed in any of these; each is existing behaviour or a feature, lef
 - **X19** The phone's Solving bar shows the node count and seconds beside Cancel; the mock-up shows a full-width Cancel only. The count is existing information (it now appears only once it is above 0, X9).
 - **X8** (the HQ part) The recipe card keeps its "HQ materials / Custom" switch, which the mock-up does not draw: it is how a player sets a plain starting quality instead of counting HQ materials (`crafting/atelier/PLAN.md`), so removing it would remove a feature.
 
-## New differences seen after the fixes
+## Differences seen after the fixes (none is intended; none is explained away)
 
-- **N1** Phone notes: the mock-up also tightens the note's padding and sets its title at 17 px; the app keeps its desktop padding and 19 px (stale, short, expert-guide, expert-macro at 360 and 390).
-- **N2** The guide screen: the Undo button keeps its key hint "U" where the mock-up has none, and the "Not recommended . shown for comparison" flag is drawn above both the graph column and the macro column at 1440 where the mock-up draws it above the macro column only (guide, expert-guide at 1440).
-- **N3** The note beside a blocked Solve says "Fix the marked field first" where the mock-up ends it with a full stop (picked, picked-crafter).
 - **N4** The class letter in a mission's head line keeps its box ("Class [D]"): the class-order test and checks read that badge; the mock-up writes the letter plain (missions).
 - **N5** Rotation strip: the thread rows are 28 px tall and the label column 112 px, where the mock-up's rows are 18 px and its column 92 px, so that two-word labels wrap whole (every 1440 picture with a strip).
 - **N6** Words the mock-up does not draw: the "Show all" button reads "Show less" once opened; a Cosmic craft below the first tier says "No Cosmic tier reached"; the guide-recommended, out-of-reach and "Short of the target" notes keep their earlier wording (only the guide, macro, reliable and checking verdicts have a mock-up sentence).
+- **N7** List rows: the mock-up's level numerals are italic and its rows 36 px with the recipe name nearer the left; the app's numerals are upright and its rows 30 px. The mock-up's group head ("Lv 1-5", "All jobs") sits at the box's left edge; the app's is indented a little. At "Expert" rows the badge sits right of the name in the mock-up and under it in the app (solving 1440). Seen wherever a recipe list is in view.
+- **N8** The paste sheet's text box is 9 px taller than the mock-up's (150 to 277 against 150 to 268) at 1440, 360 and 390; the Load row sits 9 px lower.
+- **N9** The Custom recipe section head carries no "Your own numbers" at its right, which the mock-up draws.
+- **N10** A mission group head's planet name ("Sinus Ardorum") is italic and faint in the app; the mock-up sets it upright.
+- **N11** The out-of-range note under CP ("CP is at most 2000") is drawn in red in the app; the mock-up draws it in the body colour, bold.
+- **N12** Phone Crafter part (picked-crafter): the page lands in a different place from the mock-up's; at 360 the third checkbox ("Solution must reach target quality") is not in view and the HQ block is hidden under the toast.
+- **N13** Recipe card, "Conditions": the mock-up writes the list right-aligned on the same line; the app writes it left-aligned under the label in smaller grey type (solving 1440).
+- **N14** The rotation strip's row label reads "ACTIONS" in the app and "ACTION" in the mock-up (every 1440 picture with a strip).
+- **N15** The chart draws a dot at each plotted step, and its 100% / 50% / 0 labels sit in a gutter at the left, where the mock-up draws neither dots nor a gutter (every 1440 picture with the chart).
+- **N16** "Elapsed time: 32.00s" has no space before the s; the mock-up writes "31.76 s" (the app's text comes from the solver's translation string and was not changed here).
+- **N17** At 1440 the "Split on . Delay on ..." summary sits to the right of the Macro options button with "Save this macro" below it; the mock-up draws it as one line under the button.
+- **N18** Phone saved list: the SAVED / PAST tag starts left of the list box and its slanted edge covers the first letters of the recipe name ("arefied"); the mock-up's tag does not cover the name.
+- **N19** The guide's condition buttons are 4 to 6 px wider each than the mock-up's (the key hint sits further from the label); the guide sheet therefore wraps differently.
+- **N20** Phone expert-macro: the mock-up draws the two macro cards between the "Best option here" and "Food fixes it" notes; the app draws both notes, then the cards.
+- **N21** Expert-guide at 390: the folded note breaks one word earlier ("1% of" then "3,000 simulated ..."), so its three lines end at a different word.
+- **N23** Phone bottom bar: the mock-up marks the current tab with a thin accent line on its left edge as well as the filled tile; the app has the filled tile only (every phone picture with the bar).
 
 ## Pictures
 
@@ -70,100 +87,100 @@ Each line: the picture, its bold-test sentence (what stands out first at a glanc
 
 ### Start: no recipe
 
-- `start-1440-crystarium-dawnglass-light.png`: **The dark band with the 1,588 recipes figure and the hatched "No recipe" block stands out first, then the crafting-log list under it.** Differences: I1, I2, X2.
-- `start-360-azure-dragoon-dark.png`: **The one-line band (title, 1,588, "No recipe") stands out first, with the Search field and the list right under it.** Differences: I1, I3, X2.
-- `start-390-azure-dragoon-dark.png`: **The one-line band (title, 1,588, "No recipe") stands out first, with the Search field and the list right under it.** Differences: I1, I3, X2.
+- `start-1440-crystarium-dawnglass-light.png`: **The dark band with the 1,588 recipes figure and the hatched "No recipe" block stands out first, then the crafting-log list under it.** Differences: I1, I2, X2, N7.
+- `start-360-azure-dragoon-dark.png`: **The one-line band (title, 1,588, "No recipe") stands out first, with the Search field and the list right under it.** Differences: I1, I3, X2, N7, N23.
+- `start-390-azure-dragoon-dark.png`: **The one-line band (title, 1,588, "No recipe") stands out first, with the Search field and the list right under it.** Differences: I1, I3, X2, N7, N23.
 
 ### Atelier settings sheet
 
-- `sheets-1440-crystarium-dawnglass-light.png`: **The sheet's large "Settings" title and the Mode tiles stand out first.** Differences: I1, I5.
+- `sheets-1440-crystarium-dawnglass-light.png`: **The sheet's large "Settings" title and the Mode tiles stand out first.** Differences: I1, I5, N7.
 - `sheets-360-azure-dragoon-dark.png`: **The large "Settings" title and the Mode tiles stand out first.** Differences: I5.
 - `sheets-390-azure-dragoon-dark.png`: **The large "Settings" title and the Mode tiles stand out first.** Differences: I5.
 
 ### Paste a config sheet
 
-- `paste-1440-crystarium-dawnglass-light.png`: **The big "Paste a config" title and the framed text box stand out first.** Differences: I1.
-- `paste-360-azure-dragoon-dark.png`: **The big title and the framed text box stand out first.** Differences: none.
-- `paste-390-azure-dragoon-dark.png`: **The big title and the framed text box stand out first.** Differences: none.
+- `paste-1440-crystarium-dawnglass-light.png`: **The big "Paste a config" title and the framed text box stand out first.** Differences: I1, N7, N8.
+- `paste-360-azure-dragoon-dark.png`: **The big title and the framed text box stand out first.** Differences: N8.
+- `paste-390-azure-dragoon-dark.png`: **The big title and the framed text box stand out first.** Differences: N8.
 
 ### Stellar missions
 
-- `missions-1440-crystarium-dawnglass-light.png`: **The dark band reading "Stellar missions" with 198 stands out first, then the boxed class letters in the list.** Differences: I1, X2, X5, X16, N4.
-- `missions-360-azure-dragoon-dark.png`: **The one-line band "Stellar missions 198" stands out first, then the boxed class letters.** Differences: I3, X5, X16, N4.
-- `missions-390-azure-dragoon-dark.png`: **The one-line band "Stellar missions 198" stands out first, then the boxed class letters.** Differences: I3, X5, X16, N4.
+- `missions-1440-crystarium-dawnglass-light.png`: **The dark band reading "Stellar missions" with 198 stands out first, then the boxed class letters in the list.** Differences: I1, X2, X5, X16, N4, N7, N10.
+- `missions-360-azure-dragoon-dark.png`: **The one-line band "Stellar missions 198" stands out first, then the boxed class letters.** Differences: I3, X5, X16, N4, N7, N10, N23.
+- `missions-390-azure-dragoon-dark.png`: **The one-line band "Stellar missions 198" stands out first, then the boxed class letters.** Differences: I3, X5, X16, N4, N7, N10, N23.
 
 ### Custom recipe
 
-- `custom-1440-crystarium-dawnglass-light.png`: **The band's 12,000 "quality to reach" and the hatched "Not solved" block stand out first.** Differences: I1, X2.
-- `custom-360-azure-dragoon-dark.png`: **The band's 12,000 and the "Not solved" block stand out first, with the Solve bar at the bottom.** Differences: I2b, X2.
-- `custom-390-azure-dragoon-dark.png`: **The band's 12,000 and the "Not solved" block stand out first, with the Solve bar at the bottom.** Differences: I2b, X2.
+- `custom-1440-crystarium-dawnglass-light.png`: **The band's 12,000 "quality to reach" and the hatched "Not solved" block stand out first.** Differences: I1, X2, N9.
+- `custom-360-azure-dragoon-dark.png`: **The band's 12,000 and the "Not solved" block stand out first, with the Solve bar at the bottom.** Differences: I2b, X2, N9, N23.
+- `custom-390-azure-dragoon-dark.png`: **The band's 12,000 and the "Not solved" block stand out first, with the Solve bar at the bottom.** Differences: I2b, X2, N9, N23.
 
 ### Recipe picked, found by a search across jobs
 
-- `picked-1440-crystarium-dawnglass-light.png`: **The band's 12,000 with "Not solved" stands out first; the pink out-of-range note under CP is the next thing the eye finds.** Differences: I1, I2, X2, X7, I6, X8, X18, N3.
-- `picked-360-azure-dragoon-dark.png`: **The band's 12,000 stands out first, with the fixed Solve bar below the list.** Differences: I2, X7, X18, N3.
-- `picked-390-azure-dragoon-dark.png`: **The band's 12,000 stands out first, with the fixed Solve bar below the list.** Differences: I2, X7, X18, N3.
+- `picked-1440-crystarium-dawnglass-light.png`: **The band's 12,000 with "Not solved" stands out first; the red "CP is at most 2000" note under the CP field is the next thing the eye finds.** Differences: I1, I2, X2, X7, I6, X8, X18, N7, N11.
+- `picked-360-azure-dragoon-dark.png`: **The band's 12,000 stands out first, with the fixed Solve bar below the list.** Differences: I2, X7, X18, N7, N23.
+- `picked-390-azure-dragoon-dark.png`: **The band's 12,000 stands out first, with the fixed Solve bar below the list.** Differences: I2, X7, X18, N7, N23.
 
 ### Same, the phone's Crafter part
 
-- `picked-crafter-360-azure-dragoon-dark.png`: **The red "CP is at most 2000" note under the CP field stands out first, then the fixed Solve bar.** Differences: X2, X7, X8, X18, N3.
-- `picked-crafter-390-azure-dragoon-dark.png`: **The red "CP is at most 2000" note under the CP field stands out first, then the fixed Solve bar.** Differences: X2, X7, X8, X18, N3.
+- `picked-crafter-360-azure-dragoon-dark.png`: **The red "CP is at most 2000" note under the CP field stands out first, then the fixed Solve bar.** Differences: X2, X7, X8, X18, N11, N12, N23.
+- `picked-crafter-390-azure-dragoon-dark.png`: **The red "CP is at most 2000" note under the CP field stands out first, then the fixed Solve bar.** Differences: X2, X7, X8, X18, N11, N12, N23.
 
 ### Solving
 
-- `solving-1440-crystarium-dawnglass-light.png`: **The blue "Solving" block in the band stands out first, then the 15,656 figure.** Differences: I1, I2, X19.
-- `solving-360-azure-dragoon-dark.png`: **The blue "Solving" block in the band stands out first; the fixed bar now holds Cancel with the node count.** Differences: I2, X19.
-- `solving-390-azure-dragoon-dark.png`: **The blue "Solving" block in the band stands out first; the fixed bar now holds Cancel with the node count.** Differences: I2, X19.
+- `solving-1440-crystarium-dawnglass-light.png`: **The blue "Solving" block in the band stands out first, then the 15,656 figure.** Differences: I1, I2, X19, N7, N13.
+- `solving-360-azure-dragoon-dark.png`: **The blue "Solving" block in the band stands out first; the fixed bar now holds Cancel with the node count.** Differences: I2, X19, N23.
+- `solving-390-azure-dragoon-dark.png`: **The blue "Solving" block in the band stands out first; the fixed bar now holds Cancel with the node count.** Differences: I2, X19, N23.
 
 ### Solved, reached
 
-- `solved-1440-crystarium-dawnglass-light.png`: **The green "Reached" tag at the head of the work and the two Copy buttons stand out first.** Differences: I1, I2, N5.
-- `solved-360-azure-dragoon-dark.png`: **The big "T3" in the band and the green "Reached" tag stand out first, with the Copy buttons on the first card in view.** Differences: I2, I4.
-- `solved-390-azure-dragoon-dark.png`: **The big "T3" in the band and the green "Reached" tag stand out first, with the Copy buttons on the first card in view.** Differences: I2, I4.
+- `solved-1440-crystarium-dawnglass-light.png`: **The green "Reached" tag at the head of the work and the two Copy buttons stand out first.** Differences: I1, I2, X13, N5, N14, N15, N16, N17.
+- `solved-360-azure-dragoon-dark.png`: **The big "T3" in the band and the green "Reached" tag stand out first, with the Copy buttons on the first card in view.** Differences: I2, I4, X13, N23.
+- `solved-390-azure-dragoon-dark.png`: **The big "T3" in the band and the green "Reached" tag stand out first, with the Copy buttons on the first card in view.** Differences: I2, I4, X13, N23.
 
 ### Solved, a macro row opened (phone)
 
-- `solved-open-360-azure-dragoon-dark.png`: **The opened card's monospace macro text stands out first, with its Copy button above it.** Differences: I2, I4.
-- `solved-open-390-azure-dragoon-dark.png`: **The opened card's monospace macro text stands out first, with its Copy button above it.** Differences: I2, I4.
+- `solved-open-360-azure-dragoon-dark.png`: **The opened card's monospace macro text stands out first, with its Copy button above it.** Differences: I2, I4, X13, N23.
+- `solved-open-390-azure-dragoon-dark.png`: **The opened card's monospace macro text stands out first, with its Copy button above it.** Differences: I2, I4, X13, N23.
 
 ### Saved macros and history, one row opened
 
-- `saved-1440-crystarium-dawnglass-light.png`: **The dark "Saved" tab on the opened row and its pink Load button stand out first.** Differences: I1, I2, X13, N5.
-- `saved-360-azure-dragoon-dark.png`: **The dark "Saved" tab on the opened row and its Load button stand out first.** Differences: I2, I4, X13.
-- `saved-390-azure-dragoon-dark.png`: **The dark "Saved" tab on the opened row and its Load button stand out first.** Differences: I2, I4, X13.
+- `saved-1440-crystarium-dawnglass-light.png`: **The dark "Saved" tab on the opened row and its pink Load button stand out first.** Differences: I1, I2, X13, N5, N15, N17.
+- `saved-360-azure-dragoon-dark.png`: **The dark "Saved" tab on the opened row and its Load button stand out first.** Differences: I2, I4, X13, N18, N23.
+- `saved-390-azure-dragoon-dark.png`: **The dark "Saved" tab on the opened row and its Load button stand out first.** Differences: I2, I4, X13, N18, N23.
 
 ### Out of date, still copyable
 
-- `stale-1440-crystarium-dawnglass-light.png`: **The amber "Out of date" note with its "Solve again" button stands out first.** Differences: I1, I2, N5.
-- `stale-360-azure-dragoon-dark.png`: **The amber "Out of date" note with its "Solve again" button stands out first.** Differences: I4, N1.
-- `stale-390-azure-dragoon-dark.png`: **The amber "Out of date" note with its "Solve again" button stands out first.** Differences: I4, N1.
+- `stale-1440-crystarium-dawnglass-light.png`: **The amber "Out of date" note with its "Solve again" button stands out first.** Differences: I1, I2, X13, N5, N14, N15, N16, N17.
+- `stale-360-azure-dragoon-dark.png`: **The amber "Out of date" note with its "Solve again" button stands out first.** Differences: I4, X13, N23.
+- `stale-390-azure-dragoon-dark.png`: **The amber "Out of date" note with its "Solve again" button stands out first.** Differences: I4, X13, N23.
 
 ### Short of the target, "Try food and medicine"
 
-- `short-1440-crystarium-dawnglass-light.png`: **The amber "Short of the target" note with its "Try food and medicine" button stands out first.** Differences: I1, I2, N5.
-- `short-360-azure-dragoon-dark.png`: **The amber "Short of the target" note and its "Try food and medicine" button stand out first.** Differences: I2, I4, N1.
-- `short-390-azure-dragoon-dark.png`: **The amber "Short of the target" note and its "Try food and medicine" button stand out first.** Differences: I2, I4, N1.
+- `short-1440-crystarium-dawnglass-light.png`: **The amber "Short of the target" note with its "Try food and medicine" button stands out first.** Differences: I1, I2, N5, N14, N15, N16.
+- `short-360-azure-dragoon-dark.png`: **The amber "Short of the target" note and its "Try food and medicine" button stand out first.** Differences: I2, I4, N23.
+- `short-390-azure-dragoon-dark.png`: **The amber "Short of the target" note and its "Try food and medicine" button stand out first.** Differences: I2, I4, N23.
 
 ### Expert recipe, guide verdict, food check by itself
 
-- `expert-guide-1440-crystarium-dawnglass-light.png`: **The amber "Use the step-by-step guide" note with its pink "Start guide" button stands out first.** Differences: I1, I2, N2, N5.
-- `expert-guide-360-azure-dragoon-dark.png`: **The "Use the step-by-step guide" note stands out first, with "Start guide".** Differences: I2, I4, N1.
-- `expert-guide-390-azure-dragoon-dark.png`: **The "Use the step-by-step guide" note stands out first, with "Start guide".** Differences: I2, I4, N1.
+- `expert-guide-1440-crystarium-dawnglass-light.png`: **The amber "Use the step-by-step guide" note with its pink "Start guide" button stands out first.** Differences: I1, I2, N5, N14, N15, N16.
+- `expert-guide-360-azure-dragoon-dark.png`: **The "Use the step-by-step guide" note stands out first, with "Start guide".** Differences: I2, I4, N23.
+- `expert-guide-390-azure-dragoon-dark.png`: **The "Use the step-by-step guide" note stands out first, with "Start guide".** Differences: I2, I4, N21, N23.
 
 ### The guide on its first step
 
-- `guide-1440-crystarium-dawnglass-light.png`: **The large italic "Reflect" in the amber "Do this next" box stands out first.** Differences: I1, I2, N2, N5.
-- `guide-360-azure-dragoon-dark.png`: **The large italic "Reflect" in the amber "Do this next" box stands out first.** Differences: I4, N2.
-- `guide-390-azure-dragoon-dark.png`: **The large italic "Reflect" in the amber "Do this next" box stands out first.** Differences: I4, N2.
+- `guide-1440-crystarium-dawnglass-light.png`: **The large italic "Reflect" in the amber "Do this next" box stands out first.** Differences: I1, I2, N5, N14, N15, N16, N19.
+- `guide-360-azure-dragoon-dark.png`: **The large italic "Reflect" in the amber "Do this next" box stands out first.** Differences: I4, N19, N23.
+- `guide-390-azure-dragoon-dark.png`: **The large italic "Reflect" in the amber "Do this next" box stands out first.** Differences: I4, N19, N23.
 
 ### Expert recipe, macro verdict, "Food fixes it"
 
-- `expert-macro-1440-crystarium-dawnglass-light.png`: **The two stacked notes, the amber "Best option here" and the green "Food fixes it", stand out first.** Differences: I1, I2, N5.
-- `expert-macro-360-azure-dragoon-dark.png`: **The amber "Best option here" note and the green "Food fixes it" note stand out first.** Differences: I2, I4, N1.
-- `expert-macro-390-azure-dragoon-dark.png`: **The amber "Best option here" note and the green "Food fixes it" note stand out first.** Differences: I2, I4, N1.
+- `expert-macro-1440-crystarium-dawnglass-light.png`: **The two stacked notes, the amber "Best option here" and the green "Food fixes it", stand out first.** Differences: I1, I2, N5, N14, N15, N16.
+- `expert-macro-360-azure-dragoon-dark.png`: **The amber "Best option here" note and the green "Food fixes it" note stand out first.** Differences: I2, I4, N20, N23.
+- `expert-macro-390-azure-dragoon-dark.png`: **The amber "Best option here" note and the green "Food fixes it" note stand out first.** Differences: I2, I4, N20, N23.
 
 ### Cosmic mission solved
 
-- `cosmic-1440-crystarium-dawnglass-light.png`: **The green "Reached" tag and the single Copy card stand out first.** Differences: I1, I2, N5.
-- `cosmic-360-azure-dragoon-dark.png`: **The big "T3" in the band and the green "Reached" tag stand out first.** Differences: I2, I4.
-- `cosmic-390-azure-dragoon-dark.png`: **The big "T3" in the band and the green "Reached" tag stand out first.** Differences: I2, I4.
+- `cosmic-1440-crystarium-dawnglass-light.png`: **The green "Reached" tag and the single Copy card stand out first.** Differences: I1, I2, X13, N5, N14, N15, N16, N17.
+- `cosmic-360-azure-dragoon-dark.png`: **The big "T3" in the band and the green "Reached" tag stand out first.** Differences: I2, I4, X13, N23.
+- `cosmic-390-azure-dragoon-dark.png`: **The big "T3" in the band and the green "Reached" tag stand out first.** Differences: I2, I4, X13, N23.

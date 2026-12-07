@@ -165,6 +165,9 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
   .am-showall { display: inline-flex; }
   .am-note.am-fold .am-nx { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
   .am-note.am-fold.am-unfolded .am-nx { display: block; overflow: visible; }
+  .am-note { padding: var(--s2) var(--s3); gap: 4px; }
+  .am-note .am-nt { font-size: 17px; }
+  .am-undo-key { display: none; }
 }
 .hq-nudge { cursor: pointer; }
 .hq-box.flash { animation: hqflash 1.2s ease-out 2; }

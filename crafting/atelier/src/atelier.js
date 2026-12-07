@@ -991,7 +991,7 @@
     }).join(''));
     var maxQ = 0, rs = null;
     if (hasRecipe()) { try { rs = call('settings', JSON.stringify(baseReq())); maxQ = rs.maxQuality; } catch (e) { /* invalid recipe config */ } }
-    setIn($('#target'), !hasRecipe() ? '<option value="">Pick a recipe first</option>' : targetOptions(maxQ).map(function (o) { return '<option value="' + o[0] + '"' + (S.target.kind === o[0] ? ' selected' : '') + '>' + esc(o[1]) + (o[0] !== 'custom' ? ' · ' + fmt(o[2]) : '') + '</option>'; }).join(''));
+    setIn($('#target'), !hasRecipe() ? '<option value="">Pick a ' + (S.mode === 'missions' ? 'mission' : 'recipe') + ' first</option>' : targetOptions(maxQ).map(function (o) { return '<option value="' + o[0] + '"' + (S.target.kind === o[0] ? ' selected' : '') + '>' + esc(o[1]) + (o[0] !== 'custom' ? ' · ' + fmt(o[2]) : '') + '</option>'; }).join(''));
     var w = '';
     if (rs && S.recipe && (eff.craftsmanship < S.recipe.reqCraftsmanship || eff.control < S.recipe.reqControl)) w += noteBlock('ol-r-idle', 'Stats too low', esc(t('Your stats are below the minimum requirement for this recipe.')));
     var hqs = hqStatus();
@@ -1003,7 +1003,7 @@
       b += '<div class="am-solve"><button type="button" class="ol-btn-2 am-cancel" data-act="cancel">' + esc(t('Cancel')) + '</button><div class="am-prog" id="solve-meta"></div></div>';
     } else {
       var bad = blockedField();
-      if (bad) b += noteBlock('ol-r-bad', 'Cannot solve yet', 'Fix the marked field first', '', ' role="alert"');
+      if (bad) b += noteBlock('ol-r-bad', 'Cannot solve yet', 'Fix the marked field first.', '', ' role="alert"');
       b += '<div class="am-solve"><button type="button" class="ol-seal' + (hasRecipe() && !bad ? '' : ' am-seal-off') + '" data-act="solve"' + (hasRecipe() && !bad ? '' : ' disabled aria-disabled="true"') + '>' + esc(t('Solve')) + ' <span class="ol-key">Ctrl Enter</span></button>';
       if (!hasRecipe()) b += '<span class="am-dim">Pick a recipe first.</span>';
       if (isExpert()) b += '<button type="button" class="ol-btn-q" data-act="guide">Skip to the step-by-step guide</button>';
@@ -1224,7 +1224,7 @@
       ' · ' + t('{steps} steps, {duration} seconds', { steps: res.actions.length, duration: macroSeconds(res.actions) }) +
       (res.fromHistory ? ' · ' + t('Loaded from saved rotations') : (res.duration ? ' · ' + t('Elapsed time: {dur:.2}s', { dur: res.duration.toFixed(2) }) : ''))) + '</p></div>';
     body += loomView(res);
-    h += '<div class="am-3cols rot-grid"><div class="am-a am-stack rot-main muted-wrap' + (rec ? '' : ' not-rec') + '">' + flag + body + '</div>' +
+    h += '<div class="am-3cols rot-grid"><div class="am-a am-stack rot-main muted-wrap' + (rec ? '' : ' not-rec') + '">' + body + '</div>' +
       '<div class="am-b am-stack rot-side"><div class="am-stack muted-wrap' + (rec ? '' : ' not-rec') + '">' + flag + macroView(res, rec) + '</div></div></div>' + savedDrawer();
     return h;
   }
@@ -1458,7 +1458,7 @@
     var s = g.state, st = g.st;
     var a = g.chosen || (g.rec && g.rec.action);
     var h = '<div class="am-guide-top guide-top"><h3 class="am-h3">' + esc(S.recipe ? clean(S.recipe.name) : 'Custom recipe') + ' · step-by-step</h3><div class="am-row">' +
-      '<button type="button" class="ol-btn-2" data-act="g-undo"' + (g.history.length ? '' : ' disabled') + '>Undo <span class="ol-lbl">U</span></button><button type="button" class="ol-btn-2" data-act="g-restart">Restart</button>' +
+      '<button type="button" class="ol-btn-2" data-act="g-undo"' + (g.history.length ? '' : ' disabled') + '>Undo <span class="ol-lbl am-undo-key">U</span></button><button type="button" class="ol-btn-2" data-act="g-restart">Restart</button>' +
       '<button type="button" class="ol-btn-2 close" data-act="g-close">' + icon('back') + ' Back to the workbook <span class="ol-lbl">Esc</span></button></div></div><div class="am-guide-cols guide-grid"><div class="am-stack">';
     if (s.done) {
       var hit = s.done === 1 && s.quality >= g.target;

@@ -133,7 +133,8 @@ test('UI: hard expert at mid stats -> guide banner, macro marked not recommended
     assert.equal(await page.locator('.ribbon-flag').count(), 0, 'macro is the best option: nothing marked');
   } else {
     assert.ok(await page.locator('.verdict.guide, .verdict.pending').first().isVisible());
-    assert.equal(await page.locator('.ribbon-flag').count(), 2, 'graph side and macro side both flagged');
+    assert.equal(await page.locator('.ribbon-flag').count(), 1, 'one flag, above the macro column only (N2)');
+    assert.equal(await page.locator('.rot-main .ribbon-flag').count(), 0, 'none above the graph column');
     assert.ok(await page.locator('.rot-side .ribbon-flag').isVisible(), 'macro shown but flagged');
   }
   await page.waitForFunction(() => { const e = window.__atelier.S.result.escalation; return e && (e.done || e.found); }, null, { timeout: 300000 });
@@ -787,7 +788,7 @@ test('AT-A6: an out-of-range number is said, not clamped; it blocks Solve and ke
     off: document.querySelector('[data-act=solve]').disabled, cp: window.__atelier.S.stats[0].cp, solving: !!window.__atelier.S.solving, result: !!window.__atelier.S.result, bar: document.querySelector('#cf-solve').textContent }));
   let s = await st();
   assert.equal(s.text, '650620'); assert.equal(s.note, 'CP is at most 2000'); assert.equal(s.off, true); assert.equal(s.cp, 620);
-  assert.match(s.bar, /Fix the marked field first/);
+  assert.match(s.bar, /Fix the marked field first\./);
   await page.keyboard.press('Control+Enter');
   await page.waitForTimeout(400);
   s = await st(); assert.equal(s.solving, false); assert.equal(s.result, false, 'Ctrl+Enter starts nothing');
@@ -957,7 +958,7 @@ test('AT-A4: verdictKind decides, and the banner and the mark agree with it', as
   const macroPct = 21;
   await show({ pTarget: macroPct / 100 + 0.1 });
   assert.ok(await page.locator('.verdict.guide').isVisible());
-  assert.equal(await page.locator('.ribbon-flag').count(), 2);
+  assert.equal(await page.locator('.ribbon-flag').count(), 1);
   assert.ok((await page.textContent('.verdict.guide')).includes(`${macroPct}%`));
   await show({ pTarget: 0 });
   {
@@ -1228,4 +1229,61 @@ test('AT-G10: the Remove confirmation in an opened saved row is drawn plain (the
   assert.equal(c.bg, c.w, 'the mock-up\'s fill'); assert.equal(c.bd, c.g, 'the mock-up\'s border');
   assert.notEqual(c.bg, c.badBg, 'no danger tint behind the question'); assert.notEqual(c.bd, c.bad, 'no danger border round the question');
   await ctx.close();
+});
+
+test('AT-G11: the "Not recommended" flag is drawn once (macro column), Undo\'s key hint hides below 701 px only, phone notes take the mock-up\'s padding and 17 px title, the blocked-Solve note ends with a full stop (N1, N2, N3)', async () => {
+  const run = async (width, height) => {
+    const { ctx, page } = await open({ context: { viewport: { width, height }, isMobile: width < 701, hasTouch: width < 701 } });
+    if (width < 701) await page.click('.tabs button[data-pane=crafter]');
+    await setStats(page, 0, { craftsmanship: 2900, control: 2850, cp: 560, level: 80 });
+    if (width < 701) await page.click('.tabs button[data-pane=recipe]');
+    await pickRecipe(page, 'Grade 3 Artisanal Skybuilders\' Goldsmithing Bench', 34415);
+    await page.click('[data-act=solve]'); await solved(page);
+    if (width < 701) await page.click('.tabs button[data-pane=rotation]');
+    await page.evaluate(() => { const A = window.__atelier, r = A.S.result; r.guideEst = { pTarget: 0.9 }; r.guideSeen = false; r.dismissed = false; r.v.reliable = false; r.v.mc = { hits: 210, n: 1000 }; A.renderRotation(); });
+    return { ctx, page };
+  };
+  { // computer
+    const { ctx, page } = await run(1440, 1000);
+    assert.equal(await page.locator('.ribbon-flag').count(), 1, 'the flag is drawn once');
+    assert.equal(await page.locator('.rot-main .ribbon-flag').count(), 0, 'not above the graph column');
+    assert.equal(await page.locator('.rot-side .ribbon-flag').count(), 1, 'above the macro column');
+    await page.click('[data-act=guide] >> nth=0');
+    await page.waitForSelector('[data-act=g-undo]');
+    assert.ok(await page.locator('[data-act=g-undo] .am-undo-key').isVisible(), 'the key hint stays where there is a keyboard');
+    const pad = await page.evaluate(() => { const n = document.querySelector('.am-note'), p = document.createElement('i'); n.appendChild(p); p.style.width = 'var(--s4)'; const w = p.getBoundingClientRect().width; p.remove(); return [getComputedStyle(n).paddingLeft, w + 'px']; });
+    assert.equal(pad[0], pad[1], 'a computer keeps the desktop padding');
+    await ctx.close();
+  }
+  for (const [w, h] of [[360, 800], [390, 844]]) { // phone
+    const { ctx, page } = await run(w, h);
+    const m = await page.evaluate(() => { const n = document.querySelector('.am-note:not(.am-solvebar .am-note)'), t = n.querySelector('.am-nt'), p = document.createElement('i'); n.appendChild(p); p.style.width = 'var(--s3)'; const s3 = p.getBoundingClientRect().width; p.style.width = 'var(--s2)'; const s2 = p.getBoundingClientRect().width; p.remove();
+      const r = n.getBoundingClientRect(), tr = t.getBoundingClientRect(), cs = getComputedStyle(n);
+      return { left: n.firstElementChild.getBoundingClientRect().left - r.left - parseFloat(cs.borderLeftWidth), top: n.firstElementChild.getBoundingClientRect().top - r.top - parseFloat(cs.borderTopWidth), s3, s2, font: getComputedStyle(t).fontSize }; });
+    assert.equal(Math.round(m.left), Math.round(m.s3), 'padding at the sides is --s3 at ' + w);
+    assert.equal(Math.round(m.top), Math.round(m.s2), 'padding above is --s2 at ' + w);
+    assert.equal(m.font, '17px', 'the title is 17 px at ' + w);
+    await ctx.close();
+  }
+  { // the flag is gone on a phone, Undo hint too
+    const { ctx, page } = await run(390, 844);
+    await page.click('[data-act=guide] >> nth=0');
+    await page.waitForSelector('[data-act=g-undo]');
+    assert.equal(await page.locator('[data-act=g-undo] .am-undo-key').isVisible(), false, 'the key hint is hidden on a phone');
+    assert.equal(await page.locator('.ribbon-flag').first().isVisible(), false, 'the flag is hidden on a phone');
+    await ctx.close();
+  }
+  { // Stellar missions: the target says "mission"
+    const { ctx, page } = await open();
+    await page.click('[data-act=mode][data-v=missions]');
+    assert.deepEqual(await page.locator('#target option').allTextContents(), ['Pick a mission first']);
+    await ctx.close();
+  }
+  { // N3
+    const { ctx, page } = await open();
+    await smallCustom(page);
+    await page.fill('[data-stat=cp]', '650620');
+    assert.equal((await page.textContent('.am-note[role=alert] p')).trim(), 'Fix the marked field first.');
+    await ctx.close();
+  }
 });
