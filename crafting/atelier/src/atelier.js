@@ -181,9 +181,9 @@
   function askOwner() {
     if (SH.asked || !SH.section || !SH.section.unassigned || !SH.chars.length) return;
     SH.asked = true;
-    dialog('<h3>Whose crafter stats are these?</h3><p class="help">The Atelier now keeps crafter stats, food and medicine for each character, so you can switch between them. The stats you had saved belong to:</p>' +
-      '<div class="row" style="flex-wrap:wrap;gap:8px">' + SH.chars.map(function (c) { return '<button class="btn" data-d="own:' + esc(c.id) + '">' + esc(c.name) + '</button>'; }).join('') + '</div>' +
-      '<p class="help">Every other character starts from the usual starting stats.</p><div class="row"><button class="btn ghost" data-d="close">Not now</button></div>', function (v, d) {
+    dialog('<div class="am-sheet-h"><h2>Whose crafter stats are these?</h2><button type="button" class="ol-btn-2" data-d="close">' + icon('close') + ' Close</button></div><div class="am-stack"><p class="am-hint">The Atelier now keeps crafter stats, food and medicine for each character, so you can switch between them. The stats you had saved belong to:</p>' +
+      '<div class="am-row">' + SH.chars.map(function (c) { return '<button type="button" class="ol-btn-2" data-d="own:' + esc(c.id) + '">' + esc(c.name) + '</button>'; }).join('') + '</div>' +
+      '<p class="am-hint">Every other character starts from the usual starting stats.</p></div><div class="am-sheet-f"><button type="button" class="ol-btn-q" data-d="close">Not now</button></div>', function (v, d) {
       if (v.indexOf('own:') !== 0) return;
       var cid = v.slice(4); if (!hasChar(cid)) return;
       var p = activeKey() === null ? profileFromS() : SH.section.unassigned;
@@ -200,11 +200,11 @@
     S.invalid = {}; persist(); stopBackground(true); S.result = null; renderCrafter(); renderRotation();
   }
   function switcherHtml() {
-    if (!SH.chars.length) return '<p class="help crafter-who-help">Set up your characters in the Tracker to keep crafter stats for each of them.</p>';
+    if (!SH.chars.length) return '<p class="am-chars crafter-who-help">Set up your characters in the Tracker to keep crafter stats for each of them.</p>';
     var k = activeKey();
     var opts = SH.chars.map(function (c) { return '<option value="' + esc(c.id) + '"' + (c.id === k ? ' selected' : '') + '>' + esc(c.name) + '</option>'; });
     if (SH.section && SH.section.unassigned) opts.push('<option value=""' + (k === null ? ' selected' : '') + '>Stats not yet given to a character</option>');
-    return '<label class="field crafter-who"><span class="label">Crafter</span><select id="crafter-char" class="inp">' + opts.join('') + '</select></label>';
+    return '<label class="ol-fld crafter-who"><span class="ol-lbl">Crafter</span><span class="ol-sel"><select id="crafter-char">' + opts.join('') + '</select></span></label>';
   }
 
   // ── state ────────────────────────────────────────────────────────────────
@@ -239,6 +239,19 @@
   function clean(s) { return String(s || '').replace(/[-]/g, '').trim(); }
   function fmt(n) { return (n || 0).toLocaleString('en-US'); }
   function clampInt(v, lo, hi, d) { v = Math.floor(+v); return isNaN(v) ? d : Math.max(lo, Math.min(hi, v)); }
+  // Look B (docs/atelier-move-spec.md section 4): figures in the data face, words in the body face; drawn stroked icons always with words (M5).
+  function fig(x) { return '<span class="ol-fig">' + esc(x) + '</span>'; }
+  function figs(s) { return esc(s).replace(/(\d[\d,.:]*)/g, '<span class="ol-fig">$1</span>'); } // the digits of a sentence; the sentence stays in the body face
+  var SVG = {
+    chev: '<path d="m6 9 6 6 6-6"/>', dots: '<path d="M5 12h.01M12 12h.01M19 12h.01"/>', close: '<path d="M6 6l12 12M18 6 6 18"/>',
+    copy: '<rect x="8" y="8" width="11" height="11"/><path d="M5 15V5h10"/>', back: '<path d="M15 6l-6 6 6 6"/>', save: '<path d="M6 4h12v16l-6-4-6 4z"/>', paste: '<rect x="6" y="5" width="12" height="15"/><path d="M9 3h6v4H9z"/>'
+  };
+  function icon(k) { return '<svg class="am-ic" viewBox="0 0 24 24" aria-hidden="true">' + SVG[k] + '</svg>'; }
+  // a state block (K9): the role says what happened (back reached, idle short or out of date, bad failed, out solving, locked not solved, slab neutral)
+  function sb(role, b, i, o) {
+    o = o || {};
+    return '<span class="ol-sb ' + role + (o.sm ? ' ol-sm' : '') + '"><b' + (o.w ? ' class="ol-w"' : '') + '>' + b + '</b>' + (i != null && i !== '' ? '<i' + (o.iid ? ' id="' + o.iid + '"' : '') + '>' + i + '</i>' : '') + '</span>';
+  }
   // Raphael's translations where a label is shared with Raphael's interface; English otherwise.
   function t(en, vars) {
     var row = DATA.i18n[en];
@@ -509,9 +522,9 @@
     });
   }
   function updateSolveMeta() {
-    var el = $('#solve-meta');
-    if (el && S.solving) el.innerHTML = '<span>' + esc(t('{num} nodes visited', { num: fmt(S.solving.nodes) })) + '</span><span>' +
-      ((performance.now() - S.solving.t0) / 1000).toFixed(1) + ' s</span>';
+    var el = $('#solve-meta'), secs = S.solving ? ((performance.now() - S.solving.t0) / 1000).toFixed(1) : '';
+    if (el && S.solving) el.innerHTML = '<span class="am-dim">' + figs(t('{num} nodes visited', { num: fmt(S.solving.nodes) })) + '</span><span>' + fig(secs) + ' s</span>';
+    var bs = $('#band-sec'); if (bs && S.solving) bs.textContent = secs + ' s';
   }
   function addHistory(req, actions, dur) {
     var item = { id: 'h' + Date.now().toString(36), key: solveKey(req), name: S.recipe ? clean(S.recipe.name) : 'Custom recipe', req: req, actions: actions,
@@ -543,7 +556,7 @@
     S.result = { req: req, actions: actions, duration: dur, fromHistory: fromHistory, v: v, guideEst: null, escalation: null, stale: !!stale };
     refreshCrafter(); renderRotation();
     if (stale) return; // settings changed while it was solving: shown out of date, no guide estimate, no food check
-    if (S.pane !== 'rotation' && window.matchMedia('(max-width: 860px)').matches) { setPane('rotation'); window.scrollTo(0, 0); }
+    if (S.pane !== 'rotation' && window.matchMedia('(max-width: 700px)').matches) { setPane('rotation'); window.scrollTo(0, 0); }
     if (isExpert() && !v.reliable) estimateGuide(S.result);
     if (!v.reliable && isExpert()) escalate(S.result); // Q1: on other recipes the 'Try food and medicine' button runs it
   }
@@ -605,34 +618,77 @@
     toast(t('Food') + ' + ' + t('Potion') + ' ✓');
   }
 
+  // ── the answer band (C8): on every screen, what this craft will give; its words and blocks follow the state (D11, K9) ──
+  function bandHtml() {
+    var res = S.result, r = S.recipe, c = S.custom, rs = null, st = stats(), eff = effective(st, S.food, S.potion), cos = cosmicInfo();
+    var slab = function (kick, h1, sub, big, lab, blocks) {
+      return '<div class="ol-sl-id"><span class="ol-kick">' + esc(kick) + '</span><h1>' + esc(h1) + '</h1><span class="ol-sl-sub">' + sub + '</span></div><div class="am-huge"><b>' + esc(big) + '</b><small>' + esc(lab) + '</small></div><div class="ol-sl-ans ol-blocks">' + blocks + '</div>';
+    };
+    if (S.mode !== 'custom' && !(S.recipeId && r)) {
+      var miss = S.mode === 'missions';
+      return slab('Atelier', miss ? 'Stellar missions' : 'Pick a recipe', miss ? 'Cosmic Exploration missions, by planet and class.' : 'Pick a recipe, set your stats, then solve.', fmt(LISTED), 'recipes listed', sb('ol-r-locked ol-hatch', 'No recipe', 'Pick one', { w: true }));
+    }
+    try { rs = call('settings', JSON.stringify(baseReq())); } catch (e) { rs = null; }
+    var custom = S.mode === 'custom';
+    var kick = custom ? 'Custom recipe' : jobName(r.job) + ' · Lv ' + r.level + (cos ? ' · Cosmic class ' + cos.rank : '');
+    var name = custom ? 'Custom recipe' : clean(r.name);
+    var dur = rs ? rs.maxDurability : (custom ? c.maxDurability : r.durability);
+    var target = rs ? resolveTarget(rs.maxQuality) : (custom ? c.maxQuality : r.quality);
+    var picked = custom ? figs('Progress ' + fmt(c.maxProgress) + ', quality ' + fmt(c.maxQuality) + ', durability ' + c.maxDurability + '.') : figs('Progress ' + fmt(r.progress) + ', quality ' + fmt(r.quality) + ', durability ' + r.durability + '.');
+    var durB = sb('ol-r-slab ol-outline', fmt(dur), 'Durability'), cpB = sb('ol-r-slab ol-outline', fmt(eff.cp), 'CP');
+    if (S.solving) return slab(kick, name, picked, fmt(target), 'quality to reach', sb('ol-r-out', 'Solving', ((performance.now() - S.solving.t0) / 1000).toFixed(1) + ' s', { w: true, iid: 'band-sec' }) + durB + cpB);
+    if (res && res.error) {
+      var emap = { NoSolution: t('No solution'), SearchQueueCapacityExceeded: t('Search Queue Capacity Exceeded') };
+      return slab(kick, name, esc(emap[res.error] || res.error), 'None', 'No macro', sb('ol-r-bad', 'Error', esc(emap[res.error] || ''), { w: true }) + durB + cpB);
+    }
+    if (res && res.actions) {
+      var v = res.v, vs = v.rs, L = lastStepOf(v), ro = readout(res), stale = !!res.stale;
+      var qpct = vs.targetQuality > 0 ? Math.min(100, Math.floor(v.quality / vs.targetQuality * 100)) : 100, qdone = v.quality >= vs.targetQuality;
+      var first = stale ? sb('ol-r-idle', 'Old', 'Out of date', { w: true }) : '';
+      var pb = v.complete ? sb(stale ? 'ol-r-idle ol-outline' : 'ol-r-back', 'Done', 'Progress', { w: true }) : sb('ol-r-bad', 'Fail', 'Progress', { w: true });
+      var qb = sb(stale ? 'ol-r-idle ol-outline' : !v.complete ? 'ol-r-bad' : qdone ? 'ol-r-back' : 'ol-r-idle', qpct + '%', 'Quality');
+      var sub = stale ? 'The figures are for the earlier settings.' + (res.duration ? ' Solved in ' + fig(res.duration.toFixed(1)) + ' s.' : '')
+        : (res.fromHistory ? 'Loaded from saved rotations. ' : 'Solved in ' + fig(res.duration.toFixed(1)) + ' s with these stats. ') + figs(res.actions.length + ' steps, ' + macroSeconds(res.actions) + ' seconds in the game.');
+      return slab(kick, name, sub, ro.big, ro.label, first + pb + qb + sb('ol-r-slab ol-outline', fmt(L.durability), 'Durability') + sb('ol-r-slab ol-outline', fmt(L.cp), 'CP left'));
+    }
+    return slab(kick, name, picked, fmt(target), 'quality to reach', sb('ol-r-locked ol-hatch', 'Not solved', 'Press Solve', { w: true }) + durB + cpB);
+  }
+  function renderBand() { var el = $('#band'); if (el) setIn(el, bandHtml()); }
+
   // ── rendering: recipe pane ───────────────────────────────────────────────
   var SUBS = { I: 'What you will make', II: 'Who is making it', III: 'How to make it' };
-  function paneHead(no, title, extra) {
-    return '<div class="pane-head"><span class="no">' + no + '</span><div class="ttl"><h2>' + esc(title) + '</h2><em>' + esc(SUBS[no] || '') + '</em></div><span class="grow"></span>' + (extra || '') + '</div>';
+  var JOB_FULL = ['Carpenter', 'Blacksmith', 'Armorer', 'Goldsmith', 'Leatherworker', 'Weaver', 'Alchemist', 'Culinarian'];
+  function jobName(j) { return S.locale === 'en' && JOB_FULL[j] ? JOB_FULL[j] : (JOBS[j] || ''); }
+  // C6: every section is a book chapter (numeral, title, italic line, and the state at the right)
+  function chap(no, title, sum) {
+    return '<div class="ol-chap"><span class="ol-num">' + no + '</span><div><h2>' + esc(title) + '</h2><p class="ol-sub">' + esc(SUBS[no] || '') + '</p></div><div class="ol-sum">' + (sum || '') + '</div></div>';
   }
+  var LISTED = 0; // the number of recipes the list shows (the answer band's figure before a recipe is picked)
   function renderRecipe() { keepFocus('#pane-recipe', drawRecipe); }
   function drawRecipe() {
     var el = $('#pane-recipe');
-    var h = paneHead('I', t('Recipe'));
-    h += '<div class="pane-body recipe-body"><div class="rc-a">';
-    h += '<div class="seg" role="tablist">' + [['recipes', t('Recipe')], ['missions', t('Stellar missions')], ['custom', t('Custom')]].map(function (m) {
-      return '<button data-act="mode" data-v="' + m[0] + '" class="' + (S.mode === m[0] ? 'on' : '') + '">' + esc(m[1]) + '</button>';
-    }).join('') + '</div>';
-    if (S.mode === 'custom') h += customForm();
-    else {
-      h += '<input id="q" class="inp" type="search" autocomplete="off" placeholder="' + esc(t('🔍 Search')) + '" value="' + esc(S.search) + '" aria-label="Search">';
-      h += '<div class="row"><label class="check"><input id="activejob" type="checkbox"' + (S.activeJobOnly ? ' checked' : '') + '> ' + esc(t('Active job only')) + '</label>';
-      if (S.mode === 'missions') {
-        var zn = call('zone_names', S.locale);
-        h += '<select id="zone" class="inp" style="width:auto;min-height:32px">' + '<option value="-1">' + esc(t('All')) + '</option>' +
-          zn.map(function (z, i) { return '<option value="' + i + '"' + (S.zone === i ? ' selected' : '') + '>' + esc(z) + '</option>'; }).join('') + '</select>';
-      }
-      h += '<span class="grow" style="flex:1"></span><span class="label" id="results-count"></span></div><div class="list" id="results"></div>';
+    var h = chap('I', t('Recipe'), '<span class="am-sumtxt" id="results-count"></span>');
+    h += '<div class="am-body">';
+    if (S.mode !== 'custom') {
+      h += '<div class="ol-fld"><label class="ol-lbl" for="q">' + esc(t('🔍 Search')) + '</label><input id="q" type="text" autocomplete="off" enterkeyhint="search" placeholder="' + esc(S.locale === 'en' ? 'Name of a recipe' : t('Recipe')) + '" value="' + esc(S.search) + '"></div>';
     }
-    h += '</div><div id="spec" class="rc-b"></div></div>';
+    h += '<div class="am-ctl"><div class="ol-seg" role="group" aria-label="Mode">' + [['recipes', t('Recipe')], ['missions', t('Stellar missions')], ['custom', t('Custom')]].map(function (m) {
+      return '<button type="button" data-act="mode" data-v="' + m[0] + '" aria-pressed="' + (S.mode === m[0]) + '">' + esc(m[1]) + '</button>';
+    }).join('') + '</div>';
+    if (S.mode !== 'custom') h += '<label class="ol-chk"><input id="activejob" type="checkbox"' + (S.activeJobOnly ? ' checked' : '') + '> ' + esc(t('Active job only')) + '</label>';
+    if (S.mode === 'missions') {
+      var zn = call('zone_names', S.locale);
+      h += '<label class="ol-fld am-zone"><span class="ol-lbl">Planet</span><span class="ol-sel"><select id="zone" aria-label="Planet"><option value="-1">' + esc(t('All')) + '</option>' +
+        zn.map(function (z, i) { return '<option value="' + i + '"' + (S.zone === i ? ' selected' : '') + '>' + esc(z) + '</option>'; }).join('') + '</select></span></label>';
+    }
+    h += '</div><div class="am-cols">';
+    if (S.mode === 'custom') h += customForm();
+    else h += '<div class="am-list list" id="results" role="list"></div>';
+    h += '<div id="spec" class="am-stack rc-b"></div></div></div>';
     el.innerHTML = h;
     if (S.mode !== 'custom') renderResults();
     renderSpec();
+    renderBand();
   }
   // Every recipe of a job (or all jobs) from Raphael, cached per locale: id -> row.
   var ALL = {};
@@ -693,72 +749,71 @@
         ms.forEach(function (m) {
           var rk = missionRank(m);
           var zi = ZONES.indexOf(m.zone);
-          h += '<div class="mission-h">' + (rk ? rankBadge(rk) : '') + '<span>' + esc(JOBS[m.job]) + ' · ' + esc(clean(m.name)) + '</span>' + (m.sshCharges ? ' <span class="tag cosmic">SSH×' + m.sshCharges + '</span>' : '') +
+          h += '<div class="log-group mission-group"><div class="mission-h ol-subgroup">' + (rk ? rankBadge(rk) : '') + '<span class="am-mname">' + esc(JOBS[m.job]) + ' · ' + esc(clean(m.name)) + '</span>' + (m.sshCharges ? '<span class="am-xp">SSH ' + fig('×' + m.sshCharges) + '</span>' : '') +
             '<span class="zone">' + esc(ZONE_NAMES[zi] || m.zone) + '</span></div>';
           m.recipes.forEach(function (r) { h += itemRow(r, true); n++; });
+          h += '</div>';
         });
       } else if (!S.search.trim()) {
         logList(job).forEach(function (g) {
-          h += '<div class="log-group"><div class="log-h">' + (g.rank ? rankBadge(g.rank) : '') + '<span>' + esc(g.title) + '</span><span class="dim">' + g.rows.length + '</span></div>' +
+          h += '<div class="log-group"><div class="log-h ol-subgroup">' + (g.rank ? rankBadge(g.rank) : '') + '<span class="am-gname">' + esc(g.title) + '</span><span class="ol-fig">' + g.rows.length + '</span></div>' +
             g.rows.map(function (r) { return itemRow(r); }).join('') + '</div>';
           n += g.rows.length;
         });
       } else call('search_recipes', S.search, S.locale, job, 1000).forEach(function (r) { h += itemRow(r); n++; });
-    } catch (e) { h = '<div class="empty"><p>' + esc(e.message) + '</p></div>'; }
-    el.innerHTML = h || '<div class="empty"><p>' + esc('No recipes match.') + '</p></div>';
+    } catch (e) { h = '<div class="am-eline"><span>' + esc(e.message) + '</span></div>'; }
+    el.innerHTML = h || '<div class="bm-eline am-eline"><span>' + esc('No recipes match.') + '</span></div>';
     var cnt = $('#results-count');
-    if (cnt) cnt.textContent = fmt(n) + (S.mode === 'missions' ? ' mission recipes' : ' recipes') + (S.search.trim() ? ' found in all jobs' : (S.mode === 'missions' ? '' : ' · crafting-log order'));
+    LISTED = n;
+    if (cnt) cnt.innerHTML = fig(fmt(n)) + (S.mode === 'missions' ? ' mission recipes' : ' recipes') + (S.search.trim() ? ' found in all jobs' : (S.mode === 'missions' ? '' : ' · ' + esc(JOBS[S.job] || '')) + '');
+    renderBand();
     var on = el.querySelector('.item.on');
     if (on) el.scrollTop = Math.max(0, on.offsetTop - el.clientHeight / 2);
   }
   function missionRank(m) { var r = m.recipes[0] && DATA.cosmic[String(m.recipes[0].id)]; return r ? r.rank : ''; }
-  function rankBadge(rk) { return '<span class="rank r' + rankIx(rk) + '" title="Mission class ' + esc(rk) + '">' + esc(rk) + '</span>'; }
+  function rankBadge(rk) { return '<span class="rank am-rank r' + rankIx(rk) + '" title="Mission class ' + esc(rk) + '">' + esc(rk) + '</span>'; }
   function itemRow(r, inMission) {
     var cos = DATA.cosmic[String(r.id)], pl = cos && PLANETS[cos.planet];
-    return '<button class="item' + (r.id === S.recipeId ? ' on' : '') + '" data-act="recipe" data-v="' + r.id + '"' + (pl ? ' title="Cosmic · ' + esc(pl[1]) + ' · class ' + esc(cos.rank) + '"' : '') + '><span class="job">' + esc(JOBS[r.job] || '') + '</span>' +
-      '<span class="nm">' + esc(clean(r.name)) + (r.expert ? '<span class="xp" title="Expert recipe">✦</span>' : '') + '</span><span class="lead" aria-hidden="true"></span><span class="meta">' + (cos && !inMission ? rankBadge(cos.rank) + '<span class="pl">' + esc(pl ? pl[1].split(' ')[0].slice(0, 5) : '') + '</span>' : '') + '<span class="lv">' + r.level + '</span></span></button>';
+    return '<button type="button" class="item ol-ix ol-r-slab' + (r.id === S.recipeId ? ' on ol-on' : '') + '" data-act="recipe" data-v="' + r.id + '"' + (r.id === S.recipeId ? ' aria-current="true"' : '') + (pl ? ' title="Cosmic · ' + esc(pl[1]) + ' · class ' + esc(cos.rank) + '"' : '') + '><span class="ol-tag job">' + esc(JOB_CODES[r.job] || JOBS[r.job] || '') + '</span>' +
+      '<span class="ol-name nm">' + esc(clean(r.name)) + (r.expert ? '<span class="am-xp xp" title="Expert recipe">Expert</span>' : '') + (cos && !inMission ? rankBadge(cos.rank) : '') + '</span><span class="ol-lead lead" aria-hidden="true"></span><span class="meta"><span class="ol-val ol-lv lv">' + r.level + '</span></span></button>';
   }
   function customForm() {
     var c = S.custom;
-    var f = function (lbl, k, v) { return '<label class="field"><span class="label">' + esc(lbl) + '</span>' + numInput('custom', k, lbl.replace(/:$/, ''), v) + '</label>'; };
-    return '<div class="grid2">' + f(t('Recipe Level:'), 'rlvl', c.rlvl) + f(t('Level:'), 'jobLevel', c.jobLevel) + f(t('Progress'), 'maxProgress', c.maxProgress) +
+    var f = function (lbl, k, v) { return '<label class="ol-fld"><span class="ol-lbl">' + esc(lbl.replace(/:$/, '')) + '</span>' + numInput('custom', k, lbl.replace(/:$/, ''), v) + '</label>'; };
+    return '<div class="am-stack"><div class="am-stats">' + f(t('Recipe Level:'), 'rlvl', c.rlvl) + f(t('Level:'), 'jobLevel', c.jobLevel) + f(t('Progress'), 'maxProgress', c.maxProgress) +
       f(t('Quality'), 'maxQuality', c.maxQuality) + f(t('Durability'), 'maxDurability', c.maxDurability) + '</div>' +
-      '<label class="check"><input type="checkbox" data-custom="expert"' + (c.expert ? ' checked' : '') + '> ' + esc(t('Expert recipe')) + '</label>' +
-      '<label class="check"><input type="checkbox" data-custom="override"' + (c.override ? ' checked' : '') + '> ' + esc(t('Override per 100% efficiency values')) + '</label>' +
-      (c.override ? '<div class="grid2">' + f(t('Progress per 100% efficiency:'), 'baseProgress', c.baseProgress) + f(t('Quality per 100% efficiency:'), 'baseQuality', c.baseQuality) + '</div>' : '');
+      '<label class="ol-chk"><input type="checkbox" data-custom="expert"' + (c.expert ? ' checked' : '') + '> ' + esc(t('Expert recipe')) + '</label>' +
+      '<label class="ol-chk"><input type="checkbox" data-custom="override"' + (c.override ? ' checked' : '') + '> ' + esc(t('Override per 100% efficiency values')) + '</label>' +
+      (c.override ? '<div class="am-stats">' + f(t('Progress per 100% efficiency:'), 'baseProgress', c.baseProgress) + f(t('Quality per 100% efficiency:'), 'baseQuality', c.baseQuality) + '</div>' : '') + '</div>';
   }
+  // the recipe's numbers as a ledger: a name, a leader, a figure (C7); one stepper per HQ material (F5)
+  function ledLine(k, v, w) { return '<div class="am-line ol-r-slab"><span class="am-k">' + esc(k) + '</span><span class="am-lead"></span><span class="am-v">' + esc(v) + '</span>' + (w ? '<span class="am-w">' + esc(w) + '</span>' : '') + '</div>'; }
   function renderSpec() {
     var el = $('#spec');
     if (!el) return;
-    if (S.mode === 'custom') { el.innerHTML = ''; return; }
+    if (S.mode === 'custom') { el.innerHTML = '<div class="bm-eline am-eline"><span>A custom recipe has no ingredients and no name; type its numbers.</span></div>'; return; }
     var r = S.recipe;
-    if (!r) { el.innerHTML = '<div class="spec"><span class="label">' + esc(t('Recipe')) + '</span><span class="dim">Pick a recipe to see its numbers.</span></div>'; return; }
+    if (!r) { el.innerHTML = '<div class="bm-eline am-eline"><span>' + esc(S.mode === 'missions' ? 'Pick a mission to see its numbers and its three tiers.' : 'Pick a recipe to see its numbers, the HQ materials it takes and its conditions.') + '</span></div>'; return; }
     var cos = cosmicInfo();
-    var h = '<div class="spec"><div class="row"><span class="label">' + esc(JOBS[r.job]) + ' · rlvl ' + r.rlvl + ' · Lv' + r.level + '</span>' +
-      (r.expert ? '<span class="tag ex">' + esc(t('Expert recipe')) + '</span>' : '') + (cos ? '<span class="tag cosmic">Cosmic · ' + esc(cos.rank) + '</span>' : '') + '</div>' +
-      '<h3>' + esc(clean(r.name)) + '</h3>' +
-      '<div class="nums"><div class="num"><span class="label">' + esc(t('Progress')) + '</span><b>' + fmt(r.progress) + '</b></div>' +
-      '<div class="num"><span class="label">' + esc(t('Quality')) + '</span><b>' + fmt(r.quality) + '</b></div>' +
-      '<div class="num"><span class="label">' + esc(t('Durability')) + '</span><b>' + r.durability + '</b></div></div>';
-    if (r.reqCraftsmanship || r.reqControl) h += '<div class="dim" style="font-size:13px">' + esc(t('Requirement: {req_cms} Craftsmanship, {req_ctrl} Control.', { req_cms: r.reqCraftsmanship, req_ctrl: r.reqControl })) + '</div>';
-    if (r.expert) h += '<div class="dim" style="font-size:13px">Conditions: ' + condNames(condFlag()) + '</div>';
+    var h = '<div class="am-ledger"><div class="am-spec-h"><span class="am-lbl">' + esc(jobName(r.job)) + ' · ' + figs('rlvl ' + r.rlvl + ' · Lv ' + r.level) + (r.expert ? ' · ' + esc(t('Expert recipe')) : '') + (cos ? ' · Cosmic class ' + esc(cos.rank) : '') + '</span>' +
+      '<h3 class="am-h3">' + esc(clean(r.name)) + '</h3></div>';
+    h += ledLine(t('Progress'), fmt(r.progress)) + ledLine(t('Quality'), fmt(r.quality)) + ledLine(t('Durability'), String(r.durability));
+    if (r.reqCraftsmanship || r.reqControl) h += ledLine('Needs', fmt(r.reqCraftsmanship) + ' / ' + fmt(r.reqControl), t('Craftsmanship') + ' / ' + t('Control'));
+    if (r.expert) h += '<div class="am-line am-cond ol-r-slab"><span class="am-k">Conditions</span><span class="am-w">' + esc(condNames(condFlag())) + '</span></div>';
     var ings = r.ingredients.filter(function (i) { return i.hqable; });
+    var hqState = hqStatus();
     if (ings.length) {
-      var hqState = hqStatus();
-      h += '<div class="hq-box' + (hqState.unset ? ' call' : '') + '" id="hq-box">';
-      if (hqState.unset) h += '<div class="hq-call"><span class="gem" aria-hidden="true">HQ</span><div><b>Got HQ materials?</b><span>Set them before you solve: they add starting quality, and the solver plans around it.</span></div>' +
-        '<button class="btn sm hq-max" data-act="hq-max">' + esc('Use all HQ') + '</button></div>';
-      else if (hqState.set) h += '<div class="hq-ok"><span class="gem" aria-hidden="true">HQ</span><span>' + hqState.set + ' HQ material' + (hqState.set > 1 ? 's' : '') + ' set' + (hqState.iq ? ' · starts at ' + fmt(hqState.iq) + ' quality' : '') + '</span></div>';
-      h += '<div class="row"><span class="label">' + esc(t('HQ materials')) + '</span><span class="grow" style="flex:1"></span><div class="seg"><button data-act="iqmode" data-v="materials" class="' + (S.iqMode === 'materials' ? 'on' : '') + '">' + esc(t('HQ materials')) + '</button><button data-act="iqmode" data-v="value" class="' + (S.iqMode === 'value' ? 'on' : '') + '">' + esc(t('Custom')) + '</button></div></div>';
+      h += '<div class="am-line am-st ol-r-slab"><span class="am-k">' + esc(t('HQ materials')) + '</span><span class="am-lead"></span><div class="ol-seg" role="group" aria-label="' + esc(t('HQ materials')) + '"><button type="button" data-act="iqmode" data-v="materials" aria-pressed="' + (S.iqMode === 'materials') + '">' + esc(t('HQ materials')) + '</button><button type="button" data-act="iqmode" data-v="value" aria-pressed="' + (S.iqMode === 'value') + '">' + esc(t('Custom')) + '</button></div></div>';
       if (S.iqMode === 'materials') {
         r.ingredients.forEach(function (ing, i) {
           if (!ing.hqable) return;
-          h += '<div class="ing"><span>' + esc(clean(ing.name)) + '</span><span class="stepper"><button data-act="hq" data-i="' + i + '" data-d="-1" aria-label="fewer">−</button><span>' + S.hqMat[i] + ' / ' + ing.amount + '</span><button data-act="hq" data-i="' + i + '" data-d="1" aria-label="more">+</button></span></div>';
+          var nm = clean(ing.name);
+          h += '<div class="am-line am-st ol-r-slab"><span class="am-k">' + esc(nm) + '</span><span class="am-lead"></span><span class="ol-step"><button type="button" data-act="hq" data-i="' + i + '" data-d="-1" aria-label="Fewer HQ ' + esc(nm) + '">−</button><span class="ol-fig">' + S.hqMat[i] + ' / ' + ing.amount + '</span><button type="button" data-act="hq" data-i="' + i + '" data-d="1" aria-label="More HQ ' + esc(nm) + '">+</button></span></div>';
         });
-      } else h += '<label class="field"><span class="label">' + esc(t('Initial Quality:')) + '</span><input id="iqv" type="text" inputmode="numeric" autocomplete="off" data-label="Initial quality"' + (S.invalid.iq ? ' aria-invalid="true"' : '') + ' value="' + esc(S.invalid.iq ? S.invalid.iq.text : S.iqValue) + '">' + noteHtml(S.invalid.iq) + '</label>';
-      h += '</div>';
+      } else h += '<div class="am-line am-st ol-r-slab"><label class="ol-fld am-iq"><span class="ol-lbl">' + esc(t('Initial Quality:').replace(/:$/, '')) + '</span><input id="iqv" class="ol-fig" type="text" inputmode="numeric" autocomplete="off" data-label="Initial quality"' + (S.invalid.iq ? ' aria-invalid="true"' : '') + ' value="' + esc(S.invalid.iq ? S.invalid.iq.text : S.iqValue) + '">' + noteHtml(S.invalid.iq) + '</label></div>';
     }
-    h += '<div class="row"><button class="btn sm ghost" data-act="copy-item">' + esc(t('Copy item name')) + '</button></div></div>';
+    h += '<div class="am-spec-f"><button type="button" class="ol-btn-2" data-act="copy-item">' + icon('copy') + ' ' + esc(t('Copy item name')) + '</button></div></div>';
+    if (ings.length && hqState.unset) h += '<div class="am-note ol-r-idle hq-box call" id="hq-box"><div class="am-nh"><span class="am-nk">Got HQ materials?</span></div><p>Set them before you solve: they add starting quality, and the solver plans around it.</p><div class="am-nb"><button type="button" class="ol-btn-p" data-act="hq-max">' + esc('Use all HQ') + '</button></div></div>';
     el.innerHTML = h;
   }
   // Whether this recipe takes HQ materials and how many are set (drives the HQ prompts in panes 01 and 02).
@@ -796,17 +851,17 @@
     if (d.solver === 'ssh') return { key: 'ssh', lo: 0, hi: 9, set: function (v) { S.solver.ssh = v; } };
     return null;
   }
-  function noteHtml(inv) { return '<span class="field-note" role="alert">' + esc(inv ? inv.msg : '') + '</span>'; }
+  function noteHtml(inv) { return '<span class="field-note am-fnote" role="alert">' + esc(inv ? inv.msg : '') + '</span>'; }
   function showNote(el, msg) {
     var lab = el.closest('label') || el.parentNode, n = lab.querySelector('.field-note');
-    if (!n) { n = document.createElement('span'); n.className = 'field-note'; n.setAttribute('role', 'alert'); lab.appendChild(n); }
+    if (!n) { n = document.createElement('span'); n.className = 'field-note am-fnote'; n.setAttribute('role', 'alert'); lab.appendChild(n); }
     n.textContent = msg || '';
     if (msg) el.setAttribute('aria-invalid', 'true'); else el.removeAttribute('aria-invalid');
   }
   function numInput(attr, k, lbl, cur, extra) {
     var f = { stat: 'stat.' + S.job + '.', custom: 'custom.' }[attr];
     var inv = S.invalid[(f || '') + k];
-    return '<input type="text" inputmode="numeric" autocomplete="off" data-' + attr + '="' + k + '" data-label="' + esc(lbl) + '"' + (extra || '') + (inv ? ' aria-invalid="true"' : '') + ' value="' + esc(inv ? inv.text : cur) + '">' + noteHtml(inv);
+    return '<input class="ol-fig" type="text" inputmode="numeric" autocomplete="off" data-' + attr + '="' + k + '" data-label="' + esc(lbl) + '"' + (extra || '') + (inv ? ' aria-invalid="true"' : '') + ' value="' + esc(inv ? inv.text : cur) + '">' + noteHtml(inv);
   }
   // Fields that block Solve while their text is out of range (only the ones that feed the solve now).
   function blockedField() {
@@ -846,7 +901,7 @@
   function targetBoxHtml(maxQ) {
     if (S.target.kind !== 'custom') return '';
     var inv = S.invalid.target;
-    return '<label class="field"><input id="targetv" class="inp" type="text" inputmode="numeric" autocomplete="off" data-label="Target quality"' + (inv ? ' aria-invalid="true"' : '') + ' value="' + esc(inv ? inv.text : (S.target.value || maxQ)) + '">' + noteHtml(inv) + '</label>';
+    return '<label class="ol-fld"><input id="targetv" class="ol-fig" type="text" inputmode="numeric" autocomplete="off" data-label="Target quality"' + (inv ? ' aria-invalid="true"' : '') + ' value="' + esc(inv ? inv.text : (S.target.value || maxQ)) + '">' + noteHtml(inv) + '</label>';
   }
   function maxQuality() {
     if (!hasRecipe()) return 0;
@@ -855,67 +910,72 @@
   function drawCrafter() {
     var el = $('#pane-crafter');
     var st = stats();
-    var h = paneHead('II', t('Crafter stats'), '<button class="btn sm ghost" data-act="copy-cfg" title="' + esc(t('🗐 Copy crafter config')) + '">⧉</button><button class="btn sm ghost" data-act="paste-cfg" title="' + esc(t('📋 Paste config here to load')) + '">⇩</button>');
-    h += '<div class="pane-body crafter-body"><div class="cf-a">';
+    var h = chap('II', t('Crafter stats'), '<span class="am-sumtxt" id="cf-sum"></span>');
+    h += '<div class="am-body"><div class="am-cols"><div class="am-stack cf-a">';
     h += switcherHtml();
-    h += '<div class="jobs" role="group" aria-label="' + esc(t('Job')) + '">' + JOBS.map(function (j, i) { return '<button data-act="job" data-v="' + i + '" class="' + (i === S.job ? 'on' : '') + '">' + esc(j) + '</button>'; }).join('') + '</div>';
-    var nf = function (lbl, k, name) { return '<label class="field"><span class="label">' + esc(lbl) + '</span>' + numInput('stat', k, name || lbl, st[k]) + '</label>'; };
-    h += '<div class="grid4">' + nf(t('Craftsmanship'), 'craftsmanship') + nf(t('Control'), 'control') + nf('CP', 'cp') + nf(t('Job level'), 'level') + '</div>';
-    var ck = function (lbl, k) { return '<label class="check"><input type="checkbox" data-flag="' + k + '"' + (st[k] ? ' checked' : '') + '> ' + esc(lbl) + '</label>'; };
-    h += '<div class="row" style="gap:14px">' + ck(t('Manipulation') === 'Manipulation' ? ACTIONS[15].name : t('Manipulation'), 'manipulation') + ck(ACTIONS[24].name, 'heartAndSoul') + ck(ACTIONS[28].name, 'quickInnovation') +
-      '<label class="check"><input type="checkbox" id="cosmictool"' + (S.cosmicTool ? ' checked' : '') + '> Cosmic tool (Good ×1.75)</label></div>';
-    h += '<div class="row"><button class="btn sm ghost" data-act="copy-all">' + esc(t('Copy to all jobs')) + '</button></div>';
-    h += combo('food', t('Food'), MEALS, S.food) + combo('potion', t('Potion'), POTIONS, S.potion);
-    h += '<div class="eff" id="cf-eff"></div>';
-    // solver
-    h += '</div><div class="cf-b">';
-    h += '<div class="field"><span class="label">' + esc(t('Target quality')) + '</span><select id="target" class="inp"></select><div id="cf-targetv">' + targetBoxHtml(maxQuality()) + '</div></div>';
-    h += '<div class="row" style="gap:14px"><label class="check"><input type="checkbox" data-solver="adversarial"' + (S.solver.adversarial ? ' checked' : '') + '> ' + esc(t('Ensure 100% reliability')) + '</label>' +
-      '<label class="check"><input type="checkbox" data-solver="backload"' + (S.solver.backload ? ' checked' : '') + '> ' + esc(t('Backload progress')) + '</label>' +
-      '<label class="check"><input type="checkbox" data-solver="mustReach"' + (S.solver.mustReach ? ' checked' : '') + '> ' + esc(t('Solution must reach target quality')) + '</label></div>';
-    if (S.recipe && S.recipe.stellarMission != null || S.solver.ssh) h += '<label class="field"><span class="label">' + esc(ACTIONS[31].name) + '</span>' + numInput('solver', 'ssh', ACTIONS[31].name, S.solver.ssh) + '</label>';
-    h += '<div id="cf-warn"></div><div id="cf-solve"></div></div></div>';
+    h += '<div class="ol-seg ol-jobs" role="group" aria-label="' + esc(t('Job')) + '">' + JOBS.map(function (j, i) { return '<button type="button" data-act="job" data-v="' + i + '" aria-pressed="' + (i === S.job) + '">' + esc(j) + '</button>'; }).join('') + '</div>';
+    var nf = function (lbl, k, name) { return '<label class="ol-fld"><span class="ol-lbl">' + esc(lbl) + '</span>' + numInput('stat', k, name || lbl, st[k]) + '</label>'; };
+    h += '<div class="am-stats">' + nf(t('Craftsmanship'), 'craftsmanship') + nf(t('Control'), 'control') + nf('CP', 'cp') + nf(t('Job level'), 'level') + '</div>';
+    var ck = function (lbl, k) { return '<label class="ol-chk"><input type="checkbox" data-flag="' + k + '"' + (st[k] ? ' checked' : '') + '> ' + esc(lbl) + '</label>'; };
+    h += '<div class="am-checks">' + ck(t('Manipulation') === 'Manipulation' ? ACTIONS[15].name : t('Manipulation'), 'manipulation') + ck(ACTIONS[24].name, 'heartAndSoul') + ck(ACTIONS[28].name, 'quickInnovation') +
+      '<label class="ol-chk"><input type="checkbox" id="cosmictool"' + (S.cosmicTool ? ' checked' : '') + '> Cosmic tool (Good ×1.75)</label></div>';
+    h += '<div class="am-stats">' + combo('food', t('Food'), MEALS, S.food) + combo('potion', S.locale === 'en' ? 'Medicine' : t('Potion'), POTIONS, S.potion) + '</div>';
+    h += '<div class="am-row"><button type="button" class="ol-btn-q" data-act="copy-cfg">' + esc(S.locale === 'en' ? 'Copy config' : t('🗐 Copy crafter config')) + '</button><button type="button" class="ol-btn-q" data-act="paste-cfg">' + esc(S.locale === 'en' ? 'Paste config' : t('📋 Paste config here to load')) + '</button>' +
+      '<button type="button" class="ol-btn-q" data-act="copy-all">' + esc(t('Copy to all jobs')) + '</button></div>';
+    h += '</div><div class="am-stack cf-b"><div class="am-stack"><h3 class="am-h4">Your stats with food and medicine</h3><div class="am-ledger" id="cf-eff"></div></div>';
+    h += '<div class="ol-fld"><label class="ol-lbl" for="target">' + esc(t('Target quality')) + '</label><span class="ol-sel"><select id="target"></select></span><div id="cf-targetv">' + targetBoxHtml(maxQuality()) + '</div></div>';
+    h += '<div class="am-checks"><label class="ol-chk"><input type="checkbox" data-solver="adversarial"' + (S.solver.adversarial ? ' checked' : '') + '> ' + esc(t('Ensure 100% reliability')) + '</label>' +
+      '<label class="ol-chk"><input type="checkbox" data-solver="backload"' + (S.solver.backload ? ' checked' : '') + '> ' + esc(t('Backload progress')) + '</label>' +
+      '<label class="ol-chk"><input type="checkbox" data-solver="mustReach"' + (S.solver.mustReach ? ' checked' : '') + '> ' + esc(t('Solution must reach target quality')) + '</label></div>';
+    if (S.recipe && S.recipe.stellarMission != null || S.solver.ssh) h += '<label class="ol-fld"><span class="ol-lbl">' + esc(ACTIONS[31].name) + '</span>' + numInput('solver', 'ssh', ACTIONS[31].name, S.solver.ssh) + '</label>';
+    h += '<div id="cf-warn" class="am-stack"></div><div id="cf-solve" class="am-stack am-seal-in"></div></div></div></div>';
     el.innerHTML = h;
     refreshCrafter();
   }
   // The parts of the crafter form that follow from what was typed: boosted stats, target choices, the requirement warning, the HQ
   // reminder and the Solve block. Each is rewritten only when its text changed, so the field being typed in and a click on Solve
   // are never replaced.
+  function noteBlock(role, kick, text, extra, attrs) {
+    return '<div class="am-note ' + role + '"' + (attrs || '') + '><div class="am-nh"><span class="am-nk">' + esc(kick) + '</span></div><p>' + text + '</p>' + (extra ? '<div class="am-nb">' + extra + '</div>' : '') + '</div>';
+  }
   function refreshCrafter() {
     if (!$('#cf-solve')) return;
     var st = stats();
     var eff = effective(st, S.food, S.potion);
+    setIn($('#cf-sum'), esc(JOBS[S.job] || '') + ' · Lv ' + fig(st.level));
     setIn($('#cf-eff'), ['Craftsmanship', 'Control', 'CP'].map(function (k, i) {
       var key = ['craftsmanship', 'control', 'cp'][i];
-      return '<div class="num"><span class="label">' + esc(t(k)) + '</span><b>' + fmt(eff[key]) + '</b><span class="plus">' + (eff.plus[i] ? '+' + eff.plus[i] : '·') + '</span></div>';
+      return '<div class="am-line ol-r-slab"><span class="am-k">' + esc(t(k)) + '</span><span class="am-lead"></span><span class="am-v">' + fmt(eff[key]) + '</span><span class="am-w">' + (eff.plus[i] ? '+' + fig(eff.plus[i]) : 'no boost') + '</span></div>';
     }).join(''));
     var maxQ = 0, rs = null;
     if (hasRecipe()) { try { rs = call('settings', JSON.stringify(baseReq())); maxQ = rs.maxQuality; } catch (e) { /* invalid recipe config */ } }
     setIn($('#target'), targetOptions(maxQ).map(function (o) { return '<option value="' + o[0] + '"' + (S.target.kind === o[0] ? ' selected' : '') + '>' + esc(o[1]) + (o[0] !== 'custom' ? ' · ' + fmt(o[2]) : '') + '</option>'; }).join(''));
     var w = '';
-    if (rs && S.recipe && (eff.craftsmanship < S.recipe.reqCraftsmanship || eff.control < S.recipe.reqControl)) w += '<div style="color:var(--madder);font-size:13px">' + esc(t('Your stats are below the minimum requirement for this recipe.')) + '</div>';
+    if (rs && S.recipe && (eff.craftsmanship < S.recipe.reqCraftsmanship || eff.control < S.recipe.reqControl)) w += noteBlock('ol-r-idle', 'Stats too low', esc(t('Your stats are below the minimum requirement for this recipe.')));
     var hqs = hqStatus();
-    if (hqs.unset && !S.solving) w += '<button class="hq-nudge" data-act="hq-goto"><span class="gem" aria-hidden="true">HQ</span><span><b>Using HQ materials?</b> This recipe takes them. Set them first; the solve depends on it.</span><span class="go">Set ↗</span></button>';
-    else if (hqs.set && !S.solving) w += '<div class="hq-ok"><span class="gem" aria-hidden="true">HQ</span><span>' + hqs.set + ' HQ material' + (hqs.set > 1 ? 's' : '') + ' included' + (hqs.iq ? ' · starts at ' + fmt(hqs.iq) + ' quality' : '') + '</span></div>';
+    if (hqs.unset && !S.solving) w += noteBlock('ol-r-idle hq-nudge', 'HQ materials', '<b>Using HQ materials?</b> This recipe takes them. Set them first; the solve depends on it.', '<button type="button" class="ol-btn-q" data-act="hq-goto">Set them</button>', ' data-act="hq-goto"');
+    else if (hqs.set && !S.solving) w += noteBlock('ol-r-back hq-ok', 'HQ materials', hqs.set + ' HQ material' + (hqs.set > 1 ? 's' : '') + ' included' + (hqs.iq ? ' · starts at ' + fmt(hqs.iq) + ' quality' : ''));
     setIn($('#cf-warn'), w);
     var b = '';
     if (S.solving) {
-      b += '<button class="shuttle busy" data-act="cancel">' + esc(t('Cancel')) + '</button><div class="solve-meta" id="solve-meta"></div>';
+      b += '<div class="am-solve"><button type="button" class="ol-btn-2 am-cancel" data-act="cancel">' + esc(t('Cancel')) + '</button><div class="am-prog" id="solve-meta"></div></div>';
     } else {
       var bad = blockedField();
-      b += '<button class="shuttle" data-act="solve"' + (hasRecipe() && !bad ? '' : ' disabled') + '>' + esc(t('Solve')) + ' <span class="key">Ctrl ↵</span></button>';
-      if (bad) b += '<div class="field-note" role="alert">Fix the marked field first</div>';
-      if (isExpert()) b += '<button class="btn" data-act="guide" style="justify-content:center">Skip to the step-by-step guide →</button>';
+      if (bad) b += noteBlock('ol-r-bad', 'Cannot solve yet', 'Fix the marked field first', '', ' role="alert"');
+      b += '<div class="am-solve"><button type="button" class="ol-seal' + (hasRecipe() && !bad ? '' : ' am-seal-off') + '" data-act="solve"' + (hasRecipe() && !bad ? '' : ' disabled aria-disabled="true"') + '>' + esc(t('Solve')) + ' <span class="ol-key">Ctrl Enter</span></button>';
+      if (!hasRecipe()) b += '<span class="am-dim">Pick a recipe first.</span>';
+      if (isExpert()) b += '<button type="button" class="ol-btn-q" data-act="guide">Skip to the step-by-step guide</button>';
+      b += '</div>';
     }
     setIn($('#cf-solve'), b);
     if (S.solving) updateSolveMeta();
     document.body.classList.toggle('lb-charging', !!S.solving);
+    renderBand();
   }
   function combo(kind, label, list, sel) {
     var c = consumable(list, sel);
-    return '<div class="field combo"><span class="label">' + esc(label) + '</span><div class="row" style="flex-wrap:nowrap">' +
-      '<input class="inp" data-combo="' + kind + '" autocomplete="off" placeholder="' + esc(t('None')) + '" value="' + esc(c ? clean(c.name) + (c.hq ? ' (HQ)' : '') : '') + '">' +
-      (c ? '<button class="btn sm ghost" data-act="clear-' + kind + '" aria-label="clear">✕</button>' : '') + '</div><div class="combo-list hidden" id="list-' + kind + '"></div></div>';
+    return '<div class="ol-fld combo"><label class="ol-lbl">' + esc(label) + '</label><div class="am-combo-row"><input class="am-combo" data-combo="' + kind + '" autocomplete="off" placeholder="' + esc(t('None')) + '" value="' + esc(c ? clean(c.name) + (c.hq ? ' (HQ)' : '') : '') + '">' +
+      (c ? '<button type="button" class="ol-btn-q" data-act="clear-' + kind + '">Clear</button>' : '') + '</div><div class="combo-list hidden" id="list-' + kind + '"></div></div>';
   }
   function comboOpen(kind, q) {
     var list = kind === 'food' ? MEALS : POTIONS;
@@ -933,30 +993,64 @@
   }
 
   // ── rendering: rotation pane ─────────────────────────────────────────────
+  var macroOpen = false;   // the "Macro options" control is folded at rest (F1); in memory only
+  var openLane = null;     // the saved or history row whose "More" is open: 'saved:<id>' or 'history:<id>'
   function renderRotation() { keepFocus('#pane-rotation', drawRotation); }
+  // a note (S3, S4): a block in a state role with its words and at most one primary button
+  function note(role, cls, kick, title, text, buttons) {
+    return '<div class="am-note ' + role + (cls ? ' ' + cls : '') + '"><div class="am-nh"><span class="am-nk">' + esc(kick) + '</span></div>' + (title ? '<p class="am-nt">' + title + '</p>' : '') +
+      (text ? '<p class="am-nx">' + text + '</p>' : '') + (buttons ? '<div class="am-nb">' + buttons + '</div>' : '') + '</div>';
+  }
+  var btnP = function (act, label, extra) { return '<button type="button" class="ol-btn-p" data-act="' + act + '"' + (extra || '') + '>' + label + '</button>'; };
+  var btn2 = function (act, label, extra) { return '<button type="button" class="ol-btn-2" data-act="' + act + '"' + (extra || '') + '>' + label + '</button>'; };
+  var btnQ = function (act, label, extra) { return '<button type="button" class="ol-btn-q" data-act="' + act + '"' + (extra || '') + '>' + label + '</button>'; };
+  // the verdict word at the right of the chapter head, a small state block (D11: its colour is what happened)
+  function headBlock(res) {
+    var role = 'ol-r-locked ol-hatch', w = 'None';
+    if (S.solving) { role = 'ol-r-out'; w = 'Solving'; }
+    else if (res && res.error) { role = 'ol-r-bad'; w = 'Error'; }
+    else if (res && res.actions) {
+      var v = res.v;
+      if (res.stale) { role = 'ol-r-idle'; w = 'Old'; }
+      else if (isExpert()) {
+        var k = verdictKind(v, res.guideEst);
+        var m = { reliable: ['ol-r-back', 'Fit'], guide: ['ol-r-idle', 'Guide'], macro: ['ol-r-idle', 'Macro'], checking: ['ol-r-out', 'Check'], none: ['ol-r-locked ol-hatch', 'None'] }[k];
+        role = m[0]; w = m[1];
+      } else if (!v.complete) { role = 'ol-r-bad'; w = 'Failed'; }
+      else if (v.normalOk) { role = 'ol-r-back'; w = 'Reached'; }
+      else { role = 'ol-r-idle'; w = 'Short'; }
+    }
+    return sb(role, w, '', { sm: true, w: w.length > 5 });
+  }
   function drawRotation() {
     var el = $('#pane-rotation');
     var res = S.result;
-    var h = paneHead('III', t('Macro'), res && res.actions ? '<button class="btn sm" data-act="save">★ ' + esc(t('Saved macros')) + '</button>' : '');
-    h += '<div class="pane-body">';
+    var h = chap('III', S.locale === 'en' ? 'The work' : t('Macro'), headBlock(res));
+    h += '<div class="am-3">';
     if (S.solving) {
-      h += '<div class="empty"><span class="label">' + esc(t('Solving ...')) + '</span><h3>Working it out…</h3><p>Raphael is searching every rotation for this recipe on this device. Hard expert recipes can take a minute offline.' +
-        (isExpert() ? ' In a hurry? The step-by-step guide needs no solve.' : '') + '</p>' + (isExpert() ? '<button class="btn go" data-act="guide">Start the guide now</button>' : '') + '</div>';
+      h += note('ol-r-out', 'verdict pending solving', 'Solving', 'Working it out…', 'Raphael is searching every rotation for this recipe on this device. Hard expert recipes can take a minute offline.' +
+        (isExpert() ? ' In a hurry? The step-by-step guide needs no solve.' : ''), isExpert() ? btnQ('guide', 'Start the guide now') : '');
     } else if (!res) {
       h += emptyState();
     } else if (res.error) {
       var map = { NoSolution: t('No solution'), SearchQueueCapacityExceeded: t('Search Queue Capacity Exceeded') };
-      h += '<div class="empty"><span class="label">' + esc(t('Error')) + '</span><h3>' + esc(map[res.error] || res.error) + '</h3><p>' +
-        (res.error === 'NoSolution' ? esc(t('Try lowering target quality.')) : esc(res.error)) + '</p>' + (isExpert() ? '<button class="btn go" data-act="guide">Use the step-by-step guide</button>' : '') + '</div>';
+      h += note('ol-r-bad', 'verdict error', t('Error'), esc(map[res.error] || res.error), res.error === 'NoSolution' ? esc(t('Try lowering target quality.')) : esc(res.error), isExpert() ? btnP('guide', 'Use the step-by-step guide') : '');
     } else h += resultView(res);
     if (!res || res.error || S.solving) h += savedDrawer();
     h += '</div>';
     el.innerHTML = h;
+    renderBand();
   }
-  function emptyState() {
-    return '<div class="empty"><span class="label">Eveniunt Network Command Center</span><h3>Pick a recipe. Set your stats. <i>Solve.</i></h3>' +
-      '<p>The Atelier finds the best macro with Raphael\'s solver, prints it ready to paste, and for expert recipes checks whether the macro holds up against every material condition. If it does not, it hands you a live step-by-step guide instead.</p>' +
-      '<div class="row"><span class="tag">Offline</span><span class="tag">' + LOCALES.length + ' languages</span><span class="tag ex">' + call('expert_recipe_count') + ' expert recipes</span></div></div>';
+  function emptyState() { // E1: kicker, headline, one sentence, three steps, one primary, a decoration that shows nothing of the craft
+    var step = function (k, ttl, sub) { return '<div class="am-step"><span class="ol-sb ol-r-slab"><b>' + k + '</b></span><div><b>' + ttl + '</b><span>' + sub + '</span></div></div>'; };
+    var deco = '<svg viewBox="0 0 400 300" aria-hidden="true" preserveAspectRatio="xMidYMid slice">';
+    for (var r = 0; r < 6; r++) deco += '<path d="M0 ' + (50 + r * 38) + ' H400" stroke="var(--on-slab-2)" stroke-width="2" stroke-dasharray="14 12" fill="none"/>';
+    for (var c = 0; c < 8; c++) deco += '<rect x="' + (30 + c * 46) + '" y="30" width="26" height="240" fill="none" stroke="var(--seal)" stroke-width="3"/>';
+    deco += '</svg>';
+    return '<div class="am-empty"><div class="am-empty-copy"><span class="ol-kick">Macro</span><p class="am-eh">No macro yet</p>' +
+      '<p class="am-es">The Atelier finds the best macro with Raphael\'s solver, prints it ready to paste, and for expert recipes checks whether the macro holds up against every material condition. If it does not, it hands you a live step-by-step guide instead.</p>' +
+      '<div class="am-steps">' + step(1, 'Pick a recipe', 'Search all jobs, or browse the crafting log.') + step(2, 'Set your stats', 'The four numbers and any food or medicine.') + step(3, 'Solve', 'Ctrl and Enter does the same.') + '</div>' +
+      '<div>' + btnP('goto-search', 'Search the recipes') + '</div></div><div class="am-deco">' + deco + '<small class="am-deco-n">Decoration. It shows nothing from your craft.</small></div></div>';
   }
   // D8: the one rule for an expert recipe. Rates are fractions 0..1; the guide's figure is a lower bound.
   function verdictKind(v, guideEst) {
@@ -978,92 +1072,96 @@
       var kind = verdictKind(v, res.guideEst), g = res.guideEst;
       var rates = 'The macro reaches ' + fmt(rs.targetQuality) + ' in ' + macroPct + '% of simulated crafts; ' + guideText(g) + '.';
       if (kind === 'reliable') {
-        h += '<div class="verdict reliable"><div class="seal"><span>Fit<br>to run</span></div><div><h3>Macro is reliable</h3><p>It reaches ' + fmt(rs.targetQuality) +
-          ' quality with no lucky conditions and in all ' + fmt(v.mc.n) + ' simulated crafts. Just run it.</p></div><button class="btn sm ghost act" data-act="guide">Guide anyway</button></div>';
+        h += note('ol-r-back', 'verdict reliable', 'Fit to run', 'Macro is reliable', 'It reaches ' + figs(fmt(rs.targetQuality)) + ' quality with no lucky conditions and in all ' + figs(fmt(v.mc.n)) + ' simulated crafts. Just run it.', btn2('guide', 'Guide anyway'));
       } else if (kind === 'none') {
-        h += '<div class="verdict pending"><div class="seal"><span>Out of<br>reach</span></div><div><h3>Out of reach at these stats</h3><p>Neither the macro nor the live guide reaches ' + fmt(rs.targetQuality) +
-          ' quality in simulation. Lower the target, or see below whether food and medicine change that. The guide still aims for the most quality you can get.</p></div><button class="btn act" data-act="guide">Guide for best quality</button></div>';
+        h += note('ol-r-idle', 'verdict pending', 'Out of reach', 'Out of reach at these stats', 'Neither the macro nor the live guide reaches ' + figs(fmt(rs.targetQuality)) +
+          ' quality in simulation. Lower the target, or see below whether food and medicine change that. The guide still aims for the most quality you can get.', btnP('guide', 'Guide for best quality'));
       } else if (kind === 'checking') {
-        if (!res.stale) h += '<div class="verdict pending"><div class="seal">…</div><div><h3>Checking the guide</h3><p>Comparing the live step-by-step guide with the macro, which reaches ' + fmt(rs.targetQuality) + ' in ' + macroPct + '% of simulated crafts.</p></div></div>';
+        if (!res.stale) h += note('ol-r-out', 'verdict pending', 'Guide check', 'Checking the guide', 'Comparing the live step-by-step guide with the macro, which reaches ' + figs(fmt(rs.targetQuality)) + ' in ' + figs(macroPct + '%') + ' of simulated crafts.', '');
       } else if (kind === 'macro') {
-        h += '<div class="verdict macro"><div><h3>The macro is your best option here</h3><p>' + esc(rates) + '</p></div><button class="btn sm ghost act" data-act="guide">Open the guide</button></div>';
+        h += note('ol-r-idle', 'verdict macro', 'Best option here', 'The macro is your best option here', figs(rates), btn2('guide', 'Open the guide'));
       } else if (res.dismissed || res.guideSeen) {
-        h += '<div class="verdict slim"><div><b>The step-by-step guide is recommended here.</b> <span class="dim">' + esc(rates) + (res.dismissed ? ' You chose to use the macro anyway.' : '') + '</span></div>' +
-          '<span class="row"><button class="btn sm go-sm" data-act="guide">' + (lastGuide && !lastGuide.state.done ? 'Resume guide' : 'Open guide') + '</button>' +
-          (res.dismissed ? '' : '<button class="btn sm" data-act="use-macro">Use the macro anyway</button>') + '</span></div>';
+        h += note('ol-r-idle', 'verdict slim', 'Guide recommended', 'The step-by-step guide is recommended here.', figs(rates) + (res.dismissed ? ' You chose to use the macro anyway.' : ''),
+          btnP('guide', lastGuide && !lastGuide.state.done ? 'Resume guide' : 'Open guide') + (res.dismissed ? '' : btnQ('use-macro', 'Use the macro anyway')));
         return h + foodView(res);
       } else {
-        h += '<div class="verdict guide" role="alert"><div class="beacon"><span>Use the<br><b>guide</b></span></div><div><h3>Use the step-by-step guide</h3><p>' + esc(rates) + ' The guide reacts to every condition' + (v.normalOk ? '' : '; the macro falls short with no lucky conditions') + '.</p></div>' +
-          '<span class="row act"><button class="btn go" data-act="guide">Start guide</button><button class="btn sm ghost" data-act="use-macro">Use the macro anyway</button></span></div>';
+        h += note('ol-r-idle', 'verdict guide', 'Use the guide', 'Use the step-by-step guide', figs(rates) + ' The guide reacts to every condition' + (v.normalOk ? '' : '; the macro falls short with no lucky conditions') + '.',
+          btnP('guide', 'Start guide') + btnQ('use-macro', 'Use the macro anyway'));
       }
     } else if (!v.normalOk && v.complete) {
-      h += '<div class="verdict pending"><div class="seal">≈</div><div><h3>Short of the target</h3><p>The best macro reaches ' + fmt(v.quality) + ' of ' + fmt(rs.targetQuality) + ' quality.</p></div></div>';
+      var tryBtn = !res.escalation && !res.stale ? btnP('try-food', 'Try food and medicine') : '';
+      h += note('ol-r-idle', 'verdict pending', 'Short of the target', 'The best macro reaches ' + fig(fmt(v.quality)) + ' of ' + fig(fmt(rs.targetQuality)) + ' quality',
+        'You can lower the target, or see whether food and medicine change that.' + (tryBtn ? ' This solves again with the best food, then the best food and medicine: about 40 seconds.' : ''), tryBtn);
+      if (tryBtn) return h + foodView(res, true);
     }
     return h + foodView(res);
   }
-  function foodView(res) {
+  function foodView(res, noButton) {
     var h = '';
     var e = res.escalation;
     if (res.stale) return h;
     if (!e && !isExpert() && !res.v.reliable) {
-      h += '<div class="row"><button class="btn" data-act="try-food">Try food and medicine</button></div>';
+      if (!noButton) h += note('ol-r-idle', 'food', 'Food and medicine', '', 'See whether the best food and medicine make the macro reach the target.', btnP('try-food', 'Try food and medicine'));
     } else if (e && e.found) {
       var lf = consumable(MEALS, e.found.loadout.food), lp = consumable(POTIONS, e.found.loadout.potion);
-      h += '<div class="verdict food"><div class="seal"><span>Eat<br>first</span></div><div><h3>Food fixes it</h3><p>' + (lf ? 'Eat ' + esc(clean(lf.name)) + ' HQ' : '') + (lp ? ' and drink ' + esc(clean(lp.name)) + ' HQ' : '') +
-        ': the macro then reaches ' + fmt(e.found.v.rs.targetQuality) + ' quality with no lucky conditions' + (e.found.v.mc ? ' and in every simulated craft' : '') + '.</p></div><button class="btn apply act" data-act="apply-loadout">Apply loadout</button></div>';
+      h += note('ol-r-back', 'verdict food', 'Food fixes it', 'Food fixes it', (lf ? 'Eat ' + esc(clean(lf.name)) + ' HQ' : '') + (lp ? ' and drink ' + esc(clean(lp.name)) + ' HQ' : '') +
+        ': the macro then reaches ' + figs(fmt(e.found.v.rs.targetQuality)) + ' quality with no lucky conditions' + (e.found.v.mc ? ' and in every simulated craft' : '') + '.', btnP('apply-loadout', 'Apply loadout'));
     } else if (e && !e.done) {
-      h += '<div class="verdict pending"><div class="seal">' + e.step + '/' + e.total + '</div><div><h3>Trying food and medicine</h3><p>Re-solving with the best ' + (e.step === 1 ? 'food' : 'food and medicine') + ' to see whether the macro becomes reliable.</p></div></div>';
+      h += note('ol-r-out', 'verdict pending', 'Trying food and medicine', 'Trying food and medicine ' + fig(e.step + '/' + e.total), 'Re-solving with the best ' + (e.step === 1 ? 'food' : 'food and medicine') + ' to see whether the macro becomes reliable.', '');
     } else if (e && e.done && e.total) {
-      h += '<div class="dim" style="font-size:13px">Checked the best food' + (e.total > 1 ? ' and medicine' : '') + (isExpert() ? ': the macro still does not become reliable.' : ': the macro still falls short of the target.') + '</div>';
+      h += '<p class="am-dim">Checked the best food' + (e.total > 1 ? ' and medicine' : '') + (isExpert() ? ': the macro still does not become reliable.' : ': the macro still falls short of the target.') + '</p>';
     }
     return h;
   }
+  // what the craft gives: the huge figure of the answer band (HQ percent, a collectable or Cosmic tier, or a failure)
+  function readout(res) {
+    var v = res.v, rs = v.rs, item = S.recipe, failed = !v.complete;
+    if (failed) return { big: 'Fail', label: t(v.errorAt >= 0 ? 'Cannot complete synthesis.' : 'Synthesis failed').replace(/\.$/, ''), failed: true };
+    if (cosmicInfo() && cosmicInfo().tiers) {
+      var ct = cosmicInfo().tiers.filter(function (q) { return v.quality >= q; }).length;
+      return { big: 'T' + ct, label: 'Cosmic tier ' + ct + ' of 3' };
+    }
+    if (item && item.alwaysCollectable) {
+      var tier = v.quality >= Math.floor(rs.maxQuality * 95 / 100) ? 3 : v.quality >= Math.floor(rs.maxQuality * 75 / 100) ? 2 : v.quality >= Math.floor(rs.maxQuality * 55 / 100) ? 1 : 0;
+      return { big: 'T' + tier, label: t('Tier {tier} collectable', { tier: tier }) };
+    }
+    return { big: B.hq_percentage(v.quality, rs.maxQuality) + '%', label: 'HQ' };
+  }
+  function lastStepOf(v) { var rs = v.rs; return v.steps.filter(function (s) { return !s.error; }).pop() || { progress: 0, quality: 0, durability: rs.maxDurability, cp: rs.maxCp }; }
   function resultView(res) {
-    var v = res.v, rs = v.rs;
-    var h = res.stale ? '<div class="verdict pending stale"><div class="seal"><span>Out of<br>date</span></div><div><h3>Out of date</h3><p>Settings changed since this solve. Solve again.</p></div></div>' : '';
+    var v = res.v, rs = v.rs, h = '';
+    if (res.stale) h += note('ol-r-idle', 'verdict pending stale', 'Out of date', 'Settings changed since this solve. Solve again.', 'The macro and the figures are for the earlier settings. You can still copy the macro.', btnP('solve', 'Solve again'));
     h += verdictView(res);
     var vk = isExpert() ? verdictKind(v, res.guideEst) : '';
     var rec = !isExpert() || vk === 'reliable' || vk === 'macro' || vk === 'checking' || res.dismissed;
-    var item = S.recipe;
-    var hqTxt, failed = !v.complete;
-    if (failed) hqTxt = '<b><small>' + esc(t(v.errorAt >= 0 ? 'Cannot complete synthesis.' : 'Synthesis failed')) + '</small></b>';
-    else if (cosmicInfo() && cosmicInfo().tiers) {
-      var ct = cosmicInfo().tiers.filter(function (q) { return v.quality >= q; }).length;
-      hqTxt = '<b>T' + ct + '</b><span class="label">Cosmic tier ' + ct + ' of 3</span>';
-    } else if (item && item.alwaysCollectable) {
-      var tier = v.quality >= Math.floor(rs.maxQuality * 95 / 100) ? 3 : v.quality >= Math.floor(rs.maxQuality * 75 / 100) ? 2 : v.quality >= Math.floor(rs.maxQuality * 55 / 100) ? 1 : 0;
-      hqTxt = '<b>T' + tier + '</b><span class="label">' + esc(t('Tier {tier} collectable', { tier: tier })) + '</span>';
-    } else {
-      var hq = B.hq_percentage(v.quality, rs.maxQuality);
-      hqTxt = '<b>' + hq + '<small>%</small></b><span class="label">HQ</span>';
-    }
-    var last = v.steps.filter(function (s) { return !s.error; }).pop() || { progress: 0, quality: 0, durability: rs.maxDurability, cp: rs.maxCp };
-    var body = '<div class="readout"><div class="hq' + (failed ? ' fail' : '') + '">' + hqTxt + '</div><div class="gauges">' +
-      gauge('progress', t('Progress'), last.progress, rs.maxProgress) + gauge('quality', t('Quality'), v.quality, rs.maxQuality, rs.targetQuality) +
+    var flag = rec ? '' : '<span class="am-old-mark ribbon-flag">Not recommended · shown for comparison</span>';
+    var last = lastStepOf(v);
+    var body = '<div class="am-gauges gauges">' + gauge('progress', t('Progress'), last.progress, rs.maxProgress) + gauge('quality', t('Quality'), v.quality, rs.maxQuality, rs.targetQuality) +
       gauge('durability', t('Durability'), last.durability, rs.maxDurability) + gauge('cp', 'CP', last.cp, rs.maxCp) +
-      '<div class="assume">' + esc(t(rs.adversarial ? 'Calculated assuming worst possible sequence of conditions' : 'Calculated assuming Normal conditon on every step')) +
-      ' · ' + esc(t('{steps} steps, {duration} seconds', { steps: res.actions.length, duration: macroSeconds(res.actions) })) +
-      (res.fromHistory ? ' · ' + esc(t('Loaded from saved rotations')) : (res.duration ? ' · ' + esc(t('Elapsed time: {dur:.2}s', { dur: res.duration.toFixed(2) })) : '')) + '</div></div></div>';
+      '<p class="am-assume">' + figs(t(rs.adversarial ? 'Calculated assuming worst possible sequence of conditions' : 'Calculated assuming Normal conditon on every step').replace('conditon', 'condition') +
+      ' · ' + t('{steps} steps, {duration} seconds', { steps: res.actions.length, duration: macroSeconds(res.actions) }) +
+      (res.fromHistory ? ' · ' + t('Loaded from saved rotations') : (res.duration ? ' · ' + t('Elapsed time: {dur:.2}s', { dur: res.duration.toFixed(2) }) : ''))) + '</p></div>';
     body += loomView(res);
-    var flag = rec ? '' : '<span class="ribbon-flag">Not recommended · shown for comparison</span>';
-    h += '<div class="rot-grid"><div class="rot-main muted-wrap' + (rec ? '' : ' not-rec') + '">' + flag + body + '</div>' +
-      '<div class="rot-side"><div class="muted-wrap' + (rec ? '' : ' not-rec') + '">' + flag + macroView(res) + '</div>' + savedDrawer() + '</div></div>';
+    h += '<div class="am-3cols rot-grid"><div class="am-a am-stack rot-main muted-wrap' + (rec ? '' : ' not-rec') + '">' + flag + body + '</div>' +
+      '<div class="am-b am-stack rot-side"><div class="am-stack muted-wrap' + (rec ? '' : ' not-rec') + '">' + flag + macroView(res, rec) + '</div></div></div>' + savedDrawer();
     return h;
   }
   function macroSeconds(actions) { return actions.reduce(function (a, i) { return a + ACTIONS[i].wait + (S.macro.includeDelay ? S.macro.extraDelay : 0); }, 0); }
   function gauge(cls, label, v, max, tick) {
     var pct = max ? Math.min(100, v / max * 100) : 0;
-    var over = v > max ? ' (+' + fmt(v - max) + ')' : '';
-    return '<div class="gauge g-' + cls + '"><span class="label">' + esc(label) + '</span><div class="track"><div class="fill" style="width:' + pct + '%"></div>' +
-      (tick && tick < max ? '<div class="tick" style="left:' + (tick / max * 100) + '%" title="target ' + fmt(tick) + '"></div>' : '') + '</div><span class="v">' + fmt(Math.min(v, max)) + ' / ' + fmt(max) + over + '</span></div>';
+    var over = v > max ? ' <small>(+' + fmt(v - max) + ')</small>' : '';
+    var hue = { progress: 'am-kp', quality: 'am-kq', durability: 'am-kd', cp: 'am-kc' }[cls];
+    return '<div class="am-g gauge g-' + cls + ' ' + hue + '"><span class="am-gl">' + esc(label) + '</span><div class="am-gt track"><i class="fill" style="width:' + pct.toFixed(1) + '%"></i>' +
+      (tick && tick < max ? '<b class="tick" style="left:' + (tick / max * 100).toFixed(1) + '%" title="target ' + fmt(tick) + '"></b>' : '') + '</div><span class="am-gv">' + fmt(Math.min(v, max)) + ' / ' + fmt(max) + over + '</span></div>';
   }
   var THREADS = [['iq', 'Inner Quiet', 'var(--cochineal)'], ['inno', 'Innovation', 'var(--cochineal)'], ['gs', 'Great Strides', 'var(--madder)'],
     ['vene', 'Veneration', 'var(--weld)'], ['mume', 'Muscle Memory', 'var(--weld)'], ['wn', 'Waste Not', 'var(--woad)'], ['manip', 'Manipulation', 'var(--verdigris)'],
     ['tp', 'Trained Perf.', 'var(--verdigris)'], ['ssh', 'Steady Hand', 'var(--woad)']];
-  var COLW = 66; // one loom column per action (px)
+  var COLW = 46; // one loom column per action (px)
+  var TILEHUE = { P: 'am-kp', Q: 'am-kq', R: 'am-kd', B: 'am-kc', O: 'am-ko' };
   function tileHtml(key, name, kind, bad, big) {
     var url = iconUrl(EN_NAME[key] || '', S.job);
-    return '<div class="tile ' + kind + (bad ? ' bad' : '') + (url ? ' icon' : '') + (big ? ' big' : '') + '" title="' + esc(name) + '">' +
+    return '<div class="tile am-tile ' + kind + ' ' + (TILEHUE[kind] || 'am-ko') + (bad ? ' bad am-bad' : '') + (url ? ' icon' : '') + (big ? ' big' : '') + '" title="' + esc(name) + '">' +
       (url ? '<img src="' + url + '" alt="" draggable="false">' : esc(ABBR[key] || key.slice(0, 3))) + '</div>';
   }
   function loomView(res) {
@@ -1084,10 +1182,10 @@
     }
     var used = THREADS.filter(function (th) { return cols.some(function (c) { return c.before[th[0]] > 0; }); });
     var n = used.length;
-    var h = '<div class="loom-wrap"><div class="loom" style="--threads:' + n + ';--colw:' + COLW + 'px">';
-    h += '<div class="loom-row"><div class="loom-labels"><span>#</span><span>' + esc(t('Actions')) + '</span><span></span>' + used.map(function (th) { return '<span style="color:' + th[2] + '">' + th[1] + '</span>'; }).join('') + '</div>';
+    var h = '<div class="loom-wrap am-loomw" tabindex="0" aria-label="The rotation, one column per step"><div class="loom am-loom" style="--threads:' + n + ';--colw:' + COLW + 'px">';
+    h += '<div class="loom-row"><div class="loom-labels"><span>Step</span><span>' + esc(t('Actions')) + '</span><span>Name</span>' + used.map(function (th) { return '<span style="color:' + th[2] + '">' + th[1] + '</span>'; }).join('') + '</div>';
     cols.forEach(function (c, ci) {
-      h += '<div class="col"><span class="ix">' + (ci + 1) + '</span>' + tileHtml(c.key, c.name, c.kind, c.bad) + '<span class="nm">' + esc(c.name) + '</span>';
+      h += '<div class="col"><span class="ix ol-fig">' + (ci + 1) + '</span>' + tileHtml(c.key, c.name, c.kind, c.bad) + '<span class="nm"><span>' + esc(c.name) + '</span></span>';
       used.forEach(function (th) {
         var on = c.before[th[0]] > 0;
         var prevOn = ci > 0 && cols[ci - 1].before[th[0]] > 0, nextOn = ci < cols.length - 1 && cols[ci + 1].before[th[0]] > 0;
@@ -1119,12 +1217,34 @@
         (qg ? '<circle class="d-qual" cx="' + x(i) + '" cy="' + y(qual[i], rs.maxQuality) + '" r="4"/>' : '') + '</g>';
     }
     var lab = function (f, txt) { return '<span style="top:' + (pad + ph - f * ph) + 'px">' + txt + '</span>'; };
-    return '<div class="loom-row chart"><div class="loom-labels chart-labels" style="height:' + H + 'px;padding-top:' + (pad + ph / 2 + 14) + 'px"><span class="lg"><i style="background:var(--weld)"></i>' + esc(t('Progress')) +
-      '</span><span class="lg"><i style="background:var(--cochineal)"></i>' + esc(t('Quality')) + '</span><span class="lg"><i style="background:var(--verdigris);height:2px;opacity:.7"></i>' + esc(t('Durability')) + '</span>' +
-      '<div class="yax">' + lab(1, '100%') + lab(0.5, '50%') + lab(0, '0') + '</div></div>' +
-      '<svg class="chart-svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(t('Progress') + ' / ' + t('Quality')) + '">' + g + '</svg></div>';
+    return '<div class="loom-row chart"><div class="loom-labels chart-labels" style="height:' + H + 'px"><div class="yax">' + lab(1, '100%') + lab(0.5, '50%') + lab(0, '0') + '</div></div>' +
+      '<svg class="chart-svg am-graph" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(t('Progress') + ' / ' + t('Quality')) + '">' + g + '</svg></div>' +
+      '<div class="am-legend"><span class="am-kp"><i></i>' + esc(t('Progress')) + '</span><span class="am-kq"><i></i>' + esc(t('Quality')) + '</span><span class="am-kd"><i></i>' + esc(t('Durability')) + '</span><span>Dashed line: target</span></div>';
   }
-  function macroView(res) {
+  function macroOptionsSummary() {
+    var m = S.macro, on = function (b) { return b ? 'on' : 'off'; };
+    return figs('Split ' + on(m.splitMacro) + ' · Delay ' + on(m.includeDelay) + (m.includeDelay ? ', ' + m.extraDelay + ' s extra' : '') + ' · Notification ' + on(m.notificationEnabled) + ' · Intro ' + on(m.introEnabled));
+  }
+  function macroOptionsForm() {
+    var m = S.macro;
+    var ck = function (k, lbl) { return '<label class="ol-chk"><input type="checkbox" data-macro="' + k + '"' + (m[k] ? ' checked' : '') + '> ' + esc(t(lbl)) + '</label>'; };
+    var nf = function (k, lbl, lo, hi) { return '<label class="ol-fld"><span class="ol-lbl">' + esc(lbl) + '</span><input class="ol-fig" type="number" min="' + lo + '" max="' + hi + '" data-macro="' + k + '" value="' + m[k] + '"></label>'; };
+    var tf = function (k, lbl) { return '<label class="ol-fld"><span class="ol-lbl">' + esc(lbl) + '</span><input data-macro="' + k + '" value="' + esc(m[k]) + '"></label>'; };
+    var h = '<div class="macro-cfg am-stack am-optform">' + '<div class="am-checks">' + ck('splitMacro', 'Split macro') + ck('includeDelay', 'Include delay') + ck('notificationEnabled', 'End-of-macro notification') + ck('introEnabled', 'Macro lock / intro') + '</div>';
+    if (m.includeDelay) h += nf('extraDelay', t('Extra delay'), 0, 9);
+    if (m.notificationEnabled) {
+      h += '<div class="am-checks">' + ck('defaultNotification', 'Use default notification') + ck('avoidSingleActionMacro', 'Avoid single-action macros') + '</div>';
+      if (m.defaultNotification) h += nf('notificationSound', 'Sound <se.N>', 1, 16);
+      else {
+        h += tf('customNotificationFormat', t('Use custom notification format')) + ck('differentLastNotification', 'Use different format for last notification');
+        if (m.differentLastNotification) h += tf('customLastNotificationFormat', 'Last notification format');
+      }
+    }
+    if (m.introEnabled) h += ck('defaultIntro', 'Use default intro') + (m.defaultIntro ? '' : tf('customIntroFormat', t('Use custom intro format')));
+    if (m.notificationEnabled && !m.defaultNotification || m.introEnabled && !m.defaultIntro) h += '<p class="am-hint">Placeholders: {index} {max_index} {item_name} {food} {potion} {craftsmanship} {control} {cp} {level}</p>';
+    return h + '</div>';
+  }
+  function macroView(res, rec) {
     var m = S.macro;
     var st = stats();
     var f = consumable(MEALS, S.food), p = consumable(POTIONS, S.potion);
@@ -1132,39 +1252,45 @@
       craftsmanship: st.craftsmanship, control: st.control, cp: st.cp, level: st.level });
     var cards = [];
     try { cards = call('macros', JSON.stringify(cfg), Uint32Array.from(res.actions), S.locale); } catch (e) { /* config error shows nothing */ }
-    var ck = function (k, lbl) { return '<label class="check"><input type="checkbox" data-macro="' + k + '"' + (m[k] ? ' checked' : '') + '> ' + esc(t(lbl)) + '</label>'; };
-    var h = '<details class="drawer" open><summary>' + esc(t('Macro')) + ' · ' + cards.length + '</summary><div>';
-    h += '<div class="macro-cfg"><div class="row" style="gap:14px">' + ck('splitMacro', 'Split macro') + ck('includeDelay', 'Include delay') +
-      (m.includeDelay ? '<label class="check">' + esc(t('Extra delay')) + ' <input type="number" class="inp" style="width:70px;min-height:30px" min="0" max="9" data-macro="extraDelay" value="' + m.extraDelay + '"></label>' : '') + '</div>' +
-      '<div class="row" style="gap:14px">' + ck('notificationEnabled', 'End-of-macro notification') + ck('introEnabled', 'Macro lock / intro') + '</div>';
-    if (m.notificationEnabled) {
-      h += '<div class="row" style="gap:14px">' + ck('defaultNotification', 'Use default notification') + (m.defaultNotification ? '<label class="check">&lt;se.<input type="number" class="inp" style="width:64px;min-height:30px" min="1" max="16" data-macro="notificationSound" value="' + m.notificationSound + '">&gt;</label>' : '') + ck('avoidSingleActionMacro', 'Avoid single-action macros') + '</div>';
-      if (!m.defaultNotification) {
-        h += '<input class="inp" data-macro="customNotificationFormat" value="' + esc(m.customNotificationFormat) + '" aria-label="' + esc(t('Use custom notification format')) + '">' + ck('differentLastNotification', 'Use different format for last notification');
-        if (m.differentLastNotification) h += '<input class="inp" data-macro="customLastNotificationFormat" value="' + esc(m.customLastNotificationFormat) + '">';
-      }
-    }
-    if (m.introEnabled) {
-      h += ck('defaultIntro', 'Use default intro') + (m.defaultIntro ? '' : '<input class="inp" data-macro="customIntroFormat" value="' + esc(m.customIntroFormat) + '" aria-label="' + esc(t('Use custom intro format')) + '">');
-    }
-    if (m.notificationEnabled && !m.defaultNotification || m.introEnabled && !m.defaultIntro) h += '<details><summary class="dim" style="font-size:12px">Placeholders</summary><pre class="mono" style="white-space:pre-wrap;font-size:11px">' + esc(B.custom_format_help ? '' : '{index} {max_index} {item_name} {food} {potion} {craftsmanship} {control} {cp} {level}') + '</pre></details>';
-    h += '</div><div class="cards">' + cards.map(function (c, i) {
-      return '<article class="card"><div class="card-h"><span>Card ' + (i + 1) + ' / ' + cards.length + '</span><span>' + c.duration + ' s</span></div><pre id="mc' + i + '">' + esc(c.text) + '</pre>' +
-        '<button class="btn copy" data-act="copy-macro" data-i="' + i + '">Copy card ' + (i + 1) + '</button></article>';
-    }).join('') + '</div></div></details>';
+    var N = cards.length, old = res.stale ? '<span class="am-old-w">For the earlier settings</span>' : (!rec ? '<span class="am-old-w">Not recommended</span>' : '');
+    var cpy = function (i, label, cls) { return '<button type="button" class="' + cls + ' copy" data-act="copy-macro" data-i="' + i + '">' + label + '</button>'; };
+    var h = '<div class="am-cards cards">' + cards.map(function (c, i) {
+      var lines = c.text.split('\n').length;
+      return '<article class="card am-card' + (res.stale ? ' am-old' : '') + '"><div class="card-h am-card-h"><b>Card ' + (i + 1) + ' of ' + N + '</b><span class="am-card-m">' + fig(lines) + ' lines · ' + fig(c.duration) + ' s</span></div><pre id="mc' + i + '">' + esc(c.text) + '</pre>' +
+        '<div class="am-card-f">' + cpy(i, icon('copy') + ' Copy card ' + (i + 1), res.stale ? 'ol-btn-2' : 'ol-btn-p') + old + '</div></article>';
+    }).join('') + '</div>';
+    // the phone's rows: Copy at rest, the text one tap away (Q2 A)
+    h += '<div class="am-mrows">' + cards.map(function (c, i) {
+      var lines = c.text.split('\n').length, open = openLane === 'card:' + i;
+      return '<div class="am-mrow ol-r-slab' + (open ? ' am-open' : '') + '"><div class="am-mr-in"><span class="ol-sb ol-r-slab ol-sm"><b>' + (i + 1) + '</b></span><div class="am-mr-t"><b>Card ' + (i + 1) + ' of ' + N + '</b><span>' + fig(lines) + ' lines · ' + fig(c.duration) + ' s' + (res.stale ? ' · for the earlier settings' : !rec ? ' · not recommended' : '') + '</span></div>' +
+        cpy(i, 'Copy', res.stale ? 'ol-btn-2' : 'ol-btn-p') + '<button type="button" class="ol-btn-2 am-more am-opener' + (open ? ' am-is-open' : '') + '" data-act="more" data-id="card:' + i + '" aria-label="' + (open ? 'Hide' : 'Show') + ' the text of card ' + (i + 1) + '" aria-expanded="' + open + '">' + icon('chev') + '</button></div>' +
+        (open ? '<pre>' + esc(c.text) + '</pre>' : '') + '</div>';
+    }).join('') + '</div>';
+    h += '<div class="am-opt"><button type="button" class="ol-btn-2" data-act="macro-opts" aria-expanded="' + macroOpen + '">Macro options ' + icon('chev') + '</button><span class="am-optv">' + macroOptionsSummary() + '</span>' +
+      btn2('save', icon('save') + ' Save this macro') + '</div>' + (macroOpen ? macroOptionsForm() : '');
     return h;
   }
   function savedDrawer() {
-    var row = function (r, kind) {
-      return '<div class="rot"><span><span class="t">' + esc(r.name) + '</span><br><span class="dim mono" style="font-size:11px">' + esc(JOBS[r.job] || '') + ' · ' + r.actions.length + ' ' + esc(t('Actions')) +
-        (r.duration ? ' · ' + r.duration.toFixed(1) + ' s' : '') + '</span></span><span class="row"><button class="btn sm" data-act="load-' + kind + '" data-id="' + r.id + '">' + esc(t('Load')) + '</button>' +
-        '<button class="btn sm ghost" data-act="del-' + kind + '" data-id="' + r.id + '" aria-label="delete">✕</button></span></div>';
+    var tot = S.saved.length + S.history.length;
+    var lane = function (r, kind) {
+      var key = kind + ':' + r.id, open = openLane === key, nm = r.name || 'Macro', st = r.stats || {};
+      var drawer = open ? '<div class="am-drawer"><dl class="am-dl"><div><dt>Recipe</dt><dd>' + esc(nm) + (r.job != null ? ' (' + esc(jobName(r.job)) + ')' : '') + '</dd></div>' +
+        (st.craftsmanship ? '<div><dt>Stats</dt><dd>' + figs('Craftsmanship ' + st.craftsmanship + ' · Control ' + st.control + ' · CP ' + st.cp) + '</dd></div>' : '') +
+        '<div><dt>Food and medicine</dt><dd>' + esc([consumable(MEALS, r.food), consumable(POTIONS, r.potion)].filter(Boolean).map(function (c) { return clean(c.name); }).join(', ') || 'None') + '</dd></div>' +
+        '<div><dt>Load puts back</dt><dd>' + esc({ rotation: 'The rotation only', rotationRecipe: 'The rotation and the recipe', rotationRecipeConsumables: 'The rotation, the recipe, the food and the medicine' }[S.savedCfg.op] || 'The rotation only') + ' (change this in Atelier settings)</dd></div></dl>' +
+        '<div class="am-cf"><span>Remove this ' + (kind === 'saved' ? 'saved macro' : 'history entry') + '? It cannot be undone.</span><button type="button" class="ol-btn-2 am-rm" data-act="del-' + kind + '" data-id="' + esc(r.id) + '">Remove</button>' +
+        btnQ('more', 'Keep it', ' data-id="' + esc(key) + '"') + '</div></div>' : '';
+      return '<div class="am-lane ol-r-slab' + (open ? ' am-opened' : '') + '">' + sb('ol-r-slab' + (kind === 'saved' ? '' : ' ol-outline'), kind === 'saved' ? 'Saved' : 'Past', '', { w: true }) +
+        '<div class="am-who"><span class="am-nm">' + esc(nm) + '</span><span class="am-facts">' + esc(JOB_CODES[r.job] || '') + ' · ' + figs((r.actions || []).length + ' steps') + '</span></div><div class="am-mid"></div>' +
+        '<span class="am-ans">' + (r.duration ? fig(r.duration.toFixed(1)) + ' s' : '') + '</span><div class="am-acts"><button type="button" class="ol-btn-p" data-act="load-' + kind + '" data-id="' + esc(r.id) + '">' + esc(t('Load')) + '</button>' +
+        '<button type="button" class="ol-btn-2 am-more" data-act="more" data-id="' + esc(key) + '" aria-label="More for ' + esc(nm) + '" aria-expanded="' + open + '">' + icon('dots') + '</button></div>' + drawer + '</div>';
     };
-    return '<details class="drawer"><summary>' + esc(t('Saved macros & solve history')) + '</summary><div>' +
-      '<span class="label">' + esc(t('Saved macros')) + '</span>' + (S.saved.length ? S.saved.map(function (r) { return row(r, 'saved'); }).join('') : '<span class="dim">' + esc(t('No saved macros')) + '</span>') +
-      '<span class="label" style="margin-top:8px">' + esc(t('Solve history')) + '</span>' + (S.history.length ? S.history.map(function (r) { return row(r, 'history'); }).join('') : '<span class="dim">' + esc(t('No solve history')) + '</span>') +
-      (S.history.length >= S.savedCfg.maxHistory ? '<span class="dim">' + esc(t('⚠ Oldest rotations will be lost on next solve')) + '</span>' : '') + '</div></details>';
+    var rows = S.saved.map(function (r) { return lane(r, 'saved'); }).concat(S.history.map(function (r) { return lane(r, 'history'); }));
+    return '<details class="drawer am-saved"' + (savedOpen ? ' open' : '') + '><summary class="ol-btn-2">' + esc(t('Saved macros & solve history')) + ' · ' + fig(tot) + '</summary><div class="am-stack"><p class="am-hint">' +
+      figs(S.saved.length + ' saved · ' + S.history.length + ' in history on this device (up to ' + S.savedCfg.maxHistory + ').') + (S.history.length >= S.savedCfg.maxHistory ? ' ' + esc(t('⚠ Oldest rotations will be lost on next solve')).replace('⚠ ', '') : '') + '</p>' +
+      (rows.length ? '<div class="am-lanes">' + rows.join('') + '</div>' : '<div class="am-eline"><span>' + esc(t('No saved macros')) + '. ' + esc(t('No solve history')) + '.</span></div>') + '</div></details>';
   }
+  var savedOpen = false;
   function loadRotation(r) {
     if (S.savedCfg.op !== 'rotation') {
       if (r.custom) { S.mode = 'custom'; S.custom = Object.assign({}, r.custom); }
@@ -1199,7 +1325,7 @@
   function showGuidePanel() {
     var el = $('#guide');
     el.classList.remove('hidden');
-    if (window.matchMedia('(max-width: 860px)').matches) setPane('rotation');
+    if (window.matchMedia('(max-width: 700px)').matches) setPane('rotation');
     requestAnimationFrame(function () { el.scrollIntoView({ block: 'start', behavior: 'smooth' }); });
   }
   function closeGuide() {
@@ -1242,53 +1368,59 @@
   }
   function guideUndo() { var g = S.guide; if (!g || !g.history.length) return; g.state = g.history.pop().state; guideThink(); }
   function renderGuide() { keepFocus('#guide', drawGuide); }
+  function condHue(c) { return c === 1 ? 'var(--back)' : c === 2 ? 'var(--out)' : c === 3 ? 'var(--bad)' : 'var(--ink-3)'; }
   function drawGuide() {
     var g = S.guide, el = $('#guide');
     if (!g) return;
     var s = g.state, st = g.st;
     var a = g.chosen || (g.rec && g.rec.action);
-    var h = '<div class="guide-in"><div class="guide-top"><h2>' + esc(S.recipe ? clean(S.recipe.name) : 'Custom recipe') + ' · step-by-step</h2>' +
-      '<button class="btn" data-act="g-undo"' + (g.history.length ? '' : ' disabled') + '>Undo <span class="dim mono">U</span></button><button class="btn" data-act="g-restart">Restart</button><button class="btn close" data-act="g-close">✕ Back to the workbook <span class="dim mono">Esc</span></button></div><div class="guide-grid"><div style="display:grid;gap:14px">';
+    var h = '<div class="am-guide-top guide-top"><h3 class="am-h3">' + esc(S.recipe ? clean(S.recipe.name) : 'Custom recipe') + ' · step-by-step</h3><div class="am-row">' +
+      '<button type="button" class="ol-btn-2" data-act="g-undo"' + (g.history.length ? '' : ' disabled') + '>Undo <span class="ol-lbl">U</span></button><button type="button" class="ol-btn-2" data-act="g-restart">Restart</button>' +
+      '<button type="button" class="ol-btn-2 close" data-act="g-close">' + icon('back') + ' Back to the workbook <span class="ol-lbl">Esc</span></button></div></div><div class="am-guide-cols guide-grid"><div class="am-stack">';
     if (s.done) {
       var hit = s.done === 1 && s.quality >= g.target;
-      h += '<div class="call"><span class="what">' + (s.done === 1 ? 'Craft complete' : 'Craft failed') + '</span><div class="act" style="color:' + (hit ? 'var(--verdigris)' : 'var(--madder)') + '">' +
-        (s.done === 1 ? (hit ? 'Target reached' : 'Completed') : 'Failed') + '</div><div class="why">Quality ' + fmt(s.quality) + ' / target ' + fmt(g.target) + '</div><div class="row"><button class="btn go" data-act="g-restart">Next craft</button></div></div>';
+      h += '<div class="call am-call ' + (hit ? 'ol-r-back' : s.done === 1 ? 'ol-r-idle' : 'ol-r-bad') + '"><div><span class="what am-what">' + (s.done === 1 ? 'Craft complete' : 'Craft failed') + '</span><div class="act am-act">' +
+        (s.done === 1 ? (hit ? 'Target reached' : 'Completed') : 'Failed') + '</div><div class="why am-why">Quality ' + figs(fmt(s.quality)) + ' / target ' + figs(fmt(g.target)) + '</div><div class="am-nb">' + btnP('g-restart', 'Next craft') + '</div></div></div>';
     } else {
-      h += '<div class="call' + (g.thinking ? ' thinking' : '') + '" aria-live="polite"><span class="what">' + (g.chosen ? 'You chose' : g.thinking ? 'Thinking…' : 'Do this next') + '</span><div class="act-row">' + (a ? tileHtml(a.key, a.name, a.kind === 'PQ' ? 'P' : (a.kind || 'O'), false, true) : '') + '<div class="act">' + esc(a ? a.name : '…') + '</div></div>';
+      h += '<div class="call am-call ol-r-idle' + (g.thinking ? ' thinking' : '') + '" aria-live="polite">' + (a ? tileHtml(a.key, a.name, a.kind === 'PQ' ? 'P' : (a.kind || 'O'), false, true) : '<span class="am-tile am-ko am-big"></span>') +
+        '<div><span class="what am-what">' + (g.chosen ? 'You chose' : g.thinking ? 'Thinking…' : 'Do this next') + '</span><div class="act am-act">' + esc(a ? a.name : '…') + '</div>';
       if (g.rec && !g.chosen && !g.thinking) {
-        h += '<div class="why">' + esc(g.rec.reason || '') + '</div>';
-        if (g.rec.estimate) h += '<div class="est">' + (g.rec.estimate.pTarget >= 0.01 ? 'Simulated chance to reach the target: at least ~' + Math.round(g.rec.estimate.pTarget * 100) + '%' : 'Target out of reach in simulation; aiming for the most quality') + ' · ' + fmt(g.rec.estimate.n) + ' sims</div>';
-        if (g.rec.fallback) h += '<div class="est">Quick heuristic (search skipped).</div>';
+        h += '<div class="why am-why">' + esc(g.rec.reason || '') + '</div>';
+        if (g.rec.estimate) h += '<div class="est am-est">' + figs(g.rec.estimate.pTarget >= 0.01 ? 'Simulated chance to reach the target: at least ~' + Math.round(g.rec.estimate.pTarget * 100) + '% · ' + fmt(g.rec.estimate.n) + ' sims' : 'Target out of reach in simulation; aiming for the most quality · ' + fmt(g.rec.estimate.n) + ' sims') + '</div>';
+        if (g.rec.fallback) h += '<div class="est am-est">Quick heuristic (search skipped).</div>';
       }
-      h += '</div>';
+      h += '</div></div>';
       if (a && !g.thinking) h += guideOrbs(a, s, st);
-      h += '<div class="row"><button class="btn sm" data-act="g-other">I used a different action…</button>' + (g.chosen ? '<button class="btn sm ghost" data-act="g-back">Back to the recommendation</button>' : '') + '</div>';
-      if (g.otherOpen) h += '<div class="chips">' + CS.ACTIONS.map(function (x) { var why = CS.whyNot(x, syncMm(CS.copyState(s)), st); var u = iconUrl(EN_NAME[x.key] || '', S.job); return '<button class="btn sm" data-act="g-pick" data-v="' + x.id + '"' + (why ? ' disabled title="' + esc(why) + '"' : '') + '>' + (u ? '<img class="mini" src="' + u + '" alt="">' : '') + esc(x.name) + '</button>'; }).join('') + '</div>';
+      h += '<div class="am-row"><button type="button" class="ol-btn-2" data-act="g-other">I used a different action…</button>' + (g.chosen ? '<button type="button" class="ol-btn-q" data-act="g-back">Back to the recommendation</button>' : '') + '</div>';
+      if (g.otherOpen) h += '<div class="am-chips chips">' + CS.ACTIONS.map(function (x) { var why = CS.whyNot(x, syncMm(CS.copyState(s)), st); var u = iconUrl(EN_NAME[x.key] || '', S.job); return '<button type="button" class="ol-btn-2" data-act="g-pick" data-v="' + x.id + '"' + (why ? ' disabled title="' + esc(why) + '"' : '') + '>' + (u ? '<img class="mini" src="' + u + '" alt="">' : '') + esc(x.name) + '</button>'; }).join('') + '</div>';
     }
-    h += '</div><div style="display:grid;gap:14px"><div class="gauges">' + gauge('progress', t('Progress'), s.progress, st.maxProgress) + gauge('quality', t('Quality'), s.quality, st.maxQuality, g.target) +
-      gauge('durability', t('Durability'), s.durability, st.maxDurability) + gauge('cp', 'CP', s.cp, st.maxCp) +
-      '<div class="row"><span class="label">Condition</span><span class="orb c' + s.cond + '" style="min-height:0;padding:4px 8px;grid-template-columns:22px auto"><span class="o"></span>' + CS.COND_NAMES[s.cond] + '</span><span class="label">Step ' + s.step + '</span></div>' +
-      '<div class="chips" data-buffs>' + guideBuffs(s) + '</div></div>' +
-      '<details class="drawer"><summary>Correct state</summary><div>' + correctForm(s, st) + '</div></details>' +
-      '<details class="drawer"><summary>History · ' + g.history.length + '</summary><div class="hist"><ol>' + g.history.map(function (x) {
-        return '<li>' + esc(CS.ACTIONS[x.action].name) + (x.ok === false ? ' <b style="color:var(--madder)">failed</b>' : '') + (x.pg ? ' +' + fmt(x.pg) + 'P' : '') + (x.qg ? ' +' + fmt(x.qg) + 'Q' : '') + ' → ' + CS.COND_NAMES[x.cond] + '</li>';
+    h += '</div><div class="am-stack"><div class="am-gauges gauges one">' + gauge('progress', t('Progress'), s.progress, st.maxProgress) + gauge('quality', t('Quality'), s.quality, st.maxQuality, g.target) +
+      gauge('durability', t('Durability'), s.durability, st.maxDurability) + gauge('cp', 'CP', s.cp, st.maxCp) + '</div>' +
+      '<div class="am-row"><span class="am-h4">Condition</span><span class="am-orb"><i style="--k:' + condHue(s.cond) + '"></i>' + CS.COND_NAMES[s.cond] + '</span><span class="am-h4">Step</span>' + fig(s.step) + '</div>' +
+      '<div class="am-chips chips" data-buffs>' + guideBuffs(s) + '</div>' +
+      '<div class="am-row"><details class="drawer am-fixd"><summary class="ol-btn-q">Correct the state</summary><div class="am-stack">' + correctForm(s, st) + '</div></details>' +
+      '<details class="drawer am-histd"><summary class="ol-btn-q">History · ' + g.history.length + '</summary><div class="hist am-stack"><ol>' + g.history.map(function (x) {
+        return '<li>' + esc(CS.ACTIONS[x.action].name) + (x.ok === false ? ' <b class="am-failed">failed</b>' : '') + (x.pg ? ' ' + figs('+' + fmt(x.pg)) + ' P' : '') + (x.qg ? ' ' + figs('+' + fmt(x.qg)) + ' Q' : '') + ' → ' + CS.COND_NAMES[x.cond] + '</li>';
       }).join('') + '</ol></div></details></div></div></div>';
     el.innerHTML = h;
   }
   function guideOrbs(a, s, st) {
     var risky = CS.successRate(a, s) < 100;
     var after = CS.apply(a, syncMm(CS.copyState(s)), st, true);
-    if (after.done === 1 && !risky) return '<div class="orbs"><button class="orb likely c0" data-act="g-cond" data-v="0" data-ok="1"><span class="o"></span>Done, craft complete<kbd>↵</kbd></button></div>';
-    if (!a.step && a !== A.CarefulObservation) return '<div class="orbs"><button class="orb likely c' + s.cond + '" data-act="g-cond" data-v="' + s.cond + '" data-ok="1"><span class="o"></span>Done (condition unchanged)<kbd>↵</kbd></button></div>';
+    var orb = function (c, ok, likely, label, key) {
+      return '<button type="button" class="am-orb orb' + (likely ? ' am-likely likely' : '') + (ok ? '' : ' fail') + ' c' + c + '" data-act="g-cond" data-v="' + c + '" data-ok="' + (ok ? 1 : 0) + '"><i style="--k:' + condHue(c) + '"></i><span class="n">' + label + '</span><span class="ol-lbl">' + key + '</span></button>';
+    };
+    if (after.done === 1 && !risky) return '<div class="am-orbs orbs">' + orb(0, true, true, 'Done, craft complete', 'Enter') + '</div>';
+    if (!a.step && a !== A.CarefulObservation) return '<div class="am-orbs orbs">' + orb(s.cond, true, true, 'Done (condition unchanged)', 'Enter') + '</div>';
     var forced = CS.COND_MODELS.teamcraft.forced(s.cond);
     if (forced !== CS.COND_MODELS.craftimizer.forced(s.cond)) forced = -1;
     var opts = CS.possibleNextConditions(after, Object.assign({}, st, { condModel: 'teamcraft' }), true);
     if (S.guide.mmEndsAt || after.mm > 0) CS.MM_CONDS.forEach(function (x) { if (opts.indexOf(x) < 0) opts.push(x); });
     opts.sort(function (x, y) { return x - y; });
     var row = function (ok) {
-      return '<div class="orbs">' + opts.map(function (c) { return '<button class="orb c' + c + (ok && c === forced ? ' likely' : '') + (ok ? '' : ' fail') + '" data-act="g-cond" data-v="' + c + '" data-ok="' + (ok ? 1 : 0) + '"><span class="o"></span><span class="n">' + (ok ? '' : '✗ ') + CS.COND_NAMES[c] + '</span><kbd>' + (ok ? '' : '⇧') + COND_KEYS[c].toUpperCase() + '</kbd></button>'; }).join('') + '</div>';
+      return '<div class="am-orbs orbs">' + opts.map(function (c) { return orb(c, ok, ok && c === forced, (ok ? '' : '✗ ') + CS.COND_NAMES[c], (ok ? '' : '⇧') + COND_KEYS[c].toUpperCase()); }).join('') + '</div>';
     };
-    return '<span class="label">' + (risky ? 'If it succeeded, the new condition is' : 'After using it in game, the new condition is') + '</span>' + row(true) + (risky ? '<span class="label">If it failed</span>' + row(false) : '');
+    return '<h3 class="am-h4">' + (risky ? 'If it succeeded, the new condition is' : 'After using it in game, the new condition is') + '</h3>' + row(true) + (risky ? '<h3 class="am-h4">If it failed</h3>' + row(false) : '');
   }
   function guideBuffs(s) {
     var b = [];
@@ -1298,50 +1430,58 @@
     var g = S.guide;
     if (g.mmEndsAt > Date.now()) b.push('Material Miracle ~' + Math.ceil((g.mmEndsAt - Date.now()) / 1000) + ' s');
     if (s.sshCharges) b.push('SSH charges ' + s.sshCharges); if (s.mmCharges) b.push('MM charges ' + s.mmCharges);
-    return b.length ? b.map(function (x) { return '<span class="chip">' + x + '</span>'; }).join('') : '<span class="dim">No active effects</span>';
+    return b.length ? b.map(function (x) { return '<span class="am-chip chip">' + figs(x) + '</span>'; }).join('') : '<span class="am-dim">No active effects</span>';
   }
   function correctForm(s, st) {
-    var f = function (lbl, k, max) { return '<label class="field"><span class="label">' + lbl + '</span><input type="number" data-fix="' + k + '" min="0" max="' + max + '" value="' + s[k] + '"></label>'; };
-    return '<div class="grid2">' + f('Progress', 'progress', st.maxProgress) + f('Quality', 'quality', st.maxQuality * 2) + f('Durability', 'durability', st.maxDurability) + f('CP', 'cp', st.maxCp) +
+    var f = function (lbl, k, max) { return '<label class="ol-fld"><span class="ol-lbl">' + lbl + '</span><input class="ol-fig" type="number" data-fix="' + k + '" min="0" max="' + max + '" value="' + s[k] + '"></label>'; };
+    return '<div class="am-stats">' + f('Progress', 'progress', st.maxProgress) + f('Quality', 'quality', st.maxQuality * 2) + f('Durability', 'durability', st.maxDurability) + f('CP', 'cp', st.maxCp) +
       f('Inner Quiet', 'iq', 10) + f('Innovation', 'inno', 6) + f('Great Strides', 'gs', 5) + f('Veneration', 'vene', 6) + f('Waste Not', 'wn', 10) + f('Manipulation', 'manip', 10) +
-      '<label class="field"><span class="label">Condition</span><select data-fix="cond">' + CS.COND_NAMES.map(function (n, i) { return '<option value="' + i + '"' + (s.cond === i ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></label></div>' +
-      '<button class="btn" data-act="g-fix">Apply correction</button>';
+      '<label class="ol-fld"><span class="ol-lbl">Condition</span><span class="ol-sel"><select data-fix="cond">' + CS.COND_NAMES.map(function (n, i) { return '<option value="' + i + '"' + (s.cond === i ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></span></label></div>' +
+      '<button type="button" class="ol-btn-2" data-act="g-fix">Apply correction</button>';
   }
 
   // ── dialogs ──────────────────────────────────────────────────────────────
-  function dialog(html, onClick) {
-    var d = $('#dlg'); d.innerHTML = html;
-    d.onclick = function (e) { var b = e.target.closest('[data-d]'); if (!b) return; if (b.dataset.d === 'close') d.close(); else onClick(b.dataset.d, d); };
+  // Sheets (A7 of the rules): one panel at the right, closed by its Close button, by Escape and by a tap outside it.
+  function dialog(html, onClick, onClose) {
+    var d = $('#dlg'); d.innerHTML = '<div class="am-sheet">' + html + '</div>';
+    d.onclick = function (e) {
+      if (e.target === d) { d.close(); return; } // outside the sheet: the backdrop
+      var b = e.target.closest('[data-d]'); if (!b) return; if (b.dataset.d === 'close') d.close(); else onClick(b.dataset.d, d);
+    };
+    d.onclose = onClose || null;
     d.showModal();
   }
+  function sheetHead(title) { return '<div class="am-sheet-h"><h2>' + esc(title) + '</h2><button type="button" class="ol-btn-2" data-d="close">' + icon('close') + ' Close</button></div>'; }
   function settingsDialog() {
     var c = S.savedCfg;
     lookUi.open = null;
     setTimeout(function () { bindAppearance($('#dlg')); }, 0);
-    var sel = function (id, opts, val) { return '<select id="' + id + '" class="inp">' + opts.map(function (o) { return '<option value="' + o[0] + '"' + (String(val) === String(o[0]) ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>'; };
-    dialog('<h3>' + esc(t('Settings')) + '</h3><div class="pane-body" style="padding:0">' +
-      '<h4 class="look-h" style="margin:0">Appearance</h4>' +
+    var sel = function (id, label, opts, val) { return '<div class="ol-fld"><label class="ol-lbl" for="' + id + '">' + esc(label) + '</label><span class="ol-sel"><select id="' + id + '">' + opts.map(function (o) { return '<option value="' + o[0] + '"' + (String(val) === String(o[0]) ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select></span></div>'; };
+    var d = $('#dlg');
+    dialog(sheetHead(t('Settings')) + '<div class="am-stack">' +
+      '<div class="ol-chap"><span class="ol-num">I</span><div><h2>Appearance</h2><p class="ol-sub">The same in every module</p></div><div class="ol-sum"></div></div>' +
       '<div id="s-appearance" class="appearance">' + appearanceHtml() + '</div>' +
-      '<h4 class="look-h">Workbook</h4>' +
-      '<label class="field"><span class="label">' + esc(t('Layout')) + '</span>' + sel('s-layout', [['default', t('Default')], ['compact', t('Compact')]], S.layout) + '</label>' +
-      '<label class="check"><input type="checkbox" id="s-loadsaved"' + (c.loadFromSaved ? ' checked' : '') + '> ' + esc(t('Load saved rotations when initiating solve')) + '</label>' +
-      '<label class="field"><span class="label">' + esc(t('Default operation on clicking Load button:')) + '</span>' + sel('s-op', [['rotation', 'Rotation only'], ['rotationRecipe', 'Rotation + recipe'], ['rotationRecipeConsumables', 'Rotation + recipe + food and potion']], c.op) + '</label>' +
-      '<label class="field"><span class="label">Solve history size</span><input id="s-hist" type="number" min="1" max="500" value="' + c.maxHistory + '"></label>' +
-      '<div class="grid2"><label class="field"><span class="label">Guide thinking time</span>' + sel('s-gms', [[200, '0.2 s'], [500, '0.5 s'], [1000, '1 s'], [2000, '2 s']], S.guideMs) + '</label>' +
-      '<label class="field"><span class="label">Condition rate model</span>' + sel('s-cm', [['teamcraft', 'Teamcraft estimates'], ['craftimizer', 'Craftimizer estimates']], S.condModel) + '</label></div>' +
-      '<div class="dim" style="font-size:13px">' + esc(t('Compute threads')) + ': ' + CORES + '. ' + (CORES > 1 ? 'Running as the installed or hosted app, the solver uses ' + CORES + ' cores. ' : (HOSTED ? 'Multi-core solving needs a moment on the very first visit; reload once if this stays at 1. ' : 'Opened from a file, browsers do not allow multi-threaded WebAssembly, so the solver uses one core. Use the installable app for multi-core solving. ')) +
-      (canStore ? 'Settings are saved in this browser.' : 'Browser storage is blocked here; settings last until the page closes.') + '</div>' +
-      '<div class="row"><button class="btn go" data-d="save">' + esc(t('Close')) + '</button></div></div>', function (v, d) {
-      if (v !== 'save') return;
+      '<div class="ol-chap"><span class="ol-num">II</span><div><h2>Workbook</h2><p class="ol-sub">How the Atelier behaves</p></div><div class="ol-sum"></div></div><div class="am-stack">' +
+      sel('s-layout', t('Layout'), [['default', t('Default')], ['compact', t('Compact')]], S.layout) +
+      '<label class="ol-chk"><input type="checkbox" id="s-loadsaved"' + (c.loadFromSaved ? ' checked' : '') + '> ' + esc(t('Load saved rotations when initiating solve')) + '</label>' +
+      sel('s-op', t('Default operation on clicking Load button:').replace(/:$/, ''), [['rotation', 'Rotation only'], ['rotationRecipe', 'Rotation + recipe'], ['rotationRecipeConsumables', 'Rotation + recipe + food and potion']], c.op) +
+      '<div class="ol-fld"><label class="ol-lbl" for="s-hist">Solve history size</label><input id="s-hist" class="ol-fig" type="text" inputmode="numeric" autocomplete="off" value="' + c.maxHistory + '"></div>' +
+      sel('s-gms', 'Guide thinking time', [[200, '0.2 s'], [500, '0.5 s'], [1000, '1 s'], [2000, '2 s']], S.guideMs) +
+      sel('s-cm', 'Condition rate model', [['teamcraft', 'Teamcraft estimates'], ['craftimizer', 'Craftimizer estimates']], S.condModel) +
+      '<p class="am-hint">' + figs(t('Compute threads') + ': ' + CORES + '. ') + (CORES > 1 ? 'Running as the installed or hosted app, the solver uses ' + figs(String(CORES)) + ' cores. ' : (HOSTED ? 'Multi-core solving needs a moment on the very first visit; reload once if this stays at 1. ' : 'Opened from a file, browsers do not allow multi-threaded WebAssembly, so the solver uses one core. Use the installable app for multi-core solving. ')) +
+      (canStore ? 'Settings are saved in this browser.' : 'Browser storage is blocked here; settings last until the page closes.') + '</p></div></div>' +
+      '<div class="am-sheet-f"><button type="button" class="ol-btn-p" data-d="save">' + esc(t('Close')) + '</button></div>', function (v) { if (v === 'save') d.close(); },
+    function () { // however the sheet closes (its button, Escape, a tap outside) the workbook settings are kept
       S.layout = $('#s-layout', d).value; c.loadFromSaved = $('#s-loadsaved', d).checked; c.op = $('#s-op', d).value;
       c.maxHistory = clampInt($('#s-hist', d).value, 1, 500, 50); S.guideMs = +$('#s-gms', d).value; S.condModel = $('#s-cm', d).value;
       S.history = S.history.slice(0, c.maxHistory);
-      applyTheme(); persist(); d.close(); renderAll();
+      applyTheme(); persist(); renderAll();
     });
   }
   function pasteDialog() {
-    dialog('<h3>' + esc(t('📋 Paste config here to load')) + '</h3><textarea id="cfgtext" class="inp" rows="6" style="font-family:var(--f-data);font-size:12px" placeholder="(selected_job:0,crafter_stats:(...))"></textarea>' +
-      '<div class="row" style="margin-top:10px"><button class="btn go" data-d="load">' + esc(t('Load')) + '</button><button class="btn" data-d="close">' + esc(t('Cancel')) + '</button></div>', function (v, d) {
+    dialog(sheetHead(t('📋 Paste config here to load')) + '<div class="am-stack"><p class="am-hint">Paste a crafter config copied from Raphael or from this Atelier. It sets the job and the stats of every job in it.</p>' +
+      '<div class="ol-fld"><label class="ol-lbl" for="cfgtext">Config text</label><textarea id="cfgtext" class="am-ta" rows="6" placeholder="(selected_job:0,crafter_stats:(...))"></textarea></div></div>' +
+      '<div class="am-sheet-f"><button type="button" class="ol-btn-q" data-d="close">' + esc(t('Cancel')) + '</button><button type="button" class="ol-btn-p" data-d="load">' + esc(t('Load')) + '</button></div>', function (v, d) {
       if (v !== 'load') return;
       try {
         var c = call('config_from_ron', $('#cfgtext', d).value);
@@ -1351,7 +1491,7 @@
     });
   }
   function copyText(text, btn) {
-    var done = function () { if (btn) { btn.classList.add('done'); var o = btn.textContent; btn.textContent = 'Copied'; setTimeout(function () { btn.classList.remove('done'); btn.textContent = o; }, 1400); } else toast('Copied'); };
+    var done = function () { if (btn) { btn.classList.add('done'); var o = btn.innerHTML; btn.textContent = 'Copied'; setTimeout(function () { btn.classList.remove('done'); btn.innerHTML = o; }, 1400); } else toast('Copied'); };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
     function fallback() { var ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) { toast('Select the text and copy it'); } ta.remove(); }
   }
@@ -1382,8 +1522,8 @@
   window.addEventListener('hashchange', applyHash);
   function setPane(p) {
     S.pane = p;
-    document.querySelectorAll('.tabs button').forEach(function (b) { b.classList.toggle('on', b.dataset.pane === p); });
-    document.querySelectorAll('.bench > section').forEach(function (s) { s.classList.toggle('on', s.id === 'pane-' + p); });
+    document.querySelectorAll('.tabs button').forEach(function (b) { var on = b.dataset.pane === p; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+    document.querySelectorAll('.am-main section.pane').forEach(function (s) { s.classList.toggle('on', s.id === 'pane-' + p); });
   }
   function markStale() { if (S.solving) S.solving.changed = true; stopBackground(); if (S.result && S.result.actions) S.result.stale = true; else S.result = null; } // D6: the result stays, marked out of date
   function configChanged() { markStale(); persist(); refreshCrafter(); renderRotation(); }
@@ -1393,13 +1533,16 @@
     var act = b.dataset.act, v = b.dataset.v;
     switch (act) {
       case 'mode': S.mode = v; stopBackground(true); S.result = null; persist(); renderRecipe(); renderCrafter(); renderRotation(); break;
-      case 'recipe': selectRecipe(+v); if (S.recipe && typeof S.recipe.job === 'number' && JOBS[S.recipe.job] && S.recipe.job !== S.job) { S.job = S.recipe.job; renderCrafter(); toast('Switched to ' + JOBS[S.job] + ' for this recipe.'); } persist(); document.querySelectorAll('.item.on').forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on'); renderSpec(); renderCrafter(); renderRotation(); break;
+      case 'goto-search': { if (window.matchMedia('(max-width: 700px)').matches) setPane('recipe'); var q = $('#q'); if (q) { q.scrollIntoView({ block: 'center' }); q.focus(); } break; }
+      case 'macro-opts': macroOpen = !macroOpen; renderRotation(); break;
+      case 'more': { var mk2 = b.dataset.id; openLane = openLane === mk2 ? null : mk2; renderRotation(); break; }
+      case 'recipe': selectRecipe(+v); if (S.recipe && typeof S.recipe.job === 'number' && JOBS[S.recipe.job] && S.recipe.job !== S.job) { S.job = S.recipe.job; renderCrafter(); toast('Switched to ' + jobName(S.job) + ' for this recipe.'); } persist(); document.querySelectorAll('.item.on').forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on'); renderSpec(); renderCrafter(); renderRotation(); break;
       case 'iqmode': S.iqMode = v; renderSpec(); configChanged(); break;
       case 'hq': { var i = +b.dataset.i, ing = S.recipe.ingredients[i]; S.hqMat[i] = Math.max(0, Math.min(ing.amount, S.hqMat[i] + (+b.dataset.d))); renderSpec(); configChanged(); break; }
       case 'copy-item': copyText(clean(S.recipe.name)); break;
       case 'hq-max': S.iqMode = 'materials'; S.recipe.ingredients.forEach(function (ing, i) { if (ing.hqable) S.hqMat[i] = ing.amount; }); renderSpec(); configChanged(); break;
       case 'hq-goto': {
-        if (window.matchMedia('(max-width: 860px)').matches) setPane('recipe');
+        if (window.matchMedia('(max-width: 700px)').matches) setPane('recipe');
         var box = $('#hq-box');
         if (box) { box.scrollIntoView({ block: 'center', behavior: 'smooth' }); box.classList.remove('flash'); void box.offsetWidth; box.classList.add('flash'); }
         break;
@@ -1424,8 +1567,8 @@
       }
       case 'load-saved': loadRotation(S.saved.find(function (x) { return x.id === b.dataset.id; })); break;
       case 'load-history': loadRotation(S.history.find(function (x) { return x.id === b.dataset.id; })); break;
-      case 'del-saved': S.saved = S.saved.filter(function (x) { return x.id !== b.dataset.id; }); persist(); renderRotation(); break;
-      case 'del-history': S.history = S.history.filter(function (x) { return x.id !== b.dataset.id; }); persist(); renderRotation(); break;
+      case 'del-saved': S.saved = S.saved.filter(function (x) { return x.id !== b.dataset.id; }); openLane = null; persist(); renderRotation(); break;
+      case 'del-history': S.history = S.history.filter(function (x) { return x.id !== b.dataset.id; }); openLane = null; persist(); renderRotation(); break;
       case 'copy-macro': copyText($('#mc' + b.dataset.i).textContent, b); break;
       case 'tab': setPane(b.dataset.pane); break;
       case 'settings': settingsDialog(); break;
@@ -1465,6 +1608,7 @@
       var mk = el.dataset.macro; S.macro[mk] = el.type === 'number' ? clampInt(el.value, 0, 16, 0) : el.value; scheduleShared(); renderRotation();
     }
   });
+  document.addEventListener('toggle', function (e) { if (e.target.classList && e.target.classList.contains('am-saved')) savedOpen = e.target.open; }, true);
   document.addEventListener('focusin', function (e) { if (e.target.dataset && e.target.dataset.combo) { e.target.select(); comboOpen(e.target.dataset.combo, ''); } });
   document.addEventListener('change', function (e) {
     var el = e.target;
@@ -1698,7 +1842,7 @@
   }
   function renderHeader() {
     $('#locale').innerHTML = LOCALES.map(function (l) { return '<option value="' + l[0] + '"' + (S.locale === l[0] ? ' selected' : '') + '>' + l[1] + '</option>'; }).join('');
-    document.querySelectorAll('.tabs button').forEach(function (b) { b.textContent = { recipe: t('Recipe'), crafter: t('Crafter stats'), rotation: t('Macro') }[b.dataset.pane]; });
+    document.querySelectorAll('.tabs button').forEach(function (b) { var sp = b.querySelector('span'); if (sp) sp.textContent = { recipe: t('Recipe'), crafter: S.locale === 'en' ? 'Crafter' : t('Crafter stats'), rotation: t('Macro') }[b.dataset.pane]; });
   }
   function renderAll() { renderHeader(); renderRecipe(); renderCrafter(); renderRotation(); setPane(S.pane); }
 
@@ -1752,16 +1896,16 @@
     if (d.installed || d.handoverSeen || fromShell) return;
     // on an iPhone or iPad every app installed on the home screen keeps its own copy of the browser's storage
     var ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    var el = document.createElement('aside'); el.className = 'handover'; el.setAttribute('role', 'note'); el.setAttribute('data-handover', '1');
-    el.innerHTML = '<p><b>The ' + esc(name) + ' is now part of the Eveniunt Command Center:</b> one installable app for the Tracker, the Atelier and the modules to come. ' +
+    var el = document.createElement('aside'); el.className = 'handover am-note ol-r-out'; el.setAttribute('role', 'note'); el.setAttribute('data-handover', '1');
+    el.innerHTML = '<div class="am-nh"><span class="am-nk">New home</span></div><p class="am-nt">The ' + esc(name) + ' is now part of the Eveniunt Command Center</p><p class="am-nx">One installable app for the Tracker, the Atelier and the modules to come. ' +
       'It reads the same save as this page, so nothing needs to move, and this icon keeps working.' +
       (ios ? ' On this device, each installed app keeps its own copy of the save: before you remove an icon, move your data with a transfer code, a backup or cloud sync.' : '') +
-      '</p><p class="handover-acts"><a class="btn sm" href="' + esc(home) + '">Open the Command Center</a><button type="button" class="btn sm ghost" data-handover-ok="1">Got it</button></p>';
+      '</p><div class="am-nb handover-acts"><a class="ol-btn-p" href="' + esc(home) + '">Open the Command Center</a><button type="button" class="ol-btn-q" data-handover-ok="1">Got it</button></div>';
     el.querySelector('[data-handover-ok]').addEventListener('click', function () {
       el.remove();
       try { var n = ccDevice(); n.handoverSeen = Date.now(); localStorage.setItem(CC_DEVICE, JSON.stringify(n)); } catch (e) { /* private window: shown again next time */ }
     });
-    var mast = document.querySelector('.ol-hdr'); if (mast) mast.insertAdjacentElement('afterend', el);
+    var mast = $('#band') || document.querySelector('.ol-hdr'); if (mast) mast.insertAdjacentElement('afterend', el); // under the answer band, so the band stays within 24 px of the header (C8)
   }
   // ── installable app (hosted only; the single offline file is unchanged) ──
   (function pwa() {
@@ -1787,8 +1931,8 @@
       navigator.serviceWorker.addEventListener('controllerchange', function () { if (mine()) go(); });
     }).catch(function () { /* offline install unavailable; the page still works */ });
     var deferred = null, btn = document.createElement('button');
-    btn.className = 'btn sm install-btn hidden'; btn.textContent = '⤓ Install app'; btn.setAttribute('data-install', '1');
-    var tools = document.querySelector('.mast-tools'); if (tools) tools.insertBefore(btn, tools.firstChild);
+    btn.className = 'ol-btn-2 install-btn hidden'; btn.type = 'button'; btn.innerHTML = '<svg class="am-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg> Install app'; btn.setAttribute('data-install', '1');
+    var tools = document.querySelector('.am-tools') || document.querySelector('.mast-tools'); if (tools) tools.insertBefore(btn, tools.firstChild);
     window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; btn.classList.remove('hidden'); });
     window.addEventListener('appinstalled', function () { btn.classList.add('hidden'); toast('Eveniunt Atelier installed'); });
     btn.addEventListener('click', function () { if (!deferred) return; deferred.prompt(); deferred.userChoice.then(function () { deferred = null; btn.classList.add('hidden'); }); });

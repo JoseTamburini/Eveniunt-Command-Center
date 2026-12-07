@@ -290,7 +290,7 @@ test('UI: guide opens inside the workbook; accent and custom hex/RGB colours app
   await page.click('[data-act=guide]');
   await page.waitForSelector('#guide:not(.hidden)');
   assert.equal(await page.evaluate(() => getComputedStyle(document.getElementById('guide')).position), 'static', 'not a separate page');
-  assert.ok(await page.evaluate(() => !!document.querySelector('.bench > #guide')));
+  assert.ok(await page.evaluate(() => !!document.querySelector('.am-main > #guide')));
   assert.ok(await page.locator('#pane-recipe').isVisible(), 'the workbook stays visible');
   await page.click('[data-act=g-close]');
   const cssVar = n => page.evaluate(k => getComputedStyle(document.documentElement).getPropertyValue(k).trim(), n);

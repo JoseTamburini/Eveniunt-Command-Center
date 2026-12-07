@@ -9140,7 +9140,38 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       await lOpenList(page, 'Plan', name === 'wanted' ? 'wanted' : name);
       if (name === 'get') await lOpenAll(page);
     };
-    const LOOKB_MOVED = ['lists', 'get', 'craft', 'wanted', 'combined', 'combined-craft', 'log'].map((n) => ['lists-' + n, LB_LISTS, LB_MAP, lbScreen(n)]);
+    // The Atelier's screens (T6, docs/atelier-move-spec.md): the hosted page, the same layout classes under the Atelier's own names. Each setup picks a recipe and waits for the solve:
+    // a level-1 recipe (instant) for the start and solved screens, the hard expert bench (recipe 34415) for the verdict and the guide. The one-time hand-over notice is dismissed first, as a player who has seen it.
+    const LB_ATELIER = ROOT6 + 'crafting/atelier/site/index.html';
+    const AT_MAP = { ledger: '.am-ledger, .am-mrows', row: '.am-line, .am-mrow', fig: '.am-v', lead: '.am-lead', huge: '.am-huge > b' };
+    const AT_MAP_LIST = { ledger: '.am-list', row: '.item', fig: '.ol-val', lead: '.ol-lead', huge: '.am-huge > b' };
+    const AT_MAP_SAVED = { ledger: '.am-lanes', row: '.am-lane', fig: '.am-ans', lead: '.am-mid', huge: '.am-huge > b' };
+    const atReady = async (page) => {
+      await page.waitForFunction(() => window.__atelier && !document.getElementById('boot'), null, { timeout: 60000 });
+      const got = page.locator('[data-handover-ok]'); if (await got.count()) await got.first().click();
+      if (await page.$('#dlg[open]')) await page.click('#dlg [data-d=close]');
+    };
+    const atPick = async (page, query, id) => {
+      const tab = page.locator('.tabs button[data-pane=recipe]'); if (await tab.isVisible()) await tab.click();
+      if (await page.isChecked('#activejob')) await page.uncheck('#activejob');
+      await page.fill('#q', query); await page.waitForSelector('[data-act=recipe][data-v="' + id + '"]'); await page.click('[data-act=recipe][data-v="' + id + '"]');
+    };
+    const atSolve = async (page, query, id, expert) => {
+      await atPick(page, query, id);
+      await page.evaluate(() => { window.__atelier.S.savedCfg.loadFromSaved = false; window.__atelier.solveNow(); });
+      await page.waitForFunction(() => window.__atelier.S.result && !window.__atelier.S.solving, null, { timeout: 300000 });
+      if (expert) await page.waitForFunction(() => window.__atelier.S.result.guideEst, null, { timeout: 90000 }).catch(() => {});
+      await page.waitForTimeout(200);
+    };
+    const AT_SCREENS = {
+      start: async (page) => { await atReady(page); },
+      solved: async (page) => { await atReady(page); await atSolve(page, 'Maple Lumber', 1008); },
+      expert: async (page) => { await atReady(page); await page.evaluate(() => { const S = window.__atelier.S; S.stats[0] = Object.assign(S.stats[0], { craftsmanship: 2900, control: 2850, cp: 560, level: 80 }); }); await atSolve(page, "Grade 3 Artisanal Skybuilders' Goldsmithing Bench", 34415, true); },
+      guide: async (page) => { await AT_SCREENS.expert(page); await page.evaluate(() => window.__atelier.openGuide()); await page.waitForFunction(() => window.__atelier.S.guide && !window.__atelier.S.guide.thinking, null, { timeout: 30000 }); },
+      saved: async (page) => { await AT_SCREENS.solved(page); await page.evaluate(() => { document.querySelector('[data-act=save]').click(); }); await page.evaluate(() => { const d = document.querySelector('.am-saved'); d.open = true; }); await page.waitForSelector('.am-lane', { state: 'visible' }); }
+    };
+    const LOOKB_ATELIER = [['start', AT_MAP_LIST], ['solved', AT_MAP], ['expert', AT_MAP], ['guide', AT_MAP], ['saved', AT_MAP_SAVED]].map(([n, m]) => ['atelier-' + n, LB_ATELIER, m, AT_SCREENS[n]]);
+    const LOOKB_MOVED = ['lists', 'get', 'craft', 'wanted', 'combined', 'combined-craft', 'log'].map((n) => ['lists-' + n, LB_LISTS, LB_MAP, lbScreen(n)]).concat(LOOKB_ATELIER);
     const LOOKB_CHOICES = [['default light', null, 'light'], ['azure-dragoon dark', { theme: 'dark', look: { shared: { theme: 'azure-dragoon' } } }, 'dark']];
     const LOOKB_BROKEN = [
       { rule: 'C6', width: 1440, css: '.ol-chap{background:var(--slab)!important;color:var(--on-slab)!important}.ol-chap h2{font-family:var(--f-disp)!important;text-transform:uppercase!important}' },
@@ -11864,6 +11895,8 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         const { c, page } = await dr1Page({ width: 768, height: 900 }, 'dark');
         const css = fs.readFileSync(path.join(__dirname, 'src', 'lists', 'lists.css'), 'utf8').replace(/\/\* C235-begin[\s\S]*?\/\* C235-end \*\//g, '').replace(/\/\* C235b-begin[\s\S]*?\/\* C235b-end \*\//g, '');
         await c.ctx.route('**/lists/lists.css*', (r) => r.fulfill({ status: 200, contentType: 'text/css', body: css }));
+        const olCss = fs.readFileSync(path.join(__dirname, '..', 'src', 'app', 'one-look.css'), 'utf8').replace(/\/\* C240-begin \*\/[\s\S]*?\/\* C240-end \*\//g, ''); // the shared header's own 701 to 1,100 px block (C240) is left out too: it now covers what C235's header rules first did
+        await c.ctx.route('**/one-look.css*', (r) => r.fulfill({ status: 200, contentType: 'text/css', body: olCss }));
         await page.reload(); await lReady(page);
         await lSeedLists(page, [{ name: NAME, charId: 'c1', items }]);
         await page.waitForSelector('.list-card');
@@ -11875,6 +11908,8 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         const { c, page } = await dr1Page({ width: 701, height: 800 }, 'light');
         const css = fs.readFileSync(path.join(__dirname, 'src', 'lists', 'lists.css'), 'utf8').replace(/\/\* C235b-begin[\s\S]*?\/\* C235b-end \*\//g, '');
         await c.ctx.route('**/lists/lists.css*', (r) => r.fulfill({ status: 200, contentType: 'text/css', body: css }));
+        const olCss = fs.readFileSync(path.join(__dirname, '..', 'src', 'app', 'one-look.css'), 'utf8').replace(/\/\* C240-begin \*\/[\s\S]*?\/\* C240-end \*\//g, ''); // the shared header's own 701 to 1,100 px block (C240) is left out too: it now covers what C235's header rules first did
+        await c.ctx.route('**/one-look.css*', (r) => r.fulfill({ status: 200, contentType: 'text/css', body: olCss }));
         await page.reload(); await lReady(page);
         await lSeedLists(page, [{ name: NAME, charId: 'c1', items }]);
         await page.waitForSelector('.list-card');
@@ -12293,6 +12328,168 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       record('C239', 'Atelier, the focus rule on the hosted site (1,440 px): while "48" is typed in Control a save from another page arrives, and while "49" is typed a solve finishes: in both the field keeps its focus and its text, the next key lands after the text, and the next Solve uses the typed value; each seen failing on the page\'s own script with the old behaviour put back (keepFocus left out; the finishing solve rebuilding the whole form)',
         Object.values(ck).every(Boolean), { ck, seen });
       void server;
+    });
+
+    // ── C242 (the Atelier move, T6: the Atelier's own measures; hosted page, 1,440 and 360 px, a level-1 recipe solved and then out of date) The parts of look B only the Atelier can break:
+    //    (1) the data face holds digits only (macro text and a pasted config are code and exempt); (2) every label is in the body face; (3) tap sizes (36 px high on a computer, 40 on a phone); (4) one primary button per note and per sheet;
+    //    (5) no configuring field at rest outside the purpose fields (search, the custom recipe's, the four stats, food, medicine, target quality, the character and language menus); (6) every sheet closes three ways: its Close button, Escape and a tap outside.
+    //    Each part is seen failing on a broken copy of the real page (a style, a node added, a handler taken off). ──
+    const atMeter = () => {
+      const V = { mono: [], label: [], tap: [], primary: [], field: [] }, phone = innerWidth <= 700, cs = (e, p) => getComputedStyle(e, p);
+      const vis = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && cs(e).visibility !== 'hidden' && cs(e).display !== 'none'; };
+      const all = (sel, root) => [...(root || document).querySelectorAll(sel)].filter(vis);
+      const face = (e) => String(cs(e).fontFamily).split(',')[0].trim().replace(/["']/g, '');
+      const nm = (e) => e.tagName.toLowerCase() + (typeof e.className === 'string' && e.className ? '.' + e.className.trim().split(/\s+/).join('.') : '') + ' "' + (e.textContent || e.value || '').trim().slice(0, 20) + '"';
+      for (const e of all('body *')) {
+        if (e.closest('pre, textarea, svg, .boot')) continue;
+        const own = [...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.nodeValue).join('').trim();
+        const text = e.tagName === 'INPUT' && e.type !== 'checkbox' ? e.value : own;
+        if (face(e) === 'IBM Plex Mono' && text && !/^[\d\s.,:%~+\-−–×/()]+$/.test(text)) V.mono.push(nm(e));
+      }
+      for (const e of all('.ol-lbl, .am-lbl, .am-k, .am-nk, .am-h4, .am-gl')) if (face(e) !== 'Atkinson Hyperlegible') V.label.push(nm(e) + ' ' + face(e));
+      const need = phone ? 40 : 36;
+      for (const e of all('button, summary, select, input:not([type=checkbox]):not([type=radio]):not([type=color]), .ol-chk, a.ol-btn-p')) {
+        if (e.closest('.ol-hdr .ol-mark, .ol-nav, .ol-menu') || (e.tagName === 'SELECT' && e.closest('.ol-sel')) && false) continue;
+        const r = e.getBoundingClientRect();
+        if (r.height < need - 0.5 || r.width < 24) V.tap.push(nm(e) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height));
+      }
+      for (const n of all('.am-note')) { const k = all('.ol-btn-p, .ol-seal', n).length; if (k > 1) V.primary.push(nm(n) + ' has ' + k + ' primary buttons'); }
+      for (const d of document.querySelectorAll('dialog[open]')) { const k = all('.ol-btn-p, .ol-seal', d).length; if (k > 1) V.primary.push('sheet has ' + k + ' primary buttons'); }
+      const OK = '#q, [data-stat], [data-combo], #target, #targetv, #crafter-char, #zone, [data-custom], #iqv, [data-solver=ssh], #locale';
+      for (const e of all('input:not([type=checkbox]):not([type=radio]), select, textarea')) if (!e.closest('dialog, #guide') && !e.matches(OK)) V.field.push(nm(e));
+      return V;
+    };
+    const atMerge = (a, b) => { for (const k of Object.keys(b)) a[k] = (a[k] || []).concat(b[k]); return a; };
+    const atMeasureAll = async (page) => {
+      const out = { mono: [], label: [], tap: [], primary: [], field: [] }, tabs = page.locator('.tabs button[data-pane]');
+      if (await tabs.first().isVisible()) for (const pane of ['recipe', 'crafter', 'rotation']) { await page.click('.tabs button[data-pane=' + pane + ']'); atMerge(out, await page.evaluate(atMeter)); }
+      else atMerge(out, await page.evaluate(atMeter));
+      return out;
+    };
+    const atSheets = async (page, outside) => {
+      const res = {}, open = async () => { await page.evaluate(() => { document.querySelector('#dlg').close(); }); await page.evaluate(() => document.querySelector('[data-act=settings]').click()); await page.waitForSelector('#dlg[open]'); };
+      for (const way of outside ? ['escape', 'button', 'outside'] : ['escape', 'button']) {
+        await open();
+        if (way === 'escape') await page.keyboard.press('Escape'); else if (way === 'button') await page.click('#dlg .am-sheet-h [data-d=close]'); else await page.mouse.click(4, 300);
+        res[way] = !(await page.evaluate(() => document.querySelector('#dlg').open));
+      }
+      return res;
+    };
+    await guard('C242', async () => {
+      const server = await start(PORT5), ck = {}, det = {};
+      const run = async (width, broken) => {
+        const c = await context({ serviceWorkers: 'block', viewport: { width, height: width > 700 ? 1000 : 800 } }), page = await c.ctx.newPage();
+        await page.goto(ROOT5 + 'atelier/');
+        await page.waitForFunction(() => window.__atelier && !document.getElementById('boot'), null, { timeout: 60000 });
+        await atSolveCheck(page);
+        if (broken === 'mono') await page.addStyleTag({ content: '.am-sumtxt, .am-assume, .am-optv { font-family: var(--f-data) !important; }' });
+        if (broken === 'label') await page.addStyleTag({ content: '.ol-lbl, .am-k { font-family: var(--f-serif) !important; }' });
+        if (broken === 'tap') await page.addStyleTag({ content: '.ol-btn-q, .ol-btn-2, .ol-seg button { min-height: 18px !important; height: 18px !important; }' });
+        if (broken === 'primary') await page.evaluate(() => { const n = document.querySelector('.am-note .am-nb'); n.insertAdjacentHTML('beforeend', '<button type="button" class="ol-btn-p">Second</button>'); });
+        if (broken === 'field') await page.evaluate(() => { document.querySelector('[data-act=macro-opts]').click(); });
+        const meter = await atMeasureAll(page);
+        let sheets = null;
+        {
+          if (broken === 'sheet-out') await page.evaluate(() => { const d = document.querySelector('#dlg'); const orig = d.showModal.bind(d); d.showModal = () => { orig(); d.onclick = null; }; });
+          if (broken === 'sheet-esc') await page.evaluate(() => { document.querySelector('#dlg').addEventListener('cancel', (e) => e.preventDefault()); });
+          sheets = await atSheets(page, width > 700);
+        }
+        const errors = real(c.errors); await c.ctx.close();
+        return { meter, sheets, errors };
+      };
+      const atSolveCheck = async (page) => {
+        const got = page.locator('[data-handover-ok]'); if (await got.count()) await got.first().click();
+        const tab = page.locator('.tabs button[data-pane=recipe]'); if (await tab.isVisible()) await tab.click();
+        if (await page.isChecked('#activejob')) await page.uncheck('#activejob');
+        await page.fill('#q', 'Maple Lumber'); await page.waitForSelector('[data-act=recipe][data-v="1008"]'); await page.click('[data-act=recipe][data-v="1008"]');
+        await page.evaluate(() => { window.__atelier.S.savedCfg.loadFromSaved = false; window.__atelier.solveNow(); });
+        await page.waitForFunction(() => window.__atelier.S.result && !window.__atelier.S.solving, null, { timeout: 120000 });
+        await page.evaluate(() => { const S = window.__atelier.S; S.stats[S.job].cp = S.stats[S.job].cp + 1; window.__atelier.renderRotation(); S.result.stale = true; window.__atelier.renderRotation(); }); // an out of date result: its note is on the page
+        await page.waitForTimeout(150);
+      };
+      const none = (m) => Object.values(m).every((a) => a.length === 0);
+      for (const w of [1440, 360]) {
+        const ok = await run(w, null); det['ok' + w] = { meter: Object.fromEntries(Object.entries(ok.meter).map(([k, v]) => [k, v.slice(0, 3)])), sheets: ok.sheets, errors: ok.errors.slice(0, 2) };
+        ck['clean' + w] = none(ok.meter) && ok.errors.length === 0 && (ok.sheets && ok.sheets.escape && ok.sheets.button && (w === 360 || ok.sheets.outside));
+      }
+      for (const [b, part] of [['mono', 'mono'], ['label', 'label'], ['tap', 'tap'], ['primary', 'primary'], ['field', 'field']]) { const r = await run(1440, b); det['broken_' + b] = r.meter[part].slice(0, 2); ck['seenFailing_' + b] = r.meter[part].length > 0; }
+      const so = await run(1440, 'sheet-out'), se = await run(1440, 'sheet-esc');
+      det.sheetOut = so.sheets; det.sheetEsc = se.sheets;
+      ck.seenFailing_sheetOutside = !!so.sheets && so.sheets.outside === false; ck.seenFailing_sheetEscape = !!se.sheets && se.sheets.escape === false;
+      record('C242', 'Atelier, its own look-B measures at 1,440 and 360 px: the data face holds digits only, every label is in the body face, tap sizes (36 px on a computer, 40 on a phone), one primary button per note and sheet, no configuring field at rest outside the purpose fields, and each sheet closes by its button, Escape and a tap outside; each part seen failing on a broken copy',
+        Object.values(ck).every(Boolean), { ck, det });
+      void server;
+    });
+
+    // ── C240 (the shared header at the widths between a phone and the desktop: 701 to 1,100 px; owner, 2026-12-06: the header was wider than the screen on Home and Submersibles) Every page (Home, Settings, Tracker, Atelier, Submersibles, Lists) at 701, 768, 900, 1,024 and 1,100 px, light and dark:
+    //    (1) no sideways scroll; (2) no two header controls, links or the wordmark meet; (3) every navigation link is drawn and lies inside the viewport; (4) the focus ring of each navigation link, drawn, lies inside the viewport and is not cut by a parent.
+    //    Seen failing on the page with the earlier header style put back (one non-wrapping row) added as a style.
+    await guard('C240', async () => {
+      const server = await start(PORT5), ck = {}, det = {}, brokenDet = {};
+      const PAGES = [['home', ROOT5, '#boot, .ol-hdr .ol-nav a'], ['settings', ROOT5 + '#settings', '#settings [data-set], #s-appearance'], ['tracker', ROOT5 + 'tracker/', '.ol-hdr .ol-nav a'], ['atelier', ROOT5 + 'atelier/', '.ol-hdr .ol-nav a'], ['submersibles', ROOT5 + 'submersibles/', 'html[data-ready="1"]'], ['lists', ROOT5 + 'lists/', 'html[data-ready="1"]']];
+      const BROKEN_CSS = '@media (min-width: 701px) and (max-width: 1100px) { .ol-hdr-in { flex-wrap: nowrap !important; } .ol-hdr-in > .ol-menu, .ol-hdr-in > .ol-mark { margin: 0 !important; } .ol-hdr-in > .ol-nav { order: 0 !important; flex: none !important; margin-left: auto !important; justify-content: flex-start !important; gap: var(--s5) !important; border-top: 0 !important; } .ol-hdr .ol-tools, .ol-hdr-in > .ol-tools { order: 0 !important; flex: 1 !important; min-height: 0 !important; padding: 0 !important; display: flex !important; } }';
+      const measure = (page) => page.evaluate(() => {
+        const hit = (a, b) => a.left < b.right - 0.5 && a.right > b.left + 0.5 && a.top < b.bottom - 0.5 && a.bottom > b.top + 0.5;
+        const fmt = (q) => [q.left, q.top, q.right, q.bottom].map(Math.round).join(',');
+        const vis = (e) => { for (let n = e; n && n !== document.body; n = n.parentElement) { const cs = getComputedStyle(n); if (cs.display === 'none' || cs.visibility === 'hidden') return false; } return true; };
+        const out = { sw: document.documentElement.scrollWidth <= innerWidth, scrollWidth: document.documentElement.scrollWidth, overlap: [], links: 0, linksBad: [], focusBad: [], units: 0 };
+        const hdr = document.querySelector('.ol-hdr'); if (!hdr) { out.noHeader = true; return out; }
+        const units = [];
+        hdr.querySelectorAll('button, input, select, a.ol-menu, .ol-mark, .ol-nav a').forEach((e) => { if (!vis(e)) return; const q = e.getBoundingClientRect(); if (q.width > 0 && q.height > 0) units.push({ el: e, q, what: (e.id || e.getAttribute('data-module') || e.className || e.tagName) + '' }); });
+        out.units = units.length;
+        for (let i = 0; i < units.length; i++) for (let j = i + 1; j < units.length; j++) { const a = units[i], b = units[j]; if (a.el.contains(b.el) || b.el.contains(a.el)) continue; if (hit(a.q, b.q)) out.overlap.push(a.what + ' ' + fmt(a.q) + ' x ' + b.what + ' ' + fmt(b.q)); }
+        const links = [...hdr.querySelectorAll('.ol-nav a')];
+        out.links = links.length;
+        const nav = hdr.querySelector('.ol-nav');
+        if (!nav || !vis(nav)) out.linksBad.push('the navigation is not drawn');
+        const y0 = window.scrollY, ae = document.activeElement;
+        links.forEach((a) => {
+          const q = a.getBoundingClientRect(), nm = a.textContent.trim();
+          if (!vis(a) || q.width <= 0 || q.height <= 0) { out.linksBad.push(nm + ' not drawn'); return; }
+          if (q.left < -0.5 || q.right > innerWidth + 0.5) out.linksBad.push(nm + ' outside ' + fmt(q));
+          a.focus({ focusVisible: true, preventScroll: true });
+          const cs = getComputedStyle(a), w = parseFloat(cs.outlineWidth) || 0, off = parseFloat(cs.outlineOffset) || 0;
+          if (cs.outlineStyle === 'none' || w <= 0) { out.focusBad.push(nm + ': no focus ring'); return; }
+          const g = Math.max(0, off + w), box = { l: q.left - g, t: q.top - g, r: q.right + g, b: q.bottom + g };
+          if (box.l < -0.5 || box.r > innerWidth + 0.5) out.focusBad.push(nm + ': ring leaves the viewport ' + fmt({ left: box.l, top: box.t, right: box.r, bottom: box.b }));
+          for (let p = a.parentElement; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
+            const pc = getComputedStyle(p); if (pc.overflowX === 'visible' && pc.overflowY === 'visible') continue;
+            const pr = p.getBoundingClientRect(); if (box.l < pr.left - 0.5 || box.r > pr.right + 0.5 || box.t < pr.top - 0.5 || box.b > pr.bottom + 0.5) { out.focusBad.push(nm + ': ring cut by ' + (p.className || p.tagName)); break; }
+          }
+        });
+        if (ae && ae.focus) ae.focus({ preventScroll: true }); else if (document.activeElement) document.activeElement.blur();
+        window.scrollTo(0, y0);
+        return out;
+      });
+      const open = async (name, url, wait, w, scheme, broken) => {
+        const c = await context({ serviceWorkers: 'block', viewport: { width: w, height: 900 }, colorScheme: scheme });
+        const page = await c.ctx.newPage();
+        await page.goto(url);
+        if (name === 'atelier') await page.waitForFunction(() => window.__atelier && !document.getElementById('boot'), null, { timeout: 60000 });
+        else if (name === 'settings') await page.waitForFunction(() => window.__settings, null, { timeout: 20000 });
+        else if (name === 'submersibles' || name === 'lists') await page.waitForSelector('html[data-ready="1"]', { timeout: 30000 });
+        else await page.waitForSelector('.ol-hdr .ol-nav a', { state: 'attached', timeout: 30000 });
+        await page.waitForTimeout(400);
+        if (name === 'tracker') { const x = page.locator('.dlg-x').first(); if (await x.count()) { await x.click(); await page.waitForTimeout(200); } } // the Tracker's first-run window is closed so the header can take focus
+        if (broken) { await page.addStyleTag({ content: BROKEN_CSS }); await page.waitForTimeout(150); }
+        return { c, page };
+      };
+      const good = (m) => !m.noHeader && m.sw && m.overlap.length === 0 && m.links >= 6 && m.linksBad.length === 0 && m.focusBad.length === 0 && m.units >= 8;
+      for (const [name, url, wait] of PAGES) for (const scheme of ['light', 'dark']) for (const w of [701, 768, 900, 1024, 1100]) {
+        const { c, page } = await open(name, url, wait, w, scheme, false);
+        const m = await measure(page); await c.ctx.close();
+        const k = name + ' ' + scheme + ' ' + w; ck[k] = good(m); if (!ck[k]) det[k] = m;
+      }
+      // the earlier header style put back: Home and Submersibles (which relied on the shared header) must fail at 768, light and dark
+      for (const name of ['home', 'submersibles']) for (const scheme of ['light', 'dark']) {
+        const p = PAGES.find((x) => x[0] === name);
+        const { c, page } = await open(name, p[1], p[2], 768, scheme, true);
+        const m = await measure(page); await c.ctx.close();
+        brokenDet[name + ' ' + scheme] = { sw: m.sw, scrollWidth: m.scrollWidth, overlap: m.overlap.length, linksBad: m.linksBad.length };
+        ck[name + ' ' + scheme + ' 768 SeenFailing'] = !good(m);
+      }
+      record('C240', 'The shared header from 701 to 1,100 px, every page (Home, Settings, Tracker, Atelier, Submersibles, Lists; 701, 768, 900, 1,024 and 1,100 px, light and dark): no sideways scroll, no two header controls or links meet, every navigation link is drawn inside the viewport and its focus ring is not clipped; seen failing on Home and Submersibles with the earlier one-row header style put back',
+        Object.values(ck).every(Boolean) && Object.keys(ck).length === 60 + 4, { failing: Object.keys(ck).filter((k) => !ck[k]), det, brokenDet });
     });
 
   } finally {
