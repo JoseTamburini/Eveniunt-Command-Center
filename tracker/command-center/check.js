@@ -12450,6 +12450,39 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       void server;
     });
 
+    // ── C243 (the Atelier move, T8: the built pictures regenerate; hosted page, 1,440 x 1,000, 360 x 800 and 390 x 844, real clicks) docs/atelier-move/tools/shoot-built.mjs drives the hosted Atelier into every screen of the mock-ups and shoots it into a scratch folder.
+    //    It must (1) produce every picture docs/atelier-move/built/notes.md names, and no other, (2) without a page error or a sideways scroll at 360, and (3) shoot each picture only after a DOM marker (the screen's own state and words, never pixels) says the app shows the screen its name says.
+    //    The solver is the script's stand-in here (the rotations recorded in docs/atelier-move/data/figures.json) so the check stays short; the committed pictures were made with the real solver. Seen failing on a broken copy: a page whose marker is missing (its macro cards taken out) is not shot and is reported; a page wider than 360 px is reported as a sideways scroll. ──
+    await guard('C243', async () => {
+      const server = await start(PORT5), ck = {}, det = {};
+      const { shootBuilt } = await import(require('url').pathToFileURL(path.join(CC, '..', '..', 'docs', 'atelier-move', 'tools', 'shoot-built.mjs')).href);
+      const notes = fs.readFileSync(path.join(CC, '..', '..', 'docs', 'atelier-move', 'built', 'notes.md'), 'utf8');
+      const named = [...new Set([...notes.matchAll(/`([a-z0-9-]+-\d+-[a-z-]+-(?:light|dark)\.png)`/g)].map((m) => m[1]))].sort();
+      const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'c243-')), scratchBad = fs.mkdtempSync(path.join(os.tmpdir(), 'c243-bad-'));
+      try {
+        const r = await shootBuilt({ base: ROOT5, out: scratch, standin: true, log: () => {} });
+        const made = fs.readdirSync(scratch).filter((f) => f.endsWith('.png')).sort();
+        det.named = named.length; det.made = made.length; det.seconds = r.seconds; det.errors = r.errors.slice(0, 3); det.missingMarkers = r.missing.slice(0, 3); det.sideways = r.sideways.slice(0, 3);
+        det.notNamed = made.filter((f) => !named.includes(f)).slice(0, 5); det.notMade = named.filter((f) => !made.includes(f)).slice(0, 5);
+        ck.namesListed = named.length > 40;
+        ck.everyNamedPictureMade = det.notMade.length === 0 && det.notNamed.length === 0;
+        ck.everyPictureNonEmpty = made.every((f) => fs.statSync(path.join(scratch, f)).size > 4000);
+        ck.noPageError = r.errors.length === 0;
+        ck.noSidewaysAt360 = r.sideways.length === 0;
+        ck.everyMarkerSeen = r.missing.length === 0;
+        // seen failing: (a) a page whose marker is missing; (b) a page that scrolls sideways at 360
+        const a = await shootBuilt({ base: ROOT5, out: scratchBad, standin: true, only: ['start', 'solved'], widths: [360], log: () => {}, tamper: async (name, w, page) => { if (name === 'solved') await page.evaluate(() => { document.querySelectorAll('#pane-rotation .am-card').forEach((e) => e.remove()); }); } });
+        det.brokenMarker = { missing: a.missing, files: a.files };
+        ck.seenFailing_marker = a.missing.length === 1 && /^solved-360/.test(a.missing[0]) && !a.files.some((f) => /^solved-/.test(f)) && a.files.some((f) => /^start-/.test(f));
+        const b = await shootBuilt({ base: ROOT5, out: scratchBad, standin: true, only: ['start'], widths: [360], log: () => {}, tamper: async (name, w, page) => { await page.evaluate(() => { document.body.style.minWidth = '520px'; }); } });
+        det.brokenSideways = b.sideways;
+        ck.seenFailing_sideways = b.sideways.length === 1;
+      } finally { fs.rmSync(scratch, { recursive: true, force: true }); fs.rmSync(scratchBad, { recursive: true, force: true }); }
+      record('C243', 'Atelier, the built pictures regenerate (hosted page, 1,440 x 1,000, 360 x 800 and 390 x 844, real clicks, the recorded solver stand-in): docs/atelier-move/tools/shoot-built.mjs makes every picture docs/atelier-move/built/notes.md names, and no other, with no page error and no sideways scroll at 360, each shot only after a DOM marker shows the screen its name says; seen failing on a copy whose marker is missing and on a copy that scrolls sideways',
+        Object.values(ck).every(Boolean), { ck, det });
+      void server;
+    });
+
     // ── C241 (the Atelier move, T7: the phone path, Q3 A, ruling (3), A7; hosted page, 360 x 800 and 390 x 844, real clicks and keys) Once a recipe is picked, Solve sits in a bar fixed above the bottom bar and is tappable at any scroll, on the Recipe part and on the Crafter part;
     //    the two bars never cover a field that has the focus (Tab through the Crafter part) or the first macro card after a solve (the page lands on it; its pane is pushed down by a spacer so that the landing has to scroll); before a recipe is picked the band is one short line, search is the first field and
     //    the first recipe row starts within 330 px of the header (P3d); after picking, the full band returns. Each part is seen failing on a broken copy of the real page (a style, the band's switch, the landing, the Solve handler).

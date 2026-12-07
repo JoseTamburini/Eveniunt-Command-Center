@@ -113,8 +113,8 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .mission-h .zone { margin-left: auto; font: italic 400 13px/1.3 var(--f-serif); color: var(--ink-3); white-space: nowrap; }
 .mission-h .am-rank { align-self: center; }
 .am-list .item { width: 100%; text-align: left; border: 0; border-top: 1px dashed var(--rule); background: transparent; cursor: pointer; min-height: 40px; border-radius: 0; font: inherit; }
-.am-list .log-group:first-child > .log-h + .item { border-top: 0; }
-.am-list .log-h + .item { padding-top: 38px; }
+.am-list .log-group:first-child > .log-h + .item, .am-list .log-group:first-child > .mission-h + .item { border-top: 0; }
+.am-list .log-h + .item, .am-list .mission-h + .item { padding-top: 38px; }
 .am-list .ol-ix { border-left: 0; padding-left: 11px; min-height: 40px; }
 .am-list .ol-ix:hover { background: var(--paper-2); }
 .am-list .ol-ix.ol-on { background: linear-gradient(var(--seal), var(--seal)) left / 3px 100% no-repeat, var(--hi); }
