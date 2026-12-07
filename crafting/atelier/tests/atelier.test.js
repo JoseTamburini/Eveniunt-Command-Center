@@ -1287,3 +1287,180 @@ test('AT-G11: the "Not recommended" flag is drawn once (macro column), Undo\'s k
     await ctx.close();
   }
 });
+
+// ── the last picture batch (N7 to N23): box and style measures against the approved mock-ups, not pixels ──
+const probeColor = (page, v) => page.evaluate((v) => { const p = document.createElement('i'); document.body.appendChild(p); p.style.color = 'var(' + v + ')'; const c = getComputedStyle(p).color; p.remove(); return c; }, v);
+
+test('AT-G12a: phone saved list: the SAVED / PAST tag never covers the recipe name, at 320, 360 and 390 (N18)', async () => {
+  for (const w of [320, 360, 390]) {
+    const { ctx, page } = await open({ context: { viewport: { width: w, height: 800 }, isMobile: true, hasTouch: true },
+      stored: { [DEV_KEY]: { job: 7, mode: 'recipes', recipeId: 35829, history: [BASE_HIST] }, 'eveniunt-atelier-v1': { saved: [BASE_SAVED], locale: 'en' } } });
+    await page.click('.tabs button[data-pane=rotation]');
+    await page.evaluate(() => { document.querySelector('.am-saved').open = true; });
+    await page.waitForSelector('.am-lane');
+    const lanes = await page.evaluate(() => [...document.querySelectorAll('.am-saved .am-lane')].map((l) => {
+      l.scrollIntoView({ block: 'center' });
+      const sb = l.querySelector(':scope > .ol-sb'), nm = l.querySelector('.am-nm'), who = l.querySelector('.am-who'), cs = getComputedStyle(sb, '::before'), tr = new DOMMatrix(cs.transform);
+      const sr = sb.getBoundingClientRect(), nr = nm.getBoundingClientRect(), lr = l.getBoundingClientRect();
+      const L = sr.left + parseFloat(cs.left), R = sr.right - parseFloat(cs.right), T = sr.top + parseFloat(cs.top), B = sr.bottom - parseFloat(cs.bottom);
+      const slant = Math.abs(tr.c) * (B - T) / 2; // how far the skew pushes the top right corner out
+      // a real hit test on the first letters of the name: they belong to the name, not to the tag
+      const hit = (x, y) => { const e = document.elementFromPoint(x, y); return !!e && who.contains(e); };
+      return { tag: sb.textContent.trim(), paintedRight: R + slant, nameLeft: nr.left, laneLeft: lr.left, clip: getComputedStyle(l).overflow, hits: [hit(nr.left + 2, nr.top + 3), hit(nr.left + 2, nr.bottom - 3), hit(nr.left + 6, nr.top + 3)] };
+    }));
+    assert.equal(lanes.length, 2, 'a saved row and a past row at ' + w);
+    assert.deepEqual(lanes.map((x) => x.tag), ['Saved', 'Past'], 'two tags');
+    for (const l of lanes) {
+      assert.ok(l.paintedRight <= l.nameLeft + 0.01, `the ${l.tag} tag reaches ${l.paintedRight.toFixed(1)} px, the name starts at ${l.nameLeft.toFixed(1)} at ${w}`);
+      assert.ok(l.hits.every(Boolean), `the first letters of the name are under the ${l.tag} tag at ${w}`);
+      assert.equal(l.clip, 'hidden', 'what the slant puts left of the list box is clipped');
+    }
+    await ctx.close();
+  }
+});
+
+test('AT-G12b: recipe list rows as the mock-up draws them: italic level numerals, 36 px rows on a computer (a phone keeps 40 px), the name where the mock-up has it, the group head at the box edge, the Expert badge right of the name (N7)', async () => {
+  { // computer
+    const { ctx, page } = await open();
+    const m = await page.evaluate(() => {
+      const list = document.querySelector('.am-list'), g = document.querySelectorAll('.log-group')[0], rows = [...g.querySelectorAll('.item')], r = rows[2], tag = r.querySelector('.ol-tag'), nm = r.querySelector('.ol-name'), lv = r.querySelector('.ol-lv');
+      const h = g.querySelector('.log-h'), gn = h.querySelector('.am-gname'), cnt = h.querySelector('.ol-fig');
+      return { firstVisible: rows[0].getBoundingClientRect().bottom - g.querySelector('.log-h').getBoundingClientRect().bottom, rowH: r.getBoundingClientRect().height, lvStyle: getComputedStyle(lv).fontStyle, lvFam: getComputedStyle(lv).fontFamily, nameFromRow: nm.getBoundingClientRect().left - r.getBoundingClientRect().left, tagW: tag.getBoundingClientRect().width,
+        headInset: gn.getBoundingClientRect().left - h.getBoundingClientRect().left, countInset: h.getBoundingClientRect().right - cnt.getBoundingClientRect().right, listBorder: parseFloat(getComputedStyle(list).borderLeftWidth) };
+    });
+    assert.equal(Math.round(m.rowH), 36, 'a row is 36 px, as the mock-up');
+    assert.equal(Math.round(m.firstVisible), 36, 'the first row of a group shows 36 px under its head, like the others');
+    assert.equal(m.lvStyle, 'italic', 'level numerals are italic'); assert.match(m.lvFam, /Plex Mono/i, 'in the data face (rule T7: a figure is IBM Plex Mono), slanted');
+    assert.equal(Math.round(m.nameFromRow), 3 + 11 + 40 + 10, 'the name starts 64 px from the row\'s edge (3 px mark, 11 padding, 40 tag, 10 gap)');
+    assert.ok(m.headInset <= 2.5 && m.countInset <= 2.5, `the group head sits at the box edge: ${m.headInset} and ${m.countInset}`);
+    // the Expert badge sits right of the name, on its own, not under it
+    await pickRecipe(page, 'Grade 3 Artisanal Skybuilders\' Goldsmithing Bench', 34415);
+    const x = await page.evaluate(() => { const r = document.querySelector('#results .item.ol-on'), nm = r.querySelector('.ol-name'), xp = r.querySelector('.am-xp'), n = nm.getBoundingClientRect(), b = xp.getBoundingClientRect(), bd = getComputedStyle(r);
+      return { parent: xp.parentElement === r, inName: nm.contains(xp), right: b.left >= n.right - 0.5, sameRow: b.top < n.bottom, markBg: bd.backgroundImage, sideFrame: bd.borderLeftWidth, seal: (() => { const p = document.createElement('i'); document.body.appendChild(p); p.style.color = 'var(--seal)'; const c = getComputedStyle(p).color; p.remove(); return c; })() }; });
+    assert.ok(x.parent && !x.inName, 'the badge is the row\'s own part, not inside the name'); assert.ok(x.right && x.sameRow, 'right of the name, on the name\'s lines');
+    assert.match(x.markBg, /gradient/, 'the picked row keeps its accent mark at the left edge'); assert.equal(x.sideFrame, '0px', 'a row has no side frame (C7)');
+    await ctx.close();
+  }
+  { // phone: the row does not get smaller than the touch size it had
+    const { ctx, page } = await open({ context: { viewport: { width: 360, height: 800 }, isMobile: true, hasTouch: true } });
+    const h = await page.evaluate(() => Math.min(...[...document.querySelectorAll('.log-group')[0].querySelectorAll('.item')].slice(1).map((r) => r.getBoundingClientRect().height)));
+    assert.ok(h >= 39.5, 'a phone row stays at 40 px or more: ' + h);
+    await ctx.close();
+  }
+});
+
+test('AT-G12c: Stellar missions: the planet name in a head line is upright, as the mock-up draws it (N10)', async () => {
+  const { ctx, page } = await open();
+  await page.click('[data-act=mode][data-v=missions]'); await page.waitForSelector('.mission-h .zone');
+  const z = await page.evaluate(() => { const cs = getComputedStyle(document.querySelector('.mission-h .zone')); return { style: cs.fontStyle, size: cs.fontSize, color: cs.color }; });
+  assert.equal(z.style, 'normal'); assert.equal(z.size, '14px'); assert.equal(z.color, await probeColor(page, '--ink-2'));
+  await ctx.close();
+});
+
+test('AT-G12d: the out-of-range note is drawn as the mock-up draws it (bold, body colour), and is still announced and linked to its marked field (N11)', async () => {
+  const { ctx, page } = await open();
+  await page.click('.tabs button[data-pane=crafter]').catch(() => {});
+  await typeInto(page, '[data-stat=cp]', '650620');
+  const n = await page.evaluate(() => { const i = document.querySelector('[data-stat=cp]'), f = i.closest('.ol-fld').querySelector('.am-fnote'), cs = getComputedStyle(f), lab = i.closest('label');
+    return { text: f.textContent, role: f.getAttribute('role'), color: cs.color, weight: cs.fontWeight, invalid: i.getAttribute('aria-invalid'), linked: !!lab && lab.contains(f) && lab.contains(i), border: getComputedStyle(i).borderBottomColor }; });
+  assert.match(n.text, /at most 2000/); assert.equal(n.role, 'alert', 'still announced');
+  assert.equal(n.invalid, 'true', 'the field is still marked'); assert.ok(n.linked, 'the note stays inside the field\'s own label, so a screen reader reads it with the field');
+  assert.equal(n.color, await probeColor(page, '--ink'), 'the body colour'); assert.notEqual(n.color, await probeColor(page, '--bad-s'), 'no longer the red');
+  assert.equal(n.weight, '700'); assert.equal(n.border, await probeColor(page, '--bad'), 'the field\'s own red line is kept');
+  await ctx.close();
+});
+
+test('AT-G12e: Conditions in the recipe card are right-aligned as the mock-up; the Custom head says "Your own numbers" (N13, N9)', async () => {
+  const { ctx, page } = await open();
+  await pickRecipe(page, 'Grade 3 Artisanal Skybuilders\' Goldsmithing Bench', 34415);
+  const c = await page.evaluate(() => { const l = document.querySelector('.am-cond'), w = l.querySelector('.am-w'), rg = document.createRange(); rg.selectNodeContents(w); const rs = [...rg.getClientRects()], lr = l.getBoundingClientRect();
+    return { align: getComputedStyle(w).textAlign, textRight: Math.max(...rs.map((r) => r.right)), lineRight: lr.right - parseFloat(getComputedStyle(l).paddingRight) - parseFloat(getComputedStyle(l).borderRightWidth) }; });
+  assert.equal(c.align, 'right'); assert.ok(Math.abs(c.textRight - c.lineRight) <= 1.5, `the words end at the line's right edge: ${JSON.stringify(c)}`);
+  await page.click('[data-act=mode][data-v=custom]');
+  assert.equal((await page.textContent('#pane-recipe .ol-chap .ol-sum')).trim(), 'Your own numbers');
+  await page.click('[data-act=mode][data-v=recipes]');
+  assert.doesNotMatch((await page.textContent('#pane-recipe .ol-chap .ol-sum')).trim(), /Your own numbers/);
+  await ctx.close();
+});
+
+test('AT-G12f: the result as the mock-up words and draws it: "Action" row, "Elapsed time: 12.34 s", no dots on the graph (axis labels at the left, still readable, the tooltips kept), the macro options summary under its button (N14, N16, N15, N17)', async () => {
+  const { ctx, page } = await open();
+  await setStats(page, 0, { craftsmanship: 4900, control: 4800, cp: 620, level: 100 });
+  await pickRecipe(page, 'Maple Lumber', 1008);
+  await page.evaluate(() => { window.__atelier.S.savedCfg.loadFromSaved = false; });
+  await page.click('[data-act=solve]'); await solved(page);
+  assert.equal((await page.textContent('.loom-labels span:nth-child(2)')).trim(), 'Action');
+  assert.match((await page.textContent('.am-assume')).trim(), /Elapsed time: \d+\.\d\d s$/, 'a space before the s');
+  const g = await page.evaluate(() => { const svg = document.querySelector('.chart-svg'), steps = window.__atelier.S.result.actions.length, lab = document.querySelector('.chart-labels'), lr = lab.getBoundingClientRect();
+    const ys = [...lab.querySelectorAll('.yax span')].map((s) => { const r = s.getBoundingClientRect(); return { t: s.textContent, ok: r.width > 0 && r.left >= lr.left && r.right <= lr.right + 0.5 && r.top >= lr.top - 8 && r.bottom <= lr.bottom + 8, off: r.left - lr.left }; });
+    return { circles: svg.querySelectorAll('circle').length, tips: svg.querySelectorAll('.pt title').length, steps, ys };
+  });
+  assert.equal(g.circles, 0, 'no dots'); assert.equal(g.tips, g.steps, 'each step keeps its figures as a tooltip');
+  assert.deepEqual(g.ys.map((y) => y.t), ['100%', '50%', '0']); assert.ok(g.ys.every((y) => y.ok), 'the axis labels are inside their column and readable: ' + JSON.stringify(g.ys));
+  assert.ok(g.ys.every((y) => y.off >= 9 && y.off <= 11), 'at the left of the column, as the mock-up: ' + JSON.stringify(g.ys));
+  const o = await page.evaluate(() => { const b = document.querySelector('[data-act=macro-opts]').getBoundingClientRect(), s = document.querySelector('.am-optv').getBoundingClientRect(); return { btnBottom: b.bottom, sumTop: s.top }; });
+  assert.ok(o.sumTop >= o.btnBottom - 1, `the summary is under the button: ${JSON.stringify(o)}`);
+  await ctx.close();
+});
+
+test('AT-G12g: the guide\'s condition buttons keep the mock-up\'s gap between the word and its key; the paste box is the mock-up\'s height (N19, N8)', async () => {
+  const { ctx, page } = await open();
+  await setStats(page, 0, { craftsmanship: 2900, control: 2850, cp: 560, level: 80 });
+  await pickRecipe(page, 'Grade 3 Artisanal Skybuilders\' Goldsmithing Bench', 34415);
+  await page.click('[data-act=guide] >> nth=0'); await page.waitForSelector('[data-act=g-cond]');
+  const gaps = await page.evaluate(() => [...document.querySelectorAll('[data-act=g-cond]')].map((b) => { const n = b.querySelector('.n').getBoundingClientRect(), k = b.querySelector('.ol-lbl').getBoundingClientRect(); return k.left - n.right; }));
+  assert.ok(gaps.length >= 1 && gaps.every((x) => Math.abs(x - 8) <= 0.5), 'the gap is the 8 px of the mock-up\'s row: ' + gaps);
+  await ctx.close();
+  for (const [w, h, phone] of [[1440, 1000, false], [360, 800, true], [390, 844, true]]) {
+    const o = await open({ context: { viewport: { width: w, height: h }, isMobile: phone, hasTouch: phone } });
+    if (phone) await o.page.click('.tabs button[data-pane=crafter]');
+    await o.page.click('[data-act=paste-cfg]'); await o.page.waitForSelector('#cfgtext');
+    const th = await o.page.evaluate(() => document.querySelector('#cfgtext').getBoundingClientRect().height);
+    assert.ok(th >= 118 && th <= 121, `the text box is about 120 px high at ${w}: ${th}`);
+    await o.ctx.close();
+  }
+});
+
+test('AT-G12h: phone: the current bottom tab has the thin accent line on its left edge; Crafter part: with the toast gone every field, the third checkbox and the HQ block are above the Solve bar, and the toast covers none of them at the foot of the page (N23, N12)', async () => {
+  const { ctx, page } = await open({ context: { viewport: { width: 360, height: 800 }, isMobile: true, hasTouch: true } });
+  const t = await page.evaluate(() => { const b = document.querySelector('.tabs button[aria-current]'), cs = getComputedStyle(b, '::before'), r = b.getBoundingClientRect(), on = getComputedStyle(document.querySelector('.tabs button:not([aria-current])'), '::before');
+    return { content: cs.content, pos: cs.position, w: cs.width, h: cs.height, hb: r.height, left: cs.left, other: on.content, img: cs.backgroundImage }; });
+  assert.notEqual(t.content, 'none'); assert.equal(t.pos, 'absolute'); assert.equal(t.w, '3px'); assert.equal(Math.round(parseFloat(t.h)), Math.round(t.hb), 'the full height of the tab'); assert.equal(t.left, '0px');
+  assert.match(t.img, /gradient/, 'the accent'); assert.equal(t.other, 'none', 'only the current tab');
+  await pickRecipe(page, 'Rarefied Tacos', 35829);
+  await page.click('.tabs button[data-pane=crafter]');
+  await page.evaluate(() => window.__atelier && window.scrollTo(0, 99999));
+  await page.evaluate(() => { const el = document.getElementById('toast'); el.textContent = 'Switched to Culinarian for this recipe.'; el.classList.remove('hidden'); clearTimeout(window.__t); });
+  const m = await page.evaluate(() => { const R = (e) => e.getBoundingClientRect(), bar = R(document.querySelector('#solvebar')), toast = R(document.getElementById('toast'));
+    const items = [...document.querySelectorAll('#pane-crafter input, #pane-crafter select, #pane-crafter .ol-chk, #pane-crafter #hq-box')].filter((e) => e.offsetParent !== null).map((e) => ({ n: (e.id || e.className || e.tagName) + ':' + (e.textContent || '').trim().slice(0, 24), r: R(e) }));
+    const cks = [...document.querySelectorAll('#pane-crafter .am-checks .ol-chk')];
+    return { barTop: bar.top, toast, items, lastCk: R(cks[cks.length - 1]), lastText: cks[cks.length - 1].textContent.trim(), nck: cks.length, hq: !!document.querySelector('#pane-crafter .am-stack .am-note') };
+  });
+  assert.equal(m.nck, 7, 'seven checkboxes'); assert.equal(m.lastText, 'Solution must reach target quality', 'the third of the lower group is the last'); assert.ok(m.lastCk.bottom <= m.barTop, `the third checkbox is reached above the Solve bar: ${JSON.stringify(m.lastCk)} bar ${m.barTop}`);
+  for (const i of m.items) {
+    assert.ok(i.r.bottom <= m.barTop + 0.5, `${i.n} is above the Solve bar`);
+    assert.ok(i.r.bottom <= m.toast.top || i.r.top >= m.toast.bottom || i.r.right <= m.toast.left || i.r.left >= m.toast.right, `the toast covers ${i.n}`);
+  }
+  await ctx.close();
+});
+
+test('AT-G12i: phone, Food fixes it: the note follows the macro cards, then the macro options, then the rotation and graph; a computer keeps it above both columns (N20)', async () => {
+  const order = async (w, h, phone) => {
+    const { ctx, page } = await open({ context: { viewport: { width: w, height: h }, isMobile: phone, hasTouch: phone } });
+    if (phone) await page.click('.tabs button[data-pane=crafter]');
+    await setStats(page, 0, { craftsmanship: 2900, control: 2850, cp: 560, level: 80 });
+    if (phone) await page.click('.tabs button[data-pane=recipe]');
+    await pickRecipe(page, 'Grade 3 Artisanal Skybuilders\' Goldsmithing Bench', 34415);
+    await page.click('[data-act=solve]'); await solved(page);
+    if (phone) await page.click('.tabs button[data-pane=rotation]');
+    await page.evaluate(() => { const A = window.__atelier, r = A.S.result; r.guideEst = { pTarget: 0.9 }; r.guideSeen = false; r.dismissed = false; r.v.reliable = false; r.v.mc = { hits: 210, n: 1000 };
+      r.escalation = { done: true, total: 2, step: 2, found: { loadout: { food: null, potion: null }, v: { rs: { targetQuality: 12000 }, mc: { hits: 1, n: 1 } } } }; A.renderRotation(); });
+    const t = await page.evaluate(() => { const top = (s) => { const e = document.querySelector(s); const b = e && e.getBoundingClientRect(); return e && b.height ? Math.round(b.top + scrollY) : null; };
+      return { verdict: top('.am-3 > .verdict:not(.food)'), food: top('.am-3 > .verdict.food'), rows: top('.am-mrows'), cards: top('.am-cards'), opts: top('.am-opt'), graph: top('.am-gauges') }; });
+    await ctx.close(); return t;
+  };
+  const p = await order(360, 800, true);
+  assert.ok(p.verdict < p.rows && p.rows < p.food && p.food < p.opts && p.opts < p.graph, 'phone order: verdict, cards, food, options, graph ' + JSON.stringify(p));
+  const d = await order(1440, 1000, false);
+  assert.ok(d.verdict < d.food && d.food < d.cards, 'a computer: both notes above the columns ' + JSON.stringify(d));
+});

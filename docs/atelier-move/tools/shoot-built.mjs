@@ -118,7 +118,7 @@ async function oneWidth(browser, url, out, [w, h, theme, mode], only, standin, r
   const scrollTo = async (sel, top) => { await page.evaluate(([s, t]) => { const e = document.querySelector(s); if (e) window.scrollTo(0, Math.max(0, Math.round(e.getBoundingClientRect().top + scrollY - t))); }, [sel, top]); };
   const shot = async (name, focus) => {
     if (!want(name)) return;
-    if (!/^picked/.test(name)) await page.waitForFunction(() => document.getElementById('toast').classList.contains('hidden'), null, { timeout: 6000 }).catch(() => {}); // a toast from a click just made is not part of the screen (the mock-up's picked page does show one)
+    if (name !== 'picked') await page.waitForFunction(() => document.getElementById('toast').classList.contains('hidden'), null, { timeout: 6000 }).catch(() => {}); // a toast from a click just made is not part of the screen (the mock-up's picked page does show one; the picked Crafter part waits for it to clear, as C202 does, so that nothing sits under it: N12)
     await page.waitForTimeout(250);
     if (tamper) await tamper(name, w, page); // test-only (check C243): a broken copy of the page
     const marked = await page.evaluate(MARK[name], { cosmic: COSMIC }).catch(() => false);
@@ -152,7 +152,7 @@ async function oneWidth(browser, url, out, [w, h, theme, mode], only, standin, r
   await typeInto('[data-stat=cp]', '650620'); await page.keyboard.press('Tab');
   await tab('recipe'); await top();
   await shot('picked');
-  await tab('crafter'); await shot('picked-crafter', async () => { await scrollTo('[data-stat=cp]', 56); });
+  await tab('crafter'); await shot('picked-crafter', async () => { await scrollTo('[data-stat=cp]', 56); await page.evaluate(() => { const c = [...document.querySelectorAll('#pane-crafter .am-checks .ol-chk')].pop(), bar = document.querySelector('#solvebar'); if (c && bar) { const over = c.getBoundingClientRect().bottom - (bar.getBoundingClientRect().top - 8); if (over > 0) window.scrollBy(0, over); } }); }); // the last checkbox is wholly above the Solve bar
   await typeInto('[data-stat=cp]', '620'); await page.click('[data-act=clear-food]');
 
   // solved: the Culinarian's Tacos at 4,900 / 4,800 / 620 with no food

@@ -689,7 +689,7 @@
   function renderRecipe() { keepFocus('#pane-recipe', drawRecipe); }
   function drawRecipe() {
     var el = $('#pane-recipe');
-    var h = chap('I', t('Recipe'), '<span class="am-sumtxt" id="results-count"></span>');
+    var h = chap('I', t('Recipe'), '<span class="am-sumtxt" id="results-count">' + (S.mode === 'custom' && S.locale === 'en' ? 'Your own numbers' : '') + '</span>');
     h += '<div class="am-body">';
     if (S.mode !== 'custom') {
       h += '<div class="ol-fld"><label class="ol-lbl" for="q">' + esc(S.locale === 'en' ? 'Search recipes' : t('🔍 Search')) + '</label><input id="q" type="text" autocomplete="off" enterkeyhint="search" placeholder="' + esc(S.locale === 'en' ? 'Name of a recipe' : t('Recipe')) + '" value="' + esc(S.search) + '"></div>';
@@ -803,7 +803,7 @@
   function itemRow(r, inMission) {
     var cos = DATA.cosmic[String(r.id)], pl = cos && PLANETS[cos.planet];
     return '<button type="button" class="item ol-ix ol-r-slab' + (r.id === S.recipeId ? ' on ol-on' : '') + '" data-act="recipe" data-v="' + r.id + '"' + (r.id === S.recipeId ? ' aria-current="true"' : '') + (pl ? ' title="Cosmic · ' + esc(pl[1]) + ' · class ' + esc(cos.rank) + '"' : '') + '><span class="ol-tag job">' + esc(JOB_CODES[r.job] || JOBS[r.job] || '') + '</span>' +
-      '<span class="ol-name nm">' + esc(clean(r.name)) + (r.expert ? '<span class="am-xp xp" title="Expert recipe">Expert</span>' : '') + (cos && !inMission ? rankBadge(cos.rank) : '') + '</span><span class="ol-lead lead" aria-hidden="true"></span><span class="meta"><span class="ol-val ol-lv lv">' + r.level + '</span></span></button>';
+      '<span class="ol-name nm">' + esc(clean(r.name)) + (cos && !inMission ? rankBadge(cos.rank) : '') + '</span>' + (r.expert ? '<span class="am-xp xp" title="Expert recipe">Expert</span>' : '') + '<span class="ol-lead lead" aria-hidden="true"></span><span class="meta"><span class="ol-val ol-lv lv">' + r.level + '</span></span></button>';
   }
   function customForm() {
     var c = S.custom;
@@ -1222,7 +1222,7 @@
       gauge('durability', t('Durability'), last.durability, rs.maxDurability) + gauge('cp', 'CP', last.cp, rs.maxCp) +
       '<p class="am-assume">' + figs(t(rs.adversarial ? 'Calculated assuming worst possible sequence of conditions' : 'Calculated assuming Normal conditon on every step').replace('conditon', 'condition') +
       ' · ' + t('{steps} steps, {duration} seconds', { steps: res.actions.length, duration: macroSeconds(res.actions) }) +
-      (res.fromHistory ? ' · ' + t('Loaded from saved rotations') : (res.duration ? ' · ' + t('Elapsed time: {dur:.2}s', { dur: res.duration.toFixed(2) }) : ''))) + '</p></div>';
+      (res.fromHistory ? ' · ' + t('Loaded from saved rotations') : (res.duration ? ' · ' + (S.locale === 'en' ? 'Elapsed time: ' + res.duration.toFixed(2) + ' s' : t('Elapsed time: {dur:.2}s', { dur: res.duration.toFixed(2) })) : ''))) + '</p></div>';
     body += loomView(res);
     h += '<div class="am-3cols rot-grid"><div class="am-a am-stack rot-main muted-wrap' + (rec ? '' : ' not-rec') + '">' + body + '</div>' +
       '<div class="am-b am-stack rot-side"><div class="am-stack muted-wrap' + (rec ? '' : ' not-rec') + '">' + flag + macroView(res, rec) + '</div></div></div>' + savedDrawer();
@@ -1265,7 +1265,7 @@
     var used = THREADS.filter(function (th) { return cols.some(function (c) { return c.before[th[0]] > 0; }); });
     var n = used.length;
     var h = '<div class="loom-wrap am-loomw" tabindex="0" aria-label="The rotation, one column per step"><div class="loom am-loom" style="--threads:' + n + ';--colw:' + COLW + 'px">';
-    h += '<div class="loom-row"><div class="loom-labels"><span>Step</span><span>' + esc(t('Actions')) + '</span><span>Name</span>' + used.map(function (th) { return '<span style="color:' + th[2] + '">' + th[1] + '</span>'; }).join('') + '</div>';
+    h += '<div class="loom-row"><div class="loom-labels"><span>Step</span><span>' + esc(S.locale === 'en' ? 'Action' : t('Actions')) + '</span><span>Name</span>' + used.map(function (th) { return '<span style="color:' + th[2] + '">' + th[1] + '</span>'; }).join('') + '</div>';
     cols.forEach(function (c, ci) {
       h += '<div class="col"><span class="ix ol-fig">' + (ci + 1) + '</span>' + tileHtml(c.key, c.name, c.kind, c.bad) + '<span class="nm"><span>' + esc(c.name) + '</span></span>';
       used.forEach(function (th) {
@@ -1291,12 +1291,9 @@
     g += '<polyline class="l-dur" points="' + line(dur, rs.maxDurability) + '"/>';
     g += '<polygon class="a-qual" points="' + x(0) + ',' + (pad + ph) + ' ' + line(qual, rs.maxQuality) + ' ' + x(qual.length - 1) + ',' + (pad + ph) + '"/>';
     g += '<polyline class="l-prog" points="' + line(prog, rs.maxProgress) + '"/><polyline class="l-qual" points="' + line(qual, rs.maxQuality) + '"/>';
-    for (var i = 1; i < prog.length; i++) {
+    for (var i = 1; i < prog.length; i++) { // N15: no dots on the lines (the mock-up draws none); each step's figures stay as the tooltip on its column
       var tip = (i) + '. ' + cols[i - 1].name + ' — ' + t('Progress') + ' ' + fmt(prog[i]) + ' / ' + fmt(rs.maxProgress) + ' · ' + t('Quality') + ' ' + fmt(qual[i]) + ' / ' + fmt(rs.maxQuality) + ' · ' + t('Durability') + ' ' + dur[i];
-      var pg = prog[i] - prog[i - 1], qg = qual[i] - qual[i - 1];
-      g += '<g class="pt"><title>' + esc(tip) + '</title><rect x="' + ((i - 1) * COLW) + '" y="0" width="' + COLW + '" height="' + H + '" fill="transparent"/>' +
-        (pg ? '<circle class="d-prog" cx="' + x(i) + '" cy="' + y(prog[i], rs.maxProgress) + '" r="4"/>' : '') +
-        (qg ? '<circle class="d-qual" cx="' + x(i) + '" cy="' + y(qual[i], rs.maxQuality) + '" r="4"/>' : '') + '</g>';
+      g += '<g class="pt"><title>' + esc(tip) + '</title><rect x="' + ((i - 1) * COLW) + '" y="0" width="' + COLW + '" height="' + H + '" fill="transparent"/></g>';
     }
     var lab = function (f, txt) { return '<span style="top:' + (pad + ph - f * ph) + 'px">' + txt + '</span>'; };
     return '<div class="loom-row chart"><div class="loom-labels chart-labels" style="height:' + H + 'px"><div class="yax">' + lab(1, '100%') + lab(0.5, '50%') + lab(0, '0') + '</div></div>' +
@@ -1564,7 +1561,7 @@
   }
   function pasteDialog() {
     dialog(sheetHead(S.locale === 'en' ? 'Paste a config' : t('📋 Paste config here to load')) + '<div class="am-stack"><p class="am-hint">Paste a crafter config copied from Raphael or from this Atelier. It sets the job and the stats of every job in it.</p>' +
-      '<div class="ol-fld"><label class="ol-lbl" for="cfgtext">Config text</label><textarea id="cfgtext" class="am-ta" rows="6" placeholder="(selected_job:0,crafter_stats:(...))"></textarea></div></div>' +
+      '<div class="ol-fld"><label class="ol-lbl" for="cfgtext">Config text</label><textarea id="cfgtext" class="am-ta" placeholder="(selected_job:0,crafter_stats:(...))"></textarea></div></div>' +
       '<div class="am-sheet-f"><button type="button" class="ol-btn-q" data-d="close">' + esc(t('Cancel')) + '</button><button type="button" class="ol-btn-p" data-d="load">' + esc(t('Load')) + '</button></div>', function (v, d) {
       if (v !== 'load') return;
       try {

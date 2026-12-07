@@ -90,7 +90,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .am-chars { margin: 0; font: italic 400 14px/1.4 var(--f-serif); color: var(--ink-2); }
 .ol-fld select, .ol-fld input, .ol-fld textarea { min-width: 0; }
 .ol-fld input[aria-invalid="true"] { border-bottom-color: var(--bad); }
-.am-fnote { display: block; margin: 2px 0 0; font: 700 13px/1.3 var(--f-body); color: var(--bad-s); }
+.am-fnote { display: block; margin: 2px 0 0; font: 700 13px/1.3 var(--f-body); color: var(--ink); } /* N11: as the mock-up draws it, bold in the body colour; the field's own red line and role=alert still say it is wrong */
 .am-fnote:empty { display: none; }
 .am-eline { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); min-height: 56px; padding: var(--s3) var(--s4); border: 2px dashed var(--ink-3); background: var(--slip); font: 400 15px/1.4 var(--f-body); color: var(--ink-2); }
 .am-eline b { color: var(--ink); }
@@ -107,25 +107,26 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .am-list { border: var(--line-2); background: var(--slip); max-height: 560px; overflow: auto; position: relative; overscroll-behavior: contain; scrollbar-color: var(--rule) transparent; }
 .log-group { position: relative; }
 /* the group's head sits over the first line's own top margin, so every line of the ledger touches the next (C7) */
-.log-h, .mission-h { position: absolute; top: 0; left: 0; right: 0; height: 34px; z-index: 1; display: flex; align-items: baseline; gap: 8px; justify-content: space-between; padding: 6px 8px 3px 11px; background: var(--paper); border-bottom: 1px solid var(--rule); font: italic 400 17px/1.3 var(--f-serif); color: var(--ink); overflow: hidden; }
+.log-h, .mission-h { position: absolute; top: 0; left: 0; right: 0; height: 34px; z-index: 1; display: flex; align-items: baseline; gap: 8px; justify-content: space-between; padding: 6px 2px 3px 2px; background: var(--paper); border-bottom: 1px solid var(--rule); font: italic 400 17px/1.3 var(--f-serif); color: var(--ink); overflow: hidden; }
 .log-h { pointer-events: none; } /* the head lies over the first row's top margin: a click on it goes to that row */
 .log-h .am-gname, .mission-h .am-mname { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .log-h .ol-fig { font-size: 13px; color: var(--ink-3); }
-.mission-h .zone { margin-left: auto; font: italic 400 13px/1.3 var(--f-serif); color: var(--ink-3); white-space: nowrap; }
+.mission-h .zone { margin-left: auto; font: 400 14px/1.2 var(--f-body); font-style: normal; color: var(--ink-2); white-space: nowrap; } /* N10: upright, as the mock-up's .am-sumtxt */
 .mission-h .am-rank { align-self: center; }
 /* a mission's head line is in the flow and wraps as "Class D · CRP · Name"; nothing is cut with an ellipsis */
 .mission-h { position: static; height: auto; min-height: 34px; overflow: visible; align-items: flex-start; }
 .mission-h .am-mname { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
 .mission-h .am-rank { margin-left: 2px; margin-right: 2px; }
-.am-list .item { width: 100%; text-align: left; border: 0; border-top: 1px dashed var(--rule); background: transparent; cursor: pointer; min-height: 40px; border-radius: 0; font: inherit; }
+.am-list .item { width: 100%; text-align: left; border: 0; border-top: 1px dashed var(--rule); background: transparent; cursor: pointer; min-height: 36px; border-radius: 0; font: inherit; }
 .am-list .log-group:first-child > .log-h + .item, .am-list .log-group:first-child > .mission-h + .item { border-top: 0; }
 .am-list .log-h + .item { padding-top: 38px; }
-.am-list .ol-ix { border-left: 0; padding-left: 11px; min-height: 40px; }
+@media (min-width: 701px) { .am-list .log-h + .item { min-height: 70px; } } /* N7: the 34 px head over its top margin plus the mock-up's 36 px row, so the first row is as tall as the others */
+.am-list .ol-ix { border-left: 0; padding-left: 14px; min-height: 36px; } /* N7: the name sits where the mock-up's 3 px mark and 11 px padding put it; a row has no side frame (C7), so the mark is a background */
 .am-list .ol-ix:hover { background: var(--paper-2); }
 .am-list .ol-ix.ol-on { background: linear-gradient(var(--seal), var(--seal)) left / 3px 100% no-repeat, var(--hi); }
 .am-list .ol-ix:focus-visible { outline-offset: -3px; }
 .am-list .ol-ix .ol-tag { width: 40px; }
-.am-list .ol-ix .ol-val.ol-lv { font: 600 15px/1 var(--f-data); font-style: normal; }
+.am-list .ol-ix .ol-val.ol-lv { font: italic 600 15px/1 var(--f-data); } /* N7: italic as the mock-up; the data face stays (T7: a figure is IBM Plex Mono) */
 .am-list .ol-ix .ol-name { white-space: normal; min-width: 0; flex: 0 1 auto; }
 .am-list .ol-ix .ol-lead { min-width: 24px; }
 .am-list .ol-ix .meta { flex: none; display: inline-flex; align-items: baseline; }
@@ -141,7 +142,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .am-line > .am-w { font: 400 14px/1.3 var(--f-body); color: var(--ink-2); text-align: right; }
 .am-line > .am-w .ol-fig { font-size: 14px; color: var(--ink); }
 .am-line.am-st { align-items: center; }
-.am-line.am-cond .am-w { flex: 1 1 200px; white-space: normal; text-align: left; }
+.am-line.am-cond .am-w { flex: 1 1 200px; white-space: normal; } /* N13: right-aligned, as the mock-up */
 .am-line .ol-step { justify-self: end; }
 .am-line .ol-seg { flex: none; }
 .am-line .am-iq { flex: 1; }
@@ -234,8 +235,8 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .thread b { position: relative; font: 700 11px/14px var(--f-data); color: var(--paper); }
 .loom-row.chart { border-top: 1px dashed var(--rule); padding-top: 6px; }
 .chart-labels { display: block; position: sticky; padding-left: 0; }
-.yax { position: absolute; right: 7px; top: 0; bottom: 0; }
-.yax span { position: absolute; right: 0; transform: translateY(-50%); font: 600 11px/1 var(--f-data); color: var(--ink-2); }
+.yax { position: absolute; left: 10px; right: 10px; top: 0; bottom: 0; }
+.yax span { position: absolute; left: 0; transform: translateY(-50%); font: 600 11px/1 var(--f-data); color: var(--ink-2); }
 .chart-svg { display: block; flex: none; overflow: visible; }
 .chart-svg .grid { stroke: var(--rule); stroke-width: 1; }
 .chart-svg .grid.top { stroke-dasharray: 2 3; }
@@ -246,9 +247,6 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .chart-svg .l-qual { stroke: var(--seal); stroke-width: 2.5; }
 .chart-svg .l-dur { stroke: var(--verd); stroke-width: 2; stroke-dasharray: 2 3; }
 .chart-svg .a-qual { fill: var(--seal); opacity: .16; stroke: none; }
-.chart-svg .d-prog { fill: var(--ochre); stroke: var(--slip); stroke-width: 2; }
-.chart-svg .d-qual { fill: var(--seal); stroke: var(--slip); stroke-width: 2; }
-.chart-svg .pt:hover circle { r: 6; }
 .am-legend { display: flex; gap: var(--s4); flex-wrap: wrap; font: 700 11px/1.3 var(--f-body); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); padding: 4px 10px 8px 102px; }
 .am-legend i { display: inline-block; width: 18px; height: 4px; margin-right: 6px; vertical-align: middle; background: var(--k); }
 img.mini { width: 20px; height: 20px; }
@@ -281,7 +279,7 @@ img.mini { width: 20px; height: 20px; }
 .am-opener svg { transition: none; }
 .am-opener.am-is-open svg { transform: rotate(180deg); }
 .am-opt { display: flex; align-items: center; gap: var(--s4); flex-wrap: wrap; border: var(--line-2); background: var(--slip); padding: 6px 12px; min-height: 48px; }
-.am-opt .am-optv { font: 400 14px/1.3 var(--f-body); color: var(--ink-2); flex: 1 1 200px; }
+.am-opt .am-optv { font: 400 14px/1.3 var(--f-body); color: var(--ink-2); flex: 1 1 auto; } /* N17: the summary sits on a line of its own under the button, as the mock-up draws it */
 .am-opt .am-optv .ol-fig { font-size: 14px; color: var(--ink); }
 .am-optform { border: var(--line-2); background: var(--slip); padding: var(--s3) var(--s4); }
 .am-optform .ol-fld { max-width: 320px; }
@@ -352,7 +350,7 @@ img.mini { width: 20px; height: 20px; }
 button.am-orb { cursor: pointer; }
 button.am-orb:hover { background: var(--paper-2); }
 .am-orb i { width: 14px; height: 14px; background: var(--k); border: 2px solid var(--ink); display: inline-block; flex: none; }
-.am-orb .ol-lbl { color: var(--ink-2); margin-left: 4px; }
+.am-orb .ol-lbl { color: var(--ink-2); }
 .am-orb.am-likely, .am-orb[aria-pressed="true"] { background: var(--slab); color: var(--on-slab); }
 .am-orb.am-likely .ol-lbl, .am-orb[aria-pressed="true"] .ol-lbl { color: var(--on-slab-2); }
 .am-orb.fail { border-style: dashed; }
@@ -488,8 +486,11 @@ input[type=range] { accent-color: var(--seal); width: 180px; }
   .am-call { grid-template-columns: minmax(0, 1fr); }
   .am-drawer { padding: 6px 10px 12px 10px; }
   .am-lane { grid-template-columns: 56px minmax(0, 1fr) auto auto; min-height: 56px; padding-right: 6px; gap: 0 var(--s2); }
-  .am-lane > .ol-sb { width: 52px; padding: 0 8px 0 0; min-height: 56px; }
-  .am-lane > .ol-sb b { font-size: 16px; }
+  .am-lane > .ol-sb { width: 42px; padding: 0 4px 0 0; min-height: 56px; }
+  .am-lane > .ol-sb b { font-size: 15px; }
+  /* N18: the tag is 42 px wide so that its slanted edge (25 degrees, up to 80 px tall) stops short of the recipe name, and the lane clips what the slant would put left of the box */
+  .am-lane { overflow: hidden; }
+  .am-lane > .ol-sb::before { inset: -2px -2px -2px -30px; }
   .am-lane > .am-who { grid-column: 2; grid-row: 1; padding: 4px 0; }
   .am-lane > .am-mid { display: none; }
   .am-lane > .am-ans { grid-column: 3; grid-row: 1; justify-self: end; }
@@ -498,6 +499,14 @@ input[type=range] { accent-color: var(--seal); width: 180px; }
   .am-lane .am-facts { white-space: normal; font-size: 12px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
   .am-lane.am-opened { grid-template-rows: auto auto; }
   .am-list .ol-ix .ol-name { font-size: 15px; }
+  .am-list .item, .am-list .ol-ix { min-height: 40px; } /* N7: the mock-up's 36 px rows are for a computer; a phone keeps its larger touch target */
+  /* N20: the mock-up's phone order of the work: the verdict note, the macro cards, the "Food fixes it" note, the macro options, then the rotation and the graph */
+  .am-3 > .am-3cols, .am-3 > .am-3cols > .am-b, .am-3 > .am-3cols > .am-b > .am-stack { display: contents; }
+  .am-3 > .am-3cols > .am-b .am-mrows { order: 1; }
+  .am-3 > .verdict.food { order: 2; }
+  .am-3 > .am-3cols > .am-b .am-opt, .am-3 > .am-3cols > .am-b .am-optform { order: 3; }
+  .am-3 > .am-3cols > .am-a { order: 4; }
+  .am-3 > .am-saved { order: 5; }
   .am-empty { grid-template-columns: 1fr; }
   .am-empty-copy { padding: var(--s4) var(--s3); }
   .am-eh { font-size: 26px; }
@@ -508,6 +517,7 @@ input[type=range] { accent-color: var(--seal); width: 180px; }
   .tabs button { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 0; background: transparent; color: var(--ink-2); font: 700 13px/1 var(--f-body); cursor: pointer; padding: 6px 0 4px; min-height: 56px; }
   .tabs button .am-ic { width: 22px; height: 22px; }
   .tabs button[aria-current] { background: var(--slab); color: var(--on-slab); }
+  .tabs button[aria-current]::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--molten); } /* N23: the thin accent line on the current tab's left edge, as the mock-up */
   /* Q3 A: Solve in a bar fixed just above the bottom bar, on the Recipe and Crafter parts once a recipe is picked */
   html { scroll-padding-bottom: 148px; }
   .am-hasbar .am-solvebar { display: block; position: fixed; left: 0; right: 0; z-index: 19; bottom: calc(58px + env(safe-area-inset-bottom, 0px)); background: var(--paper); border-top: var(--line-2); padding: 8px var(--gut); box-sizing: border-box; }
