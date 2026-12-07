@@ -201,7 +201,7 @@ async function oneWidth(browser, url, out, [w, h, theme, mode], only, standin, r
   // Cosmic: the mission recipe with the cosmic tool ticked
   await tab('recipe'); await page.click('[data-act=mode][data-v=missions]'); if (await page.isChecked('#activejob')) await page.uncheck('#activejob');
   await typeInto('#q', F.sc.cosmic.recipe.name); await page.waitForSelector('#results [data-act=recipe][data-v="' + COSMIC + '"]');
-  await page.click('[data-act=recipe][data-v="' + COSMIC + '"]', { position: { x: 120, y: 48 } }); // below the mission's head line, which covers the row's top
+  await page.click('[data-act=recipe][data-v="' + COSMIC + '"]'); // a mission's head line is in the flow now and no longer covers the row
   await tab('crafter');
   const tool = page.locator('#cosmictool'); if (await tool.count() && !(await tool.isChecked())) await tool.check();
   await noSaved(); await solve(); await solved();

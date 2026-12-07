@@ -523,7 +523,7 @@
   }
   function updateSolveMeta() {
     var el = $('#solve-meta'), secs = S.solving ? ((performance.now() - S.solving.t0) / 1000).toFixed(1) : '';
-    if (el && S.solving) el.innerHTML = '<span class="am-dim">' + figs(t('{num} nodes visited', { num: fmt(S.solving.nodes) })) + '</span><span>' + fig(secs) + ' s</span>';
+    if (el && S.solving) el.innerHTML = (S.solving.nodes > 0 ? '<span class="am-dim">' + figs(t('{num} nodes visited', { num: fmt(S.solving.nodes) })) + '</span>' : '') + '<span>' + fig(secs) + ' s</span>'; // X9: no count until there is one
     var bs = $('#band-sec'); if (bs && S.solving) bs.textContent = secs + ' s';
   }
   function addHistory(req, actions, dur) {
@@ -692,7 +692,7 @@
     var h = chap('I', t('Recipe'), '<span class="am-sumtxt" id="results-count"></span>');
     h += '<div class="am-body">';
     if (S.mode !== 'custom') {
-      h += '<div class="ol-fld"><label class="ol-lbl" for="q">' + esc(t('🔍 Search')) + '</label><input id="q" type="text" autocomplete="off" enterkeyhint="search" placeholder="' + esc(S.locale === 'en' ? 'Name of a recipe' : t('Recipe')) + '" value="' + esc(S.search) + '"></div>';
+      h += '<div class="ol-fld"><label class="ol-lbl" for="q">' + esc(S.locale === 'en' ? 'Search recipes' : t('🔍 Search')) + '</label><input id="q" type="text" autocomplete="off" enterkeyhint="search" placeholder="' + esc(S.locale === 'en' ? 'Name of a recipe' : t('Recipe')) + '" value="' + esc(S.search) + '"></div>';
     }
     h += '<div class="am-ctl"><div class="ol-seg" role="group" aria-label="Mode">' + [['recipes', t('Recipe')], ['missions', t('Stellar missions')], ['custom', t('Custom')]].map(function (m) {
       return '<button type="button" data-act="mode" data-v="' + m[0] + '" aria-pressed="' + (S.mode === m[0]) + '">' + esc(m[1]) + '</button>';
@@ -772,7 +772,7 @@
         ms.forEach(function (m) {
           var rk = missionRank(m);
           var zi = ZONES.indexOf(m.zone);
-          h += '<div class="log-group mission-group"><div class="mission-h ol-subgroup">' + (rk ? rankBadge(rk) : '') + '<span class="am-mname">' + esc(JOBS[m.job]) + ' · ' + esc(clean(m.name)) + '</span>' + (m.sshCharges ? '<span class="am-xp">SSH ' + fig('×' + m.sshCharges) + '</span>' : '') +
+          h += '<div class="log-group mission-group"><div class="mission-h ol-subgroup"><span class="am-mname">' + (rk ? 'Class ' + rankBadge(rk) + ' · ' : '') + esc(JOBS[m.job]) + ' · ' + esc(clean(m.name)) + '</span>' + (m.sshCharges ? '<span class="am-xp">SSH ' + fig('×' + m.sshCharges) + '</span>' : '') +
             '<span class="zone">' + esc(ZONE_NAMES[zi] || m.zone) + '</span></div>';
           m.recipes.forEach(function (r) { h += itemRow(r, true); n++; });
           h += '</div>';
@@ -783,12 +783,17 @@
             g.rows.map(function (r) { return itemRow(r); }).join('') + '</div>';
           n += g.rows.length;
         });
-      } else call('search_recipes', S.search, S.locale, job, 1000).forEach(function (r) { h += itemRow(r); n++; });
+      } else {
+        var found = call('search_recipes', S.search, S.locale, job, 1000);
+        h += '<div class="log-group"><div class="log-h ol-subgroup"><span class="am-gname">' + esc(job < 0 ? 'All jobs' : JOBS[job] || '') + '</span><span class="ol-fig">' + found.length + '</span></div>' + found.map(function (r) { return itemRow(r); }).join('') + '</div>';
+        n = found.length;
+      }
     } catch (e) { h = '<div class="am-eline"><span>' + esc(e.message) + '</span></div>'; }
     el.innerHTML = h || '<div class="bm-eline am-eline"><span>' + esc('No recipes match.') + '</span></div>';
     var cnt = $('#results-count');
     LISTED = n;
-    if (cnt) cnt.innerHTML = fig(fmt(n)) + (S.mode === 'missions' ? ' mission recipes' : ' recipes') + (S.search.trim() ? ' found in all jobs' : (S.mode === 'missions' ? '' : ' · ' + esc(JOBS[S.job] || '')) + '');
+    if (cnt) cnt.innerHTML = S.search.trim() ? fig(fmt(n)) + (S.mode === 'missions' ? (n === 1 ? ' mission recipe' : ' mission recipes') : '') + ' found in all jobs'
+      : fig(fmt(n)) + (S.mode === 'missions' ? (n === 1 ? ' mission recipe' : ' mission recipes') : (n === 1 ? ' recipe' : ' recipes') + ' · ' + esc(JOBS[S.job] || ''));
     renderBand();
     var on = el.querySelector('.item.on');
     if (on) el.scrollTop = Math.max(0, on.offsetTop - el.clientHeight / 2);
@@ -803,7 +808,7 @@
   function customForm() {
     var c = S.custom;
     var f = function (lbl, k, v) { return '<label class="ol-fld"><span class="ol-lbl">' + esc(lbl.replace(/:$/, '')) + '</span>' + numInput('custom', k, lbl.replace(/:$/, ''), v) + '</label>'; };
-    return '<div class="am-stack"><div class="am-stats">' + f(t('Recipe Level:'), 'rlvl', c.rlvl) + f(t('Level:'), 'jobLevel', c.jobLevel) + f(t('Progress'), 'maxProgress', c.maxProgress) +
+    return '<div class="am-stack"><div class="am-stats">' + f(t('Recipe Level:'), 'rlvl', c.rlvl) + f(S.locale === 'en' ? 'Your level' : t('Level:'), 'jobLevel', c.jobLevel) + f(t('Progress'), 'maxProgress', c.maxProgress) +
       f(t('Quality'), 'maxQuality', c.maxQuality) + f(t('Durability'), 'maxDurability', c.maxDurability) + '</div>' +
       '<label class="ol-chk"><input type="checkbox" data-custom="expert"' + (c.expert ? ' checked' : '') + '> ' + esc(t('Expert recipe')) + '</label>' +
       '<label class="ol-chk"><input type="checkbox" data-custom="override"' + (c.override ? ' checked' : '') + '> ' + esc(t('Override per 100% efficiency values')) + '</label>' +
@@ -986,7 +991,7 @@
     }).join(''));
     var maxQ = 0, rs = null;
     if (hasRecipe()) { try { rs = call('settings', JSON.stringify(baseReq())); maxQ = rs.maxQuality; } catch (e) { /* invalid recipe config */ } }
-    setIn($('#target'), targetOptions(maxQ).map(function (o) { return '<option value="' + o[0] + '"' + (S.target.kind === o[0] ? ' selected' : '') + '>' + esc(o[1]) + (o[0] !== 'custom' ? ' · ' + fmt(o[2]) : '') + '</option>'; }).join(''));
+    setIn($('#target'), !hasRecipe() ? '<option value="">Pick a recipe first</option>' : targetOptions(maxQ).map(function (o) { return '<option value="' + o[0] + '"' + (S.target.kind === o[0] ? ' selected' : '') + '>' + esc(o[1]) + (o[0] !== 'custom' ? ' · ' + fmt(o[2]) : '') + '</option>'; }).join(''));
     var w = '';
     if (rs && S.recipe && (eff.craftsmanship < S.recipe.reqCraftsmanship || eff.control < S.recipe.reqControl)) w += noteBlock('ol-r-idle', 'Stats too low', esc(t('Your stats are below the minimum requirement for this recipe.')));
     var hqs = hqStatus();
@@ -1034,9 +1039,41 @@
   var openLane = null;     // the saved or history row whose "More" is open: 'saved:<id>' or 'history:<id>'
   function renderRotation() { keepFocus('#pane-rotation', drawRotation); }
   // a note (S3, S4): a block in a state role with its words and at most one primary button
+  // X11: a long note (over 110 letters of text) is folded to three lines on a phone, with a "Show all" button; the open state is kept in memory by the note's words
+  var openNotes = {};
   function note(role, cls, kick, title, text, buttons) {
-    return '<div class="am-note ' + role + (cls ? ' ' + cls : '') + '"><div class="am-nh"><span class="am-nk">' + esc(kick) + '</span></div>' + (title ? '<p class="am-nt">' + title + '</p>' : '') +
-      (text ? '<p class="am-nx">' + text + '</p>' : '') + (buttons ? '<div class="am-nb">' + buttons + '</div>' : '') + '</div>';
+    var long = !!text && text.replace(/<[^>]*>/g, '').length > 110, nk = kick + '|' + (cls || ''), open = long && !!openNotes[nk];
+    var more = long ? '<button type="button" class="ol-btn-q am-showall" data-act="note-more" data-nk="' + esc(nk) + '" aria-expanded="' + open + '">' + (open ? 'Show less' : 'Show all') + '</button>' : '';
+    return '<div class="am-note ' + role + (cls ? ' ' + cls : '') + (long ? ' am-fold' : '') + (open ? ' am-unfolded' : '') + '"><div class="am-nh"><span class="am-nk">' + esc(kick) + '</span></div>' + (title ? '<p class="am-nt">' + title + '</p>' : '') +
+      (text ? '<p class="am-nx">' + text + '</p>' : '') + (buttons || more ? '<div class="am-nb">' + (buttons || '') + more + '</div>' : '') + '</div>';
+  }
+  // X10: what differs between the inputs a result was solved with and the fields now, by name, at most three
+  function staleChanges(res) {
+    var cur; try { cur = fullReq(); } catch (e) { return []; }
+    var old = res.req || {}, out = [];
+    var g = function (o, k) { return k.split('.').reduce(function (a, q) { return a == null ? a : a[q]; }, o); };
+    var num = function (x) { return x == null ? 'none' : fmt(x); }, onoff = function (x) { return x ? 'on' : 'off'; };
+    var cons = function (list) { return function (x) { var c = x && consumable(list, { id: x[0], hq: x[1] }); return x ? (c ? clean(c.name) + (c.hq ? ' HQ' : '') : 'item ' + x[0]) : 'none'; }; };
+    var hq = function (a) { a = a || []; var n = a.length; while (n > 1 && !a[n - 1]) n--; return a.slice(0, Math.max(1, n)).join('/'); };
+    [['stats.craftsmanship', 'Craftsmanship', num], ['stats.control', 'Control', num], ['stats.cp', 'CP', num], ['stats.level', 'Job level', num],
+      ['stats.manipulation', 'Manipulation', onoff], ['stats.heartAndSoul', 'Heart and Soul', onoff], ['stats.quickInnovation', 'Quick Innovation', onoff],
+      ['food', 'Food', cons(MEALS)], ['potion', 'Medicine', cons(POTIONS)], ['hqIngredients', 'HQ materials', hq], ['initialQuality', 'Initial quality', num],
+      ['targetQuality', 'Target quality', num], ['adversarial', 'Ensure 100% reliability', onoff], ['backloadProgress', 'Backload progress', onoff],
+      ['mustReachTarget', 'Solution must reach target quality', onoff], ['sshCharges', 'Steady Hand charges', num],
+      ['custom.rlvl', 'Recipe level', num], ['custom.jobLevel', 'Your level', num], ['custom.maxProgress', 'Progress', num], ['custom.maxQuality', 'Quality', num],
+      ['custom.maxDurability', 'Durability', num], ['custom.expert', 'Expert recipe', onoff], ['custom.baseProgress', 'Progress per 100% efficiency', num],
+      ['custom.baseQuality', 'Quality per 100% efficiency', num]].forEach(function (f) {
+      var a = f[2](g(old, f[0])), b = f[2](g(cur, f[0]));
+      if (a !== b) out.push({ k: f[1], was: a, now: b });
+    });
+    return out;
+  }
+  function staleText(res) {
+    var ch = staleChanges(res);
+    if (!ch.length) return esc('The macro and the figures are for the earlier settings. You can still copy the macro.');
+    var more = ch.length > 3 ? ' and ' + (ch.length - 3) + ' more' : '', top = ch.slice(0, 3);
+    return figs('The macro and the figures are for the earlier settings (' + top.map(function (c) { return c.k + ' ' + c.was; }).join(', ') + more + '); the fields now say ' +
+      top.map(function (c) { return c.k + ' ' + c.now; }).join(', ') + more + '. You can still copy the macro.');
   }
   var btnP = function (act, label, extra) { return '<button type="button" class="ol-btn-p" data-act="' + act + '"' + (extra || '') + '>' + label + '</button>'; };
   var btn2 = function (act, label, extra) { return '<button type="button" class="ol-btn-2" data-act="' + act + '"' + (extra || '') + '>' + label + '</button>'; };
@@ -1100,30 +1137,32 @@
     if (pm < 0.01 && pg < 0.01) return 'none';
     return pg > pm ? 'guide' : 'macro';
   }
-  function guideText(g) { return g == null ? 'estimating the guide…' : (g.pTarget == null ? 'guide estimate unavailable' : 'live guide: at least ~' + Math.round(g.pTarget * 100) + '%'); }
+  // the mock-up's sentences (X22): "... quality in 1% of 3,000 simulated crafts"; the guide's chance is a lower bound
+  function simsText(v, rs) { return 'quality in ' + (v.mc ? Math.round(v.mc.hits / v.mc.n * 100) : 0) + '% of ' + fmt(v.mc ? v.mc.n : 0) + ' simulated crafts'; }
+  function guideChance(g) { return g == null || g.pTarget == null ? null : '~' + Math.round(g.pTarget * 100) + '%'; }
   function verdictView(res) {
     var v = res.v, rs = v.rs;
     var h = '';
     if (isExpert()) {
-      var macroPct = v.mc ? Math.round(v.mc.hits / v.mc.n * 100) : 0;
       var kind = verdictKind(v, res.guideEst), g = res.guideEst;
-      var rates = 'The macro reaches ' + fmt(rs.targetQuality) + ' in ' + macroPct + '% of simulated crafts; ' + guideText(g) + '.';
+      var gc = guideChance(g);
+      var guideSent = 'The macro reaches ' + fmt(rs.targetQuality) + ' ' + simsText(v, rs) + '. The live guide reacts to every condition; its simulated chance is ' + (gc ? 'at least ' + gc : 'not available') + '.';
       if (kind === 'reliable') {
         h += note('ol-r-back', 'verdict reliable', 'Fit to run', 'Macro is reliable', 'It reaches ' + figs(fmt(rs.targetQuality)) + ' quality with no lucky conditions and in all ' + figs(fmt(v.mc.n)) + ' simulated crafts. Just run it.', btn2('guide', 'Guide anyway'));
       } else if (kind === 'none') {
         h += note('ol-r-idle', 'verdict pending', 'Out of reach', 'Out of reach at these stats', 'Neither the macro nor the live guide reaches ' + figs(fmt(rs.targetQuality)) +
           ' quality in simulation. Lower the target, or see below whether food and medicine change that. The guide still aims for the most quality you can get.', btnP('guide', 'Guide for best quality'));
       } else if (kind === 'checking') {
-        if (!res.stale) h += note('ol-r-out', 'verdict pending', 'Guide check', 'Checking the guide', 'Comparing the live step-by-step guide with the macro, which reaches ' + figs(fmt(rs.targetQuality)) + ' in ' + figs(macroPct + '%') + ' of simulated crafts.', '');
+        if (!res.stale) h += note('ol-r-out', 'verdict pending', 'Guide check', 'Checking the guide', 'Estimating the live guide\'s chance. Nothing is marked until that is done.', '');
       } else if (kind === 'macro') {
-        h += note('ol-r-idle', 'verdict macro', 'Best option here', 'The macro is your best option here', figs(rates), btn2('guide', 'Open the guide'));
+        h += note('ol-r-idle', 'verdict macro', 'Best option here', 'The macro is your best option here', figs('It reaches ' + fmt(rs.targetQuality) + ' ' + simsText(v, rs) + '; the live guide ' + (gc ? 'in at least ' + gc : 'has no estimate') + '. Run the macro. The guide is there if you want it.'), btn2('guide', 'Open the guide'));
       } else if (res.dismissed || res.guideSeen) {
-        h += note('ol-r-idle', 'verdict slim', 'Guide recommended', 'The step-by-step guide is recommended here.', figs(rates) + (res.dismissed ? ' You chose to use the macro anyway.' : ''),
+        h += note('ol-r-idle', 'verdict slim', 'Guide recommended', 'The step-by-step guide is recommended here.', figs(guideSent) + (res.dismissed ? ' You chose to use the macro anyway.' : ''),
           btnP('guide', lastGuide && !lastGuide.state.done ? 'Resume guide' : 'Open guide') + (res.dismissed ? '' : btnQ('use-macro', 'Use the macro anyway')));
         return h + foodView(res);
       } else {
-        h += note('ol-r-idle', 'verdict guide', 'Use the guide', 'Use the step-by-step guide', figs(rates) + ' The guide reacts to every condition' + (v.normalOk ? '' : '; the macro falls short with no lucky conditions') + '.',
-          btnP('guide', 'Start guide') + btnQ('use-macro', 'Use the macro anyway'));
+        h += note('ol-r-idle', 'verdict guide', 'Use the guide', 'Use the step-by-step guide', figs(guideSent + ' The macro below is not recommended.'),
+          btnP('guide', 'Start the guide') + btnQ('use-macro', 'Use the macro anyway'));
       }
     } else if (!v.normalOk && v.complete) {
       var tryBtn = !res.escalation && !res.stale ? btnP('try-food', 'Try food and medicine') : '';
@@ -1137,12 +1176,13 @@
     var h = '';
     var e = res.escalation;
     if (res.stale) return h;
+    if (S.guide && !(e && (e.found || !e.done))) return '<p class="am-dim">The guide is open above. Close it to come back here; reopening resumes it.</p>'; // X23
     if (!e && !isExpert() && !res.v.reliable) {
       if (!noButton) h += note('ol-r-idle', 'food', 'Food and medicine', '', 'See whether the best food and medicine make the macro reach the target.', btnP('try-food', 'Try food and medicine'));
     } else if (e && e.found) {
       var lf = consumable(MEALS, e.found.loadout.food), lp = consumable(POTIONS, e.found.loadout.potion);
       h += note('ol-r-back', 'verdict food', 'Food fixes it', 'Food fixes it', (lf ? 'Eat ' + esc(clean(lf.name)) + ' HQ' : '') + (lp ? ' and drink ' + esc(clean(lp.name)) + ' HQ' : '') +
-        ': the macro then reaches ' + figs(fmt(e.found.v.rs.targetQuality)) + ' quality with no lucky conditions' + (e.found.v.mc ? ' and in every simulated craft' : '') + '.', btnP('apply-loadout', 'Apply loadout'));
+        ': the macro then reaches ' + figs(fmt(e.found.v.rs.targetQuality)) + ' quality with no lucky conditions' + (e.found.v.mc ? ' and in every simulated craft' : '') + '.', btnP('apply-loadout', 'Apply food and medicine'));
     } else if (e && !e.done) {
       h += note('ol-r-out', 'verdict pending', 'Trying food and medicine', 'Trying food and medicine ' + fig(e.step + '/' + e.total), 'Re-solving with the best ' + (e.step === 1 ? 'food' : 'food and medicine') + ' to see whether the macro becomes reliable.', '');
     } else if (e && e.done && e.total) {
@@ -1167,7 +1207,12 @@
   function lastStepOf(v) { var rs = v.rs; return v.steps.filter(function (s) { return !s.error; }).pop() || { progress: 0, quality: 0, durability: rs.maxDurability, cp: rs.maxCp }; }
   function resultView(res) {
     var v = res.v, rs = v.rs, h = '';
-    if (res.stale) h += note('ol-r-idle', 'verdict pending stale', 'Out of date', 'Settings changed since this solve. Solve again.', 'The macro and the figures are for the earlier settings. You can still copy the macro.', btnP('solve', 'Solve again'));
+    if (res.stale) h += note('ol-r-idle', 'verdict pending stale', 'Out of date', 'Settings changed since this solve. Solve again.', staleText(res), btnP('solve', 'Solve again'));
+    var ci = cosmicInfo();
+    if (ci && ci.tiers && !res.stale) { // X24: which Cosmic tier the quality reached, against the three thresholds
+      var ct = ci.tiers.filter(function (q) { return v.quality >= q; }).length;
+      h += note(ct ? 'ol-r-back' : 'ol-r-idle', 'verdict cosmic', 'Cosmic tier', ct ? 'Tier ' + ct + ' of 3 reached' : 'No Cosmic tier reached', 'Quality ' + fig(fmt(v.quality)) + ' against the tiers ' + figs(ci.tiers.map(function (q, i) { return fmt(q) + (ci.pct ? ' (' + ci.pct[i] + '%)' : ''); }).join(', ')) + '.', '');
+    }
     h += verdictView(res);
     var vk = isExpert() ? verdictKind(v, res.guideEst) : '';
     var rec = !isExpert() || vk === 'reliable' || vk === 'macro' || vk === 'checking' || res.dismissed;
@@ -1194,7 +1239,7 @@
   var THREADS = [['iq', 'Inner Quiet', 'var(--cochineal)'], ['inno', 'Innovation', 'var(--cochineal)'], ['gs', 'Great Strides', 'var(--madder)'],
     ['vene', 'Veneration', 'var(--weld)'], ['mume', 'Muscle Memory', 'var(--weld)'], ['wn', 'Waste Not', 'var(--woad)'], ['manip', 'Manipulation', 'var(--verdigris)'],
     ['tp', 'Trained Perf.', 'var(--verdigris)'], ['ssh', 'Steady Hand', 'var(--woad)']];
-  var COLW = 46; // one loom column per action (px)
+  var COLW = 44; // one loom column per action (px)
   var TILEHUE = { P: 'am-kp', Q: 'am-kq', R: 'am-kd', B: 'am-kc', O: 'am-ko' };
   function tileHtml(key, name, kind, bad, big) {
     var url = iconUrl(EN_NAME[key] || '', S.job);
@@ -1348,14 +1393,14 @@
     try { req = fullReq(); } catch (e) { toast(e.message); return; }
     if (lastGuide && lastGuide.key === solveKey(req) && !lastGuide.state.done) {
       S.guide = lastGuide; lastGuide = null;
-      showGuidePanel(); guideThink(); return;
+      renderRotation(); showGuidePanel(); guideThink(); return;
     }
     try { req = fullReq(); rs = call('settings', JSON.stringify(req)); } catch (e) { toast(e.message); return; }
     var gst = guideSettings(rs, req);
     var c = cosmicInfo();
     S.guide = { key: solveKey(req), req: req, rs: rs, st: gst, target: rs.targetQuality || 1, lower: c && c.tiers ? c.tiers.filter(function (x) { return x < rs.targetQuality; }) : [],
       state: CS.initialState(gst), history: [], rec: null, chosen: null, thinking: false, mmEndsAt: 0, budget: { ssh: gst.sshCharges, mm: gst.mmCharges } };
-    showGuidePanel();
+    renderRotation(); showGuidePanel();
     guideThink();
   }
   // The guide opens inside the workbook, between the top row and the Macro section, and scrolls into view.
@@ -1446,7 +1491,8 @@
     var risky = CS.successRate(a, s) < 100;
     var after = CS.apply(a, syncMm(CS.copyState(s)), st, true);
     var orb = function (c, ok, likely, label, key) {
-      return '<button type="button" class="am-orb orb' + (likely ? ' am-likely likely' : '') + (ok ? '' : ' fail') + ' c' + c + '" data-act="g-cond" data-v="' + c + '" data-ok="' + (ok ? 1 : 0) + '"><i style="--k:' + condHue(c) + '"></i><span class="n">' + label + '</span><span class="ol-lbl">' + key + '</span></button>';
+      var pressed = ok && (likely || c === s.cond); // X23: the button of the current condition, or the one Enter takes, is marked chosen
+      return '<button type="button" class="am-orb orb' + (likely ? ' am-likely likely' : '') + (ok ? '' : ' fail') + ' c' + c + '" aria-pressed="' + pressed + '" data-act="g-cond" data-v="' + c + '" data-ok="' + (ok ? 1 : 0) + '"><i style="--k:' + condHue(c) + '"></i><span class="n">' + label + '</span><span class="ol-lbl">' + key + '</span></button>';
     };
     if (after.done === 1 && !risky) return '<div class="am-orbs orbs">' + orb(0, true, true, 'Done, craft complete', 'Enter') + '</div>';
     if (!a.step && a !== A.CarefulObservation) return '<div class="am-orbs orbs">' + orb(s.cond, true, true, 'Done (condition unchanged)', 'Enter') + '</div>';
@@ -1517,7 +1563,7 @@
     });
   }
   function pasteDialog() {
-    dialog(sheetHead(t('📋 Paste config here to load')) + '<div class="am-stack"><p class="am-hint">Paste a crafter config copied from Raphael or from this Atelier. It sets the job and the stats of every job in it.</p>' +
+    dialog(sheetHead(S.locale === 'en' ? 'Paste a config' : t('📋 Paste config here to load')) + '<div class="am-stack"><p class="am-hint">Paste a crafter config copied from Raphael or from this Atelier. It sets the job and the stats of every job in it.</p>' +
       '<div class="ol-fld"><label class="ol-lbl" for="cfgtext">Config text</label><textarea id="cfgtext" class="am-ta" rows="6" placeholder="(selected_job:0,crafter_stats:(...))"></textarea></div></div>' +
       '<div class="am-sheet-f"><button type="button" class="ol-btn-q" data-d="close">' + esc(t('Cancel')) + '</button><button type="button" class="ol-btn-p" data-d="load">' + esc(t('Load')) + '</button></div>', function (v, d) {
       if (v !== 'load') return;
@@ -1576,7 +1622,8 @@
       case 'goto-search': { if (window.matchMedia('(max-width: 700px)').matches) setPane('recipe'); var q = $('#q'); if (q) { q.scrollIntoView({ block: 'center' }); q.focus(); } break; }
       case 'macro-opts': macroOpen = !macroOpen; renderRotation(); break;
       case 'more': { var mk2 = b.dataset.id; openLane = openLane === mk2 ? null : mk2; renderRotation(); break; }
-      case 'recipe': selectRecipe(+v); if (S.recipe && typeof S.recipe.job === 'number' && JOBS[S.recipe.job] && S.recipe.job !== S.job) { S.job = S.recipe.job; renderCrafter(); toast('Switched to ' + jobName(S.job) + ' for this recipe.'); } persist(); document.querySelectorAll('.item.on').forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on'); renderSpec(); renderCrafter(); renderRotation(); break;
+      case 'recipe': selectRecipe(+v); if (S.recipe && typeof S.recipe.job === 'number' && JOBS[S.recipe.job] && S.recipe.job !== S.job) { S.job = S.recipe.job; renderCrafter(); toast('Switched to ' + jobName(S.job) + ' for this recipe.'); } persist(); document.querySelectorAll('.item.on').forEach(function (x) { x.classList.remove('on', 'ol-on'); x.removeAttribute('aria-current'); }); b.classList.add('on', 'ol-on'); b.setAttribute('aria-current', 'true'); renderSpec(); renderCrafter(); renderRotation(); break;
+      case 'note-more': { var nk = b.dataset.nk, nt = b.closest('.am-note'), op = !openNotes[nk]; openNotes[nk] = op; nt.classList.toggle('am-unfolded', op); b.setAttribute('aria-expanded', String(op)); b.textContent = op ? 'Show less' : 'Show all'; break; }
       case 'iqmode': S.iqMode = v; renderSpec(); configChanged(); break;
       case 'hq': { var i = +b.dataset.i, ing = S.recipe.ingredients[i]; S.hqMat[i] = Math.max(0, Math.min(ing.amount, S.hqMat[i] + (+b.dataset.d))); renderSpec(); configChanged(); break; }
       case 'copy-item': copyText(clean(S.recipe.name)); break;
@@ -1660,7 +1707,7 @@
     else if (el.id === 'crafter-char') switchChar(el.value);
     else if (el.dataset.flag) { stats()[el.dataset.flag] = el.checked; configChanged(); }
     else if (el.id === 'cosmictool') { S.cosmicTool = el.checked; configChanged(); }
-    else if (el.id === 'target') { S.target.kind = el.value; delete S.invalid.target; $('#cf-targetv').innerHTML = targetBoxHtml(maxQuality()); configChanged(); }
+    else if (el.id === 'target' && el.value) { S.target.kind = el.value; delete S.invalid.target; $('#cf-targetv').innerHTML = targetBoxHtml(maxQuality()); configChanged(); }
     else if (el.dataset.solver) { var k = el.dataset.solver; S.solver[k] = el.checked; configChanged(); }
     else if (el.dataset.custom) { var ck = el.dataset.custom; S.custom[ck] = el.checked; persist(); renderRecipe(); configChanged(); } // the two tick boxes; a ticked override adds fields
     else if (el.dataset.macro) { var mk = el.dataset.macro; if (el.type === 'checkbox') S.macro[mk] = el.checked; else S.macro[mk] = el.type === 'number' ? clampInt(el.value, 0, 16, 0) : el.value; persist(); if (el.type === 'checkbox') renderRotation(); }

@@ -972,3 +972,260 @@ test('AT-A4: verdictKind decides, and the banner and the mark agree with it', as
   assert.equal(await page.locator('.ribbon-flag').count(), 0);
   await ctx.close();
 });
+
+// ── the first comparison with the approved mock-ups (docs/atelier-move/built/notes.md, "Resolved after the first comparison") ──
+test('AT-G1: search label, target before a recipe, the picked row marked, the "All jobs" head, the grammatical count, paste sheet title, Custom "Your level" (X1, X3, X4, X6, X15, X17)', async () => {
+  const { ctx, page, errors } = await open();
+  assert.equal((await page.textContent('label[for=q]')).trim(), 'Search recipes');
+  assert.deepEqual(await page.locator('#target option').allTextContents(), ['Pick a recipe first'], 'before a recipe is picked the target says so');
+  await page.uncheck('#activejob');
+  await page.fill('#q', 'Rarefied Tacos');
+  await page.waitForFunction(() => /found in all jobs/.test(document.querySelector('#results-count').textContent));
+  const n = await page.locator('#results .item').count();
+  assert.ok(n >= 2, `${n} rows`);
+  assert.equal((await page.textContent('#results-count')).trim(), `${n} found in all jobs`);
+  assert.equal((await page.textContent('#results .log-h')).replace(/\s+/g, ' ').trim(), `All jobs${n}`, 'the head of a search across jobs names it and counts it');
+  assert.equal(await page.locator('#results .log-h').count(), 1);
+  // the picked row is marked, and the mark moves with the pick
+  await page.locator('#results .item').nth(0).click();
+  let on = page.locator('#results .item[aria-current=true]');
+  assert.equal(await on.count(), 1);
+  assert.ok(await on.evaluate(e => e.classList.contains('ol-on') && e === document.querySelector('#results .item')), 'the first row carries the selected look');
+  assert.notEqual((await page.locator('#target option').first().textContent()).trim(), 'Pick a recipe first');
+  await page.locator('#results .item').nth(1).click();
+  on = page.locator('#results .item[aria-current=true]');
+  assert.equal(await on.count(), 1); assert.equal(await page.locator('#results .item.ol-on').count(), 1);
+  assert.equal(await on.evaluate(e => e === document.querySelectorAll('#results .item')[1]), true, 'the mark moved to the second row');
+  assert.equal(await page.evaluate(() => document.querySelector('#results .item[aria-current=true]').dataset.v), String(await page.evaluate(() => window.__atelier.S.recipeId)));
+  // singular
+  await page.fill('#q', 'Rarefied Tacos de Carne Asada');
+  await page.waitForFunction(() => document.querySelectorAll('#results .item').length === 1);
+  assert.equal((await page.textContent('#results-count')).trim(), '1 found in all jobs');
+  await page.click('#results .item');
+  assert.equal(await page.locator('#results .item[aria-current=true]').count(), 1);
+  await page.fill('#q', 'Rarefied Tacos de Carne Asada '); await page.fill('#q', 'Rarefied Tacos de Carne Asada');
+  await page.waitForFunction(() => document.querySelectorAll('#results .item').length === 1);
+  assert.equal(await page.locator('#results .item[aria-current=true]').count(), 1, 'a redrawn list keeps the mark');
+  // the paste sheet
+  await page.click('[data-act=paste-cfg]');
+  assert.equal((await page.textContent('#dlg .am-sheet-h h2')).trim(), 'Paste a config');
+  await page.click('#dlg [data-d=close]');
+  // Custom
+  await page.click('[data-act=mode][data-v=custom]');
+  assert.equal((await page.textContent('label:has([data-custom=jobLevel]) .ol-lbl')).trim(), 'Your level');
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('AT-G2: Stellar missions: the head line reads "Class D · CRP · Name" and wraps; nothing is cut with an ellipsis, at 1440 and on a phone (X5 head line, X6)', async () => {
+  for (const [w, h, mobile] of [[1440, 1000, false], [360, 800, true]]) {
+    const { ctx, page, errors } = await open({ context: { viewport: { width: w, height: h }, isMobile: mobile, hasTouch: mobile } });
+    await page.click('[data-act=mode][data-v=missions]');
+    await page.waitForSelector('.mission-h');
+    const m = await page.evaluate(() => [...document.querySelectorAll('#results .mission-h')].map(hd => {
+      const nm = hd.querySelector('.am-mname'), nx = hd.nextElementSibling, cs = getComputedStyle(nm), hs = getComputedStyle(hd);
+      return { text: nm.textContent, ell: cs.textOverflow, hClip: hd.scrollHeight - hd.clientHeight, nClipW: nm.scrollWidth - nm.clientWidth, nClipH: nm.scrollHeight - nm.clientHeight, pos: hs.position,
+        over: nx ? hd.getBoundingClientRect().bottom - nx.getBoundingClientRect().top : 0, lines: Math.round(nm.getBoundingClientRect().height / parseFloat(cs.lineHeight)) };
+    }));
+    assert.ok(m.length > 50, `${m.length} mission heads`);
+    for (const x of m) {
+      assert.match(x.text, /^Class (D|C|B|A|EX|EX\+|Master) · [A-Z]{3} · \S/, x.text);
+      assert.notEqual(x.ell, 'ellipsis'); assert.ok(x.hClip <= 0 && x.nClipW <= 0 && x.nClipH <= 0, `cut: ${JSON.stringify(x)}`);
+      assert.ok(x.over <= 1, `the head covers the recipe under it: ${JSON.stringify(x)}`);
+    }
+    if (mobile) assert.ok(m.some(x => x.lines >= 2), 'on a phone some head lines wrap');
+    assert.equal((await page.textContent('#results-count')).trim().replace(/^[\d,]+ /, ''), 'mission recipes');
+    await page.fill('#q', m[0].text.split(' · ').pop());
+    await page.waitForFunction(() => /found in all jobs/.test(document.querySelector('#results-count').textContent));
+    assert.match((await page.textContent('#results-count')).trim(), /^[\d,]+ (mission recipes? )?found in all jobs$/);
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  }
+});
+
+test('AT-G3: no node count in the fixed bar until it is above 0 (X9)', async () => {
+  const { ctx, page } = await open({ context: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } });
+  await pickRecipe(page, 'Maple Lumber', 1008);
+  const meta = async (nodes) => { await page.evaluate((n) => { window.__atelier.S.solving = { nodes: n, t0: performance.now(), partial: null }; }, nodes); await page.click('.tabs button[data-pane=crafter]'); await page.click('[data-act=job][data-v="0"]'); return page.textContent('#solve-meta'); };
+  let t = await meta(0);
+  assert.ok(!/nodes visited/.test(t), `no count at 0: "${t}"`); assert.match(t, /\d+\.\d s/);
+  t = await meta(12345);
+  assert.match(t, /12,345 nodes visited/);
+  await ctx.close();
+});
+
+test('AT-G4: the out-of-date note names what changed, at most three, then "and N more" (X10, X10b)', async () => {
+  const { ctx, page } = await open();
+  await setStats(page, 0, { craftsmanship: 4900, control: 4800, cp: 620, level: 100 });
+  await pickRecipe(page, 'Maple Lumber', 1008);
+  await page.evaluate(() => { window.__atelier.S.savedCfg.loadFromSaved = false; });
+  await page.click('[data-act=solve]'); await solved(page);
+  const set = async (k, v) => { await page.fill(`[data-stat=${k}]`, String(v)); await page.dispatchEvent(`[data-stat=${k}]`, 'change'); };
+  const nx = async () => (await page.textContent('.verdict.stale .am-nx')).trim();
+  await set('cp', 560);
+  assert.equal(await nx(), 'The macro and the figures are for the earlier settings (CP 620); the fields now say CP 560. You can still copy the macro.');
+  await set('craftsmanship', 4901); await set('control', 4801);
+  assert.equal(await nx(), 'The macro and the figures are for the earlier settings (Craftsmanship 4,900, Control 4,800, CP 620); the fields now say Craftsmanship 4,901, Control 4,801, CP 560. You can still copy the macro.');
+  await set('level', 99); await page.uncheck('[data-flag=manipulation]');
+  assert.equal(await nx(), 'The macro and the figures are for the earlier settings (Craftsmanship 4,900, Control 4,800, CP 620 and 2 more); the fields now say Craftsmanship 4,901, Control 4,801, CP 560 and 2 more. You can still copy the macro.');
+  await set('cp', 620); await set('craftsmanship', 4900); await set('control', 4800); await set('level', 100); await page.check('[data-flag=manipulation]');
+  assert.equal(await nx(), 'The macro and the figures are for the earlier settings. You can still copy the macro.', 'put back: no name to give');
+  await ctx.close();
+});
+
+test('AT-G5: phone: a long note is folded to three lines with a real "Show all" button (aria-expanded, keyboard); it is not drawn on a computer; the landing still holds (X11)', async () => {
+  const { ctx, page, errors } = await open({ context: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } });
+  await pickRecipe(page, 'Maple Lumber', 1008);
+  await page.click('.tabs button[data-pane=crafter]');
+  await setStats(page, 0, { craftsmanship: 4900, control: 4800, cp: 620, level: 100 });
+  await page.evaluate(() => { window.__atelier.S.savedCfg.loadFromSaved = false; });
+  await page.click('[data-act=solve]'); await solved(page);
+  await page.click('.tabs button[data-pane=crafter]');
+  for (const [k, v] of [['cp', 560], ['craftsmanship', 4901], ['control', 4801], ['level', 99]]) { await page.fill(`[data-stat=${k}]`, String(v)); await page.dispatchEvent(`[data-stat=${k}]`, 'change'); }
+  await page.click('.tabs button[data-pane=rotation]');
+  const nx = '.verdict.stale .am-nx', btn = '.verdict.stale .am-showall';
+  const geo = () => page.evaluate((nx) => { const e = document.querySelector(nx), cs = getComputedStyle(e); return { h: e.clientHeight, sh: e.scrollHeight, lh: parseFloat(cs.lineHeight) }; }, nx);
+  let g = await geo();
+  assert.ok(g.sh > g.h + 2, `the note is cut: ${JSON.stringify(g)}`); assert.ok(g.h <= g.lh * 3 + 2, `folded to three lines: ${JSON.stringify(g)}`);
+  assert.equal(await page.getAttribute(btn, 'aria-expanded'), 'false');
+  assert.equal((await page.textContent(btn)).trim(), 'Show all');
+  assert.ok(await page.isVisible(btn));
+  assert.equal(await page.evaluate((b) => { const e = document.querySelector(b); e.focus(); return document.activeElement === e && e.tagName === 'BUTTON' && e.tabIndex >= 0; }, btn), true, 'a real button the keyboard reaches');
+  await page.keyboard.press('Enter');
+  assert.equal(await page.getAttribute(btn, 'aria-expanded'), 'true');
+  g = await geo(); assert.ok(g.sh <= g.h + 1, `opened: ${JSON.stringify(g)}`);
+  await page.evaluate(() => window.__atelier.renderRotation());
+  assert.equal(await page.getAttribute(btn, 'aria-expanded'), 'true', 'a redraw keeps it open');
+  await page.keyboard.press('Enter'); // the focus was kept: Enter on the button folds it again
+  await ctx.close();
+  // a computer draws no button
+  const d = await open();
+  await setStats(d.page, 0, { craftsmanship: 4900, control: 4800, cp: 620, level: 100 });
+  await pickRecipe(d.page, 'Maple Lumber', 1008);
+  await d.page.evaluate(() => { window.__atelier.S.savedCfg.loadFromSaved = false; });
+  await d.page.click('[data-act=solve]'); await solved(d.page);
+  await d.page.fill('[data-stat=cp]', '560'); await d.page.dispatchEvent('[data-stat=cp]', 'change');
+  assert.equal(await d.page.isVisible('.verdict.stale .am-showall'), false);
+  assert.ok((await d.page.evaluate(() => { const e = document.querySelector('.verdict.stale .am-nx'); return e.scrollHeight - e.clientHeight; })) <= 1, 'not cut on a computer');
+  assert.deepEqual(errors, []);
+  await d.ctx.close();
+});
+
+test('AT-G6: the rotation strip at 1440: thread labels wrap and are not cut; the box stays inside its column at 20, 34 and 60 steps (X12)', async () => {
+  const { ctx, page } = await open();
+  await setStats(page, 7, { craftsmanship: 4900, control: 4800, cp: 620, level: 100 });
+  await pickRecipe(page, 'Rarefied Tacos de Carne Asada', 35829);
+  await page.evaluate(() => { window.__atelier.S.savedCfg.loadFromSaved = false; });
+  await page.click('[data-act=solve]'); await solved(page);
+  const measure = () => page.evaluate(() => {
+    const R = (e) => e.getBoundingClientRect(), box = document.querySelector('.am-loomw'), col = box.parentElement, loom = box.querySelector('.am-loom');
+    return { steps: box.querySelectorAll('.col').length, box: [R(box).left, R(box).right], col: [R(col).left, R(col).right], vw: innerWidth, sw: document.documentElement.scrollWidth, overflowX: getComputedStyle(box).overflowX,
+      reach: box.scrollWidth >= loom.scrollWidth, svg: R(box.querySelector('.chart-svg')).width, cols: box.querySelectorAll('.col').length * parseFloat(getComputedStyle(box.querySelector('.col')).width),
+      labels: [...box.querySelectorAll('.loom-labels > span')].filter(e => e.textContent).map(e => ({ t: e.textContent, w: e.scrollWidth - e.clientWidth, h: e.scrollHeight - e.clientHeight, ell: getComputedStyle(e).textOverflow })) };
+  });
+  const check = async (n) => {
+    const m = await measure();
+    assert.equal(m.steps, n);
+    assert.ok(m.box[0] >= m.col[0] - 0.5 && m.box[1] <= m.col[1] + 0.5 && m.box[1] <= m.vw, `the strip box ${m.box} stays in its column ${m.col}`);
+    assert.equal(m.sw, m.vw, 'no sideways scroll of the page'); assert.equal(m.overflowX, 'auto'); assert.ok(m.reach, 'every column can be scrolled to');
+    assert.ok(Math.abs(m.svg - m.cols) <= 1, `the graph is as wide as the columns (${m.svg} / ${m.cols})`);
+    return m;
+  };
+  let m = await check(await page.evaluate(() => window.__atelier.S.result.actions.length));
+  assert.ok(m.steps >= 20, `${m.steps} steps`);
+  for (const l of m.labels) { assert.ok(l.w <= 0 && l.h <= 0 && l.ell !== 'ellipsis', `label "${l.t}" is cut: ${JSON.stringify(l)}`); }
+  // every thread name there is (not only the ones this rotation uses): each word fits the label column whole, so a label wraps between words and never inside one
+  const words = await page.evaluate(() => { const lab = document.querySelector('.loom-labels'), out = [];
+    for (const nm of ['Inner Quiet', 'Innovation', 'Great Strides', 'Veneration', 'Muscle Memory', 'Waste Not', 'Manipulation', 'Trained Perf.', 'Steady Hand']) {
+      const sp = document.createElement('span'); sp.textContent = nm; lab.appendChild(sp);
+      for (const w of nm.split(' ')) { const pr = document.createElement('span'); pr.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap'; pr.textContent = w; sp.appendChild(pr); out.push([nm, w, pr.getBoundingClientRect().width, sp.clientWidth]); pr.remove(); }
+      out.push([nm, '', sp.scrollWidth - sp.clientWidth, 0]); sp.remove(); }
+    return out; });
+  for (const [nm, w, wd, box] of words) assert.ok(w ? wd <= box : wd <= 0, `"${w || nm}" of "${nm}" does not fit the label column whole (${wd} / ${box})`);
+  for (const n of [34, 60]) {
+    await page.evaluate((N) => { const r = window.__atelier.S.result, a = r.actions.slice(), st = r.v.steps.slice(); while (r.actions.length < N) { r.actions.push(a[r.actions.length % a.length]); r.v.steps.push(st[r.v.steps.length % st.length]); } window.__atelier.renderRotation(); }, n);
+    m = await check(n);
+    for (const l of m.labels) assert.ok(l.w <= 0 && l.h <= 0, `label "${l.t}" is cut at ${n} steps`);
+  }
+  await ctx.close();
+});
+
+test('AT-G7: verdict wording as the mock-ups write it for every verdict kind, and the button "Apply food and medicine" (X22)', async () => {
+  const { ctx, page } = await open();
+  await setStats(page, 0, { craftsmanship: 2900, control: 2850, cp: 560, level: 80 });
+  await pickRecipe(page, 'Grade 3 Artisanal Skybuilders\' Goldsmithing Bench', 34415);
+  await page.click('[data-act=solve]'); await solved(page);
+  const tq = await page.evaluate(() => window.__atelier.S.result.v.rs.targetQuality.toLocaleString('en-US'));
+  const show = async (o) => { await page.evaluate((o) => { const A = window.__atelier, r = A.S.result; r.guideEst = o.g; r.guideSeen = false; r.dismissed = false; r.v.reliable = !!o.reliable; r.v.mc = o.mc; r.escalation = o.esc || null; A.renderRotation(); }, o); };
+  const txt = async (sel) => (await page.textContent(sel)).replace(/\s+/g, ' ').trim();
+  await show({ g: { pTarget: 0.31 }, mc: { hits: 210, n: 1000 } });
+  assert.equal(await txt('.verdict.guide .am-nx'), `The macro reaches ${tq} quality in 21% of 1,000 simulated crafts. The live guide reacts to every condition; its simulated chance is at least ~31%. The macro below is not recommended.`);
+  assert.equal(await txt('.verdict.guide [data-act=guide]'), 'Start the guide');
+  await show({ g: { pTarget: 0 }, mc: { hits: 210, n: 1000 } });
+  assert.equal(await txt('.verdict.macro .am-nx'), `It reaches ${tq} quality in 21% of 1,000 simulated crafts; the live guide in at least ~0%. Run the macro. The guide is there if you want it.`);
+  await show({ g: null, mc: { hits: 210, n: 1000 } });
+  assert.equal(await txt('.verdict .am-nt'), 'Checking the guide');
+  assert.equal(await txt('.verdict .am-nx'), "Estimating the live guide's chance. Nothing is marked until that is done.");
+  await show({ g: { pTarget: 0.5 }, reliable: true, mc: { hits: 1000, n: 1000 } });
+  assert.equal(await txt('.verdict.reliable .am-nx'), `It reaches ${tq} quality with no lucky conditions and in all 1,000 simulated crafts. Just run it.`);
+  assert.equal(await txt('.verdict.reliable .am-nt'), 'Macro is reliable');
+  await show({ g: { pTarget: 0.31 }, mc: { hits: 210, n: 1000 }, esc: { done: true, total: 2, found: { loadout: { food: null, potion: null }, v: { rs: { targetQuality: 15656 }, mc: { n: 1 } } } } });
+  assert.equal(await txt('[data-act=apply-loadout]'), 'Apply food and medicine');
+  await ctx.close();
+});
+
+test('AT-G8: the guide: the current condition button is chosen (aria-pressed), and the work says the guide is open above while it is (X23)', async () => {
+  const { ctx, page } = await open();
+  await setStats(page, 0, { craftsmanship: 2900, control: 2850, cp: 560, level: 80 });
+  await pickRecipe(page, 'Grade 3 Artisanal Skybuilders\' Goldsmithing Bench', 34415);
+  await page.click('[data-act=solve]'); await solved(page);
+  await page.evaluate(() => { const r = window.__atelier.S.result; r.guideEst = { pTarget: 0.31 }; r.v.mc = { hits: 10, n: 1000 }; r.v.reliable = false; r.escalation = { done: true, total: 2 }; window.__atelier.renderRotation(); });
+  assert.equal(await page.locator('text=The guide is open above.').count(), 0, 'not while the guide is closed');
+  await page.evaluate(() => window.__atelier.openGuide());
+  await page.waitForFunction(() => window.__atelier.S.guide && !window.__atelier.S.guide.thinking && window.__atelier.S.guide.rec, null, { timeout: 60000 });
+  const orbs = await page.evaluate(() => [...document.querySelectorAll('#guide [data-act=g-cond]')].map(b => [b.textContent, b.getAttribute('aria-pressed'), getComputedStyle(b).backgroundColor]));
+  const on = orbs.filter(o => o[1] === 'true');
+  assert.ok(orbs.length >= 2 && orbs.every(o => o[1] === 'true' || o[1] === 'false'), JSON.stringify(orbs));
+  assert.equal(on.length, 1); assert.match(on[0][0], /^Normal/);
+  assert.ok(orbs.filter(o => o[1] === 'false').every(o => o[2] !== on[0][2]), 'only the chosen one is filled');
+  assert.equal((await page.textContent('.am-dim:has-text("The guide is open above")')).trim(), 'The guide is open above. Close it to come back here; reopening resumes it.');
+  assert.equal(await page.locator('text=Checked the best food').count(), 0);
+  await page.click('[data-act=g-close]');
+  assert.equal(await page.locator('text=The guide is open above.').count(), 0, 'gone once it is closed');
+  assert.match(await page.textContent('#pane-rotation'), /Checked the best food and medicine/);
+  await ctx.close();
+});
+
+test('AT-G9: a Cosmic craft shows "Tier N of 3 reached" with the three tier thresholds in the work (X24)', async () => {
+  const { ctx, page } = await open();
+  await setStats(page, 0, { craftsmanship: 4200, control: 4000, cp: 600, level: 100 });
+  await pickRecipe(page, 'Habitat Insulation', 36184);
+  if (!(await page.isChecked('#cosmictool'))) await page.check('#cosmictool');
+  await page.evaluate(() => { window.__atelier.S.savedCfg.loadFromSaved = false; });
+  await page.click('[data-act=solve]'); await solved(page);
+  const want = await page.evaluate(() => { const c = JSON.parse(document.getElementById('atelier-data').textContent).cosmic['36184'], q = window.__atelier.S.result.v.quality, f = (n) => n.toLocaleString('en-US');
+    return { n: c.tiers.filter(t => q >= t).length, text: 'Quality ' + f(q) + ' against the tiers ' + c.tiers.map((t, i) => f(t) + ' (' + c.pct[i] + '%)').join(', ') + '.' }; });
+  assert.ok(want.n >= 1, `tier ${want.n}`);
+  assert.equal((await page.textContent('.verdict.cosmic .am-nt')).trim(), `Tier ${want.n} of 3 reached`);
+  assert.equal((await page.textContent('.verdict.cosmic .am-nx')).trim(), want.text);
+  assert.equal((await page.textContent('.verdict.cosmic .am-nk')).trim(), 'Cosmic tier');
+  await ctx.close();
+});
+
+test('AT-G10: the Remove confirmation in an opened saved row is drawn plain (the mock-up\'s role colours), not tinted as a danger block (X20)', async () => {
+  const { ctx, page } = await open();
+  await setStats(page, 0, { craftsmanship: 4900, control: 4800, cp: 620, level: 100 });
+  await pickRecipe(page, 'Maple Lumber', 1008);
+  await page.evaluate(() => { window.__atelier.S.savedCfg.loadFromSaved = false; });
+  await page.click('[data-act=solve]'); await solved(page);
+  await page.evaluate(() => { document.querySelector('[data-act=save]').click(); });
+  await page.evaluate(() => { document.querySelector('.am-saved').open = true; });
+  await page.click('.am-saved .am-lane [data-act=more]');
+  await page.waitForSelector('.am-cf', { state: 'visible' });
+  const c = await page.evaluate(() => { const e = document.querySelector('.am-cf'), s = getComputedStyle(e), p = document.createElement('i'); e.appendChild(p);
+    const col = (v) => { p.style.color = 'var(' + v + ')'; return getComputedStyle(p).color; };
+    const out = { bg: s.backgroundColor, bd: s.borderTopColor, w: col('--w'), g: col('--g'), badBg: col('--bad-bg'), bad: col('--bad') }; p.remove(); return out; });
+  assert.equal(c.bg, c.w, 'the mock-up\'s fill'); assert.equal(c.bd, c.g, 'the mock-up\'s border');
+  assert.notEqual(c.bg, c.badBg, 'no danger tint behind the question'); assert.notEqual(c.bd, c.bad, 'no danger border round the question');
+  await ctx.close();
+});
