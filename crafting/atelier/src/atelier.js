@@ -556,9 +556,18 @@
     S.result = { req: req, actions: actions, duration: dur, fromHistory: fromHistory, v: v, guideEst: null, escalation: null, stale: !!stale };
     refreshCrafter(); renderRotation();
     if (stale) return; // settings changed while it was solving: shown out of date, no guide estimate, no food check
-    if (S.pane !== 'rotation' && window.matchMedia('(max-width: 700px)').matches) { setPane('rotation'); window.scrollTo(0, 0); }
+    if (S.pane !== 'rotation' && isPhone()) { setPane('rotation'); window.scrollTo(0, 0); landOnFirstCard(); }
     if (isExpert() && !v.reliable) estimateGuide(S.result);
     if (!v.reliable && isExpert()) escalate(S.result); // Q1: on other recipes the 'Try food and medicine' button runs it
+  }
+  // A7: after a solve on a phone the page lands on the first macro card: when it is not wholly above the fixed bottom bar it is scrolled into view (the bar's height is the stylesheet's scroll padding)
+  function landOnFirstCard() {
+    requestAnimationFrame(function () {
+      var c = document.querySelector('#pane-rotation .am-mrow'), tabs = document.querySelector('.tabs');
+      if (!c || !tabs) return;
+      var r = c.getBoundingClientRect();
+      if (r.bottom > tabs.getBoundingClientRect().top - 8) c.scrollIntoView({ block: 'start' });
+    });
   }
   function estimateGuide(res) {
     var gst = res.v.gst;
@@ -653,7 +662,8 @@
     }
     return slab(kick, name, picked, fmt(target), 'quality to reach', sb('ol-r-locked ol-hatch', 'Not solved', 'Press Solve', { w: true }) + durB + cpB);
   }
-  function renderBand() { var el = $('#band'); if (el) setIn(el, bandHtml()); }
+  // ruling (3), 2026-12-06: on a phone, before a recipe is picked, the band is one short line (title and count); the full band returns once a recipe is chosen
+  function renderBand() { var el = $('#band'); if (!el) return; el.classList.toggle('am-compact', S.mode !== 'custom' && !(S.recipeId && S.recipe)); setIn(el, bandHtml()); }
 
   // ── rendering: recipe pane ───────────────────────────────────────────────
   var SUBS = { I: 'What you will make', II: 'Who is making it', III: 'How to make it' };
@@ -928,7 +938,9 @@
       '<label class="ol-chk"><input type="checkbox" data-solver="backload"' + (S.solver.backload ? ' checked' : '') + '> ' + esc(t('Backload progress')) + '</label>' +
       '<label class="ol-chk"><input type="checkbox" data-solver="mustReach"' + (S.solver.mustReach ? ' checked' : '') + '> ' + esc(t('Solution must reach target quality')) + '</label></div>';
     if (S.recipe && S.recipe.stellarMission != null || S.solver.ssh) h += '<label class="ol-fld"><span class="ol-lbl">' + esc(ACTIONS[31].name) + '</span>' + numInput('solver', 'ssh', ACTIONS[31].name, S.solver.ssh) + '</label>';
-    h += '<div id="cf-warn" class="am-stack"></div><div id="cf-solve" class="am-stack am-seal-in"></div></div></div></div>';
+    h += '<div id="cf-warn" class="am-stack"></div><div id="cf-solve-slot"></div></div></div></div>';
+    var cfs = $('#cf-solve'), sbar = $('#solvebar');
+    if (cfs && sbar && cfs.parentNode !== sbar) sbar.appendChild(cfs); // the one Solve control survives the redraw of its pane
     el.innerHTML = h;
     refreshCrafter();
   }
@@ -938,8 +950,20 @@
   function noteBlock(role, kick, text, extra, attrs) {
     return '<div class="am-note ' + role + '"' + (attrs || '') + '><div class="am-nh"><span class="am-nk">' + esc(kick) + '</span></div><p>' + text + '</p>' + (extra ? '<div class="am-nb">' + extra + '</div>' : '') + '</div>';
   }
+  // Q3 A: on a phone, once a recipe is picked, Solve (or Cancel while solving) sits in a bar fixed just above the bottom bar on the Recipe and Crafter parts;
+  // everywhere else it stays in the Crafter part's own column. It is one element that moves, so there is never a second Solve button.
+  function isPhone() { return window.matchMedia('(max-width: 700px)').matches; }
+  function placeSolve() {
+    var cf = $('#cf-solve'), bar = $('#solvebar'), slot = $('#cf-solve-slot');
+    if (!cf || !bar) return;
+    var onBar = isPhone() && hasRecipe();
+    if (onBar && cf.parentNode !== bar) bar.appendChild(cf);
+    else if (!onBar && slot && cf.parentNode !== slot) slot.appendChild(cf);
+    document.body.classList.toggle('am-hasbar', onBar && S.pane !== 'rotation');
+  }
   function refreshCrafter() {
-    if (!$('#cf-solve')) return;
+    if (!$('#cf-sum')) return;
+    placeSolve();
     var st = stats();
     var eff = effective(st, S.food, S.potion);
     setIn($('#cf-sum'), esc(JOBS[S.job] || '') + ' · Lv ' + fig(st.level));
@@ -1520,10 +1544,12 @@
     try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* ignore */ }
   }
   window.addEventListener('hashchange', applyHash);
+  window.matchMedia('(max-width: 700px)').addEventListener('change', placeSolve);
   function setPane(p) {
     S.pane = p;
     document.querySelectorAll('.tabs button').forEach(function (b) { var on = b.dataset.pane === p; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     document.querySelectorAll('.am-main section.pane').forEach(function (s) { s.classList.toggle('on', s.id === 'pane-' + p); });
+    placeSolve();
   }
   function markStale() { if (S.solving) S.solving.changed = true; stopBackground(); if (S.result && S.result.actions) S.result.stale = true; else S.result = null; } // D6: the result stays, marked out of date
   function configChanged() { markStale(); persist(); refreshCrafter(); renderRotation(); }

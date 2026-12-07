@@ -447,6 +447,7 @@ input[type=range] { accent-color: var(--seal); width: 180px; }
   .am-tools { flex: 1 1 auto; }
 }
 
+.am-solvebar { display: none; }
 /* ── the phone: one view at a time, the three parts in a bar at the bottom (M1); no sideways scroll ── */
 @media (max-width: 700px) {
   .am-main { padding-bottom: 84px; gap: var(--s3); }
@@ -492,6 +493,33 @@ input[type=range] { accent-color: var(--seal); width: 180px; }
   .tabs button { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 0; background: transparent; color: var(--ink-2); font: 700 13px/1 var(--f-body); cursor: pointer; padding: 6px 0 4px; min-height: 56px; }
   .tabs button .am-ic { width: 22px; height: 22px; }
   .tabs button[aria-current] { background: var(--slab); color: var(--on-slab); }
+  /* Q3 A: Solve in a bar fixed just above the bottom bar, on the Recipe and Crafter parts once a recipe is picked */
+  html { scroll-padding-bottom: 148px; }
+  .am-hasbar .am-solvebar { display: block; position: fixed; left: 0; right: 0; z-index: 19; bottom: calc(58px + env(safe-area-inset-bottom, 0px)); background: var(--paper); border-top: var(--line-2); padding: 8px var(--gut); box-sizing: border-box; }
+  .am-hasbar .am-main { padding-bottom: 148px; }
+  .am-hasbar .toast { bottom: calc(env(safe-area-inset-bottom, 0px) + 136px); }
+  .am-solvebar .am-solve { flex-wrap: nowrap; gap: var(--s3); }
+  .am-solvebar .ol-seal { flex: 1 1 auto; min-height: 48px; height: 48px; }
+  .am-solvebar .ol-key { display: none; }
+  .am-solvebar .am-cancel { min-height: 48px; padding: 0 var(--s4); font-size: 16px; }
+  .am-solvebar .am-prog { flex: 1 1 auto; min-width: 0; }
+  .am-solvebar .am-prog .ol-fig { font-size: 16px; }
+  .am-solvebar .am-note { padding: 4px 8px; margin-bottom: 6px; }
+  .am-solvebar .am-note .am-nh { display: none; }
+  .am-solvebar .am-note p { margin: 0; font-size: 13px; }
+  .am-solvebar .ol-btn-q { flex: 0 0 auto; min-height: 40px; }
+  /* ruling (3): before a recipe is picked the band is one short line, the title and the count */
+  .ol-slab.am-compact { flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 8px; padding-top: 4px; padding-bottom: 4px; }
+  .am-compact .ol-kick, .am-compact .ol-sl-sub { display: none; }
+  .am-compact .ol-sl-id { flex: 1 1 auto; min-width: 0; }
+  .am-compact h1 { line-height: 1.1; margin: 0; }
+  .am-compact .am-huge { flex: 0 0 auto; margin: 0; }
+  .am-compact .am-huge small { display: none; }
+  .ol-slab.am-compact .ol-sl-ans.ol-blocks { flex: 0 0 auto; margin: -4px calc(-1 * var(--s3)) -4px 0; align-self: stretch; }
+  .ol-slab.am-compact .ol-sl-ans.ol-blocks .ol-sb { flex: 0 0 auto; min-height: 44px; min-width: 0; padding: 0 14px 0 12px; }
+  .ol-slab.am-compact .ol-sl-ans.ol-blocks .ol-sb b { font-size: 15px; }
+  .am-compact .ol-sb i { display: none; }
+  .am-compact h1 { white-space: nowrap; font-size: 16px; }
   .toast { bottom: calc(env(safe-area-inset-bottom, 0px) + 68px); left: 12px; right: 12px; transform: none; width: auto; max-width: none; padding: 8px 12px; font-size: 13px; }
   dialog { border-left: 0; }
   .am-sheet { padding: var(--s3); }

@@ -212,6 +212,37 @@ test('UI: stellar missions and custom recipes; phone width has no sideways scrol
   await m.ctx.close();
 });
 
+test('AT-A7: phone: one-line band before a recipe is picked, Solve in a fixed bar above the bottom bar once one is, the page lands on the first macro card after a solve', async () => {
+  for (const [w, h] of [[360, 800], [390, 844]]) {
+    const { ctx, page, errors } = await open({ context: { viewport: { width: w, height: h }, isMobile: true, hasTouch: true } });
+    const geo = () => page.evaluate(() => {
+      const hb = document.querySelector('.ol-hdr').getBoundingClientRect().bottom, r = (s) => { const e = document.querySelector(s); return e && e.getBoundingClientRect(); };
+      const bar = document.getElementById('solvebar'), tabs = r('.tabs'), b = r('[data-act=solve]');
+      return { compact: document.getElementById('band').classList.contains('am-compact'), bandH: r('#band').height, first: (r('.am-list .item') || { top: 0 }).top - hb, barOn: getComputedStyle(bar).display !== 'none', barBottom: bar.getBoundingClientRect().bottom, tabsTop: tabs.top, solveTop: b && b.top, solveBottom: b && b.bottom, fixed: getComputedStyle(bar).position };
+    });
+    let g = await geo();
+    assert.equal(g.compact, true, `${w}: the band is one line before a recipe is picked`); assert.ok(g.bandH <= 72, `band ${g.bandH}`);
+    assert.ok(g.first <= 330, `${w}: the first recipe starts ${g.first} px under the header`);
+    assert.equal(g.barOn, false, 'no Solve bar before a recipe is picked');
+    assert.equal(await page.evaluate(() => document.querySelector('#pane-recipe input, #pane-recipe select, #pane-recipe button').id), 'q', 'search is the first field');
+    await pickRecipe(page, 'Maple Lumber', 1008);
+    g = await geo();
+    assert.equal(g.compact, false, 'the full band returns once a recipe is picked'); assert.ok(g.bandH > 100);
+    assert.equal(g.fixed, 'fixed'); assert.equal(g.barOn, true);
+    assert.ok(g.solveTop >= 0 && g.solveBottom <= g.tabsTop && Math.abs(g.barBottom - g.tabsTop) <= 1, `Solve ${g.solveTop}-${g.solveBottom} sits just above the bottom bar at ${g.tabsTop}`);
+    assert.equal(await page.locator('[data-act=solve]').count(), 1, 'one Solve button only');
+    await page.evaluate(() => { window.__atelier.S.savedCfg.loadFromSaved = false; });
+    await page.addStyleTag({ content: '#pane-rotation .am-3 { padding-top: 1100px !important; }' }); // the card starts below the fold: the landing has to scroll
+    await page.click('[data-act=solve]');
+    await solved(page); await page.waitForTimeout(600);
+    const land = await page.evaluate(() => { const c = document.querySelector('#pane-rotation .am-mrow').getBoundingClientRect(); return { pane: window.__atelier.S.pane, top: c.top, bottom: c.bottom, tabsTop: document.querySelector('.tabs').getBoundingClientRect().top, bar: getComputedStyle(document.getElementById('solvebar')).display }; });
+    assert.equal(land.pane, 'rotation'); assert.ok(land.top >= 0 && land.bottom <= land.tabsTop, `the first macro card is in view (${land.top}-${land.bottom}, bar at ${land.tabsTop})`);
+    assert.equal(land.bar, 'none', 'no Solve bar on the Macro part');
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  }
+});
+
 test('UI: full crafting-log lists for all 8 jobs, complete mission lists with class badges, per-job icons, HQ-material prompt', async () => {
   const { ctx, page, errors } = await open();
   for (let job = 0; job < 8; job++) {

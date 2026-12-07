@@ -9144,7 +9144,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
     // a level-1 recipe (instant) for the start and solved screens, the hard expert bench (recipe 34415) for the verdict and the guide. The one-time hand-over notice is dismissed first, as a player who has seen it.
     const LB_ATELIER = ROOT6 + 'crafting/atelier/site/index.html';
     const AT_MAP = { ledger: '.am-ledger, .am-mrows', row: '.am-line, .am-mrow', fig: '.am-v', lead: '.am-lead', huge: '.am-huge > b' };
-    const AT_MAP_LIST = { ledger: '.am-list', row: '.item', fig: '.ol-val', lead: '.ol-lead', huge: '.am-huge > b' };
+    const AT_MAP_LIST = { ledger: '.am-list', row: '.item', fig: '.ol-val', lead: '.ol-lead', huge: '.am-huge > b', p3d: true };
     const AT_MAP_SAVED = { ledger: '.am-lanes', row: '.am-lane', fig: '.am-ans', lead: '.am-mid', huge: '.am-huge > b' };
     const atReady = async (page) => {
       await page.waitForFunction(() => window.__atelier && !document.getElementById('boot'), null, { timeout: 60000 });
@@ -9281,7 +9281,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
           if (rows.length) {
             const first = rows[0].getBoundingClientRect().top - hb;
             // P3b (owner, 2026-12-01): Lists' To get with the "Timed now and next" line shown may start its first row up to 330 px below the header; everywhere else P3a's 273 px holds
-            const lim = all('.lists-timed').length ? 330 : 273;
+            const lim = all('.lists-timed').length || (map.p3d && all('.ol-slab.am-compact').length) ? 330 : 273; // P3d (owner, 2026-12-06): the Atelier's start screen, its band shrunk to one line, may start its first row up to 330 px under the header; every other screen keeps 273
             if (first > lim) V.P3a.push('first row starts ' + Math.round(first) + ' px under the header (limit ' + lim + ')');
           } else V.P3a.push('no row');
           const fixedTops = all('*').filter((e) => cs(e).position === 'fixed').map((e) => e.getBoundingClientRect().top).filter((t) => t > innerHeight / 2);
@@ -12417,6 +12417,106 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       det.sheetOut = so.sheets; det.sheetEsc = se.sheets;
       ck.seenFailing_sheetOutside = !!so.sheets && so.sheets.outside === false; ck.seenFailing_sheetEscape = !!se.sheets && se.sheets.escape === false;
       record('C242', 'Atelier, its own look-B measures at 1,440 and 360 px: the data face holds digits only, every label is in the body face, tap sizes (36 px on a computer, 40 on a phone), one primary button per note and sheet, no configuring field at rest outside the purpose fields, and each sheet closes by its button, Escape and a tap outside; each part seen failing on a broken copy',
+        Object.values(ck).every(Boolean), { ck, det });
+      void server;
+    });
+
+    // ── C241 (the Atelier move, T7: the phone path, Q3 A, ruling (3), A7; hosted page, 360 x 800 and 390 x 844, real clicks and keys) Once a recipe is picked, Solve sits in a bar fixed above the bottom bar and is tappable at any scroll, on the Recipe part and on the Crafter part;
+    //    the two bars never cover a field that has the focus (Tab through the Crafter part) or the first macro card after a solve (the page lands on it; its pane is pushed down by a spacer so that the landing has to scroll); before a recipe is picked the band is one short line, search is the first field and
+    //    the first recipe row starts within 330 px of the header (P3d); after picking, the full band returns. Each part is seen failing on a broken copy of the real page (a style, the band's switch, the landing, the Solve handler).
+    await guard('C241', async () => {
+      const server = await start(PORT5), ck = {}, det = {};
+      const BROKEN = {
+        compact: [["el.classList.toggle('am-compact', S.mode !== 'custom' && !(S.recipeId && S.recipe))", "el.classList.toggle('am-compact', false)"]],
+        always: [["el.classList.toggle('am-compact', S.mode !== 'custom' && !(S.recipeId && S.recipe))", "el.classList.toggle('am-compact', true)"]],
+        landing: [['window.scrollTo(0, 0); landOnFirstCard();', 'window.scrollTo(0, 0);']],
+        handler: [["case 'solve': solveNow(); break;", "case 'solve': break;"]]
+      };
+      const run = async (w, h, broken) => {
+        const c = await context({ serviceWorkers: 'block', viewport: { width: w, height: h } });
+        const seen = { hit: 0 };
+        if (BROKEN[broken]) {
+          const patch = async (r) => {
+            const resp = await r.fetch(); let body = await resp.text();
+            for (const [from, to] of BROKEN[broken]) { const b2 = body.replace(from, () => to); if (b2 !== body) seen.hit++; body = b2; }
+            await r.fulfill({ response: resp, body });
+          };
+          await c.ctx.route('**/atelier/', patch); await c.ctx.route('**/atelier/index.html', patch);
+        }
+        const page = await c.ctx.newPage();
+        await page.goto(ROOT5 + 'atelier/');
+        await page.waitForFunction(() => window.__atelier && !document.getElementById('boot'), null, { timeout: 60000 });
+        const got = page.locator('[data-handover-ok]'); if (await got.count()) await got.first().click();
+        if (broken === 'bar') await page.addStyleTag({ content: '.am-hasbar .am-solvebar { position: static !important; }' });
+        if (broken === 'padding') await page.addStyleTag({ content: 'html { scroll-padding-bottom: 0 !important; } .am-hasbar .am-main { padding-bottom: 0 !important; }' });
+        const o = { seen };
+        o.start = await page.evaluate(() => {
+          const hb = document.querySelector('.ol-hdr').getBoundingClientRect().bottom, band = document.getElementById('band'), it = document.querySelector('.am-list .item'), q = document.getElementById('q');
+          const first = document.querySelector('#pane-recipe input, #pane-recipe select, #pane-recipe button');
+          return { compact: band.classList.contains('am-compact'), bandH: Math.round(band.getBoundingClientRect().height), firstRow: it ? Math.round(it.getBoundingClientRect().top - hb) : null, qTop: q ? Math.round(q.getBoundingClientRect().top - hb) : null, qFirst: first === q, barHidden: getComputedStyle(document.getElementById('solvebar')).display === 'none' };
+        });
+        if (await page.isChecked('#activejob')) await page.uncheck('#activejob');
+        await page.fill('#q', 'Maple Lumber'); await page.waitForSelector('[data-act=recipe][data-v="1008"]'); await page.click('[data-act=recipe][data-v="1008"]');
+        await page.evaluate(() => { window.__atelier.S.savedCfg.loadFromSaved = false; });
+        await page.waitForTimeout(150);
+        o.picked = await page.evaluate(() => {
+          const band = document.getElementById('band'), vis = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).display !== 'none'; };
+          return { compact: band.classList.contains('am-compact'), bandH: Math.round(band.getBoundingClientRect().height), kick: [...band.querySelectorAll('.ol-kick')].some(vis), sub: [...band.querySelectorAll('.ol-sl-sub')].some(vis), blocks: [...band.querySelectorAll('.ol-sb')].filter(vis).length };
+        });
+        const reach = () => page.evaluate(() => {
+          const b = document.querySelector('[data-act=solve]'), r = b.getBoundingClientRect(), el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+          return { inView: r.top >= 0 && r.bottom <= innerHeight, hit: !!el && (el === b || b.contains(el)), h: Math.round(r.height), y: scrollY };
+        });
+        o.reach = [];
+        for (const part of ['recipe', 'crafter']) {
+          await page.click('.tabs button[data-pane=' + part + ']');
+          for (const at of ['top', 'bottom']) { await page.evaluate((a) => window.scrollTo(0, a === 'top' ? 0 : document.documentElement.scrollHeight), at); await page.waitForTimeout(60); o.reach.push(Object.assign({ part, at }, await reach())); }
+        }
+        // the focus: Tab through the Crafter part; no field with the focus lies under the Solve bar or the bottom bar
+        await page.evaluate(() => window.scrollTo(0, 0)); await page.focus('[data-stat=craftsmanship]');
+        o.focus = { checked: 0, covered: [] };
+        for (let i = 0; i < 34; i++) {
+          await page.keyboard.press('Tab');
+          const f = await page.evaluate(() => {
+            const a = document.activeElement; if (!a || a === document.body || a.closest('.am-solvebar, .tabs, .ol-hdr, dialog')) return null;
+            const r = a.getBoundingClientRect(), tops = [...document.querySelectorAll('.am-solvebar, .tabs')].filter((e) => getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().height > 0).map((e) => e.getBoundingClientRect().top);
+            if (!(r.width > 0 && r.height > 0)) return null;
+            return { name: a.tagName + (a.dataset && Object.keys(a.dataset).length ? '[' + Object.keys(a.dataset)[0] + ']' : ''), bottom: Math.round(r.bottom), top: Math.round(r.top), limit: Math.round(Math.min(...tops)) };
+          });
+          if (!f) continue;
+          o.focus.checked++;
+          if (f.bottom > f.limit + 0.5 || f.top < 0) o.focus.covered.push(f);
+        }
+        // Solve by a real tap, and the landing on the first macro card (its pane is pushed down so that landing has to scroll)
+        await page.click('.tabs button[data-pane=recipe]'); await page.evaluate(() => window.scrollTo(0, 0));
+        await page.addStyleTag({ content: '#pane-rotation .am-3 { padding-top: 1100px !important; }' });
+        await page.click('[data-act=solve]');
+        o.solved = await page.waitForFunction(() => window.__atelier.S.result && !window.__atelier.S.solving, null, { timeout: 20000 }).then(() => true, () => false);
+        await page.waitForTimeout(700);
+        o.land = await page.evaluate(() => {
+          const card = document.querySelector('#pane-rotation .am-mrow'), tabs = document.querySelector('.tabs'), r = card && card.getBoundingClientRect();
+          return { pane: window.__atelier.S.pane, inView: !!r && r.top >= 0 && r.bottom <= tabs.getBoundingClientRect().top, top: r && Math.round(r.top), bottom: r && Math.round(r.bottom), tabsTop: Math.round(tabs.getBoundingClientRect().top), barHidden: getComputedStyle(document.getElementById('solvebar')).display === 'none' };
+        });
+        o.errors = real(c.errors); await c.ctx.close(); return o;
+      };
+      const good = {
+        compact: (o) => o.start.compact && o.start.bandH <= 72 && o.start.firstRow !== null && o.start.firstRow <= 330 && o.start.qFirst && o.start.qTop <= 273 && o.start.barHidden,
+        full: (o) => !o.picked.compact && o.picked.kick && o.picked.blocks >= 3 && o.picked.bandH > 100,
+        reach: (o) => o.reach.length === 4 && o.reach.every((r) => r.inView && r.hit && r.h >= 48),
+        focus: (o) => o.focus.checked >= 12 && o.focus.covered.length === 0,
+        land: (o) => o.solved && o.land.pane === 'rotation' && o.land.inView && o.land.barHidden,
+        clean: (o) => o.errors.length === 0
+      };
+      for (const [w, h] of [[360, 800], [390, 844]]) {
+        const ok = await run(w, h, null); det['ok' + w] = ok;
+        for (const k of Object.keys(good)) ck[k + w] = !!good[k](ok);
+      }
+      const seenFail = { compact: ['compact', 'compact'], always: ['always', 'full'], bar: ['bar', 'reach'], padding: ['padding', 'focus'], landing: ['landing', 'land'], handler: ['handler', 'land'] };
+      for (const [b, [copy, what]] of Object.entries(seenFail)) {
+        const r = await run(360, 800, copy); det['broken_' + b] = { start: r.start, picked: r.picked, reach: r.reach.map((x) => [x.part, x.at, x.inView, x.hit]), focus: { checked: r.focus.checked, covered: r.focus.covered.slice(0, 2) }, land: r.land, solved: r.solved, hit: r.seen.hit };
+        ck['seenFailing_' + b] = !good[what](r) && (!BROKEN[copy] || r.seen.hit >= 1);
+      }
+      record('C241', 'Atelier, the phone path (Q3 A, ruling 3, A7) on the hosted site at 360 x 800 and 390 x 844: before a recipe is picked the band is one short line, search is the first field and the first recipe starts within 330 px of the header; after picking the full band returns and Solve sits in a bar above the bottom bar, in view and tappable at any scroll on the Recipe and Crafter parts; the bars never cover a focused field; after a solve the page lands on the first macro card above the bottom bar; each part seen failing on a broken copy (the bar\'s style, the compact switch, the full band, the scroll padding, the landing, the Solve handler)',
         Object.values(ck).every(Boolean), { ck, det });
       void server;
     });
