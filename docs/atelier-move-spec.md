@@ -382,4 +382,12 @@ only the Atelier. (3) Phone Recipe part (P3a): before a recipe is picked, the ba
 count) on a phone; the full band returns once a recipe is chosen; the first recipe then starts within 330 px of the
 header, the owner's limit for this one screen (written into `docs/design-rules.md` as an exception to P3a by T7).
 
+**Owner's ruling on the phone result screens (2026-12-07).** T7 escalated: with the notes above the cards (the verdict,
+the guide estimate, the bench figures) the first macro card on the phone starts 303 to 2,949 px below the header, so
+P3a (273 px, 3 rows) cannot hold on the work, the guide and saved. The owner chose "card in view on landing": the
+notes stay, and when one of these screens opens, the page scrolls by itself so that the first macro card (on the
+guide, the current step with its action; on saved, the first saved row) is wholly in view with its action, never under
+the fixed bars, without moving focus. Written into `docs/design-rules.md` as P3e; C202 measures it on the four result
+screens, and AT-A7b in the Atelier's tests.
+
 **First item to run:** T0, with T1 beside it. T2 may start once T0 is clean.

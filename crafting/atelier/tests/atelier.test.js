@@ -243,6 +243,48 @@ test('AT-A7: phone: one-line band before a recipe is picked, Solve in a fixed ba
   }
 });
 
+test('AT-A7b: phone: the page lands on the first macro card when the work part opens from the bottom bar, on the guide step with its action, and on the first saved row (P3e)', async () => {
+  const { ctx, page, errors } = await open({ context: { viewport: { width: 360, height: 800 }, isMobile: true, hasTouch: true } });
+  const inView = (sel, act) => page.evaluate(([sel, act]) => {
+    const hb = Math.max(0, document.querySelector('.ol-hdr').getBoundingClientRect().bottom), floors = [...document.querySelectorAll('.tabs, #solvebar')].filter(e => getComputedStyle(e).display !== 'none').map(e => e.getBoundingClientRect().top);
+    const floor = Math.min(...floors), t = document.querySelector(sel), a = document.querySelector(act), tr = t && t.getBoundingClientRect(), ar = a && a.getBoundingClientRect();
+    return { ok: !!tr && !!ar && [tr, ar].every(r => r.width > 0 && r.top >= hb - 0.5 && r.bottom <= floor + 0.5), t: tr && [Math.round(tr.top), Math.round(tr.bottom)], a: ar && [Math.round(ar.top), Math.round(ar.bottom)], hb: Math.round(hb), floor: Math.round(floor), y: Math.round(scrollY) };
+  }, [sel, act]);
+  await pickRecipe(page, 'Maple Lumber', 1008);
+  await page.evaluate(() => { window.__atelier.S.savedCfg.loadFromSaved = false; });
+  // each target is pushed below the fold, so that the landing has to scroll
+  await page.addStyleTag({ content: '#pane-rotation .am-3 { padding-top: 1100px !important; } #guide .am-guide-top { margin-bottom: 1100px !important; } .am-saved .am-hint { margin-bottom: 1100px !important; }' });
+  await page.click('[data-act=solve]'); await solved(page); await page.waitForTimeout(500);
+  const card = '#pane-rotation .am-mrow', copy = '#pane-rotation .am-mrow .copy';
+  let g = await inView(card, copy); assert.ok(g.ok, 'after a solve ' + JSON.stringify(g));
+  // the work part from the bottom bar
+  await page.click('.tabs button[data-pane=recipe]'); await page.evaluate(() => window.scrollTo(0, 0));
+  await page.click('.tabs button[data-pane=rotation]'); await page.waitForTimeout(500);
+  g = await inView(card, copy); assert.ok(g.ok && g.y > 500, 'the work part from the bottom bar ' + JSON.stringify(g));
+  // the guide: at its start and at the next step; the page scrolls itself and the focus does not move
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.evaluate(() => window.__atelier.openGuide());
+  await page.waitForFunction(() => window.__atelier.S.guide && !window.__atelier.S.guide.thinking, null, { timeout: 30000 }); await page.waitForTimeout(500);
+  const call = '#guide .am-call', orb = '#guide [data-act=g-cond]';
+  g = await inView(call, orb); assert.ok(g.ok && g.y > 500, 'the guide step at its start ' + JSON.stringify(g));
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.locator(orb).first().click(); // report the step done: the guide moves to the next one
+  await page.waitForFunction(() => window.__atelier.S.guide && !window.__atelier.S.guide.thinking && window.__atelier.S.guide.history.length === 1, null, { timeout: 30000 }); await page.waitForTimeout(500);
+  g = await inView(call, orb + ', #guide .am-call [data-act=g-restart]'); assert.ok(g.ok, 'the guide step after a step (a short recipe: the craft is complete, with its Next craft action) ' + JSON.stringify(g));
+  const before = await page.evaluate(() => document.activeElement && document.activeElement.outerHTML.slice(0, 80));
+  await page.evaluate(() => window.scrollTo(0, 0)); await page.evaluate(() => window.__atelier.renderRotation()); await page.waitForTimeout(300);
+  assert.equal(await page.evaluate(() => document.activeElement && document.activeElement.outerHTML.slice(0, 80)), before, 'a scroll does not move the focus');
+  // the saved part
+  await page.click('[data-act=g-close]');
+  await page.evaluate(() => { document.querySelector('[data-act=save]').click(); });
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.evaluate(() => { const d = document.querySelector('.am-saved'); d.open = true; });
+  await page.waitForSelector('.am-saved .am-lane', { state: 'visible' }); await page.waitForTimeout(500);
+  g = await inView('.am-saved .am-lane', '.am-saved .am-lane [data-act^=load-]'); assert.ok(g.ok && g.y > 500, 'the first saved row ' + JSON.stringify(g));
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
 test('UI: full crafting-log lists for all 8 jobs, complete mission lists with class badges, per-job icons, HQ-material prompt', async () => {
   const { ctx, page, errors } = await open();
   for (let job = 0; job < 8; job++) {

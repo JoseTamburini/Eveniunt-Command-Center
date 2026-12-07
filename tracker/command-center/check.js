@@ -9144,8 +9144,11 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
     // a level-1 recipe (instant) for the start and solved screens, the hard expert bench (recipe 34415) for the verdict and the guide. The one-time hand-over notice is dismissed first, as a player who has seen it.
     const LB_ATELIER = ROOT6 + 'crafting/atelier/site/index.html';
     const AT_MAP = { ledger: '.am-ledger, .am-mrows', row: '.am-line, .am-mrow', fig: '.am-v', lead: '.am-lead', huge: '.am-huge > b' };
+    // P3e (owner, 2026-12-07): the result screens are measured by where the page has scrolled to on its own: the target wholly in view above the fixed bars, with its action
+    const AT_MAP_WORK = Object.assign({}, AT_MAP, { p3e: { target: '#pane-rotation .am-mrow', action: '#pane-rotation .am-mrow .copy' } });
+    const AT_MAP_GUIDE = Object.assign({}, AT_MAP, { p3e: { target: '#guide .am-call', action: '#guide [data-act=g-cond]' } });
     const AT_MAP_LIST = { ledger: '.am-list', row: '.item', fig: '.ol-val', lead: '.ol-lead', huge: '.am-huge > b', p3d: true };
-    const AT_MAP_SAVED = { ledger: '.am-lanes', row: '.am-lane', fig: '.am-ans', lead: '.am-mid', huge: '.am-huge > b' };
+    const AT_MAP_SAVED = { ledger: '.am-lanes', row: '.am-lane', fig: '.am-ans', lead: '.am-mid', huge: '.am-huge > b', p3e: { target: '.am-saved .am-lane', action: '.am-saved .am-lane [data-act^=load-]' } };
     const atReady = async (page) => {
       await page.waitForFunction(() => window.__atelier && !document.getElementById('boot'), null, { timeout: 60000 });
       const got = page.locator('[data-handover-ok]'); if (await got.count()) await got.first().click();
@@ -9167,10 +9170,10 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       start: async (page) => { await atReady(page); },
       solved: async (page) => { await atReady(page); await atSolve(page, 'Maple Lumber', 1008); },
       expert: async (page) => { await atReady(page); await page.evaluate(() => { const S = window.__atelier.S; S.stats[0] = Object.assign(S.stats[0], { craftsmanship: 2900, control: 2850, cp: 560, level: 80 }); }); await atSolve(page, "Grade 3 Artisanal Skybuilders' Goldsmithing Bench", 34415, true); },
-      guide: async (page) => { await AT_SCREENS.expert(page); await page.evaluate(() => window.__atelier.openGuide()); await page.waitForFunction(() => window.__atelier.S.guide && !window.__atelier.S.guide.thinking, null, { timeout: 30000 }); },
-      saved: async (page) => { await AT_SCREENS.solved(page); await page.evaluate(() => { document.querySelector('[data-act=save]').click(); }); await page.evaluate(() => { const d = document.querySelector('.am-saved'); d.open = true; }); await page.waitForSelector('.am-lane', { state: 'visible' }); }
+      guide: async (page) => { await AT_SCREENS.expert(page); await page.evaluate(() => window.__atelier.openGuide()); await page.waitForFunction(() => window.__atelier.S.guide && !window.__atelier.S.guide.thinking, null, { timeout: 30000 }); await page.waitForTimeout(400); },
+      saved: async (page) => { await AT_SCREENS.solved(page); await page.evaluate(() => { document.querySelector('[data-act=save]').click(); }); await page.evaluate(() => { const d = document.querySelector('.am-saved'); d.open = true; }); await page.waitForSelector('.am-lane', { state: 'visible' }); await page.waitForFunction(() => document.getElementById('toast').classList.contains('hidden'), null, { timeout: 20000 }); await page.waitForTimeout(400); }
     };
-    const LOOKB_ATELIER = [['start', AT_MAP_LIST], ['solved', AT_MAP], ['expert', AT_MAP], ['guide', AT_MAP], ['saved', AT_MAP_SAVED]].map(([n, m]) => ['atelier-' + n, LB_ATELIER, m, AT_SCREENS[n]]);
+    const LOOKB_ATELIER = [['start', AT_MAP_LIST], ['solved', AT_MAP_WORK], ['expert', AT_MAP_WORK], ['guide', AT_MAP_GUIDE], ['saved', AT_MAP_SAVED]].map(([n, m]) => ['atelier-' + n, LB_ATELIER, m, AT_SCREENS[n]]);
     const LOOKB_MOVED = ['lists', 'get', 'craft', 'wanted', 'combined', 'combined-craft', 'log'].map((n) => ['lists-' + n, LB_LISTS, LB_MAP, lbScreen(n)]).concat(LOOKB_ATELIER);
     const LOOKB_CHOICES = [['default light', null, 'light'], ['azure-dragoon dark', { theme: 'dark', look: { shared: { theme: 'azure-dragoon' } } }, 'dark']];
     const LOOKB_BROKEN = [
@@ -9277,7 +9280,17 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         if (!sbs.length) V.C8.push('no visible state block in the answer band');
         else if (!sbs.some((b) => b.getBoundingClientRect().height >= 44)) V.C8.push('no state block in the band is 44 px high (best ' + Math.round(Math.max(...sbs.map((b) => b.getBoundingClientRect().height))) + ')');
         // P3a
-        if (!wide && sbs.length) {
+        if (!wide && map.p3e) {
+          // P3e (owner, 2026-12-07): after the screen's own landing the target is wholly between the header and the first fixed bar, and its action button is in view too
+          const fixedTops = all('*').filter((e) => cs(e).position === 'fixed').map((e) => e.getBoundingClientRect().top).filter((t) => t > innerHeight / 2);
+          const limit = fixedTops.length ? Math.min(...fixedTops) : innerHeight, topLim = Math.max(0, hb);
+          for (const [what, sel] of [['target', map.p3e.target], ['action', map.p3e.action]]) {
+            const e = all(sel)[0];
+            if (!e) { V.P3a.push('P3e: no ' + what + ' (' + sel + ')'); continue; }
+            const b = e.getBoundingClientRect();
+            if (b.top < topLim - 0.5 || b.bottom > limit + 0.5) V.P3a.push('P3e: ' + what + ' is at ' + Math.round(b.top) + ' to ' + Math.round(b.bottom) + ' px, the visible band is ' + Math.round(topLim) + ' to ' + Math.round(limit) + ' px (scroll ' + Math.round(scrollY) + ')');
+          }
+        } else if (!wide && sbs.length) {
           if (rows.length) {
             const first = rows[0].getBoundingClientRect().top - hb;
             // P3b (owner, 2026-12-01): Lists' To get with the "Timed now and next" line shown may start its first row up to 330 px below the header; everywhere else P3a's 273 px holds
@@ -9303,8 +9316,9 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       });
       await new Promise((ok, no) => { srv.once('error', no); srv.listen(PORT6, '127.0.0.1', ok); });
       openServers.push(srv);
-      const open = async (url, w, h, stored, scheme, setup) => {
+      const open = async (url, w, h, stored, scheme, setup, pre) => {
         const { errors, page } = await r3Page({ viewport: { width: w, height: h }, colorScheme: scheme });
+        if (pre) await page.addInitScript(pre);
         if (stored) await page.context().addInitScript((v) => { try { localStorage.setItem('eveniunt-tracker-ui', JSON.stringify(v)); } catch (e) { /* none */ } }, stored);
         await page.goto(url);
         await page.waitForSelector('.ol-hdr', { timeout: 30000 });
@@ -9331,20 +9345,35 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         errs.push(...errors.filter((e) => !/Failed to load resource|favicon|net::ERR/.test(e)));
         await page.context().close();
       }
-      return { real, broken, errs };
+      // P3e on the four Atelier result screens at 360 x 800 (light) with the targets pushed far below the fold by a spacer, so that the page has to scroll itself: once on the real page (must pass) and once on a copy whose
+      // landing scroll is removed (no scroll of the window or of an element works; must fail on every screen). Each is measured with the same meter.
+      const SPACER = () => { document.addEventListener('DOMContentLoaded', () => { const st = document.createElement('style'); st.textContent = '#pane-rotation .am-3{padding-top:1100px!important}#guide .am-guide-top{margin-bottom:1100px!important}.am-saved .am-hint{margin-bottom:1100px!important}'; document.head.appendChild(st); }); };
+      const p3eBroken = [], p3eSpaced = [];
+      for (const [list, pre] of [[p3eSpaced, SPACER], // (each page script below is self-contained: Playwright sends its source to the page)
+          [p3eBroken, () => { document.addEventListener('DOMContentLoaded', () => { const st = document.createElement('style'); st.textContent = '#pane-rotation .am-3{padding-top:1100px!important}#guide .am-guide-top{margin-bottom:1100px!important}.am-saved .am-hint{margin-bottom:1100px!important}'; document.head.appendChild(st); }); window.scrollBy = () => {}; window.scrollTo = () => {}; Element.prototype.scrollIntoView = function () {}; }]]) for (const [pname, url, map, setup] of LOOKB_ATELIER.filter((x) => x[2].p3e)) {
+        const { errors, page } = await open(url, 360, 800, null, 'light', setup, pre);
+        await page.waitForTimeout(150);
+        const V = await page.evaluate(lookbMeter, map);
+        list.push({ page: pname, count: V.P3a.length, first: V.P3a.slice(0, 2) });
+        errs.push(...errors.filter((e) => !/Failed to load resource|favicon|net::ERR/.test(e)));
+        await page.context().close();
+      }
+      return { real, broken, errs, p3eBroken, p3eSpaced };
     })());
     const lookbGuard = (id, rule, what) => guard(id, async () => {
-      const { real, broken, errs } = await lookbMeasure();
+      const { real, broken, errs, p3eBroken, p3eSpaced } = await lookbMeasure();
       const bad = real.filter((r) => r.V[rule].length), mine = broken.filter((b) => b.rule === rule);
-      record(id, what, real.length === (LOOKB_PAGES.length + LOOKB_MOVED.length) * 4 && bad.length === 0 && mine.length > 0 && mine.every((b) => b.count >= 1) && errs.length === 0,
-        { measured: real.map((r) => r.page + ' ' + r.width + ' ' + r.choice.split(' ')[0] + ': ' + r.V[rule].length), violations: bad.slice(0, 3).map((r) => ({ page: r.page, width: r.width, choice: r.choice, first: r.V[rule].slice(0, 3) })), brokenCopies: mine, errors: errs.slice(0, 4) });
+      // P3e: with the targets pushed below the fold the real page passes on all four screens and the copy without the landing fails on all four
+      const p3eSeenFailing = rule !== 'P3a' || (p3eBroken.length === 4 && p3eBroken.every((b) => b.count >= 1) && p3eSpaced.length === 4 && p3eSpaced.every((b) => b.count === 0));
+      record(id, what, real.length === (LOOKB_PAGES.length + LOOKB_MOVED.length) * 4 && bad.length === 0 && mine.length > 0 && mine.every((b) => b.count >= 1) && p3eSeenFailing && errs.length === 0,
+        { p3eSeenFailing, p3eBroken, p3eSpaced, measured: real.map((r) => r.page + ' ' + r.width + ' ' + r.choice.split(' ')[0] + ': ' + r.V[rule].length), violations: bad.slice(0, 3).map((r) => ({ page: r.page, width: r.width, choice: r.choice, first: r.V[rule].slice(0, 3) })), brokenCopies: mine, errors: errs.slice(0, 4) });
     });
     await lookbGuard('C197', 'C6', 'Look B, C6: every section title on the approved Bourse pages is a book chapter (ruled 2 px under, no fill, Fraunces italic numeral in the accent, Fraunces 600 title never uppercase, 64 px high from 701 px and 44 px on a phone); a chapter with a fill and an uppercase display title fails');
     await lookbGuard('C198', 'C7', 'Look B, C7: each section is one ledger (2 px solid outer rule, rows touching, 1 px dashed separators, no row frame) and from 701 px every row with a figure has a dotted leader at least 24 px wide; boxed separate lanes and a missing leader fail');
     await lookbGuard('C199', 'T7', 'Look B, T7: a row\'s figure is IBM Plex Mono 600 at 15 to 20 px and inside a row, outside its state block, the display face holds no figure and no word over 15 px (a small fixed tag such as HQ may use it); a big display figure in a row fails');
     await lookbGuard('C200', 'K9', 'Look B, K9: every state block and row has exactly one shared state role (no kind role), hatched is locked, and a block\'s fill is its role\'s shared token; a kind role and a module\'s own fill fail');
     await lookbGuard('C201', 'C8', 'Look B, C8: the answer band sits within 24 px under the header, its huge figure is Big Shoulders Display 900 at 96 px from 701 px and 52 px on a phone, and its state blocks (44 px high) are shown on the phone too; hidden blocks and a 48 px figure fail');
-    await lookbGuard('C202', 'P3a', 'Look B, P3a: on a 360 x 800 phone with the answer band, the first row starts at most 273 px under the header and 3 rows are wholly in view above the first fixed bar; a taller band fails');
+    await lookbGuard('C202', 'P3a', 'Look B, P3a (and P3d, P3e): on a 360 x 800 phone with the answer band, the first row starts at most 273 px under the header and 3 rows are wholly in view above the first fixed bar (330 px on the Atelier start screen, P3d); a taller band fails; on the Atelier result screens (solved, expert, guide, saved) P3e is measured instead: after the screen\'s own landing the first card (the guide\'s step, the first saved row) is wholly between the header and the fixed bars with its action in view, and a copy without the landing scroll fails');
 
     // ── P8 "Entry that keeps up" (docs/lists-rebuild-spec.md section 7, owner decisions Q2, Q3, D5, D6, D12): C203 to C208, real data, real mouse clicks and keyboard (Playwright's input, not synthetic events) ──
     const p8Seed = (pg, n, extra) => lSeed(pg, new Function('S', 'sec', 'DATA', 'const n = ' + n + ', extra = ' + JSON.stringify(extra || {}) + ';' +
@@ -12429,7 +12458,8 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       const BROKEN = {
         compact: [["el.classList.toggle('am-compact', S.mode !== 'custom' && !(S.recipeId && S.recipe))", "el.classList.toggle('am-compact', false)"]],
         always: [["el.classList.toggle('am-compact', S.mode !== 'custom' && !(S.recipeId && S.recipe))", "el.classList.toggle('am-compact', true)"]],
-        landing: [['window.scrollTo(0, 0); landOnFirstCard();', 'window.scrollTo(0, 0);']],
+        landing: [["setPane('rotation'); window.scrollTo(0, 0); } landOnFirstCard(); }", "setPane('rotation'); window.scrollTo(0, 0); } }"]],
+        notice: [["if (window.matchMedia('(max-width: 700px)').matches && field) field.insertAdjacentElement('afterend', el);", "if (false) field.insertAdjacentElement('afterend', el);"]],
         handler: [["case 'solve': solveNow(); break;", "case 'solve': break;"]]
       };
       const run = async (w, h, broken) => {
@@ -12446,10 +12476,17 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         const page = await c.ctx.newPage();
         await page.goto(ROOT5 + 'atelier/');
         await page.waitForFunction(() => window.__atelier && !document.getElementById('boot'), null, { timeout: 60000 });
+        // A7: the hand-over notice sits under the search on the Recipe part, not above the list; the search is the first field and within 273 px of the header
+        const note = await page.evaluate(() => {
+          const n = document.querySelector('[data-handover]'), q = document.getElementById('q'), hb = document.querySelector('.ol-hdr').getBoundingClientRect().bottom;
+          if (!n || !q) return { shown: !!n };
+          const nr = n.getBoundingClientRect(), qr = q.getBoundingClientRect(), list = document.querySelector('.am-list').getBoundingClientRect();
+          return { shown: true, qTop: Math.round(qr.top - hb), under: nr.top >= qr.bottom - 0.5 && nr.bottom <= list.top + 0.5, inPane: !!n.closest('#pane-recipe') };
+        });
         const got = page.locator('[data-handover-ok]'); if (await got.count()) await got.first().click();
         if (broken === 'bar') await page.addStyleTag({ content: '.am-hasbar .am-solvebar { position: static !important; }' });
         if (broken === 'padding') await page.addStyleTag({ content: 'html { scroll-padding-bottom: 0 !important; } .am-hasbar .am-main { padding-bottom: 0 !important; }' });
-        const o = { seen };
+        const o = { seen, note };
         o.start = await page.evaluate(() => {
           const hb = document.querySelector('.ol-hdr').getBoundingClientRect().bottom, band = document.getElementById('band'), it = document.querySelector('.am-list .item'), q = document.getElementById('q');
           const first = document.querySelector('#pane-recipe input, #pane-recipe select, #pane-recipe button');
@@ -12505,13 +12542,14 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         reach: (o) => o.reach.length === 4 && o.reach.every((r) => r.inView && r.hit && r.h >= 48),
         focus: (o) => o.focus.checked >= 12 && o.focus.covered.length === 0,
         land: (o) => o.solved && o.land.pane === 'rotation' && o.land.inView && o.land.barHidden,
+        note: (o) => o.note.shown && o.note.under && o.note.inPane && o.note.qTop <= 273,
         clean: (o) => o.errors.length === 0
       };
       for (const [w, h] of [[360, 800], [390, 844]]) {
         const ok = await run(w, h, null); det['ok' + w] = ok;
         for (const k of Object.keys(good)) ck[k + w] = !!good[k](ok);
       }
-      const seenFail = { compact: ['compact', 'compact'], always: ['always', 'full'], bar: ['bar', 'reach'], padding: ['padding', 'focus'], landing: ['landing', 'land'], handler: ['handler', 'land'] };
+      const seenFail = { compact: ['compact', 'compact'], always: ['always', 'full'], bar: ['bar', 'reach'], padding: ['padding', 'focus'], landing: ['landing', 'land'], handler: ['handler', 'land'], notice: ['notice', 'note'] };
       for (const [b, [copy, what]] of Object.entries(seenFail)) {
         const r = await run(360, 800, copy); det['broken_' + b] = { start: r.start, picked: r.picked, reach: r.reach.map((x) => [x.part, x.at, x.inView, x.hit]), focus: { checked: r.focus.checked, covered: r.focus.covered.slice(0, 2) }, land: r.land, solved: r.solved, hit: r.seen.hit };
         ck['seenFailing_' + b] = !good[what](r) && (!BROKEN[copy] || r.seen.hit >= 1);

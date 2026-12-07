@@ -338,6 +338,12 @@ Nothing waiting.
    **One look, step 6: move the Atelier into look B, with A1 to A7 (started 2026-12-06, owner's order; branch
    `claude/gracious-hopper-do20t5`).** First a spec (`docs/atelier-move-spec.md`) with the owner's questions, then
    mock-ups for the owner's approval, then the build, independent review and the Ship Request, as the Lists move did.
+   Done so far (draft pull request 19): the owner answered the four questions (all A) and approved the mock-ups; A1 to
+   A7 are fixed with tests; the Atelier is restyled into look B; the shared header now wraps its navigation from 701 to
+   1,100 px on every page (C240); the phone has a bottom bar and a fixed Solve bar; two phone exceptions were ruled by
+   the owner and written into the house rules: P3d (Recipe part, 330 px) and P3e (result screens land on the first
+   card). Next: T8 (pictures of the built screens beside the mock-ups with every difference listed, README text, the
+   full check run), T9 (clean-up), then the independent review and the Ship Request.
    **One look, step 5: move Lists into look B (shipped 2026-12-06, see Recently shipped).** The house rules for look B shipped on
    2026-11-30 (see Recently shipped). Next: Lists in its own pull request, then the Atelier, the Tracker, Home and
    Settings, and Submersibles (one pull request each; each adds its screens to checks C197 to C202), then the Bourse build

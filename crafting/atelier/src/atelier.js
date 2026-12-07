@@ -553,22 +553,34 @@
   function showResult(req, actions, dur, fromHistory, stale) {
     var v;
     try { v = evaluate(req, actions); } catch (e) { S.result = { error: e.message, req: req }; renderRotation(); return; }
-    S.result = { req: req, actions: actions, duration: dur, fromHistory: fromHistory, v: v, guideEst: null, escalation: null, stale: !!stale };
+    S.result = { shownAt: Date.now(), req: req, actions: actions, duration: dur, fromHistory: fromHistory, v: v, guideEst: null, escalation: null, stale: !!stale };
     refreshCrafter(); renderRotation();
     if (stale) return; // settings changed while it was solving: shown out of date, no guide estimate, no food check
-    if (S.pane !== 'rotation' && isPhone()) { setPane('rotation'); window.scrollTo(0, 0); landOnFirstCard(); }
+    if (isPhone()) { if (S.pane !== 'rotation') { setPane('rotation'); window.scrollTo(0, 0); } landOnFirstCard(); }
     if (isExpert() && !v.reliable) estimateGuide(S.result);
     if (!v.reliable && isExpert()) escalate(S.result); // Q1: on other recipes the 'Try food and medicine' button runs it
   }
-  // A7: after a solve on a phone the page lands on the first macro card: when it is not wholly above the fixed bottom bar it is scrolled into view (the bar's height is the stylesheet's scroll padding)
-  function landOnFirstCard() {
-    requestAnimationFrame(function () {
-      var c = document.querySelector('#pane-rotation .am-mrow'), tabs = document.querySelector('.tabs');
-      if (!c || !tabs) return;
-      var r = c.getBoundingClientRect();
-      if (r.bottom > tabs.getBoundingClientRect().top - 8) c.scrollIntoView({ block: 'start' });
-    });
+  // A7 and P3e (owner, 2026-12-07): on a phone, when a result screen opens (after a solve, the work part from the bottom bar, the guide at a step, the saved part)
+  // the element the player acts on is scrolled wholly into view between the header and the fixed bars (the Solve bar and the bottom bar), with its action.
+  // The scroll is always instant (so it also holds under prefers-reduced-motion) and never moves focus.
+  function landOn(el, act) {
+    if (!isPhone() || !el) return;
+    var r = el.getBoundingClientRect(), ar = act ? act.getBoundingClientRect() : r;
+    var top = r.top, bottom = Math.max(r.bottom, ar.bottom);
+    var hdr = document.querySelector('.ol-hdr'), lim = Math.max(0, hdr ? hdr.getBoundingClientRect().bottom : 0) + 8, floor = innerHeight;
+    document.querySelectorAll('.tabs, #solvebar').forEach(function (b) { if (getComputedStyle(b).display === 'none' || getComputedStyle(b).position !== 'fixed') return; var t = b.getBoundingClientRect().top; if (t > innerHeight / 2) floor = Math.min(floor, t); });
+    floor -= 8;
+    var dy = 0;
+    if (bottom > floor) dy = Math.min(bottom - floor, top - lim);
+    else if (top < lim) dy = top - lim;
+    if (dy) window.scrollBy({ top: dy, left: 0, behavior: 'auto' });
   }
+  function landLater(find) { requestAnimationFrame(function () { requestAnimationFrame(function () { find(); }); }); }
+  function landOnFirstCard() { landLater(function () { landOn(document.querySelector('#pane-rotation .am-mrow'), document.querySelector('#pane-rotation .am-mrow .copy')); }); }
+  // the notes above the cards (the guide estimate, the food and medicine search) arrive after the screen opens and move the card: for the first minute the page lands again if the card has been pushed out of view
+  function relandCard(res) { if (S.result === res && S.pane === 'rotation' && !S.guide && res.shownAt && Date.now() - res.shownAt < 60000) landOnFirstCard(); }
+  function landOnGuide() { landLater(function () { landOn(document.querySelector('#guide .am-call'), document.querySelector('#guide [data-act=g-cond], #guide .am-call [data-act=g-restart]')); }); }
+  function landOnSaved() { landLater(function () { landOn(document.querySelector('.am-saved .am-lane'), document.querySelector('.am-saved .am-lane [data-act^=load-]')); }); }
   function estimateGuide(res) {
     var gst = res.v.gst;
     var s = CS.initialState(gst);
@@ -576,7 +588,7 @@
     guideAsk(s, gst, { target: res.v.rs.targetQuality, lowerTiers: c && c.tiers ? c.tiers : [], timeMs: 1200, seed: 7 }).then(function (r) {
       if (S.result !== res) return;
       res.guideEst = r.ok && r.r.estimate ? r.r.estimate : { pTarget: null };
-      renderRotation();
+      renderRotation(); relandCard(res);
     });
   }
   // Best latest-tier HQ consumable for these stats: the largest effective gain (control and CP weigh most, since quality is what falls short).
@@ -593,25 +605,25 @@
     var steps = [];
     if (food && !(S.food && S.food.id === food.id && S.food.hq)) steps.push({ food: { id: food.id, hq: true }, potion: S.potion });
     if (food && potion && !(S.potion && S.potion.id === potion.id && S.potion.hq)) steps.push({ food: { id: food.id, hq: true }, potion: { id: potion.id, hq: true } });
-    if (!steps.length) { res.escalation = { done: true, found: null, tried: 0 }; renderRotation(); return; }
+    if (!steps.length) { res.escalation = { done: true, found: null, tried: 0 }; renderRotation(); relandCard(res); return; }
     res.escalation = { done: false, step: 0, total: steps.length, found: null };
-    renderRotation();
+    renderRotation(); relandCard(res);
     var i = 0;
     (function next() {
       if (S.result !== res || res.stale || !res.escalation) return;
-      if (i >= steps.length) { res.escalation.done = true; renderRotation(); return; }
+      if (i >= steps.length) { res.escalation.done = true; renderRotation(); relandCard(res); return; }
       res.escalation.step = i + 1;
-      renderRotation();
+      renderRotation(); relandCard(res);
       var loadout = steps[i];
       var req;
-      try { req = fullReq(loadout); } catch (e) { res.escalation.done = true; renderRotation(); return; }
+      try { req = fullReq(loadout); } catch (e) { res.escalation.done = true; renderRotation(); relandCard(res); return; }
       var cached = findCached(req);
       var go = cached ? Promise.resolve({ actions: cached.actions }) : solveAsync(req);
       go.then(function (r) {
         if (S.result !== res || res.stale || !res.escalation) return;
         if (!r.error && r.actions && r.actions.length) {
           var v = evaluate(req, r.actions);
-          if (v.reliable) { res.escalation = { done: true, found: { loadout: loadout, actions: r.actions, req: req, v: v } }; renderRotation(); return; }
+          if (v.reliable) { res.escalation = { done: true, found: { loadout: loadout, actions: r.actions, req: req, v: v } }; renderRotation(); relandCard(res); return; }
         }
         i++; next();
       });
@@ -699,6 +711,7 @@
     if (S.mode !== 'custom') renderResults();
     renderSpec();
     renderBand();
+    placeHandover();
   }
   // Every recipe of a job (or all jobs) from Raphael, cached per locale: id -> row.
   var ALL = {};
@@ -1350,7 +1363,8 @@
     var el = $('#guide');
     el.classList.remove('hidden');
     if (window.matchMedia('(max-width: 700px)').matches) setPane('rotation');
-    requestAnimationFrame(function () { el.scrollIntoView({ block: 'start', behavior: 'smooth' }); });
+    if (isPhone()) landOnGuide();
+    else requestAnimationFrame(function () { el.scrollIntoView({ block: 'start', behavior: 'smooth' }); });
   }
   function closeGuide() {
     if (S.guide) { S.guide.thinking = false; lastGuide = S.guide; }
@@ -1361,7 +1375,7 @@
   function guideThink() {
     var g = S.guide;
     if (!g) return;
-    if (g.state.done) { g.rec = null; g.thinking = false; renderGuide(); return; }
+    if (g.state.done) { g.rec = null; g.thinking = false; renderGuide(); landOnGuide(); return; }
     g.thinking = true; renderGuide();
     var s = syncMm(CS.copyState(g.state));
     var st = Object.assign({}, g.st, { condModel: S.condModel });
@@ -1371,7 +1385,7 @@
       if (r.ok) g.rec = { action: r.r.action == null ? null : CS.ACTIONS[r.r.action], reason: r.r.reason, estimate: r.r.estimate, ms: r.r.ms };
       else { var q = CS.recommend(s, st, { target: g.target, timeMs: 0 }); g.rec = { action: q.action, reason: q.reason, estimate: null, fallback: true }; }
       g.chosen = null;
-      renderGuide();
+      renderGuide(); landOnGuide();
     });
   }
   function guideReport(cond, ok) {
@@ -1596,7 +1610,7 @@
       case 'del-saved': S.saved = S.saved.filter(function (x) { return x.id !== b.dataset.id; }); openLane = null; persist(); renderRotation(); break;
       case 'del-history': S.history = S.history.filter(function (x) { return x.id !== b.dataset.id; }); openLane = null; persist(); renderRotation(); break;
       case 'copy-macro': copyText($('#mc' + b.dataset.i).textContent, b); break;
-      case 'tab': setPane(b.dataset.pane); break;
+      case 'tab': setPane(b.dataset.pane); if (b.dataset.pane === 'rotation') { if (S.guide) landOnGuide(); else if (S.result) landOnFirstCard(); } break;
       case 'settings': settingsDialog(); break;
       case 'g-close': closeGuide(); break;
       case 'use-macro': if (S.result) { S.result.dismissed = true; renderRotation(); } break;
@@ -1634,7 +1648,7 @@
       var mk = el.dataset.macro; S.macro[mk] = el.type === 'number' ? clampInt(el.value, 0, 16, 0) : el.value; scheduleShared(); renderRotation();
     }
   });
-  document.addEventListener('toggle', function (e) { if (e.target.classList && e.target.classList.contains('am-saved')) savedOpen = e.target.open; }, true);
+  document.addEventListener('toggle', function (e) { if (e.target.classList && e.target.classList.contains('am-saved')) { var was = savedOpen; savedOpen = e.target.open; if (savedOpen && !was) landOnSaved(); } }, true);
   document.addEventListener('focusin', function (e) { if (e.target.dataset && e.target.dataset.combo) { e.target.select(); comboOpen(e.target.dataset.combo, ''); } });
   document.addEventListener('change', function (e) {
     var el = e.target;
@@ -1916,6 +1930,14 @@
   // installed on this device. One record for both apps, on this device only: eveniunt-command-center-device.
   var CC_DEVICE = 'eveniunt-command-center-device'; // declared before pwa() below runs, which reads it at start-up
   function ccDevice() { try { return JSON.parse(localStorage.getItem(CC_DEVICE) || '{}') || {}; } catch (e) { return {}; } }
+  // A7: on a phone the notice sits under the search on the Recipe part; elsewhere under the answer band (so the band stays within 24 px of the header, C8)
+  var handoverEl; // the notice while it is shown (declared without a value: the hand-over runs at start-up)
+  function placeHandover() {
+    var el = handoverEl; if (!el) return;
+    var q = $('#q'), field = q && q.closest('.ol-fld'), mast = $('#band') || document.querySelector('.ol-hdr');
+    if (window.matchMedia('(max-width: 700px)').matches && field) field.insertAdjacentElement('afterend', el);
+    else if (mast) mast.insertAdjacentElement('afterend', el);
+  }
   function handover(home, name) {
     var d = ccDevice(), ref = document.referrer || '';
     var fromShell = ref.indexOf(home) === 0 && ref.slice(home.length).indexOf('/') < 0;
@@ -1928,10 +1950,11 @@
       (ios ? ' On this device, each installed app keeps its own copy of the save: before you remove an icon, move your data with a transfer code, a backup or cloud sync.' : '') +
       '</p><div class="am-nb handover-acts"><a class="ol-btn-p" href="' + esc(home) + '">Open the Command Center</a><button type="button" class="ol-btn-q" data-handover-ok="1">Got it</button></div>';
     el.querySelector('[data-handover-ok]').addEventListener('click', function () {
-      el.remove();
+      el.remove(); handoverEl = null;
       try { var n = ccDevice(); n.handoverSeen = Date.now(); localStorage.setItem(CC_DEVICE, JSON.stringify(n)); } catch (e) { /* private window: shown again next time */ }
     });
-    var mast = $('#band') || document.querySelector('.ol-hdr'); if (mast) mast.insertAdjacentElement('afterend', el); // under the answer band, so the band stays within 24 px of the header (C8)
+    handoverEl = el; placeHandover();
+    window.matchMedia('(max-width: 700px)').addEventListener('change', placeHandover);
   }
   // ── installable app (hosted only; the single offline file is unchanged) ──
   (function pwa() {
