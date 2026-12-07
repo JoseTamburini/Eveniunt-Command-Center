@@ -342,8 +342,13 @@ Nothing waiting.
    A7 are fixed with tests; the Atelier is restyled into look B; the shared header now wraps its navigation from 701 to
    1,100 px on every page (C240); the phone has a bottom bar and a fixed Solve bar; two phone exceptions were ruled by
    the owner and written into the house rules: P3d (Recipe part, 330 px) and P3e (result screens land on the first
-   card). Next: T8 (pictures of the built screens beside the mock-ups with every difference listed, README text, the
-   full check run), T9 (clean-up), then the independent review and the Ship Request.
+   card). T8 and T9 are done: README updated; 49 pictures of the built Atelier beside the mock-ups
+   (`docs/atelier-move/built/`), every difference listed in its `notes.md`, the faults fixed over three batches (tests
+   AT-G1 to AT-G12i), seven existing features the mock-ups leave out kept for the owner to confirm; C243 checks the
+   pictures regenerate; the full check run passes 250 of 250 (C26b not run) and `Checks` is green at `581bee8`; built
+   copies stable, no private data, `save.js` unchanged. Next: the independent Codex review
+   (ASG-20261207-atelier-move-review-codex-001 in Continuity), the owner's rulings on its findings, then the Ship
+   Request.
    **One look, step 5: move Lists into look B (shipped 2026-12-06, see Recently shipped).** The house rules for look B shipped on
    2026-11-30 (see Recently shipped). Next: Lists in its own pull request, then the Atelier, the Tracker, Home and
    Settings, and Submersibles (one pull request each; each adds its screens to checks C197 to C202), then the Bourse build
