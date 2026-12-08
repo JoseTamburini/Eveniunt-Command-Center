@@ -346,9 +346,13 @@ Nothing waiting.
    (`docs/atelier-move/built/`), every difference listed in its `notes.md`, the faults fixed over three batches (tests
    AT-G1 to AT-G12i), seven existing features the mock-ups leave out kept for the owner to confirm; C243 checks the
    pictures regenerate; the full check run passes 250 of 250 (C26b not run) and `Checks` is green at `581bee8`; built
-   copies stable, no private data, `save.js` unchanged. Next: the independent Codex review
-   (ASG-20261207-atelier-move-review-codex-001 in Continuity), the owner's rulings on its findings, then the Ship
-   Request.
+   copies stable, no private data, `save.js` unchanged. Independent Codex review, round 1
+   (ASG-20261207-atelier-move-review-codex-001, 2026-12-08): FAIL on three major findings, all accepted and fixed in
+   `4a2223d` (another tab's save now marks the result out of date; a typed macro option is what the macro uses; an
+   out-of-date result on a phone lands on the first card, or marks the Macro tab while a field still has focus); three
+   minor ones fixed too; the `Checks` time limit raised from 60 to 90 minutes. Rulings in
+   `docs/atelier-review-adjudication.md`. The full check run passes 250 of 250 again. The reviewer called its own
+   coverage partial. Next: the owner's Ship Request (ship, or a focused second Codex round first).
    **One look, step 5: move Lists into look B (shipped 2026-12-06, see Recently shipped).** The house rules for look B shipped on
    2026-11-30 (see Recently shipped). Next: Lists in its own pull request, then the Atelier, the Tracker, Home and
    Settings, and Submersibles (one pull request each; each adds its screens to checks C197 to C202), then the Bourse build
