@@ -36,3 +36,27 @@ What it read and ran is listed in its results.
 
 **Owner's rulings (2026-12-08).** Keep all nine items the mock-ups do not draw, including the two R2 details. Run a
 focused second Codex round on the fixes and on the coverage round 1 left partial, before the ship decision.
+
+## Round 2 (2026-12-08; reviewed head `433a735`)
+
+**Verdict: FAIL**, on two major findings, both caused by round-1 fixes.
+
+**Round-1 findings now closed:** R1, R2, R5 and R6. R3 and R4 are closed for their original cases, but their fixes caused S2 and S1.
+
+**What the reviewer covered, and what it still calls partial.** It covered:
+- base-against-head solver figures on five recipe kinds and two stat sets: identical actions, simulation and macro cards;
+- two-page concurrency experiments: saved-macro additions and deletions were kept, and an edit of CP and Control at the same moment kept both;
+- the build, the suites and the full check run.
+
+It still calls these partial: the full typed-field matrix, reach and accessible names of every control, and rendered band and verdict figures.
+
+| Finding | Severity | What it is | Ruling | Fix |
+| --- | --- | --- | --- | --- |
+| S1 | Major | On a phone, a solve finishing while a checkbox in the Crafter part has focus switches parts, and focus is lost. The R4 exception covered only text and number fields. | **Accepted.** P3e says the landing never moves focus. | The exception covers any focused control in the part that would be hidden: the page stays and marks the Macro tab. P3e is amended to say so in one sentence. AT-R4 (c). |
+| S2 | Major | A field that is merely focused (no edit) wrote its old value back over another page's saved change. A focused, unedited macro intro did the same. | **Accepted.** It loses the other page's change without the player's choice (CLAUDE.md: never drop data a player has). | Typed text wins only while it is a genuine pending edit. A focused, untouched field takes the incoming value, keeps focus and writes nothing back. C239 (a) to (d). |
+| S3 | Minor | The pull request's status paragraph was out of date. | **Accepted.** | Rewritten on 2026-12-08. |
+
+**Observation, not a finding.**
+- **What it found:** in a direct test of the shared save's own functions, a saved macro removed on one page reappeared when a stale copy wrote an edited version of it.
+- **Why it is not a finding here:** the reviewer found no player path that edits an existing saved macro, and `save.js` is unchanged by this pull request.
+- **What happens next:** it is noted for the owner as a possible separate check of the shared save, outside this move.
