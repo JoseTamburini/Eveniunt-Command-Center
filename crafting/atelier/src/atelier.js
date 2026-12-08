@@ -168,12 +168,18 @@
       if (doc.modules.atelier) { SH.base = JSON.parse(JSON.stringify(doc.modules.atelier)); SH.section = doc.modules.atelier; }
       if (JSON.stringify([SH.chars, SH.section]) === before) return;
       var fa = document.activeElement, ft = fa && numField(fa) && fa.value; // the text in the focused number box
-      applySection(SH.section); renderAll(); askOwner();
+      var fm = fa && macroField(fa) ? fa : null, fmv = fm && fm.value; // the text in the focused macro option box
+      var sig0 = reqSig();
+      applySection(SH.section);
+      if (reqSig() !== sig0) markStale(); // a solve input changed in the other page: the result (or the solve under way) is out of date
+      renderAll(); askOwner();
       // what the player sees in a box is what Solve uses: the typed text is put back into the state after the merge
       var na = document.activeElement, nn = na && numField(na);
       if (nn && ft !== null && ft === na.value) { var rr = readNumber(na, nn.lo, nn.hi); if (rr.msg || rr.v !== undefined && !(S.invalid[nn.key] === undefined && currentOf(na) === rr.v)) applyTyped(na); }
+      if (na && macroField(na) && fm && fmv === na.value && na.dataset.macro === fm.dataset.macro && String(S.macro[na.dataset.macro]) !== String(macroValue(na))) applyMacroField(na);
     });
   }
+  function reqSig() { try { return JSON.stringify(fullReq()); } catch (e) { return ''; } }
   if (CC) CC.onChange(reloadShared);
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden' && SH.timer) writeShared(); });
   window.addEventListener('pagehide', function () { if (SH.timer) writeShared(); });
@@ -555,8 +561,12 @@
     try { v = evaluate(req, actions); } catch (e) { S.result = { error: e.message, req: req }; renderRotation(); return; }
     S.result = { shownAt: Date.now(), req: req, actions: actions, duration: dur, fromHistory: fromHistory, v: v, guideEst: null, escalation: null, stale: !!stale };
     refreshCrafter(); renderRotation();
+    if (isPhone()) {
+      var fe = document.activeElement; // P3e: landing never moves focus; a field being typed in, in a part about to be hidden, keeps the page where it is and the Macro tab says there is a new result
+      if (S.pane !== 'rotation' && fe && (fe.tagName === 'TEXTAREA' || (fe.tagName === 'INPUT' && fe.type !== 'checkbox' && fe.type !== 'radio')) && !fe.closest('#pane-rotation')) markNewResult(true);
+      else { if (S.pane !== 'rotation') { setPane('rotation'); window.scrollTo(0, 0); } landOnFirstCard(); }
+    }
     if (stale) return; // settings changed while it was solving: shown out of date, no guide estimate, no food check
-    if (isPhone()) { if (S.pane !== 'rotation') { setPane('rotation'); window.scrollTo(0, 0); } landOnFirstCard(); }
     if (isExpert() && !v.reliable) estimateGuide(S.result);
     if (!v.reliable && isExpert()) escalate(S.result); // Q1: on other recipes the 'Try food and medicine' button runs it
   }
@@ -1602,8 +1612,13 @@
   }
   window.addEventListener('hashchange', applyHash);
   window.matchMedia('(max-width: 700px)').addEventListener('change', placeSolve);
+  function markNewResult(on) {
+    var b = document.querySelector('.tabs button[data-pane=rotation]'); if (!b) return;
+    b.classList.toggle('am-new', !!on);
+    if (on) b.setAttribute('aria-label', 'Macro, new result'); else b.removeAttribute('aria-label');
+  }
   function setPane(p) {
-    S.pane = p;
+    S.pane = p; if (p === 'rotation') markNewResult(false);
     document.querySelectorAll('.tabs button').forEach(function (b) { var on = b.dataset.pane === p; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     document.querySelectorAll('.am-main section.pane').forEach(function (s) { s.classList.toggle('on', s.id === 'pane-' + p); });
     placeSolve();
@@ -1682,6 +1697,9 @@
     else { delete S.invalid[nf.key]; showNote(el, ''); nf.set(r.v); markStale(); scheduleShared(); renderRotation(); }
     refreshCrafter();
   }
+  function macroField(el) { return !!(el.dataset && el.dataset.macro && el.type !== 'checkbox'); }
+  function macroValue(el) { return el.type === 'number' ? clampInt(el.value, 0, 16, 0) : el.value; }
+  function applyMacroField(el) { S.macro[el.dataset.macro] = macroValue(el); scheduleShared(); renderRotation(); }
   var searchTimer = null;
   document.addEventListener('input', function (e) {
     var el = e.target;
@@ -1689,7 +1707,7 @@
     if (el.dataset.combo) comboOpen(el.dataset.combo, el.value);
     if (numField(el)) applyTyped(el);
     else if (el.dataset.macro && el.type !== 'checkbox') {
-      var mk = el.dataset.macro; S.macro[mk] = el.type === 'number' ? clampInt(el.value, 0, 16, 0) : el.value; scheduleShared(); renderRotation();
+      applyMacroField(el);
     }
   });
   document.addEventListener('toggle', function (e) { if (e.target.classList && e.target.classList.contains('am-saved')) { var was = savedOpen; savedOpen = e.target.open; if (savedOpen && !was) landOnSaved(); } }, true);

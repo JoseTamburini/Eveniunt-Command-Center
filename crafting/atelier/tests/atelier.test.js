@@ -25,6 +25,7 @@ async function open(opts = {}) {
   page.on('pageerror', e => errors.push(e.message));
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   await ctx.route('**/*', r => { const u = r.request().url(); if (/^(file|blob|data):/.test(u)) return r.continue(); external.push(u); return r.abort(); });
+  if (opts.patch) await ctx.route(URL, r => { let body = require('fs').readFileSync(path.join(A, 'dist', 'eveniunt-atelier.html'), 'utf8'); for (const [from, to] of opts.patch) { assert.ok(body.includes(from), 'the patch target exists: ' + from); body = body.replace(from, () => to); } return r.fulfill({ status: 200, contentType: 'text/html', body }); }); // seen-failing runs: the built script with the old behaviour put back
   await page.goto(URL);
   await page.waitForFunction(() => !document.getElementById('boot') && window.__atelier, null, { timeout: 30000 });
   return { ctx, page, errors, external };
@@ -1463,4 +1464,54 @@ test('AT-G12i: phone, Food fixes it: the note follows the macro cards, then the 
   assert.ok(p.verdict < p.rows && p.rows < p.food && p.food < p.opts && p.opts < p.graph, 'phone order: verdict, cards, food, options, graph ' + JSON.stringify(p));
   const d = await order(1440, 1000, false);
   assert.ok(d.verdict < d.food && d.food < d.cards, 'a computer: both notes above the columns ' + JSON.stringify(d));
+});
+
+// ── R3 and R4 of the independent review ──
+test('AT-R3: a save from another page that changes a stat while it is typed in leaves the typed text in the field, the state and the next save', async () => {
+  const { ctx, page } = await open();
+  await typeInto(page, '[data-stat=control]', '48');
+  await page.waitForFunction(() => window.__atelier.SH.ready && !window.__atelier.SH.timer, null, { timeout: 10000 });
+  const other = await ctx.newPage(); await other.goto(URL); await other.waitForFunction(() => window.__atelier && !document.getElementById('boot'), null, { timeout: 30000 });
+  const rev = await other.evaluate(async () => { // the other page saves Control 1234 for the same job
+    const r = await window.CC.read(), doc = window.CC.checkDoc(r.raw), sec = JSON.parse(JSON.stringify(doc.modules.atelier)), prof = sec.unassigned || sec.chars[Object.keys(sec.chars)[0]];
+    prof.stats = prof.stats || {}; prof.stats.j0 = Object.assign({}, prof.stats.j0, { control: 1234 });
+    return (await window.CC.writeSection('atelier', sec, { rev: r.rev, base: doc.modules.atelier })).rev;
+  });
+  await page.waitForFunction((v) => window.__atelier.SH.rev === v, rev, { timeout: 10000 });
+  await page.waitForFunction(() => window.__atelier.SH.ready && !window.__atelier.SH.timer, null, { timeout: 10000 });
+  const now = await page.evaluate(async () => ({ v: document.querySelector('[data-stat=control]').value, on: document.activeElement && document.activeElement.dataset.stat, state: window.__atelier.S.stats[0].control,
+    saved: (() => { const s = window.__atelier.SH.section, p = s.unassigned || s.chars[Object.keys(s.chars)[0]]; return p.stats.j0.control; })() }));
+  assert.deepEqual(now, { v: '48', on: 'control', state: 48, saved: 48 });
+  await ctx.close();
+});
+
+test('AT-R4: phone: a solve that finishes out of date (CP typed during it): with focus still in CP the page stays, CP keeps focus and the Macro tab says "new result" until it is opened and lands on the first card; with focus out of any field it switches and lands', async () => {
+  const OLD = [['&& !fe.closest(\'#pane-rotation\')) markNewResult(true);', '&& false) markNewResult(true);']]; // seen failing: the build that always switches parts
+  const run = async (patch, blur) => {
+    const { ctx, page } = await open({ context: { viewport: { width: 360, height: 800 }, isMobile: true, hasTouch: true }, patch });
+    await pickRecipe(page, 'Rarefied Tacos de Carne Asada', 35829);
+    await page.evaluate(() => { window.__atelier.S.savedCfg.loadFromSaved = false; });
+    await toPane(page, 'crafter');
+    await page.click('[data-act=solve]');
+    await typeInto(page, '[data-stat=cp]', '600');
+    assert.ok(await page.evaluate(() => !!window.__atelier.S.solving), 'the solve is still running while typing');
+    if (blur) await page.evaluate(() => document.activeElement.blur());
+    await solved(page); await page.waitForTimeout(600);
+    const snap = () => page.evaluate(() => {
+      const hb = Math.max(0, document.querySelector('.ol-hdr').getBoundingClientRect().bottom), floors = [...document.querySelectorAll('.tabs, #solvebar')].filter(e => getComputedStyle(e).display !== 'none').map(e => e.getBoundingClientRect().top);
+      const c = document.querySelector('#pane-rotation .am-mrow'), r = c && c.getBoundingClientRect(), a = document.activeElement, t = document.querySelector('.tabs button[data-pane=rotation]'), dot = getComputedStyle(t.querySelector('span'), '::after');
+      return { stale: window.__atelier.S.result.stale, pane: window.__atelier.S.pane, inView: !!r && r.width > 0 && r.top >= hb - 0.5 && r.bottom <= Math.min(...floors) + 0.5, focus: a && a.dataset && a.dataset.stat || null,
+        mark: t.classList.contains('am-new'), label: t.getAttribute('aria-label'), dot: dot.content !== 'none' && dot.display !== 'none' };
+    });
+    const g = await snap(); let after = null;
+    if (!blur && !patch) { await page.click('.tabs button[data-pane=rotation]'); await page.waitForTimeout(600); after = await snap(); }
+    await ctx.close(); return { g, after };
+  };
+  const a = await run(null, false);
+  assert.deepEqual(a.g, { stale: true, pane: 'crafter', inView: false, focus: 'cp', mark: true, label: 'Macro, new result', dot: true }, '(a) the page stays and the tab is marked');
+  assert.deepEqual(a.after, { stale: true, pane: 'rotation', inView: true, focus: null, mark: false, label: null, dot: false }, '(a) opening the tab lands on the first card and clears the mark');
+  const bad = await run(OLD, false);
+  assert.ok(bad.g.pane !== 'crafter' || bad.g.focus !== 'cp', 'seen failing: the old build switches parts and drops the typed field: ' + JSON.stringify(bad.g));
+  const b = await run(null, true);
+  assert.deepEqual(b.g, { stale: true, pane: 'rotation', inView: true, focus: null, mark: false, label: null, dot: false }, '(b) no field focused: it switches and lands');
 });

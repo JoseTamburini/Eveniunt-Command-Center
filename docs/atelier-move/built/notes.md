@@ -81,6 +81,8 @@ Nothing is removed in any of these; each is existing behaviour or a feature, lef
 - **N5** Rotation strip: the thread rows are 28 px tall and the label column 112 px, where the mock-up's rows are 18 px and its column 92 px, so that two-word labels wrap whole (every 1440 picture with a strip).
 - **N6** Words the mock-up does not draw: the "Show all" button reads "Show less" once opened; a Cosmic craft below the first tier says "No Cosmic tier reached"; the guide-recommended, out-of-reach and "Short of the target" notes keep their earlier wording (only the guide, macro, reliable and checking verdicts have a mock-up sentence).
 - **N21** Expert-guide at 390: the folded note breaks one word earlier ("1% of" then "3,000 simulated ..."), so its three lines end at a different word.
+- **X** (no number) Solved picture at 1440: the graph has a vertical line at each step, lined up with the columns of the rotation strip above it; the mock-up draws horizontal guides only. Not an owner ruling; it keeps the graph readable against the strip, so it is kept for the owner to confirm (marked X, not explained away). Source: the `vgrid` lines in `crafting/atelier/src/atelier.js` and `atelier.css`.
+- **X** (no number) Solving picture at 1440: the "Expert" label in the recipe row is boxed (a 1 px frame, as in every list row); the mock-up writes it plain. Not an owner ruling; the same boxed label is used in the recipe list and is read by the existing row checks, so it is kept for the owner to confirm (marked X, not explained away). Source: `.am-xp` in `crafting/atelier/src/atelier.css`.
 
 ## Pictures
 
