@@ -12266,7 +12266,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         save: [['function keepFocus(pane, render) {', 'function keepFocus(pane, render) { render(); return;']],
         solve: [[/(guideEst: null, escalation: null[^\n]*\n\s*)refreshCrafter\(\);/, '$1drawCrafter();']],
         stale: [['if (reqSig() !== sig0) markStale();', '']], // R1: the shared reload does not mark the result or the solve out of date
-        untouched: [['ed = !!(fk && pending[fk]);', 'ed = true;'], ['!(reloading && !pending[sel])', 'true']], // S2: a focused field with no edit is treated as edited (its text is kept and written back)
+        untouched: [['!(reloading && !pending[sel])', 'true']], // S2: a focused field with no edit is treated as edited (its text is kept over the incoming value)
       };
       const open = async (width, broken, seen) => {
         const c = await context({ serviceWorkers: 'block', viewport: { width, height: 900 } });
@@ -12406,7 +12406,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         await smallCustom(page); await page.click('[data-act=solve]'); await solvedWait(page);
         await page.waitForFunction(() => window.__atelier.SH.ready && !window.__atelier.SH.timer, null, { timeout: 10000 });
         const job = await page.evaluate(() => window.__atelier.S.job), solvedCp = await page.evaluate(() => window.__atelier.S.result.req.stats.cp);
-        await page.evaluate(() => { const w = window.CC.writeSection; window.__writes = 0; window.CC.writeSection = function () { window.__writes++; return w.apply(this, arguments); }; });
+        await page.evaluate(() => { const w = window.CC.transact; window.__writes = 0; window.CC.transact = function () { window.__writes++; return w.apply(this, arguments); }; }); // every write goes through CC.transact (the old script's writeSection too)
         const p2 = await secondPage(c); let rev;
         if (kind === 'match') { rev = await writeOther(p2, 'macro', { customIntroFormat: '/echo OTHER' }); }
         else if (kind === 'untouched') { await page.click('[data-stat=cp]'); await p2.fill('[data-stat=cp]', '100'); await p2.dispatchEvent('[data-stat=cp]', 'change'); await p2.waitForFunction(() => window.__atelier.SH.ready && !window.__atelier.SH.timer && window.__atelier.S.stats[window.__atelier.S.job].cp === 100, null, { timeout: 10000 }); rev = await p2.evaluate(() => window.__atelier.SH.rev); }
@@ -12416,12 +12416,15 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         await page.waitForFunction(() => !window.__atelier.SH.timer, null, { timeout: 10000 }).catch(() => {});
         const now = await page.evaluate(async () => { const e = document.activeElement, r = window.__atelier.S.result, A = window.__atelier, st = A.S.stats[A.S.job]; const d = window.CC.checkDoc((await window.CC.read()).raw).modules.atelier, p = d.unassigned || d.chars[Object.keys(d.chars)[0]];
           return { field: document.querySelector('[data-stat=cp]').value, on: e === document.querySelector('[data-stat=cp]'), state: st.cp, stale: !!(r && r.stale), writes: window.__writes, stored: p.stats['j' + A.S.job].cp }; });
-        const view = await staleView(p2); now.page2 = view.cp; now.page2Field = await p2.inputValue('[data-stat=cp]'); now.solvedCp = solvedCp; now.errors = real(c.errors); await c.ctx.close(); return now;
+        if (kind === 'edit') await p2.waitForFunction(() => document.querySelector('[data-stat=cp]').value === '650', null, { timeout: 8000 }).catch(() => {});
+        const view = await staleView(p2); now.page2 = view.cp; now.page2Field = await p2.inputValue('[data-stat=cp]'); now.solvedCp = solvedCp;
+        if (kind === 'edit') { await page.reload(); await page.waitForFunction(() => window.__atelier && !document.getElementById('boot'), null, { timeout: 60000 }); now.reloaded = await page.inputValue('[data-stat=cp]'); }
+        now.errors = real(c.errors); await c.ctx.close(); return now;
       };
       const s2aOk = (o) => o.field === '100' && o.state === 100 && o.page2 === 100 && o.page2Field === '100' && o.stored === 100 && o.writes === 0 && o.on === true && o.stale === true && o.solvedCp !== 100 && o.errors.length === 0;
-      const s2bOk = (o) => o.field === '650' && o.state === 650 && o.stored === 650 && o.on === true && o.errors.length === 0;
+      const s2bOk = (o) => o.field === '650' && o.state === 650 && o.stored === 650 && o.page2 === 650 && o.page2Field === '650' && o.reloaded === '650' && o.on === true && o.errors.length === 0; // shown, stored, shown by the other page and shown after a reload: all the typed 650
       const s2dOk = (o) => o.stale === false && o.errors.length === 0;
-      return { a1, a1Ok, savePart, solvePart, r1Done, r1Ok, r1Flight, r1FlightOk, r3, r3Ok, s2, s2aOk, s2bOk, s2dOk };
+      return { open, secondPage, typeInto, solvedWait, smallCustom, staleView, a1, a1Ok, savePart, solvePart, r1Done, r1Ok, r1Flight, r1FlightOk, r3, r3Ok, s2, s2aOk, s2bOk, s2dOk };
     })();
     await guard('C238', async () => {
       const server = await start(PORT5), seen = {}, ck = {};
@@ -12455,9 +12458,103 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       ck.typedCpKept = atelierTyped.s2bOk(e1);
       const q1 = await atelierTyped.s2('match', null, seen); seen.s2d = q1;
       ck.matchingReloadNotStale = atelierTyped.s2dOk(q1);
-      ck.patched = seen.patched_save >= 1 && seen.patched_solve >= 1 && seen.patched_stale >= 1 && seen.patched_untouched >= 2;
+      ck.patched = seen.patched_save >= 1 && seen.patched_solve >= 1 && seen.patched_stale >= 1 && seen.patched_untouched >= 1;
       record('C239', 'Atelier, the focus rule on the hosted site (1,440 px): while "48" is typed in Control a save from another page arrives, and while "49" is typed a solve finishes: in both the field keeps its focus and its text, the next key lands after the text, and the next Solve uses the typed value; each seen failing on the page\'s own script with the old behaviour put back (keepFocus left out; the finishing solve rebuilding the whole form); and with two pages of one save: another page saving CP 100 marks a shown result, and a solve under way, out of date (CP named, macro still copyable), and (review round 2, S2) a focused field with no edit takes the other page\'s value and writes nothing back (CP 100 in both pages and the save, the result out of date; an intro focused but untouched takes "/echo REMOTE" in the field, state and copied macro), CP typed here and not yet saved (650) stays and is the next save, and a reload that leaves the solve inputs as solved does not mark the result out of date; the untouched cases are seen failing with the old behaviour put back',
         Object.values(ck).every(Boolean), { ck, seen });
+      void server;
+    });
+
+    // ── C244 (the Atelier move, review findings T1 and T2; docs/atelier-save-model-spec.md, W3) Two pages of one save (hosted page, and the standalone file opened from disk), each shown failing on the code of 6533675.
+    //    T1: CP 500 on page A and Control 4000 on page B typed together, ten times, for the stats not yet given to a character and for a character's profile: both values are in the save and on both pages every time.
+    //    T2: A's first write is held at the save boundary (CC.transact wrapped in the page), then 650 is typed in A, B saves CP 100, A still shows 650; 700 is typed and the held write released: the shown, saved and reloaded
+    //    values are all 700, and A's field, state, solve request and copied macro agree with B's.
+    //    Merged-in: B's change (no message sent) merged in by A's write reaches A's screen and marks A's shown result out of date, CP named.
+    //    Seen failing: ATELIER_OLD_HOSTED=<the hosted page of 6533675> and ATELIER_OLD_STANDALONE=<the standalone file of 6533675> route the old script into these same checks (git show 6533675:crafting/atelier/site/index.html and .../dist/eveniunt-atelier.html). ──
+    const atelierTwo = (() => {
+      const T = atelierTyped, standalone = 'file://' + path.join(ATELIER_SRC, 'dist', 'eveniunt-atelier.html');
+      const ready = (p) => p.waitForFunction(() => window.__atelier && !document.getElementById('boot') && window.__atelier.SH.ready && !window.__atelier.SH.timer && !window.__atelier.SH.flight, null, { timeout: 60000 });
+      const openPair = async (kind, withChar) => {
+        const c = await context({ serviceWorkers: 'block', viewport: { width: 1440, height: 900 } });
+        const url = kind === 'hosted' ? ROOT5 + 'atelier/' : standalone, old = process.env[kind === 'hosted' ? 'ATELIER_OLD_HOSTED' : 'ATELIER_OLD_STANDALONE'];
+        if (kind === 'standalone') await c.ctx.route(/^file:/, (r) => r.continue());
+        if (old) {
+          const body = fs.readFileSync(old, 'utf8');
+          if (kind === 'hosted') { const f = async (r) => { const resp = await r.fetch(); await r.fulfill({ response: resp, body }); }; await c.ctx.route('**/atelier/', f); await c.ctx.route('**/atelier/index.html', f); }
+          else await c.ctx.route(url, (r) => r.fulfill({ status: 200, contentType: 'text/html', body }));
+        }
+        const a = await c.ctx.newPage(); await a.goto(url); await a.waitForFunction(() => window.__atelier && !document.getElementById('boot'), null, { timeout: 60000 });
+        if (withChar) { await ready(a); await a.evaluate(() => window.CC.transact((raw) => { const d = raw ? window.CC.checkDoc(raw) : window.CC.emptyDoc(); d.chars = [{ id: 'c1', name: 'Brio', lodestone: null, cls: null, gc: null }]; if (d.modules.atelier) d.modules.atelier.unassigned = null; d.updated = Date.now(); return d; })); await a.reload(); await a.waitForFunction(() => window.__atelier && !document.getElementById('boot'), null, { timeout: 60000 }); }
+        const b = await c.ctx.newPage(); await b.goto(url); await b.waitForFunction(() => window.__atelier && !document.getElementById('boot'), null, { timeout: 60000 });
+        await ready(a); await ready(b);
+        return { c, a, b, kind };
+      };
+      const stored = (p) => p.evaluate(async () => { const d = window.CC.checkDoc((await window.CC.read()).raw).modules.atelier, A = window.__atelier, k = A.SH.chars.length ? A.SH.chars[0].id : null, pr = d && (k ? d.chars[k] : d.unassigned), r = pr && pr.stats['j' + A.S.job]; return r ? { cp: r.cp, control: r.control } : null; });
+      const shown = (p) => p.evaluate(() => { const A = window.__atelier, st = A.S.stats[A.S.job]; return { cp: document.querySelector('[data-stat=cp]').value, control: document.querySelector('[data-stat=control]').value, scp: st.cp, sctl: st.control, idle: !A.SH.timer && !A.SH.flight }; });
+      const poll = async (p, f, ms) => { let last; for (let t = 0; t < (ms || 12000) / 150; t++) { last = await f(); if (last && last.ok) return last; await p.waitForTimeout(150); } return last || { ok: false }; };
+      const t1 = async (kind, withChar) => {
+        const { c, a, b } = await openPair(kind, withChar); let pass = 0; const fails = [];
+        for (let i = 0; i < 10; i++) {
+          const cp = 500 + i * 7, ctl = 4000 + i * 11;
+          await Promise.all([a.fill('[data-stat=cp]', String(cp)), (async () => { await b.waitForTimeout((i * 23) % 70); await b.fill('[data-stat=control]', String(ctl)); })()]);
+          const snap = async () => { const s = await stored(a), x = await shown(a), y = await shown(b); return { ok: !!s && s.cp === cp && s.control === ctl && [x, y].every((v) => v.cp === String(cp) && v.control === String(ctl) && v.scp === cp && v.sctl === ctl && v.idle), s, x, y }; };
+          let r = await poll(a, snap, 9000);
+          if (r.ok) { await a.waitForTimeout(350); r = await snap(); }
+          if (r.ok) pass++; else if (fails.length < 2) fails.push({ i, want: [cp, ctl], got: r });
+        }
+        const errors = real(c.errors); await c.ctx.close().catch(() => {}); void errors;
+        return { pass, fails, errors: errors.slice(0, 3) };
+      };
+      const t2 = async (kind) => {
+        const { c, a, b } = await openPair(kind, false), o = {};
+        for (const p of [a, b]) { await T.smallCustom(p); await p.click('[data-act=solve]'); await T.solvedWait(p); }
+        await ready(a); await ready(b);
+        await a.evaluate(() => { const orig = window.CC.transact; window.__holdOn = true; window.__held = null; window.CC.transact = function () { if (window.__holdOn) { window.__holdOn = false; const args = arguments, self = this; return new Promise((res, rej) => { window.__held = { release: () => { orig.apply(self, args).then(res, rej); } }; }); } return orig.apply(this, arguments); }; });
+        await a.fill('[data-stat=cp]', '600');
+        o.held = !!(await poll(a, async () => ({ ok: await a.evaluate(() => !!window.__held) }), 6000)).ok;
+        await a.fill('[data-stat=cp]', '650');
+        await b.fill('[data-stat=cp]', '100');
+        o.bSaved = !!(await poll(b, async () => { const s = await stored(b); return { ok: !!s && s.cp === 100 }; }, 8000)).ok;
+        await a.waitForTimeout(900);
+        o.still = await shown(a);
+        await a.fill('[data-stat=cp]', '700');
+        await a.evaluate(() => window.__held && window.__held.release());
+        o.end = await poll(a, async () => { const s = await stored(a), x = await shown(a), y = await shown(b); return { ok: !!s && s.cp === 700 && x.cp === '700' && x.scp === 700 && y.cp === '700' && y.scp === 700 && x.idle, s, x, y }; }, 12000);
+        for (const [k, p] of [['a', a], ['b', b]]) { await p.evaluate(() => { window.__atelier.S.result = null; }); await p.click('[data-act=solve]'); await T.solvedWait(p); o['req' + k] = await p.evaluate(() => ({ cp: window.__atelier.S.result.req.stats.cp, mc: (document.querySelector('#mc0') || {}).textContent || '' })); }
+        await a.reload(); await a.waitForFunction(() => window.__atelier && !document.getElementById('boot'), null, { timeout: 60000 }); o.reloaded = (await shown(a)).cp;
+        o.errors = real(c.errors).slice(0, 3); await c.ctx.close().catch(() => {}); return o;
+      };
+      const t2Ok = (o) => ({ held: o.held, bSaved: o.bSaved, aKeeps650: o.still.cp === '650' && o.still.scp === 650, endAllSeven: !!(o.end && o.end.ok), savedSeven: !!(o.end && o.end.s && o.end.s.cp === 700), requestSeven: o.reqa.cp === 700 && o.reqb.cp === 700, macroAgrees: o.reqa.mc.length > 0 && o.reqa.mc === o.reqb.mc, reloadedSeven: o.reloaded === '700', noErrors: o.errors.length === 0 });
+      const merged = async () => {
+        const { c, a, b } = await openPair('hosted', false), o = {};
+        await T.smallCustom(a); await a.click('[data-act=solve]'); await T.solvedWait(a); await ready(a);
+        await a.evaluate(() => { const orig = window.CC.transact; window.__holdOn = true; window.__held = null; window.CC.transact = function () { if (window.__holdOn) { window.__holdOn = false; const args = arguments, self = this; return new Promise((res, rej) => { window.__held = { release: () => { orig.apply(self, args).then(res, rej); } }; }); } return orig.apply(this, arguments); }; });
+        await a.fill('[data-stat=control]', '4000');
+        o.held = !!(await poll(a, async () => ({ ok: await a.evaluate(() => !!window.__held) }), 6000)).ok;
+        await b.evaluate(() => { BroadcastChannel.prototype.postMessage = function () {}; }); // B tells no page: A can only learn of CP 100 through its own write
+        await b.fill('[data-stat=cp]', '100');
+        o.bSaved = !!(await poll(b, async () => { const s = await stored(b); return { ok: !!s && s.cp === 100 }; }, 8000)).ok;
+        await a.evaluate(() => window.__held && window.__held.release());
+        o.end = await poll(a, async () => { const v = await T.staleView(a), s = await stored(a); return { ok: v.cp === 100 && !!s && s.cp === 100 && s.control === 4000 && v.stale === true, v: { cp: v.cp, stale: v.stale, text: v.text.slice(0, 120) }, s }; }, 12000);
+        o.text = await a.evaluate(() => (document.getElementById('pane-rotation') || {}).innerText || ''); o.copy = await a.evaluate(() => document.querySelectorAll('#pane-rotation .copy').length);
+        o.errors = real(c.errors).slice(0, 3); await c.ctx.close().catch(() => {}); return o;
+      };
+      const mergedOk = (o) => ({ held: o.held, bSaved: o.bSaved, screenAndSaveHaveCp100AndControl4000: !!(o.end && o.end.ok), staleNamesCp: /out of date/i.test(o.text) && /CP/.test(o.text), macroStillCopyable: o.copy > 0, noErrors: o.errors.length === 0 });
+      return { t1, t2, t2Ok, merged, mergedOk };
+    })();
+    await guard('C244', async () => {
+      const server = await start(PORT5), ck = {}, seen = {};
+      for (const kind of ['hosted', 'standalone']) {
+        for (const withChar of [false, true]) {
+          const r = await atelierTwo.t1(kind, withChar), id = kind + (withChar ? 'T1Character' : 'T1Unassigned');
+          seen[id] = r; ck[id + 'TenOfTen'] = r.pass === 10 && r.errors.length === 0;
+        }
+        const t = await atelierTwo.t2(kind); seen[kind + 'T2'] = t;
+        for (const [k, v] of Object.entries(atelierTwo.t2Ok(t))) ck[kind + 'T2_' + k] = !!v;
+      }
+      const m = await atelierTwo.merged(); seen.merged = m;
+      for (const [k, v] of Object.entries(atelierTwo.mergedOk(m))) ck['merged_' + k] = !!v;
+      record('C244', 'Atelier, two pages of one save (hosted page and the standalone file; review findings T1 and T2): CP 500 in one page and Control 4000 in the other, typed together ten times, for stats not yet given to a character and for a character: both are in the save and on both pages every time; a first write held at the save boundary, 650 typed, the other page saving CP 100, 700 typed and the write released: shown, saved and reloaded values are all 700 and the field, state, solve request and copied macro agree; a change merged in by this page\'s own write reaches the screen and marks the shown result out of date; shown failing on the script of 6533675 by routing it into these same checks (ATELIER_OLD_HOSTED, ATELIER_OLD_STANDALONE)',
+        Object.values(ck).every(Boolean), { ck, seen: process.env.ATELIER_OLD_HOSTED || process.env.ATELIER_OLD_STANDALONE ? seen : undefined });
       void server;
     });
 

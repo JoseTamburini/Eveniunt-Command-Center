@@ -77,7 +77,12 @@
   // SH.section: { v, chars: { c1: profile, ... }, unassigned: profile | null, saved: { id: macro }, prefs: {...} }, where a
   // profile is { stats: { j0..j7 }, food, potion, cosmicTool }. unassigned holds today's single set until the owner says
   // whose it is. SH.rev and SH.base: the stamp and section last read or written (a later save merges against them).
-  var SH = { rev: null, base: null, chars: [], section: null, ready: false, timer: null, movedNow: null, asked: false, problem: null };
+  // Writing (docs/atelier-save-model-spec.md): SH.seen is this page's picture of the stored section (sectionFromS() right after every applySection);
+  // this page's edits are the field-by-field difference from it. SH.flight: the one write in flight; SH.again: a write asked for meanwhile;
+  // SH.unconf: paths of earlier writes not confirmed yet; SH.assign: the character given the unassigned stats, not confirmed yet;
+  // SH.seq and SH.stored: write numbers (asked, stored); SH.confirmN: confirmed writes so far; SH.reloadLater: a reload waiting for the write.
+  var SH = { rev: null, base: null, chars: [], section: null, ready: false, timer: null, movedNow: null, asked: false, problem: null,
+    seen: null, flight: null, again: false, unconf: {}, assign: null, seq: 0, stored: 0, confirmN: 0, reloadLater: false };
   function emptySection() { return { v: 1, chars: {}, unassigned: null, saved: {}, prefs: {} }; }
   function profileFromS() { var st = {}; S.stats.forEach(function (x, j) { st['j' + j] = Object.assign({}, x); }); return { stats: st, food: S.food || null, potion: S.potion || null, cosmicTool: !!S.cosmicTool }; }
   function applyProfile(p) {
@@ -99,7 +104,7 @@
     if (k) sec.chars[k] = profileFromS(); else sec.unassigned = profileFromS();
     sec.saved = {}; S.saved.forEach(function (m) { if (m && m.id) sec.saved[m.id] = m; });
     sec.prefs = { macro: S.macro, savedCfg: S.savedCfg, guideMs: S.guideMs, condModel: S.condModel, mmSecPerStep: S.mmSecPerStep, solver: S.solver, target: S.target };
-    return sec;
+    return JSON.parse(JSON.stringify(sec)); // a copy: SH.seen and a write's patch must not follow the live state
   }
   function applySection(sec) {
     SH.section = sec || emptySection();
@@ -132,12 +137,13 @@
       }
       SH.rev = r.rev; SH.chars = doc.chars;
       var write = false;
-      if (doc.moved.atelier && doc.modules.atelier) { SH.base = JSON.parse(JSON.stringify(doc.modules.atelier)); applySection(doc.modules.atelier); }
+      if (doc.moved.atelier && doc.modules.atelier) { SH.base = JSON.parse(JSON.stringify(doc.modules.atelier)); applySection(JSON.parse(JSON.stringify(doc.modules.atelier))); SH.seen = sectionFromS(); }
       else {
-        // first opening on this device: the old key's stats, macros and settings are copied in; the old key stays as it is
+        // first opening on this device: the old key's stats, macros and settings are copied in (the first write carries the whole section); the old key stays as it is
         var old = lsGet(STORE);
         SH.base = doc.modules.atelier ? JSON.parse(JSON.stringify(doc.modules.atelier)) : null;
         SH.movedNow = { at: Date.now(), from: old ? STORE : null };
+        SH.seen = emptySection(); // nothing of this page's section is stored yet: the first write carries all of it
         applySection(sectionFromOld(old));
         write = true;
       }
@@ -145,49 +151,171 @@
       if (write) return writeShared();
     }).catch(function (e) { SH.problem = e.message; });
   }
-  function scheduleShared() { if (!SH.ready) return; clearTimeout(SH.timer); SH.timer = setTimeout(writeShared, 300); }
-  function writeShared() {
+  function scheduleShared() { if (!SH.ready) return; clearTimeout(SH.timer); SH.timer = setTimeout(function () { writeShared(); }, 300); }
+  // ── the unit of change: this page's genuine edits, field by field (spec section 2a) ──
+  function clone(o) { return o === undefined ? undefined : JSON.parse(JSON.stringify(o)); }
+  function canon(v) { if (Array.isArray(v)) return '[' + v.map(canon).join(',') + ']'; if (v && typeof v === 'object') return '{' + Object.keys(v).sort().map(function (k) { return JSON.stringify(k) + ':' + canon(v[k]); }).join(',') + '}'; return JSON.stringify(v); }
+  // the paths compared: stats per job, food, potion, cosmicTool per profile; each saved macro whole; macro, solver and savedCfg per field; the single-value prefs and the target as one value
+  function leaves(sec) {
+    var m = {};
+    function add(path, v) { m[JSON.stringify(path)] = { path: path, value: v }; }
+    function prof(base, p) {
+      if (!p || typeof p !== 'object') return;
+      var st = p.stats || {};
+      Object.keys(st).forEach(function (j) { var row = st[j]; if (row && typeof row === 'object') Object.keys(row).forEach(function (f) { add(base.concat('stats', j, f), row[f]); }); });
+      ['food', 'potion', 'cosmicTool'].forEach(function (f) { if (p[f] !== undefined) add(base.concat(f), p[f]); });
+    }
+    if (!sec) return m;
+    Object.keys(sec.chars || {}).forEach(function (k) { prof(['chars', k], sec.chars[k]); });
+    prof(['unassigned'], sec.unassigned);
+    Object.keys(sec.saved || {}).forEach(function (id) { add(['saved', id], sec.saved[id]); });
+    var pr = sec.prefs || {};
+    ['macro', 'solver', 'savedCfg'].forEach(function (g) { if (pr[g] && typeof pr[g] === 'object') Object.keys(pr[g]).forEach(function (f) { add(['prefs', g, f], pr[g][f]); }); });
+    ['guideMs', 'condModel', 'mmSecPerStep', 'target'].forEach(function (f) { if (pr[f] !== undefined) add(['prefs', f], pr[f]); });
+    return m;
+  }
+  // the edits not in the store yet: { pathKey: { path, value } } (value undefined: a macro removed here). fl: the confirmed write, whose paths count as saved while their value is unchanged since it was sent.
+  function unsaved(fl) {
+    var A = leaves(SH.seen), B = leaves(sectionFromS()), out = {};
+    Object.keys(B).forEach(function (k) { if (!A[k] || canon(A[k].value) !== canon(B[k].value)) out[k] = B[k]; });
+    Object.keys(A).forEach(function (k) { if (!B[k] && A[k].path[0] === 'saved') out[k] = { path: A[k].path, value: undefined }; });
+    Object.keys(SH.unconf).forEach(function (k) { if (out[k]) return; if (B[k]) out[k] = B[k]; else { var p = JSON.parse(k); if (p[0] === 'saved') out[k] = { path: p, value: undefined }; } });
+    if (fl) Object.keys(fl.patch).forEach(function (k) {
+      var sent = fl.patch[k].value, cur = B[k] ? B[k].value : undefined;
+      if (canon(cur) === canon(sent)) delete out[k];
+      else if (cur === undefined && fl.patch[k].path[0] !== 'saved') delete out[k];
+      else out[k] = { path: fl.patch[k].path, value: cur };
+    });
+    return out;
+  }
+  function setLeaf(sec, path, value) {
+    if (value === undefined) { if (path[0] === 'saved' && sec.saved) delete sec.saved[path[1]]; return; }
+    var o = sec;
+    for (var i = 0; i < path.length - 1; i++) { if (!o[path[i]] || typeof o[path[i]] !== 'object') o[path[i]] = {}; o = o[path[i]]; }
+    o[path[path.length - 1]] = clone(value);
+  }
+  function assignTo(sec, cid) { if (sec && sec.unassigned) { sec.chars = sec.chars || {}; sec.chars[cid] = sec.unassigned; sec.unassigned = null; } }
+  // ── one write in flight (spec section 2b) ──
+  // The merge runs inside the transaction: it starts from the stored section and sets only this page's edited paths; a path changed elsewhere and not here is kept.
+  function mergePatch(stored, fl) {
+    var sec = stored ? clone(stored) : emptySection();
+    if (fl.assign && sec.unassigned) { sec.chars = sec.chars || {}; sec.chars[fl.assign] = clone(sec.unassigned); sec.unassigned = null; } // this page's field edits follow below
+    Object.keys(fl.patch).forEach(function (k) {
+      var e = fl.patch[k];
+      if (e.value === undefined) { // a macro removed here: removed from the store only if the stored copy is still as this page saw it
+        var id = e.path[1], was = fl.seen && fl.seen.saved ? fl.seen.saved[id] : undefined;
+        if (sec.saved && sec.saved[id] !== undefined && canon(sec.saved[id]) === canon(was)) delete sec.saved[id];
+        return;
+      }
+      setLeaf(sec, e.path, e.value);
+    });
+    return sec;
+  }
+  function textsOf(p) { var o = {}; Object.keys(p).forEach(function (k) { o[k] = p[k].text; }); return o; }
+  function writeShared(force) {
     clearTimeout(SH.timer); SH.timer = null;
     if (!CC || !SH.ready || SH.problem) return Promise.resolve();
-    var sec = sectionFromS(); pending = {};
-    var own = SH.movedNow ? { moved: SH.movedNow } : null;
-    return CC.writeSection('atelier', sec, { rev: SH.rev, base: SH.base }, own).then(function (r) {
-      SH.rev = r.rev; SH.base = JSON.parse(JSON.stringify(r.section)); SH.section = r.section; SH.movedNow = null; SH.chars = r.doc.chars;
-      if (r.merged) S.saved = savedArray(r.section.saved); // macros saved in another window are kept here too
-    }).catch(function (e) { toast('Crafter stats could not be saved on this device: ' + e.message); });
+    if (SH.flight && !force) { SH.again = true; return SH.flight.p; }
+    var ed = unsaved(null), keys = Object.keys(ed);
+    if (!keys.length && !SH.movedNow && !SH.assign) { // nothing to write: a typed text that is the shown value again is no pending edit
+      Object.keys(pending).forEach(function (sel) {
+        var el = null; try { el = document.querySelector(sel); } catch (e) { el = null; }
+        var nf = el && numField(el), rr = nf && readNumber(el, nf.lo, nf.hi);
+        if (!el || el.value !== pending[sel].text || nf && !(rr.v !== undefined && S.invalid[nf.key] === undefined && currentOf(el) === rr.v) || !nf && !(macroField(el) && String(S.macro[el.dataset.macro]) === String(macroValue(el)))) return;
+        delete pending[sel];
+      });
+      return SH.flight ? SH.flight.p : Promise.resolve();
+    }
+    var fl = { seq: ++SH.seq, patch: ed, assign: SH.assign, moved: SH.movedNow, seen: clone(SH.seen), sent: textsOf(pending), out: null };
+    keys.forEach(function (k) { SH.unconf[k] = true; });
+    SH.flight = fl;
+    fl.p = CC.transact(function (raw) {
+      if (fl.seq < SH.stored) return null; // an older write than one this page stored: nothing is changed
+      var doc;
+      try { doc = raw ? CC.checkDoc(raw) : CC.emptyDoc(); } catch (e) { e.refused = true; throw e; } // an unreadable or newer save is never written over
+      var sec = mergePatch(doc.modules.atelier || null, fl);
+      doc.modules.atelier = CC.checkModules({ atelier: sec }).atelier || {};
+      if (fl.moved) doc.moved.atelier = fl.moved;
+      doc.updated = Date.now();
+      SH.stored = fl.seq;
+      fl.out = { section: doc.modules.atelier, doc: doc };
+      return doc;
+    }).then(function (r) {
+      if (SH.flight !== fl) return; // a later write took over
+      if (!r.wrote || !fl.out) return; // cancelled: the edits stay, the next write carries them
+      var charsChanged = canon(SH.chars) !== canon(fl.out.doc.chars);
+      SH.rev = r.rev; SH.chars = fl.out.doc.chars; SH.confirmN++;
+      if (SH.movedNow === fl.moved) SH.movedNow = null;
+      Object.keys(fl.patch).forEach(function (k) { delete SH.unconf[k]; });
+      if (SH.assign === fl.assign) SH.assign = null;
+      Object.keys(fl.sent).forEach(function (k) { if (pending[k] && pending[k].text === fl.sent[k]) delete pending[k]; }); // cleared only if the text is still the one sent
+      reconcile(fl.out.section, fl, charsChanged);
+    }, function (e) {
+      if (SH.flight !== fl) return;
+      if (e && e.refused) { SH.problem = e.message; toast('Not saved: ' + e.message); }
+      else toast('Crafter stats could not be saved on this device: ' + (e && e.message)); // the edits stay; the next change, or the page being hidden, tries again
+    }).catch(function (e) { if (typeof console !== 'undefined') console.error(e); }).then(function () {
+      if (SH.flight !== fl) return;
+      SH.flight = null;
+      if (SH.again) { SH.again = false; writeShared(); }
+      if (!SH.flight && SH.reloadLater) { SH.reloadLater = false; reloadShared(); }
+    });
+    return fl.p;
   }
-  // another page (the Tracker, another Atelier window) saved: take its characters and section, unless a change made
-  // here is still waiting (its save merges with theirs)
+  // ── one reconcile function for reloads and confirmed writes (spec section 2c) ──
   // S2: a field's typed text wins over an incoming reload only while it holds a genuine pending local edit (typed since it was
-  // focused, or since the last save or reload); a field only focused, or whose edit was saved, takes the incoming value.
+  // focused, or since the last confirmed save); a field only focused, or whose edit was saved, takes the incoming value.
+  // pending: field key -> { text } (set on input, cleared when the write carrying it is confirmed and the text is unchanged).
   var pending = {}, reloading = false;
-  function reloadShared() {
-    if (!CC || SH.timer || !SH.ready) return;
-    CC.read().then(function (r) {
-      var doc; try { doc = CC.checkDoc(r.raw); } catch (e) { return; }
-      if (SH.timer) return;
-      var before = JSON.stringify([SH.chars, SH.section]);
-      SH.rev = r.rev; SH.chars = doc.chars;
-      if (doc.modules.atelier) { SH.base = JSON.parse(JSON.stringify(doc.modules.atelier)); SH.section = doc.modules.atelier; }
-      if (JSON.stringify([SH.chars, SH.section]) === before) return;
-      var fa = document.activeElement, fk = fa ? focusSel(fa) : '', ed = !!(fk && pending[fk]);
-      var ft = ed && fa && numField(fa) && fa.value; // the text in the focused number box, only if it was edited
-      var fm = ed && fa && macroField(fa) ? fa : null, fmv = fm && fm.value; // the text in the focused macro option box, only if it was edited
-      var sig0 = reqSig();
-      applySection(SH.section);
-      if (reqSig() !== sig0) markStale(); // a solve input changed in the other page: the result (or the solve under way) is out of date
+  function reconcile(stored, fl, charsChanged) {
+    var before = canon(sectionFromS());
+    var ed = unsaved(fl), keys = Object.keys(ed); // 1
+    var sig0 = reqSig(); // 2
+    var st = clone(stored) || emptySection();
+    SH.base = clone(st);
+    var SE = clone(st);
+    if (SH.assign) assignTo(SE, SH.assign);
+    applySection(SE); SH.seen = sectionFromS(); // 3
+    if (keys.length) { // 4
+      var E = clone(SH.seen);
+      keys.forEach(function (k) { setLeaf(E, ed[k].path, ed[k].value); });
+      applySection(E);
+    }
+    Object.keys(pending).forEach(function (sel) { // 5
+      var el = null; try { el = document.querySelector(sel); } catch (e) { el = null; }
+      if (!el || el.value !== pending[sel].text) return;
+      var nf = numField(el);
+      if (nf) { var rr = readNumber(el, nf.lo, nf.hi); if (rr.msg || rr.v !== undefined && !(S.invalid[nf.key] === undefined && currentOf(el) === rr.v)) applyTyped(el); }
+      else if (macroField(el) && String(S.macro[el.dataset.macro]) !== String(macroValue(el))) applyMacroField(el);
+    });
+    if (reqSig() !== sig0) markStale(); // 6: a solve input changed (in the other page, or merged in by this page's write): the result (or the solve under way) is out of date
+    if (charsChanged || canon(sectionFromS()) !== before) { // 7: nothing is redrawn when nothing changed
       reloading = true; try { renderAll(); } finally { reloading = false; }
       askOwner();
-      // what the player sees in a box is what Solve uses: the typed text is put back into the state after the merge
-      var na = document.activeElement, nn = na && numField(na);
-      if (nn && ft !== false && ft !== null && ft === na.value) { var rr = readNumber(na, nn.lo, nn.hi); if (rr.msg || rr.v !== undefined && !(S.invalid[nn.key] === undefined && currentOf(na) === rr.v)) applyTyped(na); }
-      if (na && macroField(na) && fm && fmv === na.value && na.dataset.macro === fm.dataset.macro && String(S.macro[na.dataset.macro]) !== String(macroValue(na))) applyMacroField(na);
+    }
+    if (keys.length || SH.assign) scheduleShared(); // 8
+  }
+  // another page (the Tracker, another Atelier window) saved: take its characters and section; a reload during a write runs after the write settles
+  function reloadShared() {
+    if (!CC || !SH.ready) return;
+    if (SH.flight) { SH.reloadLater = true; return; }
+    var n0 = SH.confirmN;
+    CC.read().then(function (r) {
+      if (SH.flight) { SH.reloadLater = true; return; }
+      if (n0 !== SH.confirmN) { reloadShared(); return; } // the read began before a confirmed write: read again
+      var doc; try { doc = CC.checkDoc(r.raw); } catch (e) { return; }
+      var st = doc.modules.atelier || SH.base;
+      if (canon([doc.chars, st || null]) === canon([SH.chars, SH.base || null])) { SH.rev = r.rev; return; }
+      var charsChanged = canon(doc.chars) !== canon(SH.chars);
+      SH.rev = r.rev; SH.chars = doc.chars;
+      reconcile(st || emptySection(), null, charsChanged);
     });
   }
   function reqSig() { try { return JSON.stringify(fullReq()); } catch (e) { return ''; } }
   if (CC) CC.onChange(reloadShared);
-  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden' && SH.timer) writeShared(); });
-  window.addEventListener('pagehide', function () { if (SH.timer) writeShared(); });
+  function flushOnHide() { if (SH.ready && !SH.problem && (SH.timer || SH.flight || SH.assign || Object.keys(SH.unconf).length || Object.keys(unsaved(null)).length)) writeShared(true); }
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') flushOnHide(); });
+  window.addEventListener('pagehide', flushOnHide);
   // the owner's choice, asked once per opening until answered: whose are today's stats?
   function askOwner() {
     if (SH.asked || !SH.section || !SH.section.unassigned || !SH.chars.length) return;
@@ -199,6 +327,7 @@
       var cid = v.slice(4); if (!hasChar(cid)) return;
       var p = activeKey() === null ? profileFromS() : SH.section.unassigned;
       SH.section.chars[cid] = p; SH.section.unassigned = null; S.char = cid; applyProfile(p);
+      assignTo(SH.seen, cid); SH.assign = cid; // the write gives this character the stored unassigned stats with this page's field edits on top
       d.close(); persist(); S.result = null; renderAll(); toast('Crafter stats saved for ' + charName(cid));
     });
   }
@@ -208,6 +337,7 @@
     if (cur === null) SH.section.unassigned = profileFromS(); else SH.section.chars[cur] = profileFromS();
     S.char = cid || null;
     applyProfile(cid ? SH.section.chars[cid] || null : SH.section.unassigned);
+    if (SH.seen) { if (cid) { if (!SH.seen.chars[cid]) SH.seen.chars[cid] = profileFromS(); } else if (!SH.seen.unassigned) SH.seen.unassigned = profileFromS(); } // a profile shown for the first time is not an edit
     S.invalid = {}; persist(); stopBackground(true); S.result = null; renderCrafter(); renderRotation();
   }
   function switcherHtml() {
@@ -1708,7 +1838,7 @@
   var searchTimer = null;
   document.addEventListener('input', function (e) {
     var el = e.target;
-    if (numField(el) || macroField(el)) { var pk = focusSel(el); if (pk) pending[pk] = true; }
+    if (numField(el) || macroField(el)) { var pk = focusSel(el); if (pk) pending[pk] = { text: el.value }; }
     if (el.id === 'q') { S.search = el.value; clearTimeout(searchTimer); searchTimer = setTimeout(renderResults, 90); }
     if (el.dataset.combo) comboOpen(el.dataset.combo, el.value);
     if (numField(el)) applyTyped(el);
@@ -2062,5 +2192,5 @@
     var nav = document.querySelector('.ol-nav'); if (nav) nav.hidden = false;
     handover(home, 'Atelier');
   })();
-  window.__atelier = { verdictKind: verdictKind, renderRotation: function () { renderRotation(); }, jobs: function () { return Object.keys(solver.jobs).length; }, SH: SH, switchChar: switchChar, flush: writeShared, S: S, threads: function () { return CORES; }, iconUrl: iconUrl, enName: function (k) { return EN_NAME[k]; }, solveNow: solveNow, openGuide: openGuide, guideReport: guideReport, call: function () { return call.apply(null, arguments); } };
+  window.__atelier = { sectionFromS: sectionFromS, verdictKind: verdictKind, renderRotation: function () { renderRotation(); }, jobs: function () { return Object.keys(solver.jobs).length; }, SH: SH, switchChar: switchChar, flush: writeShared, S: S, threads: function () { return CORES; }, iconUrl: iconUrl, enName: function (k) { return EN_NAME[k]; }, solveNow: solveNow, openGuide: openGuide, guideReport: guideReport, call: function () { return call.apply(null, arguments); } };
 })();

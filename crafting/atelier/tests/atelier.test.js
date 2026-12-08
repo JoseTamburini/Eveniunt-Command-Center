@@ -1539,3 +1539,29 @@ test('AT-R4: phone: a solve that finishes out of date (CP typed during it): with
   const cbad = await runBox([['fe && fe !== document.body && fe.closest(\'#pane-\' + S.pane)', 'fe && (fe.tagName === \'TEXTAREA\' || (fe.tagName === \'INPUT\' && fe.type !== \'checkbox\' && fe.type !== \'radio\')) && !fe.closest(\'#pane-rotation\')']]);
   assert.ok(cbad.g.pane !== 'crafter' || cbad.g.focus !== 'adversarial', 'seen failing: the old build switches parts and drops the checkbox focus: ' + JSON.stringify(cbad.g));
 });
+
+test('AT-W2: the Atelier write (one transaction, this page\'s edits merged into the stored section) stores exactly the document CC.writeSection stores when nothing else wrote', async () => {
+  const { ctx, page, errors } = await open();
+  await page.waitForFunction(() => window.__atelier.SH.ready && !window.__atelier.SH.timer && !window.__atelier.SH.flight, null, { timeout: 10000 });
+  const out = await page.evaluate(async () => {
+    const A = window.__atelier, CC = window.CC, copy = (o) => JSON.parse(JSON.stringify(o));
+    const d0 = CC.checkDoc((await CC.read()).raw); // a stored save with a character list and another module's section, to show both are left alone
+    d0.chars = [{ id: 'c1', name: 'Brio', lodestone: null, cls: null, gc: null }];
+    d0.modules.other = { v: 1, hello: 'kept' }; d0.device = { atelier: { n: 1 } };
+    const reset = async () => (await CC.transact(() => copy(d0))).rev;
+    const st = A.S.stats[A.S.job]; st.cp = 555; st.control = 4001; A.S.guideMs = 321; A.S.saved = [{ id: 'm0001', name: 'w2', actions: [1, 2] }];
+    const sec = A.sectionFromS(); // this page's section: what writeSection would be given
+    const strip = (d) => { const x = copy(d); delete x.updated; return x; };
+    await reset(); await A.flush();
+    const viaPage = strip(CC.checkDoc((await CC.read()).raw));
+    const rev = await reset();
+    await CC.writeSection('atelier', sec, { rev, base: d0.modules.atelier });
+    const viaSave = strip(CC.checkDoc((await CC.read()).raw));
+    return { viaPage, viaSave };
+  });
+  assert.equal(out.viaPage.modules.atelier.prefs.guideMs, 321, 'the edit reached the stored section');
+  assert.equal(out.viaPage.modules.other.hello, 'kept');
+  assert.deepEqual(out.viaPage, out.viaSave);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
