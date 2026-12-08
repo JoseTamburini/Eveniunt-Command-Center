@@ -353,7 +353,11 @@ Nothing waiting.
    minor ones fixed too; the `Checks` time limit raised from 60 to 90 minutes. Rulings in
    `docs/atelier-review-adjudication.md`. The full check run passes 250 of 250 again. The reviewer called its own
    coverage partial. The owner ruled (2026-12-08): keep all nine items the mock-ups leave out; a focused second Codex
-   round first (ASG-20261208-atelier-move-review-codex-002), then the Ship Request.
+   round first (ASG-20261208-atelier-move-review-codex-002), then the Ship Request. Round 2: FAIL on two major findings
+   caused by round-1 fixes (a merely focused field overwrote another page's change; phone focus lost on a checkbox),
+   both fixed in `ec9ef4e` (P3e gains one sentence); 250 of 250 checks and `Checks` green there. At the Ship Request the
+   owner chose a short third round on those two fixes (ASG-20261208-atelier-move-review-codex-003), then the Ship Request
+   again.
    **One look, step 5: move Lists into look B (shipped 2026-12-06, see Recently shipped).** The house rules for look B shipped on
    2026-11-30 (see Recently shipped). Next: Lists in its own pull request, then the Atelier, the Tracker, Home and
    Settings, and Submersibles (one pull request each; each adds its screens to checks C197 to C202), then the Bourse build

@@ -60,3 +60,7 @@ It still calls these partial: the full typed-field matrix, reach and accessible 
 - **What it found:** in a direct test of the shared save's own functions, a saved macro removed on one page reappeared when a stale copy wrote an edited version of it.
 - **Why it is not a finding here:** the reviewer found no player path that edits an existing saved macro, and `save.js` is unchanged by this pull request.
 - **What happens next:** it is noted for the owner as a possible separate check of the shared save, outside this move.
+
+**Fixes for round 2 (`ec9ef4e`).** S1 and S2 are fixed as described in the table. The full check run passes 250 of 250, and `Checks` is green at `ec9ef4e`.
+
+**Owner's ruling on the Ship Request (2026-12-08).** A short third Codex round first, on the S1 and S2 fixes only (ASG-20261208-atelier-move-review-codex-003, pinned to `ec9ef4e`). Then the Ship Request again.
