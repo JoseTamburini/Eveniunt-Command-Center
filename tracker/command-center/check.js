@@ -9161,7 +9161,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
     };
     const atSolve = async (page, query, id, expert) => {
       await atPick(page, query, id);
-      await page.evaluate(() => { window.__atelier.S.savedCfg.loadFromSaved = false; window.__atelier.solveNow(); });
+      await page.evaluate(() => { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); window.__atelier.S.savedCfg.loadFromSaved = false; window.__atelier.solveNow(); }); // a real Solve tap moves focus to the Solve button, outside the part (P3e keeps the page where it is only for a control left focused in a part)
       await page.waitForFunction(() => window.__atelier.S.result && !window.__atelier.S.solving, null, { timeout: 300000 });
       if (expert) await page.waitForFunction(() => window.__atelier.S.result.guideEst, null, { timeout: 90000 }).catch(() => {});
       await page.waitForTimeout(200);
@@ -12266,7 +12266,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         save: [['function keepFocus(pane, render) {', 'function keepFocus(pane, render) { render(); return;']],
         solve: [[/(guideEst: null, escalation: null[^\n]*\n\s*)refreshCrafter\(\);/, '$1drawCrafter();']],
         stale: [['if (reqSig() !== sig0) markStale();', '']], // R1: the shared reload does not mark the result or the solve out of date
-        macro: [['if (na && macroField(na) && fm', 'if (false && na && macroField(na) && fm']] // R3: the typed macro option text is not put back into the state
+        untouched: [['ed = !!(fk && pending[fk]);', 'ed = true;'], ['!(reloading && !pending[sel])', 'true']], // S2: a focused field with no edit is treated as edited (its text is kept and written back)
       };
       const open = async (width, broken, seen) => {
         const c = await context({ serviceWorkers: 'block', viewport: { width, height: 900 } });
@@ -12334,10 +12334,13 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         out.errors = real(c.errors); await c.ctx.close(); return out;
       };
       // R1 and R3: a second page of the same save writes; the first page reloads the shared section
-      const otherPage = async (c, mutate, arg) => {
+      const secondPage = async (c) => {
         const p2 = await c.ctx.newPage();
         await p2.goto(ROOT5 + 'atelier/');
         await p2.waitForFunction(() => window.__atelier && !document.getElementById('boot'), null, { timeout: 60000 });
+        return p2;
+      };
+      const writeOther = async (p2, mutate, arg) => {
         const rev = await p2.evaluate(async ([m, a]) => {
           const r = await window.CC.read(), doc = window.CC.checkDoc(r.raw), sec = JSON.parse(JSON.stringify(doc.modules.atelier));
           if (m === 'cp') { const prof = sec.unassigned || sec.chars[Object.keys(sec.chars)[0]], j = 'j' + a.job; prof.stats = prof.stats || {}; prof.stats[j] = Object.assign({}, prof.stats[j], { cp: a.cp }); }
@@ -12345,8 +12348,9 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
           const w = await window.CC.writeSection('atelier', sec, { rev: r.rev, base: doc.modules.atelier });
           return w.rev;
         }, [mutate, arg]);
-        return { p2, rev };
+        return rev;
       };
+      const otherPage = async (c, mutate, arg) => { const p2 = await secondPage(c); return { p2, rev: await writeOther(p2, mutate, arg) }; };
       const staleView = (page) => page.evaluate(() => { const r = window.__atelier.S.result, pane = document.getElementById('pane-rotation'); return { stale: !!(r && r.stale), text: pane ? pane.innerText : '', copy: pane ? pane.querySelectorAll('.copy').length : 0, cp: window.__atelier.S.stats[window.__atelier.S.job].cp, reqCp: r && r.req && r.req.stats && r.req.stats.cp }; });
       const r1Done = async (broken, seen) => {
         const c = await open(1440, broken, seen), page = c.page;
@@ -12379,23 +12383,45 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         await c.ctx.close(); return out;
       };
       const r1FlightOk = (o) => o.running === true && o.flag === true && o.after.stale === true && o.after.reqCp === 620 && o.after.cp === 100 && /out of date/i.test(o.after.text) && o.errors.length === 0;
-      const r3 = async (broken, seen) => {
+      const r3 = async (broken, seen) => { // (c) an untouched focused intro takes the remote "/echo REMOTE"
         const c = await open(1440, broken, seen), page = c.page;
         await smallCustom(page); await page.click('[data-act=solve]'); await solvedWait(page);
         await page.click('[data-act=macro-opts]');
         await page.check('[data-macro=introEnabled]'); await page.uncheck('[data-macro=defaultIntro]');
         await typeInto(page, '[data-macro=customIntroFormat]', '/echo LOCAL');
         await page.waitForFunction(() => window.__atelier.SH.ready && !window.__atelier.SH.timer, null, { timeout: 10000 });
+        await page.click('[data-macro=customIntroFormat]'); // focused again, nothing typed since the save
         const o = await otherPage(c, 'macro', { customIntroFormat: '/echo REMOTE' });
         await page.waitForFunction((rev) => window.__atelier.SH.rev === rev, o.rev, { timeout: 10000 }).catch(() => {});
-        await page.waitForTimeout(400);
+        await page.waitForTimeout(600);
         const now = await page.evaluate(() => { const e = document.activeElement; return { on: !!(e && e.dataset && e.dataset.macro === 'customIntroFormat'), field: e && e.value, state: window.__atelier.S.macro.customIntroFormat, card: (document.querySelector('#mc0') || {}).textContent }; });
         await page.waitForFunction(() => window.__atelier.SH.ready && !window.__atelier.SH.timer, null, { timeout: 10000 }).catch(() => {});
         now.saved = await page.evaluate(async () => { const r = await window.CC.read(); return window.CC.checkDoc(r.raw).modules.atelier.prefs.macro.customIntroFormat; });
         now.errors = real(c.errors); await c.ctx.close(); return now;
       };
-      const r3Ok = (o) => o.on && o.field === '/echo LOCAL' && o.state === '/echo LOCAL' && /^\/echo LOCAL/.test(o.card || '') && o.saved === '/echo LOCAL' && o.errors.length === 0;
-      return { a1, a1Ok, savePart, solvePart, r1Done, r1Ok, r1Flight, r1FlightOk, r3, r3Ok };
+      const r3Ok = (o) => o.on && o.field === '/echo REMOTE' && o.state === '/echo REMOTE' && /^\/echo REMOTE/.test(o.card || '') && o.saved === '/echo REMOTE' && o.errors.length === 0;
+      // S2: (a) a focused CP with no edit, (b) CP typed and not yet saved, (d) a reload that leaves the solve inputs as solved
+      const s2 = async (kind, broken, seen) => {
+        const c = await open(1440, broken, seen), page = c.page;
+        await smallCustom(page); await page.click('[data-act=solve]'); await solvedWait(page);
+        await page.waitForFunction(() => window.__atelier.SH.ready && !window.__atelier.SH.timer, null, { timeout: 10000 });
+        const job = await page.evaluate(() => window.__atelier.S.job), solvedCp = await page.evaluate(() => window.__atelier.S.result.req.stats.cp);
+        await page.evaluate(() => { const w = window.CC.writeSection; window.__writes = 0; window.CC.writeSection = function () { window.__writes++; return w.apply(this, arguments); }; });
+        const p2 = await secondPage(c); let rev;
+        if (kind === 'match') { rev = await writeOther(p2, 'macro', { customIntroFormat: '/echo OTHER' }); }
+        else if (kind === 'untouched') { await page.click('[data-stat=cp]'); await p2.fill('[data-stat=cp]', '100'); await p2.dispatchEvent('[data-stat=cp]', 'change'); await p2.waitForFunction(() => window.__atelier.SH.ready && !window.__atelier.SH.timer && window.__atelier.S.stats[window.__atelier.S.job].cp === 100, null, { timeout: 10000 }); rev = await p2.evaluate(() => window.__atelier.SH.rev); }
+        else { await typeInto(page, '[data-stat=cp]', '650'); rev = await writeOther(p2, 'cp', { job, cp: 100 }); }
+        await page.waitForFunction((r) => window.__atelier.SH.rev === r || window.__atelier.SH.rev > r, rev, { timeout: 10000 }).catch(() => {});
+        await page.waitForTimeout(900);
+        await page.waitForFunction(() => !window.__atelier.SH.timer, null, { timeout: 10000 }).catch(() => {});
+        const now = await page.evaluate(async () => { const e = document.activeElement, r = window.__atelier.S.result, A = window.__atelier, st = A.S.stats[A.S.job]; const d = window.CC.checkDoc((await window.CC.read()).raw).modules.atelier, p = d.unassigned || d.chars[Object.keys(d.chars)[0]];
+          return { field: document.querySelector('[data-stat=cp]').value, on: e === document.querySelector('[data-stat=cp]'), state: st.cp, stale: !!(r && r.stale), writes: window.__writes, stored: p.stats['j' + A.S.job].cp }; });
+        const view = await staleView(p2); now.page2 = view.cp; now.page2Field = await p2.inputValue('[data-stat=cp]'); now.solvedCp = solvedCp; now.errors = real(c.errors); await c.ctx.close(); return now;
+      };
+      const s2aOk = (o) => o.field === '100' && o.state === 100 && o.page2 === 100 && o.page2Field === '100' && o.stored === 100 && o.writes === 0 && o.on === true && o.stale === true && o.solvedCp !== 100 && o.errors.length === 0;
+      const s2bOk = (o) => o.field === '650' && o.state === 650 && o.stored === 650 && o.on === true && o.errors.length === 0;
+      const s2dOk = (o) => o.stale === false && o.errors.length === 0;
+      return { a1, a1Ok, savePart, solvePart, r1Done, r1Ok, r1Flight, r1FlightOk, r3, r3Ok, s2, s2aOk, s2bOk, s2dOk };
     })();
     await guard('C238', async () => {
       const server = await start(PORT5), seen = {}, ck = {};
@@ -12421,10 +12447,16 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       ck.otherPageCpMarksResultStale = atelierTyped.r1Ok(d1); ck.otherPageCpSeenFailing = !atelierTyped.r1Ok(d2);
       const f1 = await atelierTyped.r1Flight(null, seen), f2 = await atelierTyped.r1Flight('stale', seen); seen.r1Flight = [f1, f2];
       ck.otherPageCpDuringSolveStale = atelierTyped.r1FlightOk(f1); ck.otherPageCpDuringSolveSeenFailing = !atelierTyped.r1FlightOk(f2);
-      const m1 = await atelierTyped.r3(null, seen), m2 = await atelierTyped.r3('macro', seen); seen.r3 = [m1, m2];
-      ck.typedMacroOptionWins = atelierTyped.r3Ok(m1); ck.typedMacroOptionSeenFailing = !atelierTyped.r3Ok(m2);
-      ck.patched = seen.patched_save >= 1 && seen.patched_solve >= 1 && seen.patched_stale >= 1 && seen.patched_macro >= 1;
-      record('C239', 'Atelier, the focus rule on the hosted site (1,440 px): while "48" is typed in Control a save from another page arrives, and while "49" is typed a solve finishes: in both the field keeps its focus and its text, the next key lands after the text, and the next Solve uses the typed value; each seen failing on the page\'s own script with the old behaviour put back (keepFocus left out; the finishing solve rebuilding the whole form); and with two pages of one save: another page saving CP 100 marks a shown result, and a solve under way, out of date (CP named, macro still copyable), and the custom intro typed here ("/echo LOCAL") stays in the field, the state, the copied macro and the next save when the other page saves "/echo REMOTE"',
+      const m1 = await atelierTyped.r3(null, seen), m2 = await atelierTyped.r3('untouched', seen); seen.r3 = [m1, m2];
+      ck.untouchedMacroOptionTakesRemote = atelierTyped.r3Ok(m1); ck.untouchedMacroOptionSeenFailing = !atelierTyped.r3Ok(m2);
+      const u1 = await atelierTyped.s2('untouched', null, seen), u2 = await atelierTyped.s2('untouched', 'untouched', seen); seen.s2a = [u1, u2];
+      ck.untouchedCpTakesRemote = atelierTyped.s2aOk(u1); ck.untouchedCpSeenFailing = !atelierTyped.s2aOk(u2);
+      const e1 = await atelierTyped.s2('edit', null, seen); seen.s2b = e1;
+      ck.typedCpKept = atelierTyped.s2bOk(e1);
+      const q1 = await atelierTyped.s2('match', null, seen); seen.s2d = q1;
+      ck.matchingReloadNotStale = atelierTyped.s2dOk(q1);
+      ck.patched = seen.patched_save >= 1 && seen.patched_solve >= 1 && seen.patched_stale >= 1 && seen.patched_untouched >= 2;
+      record('C239', 'Atelier, the focus rule on the hosted site (1,440 px): while "48" is typed in Control a save from another page arrives, and while "49" is typed a solve finishes: in both the field keeps its focus and its text, the next key lands after the text, and the next Solve uses the typed value; each seen failing on the page\'s own script with the old behaviour put back (keepFocus left out; the finishing solve rebuilding the whole form); and with two pages of one save: another page saving CP 100 marks a shown result, and a solve under way, out of date (CP named, macro still copyable), and (review round 2, S2) a focused field with no edit takes the other page\'s value and writes nothing back (CP 100 in both pages and the save, the result out of date; an intro focused but untouched takes "/echo REMOTE" in the field, state and copied macro), CP typed here and not yet saved (650) stays and is the next save, and a reload that leaves the solve inputs as solved does not mark the result out of date; the untouched cases are seen failing with the old behaviour put back',
         Object.values(ck).every(Boolean), { ck, seen });
       void server;
     });

@@ -825,7 +825,7 @@ test('AT-F4: a save from another page changes Control while a new value is typed
   const { ctx, page } = await open();
   await smallCustom(page);
   await typeInto(page, '[data-stat=control]', '4700');
-  await page.waitForFunction(() => window.__atelier.SH.ready && !window.__atelier.SH.timer, null, { timeout: 10000 });
+  await page.evaluate(() => { const A = window.__atelier; clearTimeout(A.SH.timer); A.SH.timer = null; }); // S2: the typed text is a genuine pending edit (not yet saved) when the other page's save arrives; a saved or only focused field takes the incoming value (check C239)
   await page.evaluate(async () => { // the other page sets Control to a third value in the one save
     const A = window.__atelier, sec = JSON.parse(JSON.stringify(A.SH.section)); const prof = sec.unassigned || Object.values(sec.chars)[0];
     prof.stats.j0.control = 4600; sec.prefs.guideMs = 322;
@@ -1470,7 +1470,7 @@ test('AT-G12i: phone, Food fixes it: the note follows the macro cards, then the 
 test('AT-R3: a save from another page that changes a stat while it is typed in leaves the typed text in the field, the state and the next save', async () => {
   const { ctx, page } = await open();
   await typeInto(page, '[data-stat=control]', '48');
-  await page.waitForFunction(() => window.__atelier.SH.ready && !window.__atelier.SH.timer, null, { timeout: 10000 });
+  await page.evaluate(() => { const A = window.__atelier; clearTimeout(A.SH.timer); A.SH.timer = null; }); // S2: the typed text is a genuine pending edit (not yet saved) when the other page's save arrives; a saved or only focused field takes the incoming value (check C239)
   const other = await ctx.newPage(); await other.goto(URL); await other.waitForFunction(() => window.__atelier && !document.getElementById('boot'), null, { timeout: 30000 });
   const rev = await other.evaluate(async () => { // the other page saves Control 1234 for the same job
     const r = await window.CC.read(), doc = window.CC.checkDoc(r.raw), sec = JSON.parse(JSON.stringify(doc.modules.atelier)), prof = sec.unassigned || sec.chars[Object.keys(sec.chars)[0]];
@@ -1486,7 +1486,7 @@ test('AT-R3: a save from another page that changes a stat while it is typed in l
 });
 
 test('AT-R4: phone: a solve that finishes out of date (CP typed during it): with focus still in CP the page stays, CP keeps focus and the Macro tab says "new result" until it is opened and lands on the first card; with focus out of any field it switches and lands', async () => {
-  const OLD = [['&& !fe.closest(\'#pane-rotation\')) markNewResult(true);', '&& false) markNewResult(true);']]; // seen failing: the build that always switches parts
+  const OLD = [['fe.closest(\'#pane-\' + S.pane)) markNewResult(true);', 'false) markNewResult(true);']]; // seen failing: the build that always switches parts
   const run = async (patch, blur) => {
     const { ctx, page } = await open({ context: { viewport: { width: 360, height: 800 }, isMobile: true, hasTouch: true }, patch });
     await pickRecipe(page, 'Rarefied Tacos de Carne Asada', 35829);
@@ -1514,4 +1514,28 @@ test('AT-R4: phone: a solve that finishes out of date (CP typed during it): with
   assert.ok(bad.g.pane !== 'crafter' || bad.g.focus !== 'cp', 'seen failing: the old build switches parts and drops the typed field: ' + JSON.stringify(bad.g));
   const b = await run(null, true);
   assert.deepEqual(b.g, { stale: true, pane: 'rotation', inView: true, focus: null, mark: false, label: null, dot: false }, '(b) no field focused: it switches and lands');
+  // (c) S1: a checkbox (not a text field) with focus at the finish: the page stays, the checkbox keeps focus, the tab is marked, Enter on the tab lands on the first card
+  const runBox = async (patch) => {
+    const { ctx, page } = await open({ context: { viewport: { width: 360, height: 800 }, isMobile: true, hasTouch: true }, patch });
+    await pickRecipe(page, 'Rarefied Tacos de Carne Asada', 35829);
+    await page.evaluate(() => { window.__atelier.S.savedCfg.loadFromSaved = false; });
+    await toPane(page, 'crafter');
+    await page.click('[data-act=solve]');
+    await page.focus('[data-solver=adversarial]');
+    assert.ok(await page.evaluate(() => !!window.__atelier.S.solving), 'the solve is still running while the checkbox has focus');
+    await solved(page); await page.waitForTimeout(600);
+    const snap = () => page.evaluate(() => {
+      const hb = Math.max(0, document.querySelector('.ol-hdr').getBoundingClientRect().bottom), floors = [...document.querySelectorAll('.tabs, #solvebar')].filter(e => getComputedStyle(e).display !== 'none').map(e => e.getBoundingClientRect().top);
+      const c = document.querySelector('#pane-rotation .am-mrow'), r = c && c.getBoundingClientRect(), a = document.activeElement, t = document.querySelector('.tabs button[data-pane=rotation]');
+      return { pane: window.__atelier.S.pane, inView: !!r && r.width > 0 && r.top >= hb - 0.5 && r.bottom <= Math.min(...floors) + 0.5, focus: a && a.dataset && a.dataset.solver || null, mark: t.classList.contains('am-new'), label: t.getAttribute('aria-label') };
+    });
+    const g = await snap(); let after = null;
+    if (!patch) { await page.focus('.tabs button[data-pane=rotation]'); await page.keyboard.press('Enter'); await page.waitForTimeout(600); after = await snap(); }
+    await ctx.close(); return { g, after };
+  };
+  const cbx = await runBox(null);
+  assert.deepEqual(cbx.g, { pane: 'crafter', inView: false, focus: 'adversarial', mark: true, label: 'Macro, new result' }, '(c) the page stays, the checkbox keeps focus and the tab is marked');
+  assert.deepEqual(cbx.after, { pane: 'rotation', inView: true, focus: null, mark: false, label: null }, '(c) Enter on the tab lands on the first card');
+  const cbad = await runBox([['fe && fe !== document.body && fe.closest(\'#pane-\' + S.pane)', 'fe && (fe.tagName === \'TEXTAREA\' || (fe.tagName === \'INPUT\' && fe.type !== \'checkbox\' && fe.type !== \'radio\')) && !fe.closest(\'#pane-rotation\')']]);
+  assert.ok(cbad.g.pane !== 'crafter' || cbad.g.focus !== 'adversarial', 'seen failing: the old build switches parts and drops the checkbox focus: ' + JSON.stringify(cbad.g));
 });

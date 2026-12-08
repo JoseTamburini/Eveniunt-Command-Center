@@ -149,7 +149,7 @@
   function writeShared() {
     clearTimeout(SH.timer); SH.timer = null;
     if (!CC || !SH.ready || SH.problem) return Promise.resolve();
-    var sec = sectionFromS();
+    var sec = sectionFromS(); pending = {};
     var own = SH.movedNow ? { moved: SH.movedNow } : null;
     return CC.writeSection('atelier', sec, { rev: SH.rev, base: SH.base }, own).then(function (r) {
       SH.rev = r.rev; SH.base = JSON.parse(JSON.stringify(r.section)); SH.section = r.section; SH.movedNow = null; SH.chars = r.doc.chars;
@@ -158,6 +158,9 @@
   }
   // another page (the Tracker, another Atelier window) saved: take its characters and section, unless a change made
   // here is still waiting (its save merges with theirs)
+  // S2: a field's typed text wins over an incoming reload only while it holds a genuine pending local edit (typed since it was
+  // focused, or since the last save or reload); a field only focused, or whose edit was saved, takes the incoming value.
+  var pending = {}, reloading = false;
   function reloadShared() {
     if (!CC || SH.timer || !SH.ready) return;
     CC.read().then(function (r) {
@@ -167,15 +170,17 @@
       SH.rev = r.rev; SH.chars = doc.chars;
       if (doc.modules.atelier) { SH.base = JSON.parse(JSON.stringify(doc.modules.atelier)); SH.section = doc.modules.atelier; }
       if (JSON.stringify([SH.chars, SH.section]) === before) return;
-      var fa = document.activeElement, ft = fa && numField(fa) && fa.value; // the text in the focused number box
-      var fm = fa && macroField(fa) ? fa : null, fmv = fm && fm.value; // the text in the focused macro option box
+      var fa = document.activeElement, fk = fa ? focusSel(fa) : '', ed = !!(fk && pending[fk]);
+      var ft = ed && fa && numField(fa) && fa.value; // the text in the focused number box, only if it was edited
+      var fm = ed && fa && macroField(fa) ? fa : null, fmv = fm && fm.value; // the text in the focused macro option box, only if it was edited
       var sig0 = reqSig();
       applySection(SH.section);
       if (reqSig() !== sig0) markStale(); // a solve input changed in the other page: the result (or the solve under way) is out of date
-      renderAll(); askOwner();
+      reloading = true; try { renderAll(); } finally { reloading = false; }
+      askOwner();
       // what the player sees in a box is what Solve uses: the typed text is put back into the state after the merge
       var na = document.activeElement, nn = na && numField(na);
-      if (nn && ft !== null && ft === na.value) { var rr = readNumber(na, nn.lo, nn.hi); if (rr.msg || rr.v !== undefined && !(S.invalid[nn.key] === undefined && currentOf(na) === rr.v)) applyTyped(na); }
+      if (nn && ft !== false && ft !== null && ft === na.value) { var rr = readNumber(na, nn.lo, nn.hi); if (rr.msg || rr.v !== undefined && !(S.invalid[nn.key] === undefined && currentOf(na) === rr.v)) applyTyped(na); }
       if (na && macroField(na) && fm && fmv === na.value && na.dataset.macro === fm.dataset.macro && String(S.macro[na.dataset.macro]) !== String(macroValue(na))) applyMacroField(na);
     });
   }
@@ -562,8 +567,8 @@
     S.result = { shownAt: Date.now(), req: req, actions: actions, duration: dur, fromHistory: fromHistory, v: v, guideEst: null, escalation: null, stale: !!stale };
     refreshCrafter(); renderRotation();
     if (isPhone()) {
-      var fe = document.activeElement; // P3e: landing never moves focus; a field being typed in, in a part about to be hidden, keeps the page where it is and the Macro tab says there is a new result
-      if (S.pane !== 'rotation' && fe && (fe.tagName === 'TEXTAREA' || (fe.tagName === 'INPUT' && fe.type !== 'checkbox' && fe.type !== 'radio')) && !fe.closest('#pane-rotation')) markNewResult(true);
+      var fe = document.activeElement; // P3e: landing never moves focus; any control with focus in the part about to be hidden (a field, a checkbox, a button) keeps the page where it is and the Macro tab says there is a new result
+      if (S.pane !== 'rotation' && fe && fe !== document.body && fe.closest('#pane-' + S.pane)) markNewResult(true);
       else { if (S.pane !== 'rotation') { setPane('rotation'); window.scrollTo(0, 0); } landOnFirstCard(); }
     }
     if (stale) return; // settings changed while it was solving: shown out of date, no guide estimate, no food check
@@ -931,7 +936,7 @@
     if (!sel) return;
     var n = (root = $(pane)) && root.querySelector(sel);
     if (!n || n === document.activeElement) return;
-    if (text && n.value !== val) n.value = val;
+    if (text && n.value !== val && !(reloading && !pending[sel])) n.value = val; // a reload brings the incoming value into a field with no pending edit
     try { n.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
     if (text && s0 !== null) { try { n.setSelectionRange(s0, s1); } catch (e) { /* number boxes have no caret */ } }
   }
@@ -1703,6 +1708,7 @@
   var searchTimer = null;
   document.addEventListener('input', function (e) {
     var el = e.target;
+    if (numField(el) || macroField(el)) { var pk = focusSel(el); if (pk) pending[pk] = true; }
     if (el.id === 'q') { S.search = el.value; clearTimeout(searchTimer); searchTimer = setTimeout(renderResults, 90); }
     if (el.dataset.combo) comboOpen(el.dataset.combo, el.value);
     if (numField(el)) applyTyped(el);
