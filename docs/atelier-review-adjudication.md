@@ -64,3 +64,26 @@ It still calls these partial: the full typed-field matrix, reach and accessible 
 **Fixes for round 2 (`ec9ef4e`).** S1 and S2 are fixed as described in the table. The full check run passes 250 of 250, and `Checks` is green at `ec9ef4e`.
 
 **Owner's ruling on the Ship Request (2026-12-08).** A short third Codex round first, on the S1 and S2 fixes only (ASG-20261208-atelier-move-review-codex-003, pinned to `ec9ef4e`). Then the Ship Request again.
+
+## Round 3 (2026-12-08; reviewed head `ec9ef4e`)
+
+**Verdict: FAIL**, on two major findings about saving with two pages open.
+
+**Now closed:**
+- S1: focus is kept for every control the reviewer tried, by touch and keyboard;
+- the added P3e sentence, which the reviewer found fair;
+- S2's original cases.
+
+The changed tests were not found to hide a failure.
+
+| Finding | Severity | What it is | Ruling | Fix |
+| --- | --- | --- | --- | --- |
+| T1 | Major | Two pages edit different stats (CP on one, Control on the other) at nearly the same moment; only one edit survives. The candidate before the S2 fix kept both. | **Accepted.** A player's change is lost without their choice. | See below. |
+| T2 | Major | An older save that arrives late (forced by a delay in the reviewer's test) replaces a newer edit, so the shown and stored values differ. Older writes could overtake newer ones before this pull request too, but the S2 fix also dropped protection for a typed value whose save had started. | **Accepted.** | See below. |
+
+**Why this is a design question, not a patch.** Three rounds in a row (R1/R3, S2, T1/T2) found faults in one place: how the Atelier writes and reconciles its shared section when two pages are open. Each local patch opened a new hole. So the fix is one designed write model, written by the architect in `docs/atelier-save-model-spec.md`. It covers:
+- field-level changes merged per crafter;
+- this page's writes serialized, so an older one can never land after a newer one;
+- an edit protected until its write is confirmed.
+
+It keeps `save.js` unchanged and adds no save field. A builder then implements it, with two-page checks for T1 and T2 shown failing on the current build.
