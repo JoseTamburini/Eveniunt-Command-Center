@@ -104,3 +104,7 @@ It keeps `save.js` unchanged and adds no save field. A builder then implements i
 - `save.js` is unchanged.
 
 **Limit that remains.** If both pages change the same stat, the later save wins, not necessarily the later keystroke; fixing that needs a field in the save. Same-family evidence only: the write model has not had an independent review.
+
+**Checks.** The full check run passes 251 of 251. One `Checks` run (`318f5f7`) hit the workflow's 90-minute limit inside the check step and GitHub kept no log, so the stuck block is unknown; it did not recur. Each check block now fails under its own id after 25 minutes (`f1f508b`), and `Checks` is green there, with no block over about 5 minutes.
+
+**Owner's ruling on the Ship Request (2026-12-08).** A fourth, short Codex round on the new write model only (ASG-20261208-atelier-move-review-codex-004), then the Ship Request again.

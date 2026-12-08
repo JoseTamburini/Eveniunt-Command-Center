@@ -363,8 +363,10 @@ Nothing waiting.
    tier needed credits): each page writes only its own edits field by field, one write at a time, and an edit stays
    protected until its write is confirmed. Built in `9baf3ae`: new check C244 (seen failing on the round-3 head), C239
    extended, unit test AT-W2 guarding the write against the shared save's own; `save.js` unchanged, no save field added.
-   Next: the full check run and `Checks` at `9baf3ae`, then the Ship Request (with the choice of a Codex round on the
-   new write model).
+   The full check run passes 251 of 251. One `Checks` run (`318f5f7`) hit its 90-minute limit with no log kept; each
+   check block now fails under its own name after 25 minutes, and `Checks` is green at `f1f508b` (slowest block about 5
+   minutes). At the Ship Request the owner chose a fourth, short Codex round on the new write model only
+   (ASG-20261208-atelier-move-review-codex-004), then the Ship Request again.
    **One look, step 5: move Lists into look B (shipped 2026-12-06, see Recently shipped).** The house rules for look B shipped on
    2026-11-30 (see Recently shipped). Next: Lists in its own pull request, then the Atelier, the Tracker, Home and
    Settings, and Submersibles (one pull request each; each adds its screens to checks C197 to C202), then the Bourse build
