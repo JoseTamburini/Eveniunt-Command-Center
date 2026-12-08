@@ -1,8 +1,14 @@
 # Where the Command Center stands
 
-Last updated: 2026-11-30.
+Last updated: 2026-12-08.
 
 ## Recently shipped
+
+- **Model plan switched from max to pro** (shipped 2026-12-08, owner's `ship`; pull request 20, squash merge `781de22`).
+  `.claude/model-plan.json` now says `pro`, so the architect agent runs on Opus instead of Fable; the orchestrator,
+  builder (Sonnet), clerk (Haiku) and reviewer (Opus) are unchanged. The same switch was made in the Continuity
+  repository (merge `e7e8593`). No source or website file changed. Checks green before the merge. **Not tested:** a new
+  session picking up the pro agents in a fresh clone.
 
 - **One look, step 4: look B written into the house rules** (shipped 2026-11-30, owner's `ship`; pull request 14,
   squash merge `153e0db`). `docs/design-rules.md` carries look B, Atelier-led: C6 restated with its limits (book
