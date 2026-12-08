@@ -31,10 +31,15 @@ function start(port, opts) { return startServer(port, opts).then((s) => { openSe
 async function closeServer(s) { try { if (s.closeAllConnections) s.closeAllConnections(); await new Promise((ok) => { try { s.close(() => ok()); } catch (e) { ok(); } }); } catch (e) { /* already closed */ } }
 async function guard(id, fn) {
   if (process.env.CHECK_ONLY && !process.env.CHECK_ONLY.split(',').includes(id)) return; // development aid: run only the listed checks (writes evidence/checks-only.json)
-  const c0 = openContexts.length, s0 = openServers.length;
-  try { await fn(); } catch (err) {
+  const c0 = openContexts.length, s0 = openServers.length, t0 = Date.now();
+  // A check block that runs longer than the cap (CHECK_CAP_MIN, default 25 minutes) is recorded as failed under its own id and the run goes on,
+  // so one stuck block cannot use up the workflow's time limit with nothing logged.
+  const capMs = (Number(process.env.CHECK_CAP_MIN) || 25) * 60000; let capTimer = null;
+  const cap = new Promise((resolve, reject) => { capTimer = setTimeout(() => reject(new Error('still running after ' + capMs / 60000 + ' minutes (time cap)')), capMs); });
+  try { await Promise.race([fn(), cap]); } catch (err) {
     record(id, 'check block stopped by an error before it finished (the run continues)', false, { error: String((err && err.message) || err).split('\n').slice(0, 4).join(' | ') });
-  }
+  } finally { clearTimeout(capTimer); }
+  const secs = Math.round((Date.now() - t0) / 1000); if (secs >= 60) console.log('     time ' + id + ': ' + secs + ' s');
   for (const c of openContexts.splice(c0)) await c.close().catch(() => {});
   for (const s of openServers.splice(s0)) await closeServer(s);
 }
