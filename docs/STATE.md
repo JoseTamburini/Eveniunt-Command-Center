@@ -352,7 +352,8 @@ Nothing waiting.
    out-of-date result on a phone lands on the first card, or marks the Macro tab while a field still has focus); three
    minor ones fixed too; the `Checks` time limit raised from 60 to 90 minutes. Rulings in
    `docs/atelier-review-adjudication.md`. The full check run passes 250 of 250 again. The reviewer called its own
-   coverage partial. Next: the owner's Ship Request (ship, or a focused second Codex round first).
+   coverage partial. The owner ruled (2026-12-08): keep all nine items the mock-ups leave out; a focused second Codex
+   round first (ASG-20261208-atelier-move-review-codex-002), then the Ship Request.
    **One look, step 5: move Lists into look B (shipped 2026-12-06, see Recently shipped).** The house rules for look B shipped on
    2026-11-30 (see Recently shipped). Next: Lists in its own pull request, then the Atelier, the Tracker, Home and
    Settings, and Submersibles (one pull request each; each adds its screens to checks C197 to C202), then the Bourse build

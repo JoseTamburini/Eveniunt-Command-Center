@@ -33,3 +33,6 @@ What it read and ran is listed in its results.
 **Also found while ruling (not a reviewer finding).**
 - **What happened:** the `Checks` run at `1abe3cb` was cancelled at its 60-minute limit. The two runs before it took 54 and 56 minutes, so a green run had become a matter of luck.
 - **Fix:** the limit is raised to 90 minutes in `.github/workflows/checks.yml`. Nothing else in the workflow changes.
+
+**Owner's rulings (2026-12-08).** Keep all nine items the mock-ups do not draw, including the two R2 details. Run a
+focused second Codex round on the fixes and on the coverage round 1 left partial, before the ship decision.

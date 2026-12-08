@@ -62,9 +62,9 @@ Each has a box or style measure in `crafting/atelier/tests/atelier.test.js` (AT-
 - **N23** The current bottom tab has the 3 px accent line on its left edge (AT-G12h).
 - **N20** On a phone the "Food fixes it" note follows the macro cards, then the macro options, then the rotation and graph; a computer keeps it above both columns. One note in the page, moved by order only (AT-G12i).
 
-## Kept as they are, for the owner to confirm
+## Kept as they are (owner, 2026-12-08: keep all)
 
-Nothing is removed in any of these; each is existing behaviour or a feature, left as built.
+Nothing is removed in any of these; each is existing behaviour or a feature, left as built. On 2026-12-08 the owner ruled to keep all nine: the seven features listed here and the two R2 details (the chart's step lines and the boxed Expert label).
 
 - **X2** The Cosmic tool is ticked by default in the app (existing behaviour: it is the setting that gives the Cosmic bonus); the mock-ups draw it unticked.
 - **X5 / X16 (the counts)** With "Active job only" ticked the app lists 198 missions (a Carpenter's) and says 198 on the band, where the mock-up shows all 1,584 and 1,588 with it unticked: the tick is the app's own default filter.

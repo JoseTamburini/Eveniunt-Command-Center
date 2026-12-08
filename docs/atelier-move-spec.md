@@ -390,4 +390,10 @@ guide, the current step with its action; on saved, the first saved row) is wholl
 the fixed bars, without moving focus. Written into `docs/design-rules.md` as P3e; C202 measures it on the four result
 screens, and AT-A7b in the Atelier's tests.
 
+**Owner's rulings after the first independent review (2026-12-08).** (1) The nine things the built Atelier keeps
+that the mock-ups do not draw are kept: the Cosmic tool ticked by default, the mission list filtered to the active job,
+CP shown with food, the "Save this macro" and saved-macros buttons, the Food "Clear" link, the node count while solving,
+the HQ materials / typed starting-quality switch, the chart's step lines and the boxed Expert label. (2) Before the ship
+decision, a focused second Codex round checks the round-1 fixes and the coverage round 1 left partial.
+
 **First item to run:** T0, with T1 beside it. T2 may start once T0 is clean.
