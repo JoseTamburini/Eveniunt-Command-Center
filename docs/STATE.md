@@ -357,7 +357,14 @@ Nothing waiting.
    caused by round-1 fixes (a merely focused field overwrote another page's change; phone focus lost on a checkbox),
    both fixed in `ec9ef4e` (P3e gains one sentence); 250 of 250 checks and `Checks` green there. At the Ship Request the
    owner chose a short third round on those two fixes (ASG-20261208-atelier-move-review-codex-003), then the Ship Request
-   again.
+   again. Round 3: FAIL on two major findings about saving with two pages open (two pages editing different stats lost
+   one edit; an older save arriving late replaced a newer edit). Because three rounds had found faults in the same place,
+   the fix is one designed write model (`docs/atelier-save-model-spec.md`; written by the reviewer tier, as the architect
+   tier needed credits): each page writes only its own edits field by field, one write at a time, and an edit stays
+   protected until its write is confirmed. Built in `9baf3ae`: new check C244 (seen failing on the round-3 head), C239
+   extended, unit test AT-W2 guarding the write against the shared save's own; `save.js` unchanged, no save field added.
+   Next: the full check run and `Checks` at `9baf3ae`, then the Ship Request (with the choice of a Codex round on the
+   new write model).
    **One look, step 5: move Lists into look B (shipped 2026-12-06, see Recently shipped).** The house rules for look B shipped on
    2026-11-30 (see Recently shipped). Next: Lists in its own pull request, then the Atelier, the Tracker, Home and
    Settings, and Submersibles (one pull request each; each adds its screens to checks C197 to C202), then the Bourse build

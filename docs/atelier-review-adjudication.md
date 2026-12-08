@@ -87,3 +87,20 @@ The changed tests were not found to hide a failure.
 - an edit protected until its write is confirmed.
 
 It keeps `save.js` unchanged and adds no save field. A builder then implements it, with two-page checks for T1 and T2 shown failing on the current build.
+
+**Fix for round 3 (`9baf3ae`).** The write model in `docs/atelier-save-model-spec.md` replaces the local patches:
+- **T1:** each write carries only this page's genuine edits, compared field by field with what the page last saw stored, and merges them into the stored section inside the save's transaction. A change made on another page and not here is kept.
+- **T2:** one write in flight per page, with a sequence number checked inside the transaction, so an older write is never stored after a newer one. An edit stays protected until its write is confirmed, and one reconcile step brings the shown value, the state, the solve request and the copied macro back into agreement, marking the result out of date when a solve input changed.
+- **Found while building:** the function that builds the section returned live references, so macro and option edits would never have counted as edits. It now returns a copy.
+
+**Evidence.**
+- New check C244 runs the round-3 cases on the hosted and the standalone Atelier:
+  - two pages changing different stats, 10 times each, on a character profile and on the unassigned stats;
+  - a held, late write;
+  - another page's change merged in by this page's write.
+- At the round-3 head `6533675`, T1 failed 0 of 10 in each of the four cases, and the T2 and merged-in assertions failed. At `9baf3ae` every case passes, 10 of 10.
+- C239's kept behaviours (A1, S2 (a) to (d), R1, R3) still pass, and S2 now also checks the stored and reloaded values.
+- AT-W2 shows that, when nothing else wrote, the new write stores the same document as the shared save's own `writeSection`.
+- `save.js` is unchanged.
+
+**Limit that remains.** If both pages change the same stat, the later save wins, not necessarily the later keystroke; fixing that needs a field in the save. Same-family evidence only: the write model has not had an independent review.
