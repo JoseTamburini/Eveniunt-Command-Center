@@ -199,7 +199,7 @@
     var none = { edits: edits, to: undefined }, un = false;
     Object.keys(edits).forEach(function (k) { if (edits[k].path[0] === 'unassigned') un = true; });
     if (!un || !stored || stored.unassigned || !seenBefore || !seenBefore.unassigned) return none;
-    var sc = stored.chars || {}, old = seenBefore.chars || {}, cand = Object.keys(sc).filter(function (k) { return canon(sc[k]) !== canon(old[k]); });
+    var sc = stored.chars || {}, old = seenBefore.chars || {}, cand = Object.keys(sc).filter(function (k) { return canon(sc[k]) !== canon(old[k]) && canon(sc[k]) === canon(seenBefore.unassigned); });
     if (cand.length !== 1) return { edits: edits, to: null };
     var out = {};
     Object.keys(edits).forEach(function (k) {

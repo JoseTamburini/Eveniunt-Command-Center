@@ -12553,7 +12553,9 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       // U1 (review finding; spec 2a): both pages show the unassigned stats; B types CP 620, a character is added, B reloads and gives the stats to it through the real dialog; A's edit CP 500 then reaches the store.
       //    'hold': A's write is held at the save boundary and released after B's assignment. 'race': no hold; A's 300 ms save timer is stretched to 2.5 s in the page and B assigns right after A types, so the assignment reaches A as a reload while A's 300 ms save is pending.
       //    'ambiguous': two characters appear elsewhere with no unassigned profile: no edit is lost and the unassigned profile comes back whole. Wanted: unassigned null, the character at CP 500 (the later write wins), both pages on the character.
+    //    'v1hold' and 'v1race' (review finding V1): c1 and c2 both hold copies of the unassigned profile; in one transaction elsewhere the unassigned profile is given to c1 (c1 unchanged, identical), unassigned set to null and c2's Control changed to 4000; A's pending CP 500 must not follow c2 (changed, but not a copy of what A saw): the unassigned profile comes back whole at CP 500, c1 stays 620, c2 keeps Control 4000 and CP 620, A is not switched to c2.
       const rawSec = (p) => p.evaluate(async () => { const d = window.CC.checkDoc((await window.CC.read()).raw).modules.atelier || {}, j = 'j' + window.__atelier.S.job, c1 = d.chars && d.chars.c1, un = d.unassigned; return { un: un ? { cp: un.stats[j] && un.stats[j].cp, jobs: Object.keys(un.stats || {}).length } : null, c1cp: c1 && c1.stats[j] ? c1.stats[j].cp : null, chars: Object.keys(d.chars || {}) }; });
+      const v1Raw = (p) => p.evaluate(async () => { const d = window.CC.checkDoc((await window.CC.read()).raw).modules.atelier || {}, j = 'j' + window.__atelier.S.job, g = (c) => (c && c.stats && c.stats[j]) || {}, un = d.unassigned; return { un: un ? { cp: g(un).cp, jobs: Object.keys(un.stats || {}).length } : null, c1cp: g(d.chars && d.chars.c1).cp, c2ctl: g(d.chars && d.chars.c2).control, c2cp: g(d.chars && d.chars.c2).cp }; });
       const u1 = async (kind, variant) => {
         const { c, a, b } = await openPair(kind, false), o = { variant };
         o.jobs0 = (await rawSec(a)).un ? (await rawSec(a)).un.jobs : 0;
@@ -12561,9 +12563,25 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         o.b620 = !!(await poll(b, async () => { const s = await stored(b); return { ok: !!s && s.cp === 620 }; }, 8000)).ok;
         await poll(a, async () => ({ ok: (await shown(a)).cp === '620' }), 6000);
         o.jobs0 = (await rawSec(a)).un ? (await rawSec(a)).un.jobs : 0;
-        if (variant !== 'race') await a.evaluate(() => { const orig = window.CC.transact; window.__holdOn = true; window.__held = null; window.CC.transact = function () { if (window.__holdOn) { window.__holdOn = false; const args = arguments, self = this; return new Promise((res, rej) => { window.__held = { release: () => { orig.apply(self, args).then(res, rej); } }; }); } return orig.apply(this, arguments); }; });
+        const v1 = variant === 'v1hold' || variant === 'v1race';
+        if (v1) {
+          await b.evaluate(async () => window.CC.transact((raw) => { const d = window.CC.checkDoc(raw), sec = d.modules.atelier; d.chars = ['c1', 'c2'].map((id) => ({ id, name: id, lodestone: null, cls: null, gc: null })); sec.chars = sec.chars || {}; ['c1', 'c2'].forEach((id) => { sec.chars[id] = JSON.parse(JSON.stringify(sec.unassigned)); }); d.updated = Date.now(); return d; }));
+          await b.reload(); await b.waitForFunction(() => window.__atelier && !document.getElementById('boot'), null, { timeout: 60000 }); await ready(b);
+          await poll(a, async () => ({ ok: (await a.evaluate(() => window.__atelier.SH.chars.length)) === 2 }), 8000);
+          await poll(a, async () => ({ ok: (await a.locator('[data-d=close]').count()) > 0 }), 3000); await a.locator('[data-d=close]').first().click().catch(() => {}); await poll(b, async () => ({ ok: (await b.locator('[data-d=close]').count()) > 0 }), 2000); await b.locator('[data-d=close]').first().click().catch(() => {});
+          o.aUnassigned = await a.evaluate(() => !window.__atelier.S.char); o.cp620 = (await shown(a)).cp === '620';
+        }
+        if (variant !== 'race' && variant !== 'v1race') await a.evaluate(() => { const orig = window.CC.transact; window.__holdOn = true; window.__held = null; window.CC.transact = function () { if (window.__holdOn) { window.__holdOn = false; const args = arguments, self = this; return new Promise((res, rej) => { window.__held = { release: () => { orig.apply(self, args).then(res, rej); } }; }); } return orig.apply(this, arguments); }; });
         const addChars = (ids) => b.evaluate(async (ids) => window.CC.transact((raw) => { const d = window.CC.checkDoc(raw), sec = d.modules.atelier; d.chars = ids.map((id) => ({ id, name: id, lodestone: null, cls: null, gc: null })); if (ids.length > 1) { sec.chars = sec.chars || {}; ids.forEach((id) => { sec.chars[id] = JSON.parse(JSON.stringify(sec.unassigned)); }); sec.unassigned = null; } d.updated = Date.now(); return d; }), ids);
-        if (variant === 'ambiguous') {
+        if (v1) {
+          if (variant === 'v1race') await a.evaluate(() => { const o = window.setTimeout; window.setTimeout = (f, ms, ...r) => o(f, ms === 300 ? 2500 : ms, ...r); });
+          await a.fill('[data-stat=cp]', '500');
+          if (variant === 'v1hold') o.held = !!(await poll(a, async () => ({ ok: await a.evaluate(() => !!window.__held) }), 6000)).ok;
+          await b.evaluate(async () => window.CC.transact((raw) => { const d = window.CC.checkDoc(raw), sec = d.modules.atelier, j = 'j' + window.__atelier.S.job; sec.chars.c1 = JSON.parse(JSON.stringify(sec.unassigned)); sec.unassigned = null; sec.chars.c2.stats[j].control = 4000; d.updated = Date.now(); return d; }));
+          if (variant === 'v1hold') await a.evaluate(() => window.__held && window.__held.release());
+          const snapV = async () => { const r = await v1Raw(a), ch = await a.evaluate(() => window.__atelier.S.char); return { ok: !!r.un && r.un.cp === 500 && r.un.jobs === o.jobs0 && r.c1cp === 620 && r.c2ctl === 4000 && r.c2cp === 620 && !ch, r, ch }; };
+          o.end = await poll(a, snapV, 12000); await a.waitForTimeout(700); o.end = await snapV();
+        } else if (variant === 'ambiguous') {
           await a.fill('[data-stat=cp]', '500');
           o.held = !!(await poll(a, async () => ({ ok: await a.evaluate(() => !!window.__held) }), 6000)).ok;
           await addChars(['c1', 'c2']);
@@ -12578,8 +12596,8 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
           }
           await b.click('[data-d="own:c1"]'); // the real dialog
         }
-        if (variant === 'hold' || variant === 'ambiguous') { await poll(b, async () => { const r = await rawSec(b); return { ok: variant === 'ambiguous' || r.un === null && r.c1cp === 620 }; }, 8000); await a.evaluate(() => window.__held && window.__held.release()); }
-        if (variant === 'ambiguous') {
+        if (v1) { /* done above */ } else if (variant === 'hold' || variant === 'ambiguous') { await poll(b, async () => { const r = await rawSec(b); return { ok: variant === 'ambiguous' || r.un === null && r.c1cp === 620 }; }, 8000); await a.evaluate(() => window.__held && window.__held.release()); }
+        if (v1) { /* end read above */ } else if (variant === 'ambiguous') {
           o.end = await poll(a, async () => { const r = await rawSec(a); return { ok: !!r.un && r.un.cp === 500 && r.un.jobs === o.jobs0 && r.chars.length === 2, r }; }, 12000);
           await a.waitForTimeout(600); o.end = await poll(a, async () => { const r = await rawSec(a); return { ok: !!r.un && r.un.cp === 500 && r.un.jobs === o.jobs0 && r.chars.length === 2, r }; }, 4000);
         } else {
@@ -12590,7 +12608,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         }
         o.errors = real(c.errors).slice(0, 3); await c.ctx.close().catch(() => {}); return o;
       };
-      const u1Ok = (o) => o.variant === 'ambiguous' ? { held: o.held, noEditLostFullProfile: !!(o.end && o.end.ok), noErrors: o.errors.length === 0 } : { b620: o.b620, dialogB: o.dialogB, held: o.variant === 'race' || o.held, endCharacterAt500NoUnassigned: !!(o.end && o.end.ok), reloadedOnCharacter: o.reloaded.shown === '500' && o.reloaded.char === 'c1' && o.reloaded.raw.un === null && o.reloaded.raw.c1cp === 500, noErrors: o.errors.length === 0 };
+      const u1Ok = (o) => o.variant === 'v1hold' || o.variant === 'v1race' ? { b620: o.b620, aShowsUnassigned: o.aUnassigned && o.cp620, held: o.variant === 'v1race' || o.held, unassignedWholeAt500c1At620c2Control4000NotSwitched: !!(o.end && o.end.ok), noErrors: o.errors.length === 0 } : o.variant === 'ambiguous' ? { held: o.held, noEditLostFullProfile: !!(o.end && o.end.ok), noErrors: o.errors.length === 0 } : { b620: o.b620, dialogB: o.dialogB, held: o.variant === 'race' || o.held, endCharacterAt500NoUnassigned: !!(o.end && o.end.ok), reloadedOnCharacter: o.reloaded.shown === '500' && o.reloaded.char === 'c1' && o.reloaded.raw.un === null && o.reloaded.raw.c1cp === 500, noErrors: o.errors.length === 0 };
       return { t1, t2, t2Ok, merged, mergedOk, u1, u1Ok };
     })();
     await guard('C244', async () => {
@@ -12603,13 +12621,13 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         const t = await atelierTwo.t2(kind); seen[kind + 'T2'] = t;
         for (const [k, v] of Object.entries(atelierTwo.t2Ok(t))) ck[kind + 'T2_' + k] = !!v;
       }
-      for (const kind of ['hosted', 'standalone']) for (const variant of ['hold', 'race', 'ambiguous']) {
+      for (const kind of ['hosted', 'standalone']) for (const variant of ['hold', 'race', 'ambiguous', 'v1hold', 'v1race']) {
         const u = await atelierTwo.u1(kind, variant); seen[kind + 'U1' + variant] = u;
         for (const [k, v] of Object.entries(atelierTwo.u1Ok(u))) ck[kind + 'U1_' + variant + '_' + k] = !!v;
       }
       const m = await atelierTwo.merged(); seen.merged = m;
       for (const [k, v] of Object.entries(atelierTwo.mergedOk(m))) ck['merged_' + k] = !!v;
-      record('C244', 'Atelier, two pages of one save (hosted page and the standalone file; review findings T1 and T2): CP 500 in one page and Control 4000 in the other, typed together ten times, for stats not yet given to a character and for a character: both are in the save and on both pages every time; a first write held at the save boundary, 650 typed, the other page saving CP 100, 700 typed and the write released: shown, saved and reloaded values are all 700 and the field, state, solve request and copied macro agree; a change merged in by this page\'s own write reaches the screen and marks the shown result out of date; review finding U1: an edit to the unassigned stats made while another page gives them to a character follows that character (held write and a pending save), and with two candidate characters no edit is lost and the unassigned profile comes back whole (shown failing on the pages of 1e48aed); U2: the real Copy button copies the shown macro on both pages; shown failing on the script of 6533675 by routing it into these same checks (ATELIER_OLD_HOSTED, ATELIER_OLD_STANDALONE)',
+      record('C244', 'Atelier, two pages of one save (hosted page and the standalone file; review findings T1 and T2): CP 500 in one page and Control 4000 in the other, typed together ten times, for stats not yet given to a character and for a character: both are in the save and on both pages every time; a first write held at the save boundary, 650 typed, the other page saving CP 100, 700 typed and the write released: shown, saved and reloaded values are all 700 and the field, state, solve request and copied macro agree; a change merged in by this page\'s own write reaches the screen and marks the shown result out of date; review finding U1: an edit to the unassigned stats made while another page gives them to a character follows that character (held write and a pending save), and with two candidate characters no edit is lost and the unassigned profile comes back whole (shown failing on the pages of 1e48aed); review finding V1: with two characters holding copies of the unassigned profile, an edit made while another page gives the profile to the one that stayed identical and changes the other must not follow the changed one (shown failing on the pages of 761a802); U2: the real Copy button copies the shown macro on both pages; shown failing on the script of 6533675 by routing it into these same checks (ATELIER_OLD_HOSTED, ATELIER_OLD_STANDALONE)',
         Object.values(ck).every(Boolean), { ck, seen: process.env.ATELIER_OLD_HOSTED || process.env.ATELIER_OLD_STANDALONE ? seen : undefined });
       void server;
     });
