@@ -160,3 +160,15 @@ It keeps `save.js` unchanged and adds no save field. A builder then implements i
 - **C244 gains the reviewer's case,** held and through a reload, on the hosted page and the standalone file. It failed on the pages of `761a802` and passes on the fix. The earlier U1 cases still pass.
 - **Full check run at `a16a726`:** 251 of 251 pass. `save.js` is unchanged, and no save field was added.
 - **Review:** this fix has not had an independent review.
+
+## Round 6 (2026-12-09; reviewed head `23bbdb9`)
+
+**Verdict: FAIL**, on one major finding. The reviewer marked its coverage partial: the standalone file could not be run in its environment.
+
+**Now closed:**
+- **V1:** the reviewer's own case is closed.
+- **U1's held race and the queued edit with a page hide,** on the hosted page.
+
+| Finding | Severity | What it is | Ruling | Fix |
+| --- | --- | --- | --- | --- |
+| W1 | Major | Another history fits the same snapshot. The stats are given to c1, which already held identical stats, while c2 is edited elsewhere until it equals the old unassigned stats. c2 is then the only changed match, so A's pending edit lands on c2. | **Accepted.** Three rounds show that the saved data does not record which character received the stats, so any rule that infers it can be fooled. | **No inference.** Whenever the unassigned stats disappear while this page has an unsaved edit to them, the page keeps the edit on a whole unassigned profile, made from what it last saw plus its edits, and asks the owner again straight away. This is the fallback already ruled in round 4, now used every time. No character receives an edit the owner did not choose, and no edit is lost. The other character keeps its own values. This also fixes what the reviewer observed: after an earlier "Not now", the renewed question did not appear until a reload. No save field is added. Tested in C244, through the write and through a reload, on the hosted page and the standalone file, including the reviewer's case and the answer given in the renewed question. |
