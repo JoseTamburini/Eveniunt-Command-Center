@@ -154,3 +154,9 @@ It keeps `save.js` unchanged and adds no save field. A builder then implements i
 | Finding | Severity | What it is | Ruling | Fix |
 | --- | --- | --- | --- | --- |
 | V1 | Major | The U1 fix picks the receiving character as "the one character whose stats changed". A counterexample: two characters already hold copies of the unassigned stats, the stats are given to c1 (whose stats do not change), and c2 is edited at the same time. A's pending edit then lands on c2, and the page switches to c2. | **Accepted.** That case cannot be told apart from giving the stats to c2 and then editing them, so the ruling for round 4 applies: when unsure, keep the edit on a whole unassigned profile and ask again. | A character counts as the receiver only if its stats are new or changed **and** equal what this page last saw as the unassigned stats. Exactly one such character means the edit follows it. Otherwise the edit stays on a whole unassigned profile and the owner is asked again. This is safe, and it can ask more often than needed: for example when the stats were edited elsewhere before being given away. No save field is added. Tested in C244, through the write and through a reload, on the hosted page and the standalone file. |
+
+**Status:** fixed in `a16a726`.
+- **The fix:** a one-line change to `routeUnassigned`.
+- **C244 gains the reviewer's case,** held and through a reload, on the hosted page and the standalone file. It failed on the pages of `761a802` and passes on the fix. The earlier U1 cases still pass.
+- **Full check run at `a16a726`:** 251 of 251 pass. `save.js` is unchanged, and no save field was added.
+- **Review:** this fix has not had an independent review.
