@@ -129,7 +129,13 @@ It keeps `save.js` unchanged and adds no save field. A builder then implements i
 | U1 | Major | Page A has an unsaved edit to the stats not yet given to a character. Page B gives those stats to a character. A's late write then recreates a separate unassigned set holding its edit, and the character keeps the older value. The same can happen in the 300 ms before a save starts, through a reload. The recreated set would also hold only the edited fields. | **Accepted.** It undoes the owner's assignment in part and revives data, against the save rules. | Inside the transaction and on reload, an edit to the unassigned stats follows them to the one character they were given to. If that character cannot be identified unambiguously, the edit is kept on a full unassigned profile, and the owner is asked again. No edit is dropped. Tested in C244 on the hosted and standalone pages, with and without a held write. |
 | U2 | Minor | C244 says the copied macro agrees, but it compares the macros on screen and never presses Copy. | **Accepted.** | C244 presses Copy on both pages and compares the copied text with the shown macro and the solve request. |
 
-**Status:** both fixes are being built; this record is updated when they pass.
+**Status:** both fixed in `761a802`.
+- **U1:** an edit to the unassigned stats now follows them to the one character they were given to elsewhere, both in the write and on reload. If two or more characters could have received them, the edit stays on a whole unassigned profile and the owner is asked again.
+- **U2:** C244 now presses the real Copy button.
+- **C244 cases:** hold, pending save and two candidates, on the hosted page and the standalone file. All three failed on the pages of `1e48aed` and pass on the fix.
+- **Results at `761a802`:** the full check run passes 251 of 251, and `Checks` is green. `save.js` is unchanged, and no save field was added.
+- **One addition beyond the ruling:** when the page follows the character, it also clears its own copy of the unassigned stats, so that a later reload cannot route the old value back over the new one.
+- **Review:** these fixes have not had an independent review.
 
 **Note, not a finding.**
 - **What the reviewer saw:** a save that never settles would leave the page waiting, so it stops saving.
