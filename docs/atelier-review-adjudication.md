@@ -198,3 +198,9 @@ It keeps `save.js` unchanged and adds no save field. A builder then implements i
 - The fix works on the device whose page kept the profile. That includes answering later, after "Not now" or a reload.
 - If the renewed question is answered on another device, that device does not have the remembered copy, so it copies the whole profile as before.
 - Covering that case would need a field in the shared save, which changes every module, or a new screen. That is left to the owner.
+
+**Status:** fixed in `2a6f9c0` and `9971f90`.
+- **The change:** the answer merges onto the chosen character instead of copying the whole kept profile. A copy remembered at an earlier opening is dropped once the stats are gone.
+- **C244:** new cases `x1hold` and `x1later` (answer at once; answer after "Not now" and a reload), on the hosted page and the standalone file. Each checks c1 at CP 500 and Control 4000, through the write and after a reload. On the pages of `48485ec`, exactly these eight end-state assertions failed; they pass on the fix.
+- **Full check run at `9971f90`:** 251 of 251 pass, and the browser tests pass. `save.js` is unchanged, and no save field was added.
+- **Review:** this change has not had an independent review.

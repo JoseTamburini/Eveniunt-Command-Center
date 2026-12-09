@@ -380,7 +380,11 @@ Nothing waiting.
    does not record which character received the stats, so the page no longer guesses. It keeps the edit on whole
    unassigned stats and asks the owner again straight away (`48485ec`; spec updated in `d0aa34a`). The full check run
    passes 251 of 251, and `Checks` is green at `e0d1f9e`. At the Ship Request the owner chose a seventh, short Codex round
-   on this fix (ASG-20261209-atelier-move-review-codex-007), then the Ship Request again.
+   on this fix (ASG-20261209-atelier-move-review-codex-007). Round 7 failed on one finding, X1: answering the renewed
+   question copied the whole kept profile over the chosen character and lost a value changed elsewhere. Fixed in `2a6f9c0`
+   and `9971f90`: the page remembers the copy it kept from, on this device only, and the answer applies only what differs
+   from it, so the character keeps its own values. Known limit: an answer given on another device copies the whole profile.
+   The full check run passes 251 of 251; this fix has not had an independent review. Next: the Ship Request again.
    **One look, step 5: move Lists into look B (shipped 2026-12-06, see Recently shipped).** The house rules for look B shipped on
    2026-11-30 (see Recently shipped). Next: Lists in its own pull request, then the Atelier, the Tracker, Home and
    Settings, and Submersibles (one pull request each; each adds its screens to checks C197 to C202), then the Bourse build
