@@ -108,3 +108,29 @@ It keeps `save.js` unchanged and adds no save field. A builder then implements i
 **Checks.** The full check run passes 251 of 251. One `Checks` run (`318f5f7`) hit the workflow's 90-minute limit inside the check step and GitHub kept no log, so the stuck block is unknown; it did not recur. Each check block now fails under its own id after 25 minutes (`f1f508b`), and `Checks` is green there, with no block over about 5 minutes.
 
 **Owner's ruling on the Ship Request (2026-12-08).** A fourth, short Codex round on the new write model only (ASG-20261208-atelier-move-review-codex-004), then the Ship Request again.
+
+## Round 4 (2026-12-08; reviewed head `1e48aed`)
+
+**Verdict: FAIL**, on one major finding. The reviewer marked its coverage partial: page closing was simulated with synthetic events, and it ran no full field-by-ordering matrix.
+
+**Now closed:**
+- **T1 and T2, for the round-3 traces:** different stats on two pages were both kept, and a held write ended at the later value.
+- **Other cases the reviewer tried, all of which settled correctly:**
+  - a failed write followed by a retry;
+  - a held write with three more edits, a remote edit and a page hide;
+  - food, medicine and macro options merged from two pages;
+  - a saved macro changed on one page and removed on the other;
+  - a profile shown for the first time.
+- **Shared save:** `save.js` is unchanged, and the transaction matches what the shared save does for a plain module.
+- **Changed tests:** the changed C239 assertion was not weakened, and C244 failed on the old build.
+
+| Finding | Severity | What it is | Ruling | Fix |
+| --- | --- | --- | --- | --- |
+| U1 | Major | Page A has an unsaved edit to the stats not yet given to a character. Page B gives those stats to a character. A's late write then recreates a separate unassigned set holding its edit, and the character keeps the older value. The same can happen in the 300 ms before a save starts, through a reload. The recreated set would also hold only the edited fields. | **Accepted.** It undoes the owner's assignment in part and revives data, against the save rules. | Inside the transaction and on reload, an edit to the unassigned stats follows them to the one character they were given to. If that character cannot be identified unambiguously, the edit is kept on a full unassigned profile, and the owner is asked again. No edit is dropped. Tested in C244 on the hosted and standalone pages, with and without a held write. |
+| U2 | Minor | C244 says the copied macro agrees, but it compares the macros on screen and never presses Copy. | **Accepted.** | C244 presses Copy on both pages and compares the copied text with the shown macro and the solve request. |
+
+**Status:** both fixes are being built; this record is updated when they pass.
+
+**Note, not a finding.**
+- **What the reviewer saw:** a save that never settles would leave the page waiting, so it stops saving.
+- **Ruling:** no change. The reviewer found no natural case. Before this pull request, a stuck storage call already blocked every later save, because each save opens the same database first.
