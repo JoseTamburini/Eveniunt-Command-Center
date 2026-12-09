@@ -82,7 +82,19 @@
   // SH.unconf: paths of earlier writes not confirmed yet; SH.assign: the character given the unassigned stats, not confirmed yet;
   // SH.seq and SH.stored: write numbers (asked, stored); SH.confirmN: confirmed writes so far; SH.reloadLater: a reload waiting for the write.
   var SH = { rev: null, base: null, chars: [], section: null, ready: false, timer: null, movedNow: null, asked: false, problem: null,
-    seen: null, flight: null, again: false, unconf: {}, assign: null, seq: 0, stored: 0, confirmN: 0, reloadLater: false };
+    seen: null, flight: null, again: false, unconf: {}, assign: null, assignBase: null, revBase: null, seq: 0, stored: 0, confirmN: 0, reloadLater: false };
+  // X1 (spec 2a): the profile this page started from when it kept a whole unassigned profile; in memory and on this device, never in the shared save
+  var REVKEY = DEVICE + ':revBase';
+  SH.revBase = lsGet(REVKEY);
+  function setRevBase(b) {
+    SH.revBase = b || null;
+    try { if (canStore) { if (b) localStorage.setItem(REVKEY, JSON.stringify(b)); else localStorage.removeItem(REVKEY); } else if (b) mem[REVKEY] = b; else delete mem[REVKEY]; } catch (e) { canStore = false; if (b) mem[REVKEY] = b; else delete mem[REVKEY]; }
+  }
+  // set into target (a profile) every value of cur (a profile) that differs from base
+  function mergeOnto(target, cur, base) {
+    var A = leaves({ unassigned: cur }), B = leaves({ unassigned: base });
+    Object.keys(A).forEach(function (k) { if (!B[k] || canon(B[k].value) !== canon(A[k].value)) setLeaf(target, A[k].path.slice(1), A[k].value); });
+  }
   function emptySection() { return { v: 1, chars: {}, unassigned: null, saved: {}, prefs: {} }; }
   function profileFromS() { var st = {}; S.stats.forEach(function (x, j) { st['j' + j] = Object.assign({}, x); }); return { stats: st, food: S.food || null, potion: S.potion || null, cosmicTool: !!S.cosmicTool }; }
   function applyProfile(p) {
@@ -202,12 +214,18 @@
     if (!un || !stored || stored.unassigned || !seenBefore || !seenBefore.unassigned) return { edits: edits, to: undefined };
     return { edits: edits, to: null };
   }
-  function assignTo(sec, cid) { if (sec && sec.unassigned) { sec.chars = sec.chars || {}; sec.chars[cid] = sec.unassigned; sec.unassigned = null; } }
+  function assignTo(sec, cid, base) {
+    if (!sec || !sec.unassigned) return;
+    sec.chars = sec.chars || {};
+    var t = sec.unassigned;
+    if (base && sec.chars[cid]) { t = clone(sec.chars[cid]); mergeOnto(t, sec.unassigned, base); } // X1: the receiving character keeps its own values
+    sec.chars[cid] = t; sec.unassigned = null;
+  }
   // ── one write in flight (spec section 2b) ──
   // The merge runs inside the transaction: it starts from the stored section and sets only this page's edited paths; a path changed elsewhere and not here is kept.
   function mergePatch(stored, fl) {
     var sec = stored ? clone(stored) : emptySection();
-    if (fl.assign && sec.unassigned) { sec.chars = sec.chars || {}; sec.chars[fl.assign] = clone(sec.unassigned); sec.unassigned = null; } // this page's field edits follow below
+    if (fl.assign && sec.unassigned) assignTo(sec, fl.assign, fl.assignBase); // this page's field edits follow below
     var edits = fl.patch;
     if (!fl.assign) { // U1 (spec 2a)
       var rt = unassignedGone(fl.patch, fl.seen, stored);
@@ -239,7 +257,7 @@
       });
       return SH.flight ? SH.flight.p : Promise.resolve();
     }
-    var fl = { seq: ++SH.seq, patch: ed, assign: SH.assign, moved: SH.movedNow, seen: clone(SH.seen), sent: textsOf(pending), out: null };
+    var fl = { seq: ++SH.seq, patch: ed, assign: SH.assign, assignBase: SH.assignBase, moved: SH.movedNow, seen: clone(SH.seen), sent: textsOf(pending), out: null };
     keys.forEach(function (k) { SH.unconf[k] = true; });
     SH.flight = fl;
     fl.p = CC.transact(function (raw) {
@@ -260,7 +278,8 @@
       SH.rev = r.rev; SH.chars = fl.out.doc.chars; SH.confirmN++;
       if (SH.movedNow === fl.moved) SH.movedNow = null;
       Object.keys(fl.patch).forEach(function (k) { delete SH.unconf[k]; });
-      if (SH.assign === fl.assign) SH.assign = null;
+      if (SH.assign === fl.assign) { SH.assign = null; if (fl.assign) { SH.assignBase = null; setRevBase(null); } }
+      if (fl.revived && fl.seen && fl.seen.unassigned) setRevBase(clone(fl.seen.unassigned));
       Object.keys(fl.sent).forEach(function (k) { if (pending[k] && pending[k].text === fl.sent[k]) delete pending[k]; }); // cleared only if the text is still the one sent
       if (fl.revived) SH.asked = false; // W1: a whole unassigned profile is kept; the owner is asked again
       reconcile(fl.out.section, fl, charsChanged);
@@ -288,14 +307,15 @@
     var oldSeen = SH.seen, toNull = false;
     if (!SH.assign) { // U1 (spec 2a)
       var rt = unassignedGone(ed, oldSeen, stored || emptySection());
-      if (rt.to === null) toNull = true;
+      if (rt.to === null) { toNull = true; if (oldSeen && oldSeen.unassigned) setRevBase(clone(oldSeen.unassigned)); }
+      else if (SH.revBase && !(stored && stored.unassigned)) setRevBase(null); // the stats are gone and this page is not keeping them
     }
     keys = Object.keys(ed);
     var sig0 = reqSig(); // 2
     var st = clone(stored) || emptySection();
     SH.base = clone(st);
     var SE = clone(st);
-    if (SH.assign) assignTo(SE, SH.assign);
+    if (SH.assign) assignTo(SE, SH.assign, SH.assignBase);
     applySection(SE); SH.seen = sectionFromS(); // 3
     if (keys.length) { // 4
       var E = clone(SH.seen);
@@ -348,9 +368,11 @@
       '<p class="am-hint">Every other character starts from the usual starting stats.</p></div><div class="am-sheet-f"><button type="button" class="ol-btn-q" data-d="close">Not now</button></div>', function (v, d) {
       if (v.indexOf('own:') !== 0) return;
       var cid = v.slice(4); if (!hasChar(cid)) return;
-      var p = activeKey() === null ? profileFromS() : SH.section.unassigned;
+      var cur = activeKey() === null ? profileFromS() : SH.section.unassigned, p = cur, merged = false;
+      if (SH.revBase && SH.seen && SH.seen.chars && SH.seen.chars[cid]) { p = clone(SH.seen.chars[cid]); mergeOnto(p, cur, SH.revBase); merged = true; } // X1
       SH.section.chars[cid] = p; SH.section.unassigned = null; S.char = cid; applyProfile(p);
-      assignTo(SH.seen, cid); SH.assign = cid; // the write gives this character the stored unassigned stats with this page's field edits on top
+      if (merged) { SH.seen.unassigned = null; SH.assignBase = clone(SH.revBase); } else { assignTo(SH.seen, cid); SH.assignBase = null; }
+      SH.assign = cid; // the write gives this character the stored unassigned stats with this page's field edits on top
       d.close(); persist(); S.result = null; renderAll(); toast('Crafter stats saved for ' + charName(cid));
     });
   }
