@@ -149,7 +149,7 @@
       }
       SH.rev = r.rev; SH.chars = doc.chars;
       var write = false;
-      if (doc.moved.atelier && doc.modules.atelier) { SH.base = JSON.parse(JSON.stringify(doc.modules.atelier)); applySection(JSON.parse(JSON.stringify(doc.modules.atelier))); SH.seen = sectionFromS(); }
+      if (doc.moved.atelier && doc.modules.atelier) { SH.base = JSON.parse(JSON.stringify(doc.modules.atelier)); applySection(JSON.parse(JSON.stringify(doc.modules.atelier))); SH.seen = sectionFromS(); if (!doc.modules.atelier.unassigned && SH.revBase) setRevBase(null); } // X1: a copy remembered at an earlier opening is dropped once the stats are gone
       else {
         // first opening on this device: the old key's stats, macros and settings are copied in (the first write carries the whole section); the old key stays as it is
         var old = lsGet(STORE);
