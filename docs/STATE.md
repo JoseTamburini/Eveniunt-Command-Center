@@ -384,7 +384,8 @@ Nothing waiting.
    question copied the whole kept profile over the chosen character and lost a value changed elsewhere. Fixed in `2a6f9c0`
    and `9971f90`: the page remembers the copy it kept from, on this device only, and the answer applies only what differs
    from it, so the character keeps its own values. Known limit: an answer given on another device copies the whole profile.
-   The full check run passes 251 of 251; this fix has not had an independent review. Next: the Ship Request again.
+   The full check run passes 251 of 251, and `Checks` is green at `c9f816a`. At the Ship Request the owner chose an eighth,
+   short Codex round on this fix (ASG-20261209-atelier-move-review-codex-008), then the Ship Request again.
    **One look, step 5: move Lists into look B (shipped 2026-12-06, see Recently shipped).** The house rules for look B shipped on
    2026-11-30 (see Recently shipped). Next: Lists in its own pull request, then the Atelier, the Tracker, Home and
    Settings, and Submersibles (one pull request each; each adds its screens to checks C197 to C202), then the Bourse build
