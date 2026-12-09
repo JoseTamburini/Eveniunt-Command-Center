@@ -374,7 +374,8 @@ Nothing waiting.
    (ASG-20261209-atelier-move-review-codex-005, reviewing `b91d601`), then the Ship Request again. Round 5: FAIL on one
    major finding. The round-4 fix could send the edit to the wrong character, when two characters already held the same
    stats. Fixed in `a16a726`: the edit follows a character only if that character clearly received the stats; otherwise
-   the stats stay unassigned and the owner is asked again. The full check run passes 251 of 251. Next: the Ship Request again.
+   the stats stay unassigned and the owner is asked again. The full check run passes 251 of 251, and `Checks` is green at `23bbdb9`. At the Ship Request the owner chose a
+   sixth, short Codex round on this fix (ASG-20261209-atelier-move-review-codex-006), then the Ship Request again.
    **One look, step 5: move Lists into look B (shipped 2026-12-06, see Recently shipped).** The house rules for look B shipped on
    2026-11-30 (see Recently shipped). Next: Lists in its own pull request, then the Atelier, the Tracker, Home and
    Settings, and Submersibles (one pull request each; each adds its screens to checks C197 to C202), then the Bourse build
