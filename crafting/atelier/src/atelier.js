@@ -194,14 +194,36 @@
     for (var i = 0; i < path.length - 1; i++) { if (!o[path[i]] || typeof o[path[i]] !== 'object') o[path[i]] = {}; o = o[path[i]]; }
     o[path[path.length - 1]] = clone(value);
   }
+  // U1 (spec 2a): edits to the unassigned profile after it was given to a character elsewhere follow it; ambiguous: to null
+  function routeUnassigned(edits, seenBefore, stored) {
+    var none = { edits: edits, to: undefined }, un = false;
+    Object.keys(edits).forEach(function (k) { if (edits[k].path[0] === 'unassigned') un = true; });
+    if (!un || !stored || stored.unassigned || !seenBefore || !seenBefore.unassigned) return none;
+    var sc = stored.chars || {}, old = seenBefore.chars || {}, cand = Object.keys(sc).filter(function (k) { return canon(sc[k]) !== canon(old[k]); });
+    if (cand.length !== 1) return { edits: edits, to: null };
+    var out = {};
+    Object.keys(edits).forEach(function (k) {
+      var e = edits[k];
+      if (e.path[0] !== 'unassigned') { out[k] = e; return; }
+      var np = ['chars', cand[0]].concat(e.path.slice(1));
+      out[JSON.stringify(np)] = { path: np, value: e.value };
+    });
+    return { edits: out, to: cand[0] };
+  }
   function assignTo(sec, cid) { if (sec && sec.unassigned) { sec.chars = sec.chars || {}; sec.chars[cid] = sec.unassigned; sec.unassigned = null; } }
   // ── one write in flight (spec section 2b) ──
   // The merge runs inside the transaction: it starts from the stored section and sets only this page's edited paths; a path changed elsewhere and not here is kept.
   function mergePatch(stored, fl) {
     var sec = stored ? clone(stored) : emptySection();
     if (fl.assign && sec.unassigned) { sec.chars = sec.chars || {}; sec.chars[fl.assign] = clone(sec.unassigned); sec.unassigned = null; } // this page's field edits follow below
-    Object.keys(fl.patch).forEach(function (k) {
-      var e = fl.patch[k];
+    var edits = fl.patch;
+    if (!fl.assign) { // U1 (spec 2a)
+      var rt = routeUnassigned(fl.patch, fl.seen, stored);
+      if (rt.to) { edits = rt.edits; fl.routed = rt.to; }
+      else if (rt.to === null) sec.unassigned = clone(fl.seen.unassigned);
+    }
+    Object.keys(edits).forEach(function (k) {
+      var e = edits[k];
       if (e.value === undefined) { // a macro removed here: removed from the store only if the stored copy is still as this page saw it
         var id = e.path[1], was = fl.seen && fl.seen.saved ? fl.seen.saved[id] : undefined;
         if (sec.saved && sec.saved[id] !== undefined && canon(sec.saved[id]) === canon(was)) delete sec.saved[id];
@@ -249,6 +271,7 @@
       Object.keys(fl.patch).forEach(function (k) { delete SH.unconf[k]; });
       if (SH.assign === fl.assign) SH.assign = null;
       Object.keys(fl.sent).forEach(function (k) { if (pending[k] && pending[k].text === fl.sent[k]) delete pending[k]; }); // cleared only if the text is still the one sent
+      if (fl.routed && activeKey() === null) { S.char = fl.routed; if (SH.section) SH.section.unassigned = null; } // U1 (spec 2a): follow the character the stats went to
       reconcile(fl.out.section, fl, charsChanged);
     }, function (e) {
       if (SH.flight !== fl) return;
@@ -269,7 +292,13 @@
   var pending = {}, reloading = false;
   function reconcile(stored, fl, charsChanged) {
     var before = canon(sectionFromS());
-    var ed = unsaved(fl), keys = Object.keys(ed); // 1
+    var ed = unsaved(fl), keys; // 1
+    var oldSeen = SH.seen, toNull = false;
+    if (!SH.assign) { // U1 (spec 2a)
+      var rt = routeUnassigned(ed, oldSeen, stored || emptySection());
+      if (rt.to) { ed = rt.edits; S.char = rt.to; } else if (rt.to === null) toNull = true;
+    }
+    keys = Object.keys(ed);
     var sig0 = reqSig(); // 2
     var st = clone(stored) || emptySection();
     SH.base = clone(st);
@@ -278,6 +307,7 @@
     applySection(SE); SH.seen = sectionFromS(); // 3
     if (keys.length) { // 4
       var E = clone(SH.seen);
+      if (toNull && !E.unassigned && oldSeen) { E.unassigned = clone(oldSeen.unassigned); S.char = null; SH.asked = false; } // U1: a full profile, asked again
       keys.forEach(function (k) { setLeaf(E, ed[k].path, ed[k].value); });
       applySection(E);
     }

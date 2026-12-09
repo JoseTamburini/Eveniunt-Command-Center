@@ -12474,6 +12474,8 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
     //    T2: A's first write is held at the save boundary (CC.transact wrapped in the page), then 650 is typed in A, B saves CP 100, A still shows 650; 700 is typed and the held write released: the shown, saved and reloaded
     //    values are all 700, and A's field, state, solve request and copied macro agree with B's.
     //    Merged-in: B's change (no message sent) merged in by A's write reaches A's screen and marks A's shown result out of date, CP named.
+    //    U1 (spec 2a): a pending edit to the unassigned stats after another page gave them to a character follows the character (held write, and a reload arriving before the 300 ms save); two candidates: no edit lost, a whole unassigned profile.
+    //    U2: the real Copy button of the first macro card on both pages; the text captured from navigator.clipboard.writeText equals #mc0 and CP is 700 in the request. Seen failing with ATELIER_BREAK_COPY=1 (a page-side wrapper copying different text): macroAgrees false on both pages.
     //    Seen failing: ATELIER_OLD_HOSTED=<the hosted page of 6533675> and ATELIER_OLD_STANDALONE=<the standalone file of 6533675> route the old script into these same checks (git show 6533675:crafting/atelier/site/index.html and .../dist/eveniunt-atelier.html). ──
     const atelierTwo = (() => {
       const T = atelierTyped, standalone = 'file://' + path.join(ATELIER_SRC, 'dist', 'eveniunt-atelier.html');
@@ -12524,11 +12526,15 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         await a.fill('[data-stat=cp]', '700');
         await a.evaluate(() => window.__held && window.__held.release());
         o.end = await poll(a, async () => { const s = await stored(a), x = await shown(a), y = await shown(b); return { ok: !!s && s.cp === 700 && x.cp === '700' && x.scp === 700 && y.cp === '700' && y.scp === 700 && x.idle, s, x, y }; }, 12000);
-        for (const [k, p] of [['a', a], ['b', b]]) { await p.evaluate(() => { window.__atelier.S.result = null; }); await p.click('[data-act=solve]'); await T.solvedWait(p); o['req' + k] = await p.evaluate(() => ({ cp: window.__atelier.S.result.req.stats.cp, mc: (document.querySelector('#mc0') || {}).textContent || '' })); }
+        for (const [k, p] of [['a', a], ['b', b]]) { await p.evaluate(() => { window.__atelier.S.result = null; }); await p.click('[data-act=solve]'); await T.solvedWait(p); o['req' + k] = await p.evaluate(() => ({ cp: window.__atelier.S.result.req.stats.cp, mc: (document.querySelector('#mc0') || {}).textContent || '' }));
+          // U2: the real Copy button of the first macro card (both pages deliver through navigator.clipboard.writeText); the wrapper records the text and still calls the original
+          await p.evaluate((brk) => { window.__copied = null; const cb = navigator.clipboard, orig = cb.writeText.bind(cb); cb.writeText = function (t) { window.__copied = brk ? t + ' (broken)' : t; return orig(t); }; }, !!process.env.ATELIER_BREAK_COPY);
+          await p.click('[data-act=copy-macro][data-i="0"]'); await poll(p, async () => ({ ok: await p.evaluate(() => window.__copied !== null) }), 4000);
+          o['req' + k].copied = await p.evaluate(() => window.__copied); }
         await a.reload(); await a.waitForFunction(() => window.__atelier && !document.getElementById('boot'), null, { timeout: 60000 }); o.reloaded = (await shown(a)).cp;
         o.errors = real(c.errors).slice(0, 3); await c.ctx.close().catch(() => {}); return o;
       };
-      const t2Ok = (o) => ({ held: o.held, bSaved: o.bSaved, aKeeps650: o.still.cp === '650' && o.still.scp === 650, endAllSeven: !!(o.end && o.end.ok), savedSeven: !!(o.end && o.end.s && o.end.s.cp === 700), requestSeven: o.reqa.cp === 700 && o.reqb.cp === 700, macroAgrees: o.reqa.mc.length > 0 && o.reqa.mc === o.reqb.mc, reloadedSeven: o.reloaded === '700', noErrors: o.errors.length === 0 });
+      const t2Ok = (o) => ({ held: o.held, bSaved: o.bSaved, aKeeps650: o.still.cp === '650' && o.still.scp === 650, endAllSeven: !!(o.end && o.end.ok), savedSeven: !!(o.end && o.end.s && o.end.s.cp === 700), requestSeven: o.reqa.cp === 700 && o.reqb.cp === 700, macroAgrees: o.reqa.cp === 700 && o.reqb.cp === 700 && o.reqa.mc.length > 0 && o.reqa.mc === o.reqb.mc && o.reqa.copied === o.reqa.mc && o.reqb.copied === o.reqb.mc, reloadedSeven: o.reloaded === '700', noErrors: o.errors.length === 0 });
       const merged = async () => {
         const { c, a, b } = await openPair('hosted', false), o = {};
         await T.smallCustom(a); await a.click('[data-act=solve]'); await T.solvedWait(a); await ready(a);
@@ -12544,7 +12550,48 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         o.errors = real(c.errors).slice(0, 3); await c.ctx.close().catch(() => {}); return o;
       };
       const mergedOk = (o) => ({ held: o.held, bSaved: o.bSaved, screenAndSaveHaveCp100AndControl4000: !!(o.end && o.end.ok), staleNamesCp: /out of date/i.test(o.text) && /CP/.test(o.text), macroStillCopyable: o.copy > 0, noErrors: o.errors.length === 0 });
-      return { t1, t2, t2Ok, merged, mergedOk };
+      // U1 (review finding; spec 2a): both pages show the unassigned stats; B types CP 620, a character is added, B reloads and gives the stats to it through the real dialog; A's edit CP 500 then reaches the store.
+      //    'hold': A's write is held at the save boundary and released after B's assignment. 'race': no hold; A's 300 ms save timer is stretched to 2.5 s in the page and B assigns right after A types, so the assignment reaches A as a reload while A's 300 ms save is pending.
+      //    'ambiguous': two characters appear elsewhere with no unassigned profile: no edit is lost and the unassigned profile comes back whole. Wanted: unassigned null, the character at CP 500 (the later write wins), both pages on the character.
+      const rawSec = (p) => p.evaluate(async () => { const d = window.CC.checkDoc((await window.CC.read()).raw).modules.atelier || {}, j = 'j' + window.__atelier.S.job, c1 = d.chars && d.chars.c1, un = d.unassigned; return { un: un ? { cp: un.stats[j] && un.stats[j].cp, jobs: Object.keys(un.stats || {}).length } : null, c1cp: c1 && c1.stats[j] ? c1.stats[j].cp : null, chars: Object.keys(d.chars || {}) }; });
+      const u1 = async (kind, variant) => {
+        const { c, a, b } = await openPair(kind, false), o = { variant };
+        o.jobs0 = (await rawSec(a)).un ? (await rawSec(a)).un.jobs : 0;
+        await b.fill('[data-stat=cp]', '620');
+        o.b620 = !!(await poll(b, async () => { const s = await stored(b); return { ok: !!s && s.cp === 620 }; }, 8000)).ok;
+        await poll(a, async () => ({ ok: (await shown(a)).cp === '620' }), 6000);
+        o.jobs0 = (await rawSec(a)).un ? (await rawSec(a)).un.jobs : 0;
+        if (variant !== 'race') await a.evaluate(() => { const orig = window.CC.transact; window.__holdOn = true; window.__held = null; window.CC.transact = function () { if (window.__holdOn) { window.__holdOn = false; const args = arguments, self = this; return new Promise((res, rej) => { window.__held = { release: () => { orig.apply(self, args).then(res, rej); } }; }); } return orig.apply(this, arguments); }; });
+        const addChars = (ids) => b.evaluate(async (ids) => window.CC.transact((raw) => { const d = window.CC.checkDoc(raw), sec = d.modules.atelier; d.chars = ids.map((id) => ({ id, name: id, lodestone: null, cls: null, gc: null })); if (ids.length > 1) { sec.chars = sec.chars || {}; ids.forEach((id) => { sec.chars[id] = JSON.parse(JSON.stringify(sec.unassigned)); }); sec.unassigned = null; } d.updated = Date.now(); return d; }), ids);
+        if (variant === 'ambiguous') {
+          await a.fill('[data-stat=cp]', '500');
+          o.held = !!(await poll(a, async () => ({ ok: await a.evaluate(() => !!window.__held) }), 6000)).ok;
+          await addChars(['c1', 'c2']);
+        } else {
+          await addChars(['c1']); await b.reload(); await b.waitForFunction(() => window.__atelier && !document.getElementById('boot'), null, { timeout: 60000 });
+          o.dialogB = !!(await poll(b, async () => ({ ok: (await b.locator('[data-d="own:c1"]').count()) > 0 }), 8000)).ok;
+          if (variant === 'hold') { await poll(a, async () => ({ ok: (await a.locator('[data-d=close]').count()) > 0 }), 6000); await a.locator('[data-d=close]').first().click().catch(() => {}); await a.fill('[data-stat=cp]', '500'); o.held = !!(await poll(a, async () => ({ ok: await a.evaluate(() => !!window.__held) }), 6000)).ok; }
+          else { // the dialog opened in A when B's character arrived: closed, so A can type
+            await poll(a, async () => ({ ok: (await a.locator('[data-d=close]').count()) > 0 }), 6000); await a.locator('[data-d=close]').first().click().catch(() => {});
+            await a.evaluate(() => { const o = window.setTimeout; window.setTimeout = (f, ms, ...r) => o(f, ms === 300 ? 2500 : ms, ...r); }); // A's 300 ms save waits 2.5 s, so B's assignment reaches A as a reload while A's edit is pending
+            await a.fill('[data-stat=cp]', '500');
+          }
+          await b.click('[data-d="own:c1"]'); // the real dialog
+        }
+        if (variant === 'hold' || variant === 'ambiguous') { await poll(b, async () => { const r = await rawSec(b); return { ok: variant === 'ambiguous' || r.un === null && r.c1cp === 620 }; }, 8000); await a.evaluate(() => window.__held && window.__held.release()); }
+        if (variant === 'ambiguous') {
+          o.end = await poll(a, async () => { const r = await rawSec(a); return { ok: !!r.un && r.un.cp === 500 && r.un.jobs === o.jobs0 && r.chars.length === 2, r }; }, 12000);
+          await a.waitForTimeout(600); o.end = await poll(a, async () => { const r = await rawSec(a); return { ok: !!r.un && r.un.cp === 500 && r.un.jobs === o.jobs0 && r.chars.length === 2, r }; }, 4000);
+        } else {
+          const snap = async () => { const r = await rawSec(a), x = await shown(a), y = await shown(b), ch = await Promise.all([a, b].map((p) => p.evaluate(() => window.__atelier.S.char))); return { ok: r.un === null && r.c1cp === 500 && [x, y].every((v) => v.cp === '500' && v.scp === 500) && ch[0] === 'c1' && ch[1] === 'c1', r, x, y, ch }; };
+          o.end = await poll(a, snap, 12000); await a.waitForTimeout(700); o.end = await snap();
+          await a.reload(); await a.waitForFunction(() => window.__atelier && !document.getElementById('boot'), null, { timeout: 60000 }); await ready(a);
+          o.reloaded = { shown: (await shown(a)).cp, char: await a.evaluate(() => window.__atelier.S.char), raw: await rawSec(a) };
+        }
+        o.errors = real(c.errors).slice(0, 3); await c.ctx.close().catch(() => {}); return o;
+      };
+      const u1Ok = (o) => o.variant === 'ambiguous' ? { held: o.held, noEditLostFullProfile: !!(o.end && o.end.ok), noErrors: o.errors.length === 0 } : { b620: o.b620, dialogB: o.dialogB, held: o.variant === 'race' || o.held, endCharacterAt500NoUnassigned: !!(o.end && o.end.ok), reloadedOnCharacter: o.reloaded.shown === '500' && o.reloaded.char === 'c1' && o.reloaded.raw.un === null && o.reloaded.raw.c1cp === 500, noErrors: o.errors.length === 0 };
+      return { t1, t2, t2Ok, merged, mergedOk, u1, u1Ok };
     })();
     await guard('C244', async () => {
       const server = await start(PORT5), ck = {}, seen = {};
@@ -12556,9 +12603,13 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         const t = await atelierTwo.t2(kind); seen[kind + 'T2'] = t;
         for (const [k, v] of Object.entries(atelierTwo.t2Ok(t))) ck[kind + 'T2_' + k] = !!v;
       }
+      for (const kind of ['hosted', 'standalone']) for (const variant of ['hold', 'race', 'ambiguous']) {
+        const u = await atelierTwo.u1(kind, variant); seen[kind + 'U1' + variant] = u;
+        for (const [k, v] of Object.entries(atelierTwo.u1Ok(u))) ck[kind + 'U1_' + variant + '_' + k] = !!v;
+      }
       const m = await atelierTwo.merged(); seen.merged = m;
       for (const [k, v] of Object.entries(atelierTwo.mergedOk(m))) ck['merged_' + k] = !!v;
-      record('C244', 'Atelier, two pages of one save (hosted page and the standalone file; review findings T1 and T2): CP 500 in one page and Control 4000 in the other, typed together ten times, for stats not yet given to a character and for a character: both are in the save and on both pages every time; a first write held at the save boundary, 650 typed, the other page saving CP 100, 700 typed and the write released: shown, saved and reloaded values are all 700 and the field, state, solve request and copied macro agree; a change merged in by this page\'s own write reaches the screen and marks the shown result out of date; shown failing on the script of 6533675 by routing it into these same checks (ATELIER_OLD_HOSTED, ATELIER_OLD_STANDALONE)',
+      record('C244', 'Atelier, two pages of one save (hosted page and the standalone file; review findings T1 and T2): CP 500 in one page and Control 4000 in the other, typed together ten times, for stats not yet given to a character and for a character: both are in the save and on both pages every time; a first write held at the save boundary, 650 typed, the other page saving CP 100, 700 typed and the write released: shown, saved and reloaded values are all 700 and the field, state, solve request and copied macro agree; a change merged in by this page\'s own write reaches the screen and marks the shown result out of date; review finding U1: an edit to the unassigned stats made while another page gives them to a character follows that character (held write and a pending save), and with two candidate characters no edit is lost and the unassigned profile comes back whole (shown failing on the pages of 1e48aed); U2: the real Copy button copies the shown macro on both pages; shown failing on the script of 6533675 by routing it into these same checks (ATELIER_OLD_HOSTED, ATELIER_OLD_STANDALONE)',
         Object.values(ck).every(Boolean), { ck, seen: process.env.ATELIER_OLD_HOSTED || process.env.ATELIER_OLD_STANDALONE ? seen : undefined });
       void server;
     });
