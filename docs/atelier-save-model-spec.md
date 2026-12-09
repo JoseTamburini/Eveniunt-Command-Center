@@ -46,6 +46,7 @@ Three independent review rounds each found a fault in how the Atelier (`crafting
 - **Conflict:** the same path edited on both sides with different values. The later write wins, which matches the save's local-wins rule; no new field is needed. The other page then takes that value unless it holds a newer unsaved edit (A1), so both pages end on the newest typed value.
 - **Deletions.** A macro removed here is removed from storage only if the stored copy still equals `seen`. If it changed elsewhere, it is kept. A macro removed elsewhere is never written back by a page that only held it.
 - **Giving a character the unassigned stats (`askOwner`).** `chars[cid]` becomes the stored `unassigned` with this page's field edits applied, then `unassigned` becomes null. An edit made elsewhere is not dropped.
+- **The unassigned stats given away on another page while this page has an unsaved edit to them** (review rounds 4 to 6). The saved data does not record which character received them, so this page does not guess. It keeps a whole unassigned profile, made from what it last saw plus its edits, and asks the owner again straight away. This holds in the write and on reload. The characters keep their own values.
 
 ### (b) Write order: one write in flight
 
