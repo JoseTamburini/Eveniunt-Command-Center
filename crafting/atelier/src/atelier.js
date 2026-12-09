@@ -194,21 +194,13 @@
     for (var i = 0; i < path.length - 1; i++) { if (!o[path[i]] || typeof o[path[i]] !== 'object') o[path[i]] = {}; o = o[path[i]]; }
     o[path[path.length - 1]] = clone(value);
   }
-  // U1 (spec 2a): edits to the unassigned profile after it was given to a character elsewhere follow it; ambiguous: to null
-  function routeUnassigned(edits, seenBefore, stored) {
-    var none = { edits: edits, to: undefined }, un = false;
+  // W1 (spec 2a): detector only. The unassigned stats are gone from storage while this page has an unsaved edit to them: the receiving
+  // character is never inferred (the save does not record it); the caller keeps a whole unassigned profile and asks the owner again.
+  function unassignedGone(edits, seenBefore, stored) {
+    var un = false;
     Object.keys(edits).forEach(function (k) { if (edits[k].path[0] === 'unassigned') un = true; });
-    if (!un || !stored || stored.unassigned || !seenBefore || !seenBefore.unassigned) return none;
-    var sc = stored.chars || {}, old = seenBefore.chars || {}, cand = Object.keys(sc).filter(function (k) { return canon(sc[k]) !== canon(old[k]) && canon(sc[k]) === canon(seenBefore.unassigned); });
-    if (cand.length !== 1) return { edits: edits, to: null };
-    var out = {};
-    Object.keys(edits).forEach(function (k) {
-      var e = edits[k];
-      if (e.path[0] !== 'unassigned') { out[k] = e; return; }
-      var np = ['chars', cand[0]].concat(e.path.slice(1));
-      out[JSON.stringify(np)] = { path: np, value: e.value };
-    });
-    return { edits: out, to: cand[0] };
+    if (!un || !stored || stored.unassigned || !seenBefore || !seenBefore.unassigned) return { edits: edits, to: undefined };
+    return { edits: edits, to: null };
   }
   function assignTo(sec, cid) { if (sec && sec.unassigned) { sec.chars = sec.chars || {}; sec.chars[cid] = sec.unassigned; sec.unassigned = null; } }
   // ── one write in flight (spec section 2b) ──
@@ -218,9 +210,8 @@
     if (fl.assign && sec.unassigned) { sec.chars = sec.chars || {}; sec.chars[fl.assign] = clone(sec.unassigned); sec.unassigned = null; } // this page's field edits follow below
     var edits = fl.patch;
     if (!fl.assign) { // U1 (spec 2a)
-      var rt = routeUnassigned(fl.patch, fl.seen, stored);
-      if (rt.to) { edits = rt.edits; fl.routed = rt.to; }
-      else if (rt.to === null) sec.unassigned = clone(fl.seen.unassigned);
+      var rt = unassignedGone(fl.patch, fl.seen, stored);
+      if (rt.to === null) { sec.unassigned = clone(fl.seen.unassigned); fl.revived = true; }
     }
     Object.keys(edits).forEach(function (k) {
       var e = edits[k];
@@ -271,8 +262,9 @@
       Object.keys(fl.patch).forEach(function (k) { delete SH.unconf[k]; });
       if (SH.assign === fl.assign) SH.assign = null;
       Object.keys(fl.sent).forEach(function (k) { if (pending[k] && pending[k].text === fl.sent[k]) delete pending[k]; }); // cleared only if the text is still the one sent
-      if (fl.routed && activeKey() === null) { S.char = fl.routed; if (SH.section) SH.section.unassigned = null; } // U1 (spec 2a): follow the character the stats went to
+      if (fl.revived) SH.asked = false; // W1: a whole unassigned profile is kept; the owner is asked again
       reconcile(fl.out.section, fl, charsChanged);
+      if (fl.revived) askOwner();
     }, function (e) {
       if (SH.flight !== fl) return;
       if (e && e.refused) { SH.problem = e.message; toast('Not saved: ' + e.message); }
@@ -295,8 +287,8 @@
     var ed = unsaved(fl), keys; // 1
     var oldSeen = SH.seen, toNull = false;
     if (!SH.assign) { // U1 (spec 2a)
-      var rt = routeUnassigned(ed, oldSeen, stored || emptySection());
-      if (rt.to) { ed = rt.edits; S.char = rt.to; } else if (rt.to === null) toNull = true;
+      var rt = unassignedGone(ed, oldSeen, stored || emptySection());
+      if (rt.to === null) toNull = true;
     }
     keys = Object.keys(ed);
     var sig0 = reqSig(); // 2
@@ -321,8 +313,9 @@
     if (reqSig() !== sig0) markStale(); // 6: a solve input changed (in the other page, or merged in by this page's write): the result (or the solve under way) is out of date
     if (charsChanged || canon(sectionFromS()) !== before) { // 7: nothing is redrawn when nothing changed
       reloading = true; try { renderAll(); } finally { reloading = false; }
-      askOwner();
     }
+    if (toNull) askOwner(); // W1: asked again straight away, also after an earlier "Not now"
+    else if (charsChanged || canon(sectionFromS()) !== before) askOwner();
     if (keys.length || SH.assign) scheduleShared(); // 8
   }
   // another page (the Tracker, another Atelier window) saved: take its characters and section; a reload during a write runs after the write settles
