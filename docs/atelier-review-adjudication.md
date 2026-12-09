@@ -140,3 +140,17 @@ It keeps `save.js` unchanged and adds no save field. A builder then implements i
 **Note, not a finding.**
 - **What the reviewer saw:** a save that never settles would leave the page waiting, so it stops saving.
 - **Ruling:** no change. The reviewer found no natural case. Before this pull request, a stuck storage call already blocked every later save, because each save opens the same database first.
+
+## Round 5 (2026-12-09; reviewed head `b91d601`)
+
+**Verdict: FAIL**, on one major finding. The reviewer marked its coverage partial: page closing was simulated, and it ran no interactive checks of renaming, reordering or the renewed question.
+
+**Now closed:**
+- **U2:** C244 presses the real Copy button.
+- **The U1 cases already tested:** a held write, the 300 ms save delay, a second queued edit with a page hide, and the standalone page.
+- **The round-4 cases the reviewer re-ran:** all ended as before.
+- **Shared save:** `save.js` is unchanged.
+
+| Finding | Severity | What it is | Ruling | Fix |
+| --- | --- | --- | --- | --- |
+| V1 | Major | The U1 fix picks the receiving character as "the one character whose stats changed". A counterexample: two characters already hold copies of the unassigned stats, the stats are given to c1 (whose stats do not change), and c2 is edited at the same time. A's pending edit then lands on c2, and the page switches to c2. | **Accepted.** That case cannot be told apart from giving the stats to c2 and then editing them, so the ruling for round 4 applies: when unsure, keep the edit on a whole unassigned profile and ask again. | A character counts as the receiver only if its stats are new or changed **and** equal what this page last saw as the unassigned stats. Exactly one such character means the edit follows it. Otherwise the edit stays on a whole unassigned profile and the owner is asked again. This is safe, and it can ask more often than needed: for example when the stats were edited elsewhere before being given away. No save field is added. Tested in C244, through the write and through a reload, on the hosted page and the standalone file. |
