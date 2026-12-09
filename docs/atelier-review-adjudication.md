@@ -178,3 +178,23 @@ It keeps `save.js` unchanged and adds no save field. A builder then implements i
 - **C244:** the hold, race, two-candidate, V1 and W1 cases run held and through a reload, on the hosted page and the standalone file, and the renewed question is answered through the real button. W1 failed on the pages of `a16a726` and passes on the fix.
 - **Full check run at `48485ec`:** 251 of 251 pass. `save.js` is unchanged, and no save field was added.
 - **Review:** this change has not had an independent review.
+
+## Round 7 (2026-12-09; reviewed head `e0d1f9e`)
+
+**Verdict: FAIL**, on one major finding. The reviewer marked its coverage partial:
+- the standalone file could not be opened in its environment;
+- "Not now" was not exercised through a write and a reload.
+
+**Now closed, on the hosted page:**
+- **W1 and V1:** the reviewer's own cases.
+- **Two pages with unsaved edits when the stats disappear:** both edits kept.
+- **The renewed question:** it appears at once, also after an earlier "Not now", and it replaces a dialog already open.
+
+| Finding | Severity | What it is | Ruling | Fix |
+| --- | --- | --- | --- | --- |
+| X1 | Major | Page A keeps the edit on a whole unassigned profile and asks again. Meanwhile the other page gave the stats to c1 and changed c1's Control to 4000. When the owner answers c1 on page A, the whole kept profile is copied over c1, so c1's Control 4000 is lost. | **Accepted.** The kept profile exists only to carry this page's edits. Its other values are a copy of stats that were already given away, so they must not overwrite the receiving character. | **The answer merges instead of copying.** When this page has kept a profile, it remembers the profile it started from. It holds that copy in memory and on this device, never in the shared save. When the owner answers with a character that already has stats in the save, that character keeps its own values, and only the values that differ from the remembered copy are applied: this page's edits, and any later edit to the kept profile from any page. A character without stats in the save takes the whole kept profile, as before. The remembered copy is dropped once the stats are given to a character or are gone from the save. No save field is added and no new screen. |
+
+**Residual risk:**
+- The fix works on the device whose page kept the profile. That includes answering later, after "Not now" or a reload.
+- If the renewed question is answered on another device, that device does not have the remembered copy, so it copies the whole profile as before.
+- Covering that case would need a field in the shared save, which changes every module, or a new screen. That is left to the owner.

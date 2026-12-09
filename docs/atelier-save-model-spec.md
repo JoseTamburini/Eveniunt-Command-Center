@@ -47,6 +47,7 @@ Three independent review rounds each found a fault in how the Atelier (`crafting
 - **Deletions.** A macro removed here is removed from storage only if the stored copy still equals `seen`. If it changed elsewhere, it is kept. A macro removed elsewhere is never written back by a page that only held it.
 - **Giving a character the unassigned stats (`askOwner`).** `chars[cid]` becomes the stored `unassigned` with this page's field edits applied, then `unassigned` becomes null. An edit made elsewhere is not dropped.
 - **The unassigned stats given away on another page while this page has an unsaved edit to them** (review rounds 4 to 6). The saved data does not record which character received them, so this page does not guess. It keeps a whole unassigned profile, made from what it last saw plus its edits, and asks the owner again straight away. This holds in the write and on reload. The characters keep their own values.
+- **Answering after such a kept profile** (review round 7). This page remembers the profile it started from, in memory and on this device, never in the shared save. When the owner gives the kept profile to a character that already has stats in the save, that character keeps its own values. Only the values that differ from the remembered copy are applied. A character without stats takes the whole kept profile. The remembered copy is dropped once the stats are given to a character or are gone from the save. An answer on another device copies the whole profile (a known limit).
 
 ### (b) Write order: one write in flight
 
