@@ -38,7 +38,7 @@ measure and the reason in `docs/tracker-move/pictures/notes.md` under "Cannot me
 ## How the pages are made
 
 - Static pages with no behaviour, loading the built site's `fonts.css`, `shared.css`, `one-look.css` and `look.js` from
-  `tracker/command-center/site/` and a mock style sheet of their own (every class prefixed `tm-`; colours only through the
+  `tracker/command-center/site/` and a mock style sheet of their own (every class prefixed `tr-`; the file is `docs/tracker-move/mockups/tracker-mock.css`; colours only through the
   theme's tokens and the shared role pointers; square corners, no shadow). Copy the way `docs/atelier-move/mock/start.html`
   does it.
 - Every name and total comes from `tracker/data/tracker-data.json` (a name or total that is not there is not drawn).
