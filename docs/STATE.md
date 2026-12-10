@@ -354,8 +354,13 @@ Nothing waiting.
    own question, Q10). **Not done:** the mock-ups (`docs/tracker-move/mockups/`). By the owner's decision of 2026-12-10 no
    Claude model builds; Mistral Vibe running DeepSeek draws them from the brief, and that builder is not wired into the
    tier rules, so this step runs outside them. No module code, built copy or `save.js` was touched.
-   **Next:** the builder commits the mock-ups to the branch; the owner approves them and answers questions 1 to 5 and 9
-   (they block the build), then 6, 7, 8 and 10; only then does T3 start.
+   **Owner's rulings (2026-12-10):** 1 A, 2 A for the chosen character with a character toggle at the top of the band at
+   all times (reading to confirm), 3 A, 4 A, 5 A, 6 B (Live keeps its look now and moves in a second pull request), 7 B
+   (Appearance, Cloud sync and backup move to the main Settings in this move), 8 A, 9 A, 10 B (the dropped "Keep the
+   game's order" is fixed inside this move; `save.js` still unchanged). The spec was revised to match and added questions
+   11 (the single-file Tracker) and 12 (what stays of Import and backup); the revision was not reviewed again.
+   **Next:** the owner answers 11 and 12 and confirms the Q2 reading; the builder commits the mock-ups to the branch;
+   the owner approves them; only then does T2b onward start.
    **One look, step 6: move the Atelier into look B, with A1 to A7 (started 2026-12-06, owner's order; branch
    `claude/gracious-hopper-do20t5`).** First a spec (`docs/atelier-move-spec.md`) with the owner's questions, then
    mock-ups for the owner's approval, then the build, independent review and the Ship Request, as the Lists move did.

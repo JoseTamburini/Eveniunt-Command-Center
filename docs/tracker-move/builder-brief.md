@@ -45,9 +45,9 @@ measure and the reason in `docs/tracker-move/pictures/notes.md` under "Cannot me
   Ticks, values and typed text are examples, and each page's foot says so: "Mock-up. Figures are examples. This app reads
   nothing from the game."
 - Fixture: two characters, Tamsin Reed and Joss Marlowe; the eight-character pages add six invented names (spec section 6).
-- Pages: exactly the table in spec section 6 (`overview`, `section`, `section-open`, `section-8` with its `-a`/`-b`
-  forms, `levels`, `search`, `options`, `phone-index` with `-a`/`-b`, `empty`, `setup`, `settings`, `conflict`,
-  `live-now`, `live-bigfish`; the two Live pages only if the spec says Q6 is not option C).
+- Pages: exactly the blocks in spec section 6, as amended by the owner's rulings of 2026-12-10 (section 9): draw only the
+  chosen options, and put the character toggle (ruling Q2) in the band of every page that has one, as section 6 specifies.
+  The alternative forms and the Live pages are not drawn in this step.
 - `make-mock.mjs` must be deterministic: running it twice leaves no diff.
 
 ## Pictures and measures
