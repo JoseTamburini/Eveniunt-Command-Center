@@ -204,3 +204,11 @@ It keeps `save.js` unchanged and adds no save field. A builder then implements i
 - **C244:** new cases `x1hold` and `x1later` (answer at once; answer after "Not now" and a reload), on the hosted page and the standalone file. Each checks c1 at CP 500 and Control 4000, through the write and after a reload. On the pages of `48485ec`, exactly these eight end-state assertions failed; they pass on the fix.
 - **Full check run at `9971f90`:** 251 of 251 pass, and the browser tests pass. `save.js` is unchanged, and no save field was added.
 - **Review:** this change has not had an independent review.
+
+## Round 8 (reviewing head `c9f816a`)
+
+**Codex attempts, all partial with no verdict and no findings:**
+- `codex-008` and `codex-009`: the reviewer's environment could not download the code.
+- `codex-010`: the code was rebuilt from a patch and built, but no browser could start.
+
+**Owner override, 2026-12-10:** the owner moved this review to Mistral Vibe (`ASG-20261210-atelier-move-review-vibe-001`). It replaces Codex as the cross-family reviewer for this review only, and was recorded here before the assignment was published.
