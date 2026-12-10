@@ -151,3 +151,10 @@ so in the result), or a Claude Code session on the branch does not list the two 
    `docs/vibe-jobs/`): no code, built files or app content. (b) Also small documentation edits: fewer Vibe rounds; Claude
    writes some project text. (c) Nothing at all: even records and briefs' commits go through Vibe, which needs a brief to
    write a brief and costs a round per record. (d) Keep as is: Claude builds. Recommendation: (a).
+
+## 9. Owner's rulings (2026-12-10)
+
+Question 1 (what Claude may still write): **A**, only briefs, specs, review notes and records; no code, built files or app
+content. Question 2 (enforcing "Claude never builds"): **A**, an instruction plus the orchestrator's diff check; a file-edit
+fence only if drift shows. The session's main model and orchestrator is Sonnet. Implementation (items V1 onward) has not
+started; every item is a Vibe job.
