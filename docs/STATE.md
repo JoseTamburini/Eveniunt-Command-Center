@@ -1,6 +1,6 @@
 # Where the Command Center stands
 
-Last updated: 2026-12-06.
+Last updated: 2026-12-10.
 
 ## Recently shipped
 
@@ -390,7 +390,11 @@ Nothing waiting.
    that also ended partial for the same reason. Second retry (ASG-20261209-atelier-move-review-codex-010): the changes travel
    as a patch on the assignment branch, checked against a list of file fingerprints. It ended partial too: the code
    was rebuilt and built, but no browser could start. **Owner override (2026-12-10):** this review goes to Mistral Vibe
-   instead of Codex, for this review only (ASG-20261210-atelier-move-review-vibe-001). Then the Ship Request again.
+   instead of Codex, for this review only (ASG-20261210-atelier-move-review-vibe-001). **Round 8 passed** (2026-12-10): X1
+   is closed; one minor limit (Y1: a private window, answer after a reload, copies the whole profile) is recorded in the spec,
+   and three notes need no change. Check evidence: the committed `tracker/command-center/evidence/checks.json` is older than
+   C244 and is not refreshed by local runs (they restore it so screenshots stay out of commits); the evidence for C244 and the
+   full suite is GitHub's `Checks` run on the pull request head (review Y2). The owner gave `ship` on 2026-12-10.
    **One look, step 5: move Lists into look B (shipped 2026-12-06, see Recently shipped).** The house rules for look B shipped on
    2026-11-30 (see Recently shipped). Next: Lists in its own pull request, then the Atelier, the Tracker, Home and
    Settings, and Submersibles (one pull request each; each adds its screens to checks C197 to C202), then the Bourse build

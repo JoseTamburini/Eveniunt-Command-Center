@@ -212,3 +212,14 @@ It keeps `save.js` unchanged and adds no save field. A builder then implements i
 - `codex-010`: the code was rebuilt from a patch and built, but no browser could start.
 
 **Owner override, 2026-12-10:** the owner moved this review to Mistral Vibe (`ASG-20261210-atelier-move-review-vibe-001`). It replaces Codex as the cross-family reviewer for this review only, and was recorded here before the assignment was published.
+
+**Mistral Vibe result (`ASG-20261210-atelier-move-review-vibe-001`, COMPLETE): PASS.** X1 is closed. The reviewer ran C239 and C244 (2 of 2), the round-7 reproduction and thirteen two-page orderings. C244 fails exactly its eight new assertions on the round-7 pages. It did not run the full suite (it read the green `Checks` run), and three older scripts did not complete.
+
+| Finding | Severity | What it is | Ruling |
+| --- | --- | --- | --- |
+| Y1 | Minor | In a browser that refuses storage (a private window), an answer after a reload copies the whole kept profile and loses a value changed elsewhere on that character. | **Accepted as a known limit, no code change.** The loss is the size of the cross-device limit already accepted and needs a two-device race plus blocked storage. Recorded in the save spec, section 2a. |
+| Y2 | Note | The committed check evidence file predates C244. | **Accepted, records only.** Local runs restore that file; STATE now names GitHub's `Checks` run as the evidence for C244 and the full suite. |
+| Y3 | Note | The same field edited on both sides: the page's answer wins. | **Accepted as accurate; intended**, no change. |
+| Y4 | Note | The remembered copy is one per browser profile, not per tab; no loss through a second tab. | **Accepted as accurate**, no change. |
+
+**Status:** the owner gave `ship` on 2026-12-10.
