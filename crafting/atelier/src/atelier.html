@@ -8,26 +8,32 @@
 <style>{{FONTS}}
 {{CSS}}</style>
 </head>
-<body>
+<body class="am ol-page">
 <div class="boot" id="boot"><div class="lb-mark big"><span class="lb-top">Eveniunt</span><span class="lb-word">Atelier</span><span class="lb-gauge charging" aria-hidden="true"><i></i><i></i><i></i></span><em>Opening the workbook…</em></div></div>
 <!--ol-header word="Atelier" here="atelier" home="../" href="#" label="Eveniunt Atelier" menu="runtime"-->
-  <select id="locale" aria-label="Language"></select>
-  <button class="btn sm ghost" data-act="settings" aria-label="Atelier settings">Atelier settings</button>
+  <div class="am-tools">
+    <label class="ol-fld"><span class="ol-lbl">Language</span><span class="ol-sel"><select id="locale" aria-label="Language"></select></span></label>
+    <button type="button" class="ol-btn-2" data-act="settings" aria-label="Atelier settings"><svg class="am-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h10M18 8h2M4 16h2M10 16h10"/><circle cx="16" cy="8" r="2"/><circle cx="8" cy="16" r="2"/></svg> Atelier settings</button>
+  </div>
 <!--/ol-header-->
-<nav class="tabs" aria-label="Sections">
-  <button data-act="tab" data-pane="recipe" class="on">Recipe</button>
-  <button data-act="tab" data-pane="crafter">Crafter</button>
-  <button data-act="tab" data-pane="rotation">Macro</button>
-</nav>
-<main class="bench">
-  <section class="pane on" id="pane-recipe" aria-label="Recipe"></section>
-  <section class="pane" id="pane-crafter" aria-label="Crafter"></section>
-  <section class="guide hidden" id="guide" aria-label="Step-by-step guide"></section>
-  <section class="pane" id="pane-rotation" aria-label="Macro"></section>
+<main class="am-main" id="am-main">
+  <div class="ol-slab" id="band" aria-live="off"></div>
+  <div class="am-two">
+    <section class="ol-chap-wrap am-ch am-ch1 pane on" id="pane-recipe" aria-label="Recipe"></section>
+    <section class="ol-chap-wrap am-ch am-ch2 pane" id="pane-crafter" aria-label="Crafter"></section>
+  </div>
+  <section class="guide am-guide am-ch hidden" id="guide" aria-label="Step-by-step guide"></section>
+  <section class="ol-chap-wrap am-ch pane" id="pane-rotation" aria-label="Macro"></section>
 </main>
+<div class="am-solvebar" id="solvebar"><div id="cf-solve" class="am-stack am-seal-in"></div></div>
+<nav class="tabs am-rail" aria-label="Sections">
+  <button type="button" data-act="tab" data-pane="recipe" class="on" aria-current="page"><svg class="am-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v14H5z"/><path d="M9 9h6M9 13h6"/></svg><span>Recipe</span></button>
+  <button type="button" data-act="tab" data-pane="crafter"><svg class="am-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/><path d="M9 5v4M15 10v4M8 15v4"/></svg><span>Crafter</span></button>
+  <button type="button" data-act="tab" data-pane="rotation"><svg class="am-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v16H7z"/><path d="M10 8h4M10 12h4M10 16h2"/></svg><span>Macro</span></button>
+</nav>
 <p class="foot">Powered by Raphael (KonaeAkira/raphael-rs, Apache-2.0) · Game data and action icons © SQUARE ENIX · Live guide: Eveniunt engine · Fonts under the SIL Open Font License · Build {{BUILD}}</p>
 <dialog id="dlg"></dialog>
-<div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+<div class="toast am-status hidden" id="toast" role="status" aria-live="polite"></div>
 <script id="atelier-data" type="application/json">{{DATA}}</script>
 <script id="icons" type="application/json">{{ICONS}}</script>
 <script id="raphael-glue" type="text/plain">{{GLUE}}</script>

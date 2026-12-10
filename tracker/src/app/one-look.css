@@ -173,6 +173,17 @@
 .ol-seg.ol-jobs a { min-width: 52px; padding: 0 8px; }
 .ol-seg.ol-jobs [aria-pressed="true"] { font-style: italic; }
 
+/* C240-begin */
+/* ---- header between a phone and the desktop (701 to 1,100 px; owner, 2026-12-06): the menu button and the wordmark stay on the first row, the page links wrap onto a row of their own under a dashed rule and the tools take the row below, so no page scrolls sideways ---- */
+@media (min-width: 701px) and (max-width: 1100px) {
+  .ol-hdr-in { flex-wrap: wrap; row-gap: 0; }
+  .ol-hdr-in > .ol-menu, .ol-hdr-in > .ol-mark { margin-top: 8px; margin-bottom: 8px; }
+  .ol-hdr-in > .ol-tools { order: 4; flex: 1 1 100%; justify-content: flex-end; align-items: center; padding: 8px 0 10px; min-height: 0; }
+  .ol-hdr-in > .ol-tools:not(:has(> :not(:empty):not([hidden]))) { display: none; }
+  .ol-hdr-in > .ol-nav:not([hidden]) { order: 3; flex: 1 1 100%; margin-left: 0; justify-content: space-between; gap: var(--s3); border-top: 1px dashed var(--rule); }
+}
+/* C240-end */
+
 /* ---- phone (up to 700 px) ---- */
 @media (max-width: 700px) {
   :root { --gut: 12px; }

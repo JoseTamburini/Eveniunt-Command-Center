@@ -31,10 +31,15 @@ function start(port, opts) { return startServer(port, opts).then((s) => { openSe
 async function closeServer(s) { try { if (s.closeAllConnections) s.closeAllConnections(); await new Promise((ok) => { try { s.close(() => ok()); } catch (e) { ok(); } }); } catch (e) { /* already closed */ } }
 async function guard(id, fn) {
   if (process.env.CHECK_ONLY && !process.env.CHECK_ONLY.split(',').includes(id)) return; // development aid: run only the listed checks (writes evidence/checks-only.json)
-  const c0 = openContexts.length, s0 = openServers.length;
-  try { await fn(); } catch (err) {
+  const c0 = openContexts.length, s0 = openServers.length, t0 = Date.now();
+  // A check block that runs longer than the cap (CHECK_CAP_MIN, default 25 minutes) is recorded as failed under its own id and the run goes on,
+  // so one stuck block cannot use up the workflow's time limit with nothing logged.
+  const capMs = (Number(process.env.CHECK_CAP_MIN) || 25) * 60000; let capTimer = null;
+  const cap = new Promise((resolve, reject) => { capTimer = setTimeout(() => reject(new Error('still running after ' + capMs / 60000 + ' minutes (time cap)')), capMs); });
+  try { await Promise.race([fn(), cap]); } catch (err) {
     record(id, 'check block stopped by an error before it finished (the run continues)', false, { error: String((err && err.message) || err).split('\n').slice(0, 4).join(' | ') });
-  }
+  } finally { clearTimeout(capTimer); }
+  const secs = Math.round((Date.now() - t0) / 1000); if (secs >= 60) console.log('     time ' + id + ': ' + secs + ' s');
   for (const c of openContexts.splice(c0)) await c.close().catch(() => {});
   for (const s of openServers.splice(s0)) await closeServer(s);
 }
@@ -9140,7 +9145,41 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       await lOpenList(page, 'Plan', name === 'wanted' ? 'wanted' : name);
       if (name === 'get') await lOpenAll(page);
     };
-    const LOOKB_MOVED = ['lists', 'get', 'craft', 'wanted', 'combined', 'combined-craft', 'log'].map((n) => ['lists-' + n, LB_LISTS, LB_MAP, lbScreen(n)]);
+    // The Atelier's screens (T6, docs/atelier-move-spec.md): the hosted page, the same layout classes under the Atelier's own names. Each setup picks a recipe and waits for the solve:
+    // a level-1 recipe (instant) for the start and solved screens, the hard expert bench (recipe 34415) for the verdict and the guide. The one-time hand-over notice is dismissed first, as a player who has seen it.
+    const LB_ATELIER = ROOT6 + 'crafting/atelier/site/index.html';
+    const AT_MAP = { ledger: '.am-ledger, .am-mrows', row: '.am-line, .am-mrow', fig: '.am-v', lead: '.am-lead', huge: '.am-huge > b' };
+    // P3e (owner, 2026-12-07): the result screens are measured by where the page has scrolled to on its own: the target wholly in view above the fixed bars, with its action
+    const AT_MAP_WORK = Object.assign({}, AT_MAP, { p3e: { target: '#pane-rotation .am-mrow', action: '#pane-rotation .am-mrow .copy' } });
+    const AT_MAP_GUIDE = Object.assign({}, AT_MAP, { p3e: { target: '#guide .am-call', action: '#guide [data-act=g-cond]' } });
+    const AT_MAP_LIST = { ledger: '.am-list', row: '.item', fig: '.ol-val', lead: '.ol-lead', huge: '.am-huge > b', p3d: true };
+    const AT_MAP_SAVED = { ledger: '.am-lanes', row: '.am-lane', fig: '.am-ans', lead: '.am-mid', huge: '.am-huge > b', p3e: { target: '.am-saved .am-lane', action: '.am-saved .am-lane [data-act^=load-]' } };
+    const atReady = async (page) => {
+      await page.waitForFunction(() => window.__atelier && !document.getElementById('boot'), null, { timeout: 60000 });
+      const got = page.locator('[data-handover-ok]'); if (await got.count()) await got.first().click();
+      if (await page.$('#dlg[open]')) await page.click('#dlg [data-d=close]');
+    };
+    const atPick = async (page, query, id) => {
+      const tab = page.locator('.tabs button[data-pane=recipe]'); if (await tab.isVisible()) await tab.click();
+      if (await page.isChecked('#activejob')) await page.uncheck('#activejob');
+      await page.fill('#q', query); await page.waitForSelector('[data-act=recipe][data-v="' + id + '"]'); await page.click('[data-act=recipe][data-v="' + id + '"]');
+    };
+    const atSolve = async (page, query, id, expert) => {
+      await atPick(page, query, id);
+      await page.evaluate(() => { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); window.__atelier.S.savedCfg.loadFromSaved = false; window.__atelier.solveNow(); }); // a real Solve tap moves focus to the Solve button, outside the part (P3e keeps the page where it is only for a control left focused in a part)
+      await page.waitForFunction(() => window.__atelier.S.result && !window.__atelier.S.solving, null, { timeout: 300000 });
+      if (expert) await page.waitForFunction(() => window.__atelier.S.result.guideEst, null, { timeout: 90000 }).catch(() => {});
+      await page.waitForTimeout(200);
+    };
+    const AT_SCREENS = {
+      start: async (page) => { await atReady(page); },
+      solved: async (page) => { await atReady(page); await atSolve(page, 'Maple Lumber', 1008); },
+      expert: async (page) => { await atReady(page); await page.evaluate(() => { const S = window.__atelier.S; S.stats[0] = Object.assign(S.stats[0], { craftsmanship: 2900, control: 2850, cp: 560, level: 80 }); }); await atSolve(page, "Grade 3 Artisanal Skybuilders' Goldsmithing Bench", 34415, true); },
+      guide: async (page) => { await AT_SCREENS.expert(page); await page.evaluate(() => window.__atelier.openGuide()); await page.waitForFunction(() => window.__atelier.S.guide && !window.__atelier.S.guide.thinking, null, { timeout: 30000 }); await page.waitForTimeout(400); },
+      saved: async (page) => { await AT_SCREENS.solved(page); await page.evaluate(() => { document.querySelector('[data-act=save]').click(); }); await page.evaluate(() => { const d = document.querySelector('.am-saved'); d.open = true; }); await page.waitForSelector('.am-lane', { state: 'visible' }); await page.waitForFunction(() => document.getElementById('toast').classList.contains('hidden'), null, { timeout: 20000 }); await page.waitForTimeout(400); }
+    };
+    const LOOKB_ATELIER = [['start', AT_MAP_LIST], ['solved', AT_MAP_WORK], ['expert', AT_MAP_WORK], ['guide', AT_MAP_GUIDE], ['saved', AT_MAP_SAVED]].map(([n, m]) => ['atelier-' + n, LB_ATELIER, m, AT_SCREENS[n]]);
+    const LOOKB_MOVED = ['lists', 'get', 'craft', 'wanted', 'combined', 'combined-craft', 'log'].map((n) => ['lists-' + n, LB_LISTS, LB_MAP, lbScreen(n)]).concat(LOOKB_ATELIER);
     const LOOKB_CHOICES = [['default light', null, 'light'], ['azure-dragoon dark', { theme: 'dark', look: { shared: { theme: 'azure-dragoon' } } }, 'dark']];
     const LOOKB_BROKEN = [
       { rule: 'C6', width: 1440, css: '.ol-chap{background:var(--slab)!important;color:var(--on-slab)!important}.ol-chap h2{font-family:var(--f-disp)!important;text-transform:uppercase!important}' },
@@ -9246,11 +9285,21 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         if (!sbs.length) V.C8.push('no visible state block in the answer band');
         else if (!sbs.some((b) => b.getBoundingClientRect().height >= 44)) V.C8.push('no state block in the band is 44 px high (best ' + Math.round(Math.max(...sbs.map((b) => b.getBoundingClientRect().height))) + ')');
         // P3a
-        if (!wide && sbs.length) {
+        if (!wide && map.p3e) {
+          // P3e (owner, 2026-12-07): after the screen's own landing the target is wholly between the header and the first fixed bar, and its action button is in view too
+          const fixedTops = all('*').filter((e) => cs(e).position === 'fixed').map((e) => e.getBoundingClientRect().top).filter((t) => t > innerHeight / 2);
+          const limit = fixedTops.length ? Math.min(...fixedTops) : innerHeight, topLim = Math.max(0, hb);
+          for (const [what, sel] of [['target', map.p3e.target], ['action', map.p3e.action]]) {
+            const e = all(sel)[0];
+            if (!e) { V.P3a.push('P3e: no ' + what + ' (' + sel + ')'); continue; }
+            const b = e.getBoundingClientRect();
+            if (b.top < topLim - 0.5 || b.bottom > limit + 0.5) V.P3a.push('P3e: ' + what + ' is at ' + Math.round(b.top) + ' to ' + Math.round(b.bottom) + ' px, the visible band is ' + Math.round(topLim) + ' to ' + Math.round(limit) + ' px (scroll ' + Math.round(scrollY) + ')');
+          }
+        } else if (!wide && sbs.length) {
           if (rows.length) {
             const first = rows[0].getBoundingClientRect().top - hb;
             // P3b (owner, 2026-12-01): Lists' To get with the "Timed now and next" line shown may start its first row up to 330 px below the header; everywhere else P3a's 273 px holds
-            const lim = all('.lists-timed').length ? 330 : 273;
+            const lim = all('.lists-timed').length || (map.p3d && all('.ol-slab.am-compact').length) ? 330 : 273; // P3d (owner, 2026-12-06): the Atelier's start screen, its band shrunk to one line, may start its first row up to 330 px under the header; every other screen keeps 273
             if (first > lim) V.P3a.push('first row starts ' + Math.round(first) + ' px under the header (limit ' + lim + ')');
           } else V.P3a.push('no row');
           const fixedTops = all('*').filter((e) => cs(e).position === 'fixed').map((e) => e.getBoundingClientRect().top).filter((t) => t > innerHeight / 2);
@@ -9272,8 +9321,9 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       });
       await new Promise((ok, no) => { srv.once('error', no); srv.listen(PORT6, '127.0.0.1', ok); });
       openServers.push(srv);
-      const open = async (url, w, h, stored, scheme, setup) => {
+      const open = async (url, w, h, stored, scheme, setup, pre) => {
         const { errors, page } = await r3Page({ viewport: { width: w, height: h }, colorScheme: scheme });
+        if (pre) await page.addInitScript(pre);
         if (stored) await page.context().addInitScript((v) => { try { localStorage.setItem('eveniunt-tracker-ui', JSON.stringify(v)); } catch (e) { /* none */ } }, stored);
         await page.goto(url);
         await page.waitForSelector('.ol-hdr', { timeout: 30000 });
@@ -9300,20 +9350,35 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         errs.push(...errors.filter((e) => !/Failed to load resource|favicon|net::ERR/.test(e)));
         await page.context().close();
       }
-      return { real, broken, errs };
+      // P3e on the four Atelier result screens at 360 x 800 (light) with the targets pushed far below the fold by a spacer, so that the page has to scroll itself: once on the real page (must pass) and once on a copy whose
+      // landing scroll is removed (no scroll of the window or of an element works; must fail on every screen). Each is measured with the same meter.
+      const SPACER = () => { document.addEventListener('DOMContentLoaded', () => { const st = document.createElement('style'); st.textContent = '#pane-rotation .am-3{padding-top:1100px!important}#guide .am-guide-top{margin-bottom:1100px!important}.am-saved .am-hint{margin-bottom:1100px!important}'; document.head.appendChild(st); }); };
+      const p3eBroken = [], p3eSpaced = [];
+      for (const [list, pre] of [[p3eSpaced, SPACER], // (each page script below is self-contained: Playwright sends its source to the page)
+          [p3eBroken, () => { document.addEventListener('DOMContentLoaded', () => { const st = document.createElement('style'); st.textContent = '#pane-rotation .am-3{padding-top:1100px!important}#guide .am-guide-top{margin-bottom:1100px!important}.am-saved .am-hint{margin-bottom:1100px!important}'; document.head.appendChild(st); }); window.scrollBy = () => {}; window.scrollTo = () => {}; Element.prototype.scrollIntoView = function () {}; }]]) for (const [pname, url, map, setup] of LOOKB_ATELIER.filter((x) => x[2].p3e)) {
+        const { errors, page } = await open(url, 360, 800, null, 'light', setup, pre);
+        await page.waitForTimeout(150);
+        const V = await page.evaluate(lookbMeter, map);
+        list.push({ page: pname, count: V.P3a.length, first: V.P3a.slice(0, 2) });
+        errs.push(...errors.filter((e) => !/Failed to load resource|favicon|net::ERR/.test(e)));
+        await page.context().close();
+      }
+      return { real, broken, errs, p3eBroken, p3eSpaced };
     })());
     const lookbGuard = (id, rule, what) => guard(id, async () => {
-      const { real, broken, errs } = await lookbMeasure();
+      const { real, broken, errs, p3eBroken, p3eSpaced } = await lookbMeasure();
       const bad = real.filter((r) => r.V[rule].length), mine = broken.filter((b) => b.rule === rule);
-      record(id, what, real.length === (LOOKB_PAGES.length + LOOKB_MOVED.length) * 4 && bad.length === 0 && mine.length > 0 && mine.every((b) => b.count >= 1) && errs.length === 0,
-        { measured: real.map((r) => r.page + ' ' + r.width + ' ' + r.choice.split(' ')[0] + ': ' + r.V[rule].length), violations: bad.slice(0, 3).map((r) => ({ page: r.page, width: r.width, choice: r.choice, first: r.V[rule].slice(0, 3) })), brokenCopies: mine, errors: errs.slice(0, 4) });
+      // P3e: with the targets pushed below the fold the real page passes on all four screens and the copy without the landing fails on all four
+      const p3eSeenFailing = rule !== 'P3a' || (p3eBroken.length === 4 && p3eBroken.every((b) => b.count >= 1) && p3eSpaced.length === 4 && p3eSpaced.every((b) => b.count === 0));
+      record(id, what, real.length === (LOOKB_PAGES.length + LOOKB_MOVED.length) * 4 && bad.length === 0 && mine.length > 0 && mine.every((b) => b.count >= 1) && p3eSeenFailing && errs.length === 0,
+        { p3eSeenFailing, p3eBroken, p3eSpaced, measured: real.map((r) => r.page + ' ' + r.width + ' ' + r.choice.split(' ')[0] + ': ' + r.V[rule].length), violations: bad.slice(0, 3).map((r) => ({ page: r.page, width: r.width, choice: r.choice, first: r.V[rule].slice(0, 3) })), brokenCopies: mine, errors: errs.slice(0, 4) });
     });
     await lookbGuard('C197', 'C6', 'Look B, C6: every section title on the approved Bourse pages is a book chapter (ruled 2 px under, no fill, Fraunces italic numeral in the accent, Fraunces 600 title never uppercase, 64 px high from 701 px and 44 px on a phone); a chapter with a fill and an uppercase display title fails');
     await lookbGuard('C198', 'C7', 'Look B, C7: each section is one ledger (2 px solid outer rule, rows touching, 1 px dashed separators, no row frame) and from 701 px every row with a figure has a dotted leader at least 24 px wide; boxed separate lanes and a missing leader fail');
     await lookbGuard('C199', 'T7', 'Look B, T7: a row\'s figure is IBM Plex Mono 600 at 15 to 20 px and inside a row, outside its state block, the display face holds no figure and no word over 15 px (a small fixed tag such as HQ may use it); a big display figure in a row fails');
     await lookbGuard('C200', 'K9', 'Look B, K9: every state block and row has exactly one shared state role (no kind role), hatched is locked, and a block\'s fill is its role\'s shared token; a kind role and a module\'s own fill fail');
     await lookbGuard('C201', 'C8', 'Look B, C8: the answer band sits within 24 px under the header, its huge figure is Big Shoulders Display 900 at 96 px from 701 px and 52 px on a phone, and its state blocks (44 px high) are shown on the phone too; hidden blocks and a 48 px figure fail');
-    await lookbGuard('C202', 'P3a', 'Look B, P3a: on a 360 x 800 phone with the answer band, the first row starts at most 273 px under the header and 3 rows are wholly in view above the first fixed bar; a taller band fails');
+    await lookbGuard('C202', 'P3a', 'Look B, P3a (and P3d, P3e): on a 360 x 800 phone with the answer band, the first row starts at most 273 px under the header and 3 rows are wholly in view above the first fixed bar (330 px on the Atelier start screen, P3d); a taller band fails; on the Atelier result screens (solved, expert, guide, saved) P3e is measured instead: after the screen\'s own landing the first card (the guide\'s step, the first saved row) is wholly between the header and the fixed bars with its action in view, and a copy without the landing scroll fails');
 
     // ── P8 "Entry that keeps up" (docs/lists-rebuild-spec.md section 7, owner decisions Q2, Q3, D5, D6, D12): C203 to C208, real data, real mouse clicks and keyboard (Playwright's input, not synthetic events) ──
     const p8Seed = (pg, n, extra) => lSeed(pg, new Function('S', 'sec', 'DATA', 'const n = ' + n + ', extra = ' + JSON.stringify(extra || {}) + ';' +
@@ -11864,6 +11929,8 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         const { c, page } = await dr1Page({ width: 768, height: 900 }, 'dark');
         const css = fs.readFileSync(path.join(__dirname, 'src', 'lists', 'lists.css'), 'utf8').replace(/\/\* C235-begin[\s\S]*?\/\* C235-end \*\//g, '').replace(/\/\* C235b-begin[\s\S]*?\/\* C235b-end \*\//g, '');
         await c.ctx.route('**/lists/lists.css*', (r) => r.fulfill({ status: 200, contentType: 'text/css', body: css }));
+        const olCss = fs.readFileSync(path.join(__dirname, '..', 'src', 'app', 'one-look.css'), 'utf8').replace(/\/\* C240-begin \*\/[\s\S]*?\/\* C240-end \*\//g, ''); // the shared header's own 701 to 1,100 px block (C240) is left out too: it now covers what C235's header rules first did
+        await c.ctx.route('**/one-look.css*', (r) => r.fulfill({ status: 200, contentType: 'text/css', body: olCss }));
         await page.reload(); await lReady(page);
         await lSeedLists(page, [{ name: NAME, charId: 'c1', items }]);
         await page.waitForSelector('.list-card');
@@ -11875,6 +11942,8 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         const { c, page } = await dr1Page({ width: 701, height: 800 }, 'light');
         const css = fs.readFileSync(path.join(__dirname, 'src', 'lists', 'lists.css'), 'utf8').replace(/\/\* C235b-begin[\s\S]*?\/\* C235b-end \*\//g, '');
         await c.ctx.route('**/lists/lists.css*', (r) => r.fulfill({ status: 200, contentType: 'text/css', body: css }));
+        const olCss = fs.readFileSync(path.join(__dirname, '..', 'src', 'app', 'one-look.css'), 'utf8').replace(/\/\* C240-begin \*\/[\s\S]*?\/\* C240-end \*\//g, ''); // the shared header's own 701 to 1,100 px block (C240) is left out too: it now covers what C235's header rules first did
+        await c.ctx.route('**/one-look.css*', (r) => r.fulfill({ status: 200, contentType: 'text/css', body: olCss }));
         await page.reload(); await lReady(page);
         await lSeedLists(page, [{ name: NAME, charId: 'c1', items }]);
         await page.waitForSelector('.list-card');
@@ -12191,6 +12260,704 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       record('C237', 'Lists, review round 3 (R3-2; real data, 1,440 px, two pages of one save, one held stale): plus once in each stale tab saves 5 from 3 and minus once in each saves 1; Undo in the second tab goes back one step from its own write, never to the start; after Undo 4 to 3 a stale tab\'s plus saves 4; a stale duplicate Mark done, Trade instead, recipe choice and Remove list is refused with the "changed on another device or in another tab since" note, offers no Undo and leaves the first tab\'s change saved after a reload; two simultaneous plus clicks save 5, ten times; (review round 4, R4-2) a refused plus in a stale tab whose re-read then fails shows the "Not saved on this device" note (one failing read: the box shows the saved 4, no Undo, 4 after a reload; every read failing: the page says the data could not be reloaded) and a second plus queued behind it is not lost silently; each is seen failing on a copy with the old code put back',
         Object.values(ck).every(Boolean), { ck, seen, errors: errs });
       void server;
+    });
+
+    // ── C238 and C239 (the Atelier move, T5: A1 and the focus rule on the hosted site; real mouse and keys; 1,440 and 360 px; the page's own atelier/ copy) The Atelier takes what is typed at once (the `input` event writes the state, the form is not rebuilt while typing), and no redraw takes a typed field's focus, caret or text.
+    //    C238 (A1): Craftsmanship, Control and CP typed in a row (a real click then real keys, no wait), then ONE click on Solve: the three fields keep their text, the state and the solve's request carry all three. C239 (the focus rule): while "48" is typed in Control (a) a save from another page arrives (the way AT-F2 does it: the one save is written, the other-page message sent) and (b) a solve finishes: in both the field keeps the focus, the caret (the next key lands after the text) and the text, and the next Solve uses the typed value.
+    //    Each part is seen failing on a broken copy: the page's own built script served through a route with the old behaviour put back (the value taken on `change` and the whole form rebuilt without keepFocus; keepFocus left out; the finishing solve rebuilding the whole form). ──
+    const atelierTyped = (() => {
+      const BROKEN = {
+        a1: [['if (numField(el)) applyTyped(el);', 'if (false) applyTyped(el);'], ['if (cf) { if (!S.invalid[cf.key]) persist(); }', 'if (cf) { var r_ = readNumber(el, cf.lo, cf.hi); if (!r_.msg) { cf.set(r_.v); S.result = null; } persist(); drawCrafter(); renderRotation(); }']],
+        save: [['function keepFocus(pane, render) {', 'function keepFocus(pane, render) { render(); return;']],
+        solve: [[/(guideEst: null, escalation: null[^\n]*\n\s*)refreshCrafter\(\);/, '$1drawCrafter();']],
+        stale: [['if (reqSig() !== sig0) markStale();', '']], // R1: the shared reload does not mark the result or the solve out of date
+        untouched: [['!(reloading && !pending[sel])', 'true']], // S2: a focused field with no edit is treated as edited (its text is kept over the incoming value)
+      };
+      const open = async (width, broken, seen) => {
+        const c = await context({ serviceWorkers: 'block', viewport: { width, height: 900 } });
+        if (broken) {
+          const patch = async (r) => {
+            const resp = await r.fetch(); let body = await resp.text(), hit = 0;
+            for (const [from, to] of BROKEN[broken]) { const b2 = typeof from === 'string' ? body.replace(from, () => to) : body.replace(from, to); if (b2 !== body) hit++; body = b2; }
+            seen['patched_' + broken] = Math.max(seen['patched_' + broken] || 0, hit);
+            await r.fulfill({ response: resp, body });
+          };
+          await c.ctx.route('**/atelier/', patch); await c.ctx.route('**/atelier/index.html', patch);
+        }
+        const page = await c.ctx.newPage();
+        await page.goto(ROOT5 + 'atelier/');
+        await page.waitForFunction(() => window.__atelier && !document.getElementById('boot'), null, { timeout: 60000 });
+        return Object.assign(c, { page });
+      };
+      const typeInto = async (page, sel, text) => { await page.click(sel); await page.keyboard.press('Control+A'); await page.keyboard.type(text, { delay: 15 }); };
+      const solvedWait = (page) => page.waitForFunction(() => window.__atelier.S.result && !window.__atelier.S.solving, null, { timeout: 300000 });
+      const smallCustom = async (page) => { await page.evaluate(() => { Object.assign(window.__atelier.S.custom, { maxProgress: 3000, maxQuality: 6000 }); }); await page.click('[data-act=mode][data-v=custom]'); const tab = page.locator('.tabs button[data-pane=crafter]'); if (await tab.isVisible()) await tab.click(); };
+      const fieldNow = (page, k) => page.evaluate((s) => { const e = document.querySelector('[data-stat=' + s + ']'); return { v: e.value, on: document.activeElement === e }; }, k);
+      const a1 = async (width, broken, seen) => {
+        const c = await open(width, broken, seen); const page = c.page;
+        await smallCustom(page);
+        await typeInto(page, '[data-stat=craftsmanship]', '5000'); await typeInto(page, '[data-stat=control]', '4900'); await typeInto(page, '[data-stat=cp]', '650');
+        const typed = await page.evaluate(() => ({ s: window.__atelier.S.stats[0], f: ['craftsmanship', 'control', 'cp'].map((k) => document.querySelector('[data-stat=' + k + ']').value) }));
+        await page.click('[data-act=solve]');
+        await page.waitForFunction(() => window.__atelier.S.solving || window.__atelier.S.result, null, { timeout: 10000 }).catch(() => {});
+        await solvedWait(page).catch(() => {});
+        const after = await page.evaluate(() => { const r = window.__atelier.S.result, q = r && r.req && r.req.stats; return { req: q ? [q.craftsmanship, q.control, q.cp] : null, f: ['craftsmanship', 'control', 'cp'].map((k) => document.querySelector('[data-stat=' + k + ']').value) }; });
+        const out = { fields: typed.f, state: [typed.s.craftsmanship, typed.s.control, typed.s.cp], req: after.req, fieldsAfter: after.f, errors: real(c.errors) };
+        await c.ctx.close(); return out;
+      };
+      const a1Ok = (o) => o.fields.join() === '5000,4900,650' && o.state.join() === '5000,4900,650' && o.req && o.req.join() === '5000,4900,650' && o.fieldsAfter.join() === '5000,4900,650' && o.errors.length === 0;
+      const savePart = async (broken, seen) => {
+        const c = await open(1440, broken, seen), page = c.page;
+        await typeInto(page, '[data-stat=control]', '48');
+        await page.waitForFunction(() => window.__atelier.SH.ready && !window.__atelier.SH.timer && window.__atelier.SH.section.chars !== undefined, null, { timeout: 10000 });
+        await page.evaluate(async () => { const A = window.__atelier, sec = JSON.parse(JSON.stringify(A.SH.section)); sec.prefs.guideMs = 321; await window.CC.writeSection('atelier', sec, { rev: A.SH.rev, base: A.SH.base }); new BroadcastChannel('eveniunt-command-center').postMessage({ page: 'another-page', rev: 'x' }); });
+        await page.waitForFunction(() => window.__atelier.S.guideMs === 321, null, { timeout: 10000 }).catch(() => {});
+        await page.waitForTimeout(300);
+        const now = await fieldNow(page, 'control');
+        await page.keyboard.type('0');
+        const out = { now, afterKey: await page.inputValue('[data-stat=control]'), state: await page.evaluate(() => window.__atelier.S.stats[0].control) };
+        await smallCustom(page).catch(() => {}); await page.click('[data-act=solve]').catch(() => {}); await solvedWait(page).catch(() => {});
+        out.req = await page.evaluate(() => { const r = window.__atelier.S.result; return r && r.req && r.req.stats.control; });
+        out.errors = real(c.errors); await c.ctx.close(); return out;
+      };
+      const solvePart = async (broken, seen) => {
+        const c = await open(1440, broken, seen), page = c.page;
+        await page.click('[data-act=job][data-v="7"]');
+        for (const [k, v] of Object.entries({ craftsmanship: 4900, control: 4800, cp: 620, level: 100 })) { await page.fill('[data-stat=' + k + ']', String(v)); await page.dispatchEvent('[data-stat=' + k + ']', 'change'); }
+        if (await page.isChecked('#activejob')) await page.uncheck('#activejob');
+        await page.fill('#q', 'Rarefied Tacos de Carne Asada'); await page.waitForSelector('[data-act=recipe][data-v="35829"]'); await page.click('[data-act=recipe][data-v="35829"]');
+        await page.evaluate(() => { window.__atelier.S.savedCfg.loadFromSaved = false; });
+        await page.click('[data-act=solve]');
+        await typeInto(page, '[data-stat=control]', '49');
+        const running = await page.evaluate(() => !!window.__atelier.S.solving);
+        await page.waitForFunction(() => !window.__atelier.S.solving, null, { timeout: 300000 });
+        const now = await fieldNow(page, 'control');
+        await page.keyboard.type('0');
+        const out = { running, now, afterKey: await page.inputValue('[data-stat=control]') };
+        await page.click('[data-act=solve]'); await solvedWait(page);
+        out.req = await page.evaluate(() => window.__atelier.S.result.req.stats.control);
+        out.errors = real(c.errors); await c.ctx.close(); return out;
+      };
+      // R1 and R3: a second page of the same save writes; the first page reloads the shared section
+      const secondPage = async (c) => {
+        const p2 = await c.ctx.newPage();
+        await p2.goto(ROOT5 + 'atelier/');
+        await p2.waitForFunction(() => window.__atelier && !document.getElementById('boot'), null, { timeout: 60000 });
+        return p2;
+      };
+      const writeOther = async (p2, mutate, arg) => {
+        const rev = await p2.evaluate(async ([m, a]) => {
+          const r = await window.CC.read(), doc = window.CC.checkDoc(r.raw), sec = JSON.parse(JSON.stringify(doc.modules.atelier));
+          if (m === 'cp') { const prof = sec.unassigned || sec.chars[Object.keys(sec.chars)[0]], j = 'j' + a.job; prof.stats = prof.stats || {}; prof.stats[j] = Object.assign({}, prof.stats[j], { cp: a.cp }); }
+          else sec.prefs.macro = Object.assign({}, sec.prefs.macro, a);
+          const w = await window.CC.writeSection('atelier', sec, { rev: r.rev, base: doc.modules.atelier });
+          return w.rev;
+        }, [mutate, arg]);
+        return rev;
+      };
+      const otherPage = async (c, mutate, arg) => { const p2 = await secondPage(c); return { p2, rev: await writeOther(p2, mutate, arg) }; };
+      const staleView = (page) => page.evaluate(() => { const r = window.__atelier.S.result, pane = document.getElementById('pane-rotation'); return { stale: !!(r && r.stale), text: pane ? pane.innerText : '', copy: pane ? pane.querySelectorAll('.copy').length : 0, cp: window.__atelier.S.stats[window.__atelier.S.job].cp, reqCp: r && r.req && r.req.stats && r.req.stats.cp }; });
+      const r1Done = async (broken, seen) => {
+        const c = await open(1440, broken, seen), page = c.page;
+        await smallCustom(page); await page.click('[data-act=solve]'); await solvedWait(page);
+        await page.waitForFunction(() => window.__atelier.SH.ready && !window.__atelier.SH.timer, null, { timeout: 10000 });
+        const job = await page.evaluate(() => window.__atelier.S.job), before = await staleView(page);
+        const o = await otherPage(c, 'cp', { job, cp: 100 });
+        await page.waitForFunction((rev) => window.__atelier.SH.rev === rev, o.rev, { timeout: 10000 }).catch(() => {});
+        await page.waitForTimeout(400);
+        const out = { before, after: await staleView(page), errors: real(c.errors) };
+        await c.ctx.close(); return out;
+      };
+      const r1Ok = (o) => o.before.stale === false && o.before.cp !== 100 && o.after.cp === 100 && o.after.stale === true && /out of date/i.test(o.after.text) && /CP/.test(o.after.text) && o.after.copy > 0 && o.errors.length === 0;
+      const r1Flight = async (broken, seen) => {
+        const c = await open(1440, broken, seen), page = c.page;
+        await page.click('[data-act=job][data-v="7"]');
+        for (const [k, v] of Object.entries({ craftsmanship: 4900, control: 4800, cp: 620, level: 100 })) { await page.fill('[data-stat=' + k + ']', String(v)); await page.dispatchEvent('[data-stat=' + k + ']', 'change'); }
+        if (await page.isChecked('#activejob')) await page.uncheck('#activejob');
+        await page.fill('#q', 'Rarefied Tacos de Carne Asada'); await page.waitForSelector('[data-act=recipe][data-v="35829"]'); await page.click('[data-act=recipe][data-v="35829"]');
+        await page.evaluate(() => { window.__atelier.S.savedCfg.loadFromSaved = false; });
+        await page.waitForFunction(() => window.__atelier.SH.ready && !window.__atelier.SH.timer, null, { timeout: 10000 });
+        await page.click('[data-act=solve]');
+        const running = await page.evaluate(() => !!window.__atelier.S.solving);
+        const o = await otherPage(c, 'cp', { job: 7, cp: 100 });
+        await page.waitForFunction((rev) => window.__atelier.SH.rev === rev, o.rev, { timeout: 10000 }).catch(() => {});
+        await page.waitForTimeout(300);
+        const flag = await page.evaluate(() => !!(window.__atelier.S.solving && window.__atelier.S.solving.changed));
+        await page.waitForFunction(() => !window.__atelier.S.solving, null, { timeout: 300000 });
+        const out = { running, flag, after: await staleView(page), errors: real(c.errors) };
+        await c.ctx.close(); return out;
+      };
+      const r1FlightOk = (o) => o.running === true && o.flag === true && o.after.stale === true && o.after.reqCp === 620 && o.after.cp === 100 && /out of date/i.test(o.after.text) && o.errors.length === 0;
+      const r3 = async (broken, seen) => { // (c) an untouched focused intro takes the remote "/echo REMOTE"
+        const c = await open(1440, broken, seen), page = c.page;
+        await smallCustom(page); await page.click('[data-act=solve]'); await solvedWait(page);
+        await page.click('[data-act=macro-opts]');
+        await page.check('[data-macro=introEnabled]'); await page.uncheck('[data-macro=defaultIntro]');
+        await typeInto(page, '[data-macro=customIntroFormat]', '/echo LOCAL');
+        await page.waitForFunction(() => window.__atelier.SH.ready && !window.__atelier.SH.timer, null, { timeout: 10000 });
+        await page.click('[data-macro=customIntroFormat]'); // focused again, nothing typed since the save
+        const o = await otherPage(c, 'macro', { customIntroFormat: '/echo REMOTE' });
+        await page.waitForFunction((rev) => window.__atelier.SH.rev === rev, o.rev, { timeout: 10000 }).catch(() => {});
+        await page.waitForTimeout(600);
+        const now = await page.evaluate(() => { const e = document.activeElement; return { on: !!(e && e.dataset && e.dataset.macro === 'customIntroFormat'), field: e && e.value, state: window.__atelier.S.macro.customIntroFormat, card: (document.querySelector('#mc0') || {}).textContent }; });
+        await page.waitForFunction(() => window.__atelier.SH.ready && !window.__atelier.SH.timer, null, { timeout: 10000 }).catch(() => {});
+        now.saved = await page.evaluate(async () => { const r = await window.CC.read(); return window.CC.checkDoc(r.raw).modules.atelier.prefs.macro.customIntroFormat; });
+        now.errors = real(c.errors); await c.ctx.close(); return now;
+      };
+      const r3Ok = (o) => o.on && o.field === '/echo REMOTE' && o.state === '/echo REMOTE' && /^\/echo REMOTE/.test(o.card || '') && o.saved === '/echo REMOTE' && o.errors.length === 0;
+      // S2: (a) a focused CP with no edit, (b) CP typed and not yet saved, (d) a reload that leaves the solve inputs as solved
+      const s2 = async (kind, broken, seen) => {
+        const c = await open(1440, broken, seen), page = c.page;
+        await smallCustom(page); await page.click('[data-act=solve]'); await solvedWait(page);
+        await page.waitForFunction(() => window.__atelier.SH.ready && !window.__atelier.SH.timer, null, { timeout: 10000 });
+        const job = await page.evaluate(() => window.__atelier.S.job), solvedCp = await page.evaluate(() => window.__atelier.S.result.req.stats.cp);
+        await page.evaluate(() => { const w = window.CC.transact; window.__writes = 0; window.CC.transact = function () { window.__writes++; return w.apply(this, arguments); }; }); // every write goes through CC.transact (the old script's writeSection too)
+        const p2 = await secondPage(c); let rev;
+        if (kind === 'match') { rev = await writeOther(p2, 'macro', { customIntroFormat: '/echo OTHER' }); }
+        else if (kind === 'untouched') { await page.click('[data-stat=cp]'); await p2.fill('[data-stat=cp]', '100'); await p2.dispatchEvent('[data-stat=cp]', 'change'); await p2.waitForFunction(() => window.__atelier.SH.ready && !window.__atelier.SH.timer && window.__atelier.S.stats[window.__atelier.S.job].cp === 100, null, { timeout: 10000 }); rev = await p2.evaluate(() => window.__atelier.SH.rev); }
+        else { await typeInto(page, '[data-stat=cp]', '650'); rev = await writeOther(p2, 'cp', { job, cp: 100 }); }
+        await page.waitForFunction((r) => window.__atelier.SH.rev === r || window.__atelier.SH.rev > r, rev, { timeout: 10000 }).catch(() => {});
+        await page.waitForTimeout(900);
+        await page.waitForFunction(() => !window.__atelier.SH.timer, null, { timeout: 10000 }).catch(() => {});
+        const now = await page.evaluate(async () => { const e = document.activeElement, r = window.__atelier.S.result, A = window.__atelier, st = A.S.stats[A.S.job]; const d = window.CC.checkDoc((await window.CC.read()).raw).modules.atelier, p = d.unassigned || d.chars[Object.keys(d.chars)[0]];
+          return { field: document.querySelector('[data-stat=cp]').value, on: e === document.querySelector('[data-stat=cp]'), state: st.cp, stale: !!(r && r.stale), writes: window.__writes, stored: p.stats['j' + A.S.job].cp }; });
+        if (kind === 'edit') await p2.waitForFunction(() => document.querySelector('[data-stat=cp]').value === '650', null, { timeout: 8000 }).catch(() => {});
+        const view = await staleView(p2); now.page2 = view.cp; now.page2Field = await p2.inputValue('[data-stat=cp]'); now.solvedCp = solvedCp;
+        if (kind === 'edit') { await page.reload(); await page.waitForFunction(() => window.__atelier && !document.getElementById('boot'), null, { timeout: 60000 }); now.reloaded = await page.inputValue('[data-stat=cp]'); }
+        now.errors = real(c.errors); await c.ctx.close(); return now;
+      };
+      const s2aOk = (o) => o.field === '100' && o.state === 100 && o.page2 === 100 && o.page2Field === '100' && o.stored === 100 && o.writes === 0 && o.on === true && o.stale === true && o.solvedCp !== 100 && o.errors.length === 0;
+      const s2bOk = (o) => o.field === '650' && o.state === 650 && o.stored === 650 && o.page2 === 650 && o.page2Field === '650' && o.reloaded === '650' && o.on === true && o.errors.length === 0; // shown, stored, shown by the other page and shown after a reload: all the typed 650
+      const s2dOk = (o) => o.stale === false && o.errors.length === 0;
+      return { open, secondPage, typeInto, solvedWait, smallCustom, staleView, a1, a1Ok, savePart, solvePart, r1Done, r1Ok, r1Flight, r1FlightOk, r3, r3Ok, s2, s2aOk, s2bOk, s2dOk };
+    })();
+    await guard('C238', async () => {
+      const server = await start(PORT5), seen = {}, ck = {};
+      for (const w of [1440, 360]) {
+        const ok = await atelierTyped.a1(w, null, seen), bad = await atelierTyped.a1(w, 'a1', seen); seen['w' + w] = { ok, bad };
+        ck['typedAll' + w] = atelierTyped.a1Ok(ok);
+        ck['typedAll' + w + 'SeenFailing'] = !atelierTyped.a1Ok(bad);
+      }
+      ck.patched = seen.patched_a1 >= 2;
+      record('C238', 'Atelier, A1 on the hosted site (real clicks and keys, 1,440 and 360 px): Craftsmanship, Control and CP typed in a row with no wait, then one click on Solve: the three fields keep their text, the state and the solve\'s request carry 5000, 4900 and 650; seen failing on the page\'s own script with the old behaviour put back (the value taken on change and the whole form rebuilt)',
+        Object.values(ck).every(Boolean), { ck, seen });
+      void server;
+    });
+    await guard('C239', async () => {
+      const server = await start(PORT5), seen = {}, ck = {};
+      const s1 = await atelierTyped.savePart(null, seen), s2 = await atelierTyped.savePart('save', seen); seen.save = [s1, s2];
+      const okS = (o) => o.now.v === '48' && o.now.on === true && o.afterKey === '480' && o.state === 480 && o.req === 480 && o.errors.length === 0;
+      ck.saveArrivesKeepsField = okS(s1); ck.saveArrivesSeenFailing = !okS(s2);
+      const v1 = await atelierTyped.solvePart(null, seen), v2 = await atelierTyped.solvePart('solve', seen); seen.solve = [v1, v2];
+      const okV = (o) => o.running === true && o.now.v === '49' && o.now.on === true && o.afterKey === '490' && o.req === 490 && o.errors.length === 0;
+      ck.solveEndsKeepsField = okV(v1); ck.solveEndsSeenFailing = !okV(v2);
+      const d1 = await atelierTyped.r1Done(null, seen), d2 = await atelierTyped.r1Done('stale', seen); seen.r1Done = [d1, d2];
+      ck.otherPageCpMarksResultStale = atelierTyped.r1Ok(d1); ck.otherPageCpSeenFailing = !atelierTyped.r1Ok(d2);
+      const f1 = await atelierTyped.r1Flight(null, seen), f2 = await atelierTyped.r1Flight('stale', seen); seen.r1Flight = [f1, f2];
+      ck.otherPageCpDuringSolveStale = atelierTyped.r1FlightOk(f1); ck.otherPageCpDuringSolveSeenFailing = !atelierTyped.r1FlightOk(f2);
+      const m1 = await atelierTyped.r3(null, seen), m2 = await atelierTyped.r3('untouched', seen); seen.r3 = [m1, m2];
+      ck.untouchedMacroOptionTakesRemote = atelierTyped.r3Ok(m1); ck.untouchedMacroOptionSeenFailing = !atelierTyped.r3Ok(m2);
+      const u1 = await atelierTyped.s2('untouched', null, seen), u2 = await atelierTyped.s2('untouched', 'untouched', seen); seen.s2a = [u1, u2];
+      ck.untouchedCpTakesRemote = atelierTyped.s2aOk(u1); ck.untouchedCpSeenFailing = !atelierTyped.s2aOk(u2);
+      const e1 = await atelierTyped.s2('edit', null, seen); seen.s2b = e1;
+      ck.typedCpKept = atelierTyped.s2bOk(e1);
+      const q1 = await atelierTyped.s2('match', null, seen); seen.s2d = q1;
+      ck.matchingReloadNotStale = atelierTyped.s2dOk(q1);
+      ck.patched = seen.patched_save >= 1 && seen.patched_solve >= 1 && seen.patched_stale >= 1 && seen.patched_untouched >= 1;
+      record('C239', 'Atelier, the focus rule on the hosted site (1,440 px): while "48" is typed in Control a save from another page arrives, and while "49" is typed a solve finishes: in both the field keeps its focus and its text, the next key lands after the text, and the next Solve uses the typed value; each seen failing on the page\'s own script with the old behaviour put back (keepFocus left out; the finishing solve rebuilding the whole form); and with two pages of one save: another page saving CP 100 marks a shown result, and a solve under way, out of date (CP named, macro still copyable), and (review round 2, S2) a focused field with no edit takes the other page\'s value and writes nothing back (CP 100 in both pages and the save, the result out of date; an intro focused but untouched takes "/echo REMOTE" in the field, state and copied macro), CP typed here and not yet saved (650) stays and is the next save, and a reload that leaves the solve inputs as solved does not mark the result out of date; the untouched cases are seen failing with the old behaviour put back',
+        Object.values(ck).every(Boolean), { ck, seen });
+      void server;
+    });
+
+    // ── C244 (the Atelier move, review findings T1 and T2; docs/atelier-save-model-spec.md, W3) Two pages of one save (hosted page, and the standalone file opened from disk), each shown failing on the code of 6533675.
+    //    T1: CP 500 on page A and Control 4000 on page B typed together, ten times, for the stats not yet given to a character and for a character's profile: both values are in the save and on both pages every time.
+    //    T2: A's first write is held at the save boundary (CC.transact wrapped in the page), then 650 is typed in A, B saves CP 100, A still shows 650; 700 is typed and the held write released: the shown, saved and reloaded
+    //    values are all 700, and A's field, state, solve request and copied macro agree with B's.
+    //    Merged-in: B's change (no message sent) merged in by A's write reaches A's screen and marks A's shown result out of date, CP named.
+    //    U1 and W1 (spec 2a): a pending edit to the unassigned stats while another page gives them away is never given to an inferred character: the store holds a whole unassigned profile (this page's last view plus its edit), the other characters keep their own values, and this page shows the question again straight away, also after "Not now"; the answer given in it reaches the chosen character, on both pages and after a reload.
+    //    U2: the real Copy button of the first macro card on both pages; the text captured from navigator.clipboard.writeText equals #mc0 and CP is 700 in the request. Seen failing with ATELIER_BREAK_COPY=1 (a page-side wrapper copying different text): macroAgrees false on both pages.
+    //    Seen failing: ATELIER_OLD_HOSTED=<the hosted page of 6533675> and ATELIER_OLD_STANDALONE=<the standalone file of 6533675> route the old script into these same checks (git show 6533675:crafting/atelier/site/index.html and .../dist/eveniunt-atelier.html). ──
+    const atelierTwo = (() => {
+      const T = atelierTyped, standalone = 'file://' + path.join(ATELIER_SRC, 'dist', 'eveniunt-atelier.html');
+      const ready = (p) => p.waitForFunction(() => window.__atelier && !document.getElementById('boot') && window.__atelier.SH.ready && !window.__atelier.SH.timer && !window.__atelier.SH.flight, null, { timeout: 60000 });
+      const openPair = async (kind, withChar) => {
+        const c = await context({ serviceWorkers: 'block', viewport: { width: 1440, height: 900 } });
+        const url = kind === 'hosted' ? ROOT5 + 'atelier/' : standalone, old = process.env[kind === 'hosted' ? 'ATELIER_OLD_HOSTED' : 'ATELIER_OLD_STANDALONE'];
+        if (kind === 'standalone') await c.ctx.route(/^file:/, (r) => r.continue());
+        if (old) {
+          const body = fs.readFileSync(old, 'utf8');
+          if (kind === 'hosted') { const f = async (r) => { const resp = await r.fetch(); await r.fulfill({ response: resp, body }); }; await c.ctx.route('**/atelier/', f); await c.ctx.route('**/atelier/index.html', f); }
+          else await c.ctx.route(url, (r) => r.fulfill({ status: 200, contentType: 'text/html', body }));
+        }
+        const a = await c.ctx.newPage(); await a.goto(url); await a.waitForFunction(() => window.__atelier && !document.getElementById('boot'), null, { timeout: 60000 });
+        if (withChar) { await ready(a); await a.evaluate(() => window.CC.transact((raw) => { const d = raw ? window.CC.checkDoc(raw) : window.CC.emptyDoc(); d.chars = [{ id: 'c1', name: 'Brio', lodestone: null, cls: null, gc: null }]; if (d.modules.atelier) d.modules.atelier.unassigned = null; d.updated = Date.now(); return d; })); await a.reload(); await a.waitForFunction(() => window.__atelier && !document.getElementById('boot'), null, { timeout: 60000 }); }
+        const b = await c.ctx.newPage(); await b.goto(url); await b.waitForFunction(() => window.__atelier && !document.getElementById('boot'), null, { timeout: 60000 });
+        await ready(a); await ready(b);
+        return { c, a, b, kind };
+      };
+      const stored = (p) => p.evaluate(async () => { const d = window.CC.checkDoc((await window.CC.read()).raw).modules.atelier, A = window.__atelier, k = A.SH.chars.length ? A.SH.chars[0].id : null, pr = d && (k ? d.chars[k] : d.unassigned), r = pr && pr.stats['j' + A.S.job]; return r ? { cp: r.cp, control: r.control } : null; });
+      const shown = (p) => p.evaluate(() => { const A = window.__atelier, st = A.S.stats[A.S.job]; return { cp: document.querySelector('[data-stat=cp]').value, control: document.querySelector('[data-stat=control]').value, scp: st.cp, sctl: st.control, idle: !A.SH.timer && !A.SH.flight }; });
+      const poll = async (p, f, ms) => { let last; for (let t = 0; t < (ms || 12000) / 150; t++) { last = await f(); if (last && last.ok) return last; await p.waitForTimeout(150); } return last || { ok: false }; };
+      const t1 = async (kind, withChar) => {
+        const { c, a, b } = await openPair(kind, withChar); let pass = 0; const fails = [];
+        for (let i = 0; i < 10; i++) {
+          const cp = 500 + i * 7, ctl = 4000 + i * 11;
+          await Promise.all([a.fill('[data-stat=cp]', String(cp)), (async () => { await b.waitForTimeout((i * 23) % 70); await b.fill('[data-stat=control]', String(ctl)); })()]);
+          const snap = async () => { const s = await stored(a), x = await shown(a), y = await shown(b); return { ok: !!s && s.cp === cp && s.control === ctl && [x, y].every((v) => v.cp === String(cp) && v.control === String(ctl) && v.scp === cp && v.sctl === ctl && v.idle), s, x, y }; };
+          let r = await poll(a, snap, 9000);
+          if (r.ok) { await a.waitForTimeout(350); r = await snap(); }
+          if (r.ok) pass++; else if (fails.length < 2) fails.push({ i, want: [cp, ctl], got: r });
+        }
+        const errors = real(c.errors); await c.ctx.close().catch(() => {}); void errors;
+        return { pass, fails, errors: errors.slice(0, 3) };
+      };
+      const t2 = async (kind) => {
+        const { c, a, b } = await openPair(kind, false), o = {};
+        for (const p of [a, b]) { await T.smallCustom(p); await p.click('[data-act=solve]'); await T.solvedWait(p); }
+        await ready(a); await ready(b);
+        await a.evaluate(() => { const orig = window.CC.transact; window.__holdOn = true; window.__held = null; window.CC.transact = function () { if (window.__holdOn) { window.__holdOn = false; const args = arguments, self = this; return new Promise((res, rej) => { window.__held = { release: () => { orig.apply(self, args).then(res, rej); } }; }); } return orig.apply(this, arguments); }; });
+        await a.fill('[data-stat=cp]', '600');
+        o.held = !!(await poll(a, async () => ({ ok: await a.evaluate(() => !!window.__held) }), 6000)).ok;
+        await a.fill('[data-stat=cp]', '650');
+        await b.fill('[data-stat=cp]', '100');
+        o.bSaved = !!(await poll(b, async () => { const s = await stored(b); return { ok: !!s && s.cp === 100 }; }, 8000)).ok;
+        await a.waitForTimeout(900);
+        o.still = await shown(a);
+        await a.fill('[data-stat=cp]', '700');
+        await a.evaluate(() => window.__held && window.__held.release());
+        o.end = await poll(a, async () => { const s = await stored(a), x = await shown(a), y = await shown(b); return { ok: !!s && s.cp === 700 && x.cp === '700' && x.scp === 700 && y.cp === '700' && y.scp === 700 && x.idle, s, x, y }; }, 12000);
+        for (const [k, p] of [['a', a], ['b', b]]) { await p.evaluate(() => { window.__atelier.S.result = null; }); await p.click('[data-act=solve]'); await T.solvedWait(p); o['req' + k] = await p.evaluate(() => ({ cp: window.__atelier.S.result.req.stats.cp, mc: (document.querySelector('#mc0') || {}).textContent || '' }));
+          // U2: the real Copy button of the first macro card (both pages deliver through navigator.clipboard.writeText); the wrapper records the text and still calls the original
+          await p.evaluate((brk) => { window.__copied = null; const cb = navigator.clipboard, orig = cb.writeText.bind(cb); cb.writeText = function (t) { window.__copied = brk ? t + ' (broken)' : t; return orig(t); }; }, !!process.env.ATELIER_BREAK_COPY);
+          await p.click('[data-act=copy-macro][data-i="0"]'); await poll(p, async () => ({ ok: await p.evaluate(() => window.__copied !== null) }), 4000);
+          o['req' + k].copied = await p.evaluate(() => window.__copied); }
+        await a.reload(); await a.waitForFunction(() => window.__atelier && !document.getElementById('boot'), null, { timeout: 60000 }); o.reloaded = (await shown(a)).cp;
+        o.errors = real(c.errors).slice(0, 3); await c.ctx.close().catch(() => {}); return o;
+      };
+      const t2Ok = (o) => ({ held: o.held, bSaved: o.bSaved, aKeeps650: o.still.cp === '650' && o.still.scp === 650, endAllSeven: !!(o.end && o.end.ok), savedSeven: !!(o.end && o.end.s && o.end.s.cp === 700), requestSeven: o.reqa.cp === 700 && o.reqb.cp === 700, macroAgrees: o.reqa.cp === 700 && o.reqb.cp === 700 && o.reqa.mc.length > 0 && o.reqa.mc === o.reqb.mc && o.reqa.copied === o.reqa.mc && o.reqb.copied === o.reqb.mc, reloadedSeven: o.reloaded === '700', noErrors: o.errors.length === 0 });
+      const merged = async () => {
+        const { c, a, b } = await openPair('hosted', false), o = {};
+        await T.smallCustom(a); await a.click('[data-act=solve]'); await T.solvedWait(a); await ready(a);
+        await a.evaluate(() => { const orig = window.CC.transact; window.__holdOn = true; window.__held = null; window.CC.transact = function () { if (window.__holdOn) { window.__holdOn = false; const args = arguments, self = this; return new Promise((res, rej) => { window.__held = { release: () => { orig.apply(self, args).then(res, rej); } }; }); } return orig.apply(this, arguments); }; });
+        await a.fill('[data-stat=control]', '4000');
+        o.held = !!(await poll(a, async () => ({ ok: await a.evaluate(() => !!window.__held) }), 6000)).ok;
+        await b.evaluate(() => { BroadcastChannel.prototype.postMessage = function () {}; }); // B tells no page: A can only learn of CP 100 through its own write
+        await b.fill('[data-stat=cp]', '100');
+        o.bSaved = !!(await poll(b, async () => { const s = await stored(b); return { ok: !!s && s.cp === 100 }; }, 8000)).ok;
+        await a.evaluate(() => window.__held && window.__held.release());
+        o.end = await poll(a, async () => { const v = await T.staleView(a), s = await stored(a); return { ok: v.cp === 100 && !!s && s.cp === 100 && s.control === 4000 && v.stale === true, v: { cp: v.cp, stale: v.stale, text: v.text.slice(0, 120) }, s }; }, 12000);
+        o.text = await a.evaluate(() => (document.getElementById('pane-rotation') || {}).innerText || ''); o.copy = await a.evaluate(() => document.querySelectorAll('#pane-rotation .copy').length);
+        o.errors = real(c.errors).slice(0, 3); await c.ctx.close().catch(() => {}); return o;
+      };
+      const mergedOk = (o) => ({ held: o.held, bSaved: o.bSaved, screenAndSaveHaveCp100AndControl4000: !!(o.end && o.end.ok), staleNamesCp: /out of date/i.test(o.text) && /CP/.test(o.text), macroStillCopyable: o.copy > 0, noErrors: o.errors.length === 0 });
+      // U1/W1 (review findings; spec 2a): both pages show the unassigned stats; B types CP 620, a character is added, B reloads and gives the stats to it through the real dialog; A's edit CP 500 then reaches the store as a whole unassigned profile, A asks again, and A's answer c1 gives c1 CP 500.
+      //    'hold': A's write is held at the save boundary and released after B's assignment. 'race': no hold; A's 300 ms save timer is stretched to 2.5 s in the page and B assigns right after A types, so the assignment reaches A as a reload while A's 300 ms save is pending.
+      //    'ambiguous': two characters appear elsewhere with no unassigned profile: no edit is lost, the unassigned profile comes back whole and A asks again.
+    //    'v1hold' and 'v1race' (V1): c1 and c2 both hold copies of the unassigned profile; in one transaction elsewhere the unassigned profile is given to c1 and c2's Control changed to 4000: the unassigned profile comes back whole at CP 500, c1 stays 620, c2 keeps Control 4000 and CP 620, A is not on c2 and asks again.
+    //    'x1hold' (X1): c1 and c2 hold copies of the unassigned profile; A types CP 500 with its write held; elsewhere one transaction gives the unassigned profile to c1, sets c1's Control to 4000 and unassigned to null: the unassigned profile comes back whole at CP 500 and A asks again; A answers c1 through the real button: c1 ends CP 500 AND Control 4000, unassigned null, A on c1, also after a reload of A (the answer merges onto c1, it does not copy the whole kept profile over it).
+    //    'x1later' (X1): the same, but A first clicks "Not now" and reloads; the question appears again and the answer c1 gives the same end state (the remembered profile came from this device's storage). Shown failing on the pages of 48485ec (ATELIER_OLD_HOSTED, ATELIER_OLD_STANDALONE): only the end state differs.
+    //    'w1hold' and 'w1race' (W1, the reviewer's case): c2's Control differs from the unassigned profile's; in one transaction elsewhere c1 becomes a copy of the unassigned profile, unassigned is null and c2 becomes an exact copy of it: still a whole unassigned profile at CP 500, c1 at 620, c2 at CP 620 with that Control, A not on c2, A's question shown.
+      const rawSec = (p) => p.evaluate(async () => { const d = window.CC.checkDoc((await window.CC.read()).raw).modules.atelier || {}, j = 'j' + window.__atelier.S.job, c1 = d.chars && d.chars.c1, un = d.unassigned; return { un: un ? { cp: un.stats[j] && un.stats[j].cp, jobs: Object.keys(un.stats || {}).length } : null, c1cp: c1 && c1.stats[j] ? c1.stats[j].cp : null, chars: Object.keys(d.chars || {}) }; });
+      const v1Raw = (p) => p.evaluate(async () => { const d = window.CC.checkDoc((await window.CC.read()).raw).modules.atelier || {}, j = 'j' + window.__atelier.S.job, g = (c) => (c && c.stats && c.stats[j]) || {}, un = d.unassigned; return { un: un ? { cp: g(un).cp, jobs: Object.keys(un.stats || {}).length } : null, c1cp: g(d.chars && d.chars.c1).cp, c2ctl: g(d.chars && d.chars.c2).control, c2cp: g(d.chars && d.chars.c2).cp, c1ctl: g(d.chars && d.chars.c1).control, c1cp2: g(d.chars && d.chars.c1).cp }; });
+      const u1 = async (kind, variant) => {
+        let a = null;
+        const askedAgain = async () => !!(await poll(a, async () => ({ ok: await a.locator('[data-d="own:c1"]').first().isVisible().catch(() => false) }), 6000)).ok;
+        const pair = await openPair(kind, false), { c, b } = pair, o = { variant }; a = pair.a;
+        o.jobs0 = (await rawSec(a)).un ? (await rawSec(a)).un.jobs : 0;
+        await b.fill('[data-stat=cp]', '620');
+        o.b620 = !!(await poll(b, async () => { const s = await stored(b); return { ok: !!s && s.cp === 620 }; }, 8000)).ok;
+        await poll(a, async () => ({ ok: (await shown(a)).cp === '620' }), 6000);
+        o.jobs0 = (await rawSec(a)).un ? (await rawSec(a)).un.jobs : 0;
+        const w1 = variant === 'w1hold' || variant === 'w1race', x1 = variant === 'x1hold' || variant === 'x1later', v1 = w1 || x1 || variant === 'v1hold' || variant === 'v1race';
+        if (v1) {
+          await b.evaluate((w) => { window.__w1 = w; }, w1);
+          await b.evaluate(async () => window.CC.transact((raw) => { const d = window.CC.checkDoc(raw), sec = d.modules.atelier; d.chars = ['c1', 'c2'].map((id) => ({ id, name: id, lodestone: null, cls: null, gc: null })); sec.chars = sec.chars || {}; ['c1', 'c2'].forEach((id) => { sec.chars[id] = JSON.parse(JSON.stringify(sec.unassigned)); }); if (window.__w1) { const j = 'j' + window.__atelier.S.job; window.__unCtl = sec.unassigned.stats[j].control; sec.chars.c2.stats[j].control = window.__unCtl + 800; } d.updated = Date.now(); return d; }));
+          if (w1) o.unCtl = await b.evaluate(() => window.__unCtl);
+          await b.reload(); await b.waitForFunction(() => window.__atelier && !document.getElementById('boot'), null, { timeout: 60000 }); await ready(b);
+          await poll(a, async () => ({ ok: (await a.evaluate(() => window.__atelier.SH.chars.length)) === 2 }), 8000);
+          await poll(a, async () => ({ ok: (await a.locator('[data-d=close]').count()) > 0 }), 3000); await a.locator('[data-d=close]').first().click().catch(() => {}); await poll(b, async () => ({ ok: (await b.locator('[data-d=close]').count()) > 0 }), 2000); await b.locator('[data-d=close]').first().click().catch(() => {});
+          o.aUnassigned = await a.evaluate(() => !window.__atelier.S.char); o.cp620 = (await shown(a)).cp === '620';
+        }
+        if (variant !== 'race' && variant !== 'v1race' && variant !== 'w1race') await a.evaluate(() => { const orig = window.CC.transact; window.__holdOn = true; window.__held = null; window.CC.transact = function () { if (window.__holdOn) { window.__holdOn = false; const args = arguments, self = this; return new Promise((res, rej) => { window.__held = { release: () => { orig.apply(self, args).then(res, rej); } }; }); } return orig.apply(this, arguments); }; });
+        const addChars = (ids) => b.evaluate(async (ids) => window.CC.transact((raw) => { const d = window.CC.checkDoc(raw), sec = d.modules.atelier; d.chars = ids.map((id) => ({ id, name: id, lodestone: null, cls: null, gc: null })); if (ids.length > 1) { sec.chars = sec.chars || {}; ids.forEach((id) => { sec.chars[id] = JSON.parse(JSON.stringify(sec.unassigned)); }); sec.unassigned = null; } d.updated = Date.now(); return d; }), ids);
+        if (v1) {
+          if (variant === 'v1race' || variant === 'w1race') await a.evaluate(() => { const o = window.setTimeout; window.setTimeout = (f, ms, ...r) => o(f, ms === 300 ? 2500 : ms, ...r); });
+          await a.fill('[data-stat=cp]', '500');
+          if (variant === 'v1hold' || variant === 'w1hold' || x1) o.held = !!(await poll(a, async () => ({ ok: await a.evaluate(() => !!window.__held) }), 6000)).ok;
+          await b.evaluate(async (w) => window.CC.transact((raw) => { const d = window.CC.checkDoc(raw), sec = d.modules.atelier, j = 'j' + window.__atelier.S.job, old = JSON.parse(JSON.stringify(sec.unassigned)); sec.chars.c1 = JSON.parse(JSON.stringify(old)); sec.unassigned = null; if (w === 'x1') { sec.chars.c1.stats[j].control = 4000; d.updated = Date.now(); return d; } if (w) sec.chars.c2 = JSON.parse(JSON.stringify(old)); else sec.chars.c2.stats[j].control = 4000; d.updated = Date.now(); return d; }), x1 ? 'x1' : w1);
+          if (variant === 'v1hold' || variant === 'w1hold' || x1) await a.evaluate(() => window.__held && window.__held.release());
+          const snapV = async () => { const r = await v1Raw(a), ch = await a.evaluate(() => window.__atelier.S.char); return { ok: !!r.un && r.un.cp === 500 && r.un.jobs === o.jobs0 && r.c1cp === 620 && (x1 ? r.c1ctl === 4000 : r.c2ctl === (w1 ? o.unCtl : 4000) && r.c2cp === 620) && !ch, r, ch }; };
+          o.end = await poll(a, snapV, 12000); await a.waitForTimeout(700); o.end = await snapV();
+          o.dialogA = await askedAgain();
+          if (x1) {
+            if (variant === 'x1later') {
+              await a.locator('.am-sheet-f [data-d=close]').first().click({ timeout: 4000 }).catch(() => {});
+              await a.reload(); await a.waitForFunction(() => window.__atelier && !document.getElementById('boot'), null, { timeout: 60000 }); await ready(a);
+              o.dialogLater = await askedAgain();
+            }
+            await a.locator('[data-d="own:c1"]').first().click({ timeout: 4000 }).catch(() => {});
+            const snapX = async () => { const r = await v1Raw(a), ch = await a.evaluate(() => window.__atelier.S.char); return { ok: r.un === null && r.c1cp2 === 500 && r.c1ctl === 4000 && ch === 'c1', r, ch }; };
+            o.x1End = await poll(a, snapX, 12000); await a.waitForTimeout(700); o.x1End = await snapX();
+            await a.reload(); await a.waitForFunction(() => window.__atelier && !document.getElementById('boot'), null, { timeout: 60000 }); await ready(a);
+            o.x1Reloaded = await snapX();
+          }
+        } else if (variant === 'ambiguous') {
+          await a.fill('[data-stat=cp]', '500');
+          o.held = !!(await poll(a, async () => ({ ok: await a.evaluate(() => !!window.__held) }), 6000)).ok;
+          await addChars(['c1', 'c2']);
+        } else {
+          await addChars(['c1']); await b.reload(); await b.waitForFunction(() => window.__atelier && !document.getElementById('boot'), null, { timeout: 60000 });
+          o.dialogB = !!(await poll(b, async () => ({ ok: (await b.locator('[data-d="own:c1"]').count()) > 0 }), 8000)).ok;
+          if (variant === 'hold') { await poll(a, async () => ({ ok: (await a.locator('[data-d=close]').count()) > 0 }), 6000); await a.locator('[data-d=close]').first().click().catch(() => {}); await a.fill('[data-stat=cp]', '500'); o.held = !!(await poll(a, async () => ({ ok: await a.evaluate(() => !!window.__held) }), 6000)).ok; }
+          else { // the dialog opened in A when B's character arrived: closed, so A can type
+            await poll(a, async () => ({ ok: (await a.locator('[data-d=close]').count()) > 0 }), 6000); await a.locator('[data-d=close]').first().click().catch(() => {});
+            await a.evaluate(() => { const o = window.setTimeout; window.setTimeout = (f, ms, ...r) => o(f, ms === 300 ? 2500 : ms, ...r); }); // A's 300 ms save waits 2.5 s, so B's assignment reaches A as a reload while A's edit is pending
+            await a.fill('[data-stat=cp]', '500');
+          }
+          await b.click('[data-d="own:c1"]'); // the real dialog
+        }
+        if (v1) { /* done above */ } else if (variant === 'hold' || variant === 'ambiguous') { await poll(b, async () => { const r = await rawSec(b); return { ok: variant === 'ambiguous' || r.un === null && r.c1cp === 620 }; }, 8000); await a.evaluate(() => window.__held && window.__held.release()); }
+        if (v1) { /* end read above */ } else if (variant === 'ambiguous') {
+          o.end = await poll(a, async () => { const r = await rawSec(a); return { ok: !!r.un && r.un.cp === 500 && r.un.jobs === o.jobs0 && r.chars.length === 2, r }; }, 12000);
+          await a.waitForTimeout(600); o.end = await poll(a, async () => { const r = await rawSec(a); return { ok: !!r.un && r.un.cp === 500 && r.un.jobs === o.jobs0 && r.chars.length === 2, r }; }, 4000);
+          o.dialogA = await askedAgain();
+        } else {
+          const whole = async () => { const r = await rawSec(a); return { ok: !!r.un && r.un.cp === 500 && r.un.jobs === o.jobs0 && r.c1cp === 620, r }; };
+          o.whole = await poll(a, whole, 12000); await a.waitForTimeout(700); o.whole = await whole();
+          o.dialogA = await askedAgain(); await a.locator('[data-d="own:c1"]').first().click({ timeout: 4000 }).catch(() => {}); // A answers through the real button
+          const snap = async () => { const r = await rawSec(a), x = await shown(a), y = await shown(b), ch = await Promise.all([a, b].map((p) => p.evaluate(() => window.__atelier.S.char))); return { ok: r.un === null && r.c1cp === 500 && [x, y].every((v) => v.cp === '500' && v.scp === 500) && ch[0] === 'c1' && ch[1] === 'c1', r, x, y, ch }; };
+          o.end = await poll(a, snap, 12000); await a.waitForTimeout(700); o.end = await snap();
+          await a.reload(); await a.waitForFunction(() => window.__atelier && !document.getElementById('boot'), null, { timeout: 60000 }); await ready(a);
+          o.reloaded = { shown: (await shown(a)).cp, char: await a.evaluate(() => window.__atelier.S.char), raw: await rawSec(a) };
+        }
+        o.errors = real(c.errors).slice(0, 3); await c.ctx.close().catch(() => {}); return o;
+      };
+      const u1Ok = (o) => o.variant === 'x1hold' || o.variant === 'x1later' ? { b620: o.b620, held: o.held, wholeUnassignedAt500c1At620c1Control4000: !!(o.end && o.end.ok), renewedDialogOnA: !!o.dialogA && (o.variant === 'x1hold' || !!o.dialogLater), answerGivesC1Cp500AndControl4000NoUnassigned: !!(o.x1End && o.x1End.ok), sameAfterReload: !!(o.x1Reloaded && o.x1Reloaded.ok), noErrors: o.errors.length === 0 } : o.variant === 'v1hold' || o.variant === 'v1race' || o.variant === 'w1hold' || o.variant === 'w1race' ? { b620: o.b620, aShowsUnassigned: o.aUnassigned && o.cp620, held: o.variant.slice(2) === 'race' || o.held, unassignedWholeAt500c1At620c2KeepsItsOwnNotSwitched: !!(o.end && o.end.ok), renewedDialogOnA: !!o.dialogA, noErrors: o.errors.length === 0 } : o.variant === 'ambiguous' ? { held: o.held, noEditLostFullProfile: !!(o.end && o.end.ok), renewedDialogOnA: !!o.dialogA, noErrors: o.errors.length === 0 } : { b620: o.b620, dialogB: o.dialogB, held: o.variant === 'race' || o.held, wholeUnassignedAt500c1At620: !!(o.whole && o.whole.ok), renewedDialogOnA: !!o.dialogA, answerGivesC1At500NoUnassigned: !!(o.end && o.end.ok), reloadedOnCharacter: o.reloaded.shown === '500' && o.reloaded.char === 'c1' && o.reloaded.raw.un === null && o.reloaded.raw.c1cp === 500, noErrors: o.errors.length === 0 };
+      return { t1, t2, t2Ok, merged, mergedOk, u1, u1Ok };
+    })();
+    await guard('C244', async () => {
+      const server = await start(PORT5), ck = {}, seen = {};
+      for (const kind of ['hosted', 'standalone']) {
+        for (const withChar of [false, true]) {
+          const r = await atelierTwo.t1(kind, withChar), id = kind + (withChar ? 'T1Character' : 'T1Unassigned');
+          seen[id] = r; ck[id + 'TenOfTen'] = r.pass === 10 && r.errors.length === 0;
+        }
+        const t = await atelierTwo.t2(kind); seen[kind + 'T2'] = t;
+        for (const [k, v] of Object.entries(atelierTwo.t2Ok(t))) ck[kind + 'T2_' + k] = !!v;
+      }
+      for (const kind of ['hosted', 'standalone']) for (const variant of ['hold', 'race', 'ambiguous', 'v1hold', 'v1race', 'w1hold', 'w1race', 'x1hold', 'x1later']) {
+        const u = await atelierTwo.u1(kind, variant); seen[kind + 'U1' + variant] = u;
+        for (const [k, v] of Object.entries(atelierTwo.u1Ok(u))) ck[kind + 'U1_' + variant + '_' + k] = !!v;
+      }
+      const m = await atelierTwo.merged(); seen.merged = m;
+      for (const [k, v] of Object.entries(atelierTwo.mergedOk(m))) ck['merged_' + k] = !!v;
+      record('C244', 'Atelier, two pages of one save (hosted page and the standalone file; review findings T1 and T2): CP 500 in one page and Control 4000 in the other, typed together ten times, for stats not yet given to a character and for a character: both are in the save and on both pages every time; a first write held at the save boundary, 650 typed, the other page saving CP 100, 700 typed and the write released: shown, saved and reloaded values are all 700 and the field, state, solve request and copied macro agree; a change merged in by this page\'s own write reaches the screen and marks the shown result out of date; review findings U1, V1 and W1: an edit to the unassigned stats made while another page gives them away is never given to a guessed character (held write and a pending save, also when another character was edited to equal the old stats); a whole unassigned profile stays, the other characters keep their values, the question is shown again at once, and the answer given in it reaches the chosen character (shown failing on the pages of a16a726); X1: the answer given in a renewed question merges onto a character that already has stats (CP 500 and the Control 4000 given elsewhere), straight away and after Not now and a reload; U2: the real Copy button copies the shown macro on both pages; shown failing on the script of 6533675 by routing it into these same checks (ATELIER_OLD_HOSTED, ATELIER_OLD_STANDALONE)',
+        Object.values(ck).every(Boolean), { ck, seen: process.env.ATELIER_OLD_HOSTED || process.env.ATELIER_OLD_STANDALONE ? seen : undefined });
+      void server;
+    });
+
+    // ── C242 (the Atelier move, T6: the Atelier's own measures; hosted page, 1,440 and 360 px, a level-1 recipe solved and then out of date) The parts of look B only the Atelier can break:
+    //    (1) the data face holds digits only (macro text and a pasted config are code and exempt); (2) every label is in the body face; (3) tap sizes (36 px high on a computer, 40 on a phone); (4) one primary button per note and per sheet;
+    //    (5) no configuring field at rest outside the purpose fields (search, the custom recipe's, the four stats, food, medicine, target quality, the character and language menus); (6) every sheet closes three ways: its Close button, Escape and a tap outside.
+    //    Each part is seen failing on a broken copy of the real page (a style, a node added, a handler taken off). ──
+    const atMeter = () => {
+      const V = { mono: [], label: [], tap: [], primary: [], field: [] }, phone = innerWidth <= 700, cs = (e, p) => getComputedStyle(e, p);
+      const vis = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && cs(e).visibility !== 'hidden' && cs(e).display !== 'none'; };
+      const all = (sel, root) => [...(root || document).querySelectorAll(sel)].filter(vis);
+      const face = (e) => String(cs(e).fontFamily).split(',')[0].trim().replace(/["']/g, '');
+      const nm = (e) => e.tagName.toLowerCase() + (typeof e.className === 'string' && e.className ? '.' + e.className.trim().split(/\s+/).join('.') : '') + ' "' + (e.textContent || e.value || '').trim().slice(0, 20) + '"';
+      for (const e of all('body *')) {
+        if (e.closest('pre, textarea, svg, .boot')) continue;
+        const own = [...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.nodeValue).join('').trim();
+        const text = e.tagName === 'INPUT' && e.type !== 'checkbox' ? e.value : own;
+        if (face(e) === 'IBM Plex Mono' && text && !/^[\d\s.,:%~+\-−–×/()]+$/.test(text)) V.mono.push(nm(e));
+      }
+      for (const e of all('.ol-lbl, .am-lbl, .am-k, .am-nk, .am-h4, .am-gl')) if (face(e) !== 'Atkinson Hyperlegible') V.label.push(nm(e) + ' ' + face(e));
+      const need = phone ? 40 : 36;
+      for (const e of all('button, summary, select, input:not([type=checkbox]):not([type=radio]):not([type=color]), .ol-chk, a.ol-btn-p')) {
+        if (e.closest('.ol-hdr .ol-mark, .ol-nav, .ol-menu') || (e.tagName === 'SELECT' && e.closest('.ol-sel')) && false) continue;
+        const r = e.getBoundingClientRect();
+        if (r.height < need - 0.5 || r.width < 24) V.tap.push(nm(e) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height));
+      }
+      for (const n of all('.am-note')) { const k = all('.ol-btn-p, .ol-seal', n).length; if (k > 1) V.primary.push(nm(n) + ' has ' + k + ' primary buttons'); }
+      for (const d of document.querySelectorAll('dialog[open]')) { const k = all('.ol-btn-p, .ol-seal', d).length; if (k > 1) V.primary.push('sheet has ' + k + ' primary buttons'); }
+      const OK = '#q, [data-stat], [data-combo], #target, #targetv, #crafter-char, #zone, [data-custom], #iqv, [data-solver=ssh], #locale';
+      for (const e of all('input:not([type=checkbox]):not([type=radio]), select, textarea')) if (!e.closest('dialog, #guide') && !e.matches(OK)) V.field.push(nm(e));
+      return V;
+    };
+    const atMerge = (a, b) => { for (const k of Object.keys(b)) a[k] = (a[k] || []).concat(b[k]); return a; };
+    const atMeasureAll = async (page) => {
+      const out = { mono: [], label: [], tap: [], primary: [], field: [] }, tabs = page.locator('.tabs button[data-pane]');
+      if (await tabs.first().isVisible()) for (const pane of ['recipe', 'crafter', 'rotation']) { await page.click('.tabs button[data-pane=' + pane + ']'); atMerge(out, await page.evaluate(atMeter)); }
+      else atMerge(out, await page.evaluate(atMeter));
+      return out;
+    };
+    const atSheets = async (page, outside) => {
+      const res = {}, open = async () => { await page.evaluate(() => { document.querySelector('#dlg').close(); }); await page.evaluate(() => document.querySelector('[data-act=settings]').click()); await page.waitForSelector('#dlg[open]'); };
+      for (const way of outside ? ['escape', 'button', 'outside'] : ['escape', 'button']) {
+        await open();
+        if (way === 'escape') await page.keyboard.press('Escape'); else if (way === 'button') await page.click('#dlg .am-sheet-h [data-d=close]'); else await page.mouse.click(4, 300);
+        res[way] = !(await page.evaluate(() => document.querySelector('#dlg').open));
+      }
+      return res;
+    };
+    await guard('C242', async () => {
+      const server = await start(PORT5), ck = {}, det = {};
+      const run = async (width, broken) => {
+        const c = await context({ serviceWorkers: 'block', viewport: { width, height: width > 700 ? 1000 : 800 } }), page = await c.ctx.newPage();
+        await page.goto(ROOT5 + 'atelier/');
+        await page.waitForFunction(() => window.__atelier && !document.getElementById('boot'), null, { timeout: 60000 });
+        await atSolveCheck(page);
+        if (broken === 'mono') await page.addStyleTag({ content: '.am-sumtxt, .am-assume, .am-optv { font-family: var(--f-data) !important; }' });
+        if (broken === 'label') await page.addStyleTag({ content: '.ol-lbl, .am-k { font-family: var(--f-serif) !important; }' });
+        if (broken === 'tap') await page.addStyleTag({ content: '.ol-btn-q, .ol-btn-2, .ol-seg button { min-height: 18px !important; height: 18px !important; }' });
+        if (broken === 'primary') await page.evaluate(() => { const n = document.querySelector('.am-note .am-nb'); n.insertAdjacentHTML('beforeend', '<button type="button" class="ol-btn-p">Second</button>'); });
+        if (broken === 'field') await page.evaluate(() => { document.querySelector('[data-act=macro-opts]').click(); });
+        const meter = await atMeasureAll(page);
+        let sheets = null;
+        {
+          if (broken === 'sheet-out') await page.evaluate(() => { const d = document.querySelector('#dlg'); const orig = d.showModal.bind(d); d.showModal = () => { orig(); d.onclick = null; }; });
+          if (broken === 'sheet-esc') await page.evaluate(() => { document.querySelector('#dlg').addEventListener('cancel', (e) => e.preventDefault()); });
+          sheets = await atSheets(page, width > 700);
+        }
+        const errors = real(c.errors); await c.ctx.close();
+        return { meter, sheets, errors };
+      };
+      const atSolveCheck = async (page) => {
+        const got = page.locator('[data-handover-ok]'); if (await got.count()) await got.first().click();
+        const tab = page.locator('.tabs button[data-pane=recipe]'); if (await tab.isVisible()) await tab.click();
+        if (await page.isChecked('#activejob')) await page.uncheck('#activejob');
+        await page.fill('#q', 'Maple Lumber'); await page.waitForSelector('[data-act=recipe][data-v="1008"]'); await page.click('[data-act=recipe][data-v="1008"]');
+        await page.evaluate(() => { window.__atelier.S.savedCfg.loadFromSaved = false; window.__atelier.solveNow(); });
+        await page.waitForFunction(() => window.__atelier.S.result && !window.__atelier.S.solving, null, { timeout: 120000 });
+        await page.evaluate(() => { const S = window.__atelier.S; S.stats[S.job].cp = S.stats[S.job].cp + 1; window.__atelier.renderRotation(); S.result.stale = true; window.__atelier.renderRotation(); }); // an out of date result: its note is on the page
+        await page.waitForTimeout(150);
+      };
+      const none = (m) => Object.values(m).every((a) => a.length === 0);
+      for (const w of [1440, 360]) {
+        const ok = await run(w, null); det['ok' + w] = { meter: Object.fromEntries(Object.entries(ok.meter).map(([k, v]) => [k, v.slice(0, 3)])), sheets: ok.sheets, errors: ok.errors.slice(0, 2) };
+        ck['clean' + w] = none(ok.meter) && ok.errors.length === 0 && (ok.sheets && ok.sheets.escape && ok.sheets.button && (w === 360 || ok.sheets.outside));
+      }
+      for (const [b, part] of [['mono', 'mono'], ['label', 'label'], ['tap', 'tap'], ['primary', 'primary'], ['field', 'field']]) { const r = await run(1440, b); det['broken_' + b] = r.meter[part].slice(0, 2); ck['seenFailing_' + b] = r.meter[part].length > 0; }
+      const so = await run(1440, 'sheet-out'), se = await run(1440, 'sheet-esc');
+      det.sheetOut = so.sheets; det.sheetEsc = se.sheets;
+      ck.seenFailing_sheetOutside = !!so.sheets && so.sheets.outside === false; ck.seenFailing_sheetEscape = !!se.sheets && se.sheets.escape === false;
+      record('C242', 'Atelier, its own look-B measures at 1,440 and 360 px: the data face holds digits only, every label is in the body face, tap sizes (36 px on a computer, 40 on a phone), one primary button per note and sheet, no configuring field at rest outside the purpose fields, and each sheet closes by its button, Escape and a tap outside; each part seen failing on a broken copy',
+        Object.values(ck).every(Boolean), { ck, det });
+      void server;
+    });
+
+    // ── C243 (the Atelier move, T8: the built pictures regenerate; hosted page, 1,440 x 1,000, 360 x 800 and 390 x 844, real clicks) docs/atelier-move/tools/shoot-built.mjs drives the hosted Atelier into every screen of the mock-ups and shoots it into a scratch folder.
+    //    It must (1) produce every picture docs/atelier-move/built/notes.md names, and no other, (2) without a page error or a sideways scroll at 360, and (3) shoot each picture only after a DOM marker (the screen's own state and words, never pixels) says the app shows the screen its name says.
+    //    The solver is the script's stand-in here (the rotations recorded in docs/atelier-move/data/figures.json) so the check stays short; the committed pictures were made with the real solver. Seen failing on a broken copy: a page whose marker is missing (its macro cards taken out) is not shot and is reported; a page wider than 360 px is reported as a sideways scroll. ──
+    await guard('C243', async () => {
+      const server = await start(PORT5), ck = {}, det = {};
+      const { shootBuilt } = await import(require('url').pathToFileURL(path.join(CC, '..', '..', 'docs', 'atelier-move', 'tools', 'shoot-built.mjs')).href);
+      const notes = fs.readFileSync(path.join(CC, '..', '..', 'docs', 'atelier-move', 'built', 'notes.md'), 'utf8');
+      const named = [...new Set([...notes.matchAll(/`([a-z0-9-]+-\d+-[a-z-]+-(?:light|dark)\.png)`/g)].map((m) => m[1]))].sort();
+      const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'c243-')), scratchBad = fs.mkdtempSync(path.join(os.tmpdir(), 'c243-bad-'));
+      try {
+        const r = await shootBuilt({ base: ROOT5, out: scratch, standin: true, log: () => {} });
+        const made = fs.readdirSync(scratch).filter((f) => f.endsWith('.png')).sort();
+        det.named = named.length; det.made = made.length; det.seconds = r.seconds; det.errors = r.errors.slice(0, 3); det.missingMarkers = r.missing.slice(0, 3); det.sideways = r.sideways.slice(0, 3);
+        det.notNamed = made.filter((f) => !named.includes(f)).slice(0, 5); det.notMade = named.filter((f) => !made.includes(f)).slice(0, 5);
+        ck.namesListed = named.length > 40;
+        ck.everyNamedPictureMade = det.notMade.length === 0 && det.notNamed.length === 0;
+        ck.everyPictureNonEmpty = made.every((f) => fs.statSync(path.join(scratch, f)).size > 4000);
+        ck.noPageError = r.errors.length === 0;
+        ck.noSidewaysAt360 = r.sideways.length === 0;
+        ck.everyMarkerSeen = r.missing.length === 0;
+        // seen failing: (a) a page whose marker is missing; (b) a page that scrolls sideways at 360
+        const a = await shootBuilt({ base: ROOT5, out: scratchBad, standin: true, only: ['start', 'solved'], widths: [360], log: () => {}, tamper: async (name, w, page) => { if (name === 'solved') await page.evaluate(() => { document.querySelectorAll('#pane-rotation .am-card').forEach((e) => e.remove()); }); } });
+        det.brokenMarker = { missing: a.missing, files: a.files };
+        ck.seenFailing_marker = a.missing.length === 1 && /^solved-360/.test(a.missing[0]) && !a.files.some((f) => /^solved-/.test(f)) && a.files.some((f) => /^start-/.test(f));
+        const b = await shootBuilt({ base: ROOT5, out: scratchBad, standin: true, only: ['start'], widths: [360], log: () => {}, tamper: async (name, w, page) => { await page.evaluate(() => { document.body.style.minWidth = '520px'; }); } });
+        det.brokenSideways = b.sideways;
+        ck.seenFailing_sideways = b.sideways.length === 1;
+      } finally { fs.rmSync(scratch, { recursive: true, force: true }); fs.rmSync(scratchBad, { recursive: true, force: true }); }
+      record('C243', 'Atelier, the built pictures regenerate (hosted page, 1,440 x 1,000, 360 x 800 and 390 x 844, real clicks, the recorded solver stand-in): docs/atelier-move/tools/shoot-built.mjs makes every picture docs/atelier-move/built/notes.md names, and no other, with no page error and no sideways scroll at 360, each shot only after a DOM marker shows the screen its name says; seen failing on a copy whose marker is missing and on a copy that scrolls sideways',
+        Object.values(ck).every(Boolean), { ck, det });
+      void server;
+    });
+
+    // ── C241 (the Atelier move, T7: the phone path, Q3 A, ruling (3), A7; hosted page, 360 x 800 and 390 x 844, real clicks and keys) Once a recipe is picked, Solve sits in a bar fixed above the bottom bar and is tappable at any scroll, on the Recipe part and on the Crafter part;
+    //    the two bars never cover a field that has the focus (Tab through the Crafter part) or the first macro card after a solve (the page lands on it; its pane is pushed down by a spacer so that the landing has to scroll); before a recipe is picked the band is one short line, search is the first field and
+    //    the first recipe row starts within 330 px of the header (P3d); after picking, the full band returns. Each part is seen failing on a broken copy of the real page (a style, the band's switch, the landing, the Solve handler).
+    await guard('C241', async () => {
+      const server = await start(PORT5), ck = {}, det = {};
+      const BROKEN = {
+        compact: [["el.classList.toggle('am-compact', S.mode !== 'custom' && !(S.recipeId && S.recipe))", "el.classList.toggle('am-compact', false)"]],
+        always: [["el.classList.toggle('am-compact', S.mode !== 'custom' && !(S.recipeId && S.recipe))", "el.classList.toggle('am-compact', true)"]],
+        landing: [["setPane('rotation'); window.scrollTo(0, 0); } landOnFirstCard(); }", "setPane('rotation'); window.scrollTo(0, 0); } }"]],
+        notice: [["if (window.matchMedia('(max-width: 700px)').matches && field) field.insertAdjacentElement('afterend', el);", "if (false) field.insertAdjacentElement('afterend', el);"]],
+        handler: [["case 'solve': solveNow(); break;", "case 'solve': break;"]]
+      };
+      const run = async (w, h, broken) => {
+        const c = await context({ serviceWorkers: 'block', viewport: { width: w, height: h } });
+        const seen = { hit: 0 };
+        if (BROKEN[broken]) {
+          const patch = async (r) => {
+            const resp = await r.fetch(); let body = await resp.text();
+            for (const [from, to] of BROKEN[broken]) { const b2 = body.replace(from, () => to); if (b2 !== body) seen.hit++; body = b2; }
+            await r.fulfill({ response: resp, body });
+          };
+          await c.ctx.route('**/atelier/', patch); await c.ctx.route('**/atelier/index.html', patch);
+        }
+        const page = await c.ctx.newPage();
+        await page.goto(ROOT5 + 'atelier/');
+        await page.waitForFunction(() => window.__atelier && !document.getElementById('boot'), null, { timeout: 60000 });
+        // A7: the hand-over notice sits under the search on the Recipe part, not above the list; the search is the first field and within 273 px of the header
+        const note = await page.evaluate(() => {
+          const n = document.querySelector('[data-handover]'), q = document.getElementById('q'), hb = document.querySelector('.ol-hdr').getBoundingClientRect().bottom;
+          if (!n || !q) return { shown: !!n };
+          const nr = n.getBoundingClientRect(), qr = q.getBoundingClientRect(), list = document.querySelector('.am-list').getBoundingClientRect();
+          return { shown: true, qTop: Math.round(qr.top - hb), under: nr.top >= qr.bottom - 0.5 && nr.bottom <= list.top + 0.5, inPane: !!n.closest('#pane-recipe') };
+        });
+        const got = page.locator('[data-handover-ok]'); if (await got.count()) await got.first().click();
+        if (broken === 'bar') await page.addStyleTag({ content: '.am-hasbar .am-solvebar { position: static !important; }' });
+        if (broken === 'padding') await page.addStyleTag({ content: 'html { scroll-padding-bottom: 0 !important; } .am-hasbar .am-main { padding-bottom: 0 !important; }' });
+        const o = { seen, note };
+        o.start = await page.evaluate(() => {
+          const hb = document.querySelector('.ol-hdr').getBoundingClientRect().bottom, band = document.getElementById('band'), it = document.querySelector('.am-list .item'), q = document.getElementById('q');
+          const first = document.querySelector('#pane-recipe input, #pane-recipe select, #pane-recipe button');
+          return { compact: band.classList.contains('am-compact'), bandH: Math.round(band.getBoundingClientRect().height), firstRow: it ? Math.round(it.getBoundingClientRect().top - hb) : null, qTop: q ? Math.round(q.getBoundingClientRect().top - hb) : null, qFirst: first === q, barHidden: getComputedStyle(document.getElementById('solvebar')).display === 'none' };
+        });
+        if (await page.isChecked('#activejob')) await page.uncheck('#activejob');
+        await page.fill('#q', 'Maple Lumber'); await page.waitForSelector('[data-act=recipe][data-v="1008"]'); await page.click('[data-act=recipe][data-v="1008"]');
+        await page.evaluate(() => { window.__atelier.S.savedCfg.loadFromSaved = false; });
+        await page.waitForTimeout(150);
+        o.picked = await page.evaluate(() => {
+          const band = document.getElementById('band'), vis = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).display !== 'none'; };
+          return { compact: band.classList.contains('am-compact'), bandH: Math.round(band.getBoundingClientRect().height), kick: [...band.querySelectorAll('.ol-kick')].some(vis), sub: [...band.querySelectorAll('.ol-sl-sub')].some(vis), blocks: [...band.querySelectorAll('.ol-sb')].filter(vis).length };
+        });
+        const reach = () => page.evaluate(() => {
+          const b = document.querySelector('[data-act=solve]'), r = b.getBoundingClientRect(), el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+          return { inView: r.top >= 0 && r.bottom <= innerHeight, hit: !!el && (el === b || b.contains(el)), h: Math.round(r.height), y: scrollY };
+        });
+        o.reach = [];
+        for (const part of ['recipe', 'crafter']) {
+          await page.click('.tabs button[data-pane=' + part + ']');
+          for (const at of ['top', 'bottom']) { await page.evaluate((a) => window.scrollTo(0, a === 'top' ? 0 : document.documentElement.scrollHeight), at); await page.waitForTimeout(60); o.reach.push(Object.assign({ part, at }, await reach())); }
+        }
+        // the focus: Tab through the Crafter part; no field with the focus lies under the Solve bar or the bottom bar
+        await page.evaluate(() => window.scrollTo(0, 0)); await page.focus('[data-stat=craftsmanship]');
+        o.focus = { checked: 0, covered: [] };
+        for (let i = 0; i < 34; i++) {
+          await page.keyboard.press('Tab');
+          const f = await page.evaluate(() => {
+            const a = document.activeElement; if (!a || a === document.body || a.closest('.am-solvebar, .tabs, .ol-hdr, dialog')) return null;
+            const r = a.getBoundingClientRect(), tops = [...document.querySelectorAll('.am-solvebar, .tabs')].filter((e) => getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().height > 0).map((e) => e.getBoundingClientRect().top);
+            if (!(r.width > 0 && r.height > 0)) return null;
+            return { name: a.tagName + (a.dataset && Object.keys(a.dataset).length ? '[' + Object.keys(a.dataset)[0] + ']' : ''), bottom: Math.round(r.bottom), top: Math.round(r.top), limit: Math.round(Math.min(...tops)) };
+          });
+          if (!f) continue;
+          o.focus.checked++;
+          if (f.bottom > f.limit + 0.5 || f.top < 0) o.focus.covered.push(f);
+        }
+        // Solve by a real tap, and the landing on the first macro card (its pane is pushed down so that landing has to scroll)
+        await page.click('.tabs button[data-pane=recipe]'); await page.evaluate(() => window.scrollTo(0, 0));
+        await page.addStyleTag({ content: '#pane-rotation .am-3 { padding-top: 1100px !important; }' });
+        await page.click('[data-act=solve]');
+        o.solved = await page.waitForFunction(() => window.__atelier.S.result && !window.__atelier.S.solving, null, { timeout: 20000 }).then(() => true, () => false);
+        await page.waitForTimeout(700);
+        o.land = await page.evaluate(() => {
+          const card = document.querySelector('#pane-rotation .am-mrow'), tabs = document.querySelector('.tabs'), r = card && card.getBoundingClientRect();
+          return { pane: window.__atelier.S.pane, inView: !!r && r.top >= 0 && r.bottom <= tabs.getBoundingClientRect().top, top: r && Math.round(r.top), bottom: r && Math.round(r.bottom), tabsTop: Math.round(tabs.getBoundingClientRect().top), barHidden: getComputedStyle(document.getElementById('solvebar')).display === 'none' };
+        });
+        o.errors = real(c.errors); await c.ctx.close(); return o;
+      };
+      const good = {
+        compact: (o) => o.start.compact && o.start.bandH <= 72 && o.start.firstRow !== null && o.start.firstRow <= 330 && o.start.qFirst && o.start.qTop <= 273 && o.start.barHidden,
+        full: (o) => !o.picked.compact && o.picked.kick && o.picked.blocks >= 3 && o.picked.bandH > 100,
+        reach: (o) => o.reach.length === 4 && o.reach.every((r) => r.inView && r.hit && r.h >= 48),
+        focus: (o) => o.focus.checked >= 12 && o.focus.covered.length === 0,
+        land: (o) => o.solved && o.land.pane === 'rotation' && o.land.inView && o.land.barHidden,
+        note: (o) => o.note.shown && o.note.under && o.note.inPane && o.note.qTop <= 273,
+        clean: (o) => o.errors.length === 0
+      };
+      for (const [w, h] of [[360, 800], [390, 844]]) {
+        const ok = await run(w, h, null); det['ok' + w] = ok;
+        for (const k of Object.keys(good)) ck[k + w] = !!good[k](ok);
+      }
+      const seenFail = { compact: ['compact', 'compact'], always: ['always', 'full'], bar: ['bar', 'reach'], padding: ['padding', 'focus'], landing: ['landing', 'land'], handler: ['handler', 'land'], notice: ['notice', 'note'] };
+      for (const [b, [copy, what]] of Object.entries(seenFail)) {
+        const r = await run(360, 800, copy); det['broken_' + b] = { start: r.start, picked: r.picked, reach: r.reach.map((x) => [x.part, x.at, x.inView, x.hit]), focus: { checked: r.focus.checked, covered: r.focus.covered.slice(0, 2) }, land: r.land, solved: r.solved, hit: r.seen.hit };
+        ck['seenFailing_' + b] = !good[what](r) && (!BROKEN[copy] || r.seen.hit >= 1);
+      }
+      record('C241', 'Atelier, the phone path (Q3 A, ruling 3, A7) on the hosted site at 360 x 800 and 390 x 844: before a recipe is picked the band is one short line, search is the first field and the first recipe starts within 330 px of the header; after picking the full band returns and Solve sits in a bar above the bottom bar, in view and tappable at any scroll on the Recipe and Crafter parts; the bars never cover a focused field; after a solve the page lands on the first macro card above the bottom bar; each part seen failing on a broken copy (the bar\'s style, the compact switch, the full band, the scroll padding, the landing, the Solve handler)',
+        Object.values(ck).every(Boolean), { ck, det });
+      void server;
+    });
+
+    // ── C240 (the shared header at the widths between a phone and the desktop: 701 to 1,100 px; owner, 2026-12-06: the header was wider than the screen on Home and Submersibles) Every page (Home, Settings, Tracker, Atelier, Submersibles, Lists) at 701, 768, 900, 1,024 and 1,100 px, light and dark:
+    //    (1) no sideways scroll; (2) no two header controls, links or the wordmark meet; (3) every navigation link is drawn and lies inside the viewport; (4) the focus ring of each navigation link, drawn, lies inside the viewport and is not cut by a parent.
+    //    Seen failing on the page with the earlier header style put back (one non-wrapping row) added as a style.
+    await guard('C240', async () => {
+      const server = await start(PORT5), ck = {}, det = {}, brokenDet = {};
+      const PAGES = [['home', ROOT5, '#boot, .ol-hdr .ol-nav a'], ['settings', ROOT5 + '#settings', '#settings [data-set], #s-appearance'], ['tracker', ROOT5 + 'tracker/', '.ol-hdr .ol-nav a'], ['atelier', ROOT5 + 'atelier/', '.ol-hdr .ol-nav a'], ['submersibles', ROOT5 + 'submersibles/', 'html[data-ready="1"]'], ['lists', ROOT5 + 'lists/', 'html[data-ready="1"]']];
+      const BROKEN_CSS = '@media (min-width: 701px) and (max-width: 1100px) { .ol-hdr-in { flex-wrap: nowrap !important; } .ol-hdr-in > .ol-menu, .ol-hdr-in > .ol-mark { margin: 0 !important; } .ol-hdr-in > .ol-nav { order: 0 !important; flex: none !important; margin-left: auto !important; justify-content: flex-start !important; gap: var(--s5) !important; border-top: 0 !important; } .ol-hdr .ol-tools, .ol-hdr-in > .ol-tools { order: 0 !important; flex: 1 !important; min-height: 0 !important; padding: 0 !important; display: flex !important; } }';
+      const measure = (page) => page.evaluate(() => {
+        const hit = (a, b) => a.left < b.right - 0.5 && a.right > b.left + 0.5 && a.top < b.bottom - 0.5 && a.bottom > b.top + 0.5;
+        const fmt = (q) => [q.left, q.top, q.right, q.bottom].map(Math.round).join(',');
+        const vis = (e) => { for (let n = e; n && n !== document.body; n = n.parentElement) { const cs = getComputedStyle(n); if (cs.display === 'none' || cs.visibility === 'hidden') return false; } return true; };
+        const out = { sw: document.documentElement.scrollWidth <= innerWidth, scrollWidth: document.documentElement.scrollWidth, overlap: [], links: 0, linksBad: [], focusBad: [], units: 0 };
+        const hdr = document.querySelector('.ol-hdr'); if (!hdr) { out.noHeader = true; return out; }
+        const units = [];
+        hdr.querySelectorAll('button, input, select, a.ol-menu, .ol-mark, .ol-nav a').forEach((e) => { if (!vis(e)) return; const q = e.getBoundingClientRect(); if (q.width > 0 && q.height > 0) units.push({ el: e, q, what: (e.id || e.getAttribute('data-module') || e.className || e.tagName) + '' }); });
+        out.units = units.length;
+        for (let i = 0; i < units.length; i++) for (let j = i + 1; j < units.length; j++) { const a = units[i], b = units[j]; if (a.el.contains(b.el) || b.el.contains(a.el)) continue; if (hit(a.q, b.q)) out.overlap.push(a.what + ' ' + fmt(a.q) + ' x ' + b.what + ' ' + fmt(b.q)); }
+        const links = [...hdr.querySelectorAll('.ol-nav a')];
+        out.links = links.length;
+        const nav = hdr.querySelector('.ol-nav');
+        if (!nav || !vis(nav)) out.linksBad.push('the navigation is not drawn');
+        const y0 = window.scrollY, ae = document.activeElement;
+        links.forEach((a) => {
+          const q = a.getBoundingClientRect(), nm = a.textContent.trim();
+          if (!vis(a) || q.width <= 0 || q.height <= 0) { out.linksBad.push(nm + ' not drawn'); return; }
+          if (q.left < -0.5 || q.right > innerWidth + 0.5) out.linksBad.push(nm + ' outside ' + fmt(q));
+          a.focus({ focusVisible: true, preventScroll: true });
+          const cs = getComputedStyle(a), w = parseFloat(cs.outlineWidth) || 0, off = parseFloat(cs.outlineOffset) || 0;
+          if (cs.outlineStyle === 'none' || w <= 0) { out.focusBad.push(nm + ': no focus ring'); return; }
+          const g = Math.max(0, off + w), box = { l: q.left - g, t: q.top - g, r: q.right + g, b: q.bottom + g };
+          if (box.l < -0.5 || box.r > innerWidth + 0.5) out.focusBad.push(nm + ': ring leaves the viewport ' + fmt({ left: box.l, top: box.t, right: box.r, bottom: box.b }));
+          for (let p = a.parentElement; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
+            const pc = getComputedStyle(p); if (pc.overflowX === 'visible' && pc.overflowY === 'visible') continue;
+            const pr = p.getBoundingClientRect(); if (box.l < pr.left - 0.5 || box.r > pr.right + 0.5 || box.t < pr.top - 0.5 || box.b > pr.bottom + 0.5) { out.focusBad.push(nm + ': ring cut by ' + (p.className || p.tagName)); break; }
+          }
+        });
+        if (ae && ae.focus) ae.focus({ preventScroll: true }); else if (document.activeElement) document.activeElement.blur();
+        window.scrollTo(0, y0);
+        return out;
+      });
+      const open = async (name, url, wait, w, scheme, broken) => {
+        const c = await context({ serviceWorkers: 'block', viewport: { width: w, height: 900 }, colorScheme: scheme });
+        const page = await c.ctx.newPage();
+        await page.goto(url);
+        if (name === 'atelier') await page.waitForFunction(() => window.__atelier && !document.getElementById('boot'), null, { timeout: 60000 });
+        else if (name === 'settings') await page.waitForFunction(() => window.__settings, null, { timeout: 20000 });
+        else if (name === 'submersibles' || name === 'lists') await page.waitForSelector('html[data-ready="1"]', { timeout: 30000 });
+        else await page.waitForSelector('.ol-hdr .ol-nav a', { state: 'attached', timeout: 30000 });
+        await page.waitForTimeout(400);
+        if (name === 'tracker') { const x = page.locator('.dlg-x').first(); if (await x.count()) { await x.click(); await page.waitForTimeout(200); } } // the Tracker's first-run window is closed so the header can take focus
+        if (broken) { await page.addStyleTag({ content: BROKEN_CSS }); await page.waitForTimeout(150); }
+        return { c, page };
+      };
+      const good = (m) => !m.noHeader && m.sw && m.overlap.length === 0 && m.links >= 6 && m.linksBad.length === 0 && m.focusBad.length === 0 && m.units >= 8;
+      for (const [name, url, wait] of PAGES) for (const scheme of ['light', 'dark']) for (const w of [701, 768, 900, 1024, 1100]) {
+        const { c, page } = await open(name, url, wait, w, scheme, false);
+        const m = await measure(page); await c.ctx.close();
+        const k = name + ' ' + scheme + ' ' + w; ck[k] = good(m); if (!ck[k]) det[k] = m;
+      }
+      // the earlier header style put back: Home and Submersibles (which relied on the shared header) must fail at 768, light and dark
+      for (const name of ['home', 'submersibles']) for (const scheme of ['light', 'dark']) {
+        const p = PAGES.find((x) => x[0] === name);
+        const { c, page } = await open(name, p[1], p[2], 768, scheme, true);
+        const m = await measure(page); await c.ctx.close();
+        brokenDet[name + ' ' + scheme] = { sw: m.sw, scrollWidth: m.scrollWidth, overlap: m.overlap.length, linksBad: m.linksBad.length };
+        ck[name + ' ' + scheme + ' 768 SeenFailing'] = !good(m);
+      }
+      record('C240', 'The shared header from 701 to 1,100 px, every page (Home, Settings, Tracker, Atelier, Submersibles, Lists; 701, 768, 900, 1,024 and 1,100 px, light and dark): no sideways scroll, no two header controls or links meet, every navigation link is drawn inside the viewport and its focus ring is not clipped; seen failing on Home and Submersibles with the earlier one-row header style put back',
+        Object.values(ck).every(Boolean) && Object.keys(ck).length === 60 + 4, { failing: Object.keys(ck).filter((k) => !ck[k]), det, brokenDet });
     });
 
   } finally {

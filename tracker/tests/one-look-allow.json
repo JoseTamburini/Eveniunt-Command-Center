@@ -20,9 +20,6 @@
    "--slip"
   ],
   "crafting/atelier/src/atelier.css": [
-   "--f-body",
-   "--f-data",
-   "--f-serif",
    "--grid",
    "--hi",
    "--ink",

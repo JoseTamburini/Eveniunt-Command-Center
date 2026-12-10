@@ -1,8 +1,156 @@
 # Where the Command Center stands
 
-Last updated: 2026-11-30.
+Last updated: 2026-12-10.
 
 ## Recently shipped
+
+- **Lists rebuilt in look B, matched to the approved mock-ups** (shipped 2026-12-06, owner's `ship`; pull request 17,
+  squash merge `6281cb1` at head `fd2cf2f`, every check green there; the website published from `6281cb1`). Built from
+  2026-12-02. Three linked views opening on To get, every section open, the "More for this item" fold on every row,
+  the recipe picker, the device-only Alarm, the zone grid, reduction planned as gathering with the trade one tap away,
+  and the owner's rulings of 2026-12-01 (name with a gear for List settings; crafter in words plus a small icon; minus
+  and plus on desktop rows only; the band counts rows, unit totals in the tabs; no summed "to earn"). Parity with
+  Teamcraft: no open difference on our side (`tracker/tests/lists-parity.test.js`). Full `npm run check` 241 of 241 at
+  `23e84df` (C26b not run: push service unreachable from the session); unit and browser tests pass; build stable;
+  save.js unchanged. Comparison against the mock-ups: `docs/lists-rebuild/built/notes.md` (intended differences I1 to
+  I23 with their ruling or rule; Y1 to Y4 and the faults Z1 to Z3 found since are resolved, checks C232 to C234).
+  - **Where it stands (2026-12-02).** The owner's order: fix the four differences (done), then an independent review
+    by Codex, then `ship`. The GitHub `Checks` result at `23e84df` was not yet read when the repositories moved to a
+    new GitHub address (the session that built this could no longer use GitHub's interface; a new session started on
+    the new address carries on). The review assignment for Codex is written and pushed in the private coordination
+    repository (branch `assignments/ASG-20261202-lists-rebuild-review-codex-001`), pinned to `23e84df`; the commit
+    after it adds only this note, so the review of `23e84df` covers the code.
+  - **Checks at `115d393` was red (read 2026-12-02, new session).** One failure, C232, only on GitHub's runner: the
+    live comparison of the recipe-picker row with the mock-up's own row (built 294 against mock-up 313 px; here 266
+    against 266). First fix (`a8c3248`): wait for the fonts and record which faces drew both rows; the runner then
+    showed the page's own faces loaded in both pages and the same 294 against 313, so loading was not the cause.
+    Chromium reports every piece of text in the row drawn in the page's own faces here (no system fallback); same
+    browser and faces, so the runner most likely rounds glyph widths differently (inferred, not reproducible here)
+    and both notes wrap more there. Second fix: the live comparison keeps its upper bound (the built row never more
+    than 8 px taller than the mock-up's: the fault was the link on a line of its own, which makes the row taller) and
+    the faces-loaded requirement, and drops its lower bound (the built row no more than 8 to 16 px shorter), which
+    the runner's wider text breaks because the two notes differ in words. This loosens a check added in this pull
+    request; the structural assertions for that fault (the link ends the note's line, no separate quiet line) are
+    unchanged and pass on the runner, each seen failing on a broken copy; the live upper bound itself was not seen
+    failing on a broken copy. No page code changed. C232 passes here; the assignment is re-pinned to the new head.
+  - **Checks green at `c4bab61`** (2026-12-03, 241 of 241, C26b not run); the Codex assignment was re-pinned there.
+    Process note: the re-pin rewrote a package already pushed, which `standards/assignment-completion.md` in
+    Continuity says cannot back a COMPLETE (the package must stay as first introduced); the result came back PARTIAL
+    anyway, and later rounds use a new assignment ID instead of a re-pin.
+  - **Codex review, round 1 (`ASG-20261202-lists-rebuild-review-codex-001`, returned 2026-12-03): FAIL, PARTIAL.**
+    Results at `502c216` in the private coordination repository. Codex is of another family (OpenAI); it says its
+    coverage was partial (questions 1, 2, 3, 5, 6 and 7 not completed: figures, layout sweep, picture-by-picture
+    comparison, Teamcraft ledger, every action by keyboard and touch). Rulings:
+    - **F1 MAJOR, accepted, fixed (`7ab5b24`).** The Alarm watched only the list on screen, against the owner's Q4 B
+      ("while Lists is open") and the switch's own words; C216 had asserted the narrower behaviour (a builder's
+      choice, never an owner ruling or a recorded intended difference). Now every alarmed item still wanted as a
+      gathering line in any list is watched on every screen of Lists (each list's chosen spot); C216 asserts it on
+      Your lists, with another list open, once across screens and never when off, each seen failing on a broken copy
+      (a test-only switch, `state.watchOff`, keeps the watch set empty for the wait; the first broken copy, which
+      emptied the set every 10 s, was timing-dependent and is replaced).
+    - **F2 MINOR, accepted, fixed (`7ab5b24`).** C232's live picker comparison had lost its lower bound; it now also
+      requires the built row at least 0.8 of the mock-up's and every recipe option, the note and the link inside an
+      unclipped row; a squashed copy is seen failing.
+    - **F3 MINOR, accepted, fixed.** Reproduced here with a tall fallback face (WenQuanYi Zen Hei): the phone's To
+      craft row for Heartfelt Gift was cut by 1 px (65 against 64, Codex's figures). Cause: the facts line's job icon
+      sat 1 px above its line, so the last line lay on the row's clipped bottom edge, where a tall face's text spills
+      past its 14 px line. The diagnosis also found the "materials ready" link's underline on that row cut off with
+      the real faces. Two phone rules: the icon aligned to its line, 2 px of room under facts that hold that link.
+      That row is now 65 px with the real faces (C230 allows up to 65). C230 to C234 pass; C231 also passes with 30
+      forced system-face combinations. Left: with IPAPGothic (baseline 12 px down) about 1 px of that underline is
+      still cut on some rows, as before the change.
+    - **Not a finding of this change:** `lists-model.test.js` (unchanged here) has a 20-second time limit that Codex's
+      slower machine missed (20.0 and 22.8 s), which stops `npm run test:unit` before its later suites there.
+  - **Checks green at `6d97e4e`** (2026-12-03); round 2 was dispatched there as a new assignment.
+  - **Codex review, round 2 (`ASG-20261203-lists-rebuild-review-codex-002`, returned 2026-12-04): FAIL, PARTIAL.**
+    Results at `7b9f204` in the private coordination repository. Confirmed: F1 fixed for Your lists and another
+    list (alarm transitions sampled), F2's lower bound and squash control, F3's 1 px case. Coverage still partial on
+    every item (sampled, not exhaustive). Rulings, all accepted:
+    - **R2-1 MAJOR, fixed:** a double click on "Have all" added the shortfall twice (10 needed, 20 saved). The click
+      now aims at what you had plus the shortfall; the queued write sets the stock to the larger of that and the
+      current stock, so a second click changes nothing.
+    - **R2-2 MAJOR, fixed:** a double click on a search result added the item twice and left the search filled; it
+      now goes through the same guard as Add and clears the search after the write.
+    - **R2-3 MAJOR, fixed on the owner's decision (2026-12-04: "fix it now"):** the planner could send a player to a
+      merchant locked behind a quest (Sun Lemon: the Sahagin vendor, quest "Clutch and Kin"); Teamcraft complaint
+      #2479, open since the spec. The game's GilShop sheet names each shop's unlock quest: the data now marks 343
+      locked merchant offers (15 quests); a locked merchant ranks after every other way, the cheapest open seller is
+      planned, and the row says "needs the quest …". Rank-only locks are not in the data. Aldgoat Horn, sold for gil
+      only by a locked merchant, is now planned as a trade (ledger entry added, Teamcraft buys it).
+    - **R2-8, R2-9, R2-10 MAJOR, fixed:** from 701 to 1100 px the header's add form overlapped the navigation (15 px
+      of sideways scroll), a long list name was squeezed to one word a line with the big figure covered, and row facts
+      ran under the stepper. In that width range only: the add form on its own row, the band stacked as on a phone
+      (name up to 3 lines, figure clear, blocks underneath), facts kept in the name column. New check C235 at 701, 768,
+      900, 1024 and 1100, light and dark.
+    - **R2-13 MAJOR, fixed:** a Wanted row's "of N" showed the character-wide need (two lists wanting 5 and 2 both
+      read "of 7"); it now shows the list's own share, the figure its To get row shows.
+    - **R2-4 MINOR, fixed:** two nodes of one item opening in the same tick gave two tones; now one.
+    - **R2-12 MINOR, fixed:** each stock box is named with its item (and quality), not only "I have".
+    - **R2-5, R2-6, R2-7, R2-11 MINOR, fixed:** C232 and C223 check real visibility of each recipe option; C152
+      asserts the remaining 5 again; C160 pairs each state block's role with its word; C172 rejects the other list's
+      crafted bar at any progress. C231's broken copy no longer needs the Loma face (it failed on the reviewer's
+      machine, which lacks it).
+    - New check C236 (double clicks, the Wanted figure, stock-box names, one tone a tick, the locked merchant), each
+      part seen failing on a broken copy. `save.js` and `store.js` remain identical to the base.
+    - C213 adjusted (a consequence of R2-3): the re-planned seed now crafts Steel and Cobalt Ingot, which have two
+      recipes; their opened phone rows show the recipe picker as drawn (craft-pick mock-up) with Made from behind
+      "More for this item", which C213 had not foreseen. It now requires exactly that for a picker row and the old
+      rule for every other row.
+    - Process note: round 2's prompt pointed "round 1's results" at round 2's own directory (an identifier replaced
+      everywhere); Codex found round 1's results on their own branch. Round 3's prompt names both earlier branches.
+  - **Checks green at `430a8e9`** (2026-12-04); round 3 was dispatched there.
+  - **Codex review, round 3 (`ASG-20261204-lists-rebuild-review-codex-003`, returned 2026-12-05): FAIL, PARTIAL.**
+    Results at `391b410` in the private coordination repository. Confirmed: R2-1, 2, 3, 4, 13 and the check repairs;
+    data safety complete against its case list; behaviour, checks, layout, mock-ups and parity still sampled. Rulings,
+    all accepted:
+    - **R3-2 MAJOR, fixed on the owner's decision (2026-12-05: "fix it before shipping"):** with Lists open in two
+      tabs, a plus pressed in each could save 4 from 3 and an Undo in one tab could reverse the other tab's change;
+      the same was true of today's live app (the write path is unchanged since the base). Every edit except a typed
+      count now writes on condition that the values it changes are still as this tab saw them (the save's existing
+      conditional write, LI5); plus, minus and Have all are worked out again on the newest copy when refused (three
+      tries); any other stale edit is refused with the existing note and makes no Undo. A first design that rebased
+      every edit on the newest copy let a stale tab remove an item another tab had changed (checks C149 and C175
+      caught it) and was replaced before any commit. New check C237. `save.js` and `store.js` unchanged.
+    - **R3-1 MAJOR, fixed:** from 701 to 1100 px a closed row with long facts grew to 556 px (an older, more specific
+      rule beat the facts clamp); facts now take at most 2 lines and the name one; tallest closed row 55 to 56 px at
+      701, 768, 900, 1024 and 1100 (C235 extended with long-fact rows).
+    - **R3-3, R3-4, R3-5, R3-6 MINOR, fixed:** C231 detects an installed Loma by measuring (the browser's font check
+      says yes for any name); recipe buttons are named with their item; Create, Add a step and three other create
+      actions (from the crafting log, from a project, the restored card) are guarded against a double click; C194
+      requires the trade's item and amount again.
+  - **Owner decision (2026-12-05):** one more, focused Codex round on these fixes, then the Ship Request (the
+    original request's three review rounds were used).
+  - **Checks green at `0ee94e8`** (2026-12-05); round 4 was dispatched there.
+  - **Codex review, round 4, focused (`ASG-20261205-lists-rebuild-review-codex-004`, returned 2026-12-05): FAIL,
+    PARTIAL.** Results at `42369ff` in the private coordination repository. Confirmed: both tabs' plus and minus
+    saved (5 and 1 from 3, ten races 5), a stale Undo refused, stale duplicates refused with the note and no Undo,
+    stale removal of a changed item refused; tablet-width rows complete (every closed row within 64 px, no overlap,
+    1440 and 360 unchanged in measured geometry); four of five create guards; recipe names. Rulings, all accepted:
+    - **R4-2 MAJOR, fixed:** when the two-tab retry could not read the newest copy (an injected read failure), the
+      plus was dropped with no note and the page kept the old figure, and edits queued behind it were lost too. That
+      path now takes the existing refused-save recovery: the note "Not saved on this device", the saved copy shown,
+      or, if the save cannot be read at all, the request to reload.
+    - **R4-1 MINOR, fixed:** Create from the crafting log checked its double-click guard after queueing; now before.
+    - **R4-3 MINOR, fixed:** C194 reads the Buy line of Coke's row alone and requires the chosen trade ("1 Ixali
+      Oaknot for 2"); the reviewer's counterexample fails it.
+    - Recorded, not asserted by the reviewer: in an unheld race a done toggle flipped back and a list removal went
+      through after another tab changed its item; the event order was not established (the held-stale versions of
+      both are refused).
+  - **Checks green at `398a0f7`** (2026-12-05, 244 of 244, C26b not run). Ship Request sent; the owner chose one more
+    focused Codex round instead (2026-12-06).
+  - **Codex review, round 5, focused (`ASG-20261206-lists-rebuild-review-codex-005`, returned 2026-12-06): PASS,
+    COMPLETE, no findings.** Results at `5af6216` in the private coordination repository. Scope: the three round-4
+    fixes only. Codex reran round 4's reproductions and a nine-case matrix of injected read failures (plus, minus,
+    Have all; once, always, with a queued edit): the player is told, the saved value is kept and shown, no Undo, no
+    loss, doubling or reversal, and a later edit works once reads resume; the crafting-log Create makes one list on a
+    mouse double click and a double Enter, and is released after a refused write; C194 fails three broken copies.
+    The completion verifier (from Continuity's `main`) raised nothing for this assignment. The review covered only
+    the round-4 fixes; earlier rounds' sampled areas stay as recorded above.
+  - **Shipped.** Checks at `a839f98` failed once on C236 and C237 (a row detached by a redraw before the check scrolled
+    to it; a check-timing fault, not a Lists fault); both now re-find the row after the page settles (`fd2cf2f`,
+    passed five times in a row locally and once under load). Every check green at `fd2cf2f`; merged; published.
+    Known limits shipped: merchants locked only by reputation rank are not in the data; two unasserted two-tab race
+    outcomes (round 4); the lists-model unit test's 20-second limit is close on a busy machine.
 
 - **One look, step 4: look B written into the house rules** (shipped 2026-11-30, owner's `ship`; pull request 14,
   squash merge `153e0db`). `docs/design-rules.md` carries look B, Atelier-led: C6 restated with its limits (book
@@ -166,150 +314,7 @@ Last updated: 2026-11-30.
 
 ## Built, waiting for the owner's `ship`
 
-- **Lists rebuilt in look B, matched to the approved mock-ups** (pull request 17, branch `claude/lists-rebuild`,
-  2026-12-02). Three linked views opening on To get, every section open, the "More for this item" fold on every row,
-  the recipe picker, the device-only Alarm, the zone grid, reduction planned as gathering with the trade one tap away,
-  and the owner's rulings of 2026-12-01 (name with a gear for List settings; crafter in words plus a small icon; minus
-  and plus on desktop rows only; the band counts rows, unit totals in the tabs; no summed "to earn"). Parity with
-  Teamcraft: no open difference on our side (`tracker/tests/lists-parity.test.js`). Full `npm run check` 241 of 241 at
-  `23e84df` (C26b not run: push service unreachable from the session); unit and browser tests pass; build stable;
-  save.js unchanged. Comparison against the mock-ups: `docs/lists-rebuild/built/notes.md` (intended differences I1 to
-  I23 with their ruling or rule; Y1 to Y4 and the faults Z1 to Z3 found since are resolved, checks C232 to C234).
-  - **Where it stands (2026-12-02).** The owner's order: fix the four differences (done), then an independent review
-    by Codex, then `ship`. The GitHub `Checks` result at `23e84df` was not yet read when the repositories moved to a
-    new GitHub address (the session that built this could no longer use GitHub's interface; a new session started on
-    the new address carries on). The review assignment for Codex is written and pushed in the private coordination
-    repository (branch `assignments/ASG-20261202-lists-rebuild-review-codex-001`), pinned to `23e84df`; the commit
-    after it adds only this note, so the review of `23e84df` covers the code.
-  - **Checks at `115d393` was red (read 2026-12-02, new session).** One failure, C232, only on GitHub's runner: the
-    live comparison of the recipe-picker row with the mock-up's own row (built 294 against mock-up 313 px; here 266
-    against 266). First fix (`a8c3248`): wait for the fonts and record which faces drew both rows; the runner then
-    showed the page's own faces loaded in both pages and the same 294 against 313, so loading was not the cause.
-    Chromium reports every piece of text in the row drawn in the page's own faces here (no system fallback); same
-    browser and faces, so the runner most likely rounds glyph widths differently (inferred, not reproducible here)
-    and both notes wrap more there. Second fix: the live comparison keeps its upper bound (the built row never more
-    than 8 px taller than the mock-up's: the fault was the link on a line of its own, which makes the row taller) and
-    the faces-loaded requirement, and drops its lower bound (the built row no more than 8 to 16 px shorter), which
-    the runner's wider text breaks because the two notes differ in words. This loosens a check added in this pull
-    request; the structural assertions for that fault (the link ends the note's line, no separate quiet line) are
-    unchanged and pass on the runner, each seen failing on a broken copy; the live upper bound itself was not seen
-    failing on a broken copy. No page code changed. C232 passes here; the assignment is re-pinned to the new head.
-  - **Checks green at `c4bab61`** (2026-12-03, 241 of 241, C26b not run); the Codex assignment was re-pinned there.
-    Process note: the re-pin rewrote a package already pushed, which `standards/assignment-completion.md` in
-    Continuity says cannot back a COMPLETE (the package must stay as first introduced); the result came back PARTIAL
-    anyway, and later rounds use a new assignment ID instead of a re-pin.
-  - **Codex review, round 1 (`ASG-20261202-lists-rebuild-review-codex-001`, returned 2026-12-03): FAIL, PARTIAL.**
-    Results at `502c216` in the private coordination repository. Codex is of another family (OpenAI); it says its
-    coverage was partial (questions 1, 2, 3, 5, 6 and 7 not completed: figures, layout sweep, picture-by-picture
-    comparison, Teamcraft ledger, every action by keyboard and touch). Rulings:
-    - **F1 MAJOR, accepted, fixed (`7ab5b24`).** The Alarm watched only the list on screen, against the owner's Q4 B
-      ("while Lists is open") and the switch's own words; C216 had asserted the narrower behaviour (a builder's
-      choice, never an owner ruling or a recorded intended difference). Now every alarmed item still wanted as a
-      gathering line in any list is watched on every screen of Lists (each list's chosen spot); C216 asserts it on
-      Your lists, with another list open, once across screens and never when off, each seen failing on a broken copy
-      (a test-only switch, `state.watchOff`, keeps the watch set empty for the wait; the first broken copy, which
-      emptied the set every 10 s, was timing-dependent and is replaced).
-    - **F2 MINOR, accepted, fixed (`7ab5b24`).** C232's live picker comparison had lost its lower bound; it now also
-      requires the built row at least 0.8 of the mock-up's and every recipe option, the note and the link inside an
-      unclipped row; a squashed copy is seen failing.
-    - **F3 MINOR, accepted, fixed.** Reproduced here with a tall fallback face (WenQuanYi Zen Hei): the phone's To
-      craft row for Heartfelt Gift was cut by 1 px (65 against 64, Codex's figures). Cause: the facts line's job icon
-      sat 1 px above its line, so the last line lay on the row's clipped bottom edge, where a tall face's text spills
-      past its 14 px line. The diagnosis also found the "materials ready" link's underline on that row cut off with
-      the real faces. Two phone rules: the icon aligned to its line, 2 px of room under facts that hold that link.
-      That row is now 65 px with the real faces (C230 allows up to 65). C230 to C234 pass; C231 also passes with 30
-      forced system-face combinations. Left: with IPAPGothic (baseline 12 px down) about 1 px of that underline is
-      still cut on some rows, as before the change.
-    - **Not a finding of this change:** `lists-model.test.js` (unchanged here) has a 20-second time limit that Codex's
-      slower machine missed (20.0 and 22.8 s), which stops `npm run test:unit` before its later suites there.
-  - **Checks green at `6d97e4e`** (2026-12-03); round 2 was dispatched there as a new assignment.
-  - **Codex review, round 2 (`ASG-20261203-lists-rebuild-review-codex-002`, returned 2026-12-04): FAIL, PARTIAL.**
-    Results at `7b9f204` in the private coordination repository. Confirmed: F1 fixed for Your lists and another
-    list (alarm transitions sampled), F2's lower bound and squash control, F3's 1 px case. Coverage still partial on
-    every item (sampled, not exhaustive). Rulings, all accepted:
-    - **R2-1 MAJOR, fixed:** a double click on "Have all" added the shortfall twice (10 needed, 20 saved). The click
-      now aims at what you had plus the shortfall; the queued write sets the stock to the larger of that and the
-      current stock, so a second click changes nothing.
-    - **R2-2 MAJOR, fixed:** a double click on a search result added the item twice and left the search filled; it
-      now goes through the same guard as Add and clears the search after the write.
-    - **R2-3 MAJOR, fixed on the owner's decision (2026-12-04: "fix it now"):** the planner could send a player to a
-      merchant locked behind a quest (Sun Lemon: the Sahagin vendor, quest "Clutch and Kin"); Teamcraft complaint
-      #2479, open since the spec. The game's GilShop sheet names each shop's unlock quest: the data now marks 343
-      locked merchant offers (15 quests); a locked merchant ranks after every other way, the cheapest open seller is
-      planned, and the row says "needs the quest …". Rank-only locks are not in the data. Aldgoat Horn, sold for gil
-      only by a locked merchant, is now planned as a trade (ledger entry added, Teamcraft buys it).
-    - **R2-8, R2-9, R2-10 MAJOR, fixed:** from 701 to 1100 px the header's add form overlapped the navigation (15 px
-      of sideways scroll), a long list name was squeezed to one word a line with the big figure covered, and row facts
-      ran under the stepper. In that width range only: the add form on its own row, the band stacked as on a phone
-      (name up to 3 lines, figure clear, blocks underneath), facts kept in the name column. New check C235 at 701, 768,
-      900, 1024 and 1100, light and dark.
-    - **R2-13 MAJOR, fixed:** a Wanted row's "of N" showed the character-wide need (two lists wanting 5 and 2 both
-      read "of 7"); it now shows the list's own share, the figure its To get row shows.
-    - **R2-4 MINOR, fixed:** two nodes of one item opening in the same tick gave two tones; now one.
-    - **R2-12 MINOR, fixed:** each stock box is named with its item (and quality), not only "I have".
-    - **R2-5, R2-6, R2-7, R2-11 MINOR, fixed:** C232 and C223 check real visibility of each recipe option; C152
-      asserts the remaining 5 again; C160 pairs each state block's role with its word; C172 rejects the other list's
-      crafted bar at any progress. C231's broken copy no longer needs the Loma face (it failed on the reviewer's
-      machine, which lacks it).
-    - New check C236 (double clicks, the Wanted figure, stock-box names, one tone a tick, the locked merchant), each
-      part seen failing on a broken copy. `save.js` and `store.js` remain identical to the base.
-    - C213 adjusted (a consequence of R2-3): the re-planned seed now crafts Steel and Cobalt Ingot, which have two
-      recipes; their opened phone rows show the recipe picker as drawn (craft-pick mock-up) with Made from behind
-      "More for this item", which C213 had not foreseen. It now requires exactly that for a picker row and the old
-      rule for every other row.
-    - Process note: round 2's prompt pointed "round 1's results" at round 2's own directory (an identifier replaced
-      everywhere); Codex found round 1's results on their own branch. Round 3's prompt names both earlier branches.
-  - **Checks green at `430a8e9`** (2026-12-04); round 3 was dispatched there.
-  - **Codex review, round 3 (`ASG-20261204-lists-rebuild-review-codex-003`, returned 2026-12-05): FAIL, PARTIAL.**
-    Results at `391b410` in the private coordination repository. Confirmed: R2-1, 2, 3, 4, 13 and the check repairs;
-    data safety complete against its case list; behaviour, checks, layout, mock-ups and parity still sampled. Rulings,
-    all accepted:
-    - **R3-2 MAJOR, fixed on the owner's decision (2026-12-05: "fix it before shipping"):** with Lists open in two
-      tabs, a plus pressed in each could save 4 from 3 and an Undo in one tab could reverse the other tab's change;
-      the same was true of today's live app (the write path is unchanged since the base). Every edit except a typed
-      count now writes on condition that the values it changes are still as this tab saw them (the save's existing
-      conditional write, LI5); plus, minus and Have all are worked out again on the newest copy when refused (three
-      tries); any other stale edit is refused with the existing note and makes no Undo. A first design that rebased
-      every edit on the newest copy let a stale tab remove an item another tab had changed (checks C149 and C175
-      caught it) and was replaced before any commit. New check C237. `save.js` and `store.js` unchanged.
-    - **R3-1 MAJOR, fixed:** from 701 to 1100 px a closed row with long facts grew to 556 px (an older, more specific
-      rule beat the facts clamp); facts now take at most 2 lines and the name one; tallest closed row 55 to 56 px at
-      701, 768, 900, 1024 and 1100 (C235 extended with long-fact rows).
-    - **R3-3, R3-4, R3-5, R3-6 MINOR, fixed:** C231 detects an installed Loma by measuring (the browser's font check
-      says yes for any name); recipe buttons are named with their item; Create, Add a step and three other create
-      actions (from the crafting log, from a project, the restored card) are guarded against a double click; C194
-      requires the trade's item and amount again.
-  - **Owner decision (2026-12-05):** one more, focused Codex round on these fixes, then the Ship Request (the
-    original request's three review rounds were used).
-  - **Checks green at `0ee94e8`** (2026-12-05); round 4 was dispatched there.
-  - **Codex review, round 4, focused (`ASG-20261205-lists-rebuild-review-codex-004`, returned 2026-12-05): FAIL,
-    PARTIAL.** Results at `42369ff` in the private coordination repository. Confirmed: both tabs' plus and minus
-    saved (5 and 1 from 3, ten races 5), a stale Undo refused, stale duplicates refused with the note and no Undo,
-    stale removal of a changed item refused; tablet-width rows complete (every closed row within 64 px, no overlap,
-    1440 and 360 unchanged in measured geometry); four of five create guards; recipe names. Rulings, all accepted:
-    - **R4-2 MAJOR, fixed:** when the two-tab retry could not read the newest copy (an injected read failure), the
-      plus was dropped with no note and the page kept the old figure, and edits queued behind it were lost too. That
-      path now takes the existing refused-save recovery: the note "Not saved on this device", the saved copy shown,
-      or, if the save cannot be read at all, the request to reload.
-    - **R4-1 MINOR, fixed:** Create from the crafting log checked its double-click guard after queueing; now before.
-    - **R4-3 MINOR, fixed:** C194 reads the Buy line of Coke's row alone and requires the chosen trade ("1 Ixali
-      Oaknot for 2"); the reviewer's counterexample fails it.
-    - Recorded, not asserted by the reviewer: in an unheld race a done toggle flipped back and a list removal went
-      through after another tab changed its item; the event order was not established (the held-stale versions of
-      both are refused).
-  - **Checks green at `398a0f7`** (2026-12-05, 244 of 244, C26b not run). Ship Request sent; the owner chose one more
-    focused Codex round instead (2026-12-06).
-  - **Codex review, round 5, focused (`ASG-20261206-lists-rebuild-review-codex-005`, returned 2026-12-06): PASS,
-    COMPLETE, no findings.** Results at `5af6216` in the private coordination repository. Scope: the three round-4
-    fixes only. Codex reran round 4's reproductions and a nine-case matrix of injected read failures (plus, minus,
-    Have all; once, always, with a queued edit): the player is told, the saved value is kept and shown, no Undo, no
-    loss, doubling or reversal, and a later edit works once reads resume; the crafting-log Create makes one list on a
-    mouse double click and a double Enter, and is released after a refused write; C194 fails three broken copies.
-    The completion verifier (from Continuity's `main`) raised nothing for this assignment. The review covered only
-    the round-4 fixes; earlier rounds' sampled areas stay as recorded above.
-  - **Next steps, in order.** (1) `Checks` green at the head that carries this note. (2) Ship Request to the owner.
-    (3) On `ship`, squash-merge pull request 17 at its head; the shipped record (merge commit, website published)
-    goes into `Recently shipped` with the next pull request. (4) Then the Atelier move (A1 to A7).
+Nothing waiting.
 
 ## Next
 
@@ -330,7 +335,67 @@ Last updated: 2026-11-30.
    fold each module's fixes into its look move**, so the Lists move below is a usability rebuild (the review's last
    section lists what it must answer, including collecting the owner's examples of wrong information first), and the
    Atelier move carries A1 to A7; A1 stays live until then.
-   **One look, step 5: move Lists into look B (next, in the owner's order).** The house rules for look B shipped on
+   **One look, step 6: move the Atelier into look B, with A1 to A7 (started 2026-12-06, owner's order; branch
+   `claude/gracious-hopper-do20t5`).** First a spec (`docs/atelier-move-spec.md`) with the owner's questions, then
+   mock-ups for the owner's approval, then the build, independent review and the Ship Request, as the Lists move did.
+   Done so far (draft pull request 19): the owner answered the four questions (all A) and approved the mock-ups; A1 to
+   A7 are fixed with tests; the Atelier is restyled into look B; the shared header now wraps its navigation from 701 to
+   1,100 px on every page (C240); the phone has a bottom bar and a fixed Solve bar; two phone exceptions were ruled by
+   the owner and written into the house rules: P3d (Recipe part, 330 px) and P3e (result screens land on the first
+   card). T8 and T9 are done: README updated; 49 pictures of the built Atelier beside the mock-ups
+   (`docs/atelier-move/built/`), every difference listed in its `notes.md`, the faults fixed over three batches (tests
+   AT-G1 to AT-G12i), seven existing features the mock-ups leave out kept for the owner to confirm; C243 checks the
+   pictures regenerate; the full check run passes 250 of 250 (C26b not run) and `Checks` is green at `581bee8`; built
+   copies stable, no private data, `save.js` unchanged. Independent Codex review, round 1
+   (ASG-20261207-atelier-move-review-codex-001, 2026-12-08): FAIL on three major findings, all accepted and fixed in
+   `4a2223d` (another tab's save now marks the result out of date; a typed macro option is what the macro uses; an
+   out-of-date result on a phone lands on the first card, or marks the Macro tab while a field still has focus); three
+   minor ones fixed too; the `Checks` time limit raised from 60 to 90 minutes. Rulings in
+   `docs/atelier-review-adjudication.md`. The full check run passes 250 of 250 again. The reviewer called its own
+   coverage partial. The owner ruled (2026-12-08): keep all nine items the mock-ups leave out; a focused second Codex
+   round first (ASG-20261208-atelier-move-review-codex-002), then the Ship Request. Round 2: FAIL on two major findings
+   caused by round-1 fixes (a merely focused field overwrote another page's change; phone focus lost on a checkbox),
+   both fixed in `ec9ef4e` (P3e gains one sentence); 250 of 250 checks and `Checks` green there. At the Ship Request the
+   owner chose a short third round on those two fixes (ASG-20261208-atelier-move-review-codex-003), then the Ship Request
+   again. Round 3: FAIL on two major findings about saving with two pages open (two pages editing different stats lost
+   one edit; an older save arriving late replaced a newer edit). Because three rounds had found faults in the same place,
+   the fix is one designed write model (`docs/atelier-save-model-spec.md`; written by the reviewer tier, as the architect
+   tier needed credits): each page writes only its own edits field by field, one write at a time, and an edit stays
+   protected until its write is confirmed. Built in `9baf3ae`: new check C244 (seen failing on the round-3 head), C239
+   extended, unit test AT-W2 guarding the write against the shared save's own; `save.js` unchanged, no save field added.
+   The full check run passes 251 of 251. One `Checks` run (`318f5f7`) hit its 90-minute limit with no log kept; each
+   check block now fails under its own name after 25 minutes, and `Checks` is green at `f1f508b` (slowest block about 5
+   minutes). At the Ship Request the owner chose a fourth, short Codex round on the new write model only
+   (ASG-20261208-atelier-move-review-codex-004), then the Ship Request again. Round 4: FAIL on one major finding. An edit to
+   the stats not yet given to a character, made while another page gave them to a character, brought back a partial
+   unassigned set, and the character kept the older value. A minor finding also stood: C244 never pressed Copy. Both are
+   fixed in `761a802`; C244 gains the cases, seen failing on the round-4 head. The full check run passes 251 of 251, and
+   `Checks` is green there. At the Ship Request (2026-12-09) the owner chose a fifth, short Codex round on this fix only
+   (ASG-20261209-atelier-move-review-codex-005, reviewing `b91d601`), then the Ship Request again. Round 5: FAIL on one
+   major finding. The round-4 fix could send the edit to the wrong character, when two characters already held the same
+   stats. Fixed in `a16a726`: the edit follows a character only if that character clearly received the stats; otherwise
+   the stats stay unassigned and the owner is asked again. The full check run passes 251 of 251, and `Checks` is green at `23bbdb9`. At the Ship Request the owner chose a
+   sixth, short Codex round on this fix (ASG-20261209-atelier-move-review-codex-006), then the Ship Request again. Round 6:
+   FAIL on one major finding. Another case also sent the edit to the wrong character. Three rounds show that the save
+   does not record which character received the stats, so the page no longer guesses. It keeps the edit on whole
+   unassigned stats and asks the owner again straight away (`48485ec`; spec updated in `d0aa34a`). The full check run
+   passes 251 of 251, and `Checks` is green at `e0d1f9e`. At the Ship Request the owner chose a seventh, short Codex round
+   on this fix (ASG-20261209-atelier-move-review-codex-007). Round 7 failed on one finding, X1: answering the renewed
+   question copied the whole kept profile over the chosen character and lost a value changed elsewhere. Fixed in `2a6f9c0`
+   and `9971f90`: the page remembers the copy it kept from, on this device only, and the answer applies only what differs
+   from it, so the character keeps its own values. Known limit: an answer given on another device copies the whole profile.
+   The full check run passes 251 of 251, and `Checks` is green at `c9f816a`. At the Ship Request the owner chose an eighth,
+   short Codex round on this fix (ASG-20261209-atelier-move-review-codex-008). It ended partial with no verdict: the
+   reviewer's environment could not download the code. The owner chose to retry (ASG-20261209-atelier-move-review-codex-009);
+   that also ended partial for the same reason. Second retry (ASG-20261209-atelier-move-review-codex-010): the changes travel
+   as a patch on the assignment branch, checked against a list of file fingerprints. It ended partial too: the code
+   was rebuilt and built, but no browser could start. **Owner override (2026-12-10):** this review goes to Mistral Vibe
+   instead of Codex, for this review only (ASG-20261210-atelier-move-review-vibe-001). **Round 8 passed** (2026-12-10): X1
+   is closed; one minor limit (Y1: a private window, answer after a reload, copies the whole profile) is recorded in the spec,
+   and three notes need no change. Check evidence: the committed `tracker/command-center/evidence/checks.json` is older than
+   C244 and is not refreshed by local runs (they restore it so screenshots stay out of commits); the evidence for C244 and the
+   full suite is GitHub's `Checks` run on the pull request head (review Y2). The owner gave `ship` on 2026-12-10.
+   **One look, step 5: move Lists into look B (shipped 2026-12-06, see Recently shipped).** The house rules for look B shipped on
    2026-11-30 (see Recently shipped). Next: Lists in its own pull request, then the Atelier, the Tracker, Home and
    Settings, and Submersibles (one pull request each; each adds its screens to checks C197 to C202), then the Bourse build
    (item 0a). Open for the Submersibles move: whether the Board's timeline lanes become ledgers (asked in its look spec).
