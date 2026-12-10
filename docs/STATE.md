@@ -4,6 +4,16 @@ Last updated: 2026-12-10.
 
 ## Recently shipped
 
+- **The Atelier moved into look B, with usability fixes A1 to A7** (shipped 2026-12-10, owner's `ship`; pull request 19,
+  squash merge `883243c` at head `e51c2a3`, every check green there; the website published from `883243c`, and the live
+  `/atelier/` page is byte for byte the merged build). Built from 2026-12-06 to the approved mock-ups and the owner's
+  rulings (spec `docs/atelier-move-spec.md`), with one designed write model for two pages of one save
+  (`docs/atelier-save-model-spec.md`). Eight rounds of independent review: Codex for rounds 1 to 7, Mistral Vibe for
+  round 8 by owner decision; every accepted finding fixed; rulings in `docs/atelier-review-adjudication.md`. Known
+  limits, recorded in the save spec: after a rare two-device clash, answering "whose stats are these?" on another
+  device, or after a reload in a private window, copies the whole kept set. Full `npm run check` 251 of 251 at `9971f90`
+  (C26b not run: push service unreachable from the session); unit and browser tests pass; build stable; save.js
+  unchanged. Next: open.
 - **Lists rebuilt in look B, matched to the approved mock-ups** (shipped 2026-12-06, owner's `ship`; pull request 17,
   squash merge `6281cb1` at head `fd2cf2f`, every check green there; the website published from `6281cb1`). Built from
   2026-12-02. Three linked views opening on To get, every section open, the "More for this item" fold on every row,
