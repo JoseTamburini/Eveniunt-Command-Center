@@ -345,6 +345,22 @@ Nothing waiting.
    fold each module's fixes into its look move**, so the Lists move below is a usability rebuild (the review's last
    section lists what it must answer, including collecting the owner's examples of wrong information first), and the
    Atelier move carries A1 to A7; A1 stays live until then.
+   **One look, step 7: move the Tracker into look B (started 2026-12-10, owner's order; branch `claude/tracker-look-b`,
+   draft pull request 23).** First stage only, documents only: the move spec `docs/tracker-move-spec.md` (decisions D1 to
+   D14, work items T0 to T8, ten owner questions in section 9) and the brief for the mock-up builder
+   (`docs/tracker-move/builder-brief.md`). Written by the Opus architect, reviewed once by the Opus reviewer (same
+   family, not independent; two blockers and three major issues found and fixed; the revision was not reviewed again).
+   Found while planning, not caused by this move: "Keep the game's order" is dropped on every load (`model.js` 101, its
+   own question, Q10). **Not done:** the mock-ups (`docs/tracker-move/mockups/`). By the owner's decision of 2026-12-10 no
+   Claude model builds; Mistral Vibe running DeepSeek draws them from the brief, and that builder is not wired into the
+   tier rules, so this step runs outside them. No module code, built copy or `save.js` was touched.
+   **Owner's rulings (2026-12-10):** 1 A, 2 A for the chosen character with a character toggle at the top of the band at
+   all times (reading to confirm), 3 A, 4 A, 5 A, 6 B (Live keeps its look now and moves in a second pull request), 7 B
+   (Appearance, Cloud sync and backup move to the main Settings in this move), 8 A, 9 A, 10 B (the dropped "Keep the
+   game's order" is fixed inside this move; `save.js` still unchanged). The spec was revised to match and added questions
+   11 (the single-file Tracker) and 12 (what stays of Import and backup); the revision was not reviewed again.
+   **Next:** the owner answers 11 and 12 and confirms the Q2 reading; the builder commits the mock-ups to the branch;
+   the owner approves them; only then does T2b onward start.
    **One look, step 6: move the Atelier into look B, with A1 to A7 (started 2026-12-06, owner's order; branch
    `claude/gracious-hopper-do20t5`).** First a spec (`docs/atelier-move-spec.md`) with the owner's questions, then
    mock-ups for the owner's approval, then the build, independent review and the Ship Request, as the Lists move did.
