@@ -81,7 +81,7 @@
   C.jobs.forEach((j,i)=>option($('job'),i,j));
   C.ranks.forEach(r=>option($('rank'),r,r));
   function select(){
-    const oldId=selected?.id;
+    const oldId=selected?.id, oldTarget=$('target').value;
     selected=rows.find(r=>String(r.id)===$('recipe').value)||null;
     if(selected?.id!==oldId)$('initialQuality').value='0';
     const hq=!!selected?.ingredients?.some(i=>i.hqable);
@@ -90,6 +90,7 @@
     const t=$('target');t.replaceChildren();
     option(t,'auto',selected&&selected.tiers?'Highest listed tier':'Full quality');
     if(selected&&selected.tiers){selected.tiers.forEach((q,i)=>option(t,i+1,'Tier '+(i+1)+' ('+q+')'));option(t,'full','Full quality');}
+    if(selected?.id===oldId && [...t.options].some(o=>o.value===oldTarget))t.value=oldTarget;
     $('summary').textContent=selected?names[selected.planet]+' · '+C.jobs[selected.job]+' · Class '+selected.rank+' · '+(selected.expert?'Expert':'Normal')+' · Recipe '+selected.id:'No matching Cosmic recipe.';
     $('solve').disabled=!ready||!selected;
   }

@@ -80,10 +80,18 @@ test('actual offline UI, invalid stats, cancellation and fresh results at 360px'
     await noOverflow();
     await pick(page,38200);
     assert.equal(await page.locator('#result .card').count(),0);
-    await page.click('#solve');
-    // Click synchronously during submission so even a very fast solve cannot win the race.
-    if(await page.locator('#cancel').isEnabled())await page.locator('#cancel').evaluate(e=>e.click());
-    else {await page.evaluate(()=>{const f=document.getElementById('craft');f.requestSubmit();document.getElementById('cancel').click();});}
+    await page.selectOption('#target','1');
+    await page.fill('#query','3820');
+    assert.equal(await page.locator('#recipe').inputValue(),'38200');
+    assert.equal(await page.locator('#target').inputValue(),'1');
+    await page.selectOption('#target','auto');
+    // Submit and cancel within a single browser task, before any worker response can run.
+    await page.evaluate(()=>{
+      document.getElementById('craft').requestSubmit();
+      const cancel=document.getElementById('cancel');
+      if(cancel.disabled)throw Error('Solve was not submitted');
+      cancel.click();
+    });
     await page.waitForFunction(()=>document.getElementById('status').textContent.startsWith('1584 Cosmic recipes loaded'),null,{timeout:60000});
     assert.equal(await page.locator('#result .card').count(),0);
     await pick(page,38200);await stats(page);await page.click('#solve');
