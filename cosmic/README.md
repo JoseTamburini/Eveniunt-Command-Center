@@ -14,7 +14,7 @@ Development home for a standalone, offline Final Fantasy XIV companion. This is 
 
 Work in this branch and directory. Read the repository's current AGENTS.md, CLAUDE.md and relevant state before changes. Preserve existing production code, build and deploy workflows, and saves. Use the existing review and release process. Do not merge or deploy without the owner's approval. No personal data, credentials, private coordination records or unauthorized third-party content in this public repository.
 
-ChatGPT is the sole developer. Vibe (DeepSeek Flash) is an independent reviewer, not an implementation agent; use bounded read-only reviews with published evidence through the applicable private coordination workflow. Do not use Codex without subsequent owner authorization.
+ChatGPT is the sole developer. Prefer Vibe Work (GLM 5.3) for independent, bounded read-only reviews with published evidence through the applicable private coordination workflow. The reviewer cannot modify implementation. Use Vibe Code only if a required review needs capabilities that Work cannot demonstrate and the applicable authorization permits it. Do not use Codex without subsequent owner authorization.
 
 ## Evidence and acceptance
 
@@ -35,7 +35,7 @@ Develop in small, testable increments. Process large artifacts programmatically 
 
 ## Current checkpoint (2026-12-14)
 
-Status: development home initialized; no application code or tests added yet.
+Status: development home initialized; no application code or tests added yet. The 2026-12-14 Vibe Work capability probe was adjudicated successfully: pinned public source reads, private assignment writes and remote publication were demonstrated; the Python arithmetic results were independently reproduced and the exact-head assignment evidence-integrity workflow passed. Large artifact transfer, browser execution, Rust/Wasm builds and actual gameplay correctness were not tested. Work is the preferred environment for bounded reviews, not a proven replacement for every execution environment.
 
 Source baseline: `a83d4843767e4c4a5e188c32355af30e10a85b50` (main at setup). Atelier fix PR #19, merge `883243c270de5c5310629e56d1a768dcf4ae61b2`; prior checks successful on the baseline, not on a companion build. Revalidate source identities at use.
 
