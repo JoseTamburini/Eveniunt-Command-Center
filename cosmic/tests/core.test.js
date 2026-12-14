@@ -1,11 +1,11 @@
 'use strict';
 // Portable assertions; run from the checkout with node cosmic/tests/core.test.js.
-function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gatherCode){
+function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gatherCode,fisherSource){
   let passed=0;
   function check(name,fn){try{fn();passed++;}catch(e){throw new Error(name+': '+e.message);}}
   function eq(a,b){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error(JSON.stringify(a)+' != '+JSON.stringify(b));}
   function rejects(fn){let threw=false;try{fn();}catch{threw=true;}eq(threw,true);}
-  const built=B.build(upstream,template,core,app,missionSource,gatherSource,gatherCode);
+  const built=B.build(upstream,template,core,app,missionSource,gatherSource,gatherCode,fisherSource);
   const data=JSON.parse(B.extract(built,'cosmic-data'));
   const catalog=C.catalog(data);
   const fake=Object.keys(data.cosmic).map(id=>({id:Number(id),job:catalog.byRecipe.get(Number(id)).job,name:'Test',expert:false,level:1,rlvl:0}));
@@ -108,6 +108,47 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
     eq(G.yieldPlans('600','6','1'),{single:{uses:6,cost:600,extra:6},node:{uses:1,cost:500,extra:12}});
     for(const a of [['',4,2],[500,0,2],[500,4,4],[-1,4,2],['5e2',4,2],[500,4,2.5],[true,4,2]])rejects(()=>G.yieldPlans(...a));
   });
+  check('fisher reconciliation against the pinned fishing spot source',()=>{
+    const fd=JSON.parse(B.extract(built,'fisher-data'));
+    eq(fd.source.sheets.FishingSpot,'288b46bf688f3e203a69e3d6470081921db70f6d');
+    const vF=G.validateFisher(fd,gd,data.missions);
+    eq(vF.counts,{spots:192,places:35,fish:738,fshMissions:157,fshMissionsWithRequiredFish:29,requiredFish:32,requiredMatched:32});
+    eq(vF.byPlace.get(5208).length,9);
+    eq(vF.pool.get(5208).has(45701),true);
+    eq(fd.spots.find(s=>s.id===10033).fish,[]);
+    eq(fd.spots.find(s=>s.id===10045).fish,[45699,45700,45701]);
+  });
+  check('fisher fails closed on unpinned, malformed or incomplete spot data',()=>{
+    const fd=JSON.parse(B.extract(built,'fisher-data'));
+    const f=x=>rejects(()=>G.validateFisher(x,gd,data.missions));
+    f({...fd,source:{...fd.source,commit:'wrong'}});
+    f({...fd,spots:[...fd.spots,fd.spots[0]]});
+    f({...fd,spots:fd.spots.map(s=>s.id===10051?{...s,fish:[...s.fish,45699]}:s)});
+    f({...fd,spots:fd.spots.filter(s=>s.placeNameId!==5208)});
+    f({...fd,spots:fd.spots.map(s=>s.id===10045?{...s,fish:s.fish.filter(x=>x!==45701)}:s)});
+    f({...fd,placeBounds:[[0,1]]});
+  });
+  check('score ladder reports source bronze sums and medal thresholds',()=>{
+    const by=validate(gd).byId;
+    eq(G.scoreLadder(by.get(361)),{bronze:[{slot:0,score:0}],bronzeSum:0,silver:1550,gold:1700});
+    eq(G.scoreLadder(by.get(496)),{bronze:[{slot:0,score:900}],bronzeSum:900,silver:1800,gold:2700});
+    eq(G.scoreLadder(by.get(1699)),{bronze:[{slot:0,score:0},{slot:1,score:0}],bronzeSum:0,silver:0,gold:0});
+  });
+  check('required pace is source arithmetic over the source time limit',()=>{
+    const by=validate(gd).byId;
+    eq(G.pace(by.get(361)),[{slot:0,quantity:25,perMinute:2.5}]);
+    eq(G.pace(by.get(453)),[{slot:0,quantity:2,perMinute:0.07}]);
+    eq(G.pace({timeLimitSec:0,objectives:by.get(361).objectives}),[]);
+  });
+  check('relationships list same-location missions and shared source items',()=>{
+    const by=validate(gd).byId;
+    const r=G.relations(by.get(361),gd.missions);
+    eq(r.samePlace.length,34);
+    eq(r.samePlace.slice(0,4),[362,363,364,365]);
+    eq(r.sharedItems,[[48635,[362,363,365,393]]]);
+    const e=G.relations(by.get(539),gd.missions);
+    eq([e.samePlace.length,e.sharedItems.every(x=>x[1].length===0)],[0,true]);
+  });
   return {passed,buildCharacters:built.length};
 }
 if(typeof module!=='undefined')module.exports=run;
@@ -124,5 +165,7 @@ if(typeof require!=='undefined'&&require.main===module){
   if(require('node:crypto').createHash('sha1').update('blob '+mb.length+'\0').update(mb).digest('hex')!==B.MISSION_BLOB)throw new Error('Unpinned mission source');
   const gatherSource=read('data/gathering.json'),gb=Buffer.from(gatherSource);
   if(require('node:crypto').createHash('sha1').update('blob '+gb.length+'\0').update(gb).digest('hex')!==B.GATHER_BLOB)throw Error('Unpinned gathering source');
-  console.log(run(C,B,engine.exports,upstream,read('src/companion.html'),read('src/core.js'),read('src/app.js'),missionSource,gatherSource,read('src/gathering.js')));
+  const fisherSource=read('data/fisher.json'),fb=Buffer.from(fisherSource);
+  if(require('node:crypto').createHash('sha1').update('blob '+fb.length+'\0').update(fb).digest('hex')!==B.FISHER_BLOB)throw Error('Unpinned fisher source');
+  console.log(run(C,B,engine.exports,upstream,read('src/companion.html'),read('src/core.js'),read('src/app.js'),missionSource,gatherSource,read('src/gathering.js'),fisherSource));
 }

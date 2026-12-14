@@ -6,6 +6,8 @@ const labels=['Sinus Ardorum','Phaenna','Oizys','Auxesia'];
 const bounds=[544,1039,1369,1699],expected=[[54,54,52],[45,45,45],[30,30,30],[30,30,30]];
 const sourceCommit='44948e4cda5846eab0baa9872122a888fcc4f1b1';
 const integer=n=>Number.isSafeInteger(n)&&n>=0;
+const fisherSheet='288b46bf688f3e203a69e3d6470081921db70f6d';
+const fisherBounds=[[5206,5236],[5286,5319],[5408,5431],[5537,5566]];
 
 // Interpret pinned WKSMissionText + MissionType; these are not official enum names.
 const kinds={
@@ -96,16 +98,69 @@ function validate(g,craft){
   validateNames(g);
   return {byId,counts,dual,union:union.size};
 }
+// Fisher-specific source data: Cosmic fishing spots and their fish pools, joined to
+// gathering missions by PlaceName. No bait, weather, time or bite-window claims.
+function validateFisher(f,g,craft){
+  if(f?.schema!==1||f.source?.commit!==sourceCommit||f.source?.sheets?.['FishingSpot']!==fisherSheet||!Array.isArray(f.spots))throw Error('Missing or unpinned fishing spot source');
+  if(JSON.stringify(f.placeBounds)!==JSON.stringify(fisherBounds))throw Error('Fishing place bounds changed');
+  const {byId}=validate(g,craft);
+  const fsh=[...byId.values()].filter(m=>m.job==='FSH'),fshPlaces=new Set(fsh.map(m=>m.placeNameId));
+  const byPlace=new Map(),seenSpot=new Set(),seenFish=new Set();
+  for(const s of f.spots){
+    if(!integer(s.id)||s.id===0||seenSpot.has(s.id)||!integer(s.placeNameId)||!Array.isArray(s.fish))throw Error('Invalid fishing spot '+(s?.id??'?'));
+    seenSpot.add(s.id);
+    if(!fisherBounds.some(([lo,hi])=>s.placeNameId>=lo&&s.placeNameId<=hi))throw Error('Fishing spot outside source place intervals '+s.id);
+    for(const item of s.fish){if(!integer(item)||!item||seenFish.has(item))throw Error('Invalid or repeated source fish '+item);seenFish.add(item);}
+    if(!byPlace.has(s.placeNameId))byPlace.set(s.placeNameId,[]);byPlace.get(s.placeNameId).push(s);
+  }
+  const places=[...byPlace.keys()];
+  if(places.length!==fshPlaces.size||places.some(p=>!fshPlaces.has(p)))throw Error('Fishing spot place coverage mismatch');
+  let required=new Set(),matched=0,withFish=0;
+  for(const m of fsh){
+    const pool=new Set((byPlace.get(m.placeNameId)||[]).flatMap(s=>s.fish));
+    const items=m.objectives.flatMap(o=>o.items);
+    if(items.length)withFish++;
+    for(const i of items){required.add(i.item);if(!pool.has(i.item))throw Error('Required fish missing from its location pool '+m.id);matched++;}
+  }
+  const want={spots:192,places:35,fish:738,fshMissions:157,fshMissionsWithRequiredFish:29,requiredFish:32,requiredMatched:32};
+  const got={spots:f.spots.length,places:places.length,fish:seenFish.size,fshMissions:fsh.length,fshMissionsWithRequiredFish:withFish,requiredFish:required.size,requiredMatched:matched};
+  if(JSON.stringify(got)!==JSON.stringify(want)||JSON.stringify(f.reconciliation)!==JSON.stringify(want))throw Error('Fisher reconciliation failed');
+  return {byPlace,pool:new Map(places.map(p=>[p,new Set((byPlace.get(p)||[]).flatMap(s=>s.fish))])),counts:got};
+}
+// Source score arithmetic only: per-objective BronzeScore values and per-mission
+// Silver/Gold thresholds. How remaining score is earned is not in the source data.
+function scoreLadder(m){
+  const bronze=m.objectives.map(o=>({slot:o.slot,score:o.raw?.BronzeScore||0}));
+  return {bronze,bronzeSum:bronze.reduce((a,b)=>a+b.score,0),silver:m.silver,gold:m.gold};
+}
+// Required pace: source quantity over the source time limit. Arithmetic, not a
+// tested route; assumes even pacing across the whole limit.
+function pace(m){
+  if(!m.timeLimitSec)return [];
+  return m.objectives.filter(o=>o.items.length).map(o=>{
+    const quantity=o.items.reduce((a,i)=>a+i.quantity,0);
+    return {slot:o.slot,quantity,perMinute:Math.round(quantity/(m.timeLimitSec/60)*100)/100};
+  });
+}
+// Evidence-backed relationships: missions sharing a source location, and missions
+// requiring the same source item. Not a claim about shared in-game nodes.
+function relations(m,rows){
+  const samePlace=rows.filter(x=>x.placeNameId===m.placeNameId&&x.id!==m.id).map(x=>x.id).sort((a,b)=>a-b);
+  const required=[...new Set(m.objectives.flatMap(o=>o.items.map(i=>i.item)))];
+  const sharedItems=required.map(item=>[item,rows.filter(x=>x.id!==m.id&&x.objectives.some(o=>o.items.some(i=>i.item===item))).map(x=>x.id).sort((a,b)=>a-b)]);
+  return {samePlace,sharedItems};
+}
 function filter(rows,p='',j='',q=''){
   q=q.trim().toLowerCase();const id=/^(?:mission\s+#?)?(\d+)$/.exec(q);
   return rows.filter(m=>(!p||m.planet===p)&&(!j||m.job===j)&&(!q||(id?String(m.id)===id[1]:m.name.toLowerCase().includes(q))));
 }
-function mount(document,g,craft){
+function mount(document,g,craft,fisher){
   const $=id=>document.getElementById(id),text=(parent,tag,value)=>{const e=document.createElement(tag);e.textContent=value;parent.append(e);return e;};
   const add=(select,value,label)=>{const o=text(select,'option',label);o.value=value;};
   const status=$('gather-count'),details=$('gather-details'),select=$('gather-mission');
   try{
     const {byId}=validate(g,craft),rows=[...byId.values()];
+    let F=null,fisherError=null;try{F=fisher?validateFisher(fisher,g,craft):null;}catch(e){fisherError=e.message;}
     planets.forEach((p,i)=>add($('gather-planet'),p,labels[i]));jobs.forEach((j,i)=>add($('gather-job'),j,['Miner','Botanist','Fisher'][i]));
     function calculator(parent,job){
       const box=text(parent,'div','');text(box,'h4','Compare item-yield actions (level 100, unlocked)');
@@ -123,6 +178,29 @@ function mount(document,g,craft){
       text(details,'p','Source time limit: '+(m.timeLimitSec?m.timeLimitSec+' seconds':'0 (not specified)')+' · Silver score: '+(m.silver||'0 (not specified)')+' · Gold score: '+(m.gold||'0 (not specified)'));
       if(m.previousMission!==null)text(details,'p','Source predecessor: #'+m.previousMission+' '+byId.get(m.previousMission).name);
       text(details,'p','Source location: '+g.enrichment.places[m.placeNameId]+' · PlaceName ID '+m.placeNameId+' (coordinates not verified).');
+      const ladder=scoreLadder(m);
+      if(ladder.silver||ladder.gold){
+        text(details,'p','Source score ladder: objective Bronze values '+ladder.bronze.map(b=>'#'+(b.slot+1)+': '+b.score).join(', ')+' (sum '+ladder.bronzeSum+') · Silver threshold '+ladder.silver+' · Gold threshold '+ladder.gold+'.'+(ladder.bronzeSum<ladder.silver?' Objective source values alone do not reach the Silver threshold; other scoring events, not described in the source data, must close the gap.':''));
+      }else text(details,'p','Source score ladder: no Silver or Gold thresholds in the source data; objective Bronze values '+ladder.bronze.map(b=>'#'+(b.slot+1)+': '+b.score).join(', ')+'.');
+      for(const p of pace(m))text(details,'p','Required pace (source arithmetic): '+p.quantity+' items ≈ '+p.perMinute+' per minute across the '+m.timeLimitSec+'-second source time limit. Even pacing assumed; not a tested route.');
+      const rel=relations(m,rows);
+      if(rel.samePlace.length){
+        const shown=rel.samePlace.slice(0,10);
+        text(details,'p','Same source location (PlaceName '+m.placeNameId+' · '+g.enrichment.places[m.placeNameId]+'): '+rel.samePlace.length+' other gathering missions: '+shown.join(', ')+(rel.samePlace.length>shown.length?', +'+(rel.samePlace.length-shown.length)+' more':'')+'. Shared location does not imply a shared in-game node.');
+      }
+      for(const [item,ids] of rel.sharedItems)if(ids.length)text(details,'p',(g.enrichment.items[item]||'Game item '+item)+' is also required by mission'+(ids.length>1?'s':'')+' '+ids.join(', ')+'.');
+      if(m.job==='FSH'&&F){
+        const spots=F.byPlace.get(m.placeNameId)||[],pool=F.pool.get(m.placeNameId)||new Set();
+        const named=[...pool].filter(i=>g.enrichment.items[i]).map(i=>g.enrichment.items[i]);
+        text(details,'p','Source fishing spots at this location: '+(spots.length||'none')+' spot'+(spots.length===1?'':'s')+' ('+(spots.length?'IDs '+spots.map(s=>'#'+s.id).join(', ')+'.':'')+') Fish pool: '+pool.size+' distinct source fish,'+named.length+' named in the pinned name set'+(named.length?' ('+named.slice(0,8).join(', ')+(named.length>8?', …':'')+')':'')+'. Availability conditions, bait and bite windows are unknown.');
+        for(const s of spots){
+          const fish=s.fish.map(i=>g.enrichment.items[i]||'game item '+i);
+          text(details,'p','Fishing spot #'+s.id+': '+(fish.length?fish.join(' · '):'no fish listed in the source row')+'.');
+        }
+        const requiredFish=[...new Set(m.objectives.flatMap(o=>o.items.map(i=>i.item)))];
+        if(requiredFish.length)text(details,'p','Required fish confirmed present in this location\u2019s source fish pool (source join; no catch-rate claim).');
+      }
+      if(m.job==='FSH'&&!F&&fisherError)text(details,'p','Fishing spot data unavailable: '+fisherError);
       for(const o of m.objectives){
         text(details,'h4','Objective '+(o.slot+1)+' · Source #'+o.todo);
         if(o.text)text(details,'p',o.text);
@@ -144,6 +222,6 @@ function mount(document,g,craft){
     select.addEventListener('change',show);refresh();
   }catch(e){status.textContent='Gathering inventory unavailable: '+e.message;select.disabled=true;details.replaceChildren();}
 }
-const api={validate,filter,mount,objectiveKind,guidance,yieldPlans};
+const api={validate,validateFisher,scoreLadder,pace,relations,filter,mount,objectiveKind,guidance,yieldPlans};
 if(typeof module!=='undefined')module.exports=api;else root.CosmicGathering=api;
 })(globalThis);

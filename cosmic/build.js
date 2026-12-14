@@ -11,14 +11,17 @@ function extract(html,id) {
 }
 const MISSION_BLOB = 'a5d7945311e9bb843674d9218fbd9c275f9a4f78';
 const GATHER_BLOB = 'e7db8a2b640d18618720685c74194b370aac7846';
-function build(upstream,template,core,app,missionSource,gatherSource,gatherCode){
+const FISHER_BLOB = 'e31085b2b98881f572135de9df8a78c6726b00a8';
+function build(upstream,template,core,app,missionSource,gatherSource,gatherCode,fisherSource){
   const all=JSON.parse(extract(upstream,'atelier-data'));
   const db=JSON.parse(missionSource);
   if(db.schema!==1||db.generated_from?.commit!=='44948e4cda5846eab0baa9872122a888fcc4f1b1'||!Array.isArray(db.missions))throw new Error('Unexpected crafting mission source.');
   const data=JSON.stringify({cosmic:all.cosmic,condFlags:all.condFlags,sources:all.sources,missionSource:{blob:MISSION_BLOB,generatedFrom:db.generated_from},missions:db.missions}).replace(/</g,'\\u003c');
   const gather=JSON.parse(gatherSource);
   if(gather.schema!==1||gather.source?.commit!==db.generated_from.commit)throw Error('Unexpected gathering source');
-  const values={GATHERDATA:JSON.stringify(gather).replace(/</g,'\\u003c'),GATHER:gatherCode,DATA:data,GLUE:extract(upstream,'raphael-glue'),WASM:extract(upstream,'raphael-wasm'),ENGINE:extract(upstream,'engine'),CORE:core,APP:app};
+  const fisher=JSON.parse(fisherSource);
+  if(fisher.schema!==1||fisher.source?.commit!==db.generated_from.commit)throw Error('Unexpected fisher source');
+  const values={FISHERDATA:JSON.stringify(fisher).replace(/</g,'\\u003c'),GATHERDATA:JSON.stringify(gather).replace(/</g,'\\u003c'),GATHER:gatherCode,DATA:data,GLUE:extract(upstream,'raphael-glue'),WASM:extract(upstream,'raphael-wasm'),ENGINE:extract(upstream,'engine'),CORE:core,APP:app};
   if(Object.values(values).some(v=>/<\/script/i.test(v)))throw new Error('Unsafe closing script tag.');
   if(!/^[A-Za-z0-9+/]+={0,2}$/.test(values.WASM.trim())||!values.WASM.startsWith('AGFzbQ'))throw new Error('Missing embedded Wasm.');
   const seen=new Set();
@@ -29,7 +32,7 @@ function build(upstream,template,core,app,missionSource,gatherSource,gatherCode)
   if(seen.size!==Object.keys(values).length)throw new Error('Missing build token.');
   return output;
 }
-if(typeof module!=='undefined')module.exports={build,extract,SOURCE_BLOB,MISSION_BLOB,GATHER_BLOB};
+if(typeof module!=='undefined')module.exports={build,extract,SOURCE_BLOB,MISSION_BLOB,GATHER_BLOB,FISHER_BLOB};
 if(typeof require!=='undefined'&&require.main===module){
   const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
   const read=p=>fs.readFileSync(path.join(__dirname,p),'utf8');
@@ -42,7 +45,9 @@ if(typeof require!=='undefined'&&require.main===module){
   if(crypto.createHash('sha1').update('blob '+missionBytes.length+'\0').update(missionBytes).digest('hex')!==MISSION_BLOB)throw new Error('Crafting mission source changed; revalidate and explicitly re-pin before building.');
   const gatherSource=read('data/gathering.json'),gb=Buffer.from(gatherSource,'utf8');
   if(crypto.createHash('sha1').update('blob '+gb.length+'\0').update(gb).digest('hex')!==GATHER_BLOB)throw Error('Gathering source changed; reconcile and re-pin before building.');
-  const output=build(upstream,read('src/companion.html'),read('src/core.js'),read('src/app.js'),missionSource,gatherSource,read('src/gathering.js'));
+  const fisherSource=read('data/fisher.json'),fb=Buffer.from(fisherSource,'utf8');
+  if(crypto.createHash('sha1').update('blob '+fb.length+'\0').update(fb).digest('hex')!==FISHER_BLOB)throw Error('Fisher source changed; reconcile and re-pin before building.');
+  const output=build(upstream,read('src/companion.html'),read('src/core.js'),read('src/app.js'),missionSource,gatherSource,read('src/gathering.js'),fisherSource);
   fs.mkdirSync(path.join(__dirname,'dist'),{recursive:true});
   fs.writeFileSync(path.join(__dirname,'dist','eveniunt-cosmic.html'),output);
   console.log('Built cosmic/dist/eveniunt-cosmic.html ('+Buffer.byteLength(output)+' bytes)');
