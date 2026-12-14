@@ -1,0 +1,42 @@
+# Eveniunt Cosmic Exploration Companion
+
+Development home for a standalone, offline Final Fantasy XIV companion. This is a new, isolated module, not a replacement for Atelier or the Command Center.
+
+## Scope
+
+- Sinus Ardorum, Phaenna, Oizys and Auxesia; all eight crafting and three gathering jobs.
+- A Cosmic-only crafting interface reusing the corrected Atelier/Raphael solver, including stat inputs, normal and expert macros, expert reliability checks and adaptive guidance.
+- A complete mission inventory, original actionable Miner, Botanist and Fisher strategies, Gold or highest applicable completion criteria, and supported minimum and comfortable stat recommendations.
+- Character-specific stats, mission completion and relic progression; local storage isolated from the production shared save until integration is reviewed.
+- A standalone single HTML distribution, built from maintainable source, with a future hosted route. No game automation, unnecessary network requests or telemetry.
+
+## Development boundaries
+
+Work in this branch and directory. Read the repository's current AGENTS.md, CLAUDE.md and relevant state before changes. Preserve existing production code, build and deploy workflows, and saves. Use the existing review and release process. Do not merge or deploy without the owner's approval. No personal data, credentials, private coordination records or unauthorized third-party content in this public repository.
+
+ChatGPT is the sole developer. Vibe (DeepSeek Flash) is an independent reviewer, not an implementation agent; use bounded read-only reviews with published evidence through the applicable private coordination workflow. Do not use Codex without subsequent owner authorization.
+
+## Evidence and acceptance
+
+Pin game-data and dependency versions, reconcile all mission IDs, and retain field-level provenance for numerical claims. Treat unknown mechanics, stats and fish bite windows as unknown; do not invent guarantees. Distinguish mission inventory completeness from strategy, stat and validation coverage. Preserve raw source values when normalizing date-converted fishing windows. Keep normal and Chum casting timers on the same reference sound map (normal cues 6, 9, 12, 14, 16, 18, 20, 22, 25, 28, 31, 34 seconds; nominal Chum cues 4, 5, 7, 8, 10, 11, 12, 13, 15, 17, 19, 20 seconds); validate macro syntax, sequencing and timing assumptions. Respect source acquisition, licensing and attribution requirements.
+
+Use independent expected results, regression and negative tests, offline/browser checks, mobile usability checks, save/import safety checks and actual gameplay observations where necessary. Report unexecuted tests and uncertainty. Review accepted fixes on the actual deliverable. Never claim an incomplete build is a complete companion.
+
+## Roadmap
+
+1. Working Cosmic-only Atelier foundation.
+2. Canonical mission inventory and data contract.
+3. Miner/Botanist mechanics and Fisher mechanics/timers.
+4. Four-planet mission strategies, supported stats and completion tracking.
+5. UI, persistence, offline packaging, independent review and fixes.
+6. Standalone release candidate; future hosted integration separately reviewed.
+
+Develop in small, testable increments. Process large artifacts programmatically or in bounded chunks; do not dump them into chat context. Save and verify useful work early; maintain a concise next-action record in this file or a dedicated state file. If a tool or context limit prevents completion, checkpoint completed work and document the exact remaining step.
+
+## Current checkpoint (2026-12-14)
+
+Status: development home initialized; no application code or tests added yet.
+
+Source baseline: `a83d4843767e4c4a5e188c32355af30e10a85b50` (main at setup). Atelier fix PR #19, merge `883243c270de5c5310629e56d1a768dcf4ae61b2`; prior checks successful on the baseline, not on a companion build. Revalidate source identities at use.
+
+Next: inspect the Atelier source and build inputs selectively; establish a safe way to retrieve and reuse its existing compiled solver without loading giant artifacts into chat. Implement the smallest working Cosmic-only crafting increment, test representative normal and expert parity and offline behavior, and checkpoint in this branch. If artifact transfer or build capability blocks execution, save verified findings and the narrowest actionable next step. Open a draft PR when there is a substantive implementation candidate. No public website change at this stage.
