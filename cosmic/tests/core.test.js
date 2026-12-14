@@ -1,0 +1,50 @@
+'use strict';
+// Portable assertions; run from the checkout with node cosmic/tests/core.test.js.
+function run(C,B,CS,upstream,template,core,app){
+  let passed=0;
+  function check(name,fn){try{fn();passed++;}catch(e){throw new Error(name+': '+e.message);}}
+  function eq(a,b){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error(JSON.stringify(a)+' != '+JSON.stringify(b));}
+  function rejects(fn){let threw=false;try{fn();}catch{threw=true;}eq(threw,true);}
+  const built=B.build(upstream,template,core,app);
+  const data=JSON.parse(B.extract(built,'cosmic-data'));
+  const fake=Object.keys(data.cosmic).map(id=>({id:Number(id),job:0,name:'Test',expert:false,level:1,rlvl:0}));
+  const fields={level:100,craftsmanship:5800,control:5600,cp:750,manipulation:true,initialQuality:0};
+  const row=fake.find(r=>r.id===38200);
+  const req=C.request(data,row,fields);
+  check('package copies exact pinned code',()=>{for(const k of ['raphael-glue','raphael-wasm','engine'])eq(B.extract(built,k),B.extract(upstream,k));});
+  check('no production save or external assets',()=>{eq(/<script[^>]+src=|<link[^>]+href=/i.test(built),false);eq(built.includes('id="save"'),false);});
+  check('pinned data counts',()=>{eq(Object.keys(data.cosmic).length,1584);const counts={};for(const m of Object.values(data.cosmic)){counts[m.planet]=(counts[m.planet]||0)+1;eq(Number.isInteger(m.ssh),true);}eq(counts,{'sinus-ardorum':520,phaenna:480,oizys:304,auxesia:280});});
+  check('inventory excludes non-Cosmic recipes',()=>eq(C.inventory(data,[...fake,{id:35829,job:0,name:'Outside'}]).length,1584));
+  check('missing or duplicate ID fails closed',()=>{rejects(()=>C.inventory(data,fake.slice(1)));rejects(()=>C.inventory(data,[...fake,fake[0]]));});
+  check('target and tier selection',()=>{eq(C.setTarget(req,data.cosmic[38200],{maxQuality:26300},'auto').targetQuality,22360);eq(C.setTarget(req,data.cosmic[38200],{maxQuality:26300},'1').targetQuality,13150);eq(C.setTarget(req,data.cosmic[36165],{maxQuality:2000},'auto').targetQuality,2000);rejects(()=>C.setTarget(req,data.cosmic[36165],{maxQuality:2000},'3'));});
+  check('stat validation and non-Cosmic rejection',()=>{for(const cp of ['',0,2001,'1e2','12.5'])rejects(()=>C.request(data,row,{...fields,cp}));rejects(()=>C.request(data,{id:35829},fields));});
+  check('HQ starts at entered quality; bridge bound enforced',()=>{const hq=C.request(data,{...row,ingredients:[{hqable:true}]},{...fields,initialQuality:500});eq(hq.initialQuality,500);rejects(()=>C.setTarget(hq,data.cosmic[38200],{maxQuality:100},'full'));});
+  const settings={maxProgress:100,maxQuality:1000,maxDurability:40,maxCp:750,baseProgress:100,baseQuality:100,jobLevel:100,initialQuality:300,targetQuality:500};
+  const bridge={
+    actions:()=>[{key:'BasicSynthesis',name:'Basic Synthesis'}],
+    simulate:()=>({settings,steps:[{progress:120,quality:300,durability:30,cp:750}]}),
+    macros:()=>[{text:'/ac "Basic Synthesis" <wait.3>',duration:3}]
+  };
+  check('normal replay does not double-count initial quality',()=>{const v=C.evaluate(bridge,CS,data,row,{...req,targetQuality:500},[0],false);eq([v.complete,v.normalOk,v.quality],[true,false,300]);});
+  check('normal replay can reach its target',()=>{const v=C.evaluate(bridge,CS,data,row,{...req,targetQuality:300},[0],false);eq([v.complete,v.normalOk],[true,true]);});
+  check('expert replay with actual pinned JS simulator, one synthesis',()=>{
+    const v=C.evaluate(bridge,CS,data,{...row,expert:true},{...req,targetQuality:300},[0],false);
+    eq(v.sample,{n:3000,hits:3000,finished:3000});
+    const fail=C.evaluate(bridge,CS,data,{...row,expert:true},{...req,targetQuality:500},[0],false);
+    eq(fail.sample,{n:3000,hits:0,finished:3000});
+  });
+  check('illegal action, empty or oversized macro rejected',()=>{rejects(()=>C.evaluate(bridge,CS,data,row,req,[99],false));rejects(()=>C.evaluate({...bridge,simulate:()=>({settings,steps:[{error:'bad'}]})},CS,data,row,req,[0],false));rejects(()=>C.evaluate({...bridge,macros:()=>[{text:Array(16).fill('/ac "Basic Synthesis" <wait.3>').join('\n')}]},CS,data,row,req,[0],false));});
+  return {passed,buildCharacters:built.length};
+}
+if(typeof module!=='undefined')module.exports=run;
+if(typeof require!=='undefined'&&require.main===module){
+  const fs=require('node:fs'),path=require('node:path');
+  const read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
+  const B=require('../build'),C=require('../src/core');
+  const upstream=read('../crafting/atelier/dist/eveniunt-atelier.html');
+  const bytes=Buffer.from(upstream);
+  const actual=require('node:crypto').createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
+  if(actual!==B.SOURCE_BLOB)throw new Error('Unpinned upstream source');
+  const engine={exports:{}};new Function('module',B.extract(upstream,'engine'))(engine);
+  console.log(run(C,B,engine.exports,upstream,read('src/companion.html'),read('src/core.js'),read('src/app.js')));
+}

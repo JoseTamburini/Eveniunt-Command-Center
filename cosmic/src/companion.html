@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Eveniunt Cosmic Exploration Companion</title>
+<style>
+:root{color-scheme:light dark;--accent:#416e87;font:17px/1.5 system-ui,sans-serif}*{box-sizing:border-box}body{margin:0}main{max-width:950px;margin:auto;padding:1.2rem}header{border-bottom:2px solid var(--accent);margin-bottom:1rem}h1{line-height:1.15;margin:.4rem 0}h2,h3{line-height:1.2}fieldset,.card{border:1px solid #808080;border-radius:.5rem;padding:1rem;margin:0 0 1rem;min-width:0}legend{font-weight:bold}label{display:block;margin:.3rem 0}input:not([type=checkbox]),select,textarea{display:block;width:100%;min-width:0;font:inherit;padding:.5rem;border:1px solid #808080;border-radius:.3rem}textarea{font:14px/1.4 monospace;resize:vertical}button{font:inherit;padding:.5rem .85rem;margin:.4rem .2rem .4rem 0;border:1px solid #808080;border-radius:.4rem;cursor:pointer}button:disabled{cursor:default;opacity:.6}#solve{background:#416e87;color:white;font-weight:bold}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:.5rem 1rem}#status{font-weight:600;overflow-wrap:anywhere}small,footer{font-size:.85rem}footer{margin-top:2rem;border-top:1px solid #808080;padding-top:1rem}
+</style></head><body><main>
+<header><small>EVENIUNT · DEVELOPMENT BUILD 01</small><h1>Cosmic Exploration Companion</h1><p>Offline crafting prototype. Select a Cosmic recipe, enter effective stats, and generate a macro. Gathering, mission records and the adaptive guide are not included yet.</p></header>
+<form id="craft">
+<fieldset><legend>1. Cosmic recipe</legend><div class="grid">
+<label>Planet<select id="planet"><option value="">All planets</option></select></label>
+<label>Crafter<select id="job"><option value="">All crafting jobs</option></select></label>
+<label>Class<select id="rank"><option value="">All classes</option></select></label>
+<label>Find by name or recipe ID<input id="query" type="search"></label></div>
+<label>Recipe<select id="recipe"></select></label><small id="count"></small><p id="summary"></p>
+<label>Quality target<select id="target"></select></label>
+</fieldset>
+<fieldset><legend>2. Effective crafter stats</legend><p>Enter the numbers shown in game with your current food and medicine already applied. These are example values, not recommended stats. This prototype does not save them.</p>
+<div class="grid">
+<label>Level<input id="level" type="number" min="1" max="100" step="1" value="100" required></label>
+<label>Craftsmanship<input id="craftsmanship" type="number" min="1" max="9999" step="1" value="4900" required></label>
+<label>Control<input id="control" type="number" min="1" max="9999" step="1" value="4800" required></label>
+<label>CP<input id="cp" type="number" min="1" max="2000" step="1" value="620" required></label>
+<label id="iq-label" hidden>Initial quality (HQ materials only)<input id="initialQuality" type="number" min="0" step="1" value="0" required></label></div>
+<label><input id="manipulation" type="checkbox" checked> Manipulation unlocked</label>
+<label><input id="heartAndSoul" type="checkbox"> Heart and Soul available (specialist)</label>
+<label><input id="quickInnovation" type="checkbox"> Quick Innovation available (specialist)</label>
+<label><input id="adversarial" type="checkbox"> Use Raphael adversarial solver mode</label>
+<label><input id="cosmicTool" type="checkbox"> Cosmic tool with Good ×1.75 bonus (expert replay only)</label>
+<p><small>Material Miracle is not used by the macro replay. Verify special action charges in game.</small></p>
+</fieldset><button id="solve" type="submit" disabled>Solve macro</button></form>
+<button id="cancel" type="button" disabled>Cancel solve</button><button id="retry" type="button" hidden>Retry loading</button>
+<p id="status" role="status" aria-live="polite">Starting…</p><div id="result"></div>
+<footer>Powered by Raphael (KonaeAkira/raphael-rs, Apache-2.0) and the Eveniunt simulator. Game data © SQUARE ENIX. Data and solver reused from the pinned Atelier build. No game automation or network service.</footer>
+</main>
+<script id="cosmic-data" type="application/json">{{DATA}}</script>
+<script id="raphael-glue" type="text/plain">{{GLUE}}</script>
+<script id="raphael-wasm" type="text/plain">{{WASM}}</script>
+<script id="engine" type="text/plain">{{ENGINE}}</script>
+<script id="core">{{CORE}}</script>
+<script>{{APP}}</script>
+</body></html>
