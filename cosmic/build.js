@@ -9,9 +9,12 @@ function extract(html,id) {
   if(end<0)throw new Error('Unclosed script: '+id);
   return html.slice(start,end);
 }
-function build(upstream,template,core,app){
+const MISSION_BLOB = 'a5d7945311e9bb843674d9218fbd9c275f9a4f78';
+function build(upstream,template,core,app,missionSource){
   const all=JSON.parse(extract(upstream,'atelier-data'));
-  const data=JSON.stringify({cosmic:all.cosmic,condFlags:all.condFlags,sources:all.sources}).replace(/</g,'\\u003c');
+  const db=JSON.parse(missionSource);
+  if(db.schema!==1||db.generated_from?.commit!=='44948e4cda5846eab0baa9872122a888fcc4f1b1'||!Array.isArray(db.missions))throw new Error('Unexpected crafting mission source.');
+  const data=JSON.stringify({cosmic:all.cosmic,condFlags:all.condFlags,sources:all.sources,missionSource:{blob:MISSION_BLOB,generatedFrom:db.generated_from},missions:db.missions}).replace(/</g,'\\u003c');
   const values={DATA:data,GLUE:extract(upstream,'raphael-glue'),WASM:extract(upstream,'raphael-wasm'),ENGINE:extract(upstream,'engine'),CORE:core,APP:app};
   if(Object.values(values).some(v=>/<\/script/i.test(v)))throw new Error('Unsafe closing script tag.');
   if(!/^[A-Za-z0-9+/]+={0,2}$/.test(values.WASM.trim())||!values.WASM.startsWith('AGFzbQ'))throw new Error('Missing embedded Wasm.');
@@ -23,7 +26,7 @@ function build(upstream,template,core,app){
   if(seen.size!==Object.keys(values).length)throw new Error('Missing build token.');
   return output;
 }
-if(typeof module!=='undefined')module.exports={build,extract,SOURCE_BLOB};
+if(typeof module!=='undefined')module.exports={build,extract,SOURCE_BLOB,MISSION_BLOB};
 if(typeof require!=='undefined'&&require.main===module){
   const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
   const read=p=>fs.readFileSync(path.join(__dirname,p),'utf8');
@@ -31,7 +34,10 @@ if(typeof require!=='undefined'&&require.main===module){
   const bytes=Buffer.from(upstream,'utf8');
   const sha=crypto.createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
   if(sha!==SOURCE_BLOB)throw new Error('Atelier blob changed; revalidate and explicitly re-pin before building.');
-  const output=build(upstream,read('src/companion.html'),read('src/core.js'),read('src/app.js'));
+  const missionSource=read('../crafting/data/cosmic-db.json');
+  const missionBytes=Buffer.from(missionSource,'utf8');
+  if(crypto.createHash('sha1').update('blob '+missionBytes.length+'\0').update(missionBytes).digest('hex')!==MISSION_BLOB)throw new Error('Crafting mission source changed; revalidate and explicitly re-pin before building.');
+  const output=build(upstream,read('src/companion.html'),read('src/core.js'),read('src/app.js'),missionSource);
   fs.mkdirSync(path.join(__dirname,'dist'),{recursive:true});
   fs.writeFileSync(path.join(__dirname,'dist','eveniunt-cosmic.html'),output);
   console.log('Built cosmic/dist/eveniunt-cosmic.html ('+Buffer.byteLength(output)+' bytes)');

@@ -5,7 +5,7 @@
   const C=globalThis.CosmicCore;
   const data=JSON.parse($('cosmic-data').textContent);
   const form=$('craft'), result=$('result'), status=$('status');
-  let worker, workerUrl, rows=[], ready=false, pending=false, seq=0, selected=null;
+  let worker, workerUrl, rows=[], ready=false, pending=false, seq=0, selected=null, missionIndex;
   const text=(tag,value,parent)=>{const n=document.createElement(tag);n.textContent=value;parent.append(n);return n;};
   function workerMain() {
     const C=globalThis.CosmicCore;
@@ -52,6 +52,7 @@
   function boot(){
     stopWorker(); ready=false; lock(false); status.textContent='Loading the offline solver…';
     try{
+      missionIndex=C.catalog(data);
       const parts=['raphael-glue','engine','core'].map(id=>$(id).textContent);
       const src=parts.join('\n;\n')+'\n;('+workerMain.toString()+')();';
       workerUrl=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));
@@ -93,11 +94,37 @@
     if(selected?.id===oldId && [...t.options].some(o=>o.value===oldTarget))t.value=oldTarget;
     $('summary').textContent=selected?names[selected.planet]+' · '+C.jobs[selected.job]+' · Class '+selected.rank+' · '+(selected.expert?'Expert':'Normal')+' · Recipe '+selected.id:'No matching Cosmic recipe.';
     $('solve').disabled=!ready||!selected;
+    const details=$('mission-details');details.replaceChildren();
+    if(!selected)return;
+    const m=missionIndex.byId.get(selected.missionId);
+    text('h3',m.name+' · Mission #'+m.id,details);
+    text('p','Minimum mission level: '+m.minLevel+' · '+(m.synced?'Level synced':'Not level synced')+
+      ' · '+(m.timeLimitSec?m.timeLimitSec+' seconds (source time limit)':'No nonzero time limit in source'),details);
+    text('p','Source score requirements: Silver '+(m.silver||'not listed (0)')+' · Gold '+(m.gold||'not listed (0)')+
+      '. Recipe quality is not a mission medal prediction.',details);
+    if(m.previousMission!==null)text('p','Previous mission in source: #'+m.previousMission+' '+missionIndex.byId.get(m.previousMission).name,details);
+    for(const o of m.objectives){
+      if(o.text)text('p',o.text,details);
+      if(o.items?.length)text('p',o.items.map(i=>i.quantity+' × '+i.name).join(' · '),details);
+    }
+    text('small','Pinned crafting data; unlock conditions, medal mechanics and gameplay accuracy have not been independently verified. Gathering not included.',details);
   }
   function filter(){
     const p=$('planet').value,j=$('job').value,r=$('rank').value,q=$('query').value.trim().toLowerCase();
     const previous=$('recipe').value, el=$('recipe');el.replaceChildren();
-    const list=rows.filter(x=>(!p||x.planet===p)&&(j===''||String(x.job)===j)&&(!r||x.rank===r)&&(!q||(x.name+' '+x.id).toLowerCase().includes(q)));
+    const exactMission=/^mission\s+#?(\d+)$/.exec(q);
+    const matches=rows.filter(x=>{
+      const m=missionIndex.byId.get(x.missionId);
+      return (!p||x.planet===p)&&(j===''||String(x.job)===j)&&(!r||x.rank===r)&&
+        (!q||(exactMission?String(m.id)===exactMission[1]:(x.name+' '+x.id+' '+m.name).toLowerCase().includes(q)));
+    });
+    const mission=$('mission'), oldMission=mission.value;
+    const found=new Map(matches.map(x=>[x.missionId,missionIndex.byId.get(x.missionId)]));
+    mission.replaceChildren();option(mission,'','All matching missions');
+    for(const m of found.values())option(mission,m.id,m.name+' · '+C.jobs[m.job]+' · '+names[m.planet]+' '+m.rank+' · Mission #'+m.id);
+    if(found.has(Number(oldMission)))mission.value=oldMission;
+    $('mission-count').textContent=found.size+' matching crafting missions';
+    const list=matches.filter(x=>!mission.value||String(x.missionId)===mission.value);
     for(const x of list)option(el,x.id,x.name+' · '+C.jobs[x.job]+' · '+names[x.planet]+' '+x.rank+' · #'+x.id);
     if(list.some(x=>String(x.id)===previous))el.value=previous;
     $('count').textContent=list.length+' matching recipes';
@@ -121,7 +148,7 @@
   }
   form.addEventListener('input',e=>{
     if(!ready||pending)return;clear();
-    if(['planet','job','rank','query'].includes(e.target.id))filter();
+    if(['planet','job','rank','query','mission'].includes(e.target.id))filter();
     else if(e.target.id==='recipe')select();
   });
   form.addEventListener('submit',e=>{

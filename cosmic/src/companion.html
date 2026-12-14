@@ -4,14 +4,16 @@
 <style>
 :root{color-scheme:light dark;--accent:#416e87;font:17px/1.5 system-ui,sans-serif}*{box-sizing:border-box}body{margin:0}main{max-width:950px;margin:auto;padding:1.2rem}header{border-bottom:2px solid var(--accent);margin-bottom:1rem}h1{line-height:1.15;margin:.4rem 0}h2,h3{line-height:1.2}fieldset,.card{border:1px solid #808080;border-radius:.5rem;padding:1rem;margin:0 0 1rem;min-width:0}legend{font-weight:bold}label{display:block;margin:.3rem 0}input:not([type=checkbox]),select,textarea{display:block;width:100%;min-width:0;font:inherit;padding:.5rem;border:1px solid #808080;border-radius:.3rem}textarea{font:14px/1.4 monospace;resize:vertical}button{font:inherit;padding:.5rem .85rem;margin:.4rem .2rem .4rem 0;border:1px solid #808080;border-radius:.4rem;cursor:pointer}button:disabled{cursor:default;opacity:.6}#solve{background:#416e87;color:white;font-weight:bold}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:.5rem 1rem}#status{font-weight:600;overflow-wrap:anywhere}small,footer{font-size:.85rem}footer{margin-top:2rem;border-top:1px solid #808080;padding-top:1rem}
 </style></head><body><main>
-<header><small>EVENIUNT · DEVELOPMENT BUILD 01</small><h1>Cosmic Exploration Companion</h1><p>Offline crafting prototype. Select a Cosmic recipe, enter effective stats, and generate a macro. Gathering, mission records and the adaptive guide are not included yet.</p></header>
+<header><small>EVENIUNT · DEVELOPMENT BUILD 04</small><h1>Cosmic Exploration Companion</h1><p>Offline crafting prototype. Select a Cosmic recipe, enter effective stats, and generate a macro. Browse source-backed crafting missions and their recipes. Gathering missions, completion tracking, stat recommendations and the adaptive guide are not included yet.</p></header>
 <form id="craft">
 <fieldset><legend>1. Cosmic recipe</legend><div class="grid">
 <label>Planet<select id="planet"><option value="">All planets</option></select></label>
 <label>Crafter<select id="job"><option value="">All crafting jobs</option></select></label>
 <label>Class<select id="rank"><option value="">All classes</option></select></label>
-<label>Find by name or recipe ID<input id="query" type="search"></label></div>
+<label>Find by mission or recipe name, recipe ID, or exact mission ID (e.g. mission 1)<input id="query" type="search"></label></div>
+<label>Crafting mission<select id="mission"><option value="">All matching missions</option></select></label><small id="mission-count"></small>
 <label>Recipe<select id="recipe"></select></label><small id="count"></small><p id="summary"></p>
+<div id="mission-details"></div>
 <label>Quality target<select id="target"></select></label>
 </fieldset>
 <fieldset><legend>2. Effective crafter stats</legend><p>Enter the numbers shown in game with your current food and medicine already applied. These are example values, not recommended stats. This prototype does not save them.</p>

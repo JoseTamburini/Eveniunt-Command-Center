@@ -11,7 +11,32 @@
     if (value && value.error) throw new Error(value.error);
     return value;
   }
+  // Catalog is a source-backed crafting subset, not a claim of all game missions.
+  function catalog(data) {
+    if(!Array.isArray(data.missions))throw new Error('Missing crafting mission inventory.');
+    const byId=new Map(), byRecipe=new Map();
+    for(const m of data.missions){
+      if(!Number.isSafeInteger(m.id)||m.id<1||byId.has(m.id)||!jobs[m.job]||
+         !planets.includes(m.planet)||!ranks.includes(m.rank)||typeof m.name!=='string'||!m.name.trim()||
+         !Array.isArray(m.recipes)||!m.recipes.length||!Array.isArray(m.objectives)||
+         ![m.minLevel,m.timeLimitSec,m.silver,m.gold].every(n=>Number.isSafeInteger(n)&&n>=0)){
+        throw new Error('Invalid or duplicate crafting mission: '+m.id);
+      }
+      byId.set(m.id,m);
+      for(const id of m.recipes){
+        const r=data.cosmic[id];
+        if(!Number.isSafeInteger(id)||!own(data.cosmic,id)||byRecipe.has(id)||r.planet!==m.planet||r.rank!==m.rank){
+          throw new Error('Invalid or duplicate mission recipe link: '+id);
+        }
+        byRecipe.set(id,m);
+      }
+    }
+    for(const id of Object.keys(data.cosmic))if(!byRecipe.has(Number(id)))throw new Error('Missing crafting mission recipe link: '+id);
+    for(const m of byId.values())if(m.previousMission!==null&&!byId.has(m.previousMission))throw new Error('Missing previous mission: '+m.id);
+    return {byId,byRecipe};
+  }
   function inventory(data, recipes) {
+    const {byRecipe}=catalog(data);
     const seen = new Set();
     const rows = [];
     for (const r of recipes) {
@@ -24,8 +49,10 @@
       if (r.expert && !Number.isInteger(data.condFlags[String(r.rlvl)])) {
         throw new Error('Expert condition flags unavailable for recipe ' + r.id + ' (rlvl ' + r.rlvl + ').');
       }
+      const mission=byRecipe.get(r.id);
+      if(mission.job!==r.job)throw new Error('Mission and solver job mismatch: '+r.id);
       seen.add(r.id);
-      rows.push({ ...r, ...meta, id: r.id, job: r.job, name: r.name, expert: !!r.expert });
+      rows.push({ ...r, ...meta, id: r.id, job: r.job, name: r.name, expert: !!r.expert, missionId:mission.id });
     }
     const missing = Object.keys(data.cosmic).filter(id => !seen.has(Number(id)));
     if (missing.length) throw new Error('Missing solver recipes: ' + missing.join(', '));
@@ -113,6 +140,6 @@
       target:req.targetQuality,tier:complete&&meta.tiers?meta.tiers.filter(q=>quality>=q).length:null,
       sample,cards,actions:actions.map(i=>actionList[i].name)};
   }
-  root.CosmicCore={planets,ranks,jobs,call,inventory,integer,request,setTarget,evaluate};
+  root.CosmicCore={planets,ranks,jobs,call,catalog,inventory,integer,request,setTarget,evaluate};
   if (typeof module!=='undefined' && module.exports) module.exports=root.CosmicCore;
 })(globalThis);

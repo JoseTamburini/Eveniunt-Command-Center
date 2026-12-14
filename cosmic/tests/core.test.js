@@ -1,19 +1,35 @@
 'use strict';
 // Portable assertions; run from the checkout with node cosmic/tests/core.test.js.
-function run(C,B,CS,upstream,template,core,app){
+function run(C,B,CS,upstream,template,core,app,missionSource){
   let passed=0;
   function check(name,fn){try{fn();passed++;}catch(e){throw new Error(name+': '+e.message);}}
   function eq(a,b){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error(JSON.stringify(a)+' != '+JSON.stringify(b));}
   function rejects(fn){let threw=false;try{fn();}catch{threw=true;}eq(threw,true);}
-  const built=B.build(upstream,template,core,app);
+  const built=B.build(upstream,template,core,app,missionSource);
   const data=JSON.parse(B.extract(built,'cosmic-data'));
-  const fake=Object.keys(data.cosmic).map(id=>({id:Number(id),job:0,name:'Test',expert:false,level:1,rlvl:0}));
+  const catalog=C.catalog(data);
+  const fake=Object.keys(data.cosmic).map(id=>({id:Number(id),job:catalog.byRecipe.get(Number(id)).job,name:'Test',expert:false,level:1,rlvl:0}));
   const fields={level:100,craftsmanship:5800,control:5600,cp:750,manipulation:true,initialQuality:0};
   const row=fake.find(r=>r.id===38200);
   const req=C.request(data,row,fields);
   check('package copies exact pinned code',()=>{for(const k of ['raphael-glue','raphael-wasm','engine'])eq(B.extract(built,k),B.extract(upstream,k));});
   check('no production save or external assets',()=>{eq(/<script[^>]+src=|<link[^>]+href=/i.test(built),false);eq(built.includes('id="save"'),false);});
   check('pinned data counts',()=>{eq(Object.keys(data.cosmic).length,1584);const counts={};for(const m of Object.values(data.cosmic)){counts[m.planet]=(counts[m.planet]||0)+1;eq(Number.isInteger(m.ssh),true);}eq(counts,{'sinus-ardorum':520,phaenna:480,oizys:304,auxesia:280});});
+  check('pinned crafting mission coverage and known links',()=>{
+    eq(catalog.byId.size,1240);eq(catalog.byRecipe.size,1584);
+    const counts={};for(const m of catalog.byId.values())counts[m.planet]=(counts[m.planet]||0)+1;
+    eq(counts,{'sinus-ardorum':400,phaenna:360,oizys:240,auxesia:240});
+    const m=catalog.byId.get(1);eq([m.name,m.gold,m.silver,m.recipes,m.objectives[0].items[0].quantity],['Multi-purpose Fiberboard',2400,1200,[36165],3]);
+    eq(catalog.byId.get(10).recipes,[36174,36175]);
+    eq(data.missionSource.blob,B.MISSION_BLOB);
+  });
+  check('catalog rejects missing, duplicate, mismatched and dangling links',()=>{
+    const ms=data.missions, m=ms[0];
+    for(const bad of [ms.slice(1),[...ms,m],[{...m,recipes:[...m.recipes,m.recipes[0]]},...ms.slice(1)],
+      [{...m,planet:'phaenna'},...ms.slice(1)],[{...m,previousMission:999999},...ms.slice(1)]])
+      rejects(()=>C.catalog({...data,missions:bad}));
+    rejects(()=>C.inventory(data,[{...fake[0],job:(fake[0].job+1)%8},...fake.slice(1)]));
+  });
   check('inventory excludes non-Cosmic recipes',()=>eq(C.inventory(data,[...fake,{id:35829,job:0,name:'Outside'}]).length,1584));
   check('missing or duplicate ID fails closed',()=>{rejects(()=>C.inventory(data,fake.slice(1)));rejects(()=>C.inventory(data,[...fake,fake[0]]));});
   check('expert flags checked during inventory load',()=>{
@@ -67,5 +83,7 @@ if(typeof require!=='undefined'&&require.main===module){
   const actual=require('node:crypto').createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
   if(actual!==B.SOURCE_BLOB)throw new Error('Unpinned upstream source');
   const engine={exports:{}};new Function('module',B.extract(upstream,'engine'))(engine);
-  console.log(run(C,B,engine.exports,upstream,read('src/companion.html'),read('src/core.js'),read('src/app.js')));
+  const missionSource=read('../crafting/data/cosmic-db.json'), mb=Buffer.from(missionSource);
+  if(require('node:crypto').createHash('sha1').update('blob '+mb.length+'\0').update(mb).digest('hex')!==B.MISSION_BLOB)throw new Error('Unpinned mission source');
+  console.log(run(C,B,engine.exports,upstream,read('src/companion.html'),read('src/core.js'),read('src/app.js'),missionSource));
 }

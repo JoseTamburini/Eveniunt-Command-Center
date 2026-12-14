@@ -70,7 +70,22 @@ test('actual offline UI, invalid stats, cancellation and fresh results at 360px'
   const {ctx,page,errors,external}=await open();
   try{
     const noOverflow=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=360));
-    await noOverflow();await pick(page,36165);await stats(page);
+    await noOverflow();
+    assert.equal(await page.locator('#mission-count').textContent(),'1240 matching crafting missions');
+    await page.fill('#query','mission 10');
+    assert.equal(await page.locator('#mission-count').textContent(),'1 matching crafting missions');
+    await page.selectOption('#mission','10');
+    assert.deepEqual(await page.locator('#recipe option').evaluateAll(os=>os.map(o=>Number(o.value)).sort((a,b)=>a-b)),[36174,36175]);
+    assert.match(await page.locator('#mission-details').textContent(),/Data Entry Paper · Mission #10/);
+    await page.fill('#query','mission 1');
+    assert.equal(await page.locator('#mission').inputValue(),'');
+    assert.equal(await page.locator('#recipe').inputValue(),'36165');
+    assert.match(await page.locator('#mission-details').textContent(),/Gold 2400/);
+    assert.match(await page.locator('#mission-details').textContent(),/3 × Standard High-density Fiberboard/);
+    await page.fill('#query','no mission or recipe matches this');
+    assert.equal(await page.locator('#solve').isDisabled(),true);
+    assert.equal(await page.locator('#mission-details').textContent(),'');
+    await pick(page,36165);await stats(page);
     await page.fill('#cp','0');await page.click('#solve');
     assert.equal(await page.locator('#cp').evaluate(e=>e.validity.valid),false);
     assert.equal(await page.locator('#result .card').count(),0);
