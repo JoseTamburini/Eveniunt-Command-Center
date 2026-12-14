@@ -1,0 +1,44 @@
+{
+  "base": "a83d4843767e4c4a5e188c32355af30e10a85b50",
+  "gameDataCommit": "44948e4cda5846eab0baa9872122a888fcc4f1b1",
+  "inputs": {
+    "atelier.html": "06352a753d686ae60076ee05d68dfe3a3fafc543",
+    "cosmic-db.json": "a5d7945311e9bb843674d9218fbd9c275f9a4f78",
+    "WKSMissionUnit.csv": "93020b56aa6a64a6baa36176f99b43c474fa3b7f",
+    "WKSMissionToDo.csv": "14540b1145062404c9ab18ff64d3d9378afec7ca",
+    "WKSItemInfo.csv": "fcd8736a6898c7b9b2f428c971738f9311d1e725",
+    "ClassJobCategory.csv": "19adb5aef7e5a5d35ae562da0cc3c8770bd63a79"
+  },
+  "counts": {
+    "missions": 1699,
+    "planets": [
+      544,
+      495,
+      330,
+      330
+    ],
+    "craftLinked": 1240,
+    "gatherLinked": 475,
+    "dual": 16,
+    "recipes": 1584
+  },
+  "checks": [
+    "CSV width, unique IDs, numeric fields, objective and item joins, crafter records matched to raw class, thresholds, timer and level group",
+    "Inventory counts",
+    "Patched app, save and atlas scripts compile",
+    "Original storage literal check",
+    "Deterministic build equality"
+  ],
+  "unverified": [
+    "Browser execution",
+    "Solver parity",
+    "Current patch completeness",
+    "Mission medal scoring",
+    "Gathering recommendations",
+    "Fishing data",
+    "Profile synchronization",
+    "Relic progression",
+    "Independent review"
+  ],
+  "artifact": "Built in connector runtime (10,153,817 characters); blob upload failed with h2 protocol error. Reproduce with build.js."
+}
