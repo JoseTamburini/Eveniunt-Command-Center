@@ -153,6 +153,7 @@ test('offline gathering catalog filters and objective details at 360px',{timeout
     assert.match(await page.locator('#gather-details').textContent(),/Required pace \(source arithmetic\): 25 items ≈ 2\.5 per minute across the 600-second source time limit\. Even pacing assumed; not a tested route\./);
     assert.match(await page.locator('#gather-details').textContent(),/Same source location \(PlaceName 5220 · The Cosmoor\): 34 other gathering missions: 362, 363, 364, 365, 366, 385, 388, 393, 400, 406, \+24 more\. Shared location does not imply a shared in-game node\./);
     assert.match(await page.locator('#gather-details').textContent(),/Lunar Meteorite is also required by missions 362, 363, 365, 393\./);
+    await page.fill('#gather-query','1699');assert.match(await page.locator('#gather-details').textContent(),/Objective 2/);
     await page.selectOption('#gather-job','MIN');assert.equal(await page.locator('#gather-count').textContent(),'0 matching gathering missions');
     assert.equal(await page.locator('#gather-mission').isDisabled(),true);
     assert.equal(await page.locator('#gather-details').textContent(),'');
