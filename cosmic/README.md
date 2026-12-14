@@ -14,7 +14,7 @@ Development home for a standalone, offline Final Fantasy XIV companion. This is 
 
 Work in this branch and directory. Read the repository's current AGENTS.md, CLAUDE.md and relevant state before changes. Preserve existing production code, build and deploy workflows, and saves. Use the existing review and release process. Do not merge or deploy without the owner's approval. No personal data, credentials, private coordination records or unauthorized third-party content in this public repository.
 
-ChatGPT is the sole developer. Prefer Vibe Work (GLM 5.3) for independent, bounded read-only reviews with published evidence through the applicable private coordination workflow. The reviewer cannot modify implementation. Use Vibe Code only if a required review needs capabilities that Work cannot demonstrate and the applicable authorization permits it. Do not use Codex without subsequent owner authorization.
+ChatGPT is the sole developer. Prefer Vibe Work (GLM 5.3) for independent, bounded read-only reviews with publication-safe evidence retained in this public repository. The Cosmic Companion is independent of Continuity: keep all future review packages, findings, execution logs and adjudications under `cosmic/reviews/` on dedicated review branches in this repository. Pin the exact candidate commit; reviewers may write review evidence only and must never modify implementation. Exclude personal information, credentials and private records. Historical review outcomes are summarized in the checkpoints below; no external coordination repository is required. The reviewer cannot modify implementation. Use Vibe Code only if a required review needs capabilities that Work cannot demonstrate and the applicable authorization permits it. Do not use Codex without subsequent owner authorization.
 
 ## Evidence and acceptance
 
@@ -35,7 +35,7 @@ Develop in small, testable increments. Process large artifacts programmatically 
 
 ## Current checkpoint (2026-12-14, increment 01)
 
-Status: source implementation of the offline Cosmic-only crafting prototype, **not a validated release**. The Vibe Work capability probe was adjudicated successfully: pinned public source reads, private assignment writes, remote publication and Python arithmetic were demonstrated; exact-head assignment evidence-integrity checks passed. Large artifact transfer, browser execution, Rust/Wasm builds and actual gameplay correctness were not tested.
+Status: source implementation of the offline Cosmic-only crafting prototype, **not a validated release**. The Vibe Work capability probe was adjudicated successfully: pinned public source reads, remote evidence publication and Python arithmetic were demonstrated; exact-head evidence-integrity checks passed. Large artifact transfer, browser execution, Rust/Wasm builds and actual gameplay correctness were not tested.
 
 Source baseline: `a83d4843767e4c4a5e188c32355af30e10a85b50` (main at setup). Atelier fix PR #19, merge `883243c270de5c5310629e56d1a768dcf4ae61b2`. The exact committed Atelier distribution blob `06352a753d686ae60076ee05d68dfe3a3fafc543` is pinned in the builder. Datamining `44948e4c`, Raphael `723b17e`. Prior checks are baseline evidence only.
 
