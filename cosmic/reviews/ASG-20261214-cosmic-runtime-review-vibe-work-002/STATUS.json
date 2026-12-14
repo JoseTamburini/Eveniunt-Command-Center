@@ -1,9 +1,14 @@
 {
   "assignment_id": "ASG-20261214-cosmic-runtime-review-vibe-work-002",
   "candidate": "58bad29a0bc65d3c49f54dcdab36142a6c8f10a0",
-  "state": "PENDING",
-  "verdict": null,
+  "state": "COMPLETED",
+  "verdict": "COMPLETE",
   "report_path": "cosmic/reviews/ASG-20261214-cosmic-runtime-review-vibe-work-002/results/REPORT.md",
-  "limitations": [],
+  "limitations": [
+    "Run/job logs and evidence-artifact contents require sign-in; step-level success is inferred from the verified Success conclusions of runs 49399131862 and 49399290868 (GitHub fails a job on any step failure).",
+    "The recorded SHA-256 of the built HTML could not be cross-checked publicly (evidence artifact contents are authentication-gated); the recording mechanism is verified in the workflow source and artifact digests are verified from the run pages.",
+    "The reviewer environment cannot materialize the 9.1 MB pinned Atelier distribution; independent execution covered the portable layer (real data + real engine + synthetic glue/Wasm placeholders, 14/14) and full source review. Browser/Wasm acceptance is covered by the verified CI run conclusions, not reviewer-executed browser tests.",
+    "No in-game validation performed; out of scope for this review and not claimed by the candidate."
+  ],
   "push_confirmation": "pending"
 }
