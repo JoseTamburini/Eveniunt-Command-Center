@@ -1,0 +1,68 @@
+name: Cosmic Companion development tests
+on:
+  push:
+    branches: [cosmic-companion-dev]
+    paths:
+      - 'cosmic/**'
+      - '.github/workflows/cosmic-companion.yml'
+permissions:
+  contents: read
+concurrency:
+  group: cosmic-companion-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  cosmic:
+    if: github.ref == 'refs/heads/cosmic-companion-dev'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /cosmic/
+            /package.json
+            /package-lock.json
+            /crafting/atelier/dist/eveniunt-atelier.html
+            /crafting/atelier/tests/fixtures/raphael-cli.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Record candidate
+        run: |
+          mkdir -p cosmic/evidence
+          printf '%s\n' "$GITHUB_SHA" > cosmic/evidence/commit.txt
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          node --version | tee cosmic/evidence/node.txt
+      - name: Build standalone companion
+        run: |
+          node cosmic/build.js 2>&1 | tee cosmic/evidence/build.txt
+          sha256sum cosmic/dist/eveniunt-cosmic.html | tee cosmic/evidence/sha256.txt
+      - name: Portable assertions
+        run: node cosmic/tests/core.test.js 2>&1 | tee cosmic/evidence/portable.txt
+      - name: Install pinned browser tools
+        run: |
+          npm ci --ignore-scripts
+          npx --no-install playwright install --with-deps chromium
+      - name: Browser and Wasm acceptance
+        run: node --test cosmic/tests/runtime.test.js 2>&1 | tee cosmic/evidence/browser.tap
+      - name: Publish tested development HTML
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cosmic-companion-${{ github.sha }}
+          path: cosmic/dist/eveniunt-cosmic.html
+          if-no-files-found: error
+          retention-days: 14
+      - name: Publish test evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cosmic-evidence-${{ github.sha }}
+          path: cosmic/evidence/
+          if-no-files-found: warn
+          retention-days: 14
