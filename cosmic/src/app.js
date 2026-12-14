@@ -16,7 +16,11 @@
           data=d.data;
           await wasm_bindgen({module_or_path:d.bytes});
           bridge=wasm_bindgen;
-          const recipes=Object.keys(data.cosmic).map(id=>C.call(bridge,'recipe',Number(id),'en'));
+          const recipes=Object.keys(data.cosmic).map(id=>{
+            const row=C.call(bridge,'recipe',Number(id),'en');
+            if(!row || row.id!==Number(id)) throw new Error('Missing or mismatched solver recipe: '+id);
+            return row;
+          });
           self.postMessage({kind:'ready',rows:C.inventory(data,recipes)});
         } else if(d.kind==='solve'){
           const row=C.call(bridge,'recipe',d.id,'en');

@@ -2,7 +2,7 @@
 
 Development home for a standalone, offline Final Fantasy XIV companion. This is a new, isolated module, not a replacement for Atelier or the Command Center.
 
-## Scope
+## Target scope
 
 - Sinus Ardorum, Phaenna, Oizys and Auxesia; all eight crafting and three gathering jobs.
 - A Cosmic-only crafting interface reusing the corrected Atelier/Raphael solver, including stat inputs, normal and expert macros, expert reliability checks and adaptive guidance.
@@ -46,3 +46,12 @@ From the checkout, run `node cosmic/build.js` then open `cosmic/dist/eveniunt-co
 Fresh evidence: 12 portable checks executed in the connector JavaScript isolate using the actual pinned metadata and JavaScript simulator, with synthetic recipe/bridge records for adapter tests. Source syntax compiled. No browser/Wasm execution: the isolate has no WebAssembly, and the exact large upstream blob could not be materialized into the browser-enabled local runtime. No full repository suites run locally. Source-level review checked the Rust bridge contract; the adapter uses absolute simulation quality rather than adding initial quality twice, and looks up each pinned recipe ID directly rather than relying on search visibility. Independent review has not yet occurred.
 
 Next: verify the build in a browser-enabled checkout, independently review the adapter and its normal/expert behavior with Vibe Work, reconcile live solver IDs against metadata, check a representative normal Cosmic recipe and expert 38200 against the pinned bridge/native fixture, check offline operation, cancellation and phone layout, fix findings and publish a verified distribution through a supported large-file path. Keep all production functionality and workflows untouched. Only then extend adaptive guidance or inventory.
+
+
+## Current checkpoint (2026-12-14, increment 02)
+
+Independent source review of increment 01: PARTIAL, no confirmed blocker or major defect; the reviewer independently passed 12 synthetic adapter checks but could not run the actual build/test commands or browser. The implementation now rejects whitespace-padded numeric inputs (including trailing line breaks), checks every expert condition flag during inventory load, checks exact solver recipe identity, and extends the portable suite with a multi-action expert replay covering both renamed action keys and negative paths. Retain fail-closed behavior; live database reconciliation is still required. The target-scope heading clarifies planned features.
+
+Fresh developer evidence: 14 portable assertions passed in the connector JavaScript isolate against the actual fetched pinned Atelier HTML (not placeholder glue/Wasm); generated 6963274 characters in memory. This exercises the real embedded JS engine and adapter but does not execute the Wasm binary or browser. The exact pinned file could not be transferred to the browser-enabled local runtime; the public raw-file retrieval failed. The new browser acceptance suite is syntax-checked, not executed. Existing production CI does not execute Cosmic tests. No release or distribution publication claim.
+
+Next: from a browser-enabled checkout run `node cosmic/build.js && node cosmic/tests/core.test.js && node --test cosmic/tests/runtime.test.js`. The runtime suite covers exact database identity/condition flags, native expert fixture 38200, normal 36165, offline 360px UI, invalid stats, cancellation and fresh results. Fix any observed failure; record actual outputs. The fixture comparison uses the upstream native request, not a claim that the Cosmic target-selection request must return the same optimal rotation. Publish the verified standalone HTML through a supported artifact path before calling this usable. In-game validation remains separate. Do not merge, deploy, or modify production paths.

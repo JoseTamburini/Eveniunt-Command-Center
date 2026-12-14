@@ -16,8 +16,13 @@ function run(C,B,CS,upstream,template,core,app){
   check('pinned data counts',()=>{eq(Object.keys(data.cosmic).length,1584);const counts={};for(const m of Object.values(data.cosmic)){counts[m.planet]=(counts[m.planet]||0)+1;eq(Number.isInteger(m.ssh),true);}eq(counts,{'sinus-ardorum':520,phaenna:480,oizys:304,auxesia:280});});
   check('inventory excludes non-Cosmic recipes',()=>eq(C.inventory(data,[...fake,{id:35829,job:0,name:'Outside'}]).length,1584));
   check('missing or duplicate ID fails closed',()=>{rejects(()=>C.inventory(data,fake.slice(1)));rejects(()=>C.inventory(data,[...fake,fake[0]]));});
+  check('expert flags checked during inventory load',()=>{
+    const expert={...fake[0],expert:true,rlvl:0};
+    eq(C.inventory(data,[expert,...fake.slice(1)]).length,1584);
+    rejects(()=>C.inventory(data,[{...expert,rlvl:800},...fake.slice(1)]));
+  });
   check('target and tier selection',()=>{eq(C.setTarget(req,data.cosmic[38200],{maxQuality:26300},'auto').targetQuality,22360);eq(C.setTarget(req,data.cosmic[38200],{maxQuality:26300},'1').targetQuality,13150);eq(C.setTarget(req,data.cosmic[36165],{maxQuality:2000},'auto').targetQuality,2000);rejects(()=>C.setTarget(req,data.cosmic[36165],{maxQuality:2000},'3'));});
-  check('stat validation and non-Cosmic rejection',()=>{for(const cp of ['',0,2001,'1e2','12.5'])rejects(()=>C.request(data,row,{...fields,cp}));rejects(()=>C.request(data,{id:35829},fields));});
+  check('stat validation and non-Cosmic rejection',()=>{for(const cp of ['',0,2001,'1e2','12.5',' 700 ','700\n','\t700'])rejects(()=>C.request(data,row,{...fields,cp}));rejects(()=>C.request(data,{id:35829},fields));});
   check('HQ starts at entered quality; bridge bound enforced',()=>{const hq=C.request(data,{...row,ingredients:[{hqable:true}]},{...fields,initialQuality:500});eq(hq.initialQuality,500);rejects(()=>C.setTarget(hq,data.cosmic[38200],{maxQuality:100},'full'));});
   const settings={maxProgress:100,maxQuality:1000,maxDurability:40,maxCp:750,baseProgress:100,baseQuality:100,jobLevel:100,initialQuality:300,targetQuality:500};
   const bridge={
@@ -32,6 +37,22 @@ function run(C,B,CS,upstream,template,core,app){
     eq(v.sample,{n:3000,hits:3000,finished:3000});
     const fail=C.evaluate(bridge,CS,data,{...row,expert:true},{...req,targetQuality:500},[0],false);
     eq(fail.sample,{n:3000,hits:0,finished:3000});
+  });
+  check('expert multi-action replay resolves both renamed actions and specialist-independent buffs',()=>{
+    const keys=['Reflect','WasteNot2','TrainedPerfection','MasterMend','BasicSynthesis'];
+    const acts=keys.map(key=>({key,name:key}));
+    const st={...settings,maxQuality:5000,maxDurability:80,initialQuality:0};
+    const steps=keys.map((_,i)=>({progress:i===4?120:0,quality:300,durability:30,cp:558}));
+    const multi={...bridge,actions:()=>acts,simulate:()=>({settings:st,steps}),
+      macros:()=>[{text:keys.map(k=>'/ac "'+k+'" <wait.3>').join('\n')}]};
+    const v=C.evaluate(multi,CS,{...data,condFlags:{...data.condFlags,0:15}},
+      {...row,expert:true,rlvl:0},{...req,targetQuality:300},[0,1,2,3,4],false);
+    eq(v.sample,{n:3000,hits:3000,finished:3000});
+    const fail=C.evaluate(multi,CS,{...data,condFlags:{...data.condFlags,0:15}},
+      {...row,expert:true,rlvl:0},{...req,targetQuality:301},[0,1,2,3,4],false);
+    eq(fail.sample,{n:3000,hits:0,finished:3000});
+    const bad={...multi,actions:()=>acts.map((a,i)=>i===1?{...a,key:'UnmappedAction'}:a)};
+    eq(C.evaluate(bad,CS,data,{...row,expert:true,rlvl:0},{...req,targetQuality:300},[0,1,2,3,4],false).sample.finished,0);
   });
   check('illegal action, empty or oversized macro rejected',()=>{rejects(()=>C.evaluate(bridge,CS,data,row,req,[99],false));rejects(()=>C.evaluate({...bridge,simulate:()=>({settings,steps:[{error:'bad'}]})},CS,data,row,req,[0],false));rejects(()=>C.evaluate({...bridge,macros:()=>[{text:Array(16).fill('/ac "Basic Synthesis" <wait.3>').join('\n')}]},CS,data,row,req,[0],false));});
   return {passed,buildCharacters:built.length};

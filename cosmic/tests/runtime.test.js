@@ -1,0 +1,94 @@
+'use strict';
+// Real embedded Wasm and offline browser acceptance tests. Requires npm ci and Playwright Chromium.
+// Run: node cosmic/build.js && node --test cosmic/tests/runtime.test.js
+const test=require('node:test'), assert=require('node:assert/strict');
+const {chromium}=require('playwright');
+const {pathToFileURL}=require('node:url');
+const path=require('node:path');
+const fixture=require('../../crafting/atelier/tests/fixtures/raphael-cli.json').cases.find(c=>c.recipeId===38200);
+const url=pathToFileURL(path.join(__dirname,'../dist/eveniunt-cosmic.html')).href;
+let browser;
+test.before(async()=>{browser=await chromium.launch();});
+test.after(async()=>{if(browser)await browser.close();});
+async function open(){
+  const ctx=await browser.newContext({viewport:{width:360,height:800},isMobile:true,hasTouch:true});
+  const page=await ctx.newPage(),errors=[],external=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  page.on('request',r=>{if(!/^(file|blob|data):/.test(r.url()))external.push(r.url());});
+  await ctx.route('**/*',r=>/^(file|blob|data):/.test(r.request().url())?r.continue():r.abort());
+  await page.goto(url);
+  await page.waitForFunction(()=>document.getElementById('status').textContent.startsWith('1584 Cosmic recipes loaded'),null,{timeout:60000});
+  return {ctx,page,errors,external};
+}
+async function pick(page,id){
+  await page.fill('#query',String(id));
+  await page.selectOption('#recipe',String(id));
+  await page.waitForFunction(id=>document.getElementById('summary').textContent.endsWith('Recipe '+id),id);
+}
+async function stats(page){
+  for(const [id,value] of Object.entries({level:100,craftsmanship:5800,control:5600,cp:750}))
+    await page.fill('#'+id,String(value));
+}
+test('actual pinned database and native expert fixture', {timeout:360000},async()=>{
+  const {ctx,page,errors,external}=await open();
+  try{
+    const result=await page.evaluate(async f=>{
+      const get=id=>document.getElementById(id).textContent;
+      const B=new Function(get('raphael-glue')+'\nreturn wasm_bindgen;')();
+      await B({module_or_path:Uint8Array.from(atob(get('raphael-wasm').trim()),c=>c.charCodeAt(0))});
+      const E=new Function(get('engine')+'\nreturn globalThis.CS;')();
+      const C=globalThis.CosmicCore,D=JSON.parse(get('cosmic-data'));
+      const rows=C.inventory(D,Object.keys(D.cosmic).map(id=>{
+        const row=C.call(B,'recipe',Number(id),'en');
+        if(row.id!==Number(id))throw Error('Recipe identity '+id);
+        return row;
+      }));
+      const normal=rows.find(r=>r.id===36165),expert=rows.find(r=>r.id===f.recipeId);
+      const req={recipeId:f.recipeId,stats:{craftsmanship:f.stats[0],control:f.stats[1],cp:f.stats[2],level:100,manipulation:true}};
+      const solved=C.call(B,'solve',JSON.stringify(req),()=>{},()=>{});
+      const actions=C.call(B,'actions','en');
+      const sim=C.call(B,'simulate',JSON.stringify(req),Uint32Array.from(solved.actions));
+      const last=sim.steps.at(-1);
+      const adapted=C.request(D,expert,{...req.stats,initialQuality:0});
+      const target=C.setTarget(adapted,D.cosmic[expert.id],C.call(B,'settings',JSON.stringify(adapted)),'auto');
+      const replay=C.evaluate(B,E,D,expert,target,solved.actions,false);
+      return {count:rows.length,normal:normal.expert,expert:expert.expert,keys:solved.actions.map(i=>actions[i].key),
+        last:{progress:last.progress,quality:last.quality,durability:last.durability},steps:sim.steps.length,
+        replay:{quality:replay.quality,progress:replay.progress,sample:replay.sample,cards:replay.cards.length}};
+    },fixture);
+    assert.equal(result.count,1584);assert.equal(result.normal,false);assert.equal(result.expert,true);
+    assert.deepEqual(result.keys,fixture.actions);
+    assert.deepEqual(result.last,{progress:fixture.progress,quality:fixture.quality,durability:fixture.durability});
+    assert.equal(result.steps,fixture.steps);
+    assert.equal(result.replay.quality,fixture.quality);assert.equal(result.replay.progress,fixture.progress);
+    assert.equal(result.replay.sample.n,3000);assert.ok(result.replay.cards>=1);
+    assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+    console.log(JSON.stringify(result));
+  }finally{await ctx.close();}
+});
+test('actual offline UI, invalid stats, cancellation and fresh results at 360px',{timeout:720000},async()=>{
+  const {ctx,page,errors,external}=await open();
+  try{
+    const noOverflow=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=360));
+    await noOverflow();await pick(page,36165);await stats(page);
+    await page.fill('#cp','0');await page.click('#solve');
+    assert.equal(await page.locator('#cp').evaluate(e=>e.validity.valid),false);
+    assert.equal(await page.locator('#result .card').count(),0);
+    await page.fill('#cp','750');await page.click('#solve');
+    await page.waitForSelector('#result .card',{timeout:300000});
+    assert.match(await page.locator('#status').textContent(),/Normal-condition simulation/);
+    await noOverflow();
+    await pick(page,38200);
+    assert.equal(await page.locator('#result .card').count(),0);
+    await page.click('#solve');
+    // Click synchronously during submission so even a very fast solve cannot win the race.
+    if(await page.locator('#cancel').isEnabled())await page.locator('#cancel').evaluate(e=>e.click());
+    else {await page.evaluate(()=>{const f=document.getElementById('craft');f.requestSubmit();document.getElementById('cancel').click();});}
+    await page.waitForFunction(()=>document.getElementById('status').textContent.startsWith('1584 Cosmic recipes loaded'),null,{timeout:60000});
+    assert.equal(await page.locator('#result .card').count(),0);
+    await pick(page,38200);await stats(page);await page.click('#solve');
+    await page.waitForSelector('#result .card',{timeout:300000});
+    assert.match(await page.locator('#result').textContent(),/Expert model: \d+ \/ 3000/);
+    await noOverflow();assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+  }finally{await ctx.close();}
+});

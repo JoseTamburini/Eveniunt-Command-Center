@@ -21,6 +21,9 @@
           !planets.includes(meta.planet) || !ranks.includes(meta.rank) || typeof r.name !== 'string') {
         throw new Error('Invalid or duplicate Cosmic recipe: ' + r.id);
       }
+      if (r.expert && !Number.isInteger(data.condFlags[String(r.rlvl)])) {
+        throw new Error('Expert condition flags unavailable for recipe ' + r.id + ' (rlvl ' + r.rlvl + ').');
+      }
       seen.add(r.id);
       rows.push({ ...r, ...meta, id: r.id, job: r.job, name: r.name, expert: !!r.expert });
     }
@@ -30,7 +33,7 @@
       ranks.indexOf(a.rank)-ranks.indexOf(b.rank) || a.job-b.job || a.name.localeCompare(b.name) || a.id-b.id);
   }
   function integer(v, lo, hi, label) {
-    if ((typeof v !== 'number' && typeof v !== 'string') || !/^\d+$/.test(String(v).trim()) ||
+    if ((typeof v !== 'number' && typeof v !== 'string') || !String(v).length || /[^0-9]/.test(String(v)) ||
         !Number.isSafeInteger(Number(v)) || Number(v) < lo || Number(v) > hi) {
       throw new Error(label + ' must be a whole number from ' + lo + ' to ' + hi + '.');
     }
