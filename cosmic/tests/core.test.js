@@ -91,6 +91,23 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
     bad(ms.map(x=>x.id===496?{...x,craftJob:'BSM'}:x));
     rejects(()=>validate({...gd,source:{commit:'wrong'}}));
   });
+  check('all source names and inferred objective labels reconcile',()=>{
+    eq(Object.keys(gd.enrichment.items).length,193);eq(Object.keys(gd.enrichment.places).length,77);
+    eq([gd.enrichment.items[48635],gd.enrichment.places[5220]],['Lunar Meteorite','The Cosmoor']);
+    for(const m of gd.missions)for(const o of m.objectives)eq(G.objectiveKind(o,m.job)==='unknown',false);
+    const o=validate(gd).byId.get(361).objectives[0];
+    eq(G.objectiveKind(o,'MIN'),'limited quantity');eq(G.objectiveKind({...o,raw:{...o.raw,MissionType:99}},'MIN'),'unknown');
+    eq(G.objectiveKind(o,'FSH'),'unknown');eq(G.guidance(o,'FSH').calculator,false);
+    for(const bad of [{...gd.enrichment,items:{}},{...gd.enrichment,places:{...gd.enrichment.places,5220:''}},{...gd.enrichment,items:{...gd.enrichment.items,999999:'extra'}}])rejects(()=>validate({...gd,enrichment:bad}));
+    rejects(()=>validate({...gd,source:{...gd.source,sheets:{...gd.source.sheets,Item:'wrong'}}}));
+  });
+  check('yield action comparison, no GP regeneration or score assumptions',()=>{
+    eq(G.yieldPlans(500,4,3),{single:{uses:4,cost:400,extra:12},node:{uses:1,cost:500,extra:8}});
+    eq(G.yieldPlans(499,6,1),{single:{uses:4,cost:400,extra:4},node:null});
+    eq(G.yieldPlans(0,1,2),{single:{uses:0,cost:0,extra:0},node:null});
+    eq(G.yieldPlans('600','6','1'),{single:{uses:6,cost:600,extra:6},node:{uses:1,cost:500,extra:12}});
+    for(const a of [['',4,2],[500,0,2],[500,4,4],[-1,4,2],['5e2',4,2],[500,4,2.5],[true,4,2]])rejects(()=>G.yieldPlans(...a));
+  });
   return {passed,buildCharacters:built.length};
 }
 if(typeof module!=='undefined')module.exports=run;

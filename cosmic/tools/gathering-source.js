@@ -1,6 +1,6 @@
 'use strict';
 // Reproduce from the English CSVs at the exact upstream commit. No network calls.
-const SOURCE={repository:'https://github.com/xivapi/ffxiv-datamining',commit:'44948e4cda5846eab0baa9872122a888fcc4f1b1',sheets:{"WKSMissionUnit":"93020b56aa6a64a6baa36176f99b43c474fa3b7f","ClassJobCategory":"19adb5aef7e5a5d35ae562da0cc3c8770bd63a79","WKSMissionToDo":"14540b1145062404c9ab18ff64d3d9378afec7ca","WKSMissionText":"5b040d8c54e02fcb8f5b89825493b91e3bc00116","WKSItemInfo":"fcd8736a6898c7b9b2f428c971738f9311d1e725"}};
+const SOURCE={repository:'https://github.com/xivapi/ffxiv-datamining',commit:'44948e4cda5846eab0baa9872122a888fcc4f1b1',sheets:{"WKSMissionUnit":"93020b56aa6a64a6baa36176f99b43c474fa3b7f","ClassJobCategory":"19adb5aef7e5a5d35ae562da0cc3c8770bd63a79","WKSMissionToDo":"14540b1145062404c9ab18ff64d3d9378afec7ca","WKSMissionText":"5b040d8c54e02fcb8f5b89825493b91e3bc00116","WKSItemInfo":"fcd8736a6898c7b9b2f428c971738f9311d1e725","Item":"7ba78567b60c763375f2f0596119cd5aff149229","PlaceName":"6aa722ea3608c64484e64942887c569950423aeb"}};
 const PLANETS=['sinus-ardorum','phaenna','oizys','auxesia'];
 const BOUNDS=[544,1039,1369,1699];
 const PLACE_BOUNDS=[[5206,5236],[5286,5319],[5408,5431],[5537,5566]];
@@ -19,6 +19,12 @@ function csv(s){
 function num(v){if(!/^\d+$/.test(v)||!Number.isSafeInteger(Number(v)))throw Error('Invalid source integer '+v);return Number(v);}
 function need(map,id){const v=map.get(String(id));if(!v)throw Error('Missing source row '+id);return v;}
 function planet(id){const i=BOUNDS.findIndex(b=>id<=b);if(id<1||i<0)throw Error('Unmapped mission '+id);return PLANETS[i];}
+function enrich(ms,t){
+  const ids=[...new Set(ms.flatMap(m=>m.objectives.flatMap(o=>o.items.map(i=>i.item))))].sort((a,b)=>a-b);
+  const placeIds=[...new Set(ms.map(m=>m.placeNameId))].sort((a,b)=>a-b);
+  const names=(ids,rows)=>Object.fromEntries(ids.map(id=>{const n=need(rows,id).Name;if(!n.trim())throw Error('Blank name '+id);return [id,n];}));
+  return {items:names(ids,t.Item),places:names(placeIds,t.PlaceName)};
+}
 function generate(sheets,craft){
   const t=Object.fromEntries(Object.keys(SOURCE.sheets).map(k=>[k,csv(sheets[k])]));
   const ms=[],named=[],craftSeen=new Set(),craftBy=new Map(craft.missions.map(m=>[m.id,m]));
@@ -50,7 +56,7 @@ function generate(sheets,craft){
   const ids=new Set(ms.map(m=>m.id)),namedIds=new Set(named);
   if(craftSeen.size!==craftBy.size||new Set([...craftSeen,...ids]).size!==namedIds.size||namedIds.size!==named.length)throw Error('Incomplete mission union');
   for(const m of ms)if(m.previousMission&&!ids.has(m.previousMission))throw Error('Missing gathering predecessor '+m.id);
-  return {schema:1,source:SOURCE,planetMapping:{method:'Contiguous named WKSMissionUnit ID blocks, cross-checked against every pinned crafting mission and disjoint gathering PlaceName ID intervals; inferred, not an official planet field.',bounds:BOUNDS,placeBounds:PLACE_BOUNDS},reconciliation:{named:named.length,crafting:craftSeen.size,gathering:ms.length,dual:ms.filter(m=>m.craftJob).length},missions:ms};
+  return {schema:1,source:SOURCE,planetMapping:{method:'Contiguous named WKSMissionUnit ID blocks, cross-checked against every pinned crafting mission and disjoint gathering PlaceName ID intervals; inferred, not an official planet field.',bounds:BOUNDS,placeBounds:PLACE_BOUNDS},reconciliation:{named:named.length,crafting:craftSeen.size,gathering:ms.length,dual:ms.filter(m=>m.craftJob).length},missions:ms,enrichment:enrich(ms,t)};
 }
 module.exports={generate,SOURCE};
 if(require.main===module){

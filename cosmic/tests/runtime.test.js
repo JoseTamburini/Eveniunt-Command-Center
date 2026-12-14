@@ -129,9 +129,17 @@ test('offline gathering catalog filters and objective details at 360px',{timeout
     assert.equal(await page.locator('#gather-count').textContent(),'1 matching gathering missions');
     assert.match(await page.locator('#gather-details').textContent(),/Hub Vicinity Survey/);
     assert.match(await page.locator('#gather-details').textContent(),/Gold score: 1700/);
-    assert.match(await page.locator('#gather-details').textContent(),/Game item ID 48635/);
+    assert.match(await page.locator('#gather-details').textContent(),/Lunar Meteorite · Game item ID 48635/);
+    assert.match(await page.locator('#gather-details').textContent(),/The Cosmoor/);
+    assert.match(await page.locator('#gather-details').textContent(),/limited quantity/);
+    await page.getByLabel('Current GP').fill('500');await page.getByLabel('Remaining attempts').fill('4');await page.getByLabel('Bountiful II extra yield').fill('3');
+    assert.match(await page.locator('#gather-details').textContent(),/12 extra items for 400 GP/);
+    assert.match(await page.locator('#gather-details').textContent(),/8 extra items for 500 GP/);
+    await page.getByLabel('Bountiful II extra yield').fill('4');
+    assert.match(await page.locator('#gather-details').textContent(),/Enter valid whole numbers/);
     await page.fill('#gather-query','496');assert.match(await page.locator('#gather-details').textContent(),/Also requires CRP/);
     await page.fill('#gather-query','1699');assert.match(await page.locator('#gather-details').textContent(),/Objective 2/);
+    assert.equal(await page.getByLabel('Current GP').count(),0);
     await page.selectOption('#gather-job','MIN');assert.equal(await page.locator('#gather-count').textContent(),'0 matching gathering missions');
     assert.equal(await page.locator('#gather-mission').isDisabled(),true);
     assert.equal(await page.locator('#gather-details').textContent(),'');
