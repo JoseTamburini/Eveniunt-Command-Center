@@ -1,11 +1,11 @@
 'use strict';
 // Portable assertions; run from the checkout with node cosmic/tests/core.test.js.
-function run(C,B,CS,upstream,template,core,app,missionSource){
+function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gatherCode){
   let passed=0;
   function check(name,fn){try{fn();passed++;}catch(e){throw new Error(name+': '+e.message);}}
   function eq(a,b){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error(JSON.stringify(a)+' != '+JSON.stringify(b));}
   function rejects(fn){let threw=false;try{fn();}catch{threw=true;}eq(threw,true);}
-  const built=B.build(upstream,template,core,app,missionSource);
+  const built=B.build(upstream,template,core,app,missionSource,gatherSource,gatherCode);
   const data=JSON.parse(B.extract(built,'cosmic-data'));
   const catalog=C.catalog(data);
   const fake=Object.keys(data.cosmic).map(id=>({id:Number(id),job:catalog.byRecipe.get(Number(id)).job,name:'Test',expert:false,level:1,rlvl:0}));
@@ -71,6 +71,26 @@ function run(C,B,CS,upstream,template,core,app,missionSource){
     eq(C.evaluate(bad,CS,data,{...row,expert:true,rlvl:0},{...req,targetQuality:300},[0,1,2,3,4],false).sample.finished,0);
   });
   check('illegal action, empty or oversized macro rejected',()=>{rejects(()=>C.evaluate(bridge,CS,data,row,req,[99],false));rejects(()=>C.evaluate({...bridge,simulate:()=>({settings,steps:[{error:'bad'}]})},CS,data,row,req,[0],false));rejects(()=>C.evaluate({...bridge,macros:()=>[{text:Array(16).fill('/ac "Basic Synthesis" <wait.3>').join('\n')}]},CS,data,row,req,[0],false));});
+  const gm={exports:{}};new Function('module',B.extract(built,'gather-core'))(gm);const G=gm.exports;
+  const gd=JSON.parse(B.extract(built,'gather-data')),validate=g=>G.validate(g,data.missions);
+  check('gathering inventory coverage and dual mission identity',()=>{
+    const v=validate(gd);eq(v.counts,[[54,54,52],[45,45,45],[30,30,30],[30,30,30]]);
+    eq([v.byId.size,v.dual,v.union],[475,16,1699]);
+    const m=v.byId.get(361);eq([m.name,m.gold,m.timeLimitSec,m.objectives[0].items[0]],['Hub Vicinity Survey',1700,600,{slot:0,info:366,item:48635,quantity:25}]);
+    eq([v.byId.get(496).craftJob,v.byId.get(1699).objectives.length,v.byId.get(1699).special],['CRP',2,true]);
+    eq(G.filter(gd.missions,'phaenna','FSH','').length,45);
+    eq(G.filter(gd.missions,'','','mission #361').map(m=>m.id),[361]);
+    eq(G.filter(gd.missions,'auxesia','MIN','mission 361').length,0);
+  });
+  check('gathering fail-closed reconciliation and malformed objectives',()=>{
+    const ms=gd.missions,m=ms[0];
+    const bad=x=>rejects(()=>validate({...gd,missions:x}));
+    bad(ms.slice(1));bad([...ms,m]);bad([{...m,planet:'auxesia'},...ms.slice(1)]);
+    bad([{...m,gold:1},...ms.slice(1)]);bad([{...m,objectives:[]},...ms.slice(1)]);
+    bad([{...m,objectives:[{...m.objectives[0],items:[]}]},...ms.slice(1)]);
+    bad(ms.map(x=>x.id===496?{...x,craftJob:'BSM'}:x));
+    rejects(()=>validate({...gd,source:{commit:'wrong'}}));
+  });
   return {passed,buildCharacters:built.length};
 }
 if(typeof module!=='undefined')module.exports=run;
@@ -85,5 +105,7 @@ if(typeof require!=='undefined'&&require.main===module){
   const engine={exports:{}};new Function('module',B.extract(upstream,'engine'))(engine);
   const missionSource=read('../crafting/data/cosmic-db.json'), mb=Buffer.from(missionSource);
   if(require('node:crypto').createHash('sha1').update('blob '+mb.length+'\0').update(mb).digest('hex')!==B.MISSION_BLOB)throw new Error('Unpinned mission source');
-  console.log(run(C,B,engine.exports,upstream,read('src/companion.html'),read('src/core.js'),read('src/app.js'),missionSource));
+  const gatherSource=read('data/gathering.json'),gb=Buffer.from(gatherSource);
+  if(require('node:crypto').createHash('sha1').update('blob '+gb.length+'\0').update(gb).digest('hex')!==B.GATHER_BLOB)throw Error('Unpinned gathering source');
+  console.log(run(C,B,engine.exports,upstream,read('src/companion.html'),read('src/core.js'),read('src/app.js'),missionSource,gatherSource,read('src/gathering.js')));
 }

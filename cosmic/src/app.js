@@ -107,7 +107,7 @@
       if(o.text)text('p',o.text,details);
       if(o.items?.length)text('p',o.items.map(i=>i.quantity+' × '+i.name).join(' · '),details);
     }
-    text('small','Pinned crafting data; unlock conditions, medal mechanics and gameplay accuracy have not been independently verified. Gathering not included.',details);
+    text('small','Pinned crafting data; unlock conditions, medal mechanics and gameplay accuracy have not been independently verified. Gathering inventory is separate below.',details);
   }
   function filter(){
     const p=$('planet').value,j=$('job').value,r=$('rank').value,q=$('query').value.trim().toLowerCase();
