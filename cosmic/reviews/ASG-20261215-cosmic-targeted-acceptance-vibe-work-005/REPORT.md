@@ -1,4 +1,4 @@
-# Targeted independent acceptance follow-up — Cosmic Exploration Companion
+# Targeted independent acceptance follow-up: Cosmic Exploration Companion
 
 - **Assignment:** ASG-20261215-cosmic-targeted-acceptance-vibe-work-005
 - **Reviewer:** Vibe Work (GLM 5.3), independent acceptance reviewer; not the implementation developer
@@ -49,9 +49,9 @@ No product defect was found: the candidate's cancel/confirm/lock/restore behavio
 
 ## 3. D20–D27 reassessment (which prior checks were genuine)
 
-- **D20, D21, D22, D23, D24, D26 — genuine, now re-verified under the corrected harness (T6a–T6f).** Although these checks ran partially after global restoration, every operation that executed after restoration used only captured references: the storage object is captured at `mount()` time, the DOM elements belong to the fake document, and the busy flag lives in the closure. Tracing each check plus instrumented re-execution confirms the original outcomes with the expected lock counts (D20: 1 request/1 granted; D21: 1/0, write refused; D22: SecurityError fallback write; D23: refused; D24: busy serialization, the refused second attempt never reaches the lock; D26: export refused during the in-flight save, then succeeds).
-- **D25 — false pass**, per §2. This is the only false positive in the 004 suite.
-- **D27 — synchronous**, unaffected by the async defect; re-verified (T6g).
+- **D20, D21, D22, D23, D24, D26: genuine, now re-verified under the corrected harness (T6a–T6f).** Although these checks ran partially after global restoration, every operation that executed after restoration used only captured references: the storage object is captured at `mount()` time, the DOM elements belong to the fake document, and the busy flag lives in the closure. Tracing each check plus instrumented re-execution confirms the original outcomes with the expected lock counts (D20: 1 request/1 granted; D21: 1/0, write refused; D22: SecurityError fallback write; D23: refused; D24: busy serialization, the refused second attempt never reaches the lock; D26: export refused during the in-flight save, then succeeds).
+- **D25: false pass**, per §2. This is the only false positive in the 004 suite.
+- **D27: synchronous**, unaffected by the async defect; re-verified (T6g).
 - **gathering-adv (28 checks) and core-adv (8 checks):** verified by direct source inspection at `8dec5b76` to contain zero `async`/`await` constructs and no global mocking; they are unaffected by the harness defect.
 
 **Correction to 004's coverage claim:** the recorded "63 of 63 assertions passed" should be read as **62 genuine passes plus 1 vacuous pass (D25)**. The behavior D25 claimed to verify is now genuinely verified by this review (§2).
@@ -92,7 +92,7 @@ Every input to `cosmic/build.js` is git-blob-identical between the previously re
 
 ## 7. Capability limits (exact attempts recorded)
 
-- **Artifact ZIP download** (`…/actions/artifacts/16841554979/zip` and the other three): refused — the endpoint does not allow unauthenticated automated access. No archive bytes were obtained; no archive or extracted-HTML hash was independently computed.
+- **Artifact ZIP download** (`…/actions/artifacts/16841554979/zip` and the other three): refused: the endpoint does not allow unauthenticated automated access. No archive bytes were obtained; no archive or extracted-HTML hash was independently computed.
 - **CI job logs** (`…/actions/jobs/152255452526/logs`): same refusal.
 - **`cosmic-db.json` (2.9 MB) and `eveniunt-atelier.html` (9.1 MB):** the contents connector reports "too large to display"; raw fetch truncates at ~32,793 characters; the git-blob base64 route also refused these sizes. Consequently `node cosmic/build.js` and `node cosmic/tests/core.test.js` both fail in the materialized byte-exact checkout at the missing pinned Atelier dist (`ENOENT … eveniunt-atelier.html`), and the full portable suite is CI-only for this reviewer.
 - **Browser/Wasm suite:** Playwright/Chromium not installed and not installable offline; `node --test cosmic/tests/runtime.test.js` fails at `Cannot find module 'playwright'`. CI-only.
@@ -100,36 +100,36 @@ Every input to `cosmic/build.js` is git-blob-identical between the previously re
 
 ## 8. General Checks run 49460318607
 
-[Run 49460318607](https://github.com/JoseTamburini/Eveniunt-Command-Center/actions/runs/49460318607) ("Checks", pull_request event, head `e3d7061`, job 152255513838) was **still `in_progress` at this reviewer's final observation, 2026-12-15T04:24:55Z, taken immediately before publication** (queried repeatedly from 04:16Z). Completed steps: checkout, setup-node, install check tools, "Built copies are up to date", unit tests, tuning re-derivation — all success. "Browser tests (Tracker, Atelier, Cosmic guides)" was running (since 04:10:09Z); "Command Center checks" and "Keep the check evidence" were pending. Per the assignment, this is reported as pending with the last observation; no conclusion is inferred and no earlier run is substituted. The final observation is recorded in `STATUS.json`.
+[Run 49460318607](https://github.com/JoseTamburini/Eveniunt-Command-Center/actions/runs/49460318607) ("Checks", pull_request event, head `e3d7061`, job 152255513838) was **still `in_progress` at this reviewer's final observation, 2026-12-15T04:24:55Z, taken immediately before publication** (queried repeatedly from 04:16Z). Completed steps: checkout, setup-node, install check tools, "Built copies are up to date", unit tests, tuning re-derivation, all success. "Browser tests (Tracker, Atelier, Cosmic guides)" was running (since 04:10:09Z); "Command Center checks" and "Keep the check evidence" were pending. Per the assignment, this is reported as pending with the last observation; no conclusion is inferred and no earlier run is substituted. The final observation is recorded in `STATUS.json`.
 
 ## 9. Reassessment of assignment 004 findings
 
-- **F-001 (stale PR body) — still open.** The PR #25 body still names `3528bef…` as "Current candidate" (verified 2026-12-15). Required before merge; the developer's adjudication comment partially supersedes it but the body itself remains stale.
-- **F-002 (viewport/keyboard coverage) — code-level fix verified, with CI execution.** The four responsive/keyboard tests at 320/360/768/1440 px are present in the byte-exact `runtime.test.js` (keyboard traversal to anchors, focus-visible ring assertions, expansion, search, overflow checks at each width) and the CI job ran 9 browser/Wasm tests successfully. Physical-device, assistive-technology and other-browser validation remain open, as all sides disclose.
-- **F-003, F-004, F-005 — unchanged.** No action required for release beyond what 004 recorded; the delta did not touch data, validation or workflows.
-- **F-006 (extracted-HTML hash) — still open in this environment, strengthened.** Artifact download remains impossible here; the build-input identity proof (§5) now corroborates the byte-identity claim from verified git facts, but the hash itself stays CI/developer-corroborated.
-- **F-007 (local execution) — still open** for build/portable/browser suites (§7). This review's corrected-harness execution adds independent, byte-exact coverage of the save module's restore/dialog/lock behavior and all-eleven-job semantics.
-- **F-008 — superseded by §8** for the new candidate: run 49460318607 pending at last observation.
+- **F-001 (stale PR body): still open.** The PR #25 body still names `3528bef…` as "Current candidate" (verified 2026-12-15). Required before merge; the developer's adjudication comment partially supersedes it but the body itself remains stale.
+- **F-002 (viewport/keyboard coverage): code-level fix verified, with CI execution.** The four responsive/keyboard tests at 320/360/768/1440 px are present in the byte-exact `runtime.test.js` (keyboard traversal to anchors, focus-visible ring assertions, expansion, search, overflow checks at each width) and the CI job ran 9 browser/Wasm tests successfully. Physical-device, assistive-technology and other-browser validation remain open, as all sides disclose.
+- **F-003, F-004, F-005: unchanged.** No action required for release beyond what 004 recorded; the delta did not touch data, validation or workflows.
+- **F-006 (extracted-HTML hash): still open in this environment, strengthened.** Artifact download remains impossible here; the build-input identity proof (§5) now corroborates the byte-identity claim from verified git facts, but the hash itself stays CI/developer-corroborated.
+- **F-007 (local execution): still open** for build/portable/browser suites (§7). This review's corrected-harness execution adds independent, byte-exact coverage of the save module's restore/dialog/lock behavior and all-eleven-job semantics.
+- **F-008: superseded by §8** for the new candidate: run 49460318607 pending at last observation.
 
 ## 10. Findings of this targeted review
 
 Severity scale: Critical/High/Medium/Low/Info. "Block" answers whether the finding should block the intended release.
 
-### TF-001 — Low — 004 D25 was a false pass (reviewer-harness defect, confirmed by independent reproduction)
+### TF-001 (Low): 004 D25 was a false pass (reviewer-harness defect, confirmed by independent reproduction)
 - **Affected behavior:** assignment 004's evidence, not the product. 004's D25 recorded "canceled restore leaves the save untouched, accepted restore replaces it" as a verified Web Locks/dialog behavior; in fact the cancel path exercised no dialog (the import crashed on the restored `root.confirm`) and the accept path bypassed Web Locks.
 - **Evidence:** T1 reproduction with call counters ([evidence/OUTPUTS.md](evidence/OUTPUTS.md)); matches the developer's increment 33 reproduction.
 - **Correction:** 004's "63 passing" reads as 62 genuine + 1 vacuous. The underlying product behavior is now genuinely verified (T2/T3) and is correct. 004's evidence remains immutable by design.
 - **Block:** no (product correct; coverage claim corrected).
 
-### TF-002 — Low — 004's all-eleven-jobs coverage claim was overstated (coverage correction, confirmed)
+### TF-002 (Low): 004's all-eleven-jobs coverage claim was overstated (coverage correction, confirmed)
 - 004's D8 tested CRP/MIN only; the 004 report claimed per-job validation for all 11 jobs. Closed by independent execution (§4, all passing). No product defect found.
 - **Block:** no.
 
-### TF-003 — Info — Canceled import is silent (observation, not a defect)
+### TF-003 (Info): Canceled import is silent (observation, not a defect)
 - After a "no" answer the import handler returns without updating the status line; the dialog itself is the only feedback. Verified in T2 (status remains `Character created.`). Design choice; noted for awareness.
 - **Block:** no.
 
-### TF-004 — Info — Artifact and CI-log access requires authentication (capability limit, recorded)
+### TF-004 (Info): Artifact and CI-log access requires authentication (capability limit, recorded)
 - Exact refusals in §7. Same class as F-006/F-007; keeps the extracted-HTML hash and evidence-file contents developer/CI-corroborated for this reviewer.
 - **Block:** no.
 
@@ -137,7 +137,7 @@ Severity scale: Critical/High/Medium/Low/Info. "Block" answers whether the findi
 
 ## 11. Evidence classification
 
-- **Independently executed (this reviewer, byte-exact inputs):** §2 (T1–T5), §3 (T6a–T6g), §4 (J1–J5) — 17 reviewer assertions, all passing, plus the exit-code selftest; §1 and §5 git-fact verification (blob SHAs, deltas, package ancestry).
+- **Independently executed (this reviewer, byte-exact inputs):** §2 (T1–T5), §3 (T6a–T6g), §4 (J1–J5): 17 reviewer assertions, all passing, plus the exit-code selftest; §1 and §5 git-fact verification (blob SHAs, deltas, package ancestry).
 - **Independently inspected (not executed here):** §6 CI run/job/step conclusions and artifact metadata via the public API; workflow definition; assertion counts in byte-exact test sources.
 - **Developer-only evidence (corroborated where possible, not independently reproduced):** extracted-HTML hash `74a70fcf…` and byte count; evidence-ZIP contents; the developer's own artifact download/hashing; increment 33's claims (its D25 reproduction matches this reviewer's independent reproduction exactly).
 - **Inference (labeled):** byte-identical HTML between candidates (from verified input identity + deterministic build); "step success ⟹ all 61 portable checks passed in CI" (from the runner's fail-hard semantics, verified in source).
