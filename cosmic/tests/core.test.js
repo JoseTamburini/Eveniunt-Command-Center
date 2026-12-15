@@ -661,6 +661,25 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
       eq(P.tierBonus({CRP:{stage:end-1,data:Array(7).fill(null)}},tier,'MIN'),0);
     }
   });
+  check('mission decision support uses exact evidence and preserves unknowns',()=>{
+    const gd=JSON.parse(gatherSource),fd=JSON.parse(fisherSource),by=new Map(gd.missions.map(m=>[m.id,m]));
+    eq(G.fishPriority(by.get(1666),fd,true).targets.map(t=>t.item),[52168]);
+    eq(G.fishPriority(by.get(476),fd,false).targets.map(t=>t.item),[45803]);
+    eq(G.fishPriority(by.get(483),fd,false),null);
+    eq(G.fishPriority({...by.get(1666),gold:1},fd,false),null);
+    const h=G.fishHookDecision(by.get(1666),fd,0,52168,true,800,200);
+    eq(h.options.map(x=>[x.name,x.remaining,x.affordable,x.saves]),[['Hook',1100,true,0],['Double Hook',0,true,1100],['Triple Hook',0,false,1100]]);
+    eq(G.fishHookDecision(by.get(1004),fd,0,47673,false,999,0).options.length,1);
+    rejects(()=>G.fishHookDecision(by.get(476),fd,0,45803,false,500,0));
+    rejects(()=>G.fishHookDecision(by.get(1666),fd,0,52168,true,'',0));
+    const m=by.get(361),i=m.objectives[0].items[0];
+    eq(G.landQuantityDecision(m,0,i.item,i.quantity,1,500,3,2).options.map(x=>[x.cost,x.remaining]),[[0,0],[0,0],[500,0]]);
+    const gap=Math.min(i.quantity,5);
+    eq(G.landQuantityDecision(m,0,i.item,i.quantity-gap,1,500,3,2).options.map(x=>[x.cost,x.remaining]),[[0,Math.max(0,gap-3)],[Math.ceil(Math.max(0,gap-3)/2)*100,0],[500,0]]);
+    rejects(()=>G.landQuantityDecision(m,0,999999,0,1,500,3,2));
+    rejects(()=>G.landQuantityDecision(m,0,i.item,0,0,500,3,2));
+    for(const mission of gd.missions){const v=G.fishPriority(mission,fd,false);if(v){eq(v.targets.every(t=>t.points>0),true);eq(v.targets.every(t=>G.fishScoreModel(mission,fd).fish.some(row=>row[0]===t.item)),true);}}
+  });
   return {passed,buildCharacters:built.length};
 }
 if(typeof module!=='undefined')module.exports=run;

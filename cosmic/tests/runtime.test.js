@@ -738,3 +738,31 @@ test('gameplay shortcuts preserve current selections and prioritize gathering ob
     assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
   }finally{await ctx.close();}
 });
+
+test('live gathering decision support is conditional and preserves mission inputs',{timeout:120000},async()=>{
+  const {ctx,page,errors,external}=await open(768);
+  try{
+    await page.fill('#gather-query','mission #1666');
+    await page.getByLabel('Available mission GP').fill('800');
+    await page.getByLabel('GP to keep in reserve').fill('200');
+    await page.getByLabel('Fisher current displayed score').fill('0');
+    await page.getByLabel('Fisher target fish').selectOption('52168');
+    await page.getByLabel('Compare large-sized fish').check();
+    const details=page.locator('#gather-details');
+    assert.match(await details.textContent(),/Score target shortlist: prepare Red Cosmomaggots/);
+    assert.match(await details.textContent(),/Double Hook \(400 GP, within reserve\): 2 reported fish, 0 score remaining/);
+    assert.match(await details.textContent(),/Triple Hook \(700 GP, short 100 GP including reserve\)/);
+    await page.click('#gather-clear-filters');
+    assert.equal(await page.getByLabel('Fisher target fish').inputValue(),'52168');
+    assert.equal(await page.getByLabel('Available mission GP').inputValue(),'800');
+    await page.fill('#gather-query','mission #361');
+    await page.getByLabel('Current GP',{exact:true}).fill('500');
+    await page.getByLabel('Remaining attempts',{exact:true}).fill('3');
+    await page.getByLabel('Bountiful II extra yield').fill('2');
+    await page.getByLabel('Objective item already gathered').fill('0');
+    await page.getByLabel('Unbuffed items per successful attempt').fill('1');
+    assert.match(await details.textContent(),/Source item gap: /);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=768));
+    assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+  }finally{await ctx.close();}
+});
