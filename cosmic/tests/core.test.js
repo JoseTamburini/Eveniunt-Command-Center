@@ -776,7 +776,37 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
       rejects(()=>G.landRoutePlan(m,{...live,gp:''}));
       rejects(()=>G.landRoutePlan(m,{...live,seconds:v.time+1}));
     }
-    eq(gd.missions.filter(m=>G.landRouteModel(m)).map(m=>m.id),expected.map(x=>x[0]));
+    eq(gd.missions.filter(m=>G.landRouteModel(m)&&!G.landRouteModel(m).output).map(m=>m.id),expected.map(x=>x[0]));
+  });
+
+
+  check('reduction and critical land delivery distinguish output, score and turn-in',()=>{
+    const gd=JSON.parse(gatherSource),by=new Map(gd.missions.map(m=>[m.id,m]));
+    for(const [id,input,output] of [[1282,50379,50381],[1310,50402,50404],[1612,52060,52062],[1640,52082,52084]]){
+      const m=by.get(id),v=G.landRouteModel(m);
+      eq([v.targets[0].item,v.output.item,v.output.quantity,v.uses],[input,output,25,2]);
+      const live={score:1600,seconds:60,gp:300,reserve:100,integrity:2,uses:1,dutyReady:true,outputs:24};
+      const p=G.landRoutePlan(m,live);eq([p.gap,p.quantityGap,p.targetsMet],[0,1,false]);
+      eq(p.actions.some(a=>a.name.includes('Standard')),true);
+      eq(G.landRoutePlan(m,{...live,outputs:25}).actions,[]);
+      eq(G.landRoutePlan(m,{...live,outputs:25,score:1599}).targetsMet,false);
+      rejects(()=>G.landRoutePlan(m,{...live,outputs:''}));
+      eq(G.landRouteModel({...m,objectives:m.objectives.map(o=>({...o,items:o.items.map(i=>({...i,quantity:24}))}))}),null);
+    }
+    const ids=[536,537,538,539,540,541,1031,1032,1033,1034,1035,1036,1364,1365,1366,1367,1694,1695,1696,1697];
+    for(const id of ids){const m=by.get(id),v=G.landDeliveryModel(m);
+      eq([v.item,v.name,v.quantity,v.time],[m.objectives[0].items[0].item,gd.enrichment.items[m.objectives[0].items[0].item],16,1200]);
+      eq(G.landDeliveryProgress(m,15,100,20,false).phase,'gather');
+      eq(G.landDeliveryProgress(m,15,20,20,false).phase,'travel reserve reached');
+      eq(G.landDeliveryProgress(m,16,100,20,false).phase,'deliver');
+      eq(G.landDeliveryProgress(m,16,0,20,false).phase,'expired');
+      eq(G.landDeliveryProgress(m,16,100,20,true).deliveryPending,false);
+      rejects(()=>G.landDeliveryProgress(m,15,100,20,true));
+      rejects(()=>G.landDeliveryProgress(m,16,1201,0,false));
+      eq(G.landDeliveryModel({...m,objectives:m.objectives.slice(0,1)}),null);
+      eq(G.landDeliveryModel({...m,special:false}),null);
+    }
+    eq(gd.missions.filter(m=>G.landDeliveryModel(m)).map(m=>m.id),ids);
   });
 
   return {passed,buildCharacters:built.length};

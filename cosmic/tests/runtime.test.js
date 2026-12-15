@@ -881,3 +881,24 @@ test('advanced land routes compare live GP and isolate sequential stage controls
     assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
   }finally{await ctx.close();}
 });
+
+test('land reduction and critical delivery have separate manual completion states',{timeout:120000},async()=>{
+  const {ctx,page,errors,external}=await open(360);
+  try{
+    await page.fill('#gather-query','mission #1282');
+    const route=page.locator('#land-advanced-strategy');
+    assert.match(await route.textContent(),/Gravitoquartz.*Gravitosand/);
+    for(const [label,value] of [['Land displayed score','1600'],['Land seconds remaining','100'],['Land live GP','300'],['Land GP reserve','100'],['Land remaining node integrity','2'],['Land duty uses remaining','1'],['Land reduced outputs confirmed','24']])await page.getByLabel(label,{exact:true}).fill(value);
+    assert.match(await route.locator('[role=status]').textContent(),/Displayed Gold gap: 0. Reduced output gap: 1/);
+    await page.fill('#gather-query','mission #1694');
+    const delivery=page.locator('#land-delivery-strategy');
+    assert.match(await delivery.textContent(),/16 × Gold Granny Nickel/);
+    for(const [label,value] of [['Land delivery items confirmed','16'],['Land delivery seconds remaining','100'],['Land delivery travel reserve (seconds)','20']])await page.getByLabel(label,{exact:true}).fill(value);
+    assert.match(await delivery.locator('[role=status]').textContent(),/deliver now/);
+    await page.getByLabel('Land delivery confirmed in game',{exact:true}).check();
+    assert.match(await delivery.locator('[role=status]').textContent(),/Delivery entered as confirmed/);
+    await page.fill('#gather-query','mission #1698');assert.equal(await delivery.count(),0);assert.equal(await page.locator('#fisher-sequence-strategy').count(),1);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=360));
+    assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+  }finally{await ctx.close();}
+});
