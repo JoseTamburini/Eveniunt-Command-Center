@@ -245,8 +245,8 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
   });
   check('mission progress models cover exact Phaenna, Oizys and Auxesia identities',()=>{
     const by=validate(gd).byId;
-    eq(gd.missions.filter(x=>G.missionProgressModel(x)).map(x=>x.id).sort((a,b)=>a-b),[987,1280,1282,1322,1324,1325,1327,1610,1612,1652,1654,1655,1657]);
-    for(const [id,rev] of [[987,1025216],[1280,1196800],[1282,1196801],[1322,1196777],[1324,1196779],[1325,1196782],[1327,1196781],[1610,1334757],[1612,1334759],[1652,1334250],[1654,1334251],[1655,1334255],[1657,1334256]]){
+    eq(gd.missions.filter(x=>G.missionProgressModel(x)).map(x=>x.id).sort((a,b)=>a-b),[980,987,995,1001,1280,1282,1322,1324,1325,1327,1610,1612,1652,1654,1655,1657]);
+    for(const [id,rev] of [[980,1056569],[987,1025216],[995,1025225],[1001,1025226],[1280,1196800],[1282,1196801],[1322,1196777],[1324,1196779],[1325,1196782],[1327,1196781],[1610,1334757],[1612,1334759],[1652,1334250],[1654,1334251],[1655,1334255],[1657,1334256]]){
       const m=by.get(id);eq(G.missionProgressModel(m).revision,rev);
       for(const x of [{...m,placeNameId:0},{...m,timeLimitSec:1},{...m,job:'BTN'},{...m,gold:1},{...m,objectives:[{...m.objectives[0],todo:999}]}])eq(G.missionProgressModel(x),null);
     }
@@ -283,10 +283,29 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
     rejects(()=>p(987,0,47463,true));rejects(()=>p(976,0,47529,true));
     const m=by.get(987);eq(G.fishScoreModel({...m,objectives:[{...m.objectives[0],textId:122}]},fd),null);
   });
+  check('Phaenna additional observations and limited bait respect mission boundaries',()=>{
+    const by=validate(gd).byId,fd=JSON.parse(B.extract(built,'fisher-data')),p=(id,...args)=>G.fishRangePlan(by.get(id),fd,...args);
+    eq(p(980,0,47490,false),{gap:2000,minPoints:0,maxPoints:0,fewest:null,most:null});
+    eq(p(980,0,47494,true),{gap:2000,minPoints:2000,maxPoints:2120,fewest:1,most:1});
+    eq(p(982,0,47502,true),{gap:2500,minPoints:null,maxPoints:null,fewest:null,most:null});
+    eq(p(982,0,47504,true),{gap:2500,minPoints:1500,maxPoints:1600,fewest:2,most:2});
+    eq(p(995,0,47643,true),{gap:5680,minPoints:1000,maxPoints:2200,fewest:3,most:6});
+    eq(p(995,5680,47638,false),{gap:0,minPoints:0,maxPoints:0,fewest:0,most:0});
+    eq(G.fishQuantityPlan(by.get(1000),fd,0,47619,true),{gap:15000,points:3000,additional:5});
+    eq(G.fishScoreModel(by.get(1000),fd).fish[2][1],'Navy Coelacanths');
+    eq(G.fishScoreModel(by.get(1000),fd).fish[1][1],'Soda-lime Sunrise');
+    for(const [id,max,time] of [[980,12,1800],[995,10,360],[1001,10,1800]]){
+      const m=by.get(id);eq(G.missionProgressPlan(m,0,time,{bait:max}).bait,max);
+      rejects(()=>G.missionProgressPlan(m,0,time,{bait:max+1}));
+      rejects(()=>G.missionProgressPlan(m,0,time+1,{bait:max}));
+    }
+    rejects(()=>p(995,0,47529,true));rejects(()=>G.fishQuantityPlan(by.get(1000),fd,0,47581,true));
+    eq(G.fishScoreModel(by.get(1000),{...fd,names:{...fd.names,47615:'Float Cloud'}}),null);
+  });
   check('Fisher numerical models match exact missions and source spot item IDs',()=>{
     const by=validate(gd).byId,fd=JSON.parse(B.extract(built,'fisher-data'));
-    eq(gd.missions.filter(m=>G.fishScoreModel(m,fd)).map(m=>m.id).sort((a,b)=>a-b),[468,475,476,483,968,971,973,976,987,989,1001,1004,1322,1324,1327,1328,1336,1346,1652,1657,1658,1666]);
-    for(const [id,spot] of [[976,10119],[987,10130],[1004,10150],[1666,10217],[468,10060],[475,10067],[1001,10147],[1327,10170],[1657,10208],[483,10075],[968,10111],[971,10114],[973,10116],[989,10132],[1322,10165],[1324,10167],[1328,10171],[1652,10203],[1658,10209]]){
+    eq(gd.missions.filter(m=>G.fishScoreModel(m,fd)).map(m=>m.id).sort((a,b)=>a-b),[468,475,476,483,968,971,973,976,980,982,987,989,995,1000,1001,1004,1322,1324,1327,1328,1336,1346,1652,1657,1658,1666]);
+    for(const [id,spot] of [[980,10123],[982,10125],[995,10139],[1000,10144],[976,10119],[987,10130],[1004,10150],[1666,10217],[468,10060],[475,10067],[1001,10147],[1327,10170],[1657,10208],[483,10075],[968,10111],[971,10114],[973,10116],[989,10132],[1322,10165],[1324,10167],[1328,10171],[1652,10203],[1658,10209]]){
       const m=by.get(id);eq(G.fishScoreModel(m,fd).spot,spot);
       for(const x of [{...m,placeNameId:0},{...m,gold:1},{...m,timeLimitSec:1},{...m,id:1654},{...m,objectives:[{...m.objectives[0],todo:999}]}])eq(G.fishScoreModel(x,fd),null);
       const s=fd.spots.find(s=>s.id===spot),bad={...fd,spots:fd.spots.map(x=>x===s?{...s,fish:s.fish.slice(1)}:x)};
