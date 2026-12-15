@@ -1960,6 +1960,7 @@ function mount(document,g,craft,fisher){
         const guide=guidance(o,m.job);
         text(details,'p','Objective type (inferred from source text): '+guide.kind);
         text(details,'p','Suggested play (not a tested Gold rotation): '+guide.advice);
+        if(o.items.length)text(details,'p','Before spending GP, check objective '+(o.slot+1)+' remaining quantities for '+o.items.map(i=>g.enrichment.items[i.item]+' (ID '+i.item+')').join(', ')+'. '+(m.job==='FSH'?'Confirm the exact target fish, bait and current spot in game; a matching source pool is not a bite guarantee.':'Match the node item and actual remaining attempts; do not spend yield GP on a different objective item.')+(m.objectives.length>1?' Reserve time for the other listed objectives.':''));
         if(guide.calculator)calculator(details,m.job);
         for(const i of o.items)text(details,'p','Required quantity (source): '+i.quantity+' · '+g.enrichment.items[i.item]+' · Game item ID '+i.item);
         for(const [k,label] of [['BronzeScore','Bronze score'],['RequiredFishVariety','Fish variety'],['RequiredFishQuantity','Fish quantity'],['TemporaryAction','Temporary action ID'],['TemporaryActionCount','Temporary action count']])if(o.raw[k])text(details,'p',label+': '+o.raw[k]);

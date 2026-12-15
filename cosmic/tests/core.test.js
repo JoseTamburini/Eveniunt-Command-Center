@@ -553,6 +553,31 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
     const zero=G.fishTargetComparison(by.get(476),fd,0,false).find(x=>x.item===45799);eq([zero.higher,zero.lower],[null,null]);
     rejects(()=>G.fishTargetComparison({...by.get(1336),gold:1},fd,0,true));rejects(()=>G.fishTargetComparison(by.get(361),fd,0,true));
   });
+  check('manual expert guide uses observed condition, costs, outcomes and failure guard',()=>{
+    const st=C.guideSettings(data,{...row,expert:true},req,{...settings,maxProgress:1000,maxQuality:2000,initialQuality:0},false);
+    st.condFlag=2047;
+    const init=CS.initialState(st);
+    rejects(()=>C.guideState(CS,st,init,'6'));
+    const s=C.guideAdvance(CS,st,C.guideState(CS,st,init,'0'),'Reflect','success');
+    eq([s.quality,s.iq,s.cp,s.durability],[300,2,744,30]);
+    const opts=C.guideOptions(CS,st,C.guideState(CS,st,s,'6'),1800);
+    eq(opts.options.find(o=>o.key==='Manipulation').cp,48);
+    eq(opts.options.some(o=>o.key==='MaterialMiracle'||o.key==='HeartAndSoul'),false);
+    const centered=C.guideState(CS,st,s,'4');
+    eq(C.guideOptions(CS,st,centered,1800).options.find(o=>o.key==='RapidSynthesis').rate,75);
+    const failed=C.guideAdvance(CS,st,centered,'RapidSynthesis','failure');
+    eq([failed.progress,failed.durability,failed.cp],[0,20,744]);
+    rejects(()=>C.guideAdvance(CS,st,centered,'BasicSynthesis','failure'));
+    rejects(()=>C.guideAdvance(CS,st,centered,'MaterialMiracle','success'));
+    rejects(()=>C.guideState(CS,{...st,condFlag:1},s,'6'));
+    const low={...s,durability:5,cp:0};
+    const risk=C.guideOptions(CS,st,low,1800);
+    eq(risk.options.find(o=>o.key==='BasicSynthesis').risk,'craft failure possible');
+    eq(risk.recommended===null||!risk.options.find(o=>o.key===risk.recommended).risk,true);
+    const finish=C.guideOptions(CS,st,{...low,progress:999,quality:1800},1800);
+    eq(finish.recommended,'BasicSynthesis');
+    rejects(()=>C.guideSettings(data,row,req,settings,false));
+  });
   return {passed,buildCharacters:built.length};
 }
 if(typeof module!=='undefined')module.exports=run;

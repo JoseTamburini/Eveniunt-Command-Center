@@ -112,6 +112,24 @@ test('actual offline UI, invalid stats, cancellation and fresh results at 360px'
     await pick(page,38200);await stats(page);await page.click('#solve');
     await page.waitForSelector('#result .card',{timeout:300000});
     assert.match(await page.locator('#result').textContent(),/Expert model: \d+ \/ 3000/);
+    await page.click('#start-guide');
+    await page.waitForSelector('#guide-condition',{timeout:60000});
+    assert.equal(await page.locator('#result .card').count(),0);
+    await page.selectOption('#guide-condition','0');
+    assert.equal(await page.locator('#guide-action').count(),0);
+    await page.check('#guide-confirm');
+    await page.selectOption('#guide-action','Reflect');
+    assert.match(await page.locator('#guide-preview').textContent(),/CP cost 6/);
+    await page.selectOption('#guide-outcome','failure');
+    await page.click('#guide-advance');
+    assert.match(await page.locator('#guide-preview').textContent(),/conflicts/);
+    await page.selectOption('#guide-outcome','success');
+    await page.click('#guide-advance');
+    assert.match(await page.locator('#guide-session').textContent(),/Inner Quiet 2/);
+    assert.equal(await page.locator('#guide-condition').inputValue(),'');
+    assert.equal(await page.locator('#guide-confirm').isChecked(),false);
+    await page.fill('#cp','749');
+    assert.equal(await page.locator('#guide-session').textContent(),'');
     await noOverflow();assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
   }finally{await ctx.close();}
 });

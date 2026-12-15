@@ -140,6 +140,44 @@
       target:req.targetQuality,tier:complete&&meta.tiers?meta.tiers.filter(q=>quality>=q).length:null,
       sample,cards,actions:actions.map(i=>actionList[i].name)};
   }
-  root.CosmicCore={planets,ranks,jobs,call,catalog,inventory,integer,request,setTarget,evaluate};
+  // Manual expert session; the game remains authoritative.
+  function guideSettings(data,row,req,rs,cosmicTool){
+    if(!row.expert||req.stats.level!==100)throw Error('Manual guide currently supports level-100 expert recipes only.');
+    const flag=data.condFlags[String(row.rlvl)];
+    if(!Number.isInteger(flag)||flag<1)throw Error('Expert condition flags unavailable.');
+    return {maxProgress:rs.maxProgress,maxQuality:rs.maxQuality,maxDurability:rs.maxDurability,maxCp:rs.maxCp,
+      baseProgress:rs.baseProgress,baseQuality:rs.baseQuality,level:rs.jobLevel,manipulation:req.stats.manipulation,
+      specialist:false,cosmicTool:!!cosmicTool,expert:true,condFlag:flag,condModel:'teamcraft',
+      sshCharges:req.sshCharges,mmCharges:0,startQuality:rs.initialQuality,disabled:{MaterialMiracle:true}};
+  }
+  function guideState(engine,st,state,condition){
+    if(state.done)throw Error('Craft already ended.');
+    const cond=integer(condition,0,engine.COND_NAMES.length-1,'Observed condition');
+    if(cond!==0&&!(st.condFlag&(1<<cond)))throw Error('Condition not listed for this recipe.');
+    if(state.step===0&&cond!==0)throw Error('Start a fresh craft on Normal condition.');
+    return {...state,cond};
+  }
+  function guideOptions(engine,st,s,target){
+    target=integer(target,0,st.maxQuality,'Guide quality target');
+    if(s.done)return {recommended:null,options:[]};
+    const options=engine.legalActions(s,st).map(a=>{
+      const rate=engine.successRate(a,s),yes=engine.apply(a,s,st,true),no=rate===100?null:engine.apply(a,s,st,false);
+      const risk=yes.done===2||no?.done===2?'craft failure possible':yes.done===1&&yes.quality<target?'finishes below target':'';
+      return {key:a.key,name:a.name,rate,cp:engine.cpCost(a,s),dur:engine.durCost(a,s),progress:Math.min(st.maxProgress,yes.progress),quality:Math.min(st.maxQuality,yes.quality),nextCp:yes.cp,nextDur:yes.durability,risk};
+    });
+    const finish=options.find(o=>o.rate===100&&o.progress>=st.maxProgress&&o.quality>=target&&!o.risk);
+    const safe=options.filter(o=>!o.risk);
+    const pick=engine.recommend(s,st,{target,timeMs:0,mode:'reliable'});
+    const recommended=finish||safe.find(o=>o.key===pick.action?.key)||null;
+    return {recommended:recommended?.key||null,reason:finish?'Target met by this modeled action.':recommended?'Heuristic suggestion; compare immediate outcomes and retain resources to finish.':'No safe heuristic suggestion; inspect alternatives and live gauges.',options};
+  }
+  function guideAdvance(engine,st,s,key,outcome){
+    const a=engine.A[key];
+    if(!a||!Object.hasOwn(engine.A,key)||!engine.legalActions(s,st).includes(a))throw Error('Action not available in tracked state.');
+    if(outcome!=='success'&&outcome!=='failure')throw Error('Report the observed action outcome.');
+    if(outcome==='failure'&&engine.successRate(a,s)===100)throw Error('Reported failure conflicts with modeled success rate; restart if the model differs.');
+    return engine.apply(a,s,st,outcome==='success');
+  }
+  root.CosmicCore={planets,ranks,jobs,call,catalog,inventory,integer,request,setTarget,evaluate,guideSettings,guideState,guideOptions,guideAdvance};
   if (typeof module!=='undefined' && module.exports) module.exports=root.CosmicCore;
 })(globalThis);
