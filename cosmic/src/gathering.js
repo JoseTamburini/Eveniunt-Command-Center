@@ -168,6 +168,9 @@ function missionProgressPlan(m,score,seconds,extra){
 // Community observations: exact mission and exact named source spot pool.
 // Separate from the manual planners, which remain available for live score tracking.
 const fishScoreRows={
+  476:{identity:['sinus-ardorum','FSH','Fine-grade Aquatic Processing Materials',4,33,5000,10000,15000],place:5210,spot:10068,kind:'fish collectability',fish:[[45799,'Moonrock Candy',[0,0],[0,0],'!',1,1,'6 - 10s'],[45800,'Moongill',[0,0],[0,0],'!!',1,1,'7 - 13s'],[45801,'Darkside Bass',[0,0],[0,0],'!!',1,1,'14 - 16s'],[45802,'Lunar Turtle',[0,0],[0,0],'!!',1,1,'17 - 21s'],[45803,'Dark Crowntail Betta',[1250,1250],[2500,2900],'!',1,1,'24 - 29s',false]],bait:'Stellar Salmon Roe',evidence:"Fisherman's Horizon, Sinus Ardorum, Hollow Harbor B28:M34; wiki revision 1025078",mode:'range'},
+  1336:{identity:['oizys','FSH','Moros Well Environmental Survey',4,1409,800,3000,3800],place:5429,spot:10179,kind:'fish quantity and size',fish:[[50158,'Moros Scorpion',50,100,'!',null,null,'7 - 14'],[50159,'Moros Crab',100,200,'!',null,null,'13 - 15'],[50160,'Sky Sniffer',150,300,'!!',null,null,'12 - 20'],[50161,'Unmoored Submariner',400,800,'!',null,null,'17 - 20'],[50162,'Moros Horned Viper',600,1200,'!!!',2,3,'17 - 23']],bait:'Pseudocreeper',evidence:"Fisherman's Horizon, Oizys, The Moros Well B5:M11; wiki revision 1196795",mode:'quantity'},
+  1346:{identity:['oizys','FSH','EX+: Voyager Relic Survey II',6,1419,10000,22500,35000],time:720,place:5429,spot:10189,kind:'fish collectability',fish:[[50214,'Moros Scorpion',null,null,'!',null,null,'11-12'],[50215,'Pseudomonkfish',null,null,'!!',null,null,'~14'],[50216,'Pseudogecko',null,null,'!',null,null,'14-17'],[50217,'Molten Lamprey',null,null,'!!',null,null,'20-24'],[50218,'Oizyhelix',null,null,'!',null,null,'18-25'],[50219,'Reliqued Vessel',[2500,2500],[5000,6000],'!',null,null,'18-24',false]],bait:'Dunefishing Arthrolure',evidence:"Fisherman's Horizon, Oizys, The Moros Well B28:M35; wiki revision 1211263 (Identical Cast restriction)",mode:'range'},
   1004:{"identity":["phaenna","FSH","EX+: Elemental-esque Saltpeter Shore Specimens",6,708,13000,23000,43000],"time":360,"place":5293,"spot":10150,"kind":"fish quantity and size","fish":[[47668,"Untitled Work No. 288",100,200,"!",null,null,"8 - 14s"],[47669,"Desertingway",100,200,"!",2,null,"9 - 14s"],[47670,"Mosaic Bricklayer",300,600,"!!",2,null,"9 - 13s"],[47671,"Sandglass Slasher",100,200,"!!!",2,null,"17 - 20s"],[47672,"Garbled Gar",1000,2000,"!!",null,null,"14.5 - 17s"],[47673,"Sandwyrm",5000,10000,"!!!",1,1,"17 - 19s",false]],"bait":"Gold Stardust","evidence":"Fisherman's Horizon, Phaenna, The Prismatic Pull B34:M41; wiki revision 1053844","mode":"quantity"},
   1666:{"identity":["auxesia","FSH","Emerald Springs Environmental Survey",4,1821,500,2000,2500],"place":5539,"spot":10217,"kind":"fish quantity and size","fish":[[52164,"Mossy Globule",50,100,"!",2,3,"9-15"],[52165,"Mossy Spongescale",150,200,"!",2,3,"14-16"],[52166,"Family Netweaver",150,300,"!!",2,3,"16-20"],[52167,"Autumn's Garb",500,800,"!!",2,3,"19-24"],[52168,"Eupseudohedron",700,1400,"!!!",2,3,"19-22",true]],"bait":"Red Cosmomaggots","evidence":"Fisherman's Horizon, Auxesia, Emerald Springs B35:M50; wiki revision 1334261","mode":"quantity"},
   468:{"identity":["sinus-ardorum","FSH","Aetherochemical Creatures",3,25,2400,3800,4500],"place":5211,"spot":10060,"kind":"fish collectability","fish":[[45759,"Lunar Scorpion",[0,0],[0,0],"!",1,1,"9 - 15s"],[45760,"Moonwhip",[0,0],[0,0],"!",1,1,"16 - 21s"],[45761,"Polypus Arsenici",[0,0],[0,0],"!!",1,1,"17 - 24s"],[45762,"Eolactoria",[30,300],[800,900],"!",1,1,"17 - 19s",true],[45763,"Raw Lunar Tourmaline",[40,400],[1500,1600],"!!",1,1,"16 - 27s",true]],"bait":"Aetherochem Arthrolure","evidence":"Fisherman's Horizon, Sinus Ardorum, Palus Arsenici B5:M11; wiki revision 1056307","mode":"range"},
@@ -1369,6 +1372,17 @@ function fishMasterModel(m,fisher){
   if(spots.length!==1||spots[0].placeNameId!==m.placeNameId||JSON.stringify(spots[0].fish)!==JSON.stringify(row.pool.map(f=>f[0]))||row.pool.some(([i,n])=>fisher.names?.[i]!==n))return null;
   return {spot:row.spot,minimum:row.minimum,revision:row.revision};
 }
+// Refined bait observations are separate from score formulas and never infer impossibility from a dash.
+const masterBaitRows={
+  1675:['Cosmic Mayfly','Refined Cosmic Mayfly',3,[['-','100 / 200'],['-',null],['-',null],['-','300 / 600'],[null,'500 / 1000'],[null,'1000 / 2000']],'Prioritize Riotous Dianthus to build the reported intuition prerequisite for Wisteria Jellyfish; use the live buff tracker. Refined-bait cells for these targets are blank, not confirmed exclusions or guarantees.'],
+  1676:['Cosmoleech','Refined Cosmoleech',3,[['-',null],['6-8',null],['-','200 / 1000 / 1500–2000'],['-','600 / 3000 / 4500–7500'],['-',null],['-','800 / 4000 / 6000–10000']],'The sheet suggests starting with Patience II and Refined Cosmoleech to obtain Botanitrout for mooching. Verify actual mooch availability. Reported collectable score groups lack established collectability boundaries.'],
+  1677:['Stellar Midge Larva','Refined Stellar Midge Larva',6,[['6-8','1050'],['-',null],['6-8','2390'],['-',null],['9-12','2510'],['15-20','56120–59040 (large column)']],'Use the exact intuition checklist for Topiary Serpent; refined bait has reported observations for all three prerequisite species and the target. Check the live buff before attempting the target.']
+};
+function fishMasterBaitModel(m,fisher){
+  const base=fishMasterModel(m,fisher),row=masterBaitRows[m?.id];if(!base||!row)return null;
+  const [normal,refined,initial,observations,strategy]=row;
+  return {normal,refined,initial,strategy,fish:masterRows[m.id].pool.map(([item,name],i)=>({item,name,refinedObservation:observations[i][0],scoreObservation:observations[i][1]}))};
+}
 function fishMasterPlan(m,fisher,score){
   const model=fishMasterModel(m,fisher);if(!model)throw Error('No matching Master completion model');
   const current=observedWhole(score);
@@ -1751,6 +1765,12 @@ function mount(document,g,craft,fisher){
         for(const [i,s] of landMaster.stages.entries()){
           const v=s.reportedBonus;text(box,'p','Objective '+(i+1)+' community-reported bonus: +'+v.seconds+' seconds, +'+v.gp+' GP, +'+v.dutyUses+' duty-action uses, score multiplier '+v.multiplierAfter+'×.');
         }
+        if(landMaster.sourceActionId===42060){
+          text(box,'p','Greater Reach: check availability at chains 4, 8, 12 and 16; restores 200 GP and randomly restores up to four attempts or integrity. Disable quick gathering to use it. '+(m.id===1619||m.id===1647?'Prioritize item yield and remaining attempts.':'Prioritize successful chains and Gatherer’s Boon rather than assuming extra item yield is extra score.'));
+        }else{
+          text(box,'p','Collector’s Stellar Standard: maximizes the next Brazen collectability increase or increases the next Meticulous integrity-preservation chance by 40 percentage points according to the action description. Check live buff and uses; choose based on remaining integrity and collectability.');
+          text(box,'p','June 12, 2026 hotfix changed Ecological Research target scores and item scoring. Older wiki pages list a conflicting 500-point minimum; this tracker uses the pinned 2500/6250 objectives. Confirm live thresholds before relying on the gaps.');
+        }
         text(box,'p','Use the displayed score, not raw item counts. Confirm live milestones and available GP; no automatic bonus, score, time, GP-cap or duty-action interaction calculation.');
         const label=text(box,'label','Master current displayed score'),score=document.createElement('input');score.type='number';score.min=0;score.max=Number.MAX_SAFE_INTEGER;score.step=1;label.append(score);
         const out=text(box,'p','Enter the actual displayed mission score.');out.setAttribute('role','status');
@@ -1766,6 +1786,14 @@ function mount(document,g,craft,fisher){
         text(box,'p','Reported minimum completion score: '+master.minimum+' (matches first source objective). This is not a Gold medal threshold or a Mastery Point conversion. Higher displayed scores affect mastery rewards; the conversion is not established. Check live mission completion.');
         const label=text(box,'label','Master current displayed score'),score=document.createElement('input');score.type='number';score.min=0;score.max=Number.MAX_SAFE_INTEGER;score.step=1;label.append(score);
         const out=text(box,'p','Enter the actual displayed mission score.');out.setAttribute('role','status');
+        const baitModel=fishMasterBaitModel(m,fisher);
+        if(baitModel){
+          text(box,'h5','Master Fisher: bait and reported score observations');
+          text(box,'p','Initial supplies reported: 999 '+baitModel.normal+' and '+baitModel.initial+' '+baitModel.refined+'. '+baitModel.strategy);
+          for(const f of baitModel.fish)text(box,'p',f.name+' (item '+f.item+'): refined bait '+(f.refinedObservation===null?'blank / unknown':f.refinedObservation==='-'?'sheet dash / no positive observation':f.refinedObservation+' seconds (reported, not guaranteed)')+'; score observations '+(f.scoreObservation??'unknown')+'.');
+          text(box,'p','Score observations are not a conversion, guaranteed score, collectability tier or prediction of milestone multipliers. Check actual bait and score in game.');
+          text(box,'small','Fisherman’s Horizon Auxesia, Sprouting Cisterns B5:O29; mission wiki revision '+master.revision+'; read 2026-12-14.');
+        }
         const stage=fishMasterStages(m,fisher,0);
         const stageOut=text(box,'p','');stageOut.setAttribute('role','status');
         if(stage){
@@ -1825,6 +1853,6 @@ function mount(document,g,craft,fisher){
     select.addEventListener('change',show);refresh();
   }catch(e){status.textContent='Gathering inventory unavailable: '+e.message;select.disabled=true;details.replaceChildren();}
 }
-const api={validate,validateFisher,requiredSpots,scoreLadder,pace,itemPace,relations,filter,mount,objectiveKind,guidance,yieldPlans,observedScoreModel,observedScorePlan,observedCollectModel,observedCollectPlan,observedReductionModel,observedReductionPlan,missionProgressModel,missionProgressPlan,fishScoreModel,fishQuantityPlan,fishRangePlan,fishVarietyPlan,fishLargestPlan,fishActionModel,fishActionComparison,identicalCastStatus,fishIntuitionModel,fishIntuitionPlan,fishMasterModel,fishMasterPlan,fishMasterStages,landMasterStages};
+const api={validate,validateFisher,requiredSpots,scoreLadder,pace,itemPace,relations,filter,mount,objectiveKind,guidance,yieldPlans,observedScoreModel,observedScorePlan,observedCollectModel,observedCollectPlan,observedReductionModel,observedReductionPlan,missionProgressModel,missionProgressPlan,fishScoreModel,fishQuantityPlan,fishRangePlan,fishVarietyPlan,fishLargestPlan,fishActionModel,fishActionComparison,identicalCastStatus,fishIntuitionModel,fishIntuitionPlan,fishMasterModel,fishMasterPlan,fishMasterStages,landMasterStages,fishMasterBaitModel};
 if(typeof module!=='undefined')module.exports=api;else root.CosmicGathering=api;
 })(globalThis);

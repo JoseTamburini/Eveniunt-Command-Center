@@ -270,7 +270,7 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
   });
   check('Fisher numerical models match exact missions and source spot item IDs',()=>{
     const by=validate(gd).byId,fd=JSON.parse(B.extract(built,'fisher-data'));
-    eq(gd.missions.filter(m=>G.fishScoreModel(m,fd)).map(m=>m.id).sort((a,b)=>a-b),[468,475,483,968,971,973,989,1001,1004,1322,1324,1327,1328,1652,1657,1658,1666]);
+    eq(gd.missions.filter(m=>G.fishScoreModel(m,fd)).map(m=>m.id).sort((a,b)=>a-b),[468,475,476,483,968,971,973,989,1001,1004,1322,1324,1327,1328,1336,1346,1652,1657,1658,1666]);
     for(const [id,spot] of [[1004,10150],[1666,10217],[468,10060],[475,10067],[1001,10147],[1327,10170],[1657,10208],[483,10075],[968,10111],[971,10114],[973,10116],[989,10132],[1322,10165],[1324,10167],[1328,10171],[1652,10203],[1658,10209]]){
       const m=by.get(id);eq(G.fishScoreModel(m,fd).spot,spot);
       for(const x of [{...m,placeNameId:0},{...m,gold:1},{...m,timeLimitSec:1},{...m,id:1654},{...m,objectives:[{...m.objectives[0],todo:999}]}])eq(G.fishScoreModel(x,fd),null);
@@ -422,6 +422,29 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
       at(0).stages[0].reportedBonus.gp=1;eq(at(0).stages[0].reportedBonus.gp,1000);
     }
     eq(G.landMasterStages(by.get(361),0),null);
+  });
+  check('Hollow Harbor and Moros exact numerical observations and negative identity cases',()=>{
+    const by=validate(gd).byId,fd=JSON.parse(B.extract(built,'fisher-data'));
+    eq(G.fishRangePlan(by.get(476),fd,0,45803,true),{gap:15000,minPoints:2500,maxPoints:2900,fewest:6,most:6});
+    eq(G.fishRangePlan(by.get(476),fd,0,45799,false),{gap:15000,minPoints:0,maxPoints:0,fewest:null,most:null});
+    eq(G.fishQuantityPlan(by.get(1336),fd,0,50162,true),{gap:3800,points:1200,additional:4});
+    eq(G.fishRangePlan(by.get(1346),fd,0,50219,true),{gap:35000,minPoints:5000,maxPoints:6000,fewest:6,most:7});
+    eq(G.fishRangePlan(by.get(1346),fd,0,50218,true).minPoints,null);
+    for(const [id,item] of [[476,45803],[1336,50162],[1346,50219]]){
+      const m=by.get(id),v=G.fishScoreModel(m,fd);eq(G.fishScoreModel({...m,timeLimitSec:1},fd),null);
+      eq(G.fishScoreModel(m,{...fd,names:{...fd.names,[item]:'Wrong'} }),null);
+      eq(G.fishScoreModel(m,{...fd,spots:fd.spots.map(s=>s.id===v.spot?{...s,fish:s.fish.slice(1)}:s)}),null);
+    }
+  });
+  check('Master bait observations distinguish blank, dash and reported values with exact mission pool',()=>{
+    const by=validate(gd).byId,fd=JSON.parse(B.extract(built,'fisher-data'));
+    eq(gd.missions.filter(m=>G.fishMasterBaitModel(m,fd)).map(m=>m.id).sort((a,b)=>a-b),[1675,1676,1677]);
+    const a=G.fishMasterBaitModel(by.get(1675),fd);eq([a.initial,a.fish[0].refinedObservation,a.fish[4].refinedObservation],[3,'-',null]);
+    eq(G.fishMasterBaitModel(by.get(1676),fd).fish[1].refinedObservation,'6-8');
+    const m=by.get(1677),v=G.fishMasterBaitModel(m,fd);eq([v.initial,v.fish[5].item,v.fish[5].refinedObservation],[6,52231,'15-20']);
+    v.fish[5].refinedObservation='fake';eq(G.fishMasterBaitModel(m,fd).fish[5].refinedObservation,'15-20');
+    eq(G.fishMasterBaitModel({...m,gold:1},fd),null);
+    eq(G.fishMasterBaitModel(m,{...fd,names:{...fd.names,52231:'Wrong'}}),null);
   });
   check('relationships list same-location missions and shared source items',()=>{
     const by=validate(gd).byId;
