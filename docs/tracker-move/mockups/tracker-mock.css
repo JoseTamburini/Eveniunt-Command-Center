@@ -116,3 +116,23 @@
   .tr-fig > .ol-fig:not(.tr-shown) { display: none; }
   .tr-fig > .ol-fig { width: auto; text-align: left; }
 }
+
+/* ---- T1d: section toolbar and opened row ---- */
+.tr-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.tr-tools { position: relative; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.tr-find { flex: 1 1 240px; max-width: 360px; }
+.tr-optbtn { min-height: 40px; }
+.tr-more-h { margin: 8px 0 4px; font: 700 11px/1.3 var(--f-body); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); }
+.tr-src { margin: 0; padding-left: 18px; font: 400 14px/1.4 var(--f-body); }
+.tr-states { list-style: none; margin: 0; padding: 0; display: grid; }
+.tr-states li { display: flex; align-items: center; gap: 12px; min-height: 40px; border-top: 1px dashed var(--rule); }
+.tr-st-n { flex: 1 1 auto; min-width: 0; font: 600 15px/1.3 var(--f-body); }
+.tr-st-w { font: 400 14px/1.3 var(--f-body); color: var(--ink-2); }
+@media (max-width: 700px) {
+  .tr-tools { flex-wrap: nowrap; gap: 8px; padding: 4px 0; }
+  .tr-find { flex: 1 1 0; min-width: 0; }
+  .tr-tools .ol-seg button { padding: 0 8px; }
+  .tr-optbtn { min-width: 40px; padding: 0 8px; }
+  .tr-optword { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .tr-more .ol-btn-q { min-height: 40px; }
+}
