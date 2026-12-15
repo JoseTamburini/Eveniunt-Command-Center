@@ -1325,3 +1325,20 @@ test('I60 mixed score and isolated observation on narrow screen',{timeout:120000
     assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
   }finally{await ctx.close();}
 });
+
+test('I61 reduction planning and withheld score on narrow screen',{timeout:120000},async()=>{
+  const {ctx,page,errors,external}=await open(360);
+  try{
+    await page.fill('#gather-query','mission #381');
+    await page.getByText('Compare Stellar Reduction plans',{exact:true}).click();
+    await page.getByText('Hypothetical plan A',{exact:true}).click();
+    for(const [label,value] of [['seconds remaining','500'],['completion / subsequent time reserve','5'],['current score','0'],['required outputs already produced','2'],['current GP','400'],['GP reserve','100'],['available integrity across planned nodes','4']])await page.getByLabel('Reduction: '+label,{exact:true}).fill(value);
+    for(const [label,value] of [['collected inputs','3'],['single collectability rating','900'],['required outputs','8'],['gathering seconds','10'],['reduction seconds excluding travel overlap','10'],['travel seconds excluding other counted time','5'],['total GP cost','300'],['integrity needed','3']])await page.getByLabel('Plan A: '+label,{exact:true}).fill(value);
+    await page.getByLabel('Plan A: confirmed actions and target nodes available',{exact:true}).check();
+    assert.match(await page.getByText('Plan A: Within entered resources', {exact:false}).textContent(),/470 s after reserve; remaining required outputs 0; reported Gold time met/);
+    await page.fill('#gather-query','mission #405');await page.getByText('Compare Stellar Reduction plans',{exact:true}).click();
+    assert.equal(await page.getByText('Points per output unknown.',{exact:false}).count(),1);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=360));
+    assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+  }finally{await ctx.close();}
+});

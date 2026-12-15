@@ -903,6 +903,1478 @@ function mixedLandDecision(m,l){
   return {gap,spendable,ordinaryPoints,conflict,mandatoryQuantity:null,options};
 }
 
+
+ // Exact pinned mission identities and separately sourced community medal time cutoffs.
+ const reductionDecisionRows={
+  "381": {
+    "identity": [
+      "sinus-ardorum",
+      "MIN",
+      "Stellar Repair Materials",
+      3,
+      5232,
+      600,
+      null,
+      4400,
+      4600,
+      "0",
+      [
+        [
+          0,
+          73,
+          110,
+          "Obtain the specified number of reduced items as quickly as possible.\nMore time remaining will earn a higher score.",
+          8,
+          0,
+          0,
+          0,
+          0,
+          0,
+          9,
+          [
+            [
+              0,
+              392,
+              48661,
+              10
+            ]
+          ]
+        ]
+      ]
+    ],
+    "output": "Moonlit Aethersand",
+    "evidence": [
+      1056268,
+      "Lunar Yellow Quartz",
+      440,
+      460
+    ]
+  },
+  "388": {
+    "identity": [
+      "sinus-ardorum",
+      "MIN",
+      "EX: Alchemical Refinement Materials",
+      5,
+      5220,
+      600,
+      null,
+      1750,
+      1950,
+      "0",
+      [
+        [
+          0,
+          80,
+          112,
+          "Obtain the specified number of reduced items within the time limit.\nNumber of items will be scored.",
+          1,
+          0,
+          0,
+          0,
+          41307,
+          2,
+          2,
+          [
+            [
+              0,
+              370,
+              48639,
+              25
+            ]
+          ]
+        ]
+      ]
+    ],
+    "output": "Ardorum Aethersand",
+    "evidence": null
+  },
+  "391": {
+    "identity": [
+      "sinus-ardorum",
+      "MIN",
+      "EX+: Rare Material Extraction",
+      6,
+      5221,
+      300,
+      null,
+      900,
+      1300,
+      "0",
+      [
+        [
+          0,
+          83,
+          110,
+          "Obtain the specified number of reduced items as quickly as possible.\nMore time remaining will earn a higher score.",
+          8,
+          0,
+          0,
+          0,
+          41307,
+          2,
+          7,
+          [
+            [
+              0,
+              392,
+              48661,
+              35
+            ]
+          ]
+        ]
+      ]
+    ],
+    "output": "Moonlit Aethersand",
+    "evidence": [
+      1017748,
+      "Lunar Yellow Quartz",
+      90,
+      130
+    ]
+  },
+  "399": {
+    "identity": [
+      "sinus-ardorum",
+      "MIN",
+      "EX+: Fine-grade Water Filter Materials II",
+      6,
+      5234,
+      180,
+      398,
+      1750,
+      2100,
+      "0",
+      [
+        [
+          0,
+          91,
+          112,
+          "Obtain the specified number of reduced items within the time limit.\nNumber of items will be scored.",
+          1,
+          0,
+          0,
+          0,
+          41307,
+          2,
+          11,
+          [
+            [
+              0,
+              404,
+              48673,
+              25
+            ]
+          ]
+        ]
+      ]
+    ],
+    "output": "Moonfall Aethersand",
+    "evidence": null
+  },
+  "403": {
+    "identity": [
+      "sinus-ardorum",
+      "MIN",
+      "EX+: Folkloric Materials I",
+      6,
+      5223,
+      300,
+      null,
+      900,
+      1300,
+      "0",
+      [
+        [
+          0,
+          95,
+          110,
+          "Obtain the specified number of reduced items as quickly as possible.\nMore time remaining will earn a higher score.",
+          8,
+          0,
+          0,
+          0,
+          41307,
+          2,
+          10,
+          [
+            [
+              0,
+              400,
+              48669,
+              35
+            ]
+          ]
+        ]
+      ]
+    ],
+    "output": "Moonblue Aethersand",
+    "evidence": [
+      1007084,
+      "Lunar Blue Quartz",
+      90,
+      130
+    ]
+  },
+  "405": {
+    "identity": [
+      "sinus-ardorum",
+      "MIN",
+      "EX+: Folkloric Materials III",
+      6,
+      5223,
+      180,
+      404,
+      1800,
+      2250,
+      "0",
+      [
+        [
+          0,
+          97,
+          112,
+          "Obtain the specified number of reduced items within the time limit.\nNumber of items will be scored.",
+          1,
+          0,
+          0,
+          0,
+          41307,
+          2,
+          10,
+          [
+            [
+              0,
+              400,
+              48669,
+              25
+            ]
+          ]
+        ]
+      ]
+    ],
+    "output": "Moonblue Aethersand",
+    "evidence": [
+      1007078,
+      "Lunar Blue Quartz",
+      null,
+      null
+    ]
+  },
+  "426": {
+    "identity": [
+      "sinus-ardorum",
+      "BTN",
+      "Stellar Repair Materials",
+      3,
+      5222,
+      600,
+      null,
+      4400,
+      4600,
+      "0",
+      [
+        [
+          0,
+          118,
+          110,
+          "Obtain the specified number of reduced items as quickly as possible.\nMore time remaining will earn a higher score.",
+          8,
+          0,
+          0,
+          0,
+          0,
+          0,
+          20,
+          [
+            [
+              0,
+              440,
+              48709,
+              10
+            ]
+          ]
+        ]
+      ]
+    ],
+    "output": "Moonglory Glioaether",
+    "evidence": [
+      1056289,
+      "Moonglory Mycelium",
+      440,
+      460
+    ]
+  },
+  "433": {
+    "identity": [
+      "sinus-ardorum",
+      "BTN",
+      "EX: Alchemical Refinement Materials",
+      5,
+      5220,
+      600,
+      null,
+      1750,
+      1950,
+      "0",
+      [
+        [
+          0,
+          125,
+          112,
+          "Obtain the specified number of reduced items within the time limit.\nNumber of items will be scored.",
+          1,
+          0,
+          0,
+          0,
+          41307,
+          2,
+          13,
+          [
+            [
+              0,
+              408,
+              48677,
+              25
+            ]
+          ]
+        ]
+      ]
+    ],
+    "output": "Goldeye Nectar",
+    "evidence": null
+  },
+  "436": {
+    "identity": [
+      "sinus-ardorum",
+      "BTN",
+      "EX+: Rare Material Extraction",
+      6,
+      5222,
+      300,
+      null,
+      900,
+      1300,
+      "0",
+      [
+        [
+          0,
+          128,
+          110,
+          "Obtain the specified number of reduced items as quickly as possible.\nMore time remaining will earn a higher score.",
+          8,
+          0,
+          0,
+          0,
+          41307,
+          2,
+          18,
+          [
+            [
+              0,
+              431,
+              48700,
+              35
+            ]
+          ]
+        ]
+      ]
+    ],
+    "output": "Blue Mycelium Glioaether",
+    "evidence": [
+      1017741,
+      "Blue Mycophlox Mycelium",
+      90,
+      130
+    ]
+  },
+  "444": {
+    "identity": [
+      "sinus-ardorum",
+      "BTN",
+      "EX+: Fine-grade Water Filter Materials II",
+      6,
+      5236,
+      180,
+      443,
+      1750,
+      2100,
+      "0",
+      [
+        [
+          0,
+          136,
+          112,
+          "Obtain the specified number of reduced items within the time limit.\nNumber of items will be scored.",
+          1,
+          0,
+          0,
+          0,
+          41307,
+          2,
+          22,
+          [
+            [
+              0,
+              453,
+              48722,
+              25
+            ]
+          ]
+        ]
+      ]
+    ],
+    "output": "Mycophos Glioaether",
+    "evidence": null
+  },
+  "448": {
+    "identity": [
+      "sinus-ardorum",
+      "BTN",
+      "EX+: Folkloric Materials I",
+      6,
+      5233,
+      300,
+      null,
+      900,
+      1300,
+      "0",
+      [
+        [
+          0,
+          140,
+          110,
+          "Obtain the specified number of reduced items as quickly as possible.\nMore time remaining will earn a higher score.",
+          8,
+          0,
+          0,
+          0,
+          41307,
+          2,
+          21,
+          [
+            [
+              0,
+              447,
+              48716,
+              35
+            ]
+          ]
+        ]
+      ]
+    ],
+    "output": "Red Fungal Glioaether",
+    "evidence": [
+      1007083,
+      "Red Fungus",
+      90,
+      130
+    ]
+  },
+  "450": {
+    "identity": [
+      "sinus-ardorum",
+      "BTN",
+      "EX+: Folkloric Materials III",
+      6,
+      5233,
+      180,
+      449,
+      1800,
+      2250,
+      "0",
+      [
+        [
+          0,
+          142,
+          112,
+          "Obtain the specified number of reduced items within the time limit.\nNumber of items will be scored.",
+          1,
+          0,
+          0,
+          0,
+          41307,
+          2,
+          21,
+          [
+            [
+              0,
+              450,
+              48719,
+              25
+            ]
+          ]
+        ]
+      ]
+    ],
+    "output": "Lilac Fungal Glioaether",
+    "evidence": [
+      1007076,
+      "Lilac Fungus",
+      null,
+      null
+    ]
+  },
+  "891": {
+    "identity": [
+      "phaenna",
+      "MIN",
+      "EX+: Rare Material Extraction",
+      6,
+      5303,
+      300,
+      null,
+      900,
+      1300,
+      "0",
+      [
+        [
+          0,
+          595,
+          110,
+          "Obtain the specified number of reduced items as quickly as possible.\nMore time remaining will earn a higher score.",
+          8,
+          0,
+          0,
+          0,
+          41307,
+          2,
+          52,
+          [
+            [
+              0,
+              1137,
+              47380,
+              45
+            ]
+          ]
+        ]
+      ]
+    ],
+    "output": "Gold Vitrisand",
+    "evidence": [
+      1025137,
+      "Phainosilicate",
+      90,
+      130
+    ]
+  },
+  "909": {
+    "identity": [
+      "phaenna",
+      "MIN",
+      "EX: Alchemical Refinement Materials",
+      5,
+      5306,
+      600,
+      null,
+      1350,
+      1600,
+      "0",
+      [
+        [
+          0,
+          613,
+          112,
+          "Obtain the specified number of reduced items within the time limit.\nNumber of items will be scored.",
+          1,
+          0,
+          0,
+          0,
+          41307,
+          2,
+          56,
+          [
+            [
+              0,
+              1138,
+              47381,
+              25
+            ]
+          ]
+        ]
+      ]
+    ],
+    "output": "Ironquartz Sand",
+    "evidence": null
+  },
+  "918": {
+    "identity": [
+      "phaenna",
+      "MIN",
+      "EX: Reflective Materials",
+      5,
+      5317,
+      600,
+      910,
+      3700,
+      4100,
+      "0",
+      [
+        [
+          0,
+          622,
+          110,
+          "Obtain the specified number of reduced items as quickly as possible.\nMore time remaining will earn a higher score.",
+          8,
+          0,
+          0,
+          0,
+          41307,
+          2,
+          59,
+          [
+            [
+              0,
+              1139,
+              47382,
+              35
+            ]
+          ]
+        ]
+      ]
+    ],
+    "output": "Mirrorglass Sand",
+    "evidence": [
+      1025144,
+      "Mirrorglass",
+      370,
+      410
+    ]
+  },
+  "920": {
+    "identity": [
+      "phaenna",
+      "MIN",
+      "EX+: Fine-grade Heat-resistant Materials",
+      6,
+      5308,
+      300,
+      null,
+      900,
+      1300,
+      "0",
+      [
+        [
+          0,
+          624,
+          110,
+          "Obtain the specified number of reduced items as quickly as possible.\nMore time remaining will earn a higher score.",
+          8,
+          0,
+          0,
+          0,
+          41307,
+          2,
+          60,
+          [
+            [
+              0,
+              1140,
+              47383,
+              45
+            ]
+          ]
+        ]
+      ]
+    ],
+    "output": "Aether Potash",
+    "evidence": [
+      1053821,
+      "Pyrophainite",
+      90,
+      130
+    ]
+  },
+  "921": {
+    "identity": [
+      "phaenna",
+      "MIN",
+      "EX+: Optical Noise Reduction Research",
+      6,
+      5308,
+      180,
+      920,
+      2000,
+      2500,
+      "0",
+      [
+        [
+          0,
+          625,
+          112,
+          "Obtain the specified number of reduced items within the time limit.\nNumber of items will be scored.",
+          1,
+          0,
+          0,
+          0,
+          41307,
+          2,
+          60,
+          [
+            [
+              0,
+              1140,
+              47383,
+              30
+            ]
+          ]
+        ]
+      ]
+    ],
+    "output": "Aether Potash",
+    "evidence": null
+  },
+  "933": {
+    "identity": [
+      "phaenna",
+      "BTN",
+      "EX+: Rare Material Extraction",
+      6,
+      5310,
+      300,
+      null,
+      900,
+      1300,
+      "0",
+      [
+        [
+          0,
+          637,
+          110,
+          "Obtain the specified number of reduced items as quickly as possible.\nMore time remaining will earn a higher score.",
+          8,
+          0,
+          0,
+          0,
+          41307,
+          2,
+          63,
+          [
+            [
+              0,
+              1168,
+              47411,
+              45
+            ]
+          ]
+        ]
+      ]
+    ],
+    "output": "Helixseed",
+    "evidence": [
+      1025181,
+      "Helixfruit",
+      90,
+      130
+    ]
+  },
+  "951": {
+    "identity": [
+      "phaenna",
+      "BTN",
+      "EX: Alchemical Refinement Materials",
+      5,
+      5306,
+      600,
+      null,
+      1350,
+      1600,
+      "0",
+      [
+        [
+          0,
+          655,
+          112,
+          "Obtain the specified number of reduced items within the time limit.\nNumber of items will be scored.",
+          1,
+          0,
+          0,
+          0,
+          41307,
+          2,
+          67,
+          [
+            [
+              0,
+              1169,
+              47412,
+              25
+            ]
+          ]
+        ]
+      ]
+    ],
+    "output": "Spongos Glioaether",
+    "evidence": null
+  },
+  "960": {
+    "identity": [
+      "phaenna",
+      "BTN",
+      "EX: Hyper-aetheroconductivity Research",
+      5,
+      5307,
+      600,
+      952,
+      3700,
+      4100,
+      "0",
+      [
+        [
+          0,
+          664,
+          110,
+          "Obtain the specified number of reduced items as quickly as possible.\nMore time remaining will earn a higher score.",
+          8,
+          0,
+          0,
+          0,
+          41307,
+          2,
+          70,
+          [
+            [
+              0,
+              1170,
+              47413,
+              35
+            ]
+          ]
+        ]
+      ]
+    ],
+    "output": "Dried Spongos Ether",
+    "evidence": [
+      1025187,
+      "Yellow Phainospongos",
+      370,
+      410
+    ]
+  },
+  "962": {
+    "identity": [
+      "phaenna",
+      "BTN",
+      "EX+: Fine-grade Heat-resistant Materials",
+      6,
+      5308,
+      300,
+      null,
+      900,
+      1300,
+      "0",
+      [
+        [
+          0,
+          666,
+          110,
+          "Obtain the specified number of reduced items as quickly as possible.\nMore time remaining will earn a higher score.",
+          8,
+          0,
+          0,
+          0,
+          41307,
+          2,
+          71,
+          [
+            [
+              0,
+              1171,
+              47414,
+              45
+            ]
+          ]
+        ]
+      ]
+    ],
+    "output": "Ventweed Ash",
+    "evidence": [
+      1053813,
+      "Scorched Ventweed",
+      90,
+      130
+    ]
+  },
+  "963": {
+    "identity": [
+      "phaenna",
+      "BTN",
+      "EX+: Optical Noise Reduction Research",
+      6,
+      5308,
+      180,
+      962,
+      2000,
+      2500,
+      "0",
+      [
+        [
+          0,
+          667,
+          112,
+          "Obtain the specified number of reduced items within the time limit.\nNumber of items will be scored.",
+          1,
+          0,
+          0,
+          0,
+          41307,
+          2,
+          71,
+          [
+            [
+              0,
+              1171,
+              47414,
+              30
+            ]
+          ]
+        ]
+      ]
+    ],
+    "output": "Ventweed Ash",
+    "evidence": null
+  },
+  "1281": {
+    "identity": [
+      "oizys",
+      "MIN",
+      "Multi-purpose Reductions",
+      4,
+      5412,
+      600,
+      null,
+      3700,
+      4100,
+      "0",
+      [
+        [
+          0,
+          1130,
+          110,
+          "Obtain the specified number of reduced items as quickly as possible.\nMore time remaining will earn a higher score.",
+          8,
+          0,
+          0,
+          0,
+          41307,
+          2,
+          124,
+          [
+            [
+              0,
+              1475,
+              50382,
+              35
+            ]
+          ]
+        ]
+      ]
+    ],
+    "output": "Oizys Jasper",
+    "evidence": [
+      1330237,
+      "Raw Oizys Jasper",
+      370,
+      410
+    ]
+  },
+  "1282": {
+    "identity": [
+      "oizys",
+      "MIN",
+      "Oizys Historical Reductions",
+      4,
+      5409,
+      600,
+      null,
+      1350,
+      1600,
+      "0",
+      [
+        [
+          0,
+          1131,
+          112,
+          "Obtain the specified number of reduced items within the time limit.\nNumber of items will be scored.",
+          1,
+          0,
+          0,
+          0,
+          41307,
+          2,
+          123,
+          [
+            [
+              0,
+              1474,
+              50381,
+              25
+            ]
+          ]
+        ]
+      ]
+    ],
+    "output": "Gravitosand",
+    "evidence": null
+  },
+  "1287": {
+    "identity": [
+      "oizys",
+      "MIN",
+      "EX+: Crucial Initiative Reductions",
+      6,
+      5409,
+      300,
+      null,
+      900,
+      1300,
+      "0",
+      [
+        [
+          0,
+          1136,
+          110,
+          "Obtain the specified number of reduced items as quickly as possible.\nMore time remaining will earn a higher score.",
+          8,
+          0,
+          0,
+          0,
+          41307,
+          2,
+          123,
+          [
+            [
+              0,
+              1474,
+              50381,
+              45
+            ]
+          ]
+        ]
+      ]
+    ],
+    "output": "Gravitosand",
+    "evidence": [
+      1196806,
+      "Gravitoquartz",
+      90,
+      130
+    ]
+  },
+  "1309": {
+    "identity": [
+      "oizys",
+      "BTN",
+      "Multi-purpose Reductions",
+      4,
+      5409,
+      600,
+      null,
+      3700,
+      4100,
+      "0",
+      [
+        [
+          0,
+          1158,
+          110,
+          "Obtain the specified number of reduced items as quickly as possible.\nMore time remaining will earn a higher score.",
+          8,
+          0,
+          0,
+          0,
+          41307,
+          2,
+          134,
+          [
+            [
+              0,
+              1499,
+              50404,
+              35
+            ]
+          ]
+        ]
+      ]
+    ],
+    "output": "Solberyllia Seeds",
+    "evidence": [
+      1330234,
+      "Solberyllia",
+      370,
+      410
+    ]
+  },
+  "1310": {
+    "identity": [
+      "oizys",
+      "BTN",
+      "Oizys Historical Reductions",
+      4,
+      5409,
+      600,
+      null,
+      1350,
+      1600,
+      "0",
+      [
+        [
+          0,
+          1159,
+          112,
+          "Obtain the specified number of reduced items within the time limit.\nNumber of items will be scored.",
+          1,
+          0,
+          0,
+          0,
+          41307,
+          2,
+          134,
+          [
+            [
+              0,
+              1499,
+              50404,
+              25
+            ]
+          ]
+        ]
+      ]
+    ],
+    "output": "Solberyllia Seeds",
+    "evidence": null
+  },
+  "1315": {
+    "identity": [
+      "oizys",
+      "BTN",
+      "EX+: Rare Alchemical Reductions",
+      6,
+      5409,
+      300,
+      null,
+      900,
+      1300,
+      "0",
+      [
+        [
+          0,
+          1164,
+          110,
+          "Obtain the specified number of reduced items as quickly as possible.\nMore time remaining will earn a higher score.",
+          8,
+          0,
+          0,
+          0,
+          41307,
+          2,
+          137,
+          [
+            [
+              0,
+              1500,
+              50405,
+              45
+            ]
+          ]
+        ]
+      ]
+    ],
+    "output": "Oizys Agavic Extract",
+    "evidence": [
+      1197789,
+      "Oizys Agavic",
+      90,
+      130
+    ]
+  },
+  "1611": {
+    "identity": [
+      "auxesia",
+      "MIN",
+      "Multi-purpose Reductions",
+      4,
+      5556,
+      600,
+      null,
+      3700,
+      4100,
+      "0",
+      [
+        [
+          0,
+          1754,
+          110,
+          "Obtain the specified number of reduced items as quickly as possible.\nMore time remaining will earn a higher score.",
+          8,
+          0,
+          0,
+          0,
+          41307,
+          2,
+          155,
+          [
+            [
+              0,
+              1994,
+              52062,
+              35
+            ]
+          ]
+        ]
+      ]
+    ],
+    "output": "Gold Artichoke Mineral Sand",
+    "evidence": [
+      1334758,
+      "Rare Gold Artichoke Ore",
+      370,
+      410
+    ]
+  },
+  "1612": {
+    "identity": [
+      "auxesia",
+      "MIN",
+      "Precious Metal Reductions",
+      4,
+      5556,
+      600,
+      null,
+      1350,
+      1600,
+      "0",
+      [
+        [
+          0,
+          1755,
+          112,
+          "Obtain the specified number of reduced items within the time limit.\nNumber of items will be scored.",
+          1,
+          0,
+          0,
+          0,
+          41307,
+          2,
+          155,
+          [
+            [
+              0,
+              1994,
+              52062,
+              25
+            ]
+          ]
+        ]
+      ]
+    ],
+    "output": "Gold Artichoke Mineral Sand",
+    "evidence": null
+  },
+  "1618": {
+    "identity": [
+      "auxesia",
+      "MIN",
+      "EX+: Aether-rich Sample Extraction",
+      6,
+      5558,
+      300,
+      null,
+      900,
+      1300,
+      "0",
+      [
+        [
+          0,
+          1761,
+          110,
+          "Obtain the specified number of reduced items as quickly as possible.\nMore time remaining will earn a higher score.",
+          8,
+          0,
+          0,
+          0,
+          41307,
+          2,
+          158,
+          [
+            [
+              0,
+              1995,
+              52063,
+              45
+            ]
+          ]
+        ]
+      ]
+    ],
+    "output": "Emeraldstar Aethersand",
+    "evidence": [
+      1336620,
+      "Antumbral Indicolite",
+      90,
+      130
+    ]
+  },
+  "1639": {
+    "identity": [
+      "auxesia",
+      "BTN",
+      "Multi-purpose Reductions",
+      4,
+      5560,
+      600,
+      null,
+      3700,
+      4100,
+      "0",
+      [
+        [
+          0,
+          1788,
+          110,
+          "Obtain the specified number of reduced items as quickly as possible.\nMore time remaining will earn a higher score.",
+          8,
+          0,
+          0,
+          0,
+          41307,
+          2,
+          168,
+          [
+            [
+              0,
+              2016,
+              52084,
+              35
+            ]
+          ]
+        ]
+      ]
+    ],
+    "output": "Hexapuff Seeds",
+    "evidence": [
+      1334774,
+      "Hexapuff Cotton Boll",
+      370,
+      410
+    ]
+  },
+  "1640": {
+    "identity": [
+      "auxesia",
+      "BTN",
+      "Resource Reductions for Research",
+      4,
+      5560,
+      600,
+      null,
+      1350,
+      1600,
+      "0",
+      [
+        [
+          0,
+          1789,
+          112,
+          "Obtain the specified number of reduced items within the time limit.\nNumber of items will be scored.",
+          1,
+          0,
+          0,
+          0,
+          41307,
+          2,
+          168,
+          [
+            [
+              0,
+              2016,
+              52084,
+              25
+            ]
+          ]
+        ]
+      ]
+    ],
+    "output": "Hexapuff Seeds",
+    "evidence": null
+  },
+  "1646": {
+    "identity": [
+      "auxesia",
+      "BTN",
+      "EX+: Aether-rich Sample Extraction",
+      6,
+      5558,
+      300,
+      null,
+      900,
+      1300,
+      "0",
+      [
+        [
+          0,
+          1795,
+          110,
+          "Obtain the specified number of reduced items as quickly as possible.\nMore time remaining will earn a higher score.",
+          8,
+          0,
+          0,
+          0,
+          41307,
+          2,
+          171,
+          [
+            [
+              0,
+              2017,
+              52085,
+              45
+            ]
+          ]
+        ]
+      ]
+    ],
+    "output": "Indigo Gardenia Glioaether",
+    "evidence": [
+      1336619,
+      "Indigo Gardenia Flower",
+      90,
+      130
+    ]
+  }
+};
+ function reductionDecisionModel(m){
+   const r=reductionDecisionRows[m?.id];if(!r)return null;
+   try{if(JSON.stringify(fishSequenceSignature(m))!==JSON.stringify(r.identity))return null;}catch{return null;}
+   const o=m.objectives[0],i=o.items[0],e=r.evidence,prior=observedReductionModel(m);
+   return {kind:objectiveKind(o,m.job),required:i.quantity,item:i.item,output:r.output,predecessor:m.previousMission,time:m.timeLimitSec,action:o.raw.TemporaryAction,uses:o.raw.TemporaryActionCount,silver:m.silver,gold:m.gold,revision:e?.[0]??null,input:e?.[1]??null,silverSeconds:e?.[2]??null,goldSeconds:e?.[3]??null,points:prior?.points??null};
+ }
+ // Descriptive observation, not a transferable yield law.
+ function reductionObservation(m,b){
+   const model=reductionDecisionModel(m);if(!model||!b||typeof b.isolated!=='boolean')throw Error('Invalid reduction observation');
+   const n=(k,max)=>observedWhole(b[k],max);
+   const inputs=n('inputs',9999),rating=n('rating',1000),outputs=n('outputs',99999),before=n('before',1e9),after=n('after',1e9),gather=n('gather',model.time),reduce=n('reduce',model.time),travel=n('travel',model.time),gp=n('gp',99999),integrity=n('integrity',9999),seconds=gather+reduce+travel;
+   if(!inputs||!seconds||seconds>model.time||after<before)throw Error('Invalid batch counts, score or elapsed time');
+   const delta=after-before,isolated=b.isolated;
+   return {inputs,rating,outputs,delta,seconds,gp,integrity,isolated,outputsPerInput:isolated?outputs/inputs:null,outputsPerMinute:isolated?60*outputs/seconds:null,scorePerOutput:isolated&&model.kind==='timed reduction'&&outputs?delta/outputs:null,scoreConflict:isolated&&model.points!==null&&delta!==outputs*model.points};
+ }
+ // Explicit hypothetical inputs. Disjoint wall-clock phases; no inferred yield.
+ function reductionScenario(m,l){
+   const model=reductionDecisionModel(m);if(!model||!l||typeof l.available!=='boolean')throw Error('Invalid reduction scenario');
+   const n=(k,max)=>observedWhole(l[k],max);
+   const seconds=n('seconds',model.time),reserveTime=n('reserveTime',model.time),score=n('score',1e9),produced=n('produced',99999),gp=n('gp',99999),reserve=n('reserve',99999);
+   const inputs=n('inputs',9999),rating=n('rating',1000),outputs=n('outputs',99999),cost=n('cost',99999),integrity=n('integrity',9999),remaining=n('remaining',9999),gather=n('gather',model.time),reduce=n('reduce',model.time),travel=n('travel',model.time);
+   const duration=gather+reduce+travel,after=seconds-duration-reserveTime;
+   if(!duration||(!inputs&&outputs))throw Error('Invalid hypothetical batch');
+   const feasible=l.available&&gp>=reserve&&cost<=gp-reserve&&integrity<=remaining&&after>=0;
+   const quantityGap=Math.max(0,model.required-produced),remainingQuantity=Math.max(0,quantityGap-outputs);
+   const scoreGap=model.kind==='timed reduction'?Math.max(0,model.gold-score):null;
+   const remainingScore=scoreGap!==null&&model.points!==null?Math.max(0,scoreGap-outputs*model.points):null;
+   return {feasible,duration,secondsAfter:after,quantityGap,remainingQuantity,scoreGap,remainingScore,
+     goldTime:model.goldSeconds===null?null:after>=model.goldSeconds,silverTime:model.silverSeconds===null?null:after>=model.silverSeconds,
+     inputs,rating,outputs,cost,integrity};
+ }
+
 function observedReductionModel(m){
   const r=reductionRows[m?.id];if(!matchesObservation(m,r,'timed reduction',r?.[12]??600))return null;
   const items=m.objectives[0].items,i=items[0];
@@ -5618,6 +7090,37 @@ function mount(document,g,craft,fisher){
       for(const e of Object.values(fields))e.addEventListener('input',update);
       text(box,'small','Action effects: official level-100 Miner and Botanist guides. General strategy: Icy Veins Cosmic Exploration, sections 11.4.2–3. No mission-specific scoring inferred.');
     }
+
+    function reductionDecisionCalculator(parent,m,model){
+      const box=text(parent,'details','');text(box,'summary','Compare Stellar Reduction plans');
+      text(box,'p','Required output: '+model.required+' × '+model.output+' (#'+model.item+'). '+(model.input?'Reported collectable input: '+model.input+'. ':'Confirm the input in game. ')+(model.kind==='speed reduction'?'Completion speed determines score; do not add points per output. Reported time remaining: Silver '+model.silverSeconds+' s; Gold '+model.goldSeconds+' s. ':'Reduced item count determines score. '+(model.points===null?'Points per output unknown.':'Reported '+model.points+' points per required output.'))+(model.predecessor===null?'':' Prior mission #'+model.predecessor+' is a separate unlock.'));
+      if(model.revision)text(box,'small','Community mission revision '+model.revision+'; retrieved 2026-12-15. Pinned catalog supplies output identity and objective.');
+      text(box,'p','Compare more low-rated inputs with fewer high-rated inputs, extra integrity (Solid Reason / Ageless Words, 300 GP when available), Scrutiny (200 GP), or moving to another node. '+(model.action===41307?'Check the live Collector’s Stellar Standard icon and remaining uses; source starts with '+model.uses+'. ':'')+'Higher rating can improve reduction yield; no universal yield formula is established. Manual reduction can continue while moving on foot; consecutive automatic reductions may stop on movement. Do not reduce mounted. Reserve time for completion.');
+      const fields=(where,prefix,spec)=>{const f={};for(const [k,label,max] of spec){const l=text(where,'label',prefix+label),e=document.createElement('input');e.type='number';e.min=0;e.max=max;e.step='1';l.append(e);f[k]=e;}return f;};
+      const tick=(where,label)=>{const l=text(where,'label',label),e=document.createElement('input');e.type='checkbox';l.append(e);return e;};
+      const batch=[['inputs','collected inputs',9999],['rating','single collectability rating',1000],['outputs','required outputs',99999],['gather','gathering seconds',model.time],['reduce','reduction seconds excluding travel overlap',model.time],['travel','travel seconds excluding other counted time',model.time]];
+      const current=fields(box,'Reduction: ',[['seconds','seconds remaining',model.time],['reserveTime','completion / subsequent time reserve',model.time],['score','current score',1e9],['produced','required outputs already produced',99999],['gp','current GP',99999],['reserve','GP reserve',99999],['remaining','available integrity across planned nodes',9999]]);
+      const raw=f=>Object.fromEntries(Object.entries(f).map(([k,e])=>[k,e.type==='checkbox'?e.checked:e.value]));
+      for(const label of ['A','B']){
+        const plan=text(box,'details','');text(plan,'summary','Hypothetical plan '+label);text(plan,'p','Enter assumed output, time and costs for a single-rating batch. Include already held inputs if reducing only; confirm actions and planned node integrity. No GP regeneration or proc assumed.');
+        const f=fields(plan,'Plan '+label+': ',[...batch,['cost','total GP cost',99999],['integrity','integrity needed',9999]]);
+        f.available=tick(plan,'Plan '+label+': confirmed actions and target nodes available');
+        const out=text(plan,'p','Enter scenario inputs.');out.setAttribute('role','status');
+        const update=()=>{try{const v=reductionScenario(m,{...raw(current),...raw(f)});out.textContent='Plan '+label+': '+(v.feasible?'Within entered resources and time':'Outside entered resources / time or unconfirmed')+'; '+v.duration+' s; '+v.secondsAfter+' s after reserve; remaining required outputs '+v.remainingQuantity+(v.remainingScore===null?'':'; conditional score gap '+v.remainingScore)+(v.goldTime===null?'':'; reported Gold time '+(v.goldTime?'met':'not met'))+'. Hypothetical only; not a medal or yield prediction.';}catch{out.textContent='Enter valid scenario inputs.';}};
+        for(const e of [...Object.values(current),...Object.values(f)])e.addEventListener('input',update);
+      }
+      const observed=text(box,'details','');text(observed,'summary','Inspect a historical reduction batch');text(observed,'p','Record actual counts and non-overlapping elapsed times. Confirm isolation only when all inputs share one rating and score change and outputs are solely from this batch. Compare rates only within the same mission and comparable conditions, not as future forecasts.');
+      for(const label of ['A','B']){
+        const row=text(observed,'details','');text(row,'summary','Observed batch '+label);
+        const f=fields(row,'Observed '+label+': ',[...batch,['before','score before',1e9],['after','score after',1e9],['gp','GP spent',99999],['integrity','integrity consumed',9999]]);
+        f.isolated=tick(row,'Observed '+label+': confirmed isolated single-rating reduction batch');
+        const out=text(row,'p','Enter actual batch values.');out.setAttribute('role','status');
+        const update=()=>{try{const v=reductionObservation(m,raw(f));out.textContent='Observed '+label+': '+v.outputs+' outputs, '+v.delta+' score change, '+v.seconds+' s, '+v.gp+' GP, '+v.integrity+' integrity. '+(v.isolated?'Historical outputs/input '+v.outputsPerInput.toFixed(2)+'; outputs/min '+v.outputsPerMinute.toFixed(2)+(v.scorePerOutput===null?'':'; score/output '+v.scorePerOutput.toFixed(2)):'Isolated rates withheld.')+(v.scoreConflict?' Reported score conversion conflicts with this observation.':'');}catch{out.textContent='Enter valid actual batch values.';}};
+        for(const e of Object.values(f))e.addEventListener('input',update);
+      }
+      text(box,'small','General mechanics: Lodestone Cosmic Exploration; community Stellar Missions/Tips revision 1007073; Icy Veins Cosmic Exploration, Collectable and Reduction Missions.');
+    }
+
     function reductionBatchCalculator(box,m,score,produced){
       text(box,'p','Optional observed batch: count the collectable inputs actually reduced and required outputs actually received in one comparable batch, already included in the totals above. Repeat estimates assume identical future yield; collectability and random yield may change it.');
       const input=label=>{const l=text(box,'label',label),e=document.createElement('input');e.type='number';e.min=1;e.max=9999;e.step='1';l.append(e);return e;};
@@ -6004,6 +7507,7 @@ function mount(document,g,craft,fisher){
       if(['MIN','BTN'].includes(m.job)&&m.gold>0&&m.objectives.length===1&&objectiveKind(m.objectives[0],m.job)==='collectability')collectAppraisalCalculator(details,m);
       const mixed=mixedLandModel(m);if(mixed)mixedLandCalculator(details,m,mixed);
       if(reduction)otherScoreCalculator(details,m,reduction,true);
+      const reductionDecision=reductionDecisionModel(m);if(reductionDecision)reductionDecisionCalculator(details,m,reductionDecision);
       const progress=missionProgressModel(m);if(progress)progressCalculator(details,m,progress);
       const actions=F?fishActionModel(m,fisher):null;
       if(actions){
@@ -6124,6 +7628,6 @@ function mount(document,g,craft,fisher){
     select.addEventListener('change',show);document.addEventListener('cosmic-profile-change',()=>{displayedMission=null;show();});document.addEventListener('cosmic-gather-stats',refreshSavedStats);refresh();
   }catch(e){status.textContent='Gathering inventory unavailable: '+e.message;select.disabled=true;details.replaceChildren();}
 }
-const api={mixedLandModel,mixedObservedBatch,mixedLandDecision,validate,validateFisher,requiredSpots,scoreLadder,pace,itemPace,relations,filter,mount,objectiveKind,guidance,yieldPlans,observedScoreModel,observedScorePlan,marginalChainPlan,chainBoonDecision,collectAppraisalDecision,observedCollectModel,observedCollectPlan,observedReductionModel,observedReductionPlan,reductionBatchPlan,missionProgressModel,missionProgressPlan,fishScoreModel,fishQuantityPlan,fishRangePlan,fishVarietyPlan,fishLargestPlan,fishActionModel,fishActionComparison,identicalCastStatus,fishIntuitionModel,fishIntuitionPlan,fishMasterModel,fishMasterPlan,fishMasterStages,landMasterStages,landMasterObservedPlan,fishMasterBaitModel,missionBudget,fishTargetComparison,fishPriority,fishHookDecision,landQuantityDecision,fishSpeedModel,fishMissionDecision,fishObservedCatchPlan,fishLimitedVarietyPlan,fishSequenceModel,fishSequenceProgress,fusingwayModel,fusingwayProgress,landRouteModel,landRoutePlan,landDeliveryModel,landDeliveryProgress};
+const api={reductionDecisionModel,reductionObservation,reductionScenario,mixedLandModel,mixedObservedBatch,mixedLandDecision,validate,validateFisher,requiredSpots,scoreLadder,pace,itemPace,relations,filter,mount,objectiveKind,guidance,yieldPlans,observedScoreModel,observedScorePlan,marginalChainPlan,chainBoonDecision,collectAppraisalDecision,observedCollectModel,observedCollectPlan,observedReductionModel,observedReductionPlan,reductionBatchPlan,missionProgressModel,missionProgressPlan,fishScoreModel,fishQuantityPlan,fishRangePlan,fishVarietyPlan,fishLargestPlan,fishActionModel,fishActionComparison,identicalCastStatus,fishIntuitionModel,fishIntuitionPlan,fishMasterModel,fishMasterPlan,fishMasterStages,landMasterStages,landMasterObservedPlan,fishMasterBaitModel,missionBudget,fishTargetComparison,fishPriority,fishHookDecision,landQuantityDecision,fishSpeedModel,fishMissionDecision,fishObservedCatchPlan,fishLimitedVarietyPlan,fishSequenceModel,fishSequenceProgress,fusingwayModel,fusingwayProgress,landRouteModel,landRoutePlan,landDeliveryModel,landDeliveryProgress};
 if(typeof module!=='undefined')module.exports=api;else root.CosmicGathering=api;
 })(globalThis);

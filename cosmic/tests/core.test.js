@@ -1158,6 +1158,29 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
     rejects(()=>A.mixedObservedBatch(m,{...b,after:99}));
   });
 
+  check('I61 reduction deadlines, quantity, hypothetical and observed economics',()=>{
+    const M={exports:{}};new Function('module',gatherCode)(M);const A=M.exports,gd=JSON.parse(gatherSource),by=id=>gd.missions.find(m=>m.id===id);
+    const ids=gd.missions.filter(m=>A.reductionDecisionModel(m)).map(m=>m.id);eq(ids.length,34);
+    eq(ids.filter(id=>A.reductionDecisionModel(by(id)).revision!==null).length,22);
+    const m=by(381),v=A.reductionDecisionModel(m);eq([v.required,v.silverSeconds,v.goldSeconds,v.points],[10,440,460,null]);
+    eq(A.reductionDecisionModel(by(436)).goldSeconds,130);
+    eq(A.reductionDecisionModel(by(405)).points,null);eq(A.reductionDecisionModel(by(433)).points,50);
+    eq(A.reductionDecisionModel({...m,timeLimitSec:599}),null);eq(A.reductionDecisionModel(by(1621)),null);
+    const l={seconds:500,reserveTime:5,score:0,produced:2,gp:400,reserve:100,inputs:3,rating:900,outputs:8,cost:300,integrity:3,remaining:4,gather:10,reduce:10,travel:5,available:true};
+    const x=A.reductionScenario(m,l);eq([x.feasible,x.remainingQuantity,x.secondsAfter,x.goldTime,x.scoreGap],[true,0,470,true,null]);
+    eq(A.reductionScenario(m,{...l,gather:30}).goldTime,false);
+    eq(A.reductionScenario(m,{...l,cost:301}).feasible,false);eq(A.reductionScenario(m,{...l,available:false}).feasible,false);eq(A.reductionScenario(m,{...l,integrity:5}).feasible,false);
+    eq(A.reductionScenario(by(433),{...l,seconds:100,score:1500}).remainingScore,50);
+    eq(A.reductionScenario(by(388),{...l,seconds:100}).remainingScore,null);
+    rejects(()=>A.reductionScenario(m,{...l,inputs:0}));rejects(()=>A.reductionScenario(m,{...l,rating:1001}));
+    const b={inputs:4,rating:900,outputs:12,before:100,after:700,gather:12,reduce:12,travel:6,gp:200,integrity:4,isolated:true};
+    const y=A.reductionObservation(by(433),b);eq([y.outputsPerInput,y.outputsPerMinute,y.scorePerOutput,y.scoreConflict],[3,24,50,false]);
+    eq(A.reductionObservation(by(433),{...b,after:699}).scoreConflict,true);
+    eq(A.reductionObservation(m,b).scorePerOutput,null);
+    eq(A.reductionObservation(m,{...b,isolated:false}).outputsPerInput,null);
+    eq(A.reductionObservation(m,{...b,outputs:0}).outputsPerInput,0);
+    rejects(()=>A.reductionObservation(m,{...b,after:99}));rejects(()=>A.reductionObservation(m,{...b,inputs:0}));
+  });
   return {passed,buildCharacters:built.length};
 }
 if(typeof module!=='undefined')module.exports=run;
