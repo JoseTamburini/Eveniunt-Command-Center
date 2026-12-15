@@ -200,7 +200,7 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
   });
   check('collectability range is conditional and rejects unsupported tiers and missions',()=>{
     const by=validate(gd).byId,m=by.get(916),n=by.get(958);
-    eq(gd.missions.filter(x=>G.observedCollectModel(x)).map(x=>x.id),[896,913,916,938,955,958]);
+    eq(gd.missions.filter(x=>G.observedCollectModel(x)).map(x=>x.id),[894,896,899,913,916,936,938,941,955,958]);
     eq(G.observedCollectModel(m).item,'Glass Agate');eq(G.observedCollectModel(n).item,'Slumpbloom');
     eq(G.observedCollectPlan(m,0,900),{gap:900,minPoints:70,maxPoints:100,fewest:9,most:13});
     eq(G.observedCollectPlan(n,899,350),{gap:1,minPoints:10,maxPoints:10,fewest:1,most:1});
@@ -1088,6 +1088,34 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
     eq(A.chainBoonDecision(b,{...live,integrity:0}).options,[]);
     for(const bad of [{...live,wise:'true'},{...live,maximum:2},{...live,chance:101},{...live,extra:1},{...live,score:''}])rejects(()=>A.chainBoonDecision(b,bad));
     rejects(()=>A.chainBoonDecision(by(1620),live));
+  });
+  check('I59 exact collectability tables and bounded node comparisons',()=>{
+    const M={exports:{}};new Function('module',gatherCode)(M);const A=M.exports,gd=JSON.parse(gatherSource),by=id=>gd.missions.find(m=>m.id===id);
+    for(const [id,item,rev] of [[894,'Soda Vitrilith',1056524],[899,'Copper Vitrilith',1025126],[936,'Myrrhine Leaf',1056545],[941,'Display Acanecia',1025170]]){
+      const m=by(id),v=A.observedCollectModel(m);
+      eq([v.item,v.wikiRevision],[item,rev]);eq(A.observedCollectModel({...m,placeNameId:0}),null);
+      v.tiers[0][2]=999;eq(A.observedCollectModel(m).tiers[0][2],id===894||id===936?1:10);
+    }
+    const live={score:100,seconds:60,gp:400,reserve:100,integrity:3,maximum:4,rating:700,collect:true,restore:true,wise:true,scour:900,brazenLow:800,brazenHigh:1000,meticulous:850,scrutinyScour:1000,priming:false,duty:false};
+    const v=A.collectAppraisalDecision(by(899),live);
+    eq(v.options.map(x=>[x.count,x.cost,x.points]),[[3,0,[90,90]],[4,300,[120,120]],[4,0,[120,120]],[2,0,[140,200]],[2,0,[60,200]],[2,0,[60,60]],[3,0,[90,90]],[2,200,[140,200]],[3,300,[210,300]],[3,0,[210,300]]]);
+    eq(A.collectAppraisalDecision(by(373),live).options.every(x=>x.points===null),true);
+    eq(A.collectAppraisalDecision(by(899),{...live,rating:349,scour:'',brazenLow:'',brazenHigh:'',meticulous:'',scrutinyScour:''}).options[0].points,null);
+    eq(A.collectAppraisalDecision(by(899),{...live,integrity:1}).options.map(x=>x.count),[1,2,2,1,1]);
+    eq(A.collectAppraisalDecision(by(899),{...live,integrity:4}).options.some(x=>x.count>4),false);
+    eq(A.collectAppraisalDecision(by(899),{...live,gp:0}).options.every(x=>x.cost===0),true);
+    eq(A.collectAppraisalDecision(by(899),{...live,score:700}).options,[]);
+    eq(A.collectAppraisalDecision(by(899),{...live,seconds:0}).options,[]);
+    for(const bad of [{...live,brazenLow:1000,brazenHigh:800},{...live,scour:699},{...live,maximum:2},{...live,collect:'true'},{...live,score:''}])rejects(()=>A.collectAppraisalDecision(by(899),bad));
+    const buffed=A.collectAppraisalDecision(by(899),{...live,focusScour:1000,priming:true,duty:true,dutyBrazen:1000});
+    eq(buffed.options.filter(x=>x.name.includes('Priming')).map(x=>[x.cost,x.count]),[[100,2],[100,3]]);
+    eq(buffed.options.find(x=>x.name.startsWith('Collector')).points,[140,200]);
+    eq(buffed.options.find(x=>x.name.startsWith('Stellar Standard + Brazen')).points,[140,200]);
+    rejects(()=>A.collectAppraisalDecision(by(894),{...live,duty:true}));
+    const lower=A.collectAppraisalDecision(by(899),{...live,rating:900,scour:1000,brazenLow:900,brazenHigh:1000,meticulous:1000,scrutinyScour:1000});
+    eq(lower.options[0].points,[210,300]);
+    eq(lower.options.find(x=>x.name==='Scour then Collect').points,[140,200]);
+    rejects(()=>A.collectAppraisalDecision(by(892),live));
   });
   return {passed,buildCharacters:built.length};
 }

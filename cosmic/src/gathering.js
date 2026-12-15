@@ -731,7 +731,14 @@ function chainBoonDecision(m,live){
   }
   return {kind,gap,spendable,options};
 }
+// I59: individually documented tables; exact source mission signatures.
+const collectI59Rows={"894":{"identity":["phaenna","MIN","Fine-grade Processing Materials",3,5305,600,null,120,140,"0",[[0,598,109,"Gather collectables and achieve the target score within the time limit.\nCollectability will be scored.",1,100,0,0,0,0,53,[]]]],"item":"Soda Vitrilith","wikiRevision":1056524,"tiers":[[150,299,1,1],[300,899,10,10],[900,1000,30,40]]},"899":{"identity":["phaenna","MIN","Copper Vitrilith Selection",4,5303,600,null,600,700,"0",[[0,603,109,"Gather collectables and achieve the target score within the time limit.\nCollectability will be scored.",1,500,0,0,41307,2,54,[]]]],"item":"Copper Vitrilith","wikiRevision":1025126,"tiers":[[350,699,10,10],[700,899,30,30],[900,1000,70,100]]},"936":{"identity":["phaenna","BTN","Fine-grade Processing Materials",3,5319,600,null,120,140,"0",[[0,640,109,"Gather collectables and achieve the target score within the time limit.\nCollectability will be scored.",1,100,0,0,0,0,64,[]]]],"item":"Myrrhine Leaf","wikiRevision":1056545,"tiers":[[150,299,1,1],[300,899,10,10],[900,1000,30,40]]},"941":{"identity":["phaenna","BTN","Rare Flora Selection",4,5303,600,null,600,700,"0",[[0,645,109,"Gather collectables and achieve the target score within the time limit.\nCollectability will be scored.",1,500,0,0,41307,2,65,[]]]],"item":"Display Acanecia","wikiRevision":1025170,"tiers":[[350,699,10,10],[700,899,30,30],[900,1000,70,100]]}};
 function observedCollectModel(m){
+  const row=collectI59Rows[m?.id];
+  if(row){
+    try{if(JSON.stringify(fishSequenceSignature(m))!==JSON.stringify(row.identity))return null;}catch{return null;}
+    return {item:row.item,wikiRevision:row.wikiRevision,tiers:row.tiers.map(t=>[...t])};
+  }
   const extra=landRouteRows[m?.id];
   if(extra?.collectRevision){
     if(!landRouteModel(m))return null;
@@ -747,6 +754,68 @@ function observedCollectPlan(m,score,collectability){
   if(!tier)throw Error('No reported score at this collectability');
   const gap=Math.max(0,m.gold-score);
   return {gap,minPoints:tier[2],maxPoints:tier[3],fewest:Math.ceil(gap/tier[3]),most:Math.ceil(gap/tier[2])};
+}
+// Conditional single-node scenarios. Preview inputs are resulting ratings, not stat formulas.
+function collectAppraisalDecision(m,live){
+  if(!['MIN','BTN'].includes(m?.job)||m.objectives?.length!==1||objectiveKind(m.objectives[0],m.job)!=='collectability'||!integer(m.gold)||!m.gold)throw Error('No applicable collectability objective');
+  if(!live||typeof live!=='object'||Array.isArray(live))throw Error('Invalid live appraisal');
+  const fields=['score','seconds','gp','reserve','integrity','maximum','rating','collect','restore','wise','scour','brazenLow','brazenHigh','meticulous','scrutinyScour','focusScour','priming','duty','dutyBrazen'];
+  if(Object.keys(live).some(k=>!fields.includes(k)))throw Error('Unknown live field');
+  for(const k of ['collect','restore','wise','priming','duty'])if(typeof live[k]!=='boolean')throw Error('Confirm action availability');
+  const score=observedWhole(live.score),seconds=observedWhole(live.seconds,m.timeLimitSec),gp=observedWhole(live.gp,99999),reserve=observedWhole(live.reserve,99999);
+  const maximum=observedWhole(live.maximum,99),n=observedWhole(live.integrity,maximum),rating=observedWhole(live.rating,1000);
+  if(!maximum)throw Error('Enter maximum integrity');
+  const preview=k=>{const v=live[k];if(v==null||v==='')return null;const x=observedWhole(v,1000);if(x<rating)throw Error('Resulting rating cannot decrease');return x;};
+  const scour=preview('scour'),lo=preview('brazenLow'),hi=preview('brazenHigh'),meticulous=preview('meticulous'),scrutiny=preview('scrutinyScour'),focus=preview('focusScour'),dutyBrazen=preview('dutyBrazen');
+  if(live.duty&&m.objectives[0].raw.TemporaryAction!==41307)throw Error('No matching Stellar Standard duty action');
+  if((lo===null)!==(hi===null)||lo!==null&&lo>hi)throw Error('Enter both ordered Brazen endpoints');
+  const table=observedCollectModel(m),gap=Math.max(0,m.gold-score),spendable=Math.max(0,gp-reserve),options=[];
+  const add=(name,cost,count,low,high)=>{
+    if(cost>spendable||count<1)return;
+    // Every integer in the entered interval must be supported; missing tiers are unknown, not zero.
+    let points=null;
+    if(table){
+      let min=Infinity,max=0,complete=true;
+      for(let c=low;c<=high;c++){
+        const tier=table.tiers.find(t=>c>=t[0]&&c<=t[1]);
+        if(!tier){complete=false;break;}
+        min=Math.min(min,tier[2]);max=Math.max(max,tier[3]);
+      }
+      if(complete)points=[min*count,max*count];
+    }
+    options.push({name,cost,count,low,high,points,remaining:points?[Math.max(0,gap-points[1]),Math.max(0,gap-points[0])]:null});
+  };
+  if(gap&&seconds&&n){
+    if(live.collect)add('Collect now',0,n,rating,rating);
+    if(n<maximum&&live.collect){
+      if(live.restore)add(m.job==='MIN'?'Solid Reason then Collect':'Ageless Words then Collect',300,n+1,rating,rating);
+      if(live.wise)add('Wise to the World then Collect',0,n+1,rating,rating);
+    }
+    if(n>=2&&rating<1000){
+      if(scour!==null)add('Scour then Collect',0,n-1,scour,scour);
+      if(lo!==null)add('Brazen then Collect',0,n-1,lo,hi);
+      if(meticulous!==null){
+        add('Meticulous then Collect: integrity spent',0,n-1,meticulous,meticulous);
+        add('Meticulous then Collect: integrity preserved',0,n,meticulous,meticulous);
+      }
+      if(scrutiny!==null)add('Scrutiny + Scour then Collect',200,n-1,scrutiny,scrutiny);
+      if(focus!==null)add('Collector’s Focus + Scour: entered Intuition outcome',100,n-1,focus,focus);
+      if(live.priming&&meticulous!==null){
+        add('Priming Touch + Meticulous: integrity spent',100,n-1,meticulous,meticulous);
+        add('Priming Touch + Meticulous: integrity preserved',100,n,meticulous,meticulous);
+      }
+      if(live.duty&&dutyBrazen!==null)add('Stellar Standard + Brazen then Collect',0,n-1,dutyBrazen,dutyBrazen);
+      if(live.duty&&meticulous!==null){
+        add('Stellar Standard + Meticulous: integrity spent',0,n-1,meticulous,meticulous);
+        add('Stellar Standard + Meticulous: integrity preserved',0,n,meticulous,meticulous);
+      }
+    }
+    if(n<maximum&&rating<1000&&scour!==null){
+      if(live.restore)add((m.job==='MIN'?'Solid Reason':'Ageless Words')+' + Scour then Collect',300,n,scour,scour);
+      if(live.wise)add('Wise to the World + Scour then Collect',0,n,scour,scour);
+    }
+  }
+  return {gap,spendable,hasScoreTable:!!table,options};
 }
 function observedReductionModel(m){
   const r=reductionRows[m?.id];if(!matchesObservation(m,r,'timed reduction',r?.[12]??600))return null;
@@ -5474,6 +5543,33 @@ function mount(document,g,craft,fisher){
       }catch(e){out.textContent='Enter valid current totals and positive whole batch counts (1–9999). '+(e.message.startsWith('Observed batch outputs')||e.message.startsWith('Current score must')?e.message+'.':'');}};
       for(const e of [score,produced,inputs,outputs])e.addEventListener('input',calc);
     }
+    function collectAppraisalCalculator(parent,m){
+      const box=text(parent,'details','');text(box,'summary','Compare live collectability appraisals');
+      text(box,'p','Compare one action followed by collecting the same item with all remaining integrity. Assumes enough time, successful collections, unchanged rating on Collect, no GP regeneration and no additional procs. Enter resulting ratings (not gains), including currently active buffs; leave unknown previews blank. A preview is a scenario, not a guaranteed result. Check actual Collect eligibility after appraisal.');
+      const f={};
+      const num=(k,label,max)=>{const l=text(box,'label','Appraisal: '+label),e=document.createElement('input');e.type='number';e.min=0;e.max=max;e.step='1';l.append(e);f[k]=e;};
+      const tick=(k,label)=>{const l=text(box,'label',label),e=document.createElement('input');e.type='checkbox';l.append(e);f[k]=e;};
+      num('score','displayed mission score',Number.MAX_SAFE_INTEGER);num('seconds','seconds remaining',m.timeLimitSec);
+      num('gp','current GP',99999);num('reserve','GP reserve',99999);num('integrity','remaining integrity',99);num('maximum','maximum integrity',99);num('rating','current collectability',1000);
+      tick('collect','Collect currently available');tick('restore',(m.job==='MIN'?'Solid Reason':'Ageless Words')+' currently available');tick('wise','Wise to the World currently available');
+      num('scour','Scour resulting rating (optional)',1000);num('brazenLow','Brazen low resulting rating (optional)',1000);num('brazenHigh','Brazen high resulting rating (optional)',1000);
+      num('meticulous','Meticulous resulting rating (optional)',1000);num('scrutinyScour','Scrutiny + Scour resulting rating (optional, only if available and not already applied)',1000);
+      num('focusScour','Focus + Scour resulting rating if Intuition occurs (optional, only if available)',1000);
+      tick('priming','Priming Touch available and not already applied');
+      if(m.objectives[0].raw.TemporaryAction===41307){
+        tick('duty','Collector’s Stellar Standard currently lit and not already applied');
+        num('dutyBrazen','Stellar Standard + Brazen resulting rating (optional)',1000);
+      }else f.duty={type:'checkbox',checked:false};
+      const out=text(box,'p','Enter current node values.');out.setAttribute('role','status');
+      const update=()=>{try{
+        const v=collectAppraisalDecision(m,Object.fromEntries(Object.entries(f).map(([k,e])=>[k,e.type==='checkbox'?e.checked:e.value])));
+        out.textContent='Appraisal score gap: '+v.gap+'; spendable GP: '+v.spendable+'. '+(v.options.length?v.options.map(a=>a.name+' ('+a.cost+' GP): '+a.count+' possible collects at '+a.low+(a.high===a.low?'':'–'+a.high)+' rating; '+(a.points?'conditional points '+a.points.join('–')+'; remaining gap '+a.remaining.join('–'):'score unknown')).join('; '):'No further scenario with these inputs.')+'. '+(v.hasScoreTable?'Use the reported bands for this mission and compare total points, not rating alone.':'No individual scoring table established; compare collect counts and live score observations instead.');
+      }catch{out.textContent='Enter valid node values and ordered resulting ratings; leave unconfirmed previews blank.';}};
+      for(const e of Object.values(f))if(e.addEventListener)e.addEventListener('input',update);
+      text(box,'p','Collector’s Focus (100 GP) improves the next Intuition chance; Priming Touch (100 GP) improves the base chance of preserving integrity with Meticulous, not the bonus from High Standard or node effects. Neither is modeled as guaranteed; Focus’s entered scenario is conditional on the proc, while Priming retains both integrity outcomes. Restoration plus Scour assumes the same appraisal preview remains applicable. If Collector’s High Standard is active, use the actual buffed Brazen preview and reassess after the action. Do not assume a new Standard or Eureka proc.');
+      if(m.objectives[0].raw.TemporaryAction===41307)text(box,'p','Source duty action: Collector’s Stellar Standard, '+m.objectives[0].raw.TemporaryActionCount+' initial uses. If currently lit, consider it before Brazen or Meticulous; enter the live buffed preview afterward. Brazen becomes maximum effectiveness; Meticulous preservation chance increases, not necessarily to certainty.');
+      text(box,'small','Official level-100 job guides: https://na.finalfantasyxiv.com/crafting_gathering_guide/'+(m.job==='MIN'?'miner':'botanist')+'/ · Community duty action: https://ffxiv.consolegameswiki.com/wiki/Collector%27s_Stellar_Standard');
+    }
     function otherScoreCalculator(parent,m,model,reduction){
       const box=text(parent,'div','');text(box,'h4',reduction?'Mission-specific reduction score planning (community observation)':'Mission-specific collectability score planning (community observation)');
       text(box,'p',reduction?'Reported score: 50 points per reduced output item, '+model.item+'. The source requires '+model.required+' items; its objective BronzeScore field is 0, not the community arithmetic of '+model.required*model.points+'. Count actual reduced outputs, not collected inputs. The Lodestone confirms Stellar Reduction exists; output yield and score conversion have not been validated in game.':'Reported points per '+model.item+': '+model.tiers.map(([lo,hi,min,max])=>lo+'–'+hi+' collectability: '+min+(min===max?'':'–'+max)).join('; ')+'. No reported score below '+model.tiers[0][0]+'; the top tier is a range, not a formula.');
@@ -5775,6 +5871,7 @@ function mount(document,g,craft,fisher){
       if(['MIN','BTN'].includes(m.job)&&m.gold>0&&m.objectives.length===1&&['chains','boons','chains and boons','chains or boons'].includes(objectiveKind(m.objectives[0],m.job)))chainBoonCalculator(details,m);
       const collect=observedCollectModel(m),reduction=observedReductionModel(m);
       if(collect)otherScoreCalculator(details,m,collect,false);
+      if(['MIN','BTN'].includes(m.job)&&m.gold>0&&m.objectives.length===1&&objectiveKind(m.objectives[0],m.job)==='collectability')collectAppraisalCalculator(details,m);
       if(reduction)otherScoreCalculator(details,m,reduction,true);
       const progress=missionProgressModel(m);if(progress)progressCalculator(details,m,progress);
       const actions=F?fishActionModel(m,fisher):null;
@@ -5896,6 +5993,6 @@ function mount(document,g,craft,fisher){
     select.addEventListener('change',show);document.addEventListener('cosmic-profile-change',()=>{displayedMission=null;show();});document.addEventListener('cosmic-gather-stats',refreshSavedStats);refresh();
   }catch(e){status.textContent='Gathering inventory unavailable: '+e.message;select.disabled=true;details.replaceChildren();}
 }
-const api={validate,validateFisher,requiredSpots,scoreLadder,pace,itemPace,relations,filter,mount,objectiveKind,guidance,yieldPlans,observedScoreModel,observedScorePlan,marginalChainPlan,chainBoonDecision,observedCollectModel,observedCollectPlan,observedReductionModel,observedReductionPlan,reductionBatchPlan,missionProgressModel,missionProgressPlan,fishScoreModel,fishQuantityPlan,fishRangePlan,fishVarietyPlan,fishLargestPlan,fishActionModel,fishActionComparison,identicalCastStatus,fishIntuitionModel,fishIntuitionPlan,fishMasterModel,fishMasterPlan,fishMasterStages,landMasterStages,landMasterObservedPlan,fishMasterBaitModel,missionBudget,fishTargetComparison,fishPriority,fishHookDecision,landQuantityDecision,fishSpeedModel,fishMissionDecision,fishObservedCatchPlan,fishLimitedVarietyPlan,fishSequenceModel,fishSequenceProgress,fusingwayModel,fusingwayProgress,landRouteModel,landRoutePlan,landDeliveryModel,landDeliveryProgress};
+const api={validate,validateFisher,requiredSpots,scoreLadder,pace,itemPace,relations,filter,mount,objectiveKind,guidance,yieldPlans,observedScoreModel,observedScorePlan,marginalChainPlan,chainBoonDecision,collectAppraisalDecision,observedCollectModel,observedCollectPlan,observedReductionModel,observedReductionPlan,reductionBatchPlan,missionProgressModel,missionProgressPlan,fishScoreModel,fishQuantityPlan,fishRangePlan,fishVarietyPlan,fishLargestPlan,fishActionModel,fishActionComparison,identicalCastStatus,fishIntuitionModel,fishIntuitionPlan,fishMasterModel,fishMasterPlan,fishMasterStages,landMasterStages,landMasterObservedPlan,fishMasterBaitModel,missionBudget,fishTargetComparison,fishPriority,fishHookDecision,landQuantityDecision,fishSpeedModel,fishMissionDecision,fishObservedCatchPlan,fishLimitedVarietyPlan,fishSequenceModel,fishSequenceProgress,fusingwayModel,fusingwayProgress,landRouteModel,landRoutePlan,landDeliveryModel,landDeliveryProgress};
 if(typeof module!=='undefined')module.exports=api;else root.CosmicGathering=api;
 })(globalThis);

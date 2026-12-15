@@ -1292,3 +1292,19 @@ test('I58 marginal chain and live alternatives on a narrow screen',{timeout:1200
     assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
   }finally{await ctx.close();}
 });
+
+test('I59 live appraisal comparison and unsupported score on narrow screen',{timeout:120000},async()=>{
+  const {ctx,page,errors,external}=await open(360);
+  try{
+    for(const id of [899,373]){
+      await page.fill('#gather-query','mission #'+id);
+      await page.getByText('Compare live collectability appraisals',{exact:true}).click();
+      for(const [label,value] of [['displayed mission score','100'],['seconds remaining','60'],['current GP','400'],['GP reserve','100'],['remaining integrity','3'],['maximum integrity','4'],['current collectability','700'],['Scour resulting rating (optional)','900']])await page.getByLabel('Appraisal: '+label,{exact:true}).fill(value);
+      await page.getByLabel('Collect currently available',{exact:true}).check();
+      const out=await page.getByText('Appraisal score gap:',{exact:false}).textContent();
+      assert.match(out,id===899?/Scour then Collect \(0 GP\): 2 possible collects at 900 rating; conditional points 140–200/:/score unknown/);
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=360));
+    }
+    assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+  }finally{await ctx.close();}
+});
