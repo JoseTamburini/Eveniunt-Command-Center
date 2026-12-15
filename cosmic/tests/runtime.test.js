@@ -803,9 +803,9 @@ test('advanced Fisher decisions show exact bait, quantity and scoring without le
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=360));
     }
     for(const [id,needle] of [[454,"Lunar Catfish"],[456,"Hopping Fish"],[457,"Nightscale"],[459,"Lunar Aetherlouse"],[461,"Yellowcheek"],[462,"Blue-peppered Platy"],[465,"Lunar Coelacanth"],[471,"Atopodentatus"],[478,"Lamentorum Garpike"],[479,"Atolla Jellyfish"]]){await page.fill('#gather-query','mission #'+id);assert.ok((await route.textContent()).includes(needle));}
-    for(const [id,needle] of [[460,'Silver Sturgeon'],[1341,'Ruined Relic'],[1656,'Timberpond Muskellunge'],[1671,'Turquoise Vine'],[1674,'Crabby Indicolite']]){await page.fill('#gather-query','mission #'+id);assert.ok((await route.textContent()).includes(needle));}
+    for(const [id,needle] of [[460,'Silver Sturgeon'],[1341,'Ruined Relic'],[1656,'Timberpond Muskellunge'],[1671,'Turquoise Vine'],[1674,'Crabby Indicolite'],[970,'Roseveil Bijou'],[975,'Inlay Ray'],[979,'Crystallized Throwstone'],[985,'Quicksand Mantaroid'],[992,'Prismatic Cluster'],[508,'recipe #36672'],[511,'recipe #36684']]){await page.fill('#gather-query','mission #'+id);assert.ok((await route.textContent()).includes(needle));}
     const seq=page.locator('#fisher-sequence-strategy');
-    for(const [id,needle] of [[455,'Lunar Hemiodus'],[466,'Lunar Pirarucu'],[469,'Lunar Lungfish'],[1323,'Inverse-eye'],[1653,'Timberlouse']]){await page.fill('#gather-query','mission #'+id);assert.ok((await seq.textContent()).includes(needle));assert.match(await seq.textContent(),/Fisher mission route/);}
+    for(const [id,needle] of [[455,'Lunar Hemiodus'],[466,'Lunar Pirarucu'],[469,'Lunar Lungfish'],[1323,'Inverse-eye'],[1653,'Timberlouse'],[977,'Sandblaster'],[978,'Isosceles Cobalt'],[983,'Super Starburst']]){await page.fill('#gather-query','mission #'+id);assert.ok((await seq.textContent()).includes(needle));assert.match(await seq.textContent(),/Fisher mission route/);}
     await page.fill('#gather-query','mission #466');
     await seq.getByLabel('Moonrock Candy (item 45749)',{exact:true}).check();
     await seq.getByLabel('Remaining Cosmic Tarantula').fill('5');

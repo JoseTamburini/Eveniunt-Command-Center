@@ -705,7 +705,7 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
   });
   check('advanced Fisher mission decisions reconcile bait, objective, spot and deadline',()=>{
     const gd=JSON.parse(gatherSource),fd=JSON.parse(fisherSource),by=new Map(gd.missions.map(m=>[m.id,m]));
-    const expected=[[454,10046,45947,999,null,null,0],[456,10048,45948,999,null,null,0],[457,10049,45949,5,null,null,0],[459,10051,45949,999,null,null,0],[461,10053,45950,999,null,null,0],[462,10054,45949,999,null,null,0],[465,10057,45952,999,null,null,0],[471,10063,45956,999,null,null,0],[478,10070,45958,999,null,null,0],[479,10071,45964,10,null,null,0],[966,10109,47681,5,null,null,0],[981,10124,47687,999,null,null,0],[990,10133,47695,999,null,null,0],[1329,10172,50235,12,null,null,0],[1331,10174,50234,999,null,null,0],[1334,10177,50239,15,null,null,0],[1337,10180,50245,999,null,null,0],[1659,10210,52241,12,null,null,0],[1661,10212,52240,999,null,null,0],[1664,10215,52246,20,null,null,0],[1667,10218,52244,999,null,null,0],[1668,10219,52244,10,null,null,0],[473,10065,45958,10,null,null,0],[991,10134,47693,15,null,null,0],[1339,10182,50241,10,null,null,0],[1342,10185,50244,999,null,null,0],[452,10044,45947,5,null,null,0],[969,10112,47682,999,150,null,0],[972,10115,47683,999,260,null,0],[1326,10169,50233,999,null,null,0],[1340,10183,50248,999,null,null,0],[974,10117,47684,20,null,null,0],[1325,10168,50233,20,null,null,0],[1655,10206,52239,20,null,null,0],[1670,10221,52245,10,null,null,0],[1333,10176,50240,999,290,null,1],[1663,10214,52244,999,510,null,1],[1665,10216,52246,999,300,22,3],[1673,10224,52243,999,165,26,2],[1330,10173,50238,999,null,null,0],[1660,10211,52242,999,null,null,0],[1654,10205,52238,5,null,null,0],[1344,10187,50244,10,null,null,0],[1343,10186,50249,999,null,null,0],[451,10043,45947,999,110,5,0],[458,10050,45949,999,260,null,0],[470,10062,45955,999,250,13,0],[474,10066,45958,999,315,18,0],[965,10108,47681,999,120,5,0],[988,10131,47692,999,290,15,0],[1320,10163,50230,999,100,5,0],[1332,10175,50237,999,230,12,3],[1335,10178,50243,999,300,22,3],[1345,10188,50243,999,240,48,3],[1650,10201,52236,999,100,5,0],[1662,10213,52241,999,230,12,3],[460,10052,45949,20,null,null,0],[1341,10184,50241,999,null,null,1],[1656,10207,52239,999,null,null,0],[1671,10222,52245,999,null,null,0],[1674,10225,52243,999,null,null,0]];
+    const expected=[[454,10046,45947,999,null,null,0],[456,10048,45948,999,null,null,0],[457,10049,45949,5,null,null,0],[459,10051,45949,999,null,null,0],[461,10053,45950,999,null,null,0],[462,10054,45949,999,null,null,0],[465,10057,45952,999,null,null,0],[471,10063,45956,999,null,null,0],[478,10070,45958,999,null,null,0],[479,10071,45964,10,null,null,0],[966,10109,47681,5,null,null,0],[981,10124,47687,999,null,null,0],[990,10133,47695,999,null,null,0],[1329,10172,50235,12,null,null,0],[1331,10174,50234,999,null,null,0],[1334,10177,50239,15,null,null,0],[1337,10180,50245,999,null,null,0],[1659,10210,52241,12,null,null,0],[1661,10212,52240,999,null,null,0],[1664,10215,52246,20,null,null,0],[1667,10218,52244,999,null,null,0],[1668,10219,52244,10,null,null,0],[473,10065,45958,10,null,null,0],[991,10134,47693,15,null,null,0],[1339,10182,50241,10,null,null,0],[1342,10185,50244,999,null,null,0],[452,10044,45947,5,null,null,0],[969,10112,47682,999,150,null,0],[972,10115,47683,999,260,null,0],[1326,10169,50233,999,null,null,0],[1340,10183,50248,999,null,null,0],[974,10117,47684,20,null,null,0],[1325,10168,50233,20,null,null,0],[1655,10206,52239,20,null,null,0],[1670,10221,52245,10,null,null,0],[1333,10176,50240,999,290,null,1],[1663,10214,52244,999,510,null,1],[1665,10216,52246,999,300,22,3],[1673,10224,52243,999,165,26,2],[1330,10173,50238,999,null,null,0],[1660,10211,52242,999,null,null,0],[1654,10205,52238,5,null,null,0],[1344,10187,50244,10,null,null,0],[1343,10186,50249,999,null,null,0],[451,10043,45947,999,110,5,0],[458,10050,45949,999,260,null,0],[470,10062,45955,999,250,13,0],[474,10066,45958,999,315,18,0],[965,10108,47681,999,120,5,0],[988,10131,47692,999,290,15,0],[1320,10163,50230,999,100,5,0],[1332,10175,50237,999,230,12,3],[1335,10178,50243,999,300,22,3],[1345,10188,50243,999,240,48,3],[1650,10201,52236,999,100,5,0],[1662,10213,52241,999,230,12,3],[460,10052,45949,20,null,null,0],[1341,10184,50241,999,null,null,1],[1656,10207,52239,999,null,null,0],[1671,10222,52245,999,null,null,0],[1674,10225,52243,999,null,null,0],[970,10113,47682,999,null,null,0],[975,10118,47685,999,null,null,0],[979,10122,47687,999,null,null,0],[985,10128,47690,999,null,null,0],[992,10135,47695,999,null,null,0],[508,10088,45961,999,null,null,0],[511,10091,45959,999,null,null,0]];
     for(const [id,spot,bait,count,elapsed,quantity,uses] of expected){
       const m=by.get(id),v=G.fishMissionDecision(m,fd);
       eq([v.spot,v.bait.item,v.bait.count,v.deadline?.goldElapsed??null,v.quantity,v.multihookUses],[spot,bait,count,elapsed,quantity,uses]);
@@ -763,7 +763,7 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
       else eq(G.fishSequenceProgress(m,fd,0,m.timeLimitSec).gap,kind==='specified'?m.objectives[0].items[0].quantity:m.gold);
       rejects(()=>G.fishSequenceProgress(m,fd,kind==='variety'?[]:0,m.timeLimitSec+1));
     }
-    eq(gd.missions.filter(m=>G.fishSequenceModel(m,fd)).map(m=>m.id).sort((a,b)=>a-b),[...expected.map(x=>x[0]),455,466,469,1323,1653,477,480,482,488,489,490,491,492,493,494,984,994,996,998].sort((a,b)=>a-b));
+    eq(gd.missions.filter(m=>G.fishSequenceModel(m,fd)).map(m=>m.id).sort((a,b)=>a-b),[...expected.map(x=>x[0]),455,466,469,977,978,983,1323,1653,477,480,482,488,489,490,491,492,493,494,984,994,996,998].sort((a,b)=>a-b));
     eq(G.fishSequenceModel(by.get(1003),fd),null);
   });
 
@@ -1014,6 +1014,30 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
     rejects(()=>A.fishLimitedVarietyPlan(by.get(460),fd,[45723,45723],18,1000));
     rejects(()=>A.fishLimitedVarietyPlan(by.get(460),fd,[45723],21,1000));
     eq(A.fishMissionDecision(by.get(464),fd),null);eq(A.fishMissionDecision(by.get(993),fd),null);
+  });
+  check('I55 Phaenna observed score and timed species routes',()=>{
+    const M={exports:{}};new Function('module',gatherCode)(M);const A=M.exports,gd=JSON.parse(gatherSource),fd=JSON.parse(fisherSource),by=new Map(gd.missions.map(m=>[m.id,m]));
+    for(const id of [970,975,979,985,992]){const m=by.get(id),v=A.fishMissionDecision(m,fd);eq(v.scoreMode,'sum');eq(v.steps.at(-1).includes('Chum status are not established'),true);eq(A.fishObservedCatchPlan(m,fd,100,1,200).projected,300);eq(A.fishObservedCatchPlan(m,fd,100,0,200).projected,null);const o=m.objectives[0];eq(A.fishMissionDecision({...m,objectives:[{...o,raw:{...o.raw,TemporaryActionCount:1}}]},fd),null);}
+    for(const [id,spot,elapsed,baits] of [[977,10120,340,[47684,47685]],[978,10121,240,[47686]],[983,10126,400,[47686,47689]]]){const m=by.get(id),v=A.fishSequenceModel(m,fd);eq([v.spot,v.deadline.goldElapsed,v.baits.map(b=>b.item)],[spot,elapsed,baits]);eq(A.fishSequenceModel({...m,gold:m.gold+1},fd),null);eq(A.fishSequenceModel(m,{...fd,spots:fd.spots.map(s=>s.id===spot?{...s,fish:s.fish.slice(1)}:s)}),null);}
+    eq(A.fishSequenceProgress(by.get(977),fd,[47464,47465],1459).goldTimeRemaining,-1);
+    eq(A.fishSequenceProgress(by.get(978),fd,2,1560),{gap:1,goldTimeRemaining:0});
+    rejects(()=>A.fishSequenceProgress(by.get(983),fd,[47505,47505],1400));
+    rejects(()=>A.fishSequenceProgress(by.get(983),fd,[999],1400));
+    eq(A.fishSequenceProgress(by.get(983),fd,[47505,47506,47507,47508],1400).gap,0);
+    eq(A.fishMissionDecision(by.get(985),fd).steps.join(' ').includes('5600?'),false);
+    eq(A.fishMissionDecision(by.get(993),fd),null);eq(A.fishSequenceModel(by.get(1003),fd),null);
+  });
+  check('I55 exact dual Fisher crafting recipe handoff',()=>{
+    const M={exports:{}};new Function('module',gatherCode)(M);const A=M.exports,gd=JSON.parse(gatherSource),fd=JSON.parse(fisherSource),db=JSON.parse(missionSource);
+    for(const [id,recipe,fish,amount,job] of [[508,36672,45917,7,'BSM'],[511,36684,45934,1,'CUL']]){
+      const m=gd.missions.find(x=>x.id===id),v=A.fishMissionDecision(m,fd);
+      eq([v.craft.recipe,v.craft.job,v.craft.ingredients],[recipe,job,[{item:fish,amount},{item:48233,amount:1}]]);
+      eq(v.craft.ingredients,db.recipes[recipe].ingredients);eq(db.missions.find(x=>x.id===id).recipes,[recipe]);
+      eq(v.scoreMode,undefined);eq(A.fishMissionDecision({...m,craftJob:'ARM'},fd),null);
+      eq(A.fishMissionDecision({...m,raw:{...m.raw,WKSMissionRecipe:'0'}},fd),null);
+      rejects(()=>A.fishObservedCatchPlan(m,fd,0,1,900));
+      const copy=A.fishMissionDecision(m,fd);copy.craft.ingredients[0].amount=99;eq(A.fishMissionDecision(m,fd).craft.ingredients[0].amount,amount);
+    }
   });
   return {passed,buildCharacters:built.length};
 }

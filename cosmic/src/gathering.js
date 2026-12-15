@@ -3026,6 +3026,551 @@ Object.assign(fishDecisionRows,{
     ]
   }
 });
+// Increment 55: Phaenna size and accumulated-score decisions.
+Object.assign(fishDecisionRows,{
+  "970": {
+    "identity": [
+      "phaenna",
+      "FSH",
+      "Large Mutant Cultivated Specimens",
+      1,
+      5287,
+      1800,
+      null,
+      8000,
+      10000,
+      "475",
+      [
+        [
+          0,
+          674,
+          119,
+          "Achieve the target score within the time limit.\nSize of fish will be scored.",
+          6,
+          2000,
+          0,
+          0,
+          []
+        ]
+      ]
+    ],
+    "spot": 10113,
+    "pool": [
+      [
+        47437,
+        "Glass Stitcher"
+      ],
+      [
+        47438,
+        "Biodome"
+      ],
+      [
+        47439,
+        "Roseveil Bijou"
+      ]
+    ],
+    "supply": [
+      475,
+      1089,
+      47682,
+      "Cosmobait Ball",
+      999
+    ],
+    "uses": 0,
+    "duty": [
+      0,
+      0
+    ],
+    "times": null,
+    "scoreMode": "sum",
+    "steps": [
+      "Use the live accumulated size score; the community describes size points as ilms ×100. At level 10, use only unlocked actions; do not assume Prize Catch, Patience, Double Hook or Triple Hook are available. No measured size range or preferred species is established.",
+      "Reported bites: Glass Stitcher 8–14 s !; Biodome 8–14 s !!; Roseveil Bijou 13–18 s !!. Overlapping medium bites do not identify a fish. Check the displayed score after each catch.",
+      "Community observations only; timing protocol and Chum status are not established. Confirm live score, catch identity, action eligibility and yield."
+    ],
+    "sources": [
+      "https://ffxiv.consolegameswiki.com/mediawiki/index.php?title=Large_Mutant_Cultivated_Specimens&oldid=1056559",
+      "https://docs.google.com/spreadsheets/d/1GMMmgcCXHGOSOlgwe9l-bALM8MAORAROV-pvHdrGJLk/edit#gid=1302914181&range=A11:M15"
+    ]
+  },
+  "975": {
+    "identity": [
+      "phaenna",
+      "FSH",
+      "Emergency Bulk Provision Procurement",
+      2,
+      5286,
+      1800,
+      null,
+      20800,
+      26000,
+      "480",
+      [
+        [
+          0,
+          679,
+          119,
+          "Achieve the target score within the time limit.\nSize of fish will be scored.",
+          6,
+          5200,
+          0,
+          0,
+          []
+        ]
+      ]
+    ],
+    "spot": 10118,
+    "pool": [
+      [
+        47456,
+        "Macrobrachium Phaennense"
+      ],
+      [
+        47457,
+        "Eelsplorer"
+      ],
+      [
+        47458,
+        "Gymnarchus"
+      ],
+      [
+        47459,
+        "Inlay Ray"
+      ]
+    ],
+    "supply": [
+      480,
+      1092,
+      47685,
+      "Goocrawler",
+      999
+    ],
+    "uses": 0,
+    "duty": [
+      0,
+      0
+    ],
+    "times": null,
+    "scoreMode": "sum",
+    "steps": [
+      "Prioritize larger medium-tug fish where possible; Inlay Ray has the highest reported large observations (7420–7730) and Gymnarchus 5690–5860. With live accumulated score, four rays each contributing 7420 would exceed 26000; this is arithmetic, not a catch or yield guarantee. Use size-enhancing actions only when unlocked and affordable.",
+      "Reported bites and ordinary/large ratings: Macrobrachium Phaennense 9–15 s ! (880–950/1500–1550); Eelsplorer 9–16 s !! (2040–2460/3840–3880); Gymnarchus 13–23 s !! (4740/5690–5860); Inlay Ray 20–33 s !! (4390/7420–7730).",
+      "Community observations only; timing protocol and Chum status are not established. Confirm live score, catch identity, action eligibility and yield."
+    ],
+    "sources": [
+      "https://ffxiv.consolegameswiki.com/mediawiki/index.php?title=Emergency_Bulk_Provision_Procurement&oldid=1056564",
+      "https://docs.google.com/spreadsheets/d/1GMMmgcCXHGOSOlgwe9l-bALM8MAORAROV-pvHdrGJLk/edit#gid=858629583&range=A29:M34"
+    ]
+  },
+  "979": {
+    "identity": [
+      "phaenna",
+      "FSH",
+      "Central Soda-lime Channel Distribution Survey",
+      3,
+      5290,
+      1800,
+      null,
+      2400,
+      3000,
+      "484",
+      [
+        [
+          0,
+          683,
+          121,
+          "Achieve the target score within the time limit.\nNumber and size of fish will be scored.",
+          1,
+          600,
+          0,
+          0,
+          []
+        ]
+      ]
+    ],
+    "spot": 10122,
+    "pool": [
+      [
+        47485,
+        "Glass Dahlia"
+      ],
+      [
+        47486,
+        "Fishy Jellyfish"
+      ],
+      [
+        47487,
+        "Glass Skeleton"
+      ],
+      [
+        47488,
+        "Blue Pane"
+      ],
+      [
+        47489,
+        "Crystallized Throwstone"
+      ]
+    ],
+    "supply": [
+      484,
+      1094,
+      47687,
+      "Magnelarva",
+      999
+    ],
+    "uses": 0,
+    "duty": [
+      41278,
+      0
+    ],
+    "times": null,
+    "scoreMode": "sum",
+    "steps": [
+      "Crystallized Throwstone is the sole reported heavy tug and most valuable observed species (500 ordinary/1000 large). The sheet reports Identical Cast eligibility. Try Prize Catch before casting if affordable; check Stellar Hookset availability on a promising heavy bite. Three catches contributing 1000 each would meet 3000; no fixed hook yield or duty-use count is established.",
+      "Reported bites and ordinary/large points: Glass Dahlia ~9 s ! (50/100); Fishy Jellyfish ~10 s !! (100/200); Glass Skeleton ~16 s ! (150/300); Blue Pane 22–32 s !! (200/400); Throwstone 20–35 s !!! (500/1000).",
+      "Community observations only; timing protocol and Chum status are not established. Confirm live score, catch identity, action eligibility and yield."
+    ],
+    "sources": [
+      "https://ffxiv.consolegameswiki.com/mediawiki/index.php?title=Central_Soda-lime_Channel_Distribution_Survey&oldid=1056568",
+      "https://docs.google.com/spreadsheets/d/1GMMmgcCXHGOSOlgwe9l-bALM8MAORAROV-pvHdrGJLk/edit#gid=718379953&range=A4:M10"
+    ]
+  },
+  "985": {
+    "identity": [
+      "phaenna",
+      "FSH",
+      "Saltpeter Shore Large Resources",
+      3,
+      5293,
+      1800,
+      null,
+      32000,
+      40000,
+      "490",
+      [
+        [
+          0,
+          689,
+          119,
+          "Achieve the target score within the time limit.\nSize of fish will be scored.",
+          6,
+          8000,
+          0,
+          0,
+          []
+        ]
+      ]
+    ],
+    "spot": 10128,
+    "pool": [
+      [
+        47514,
+        "Untitled Work No. 288"
+      ],
+      [
+        47515,
+        "Desertingway"
+      ],
+      [
+        47516,
+        "Ammochronologist"
+      ],
+      [
+        47517,
+        "Polarized Eel"
+      ],
+      [
+        47518,
+        "Quicksand Mantaroid"
+      ]
+    ],
+    "supply": [
+      490,
+      1097,
+      47690,
+      "Magnebug",
+      999
+    ],
+    "uses": 0,
+    "duty": [
+      0,
+      0
+    ],
+    "times": null,
+    "scoreMode": "sum",
+    "steps": [
+      "Target Quicksand Mantaroid when possible; large observations 5610–7820 and reported Identical Cast eligibility. Polarized Eel large observations 5630–5860 are also useful. Check the live score rather than assuming the reported values or multihook gains. The ambiguous ordinary Mantaroid range is excluded.",
+      "Reported bites: Untitled Work No. 288 8–16 s ! (1530–2850/3020–3130); Desertingway 11–15 s ! (3580/3810); Ammochronologist 12–18 s !! (2470–3100/4160); Polarized Eel 15–22.5 s !! (4140/5630–5860); Quicksand Mantaroid 18–28 s !! (large 5610–7820).",
+      "Community observations only; timing protocol and Chum status are not established. Confirm live score, catch identity, action eligibility and yield."
+    ],
+    "sources": [
+      "https://ffxiv.consolegameswiki.com/mediawiki/index.php?title=Saltpeter_Shore_Large_Resources&oldid=1185458",
+      "https://docs.google.com/spreadsheets/d/1GMMmgcCXHGOSOlgwe9l-bALM8MAORAROV-pvHdrGJLk/edit#gid=64538036&range=A12:M18"
+    ]
+  },
+  "992": {
+    "identity": [
+      "phaenna",
+      "FSH",
+      "EX: Large River Resources",
+      5,
+      5292,
+      1800,
+      null,
+      22000,
+      27500,
+      "497",
+      [
+        [
+          0,
+          696,
+          119,
+          "Achieve the target score within the time limit.\nSize of fish will be scored.",
+          6,
+          5500,
+          0,
+          0,
+          []
+        ]
+      ]
+    ],
+    "spot": 10135,
+    "pool": [
+      [
+        47561,
+        "Kissing Counterfeit"
+      ],
+      [
+        47562,
+        "Float Cloud"
+      ],
+      [
+        47563,
+        "Navy Coelacanth"
+      ],
+      [
+        47564,
+        "Obsidian Mussel"
+      ],
+      [
+        47565,
+        "Glass Sculptor"
+      ],
+      [
+        47566,
+        "Prismatic Cluster"
+      ]
+    ],
+    "supply": [
+      497,
+      1102,
+      47695,
+      "Freshwater Arthrolure",
+      999
+    ],
+    "uses": 0,
+    "duty": [
+      0,
+      0
+    ],
+    "times": null,
+    "scoreMode": "sum",
+    "steps": [
+      "Prismatic Cluster has the highest reported large observations (11260–11660), followed by Glass Sculptor (9380–9390) and Navy Coelacanth (7680–7860). Three Cluster catches at 11260 each would exceed 27500 if those contributions actually register. Use Prize Catch when available; do not assume reported Double/Triple Hook yields also apply to large fish.",
+      "Reported bites: Kissing Counterfeit 10–12 s ! (large 2330); Float Cloud 10–14 s ! (550/1110); Navy Coelacanth 18–20 s !! (large 7680–7860); Obsidian Mussel 14–16 s !! (large 3920); Glass Sculptor 18–21 s !! (3990/9380–9390); Prismatic Cluster 23–28 s !! (8510/11260–11660).",
+      "Community observations only; timing protocol and Chum status are not established. Confirm live score, catch identity, action eligibility and yield."
+    ],
+    "sources": [
+      "https://ffxiv.consolegameswiki.com/mediawiki/index.php?title=EX%3A_Large_River_Resources&oldid=1025222",
+      "https://docs.google.com/spreadsheets/d/1GMMmgcCXHGOSOlgwe9l-bALM8MAORAROV-pvHdrGJLk/edit#gid=729719685&range=A12:M19"
+    ]
+  }
+});
+// I55 dual crafting route; linked to pinned crafting catalog recipe and gathering recipe group.
+Object.assign(fishDecisionRows,{
+  "508": {
+    "identity": [
+      "sinus-ardorum",
+      "FSH",
+      "EX: Processed Aquatic Metals",
+      5,
+      5209,
+      1200,
+      null,
+      1800,
+      2700,
+      "454",
+      [
+        [
+          0,
+          515,
+          135,
+          "Catch supplies as a fisher and craft items as a blacksmith.\nHigh-quality items will earn a higher score.",
+          1,
+          900,
+          0,
+          0,
+          []
+        ]
+      ]
+    ],
+    "spot": 10088,
+    "pool": [
+      [
+        45913,
+        "Star Pleco"
+      ],
+      [
+        45914,
+        "Lunar Grass Carp"
+      ],
+      [
+        45915,
+        "Full Moon Catfish"
+      ],
+      [
+        45916,
+        "Lunar Longhair"
+      ],
+      [
+        45917,
+        "Heavy Ataxite "
+      ]
+    ],
+    "supply": [
+      454,
+      313,
+      45961,
+      "Freshwater Arthrolure",
+      999
+    ],
+    "uses": 0,
+    "duty": [
+      0,
+      0
+    ],
+    "times": null,
+    "craft": {
+      "job": "BSM",
+      "rawLink": "374",
+      "recipe": 36672,
+      "output": "Survey Ataxite Ingot",
+      "ingredients": [
+        {
+          "item": 45917,
+          "amount": 7
+        },
+        {
+          "item": 48233,
+          "amount": 1
+        }
+      ]
+    },
+    "steps": [
+      "Fish for Heavy Ataxite (item #45917), then switch to Blacksmith and find mission #508 or recipe #36672, Survey Ataxite Ingot, in the Crafting tab. Each synthesis requires 7 Heavy Ataxite and 1 Cosmic Container (20 supplied). The pinned crafting recipe and wiki agree on ingredients.",
+      "Community observations: Heavy Ataxite 14.5–18 s !!!, Lunar Longhair 9–11.5 s !!!. The sheet reports 4/7 fish with Double/Triple Hook on Heavy Ataxite; wiki reports 7 with Triple Hook and no Identical Cast. Consider Triple Hook on a promising later heavy bite if GP permits; do not assume identification or seven guaranteed fish. Wiki and sheet call another pool member Lunar Catfish, while the pinned catalog says Full Moon Catfish; omit its disputed timing.",
+      "Wiki reports 300 points for NQ and 900 for HQ ingots, fish contribute zero. Three HQ ingots would reach 2700, requiring 21 Heavy Ataxite and 3 containers if all three crafts succeed; allow time for job change and synthesis. Use the existing crafting solver with your actual stats; check the live score and turn-in.",
+      "Community observations only; timing protocol and Chum status are not established. Confirm live score, catch identity, action eligibility and yield."
+    ],
+    "sources": [
+      "https://ffxiv.consolegameswiki.com/mediawiki/index.php?title=EX%3A_Processed_Aquatic_Metals&oldid=1004502",
+      "https://docs.google.com/spreadsheets/d/18W9anVuP2UzuLcohtJI2T0oULWr5c11Dyxe1YuUD4OU/edit#gid=853053302&range=A45:O52"
+    ]
+  },
+  "511": {
+    "identity": [
+      "sinus-ardorum",
+      "FSH",
+      "EX+: Eel Rations",
+      6,
+      5210,
+      1200,
+      null,
+      1800,
+      2700,
+      "457",
+      [
+        [
+          0,
+          518,
+          138,
+          "Catch supplies as a fisher and craft items as a culinarian.\nHigh-quality items will earn a higher score.",
+          1,
+          900,
+          0,
+          0,
+          []
+        ]
+      ]
+    ],
+    "spot": 10091,
+    "pool": [
+      [
+        45929,
+        "Moonrock Candy"
+      ],
+      [
+        45930,
+        "Moongill"
+      ],
+      [
+        45931,
+        "Waxscale"
+      ],
+      [
+        45932,
+        "Corydoras Lunaris"
+      ],
+      [
+        45933,
+        "Inanity Eel"
+      ],
+      [
+        45934,
+        "Hollow Eel"
+      ]
+    ],
+    "supply": [
+      457,
+      311,
+      45959,
+      "Lunar Baitbugs",
+      999
+    ],
+    "uses": 0,
+    "duty": [
+      0,
+      0
+    ],
+    "times": null,
+    "craft": {
+      "job": "CUL",
+      "rawLink": "377",
+      "recipe": 36684,
+      "output": "Eel Ration",
+      "ingredients": [
+        {
+          "item": 45934,
+          "amount": 1
+        },
+        {
+          "item": 48233,
+          "amount": 1
+        }
+      ]
+    },
+    "steps": [
+      "Requires Moon Dust and the reported Gold prerequisites EX+: Loporrit Dietary Improvement III and EX+: Fine-grade Water Filter Materials III. Fish for Hollow Eel (item #45934); then switch to Culinarian and find mission #511 or recipe #36684, Eel Ration, in the Crafting tab. Each synthesis needs 1 Hollow Eel and 1 Cosmic Container (20 supplied). The pinned recipe and wiki agree on ingredients.",
+      "Hollow Eel is the sole reported heavy tug, 19.5–23 s; community sheet records 1/1 for Double/Triple Hook, so do not plan around a quantity gain. Moonrock Candy 6–10 s !; Moongill 7.5–13 s !!; Waxscale 10–19 s !!; Corydoras Lunaris 7–11 s !. Sheet and wiki call a different pool member Infinity Eel, pinned source Inanity Eel; omit that disputed bite window.",
+      "Use the existing crafting solver with live Culinarian stats. Verify remaining time, synthesis quality, mission score and delivery in game. No independently established NQ/HQ point conversion for this mission; do not transfer #508's conversion.",
+      "Community observations only; timing protocol and Chum status are not established. Confirm live score, catch identity, action eligibility and yield."
+    ],
+    "sources": [
+      "https://ffxiv.consolegameswiki.com/mediawiki/index.php?title=EX%2B%3A_Eel_Rations&oldid=1020317",
+      "https://docs.google.com/spreadsheets/d/18W9anVuP2UzuLcohtJI2T0oULWr5c11Dyxe1YuUD4OU/edit#gid=882693868&range=A48:O55"
+    ]
+  }
+});
 function fishMissionDecision(m,fisher){
   const row=fishDecisionRows[m?.id];
   if(!row||!Array.isArray(m.objectives))return null;
@@ -3034,9 +3579,10 @@ function fishMissionDecision(m,fisher){
   const spots=fisher.spots.filter(s=>s.id===row.spot);
   if(spots.length!==1||spots[0].placeNameId!==m.placeNameId||JSON.stringify(spots[0].fish)!==JSON.stringify(row.pool.map(f=>f[0]))||row.pool.some(([id,n])=>fisher.names?.[id]!==n))return null;
   const [supplyId,infoId,item,name,count]=row.supply;
+  if(row.craft&&(m.craftJob!==row.craft.job||m.raw?.WKSMissionRecipe!==row.craft.rawLink))return null;
   const objective=m.objectives[0];
   if(row.duty&&(objective.raw?.TemporaryAction!==row.duty[0]||objective.raw?.TemporaryActionCount!==row.duty[1]))return null;
-  return {...(row.scoreMode?{scoreMode:row.scoreMode}:{}),...(row.variety?{variety:{minimum:objective.raw.RequiredFishVariety,pool:row.pool.map(([item,name])=>({item,name}))}}:{}),spot:row.spot,bait:{supplyId,infoId,item,name,count},multihookUses:row.uses,quantity:objective.raw.RequiredFishQuantity||null,targets:objective.items.map(i=>({item:i.item,quantity:i.quantity,name:fisher.names[i.item]})),goldScore:m.gold,silverScore:m.silver,deadline:row.times?{silverRemaining:row.times[0],goldRemaining:row.times[1],goldElapsed:m.timeLimitSec-row.times[1]}:null,steps:[...row.steps],sources:[...row.sources]};
+  return {...(row.craft?{craft:{...row.craft,ingredients:row.craft.ingredients.map(i=>({...i}))}}:{}),...(row.scoreMode?{scoreMode:row.scoreMode}:{}),...(row.variety?{variety:{minimum:objective.raw.RequiredFishVariety,pool:row.pool.map(([item,name])=>({item,name}))}}:{}),spot:row.spot,bait:{supplyId,infoId,item,name,count},multihookUses:row.uses,quantity:objective.raw.RequiredFishQuantity||null,targets:objective.items.map(i=>({item:i.item,quantity:i.quantity,name:fisher.names[i.item]})),goldScore:m.gold,silverScore:m.silver,deadline:row.times?{silverRemaining:row.times[0],goldRemaining:row.times[1],goldElapsed:m.timeLimitSec-row.times[1]}:null,steps:[...row.steps],sources:[...row.sources]};
 }
 // Manual arithmetic only: one prospective catch of the user's entered score.
 function fishObservedCatchPlan(m,fisher,score,bait,contribution){
@@ -3430,6 +3976,254 @@ Object.assign(fishSequenceRows,{
     "sources": [
       "https://ffxiv.consolegameswiki.com/wiki/Regular_Base_Resupply_(Auxesia)",
       "https://docs.google.com/spreadsheets/d/11SoWf-bPBKDxpFBX1ibQyVE5rVW_PXwItdx9OaPlWmc/edit#gid=1399451902&range=A11:M15"
+    ]
+  }
+});
+// Increment 55: Phaenna timed target and two-bait variety routes.
+Object.assign(fishSequenceRows,{
+  "977": {
+    "identity": [
+      "phaenna",
+      "FSH",
+      "High-silica Environment Observation",
+      2,
+      5288,
+      1800,
+      null,
+      13800,
+      14600,
+      "482",
+      [
+        [
+          0,
+          681,
+          113,
+          "Catch a variety of fish as quickly as possible.\nMore time remaining will earn a higher score.",
+          8,
+          0,
+          3,
+          0,
+          0,
+          0,
+          74,
+          []
+        ]
+      ]
+    ],
+    "spot": 10120,
+    "pool": [
+      [
+        47464,
+        "Pearl Shell"
+      ],
+      [
+        47465,
+        "Cobalt Bijou"
+      ],
+      [
+        47466,
+        "Sandblaster"
+      ],
+      [
+        47467,
+        "Opal Shell"
+      ]
+    ],
+    "baits": [
+      {
+        "supply": 482,
+        "info": 1091,
+        "item": 47684,
+        "name": "Cosmoworm",
+        "count": 999
+      },
+      {
+        "supply": 482,
+        "info": 1092,
+        "item": 47685,
+        "name": "Goocrawler",
+        "count": 999
+      }
+    ],
+    "kind": "variety",
+    "times": [
+      1380,
+      1460
+    ],
+    "steps": [
+      "Three distinct fish within 340 seconds for the reported Gold cutoff. Cosmoworm reportedly catches Pearl Shell (~10 s !) and Cobalt Bijou (14–18 s !!); Goocrawler catches those (~9 s ! and ~14 s !!) plus Sandblaster (~14 s !!) and Opal Shell (12–14 s !). Start with Goocrawler for all four reported species; switch to Cosmoworm if specifically seeking one of its two reported species. Count distinct species, not duplicates.",
+      "Community observations only; timing protocol and Chum status are not established. Confirm live score, catch identity, action eligibility and yield."
+    ],
+    "location": null,
+    "sources": [
+      "https://ffxiv.consolegameswiki.com/mediawiki/index.php?title=High-silica_Environment_Observation&oldid=1056566",
+      "https://docs.google.com/spreadsheets/d/1GMMmgcCXHGOSOlgwe9l-bALM8MAORAROV-pvHdrGJLk/edit#gid=1871761469&range=A23:M28"
+    ]
+  },
+  "978": {
+    "identity": [
+      "phaenna",
+      "FSH",
+      "Upper Soda-lime Float Distribution Survey",
+      3,
+      5289,
+      1800,
+      null,
+      14400,
+      15600,
+      "483",
+      [
+        [
+          0,
+          682,
+          114,
+          "Catch specified fish as quickly as possible.\nMore time remaining will earn a higher score.",
+          8,
+          0,
+          0,
+          0,
+          0,
+          0,
+          75,
+          [
+            [
+              0,
+              910,
+              47484,
+              3
+            ]
+          ]
+        ]
+      ]
+    ],
+    "spot": 10121,
+    "pool": [
+      [
+        47480,
+        "Frosted Shell"
+      ],
+      [
+        47481,
+        "Untitled Work No. 98"
+      ],
+      [
+        47482,
+        "Pendantfish"
+      ],
+      [
+        47483,
+        "Hammerhead Antiblaster"
+      ],
+      [
+        47484,
+        "Isosceles Cobalt"
+      ]
+    ],
+    "baits": [
+      {
+        "supply": 483,
+        "info": 1093,
+        "item": 47686,
+        "name": "Gooey Larva",
+        "count": 999
+      }
+    ],
+    "kind": "specified",
+    "times": [
+      1440,
+      1560
+    ],
+    "steps": [
+      "Catch three Isosceles Cobalt within 240 seconds. The reported target is 14–18 s ! and Identical Cast eligible after a confirmed catch. Pendantfish is reported 12–14 s ! and Frosted Shell 6–10 s !; do not treat a boundary bite as certain. Use Identical Cast or Double/Triple Hook only if unlocked, eligible and affordable; confirm actual catch count. Other bites: Untitled Work No. 98 8–13 s !!, Hammerhead Antiblaster 12–22 s !!.",
+      "Community observations only; timing protocol and Chum status are not established. Confirm live score, catch identity, action eligibility and yield."
+    ],
+    "location": null,
+    "sources": [
+      "https://ffxiv.consolegameswiki.com/mediawiki/index.php?title=Upper_Soda-lime_Float_Distribution_Survey&oldid=1056567",
+      "https://docs.google.com/spreadsheets/d/1GMMmgcCXHGOSOlgwe9l-bALM8MAORAROV-pvHdrGJLk/edit#gid=402674705&range=A5:M11"
+    ]
+  },
+  "983": {
+    "identity": [
+      "phaenna",
+      "FSH",
+      "Mutant Aquatic Specimen Observations",
+      3,
+      5287,
+      1800,
+      null,
+      13100,
+      14000,
+      "488",
+      [
+        [
+          0,
+          687,
+          113,
+          "Catch a variety of fish as quickly as possible.\nMore time remaining will earn a higher score.",
+          8,
+          0,
+          4,
+          0,
+          0,
+          0,
+          73,
+          []
+        ]
+      ]
+    ],
+    "spot": 10126,
+    "pool": [
+      [
+        47505,
+        "Glass Stitcher"
+      ],
+      [
+        47506,
+        "Glass Discus"
+      ],
+      [
+        47507,
+        "Isosceles Amethyst"
+      ],
+      [
+        47508,
+        "Iceglass Floe"
+      ],
+      [
+        47509,
+        "Super Starburst"
+      ]
+    ],
+    "baits": [
+      {
+        "supply": 488,
+        "info": 1093,
+        "item": 47686,
+        "name": "Gooey Larva",
+        "count": 999
+      },
+      {
+        "supply": 488,
+        "info": 1096,
+        "item": 47689,
+        "name": "Freshwater Arthrolure",
+        "count": 999
+      }
+    ],
+    "kind": "variety",
+    "times": [
+      1310,
+      1400
+    ],
+    "steps": [
+      "Four distinct fish within 400 seconds. Gooey Larva reportedly catches Glass Discus (12–18 s !) and Iceglass Floe (14–20 s !!). Freshwater Arthrolure reportedly catches Glass Stitcher (9–14 s !), Isosceles Amethyst (12–19 s !) and Super Starburst (11–16 s !!). Neither bait alone covers four reported species; switch after recording its missing targets. Avoid spending GP to multiply duplicates.",
+      "Community observations only; timing protocol and Chum status are not established. Confirm live score, catch identity, action eligibility and yield."
+    ],
+    "location": null,
+    "sources": [
+      "https://ffxiv.consolegameswiki.com/mediawiki/index.php?title=Mutant_Aquatic_Specimen_Observations&oldid=1056572",
+      "https://docs.google.com/spreadsheets/d/1GMMmgcCXHGOSOlgwe9l-bALM8MAORAROV-pvHdrGJLk/edit#gid=1302914181&range=A29:M35"
     ]
   }
 });
@@ -4440,7 +5234,7 @@ function mount(document,g,craft,fisher){
       const sequence=F?fishSequenceModel(m,fisher):null;
       if(sequence){
         const box=text(details,'div','');box.id='fisher-sequence-strategy';
-        text(box,'h4',sequence.kind==='delivery'?'Fisher critical delivery route':[455,466,469,477,480,482,984,994,1323,1653].includes(m.id)?'Fisher mission route':'Fisher sequential / relic route');
+        text(box,'h4',sequence.kind==='delivery'?'Fisher critical delivery route':[455,466,469,477,480,482,977,978,983,984,994,1323,1653].includes(m.id)?'Fisher mission route':'Fisher sequential / relic route');
         text(box,'p','Prepare '+sequence.baits.map(b=>b.count+' × '+b.name+' (item #'+b.item+')').join(' + ')+'. Source spot #'+sequence.spot+'.');
         text(box,'p','Pool: '+sequence.pool.map(p=>p.name).join(', ')+'.');
         if(sequence.targets.length)text(box,'p','Target: '+sequence.targets.map(t=>t.quantity+' × '+t.name).join(' + ')+'.');
