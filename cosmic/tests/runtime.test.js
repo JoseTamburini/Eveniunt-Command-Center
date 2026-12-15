@@ -668,6 +668,17 @@ for(const width of [320,360,768,1440]){
         assert.fail('Keyboard could not reach '+selector);
       };
       await noOverflow('initial layout');
+      const visual=await page.evaluate(async()=>{
+        await document.fonts.ready;
+        const band=document.querySelector('.cosmic-band'),heading=document.querySelector('.cosmic-chapter'),seal=document.querySelector('#solve');
+        return {fonts:['Fraunces','Atkinson Hyperlegible','Big Shoulders Display','Cinzel','IBM Plex Mono'].every(f=>[...document.fonts].some(x=>x.family.replace(/"/g,'')===f)),
+          figure:parseFloat(getComputedStyle(band.querySelector('.ol-numeral')).fontSize),
+          rule:parseFloat(getComputedStyle(heading).borderBottomWidth),
+          radius:getComputedStyle(seal).borderRadius,columns:getComputedStyle(document.querySelector('#craft')).gridTemplateColumns.split(' ').length,
+          band:getComputedStyle(band).backgroundColor,paper:getComputedStyle(document.body).backgroundColor};
+      });
+      assert.equal(visual.fonts,true);assert.ok(visual.figure>=52);assert.ok(visual.rule>=2);assert.equal(visual.radius,'0px');
+      assert.notEqual(visual.band,visual.paper);assert.equal(visual.columns,width>700?2:1);
       for(const anchor of ['#profiles','#craft','#gather-title']){
         await page.keyboard.press('Tab');
         assert.equal(await page.evaluate(()=>document.activeElement.getAttribute('href')),anchor);

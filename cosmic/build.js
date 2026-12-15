@@ -21,7 +21,14 @@ function build(upstream,template,core,app,missionSource,gatherSource,gatherCode,
   if(gather.schema!==1||gather.source?.commit!==db.generated_from.commit)throw Error('Unexpected gathering source');
   const fisher=JSON.parse(fisherSource);
   if(fisher.schema!==1||fisher.source?.commit!==db.generated_from.commit)throw Error('Unexpected fisher source');
-  const values={FISHERDATA:JSON.stringify(fisher).replace(/</g,'\\u003c'),GATHERDATA:JSON.stringify(gather).replace(/</g,'\\u003c'),GATHER:gatherCode,DATA:data,GLUE:extract(upstream,'raphael-glue'),WASM:extract(upstream,'raphael-wasm'),ENGINE:extract(upstream,'engine'),CORE:core,PROFILES:profiles,APP:app};
+  const sheet=upstream.match(/<style>([\s\S]*?)<\/style>/)?.[1]??'';
+  const shared=sheet.indexOf('/* One look:'), atelier=sheet.indexOf('/* Eveniunt Atelier:'), baseEnd=sheet.indexOf('* { box-sizing: border-box; }',atelier);
+  if(shared<0||atelier<=shared||baseEnd<=atelier)throw Error('Missing pinned Atelier visual foundation');
+  const fonts=[...sheet.slice(0,shared).matchAll(/@font-face\s*\{[^}]*\}/g)].map(x=>x[0]);
+  if(fonts.length!==28)throw Error('Unexpected pinned font inventory');
+  // Shared Look B and exact Atelier light/dark palette. Fonts stay embedded, offline.
+  const ATELIERSTYLE=fonts.join('\n')+'\n'+sheet.slice(shared,atelier)+'\n'+sheet.slice(atelier,baseEnd);
+  const values={ATELIERSTYLE,FISHERDATA:JSON.stringify(fisher).replace(/</g,'\\u003c'),GATHERDATA:JSON.stringify(gather).replace(/</g,'\\u003c'),GATHER:gatherCode,DATA:data,GLUE:extract(upstream,'raphael-glue'),WASM:extract(upstream,'raphael-wasm'),ENGINE:extract(upstream,'engine'),CORE:core,PROFILES:profiles,APP:app};
   if(Object.values(values).some(v=>/<\/script/i.test(v)))throw new Error('Unsafe closing script tag.');
   if(!/^[A-Za-z0-9+/]+={0,2}$/.test(values.WASM.trim())||!values.WASM.startsWith('AGFzbQ'))throw new Error('Missing embedded Wasm.');
   const seen=new Set();

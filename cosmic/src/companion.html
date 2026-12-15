@@ -1,50 +1,180 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Eveniunt Cosmic Exploration Companion</title>
-<style>
-:root{color-scheme:light dark;--accent:#416e87;font:17px/1.5 system-ui,sans-serif}*{box-sizing:border-box}body{margin:0}main{max-width:950px;margin:auto;padding:1.2rem}header{border-bottom:2px solid var(--accent);margin-bottom:1rem}h1{line-height:1.15;margin:.4rem 0}h2,h3{line-height:1.2}fieldset,.card{border:1px solid #808080;border-radius:.5rem;padding:1rem;margin:0 0 1rem;min-width:0}legend{font-weight:bold}label{display:block;margin:.3rem 0}input:not([type=checkbox]),select,textarea{display:block;width:100%;min-width:0;font:inherit;padding:.5rem;border:1px solid #808080;border-radius:.3rem}textarea{font:14px/1.4 monospace;resize:vertical}button{font:inherit;padding:.5rem .85rem;margin:.4rem .2rem .4rem 0;border:1px solid #808080;border-radius:.4rem;cursor:pointer}button:disabled{cursor:default;opacity:.6}#solve{background:#416e87;color:white;font-weight:bold}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:.5rem 1rem}#status{font-weight:600;overflow-wrap:anywhere}small,footer{font-size:.85rem}footer{margin-top:2rem;border-top:1px solid #808080;padding-top:1rem}
-nav{display:flex;flex-wrap:wrap;gap:.5rem;padding-bottom:.7rem}nav a{padding:.4rem 0}summary{cursor:pointer;padding:.45rem 0}button,select,input:not([type=checkbox]){min-height:44px}:focus-visible{outline:3px solid #629dc1;outline-offset:2px}#profile-status,#craft-save-feedback{overflow-wrap:anywhere;font-weight:600}@media(max-width:420px){main{padding:.75rem}fieldset,.card{padding:.75rem}button{max-width:100%;white-space:normal}}</style></head><body><main>
-<header><small>EVENIUNT · DEVELOPMENT BUILD 31</small><h1>Cosmic Exploration Companion</h1><p>Offline development companion. Select a Cosmic recipe, enter effective stats, and generate a macro. Browse source-backed crafting missions and their recipes. Browse source-backed gathering and fishing objectives below. Gathering includes objective labels, names, source score ladders, pacing arithmetic, location and shared-item relationships, provisional manual guidance and source-joined fishing spot pools. The manual expert guide models live choices from a fresh craft. Manual completion records and effective job stats can be saved per character. Manual relic stage and research tracking is available. Validated mission-specific stat thresholds remain incomplete.</p><nav aria-label="Companion sections"><a href="#profiles">Character and relics</a> · <a href="#craft">Crafting</a> · <a href="#gather-title">Gathering and fishing</a></nav></header>
-<section class="card" id="profiles"><h2>Character profiles</h2><p>Local Cosmic-only records. Save stats explicitly; unsaved inputs and live attempts are discarded on character switch. No shared Command Center save, sync or game access.</p>
-<label>Active character<select id="profile-select"></select></label><label>Character label (create or rename)<input id="profile-name" maxlength="80"></label><button id="profile-create" type="button">Create character</button><button id="profile-rename" type="button">Rename active character</button><p id="profile-count"></p>
+<style>{{ATELIERSTYLE}}
+
+/* Cosmic field workbook. Shared Atelier type, theme and components are embedded by build.js.
+   Local rules arrange the standalone workbook; no production assets or save code are modified. */
+*{box-sizing:border-box}
+html{scroll-padding-top:12px}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 var(--f-body);font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+a{color:var(--seal);text-underline-offset:3px}
+button,input,select,textarea{font:inherit;color:inherit;max-width:100%}
+:focus-visible{outline:3px solid var(--seal);outline-offset:3px}
+button:disabled{cursor:default;opacity:.55}
+button:not(:disabled){cursor:pointer}
+button:not(.ol-seal),input,select,textarea{border-radius:0}
+header.ol-hdr{border-bottom:var(--line-dbl)}
+.cosmic-mast{gap:24px;justify-content:space-between}
+.cosmic-mast .ol-mark{--lb-a:var(--seal);--lb-b:var(--seal);--lb-c:var(--ochre)}
+.cosmic-mast .ol-mk-word{font-size:48px}
+.cosmic-mast .ol-mk-top{letter-spacing:.45em}
+.cosmic-edition{font:700 11px/1.4 var(--f-kick);letter-spacing:.18em;text-transform:uppercase;color:var(--ink-2);text-align:right}
+.cosmic-nav{display:flex;flex-wrap:wrap;gap:24px;align-items:center;margin-left:auto}
+.cosmic-nav a{font-weight:700;min-height:44px;display:flex;align-items:center;text-decoration:none;border-bottom:3px solid var(--rule);padding:5px 0}
+.cosmic-nav a:hover,.cosmic-nav a:focus-visible{border-color:var(--seal);color:var(--seal)}
+main{max-width:var(--content);margin:auto;padding:var(--s4) var(--gut) var(--s6);display:grid;gap:var(--s6);min-width:0}
+main>*{min-width:0}
+.cosmic-band{--lb-a:var(--seal);--lb-b:var(--seal);--lb-c:var(--ochre);min-height:152px;align-items:center}
+.cosmic-band .ol-sl-id{flex:1 1 300px}
+.cosmic-band .ol-sl-sub{max-width:52ch}
+.cosmic-band .ol-numeral{flex:none}
+.cosmic-band .cosmic-counters{display:grid;gap:0;min-width:170px;border-left:1px solid var(--on-slab-2);padding-left:24px}
+.cosmic-counter{display:flex;justify-content:space-between;gap:20px;align-items:baseline;padding:8px 0;border-bottom:1px dashed var(--on-slab-2)}
+.cosmic-counter:last-child{border:0}
+.cosmic-counter span{font-size:13px;color:var(--on-slab-2)}
+.cosmic-counter b{font:600 20px/1 var(--f-data)}
+.cosmic-chapter{margin-bottom:12px}
+.cosmic-chapter .ol-num{min-width:56px}
+.cosmic-chapter .ol-sum{color:var(--ink-2);font-size:13px;text-align:right}
+.cosmic-ledger{border:var(--line-2);background:var(--slip);padding:16px;min-width:0}
+.cosmic-ledger p:first-child{margin-top:0}
+.cosmic-ledger>small{display:block}
+.profile-toolbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:16px;align-items:end}
+.profile-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.profile-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:8px 0;border-bottom:var(--line-row);padding:0 0 8px}
+.profile-meta p{margin:0;color:var(--ink-2)}
+#profiles details{margin:0;border-bottom:var(--line-row);padding:0 0 6px}
+#profiles details:last-of-type{border-bottom:0}
+details[open]{padding-bottom:12px!important}
+summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:700;list-style-position:inside}
+summary:hover{color:var(--seal)}
+details>p{color:var(--ink-2);font-size:14px}
+#craft{margin:0;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start;gap:16px 24px}
+#craft>section{min-width:0}
+#craft>section:first-child{grid-column:1/-1}
+#craft fieldset{min-width:0;margin:0;border:0;padding:0}
+#craft fieldset legend{padding:0;font:600 20px/1.2 var(--f-serif);margin-bottom:14px;width:100%;border-bottom:var(--line-row);padding-bottom:10px}
+#craft .cosmic-ledger{align-self:start}
+#craft .cosmic-actions{grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+#solve{min-width:min(100%,230px)}
+#craft .craft-options{margin:10px 0;border-top:var(--line-row)}
+#craft .craft-options[open]{border-bottom:var(--line-row)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));gap:12px 16px;min-width:0}
+#craft .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#craft #query{grid-column:1/-1}
+label{display:block;font-weight:700;font-size:13px;color:var(--ink-2);min-width:0;margin:7px 0}
+label:has(input[type=checkbox]){display:flex;align-items:center;gap:8px;min-height:40px;font-weight:400;font-size:15px;color:var(--ink)}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--seal);flex:none}
+input:not([type=checkbox]),select,textarea{display:block;width:100%;min-width:0;margin-top:3px;padding:8px 3px;border:0;border-bottom:2px solid var(--ink);background:var(--paper);color:var(--ink);min-height:44px}
+select option,select optgroup{background:var(--paper);color:var(--ink)}
+input[type=number],#profiles input[inputmode=numeric]{font:600 20px/1.2 var(--f-data)}
+textarea{font:400 14px/1.5 var(--f-data);border:1px solid var(--rule);padding:12px;resize:vertical;max-width:100%}
+button:not(.ol-seal){background:transparent;border:2px solid var(--ink);min-height:44px;padding:7px 12px;font-weight:700;margin:3px 6px 3px 0;white-space:normal}
+button:not(.ol-seal):hover:not(:disabled){background:var(--hi)}
+button.ol-btn-q:not(.ol-seal){border:0;text-decoration:underline 2px var(--seal);padding:5px 0}
+#profile-create,#profile-craft-save,#relic-save{border-color:var(--seal);color:var(--seal)}
+#status,#profile-status,#craft-save-feedback{border-left:3px solid var(--seal);padding:6px 10px;background:var(--hi);font-weight:700;overflow-wrap:anywhere;margin:8px 0}
+#status:empty,#profile-status:empty,#craft-save-feedback:empty{display:none}
+#summary{font:600 20px/1.3 var(--f-serif);margin:12px 0 0}
+#mission-count,#count,#gather-count{font-weight:700;color:var(--ink-2)}
+#mission-details,#gather-details,#result,#guide-session,#relic-progress{overflow-wrap:anywhere;min-width:0}
+#mission-details>h3,#gather-details>h3,#result h3,#guide-session h3,#relic-progress h3{font:600 22px/1.2 var(--f-serif);margin:16px 0 8px}
+#mission-details>p,#gather-details>p{margin:0;padding:8px 0;border-bottom:var(--line-row)}
+#mission-details>p:last-child,#gather-details>p:last-child{border-bottom:0}
+#mission-details>div,#gather-details>div,#guide-session>div,#relic-progress>div{min-width:0}
+#mission-details ul,#gather-details ul,#result ul,#guide-session ul{padding-left:20px}
+li{margin:5px 0}
+#mission-details details,#gather-details details{border-top:var(--line-row)}
+#result{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+#result>p,#result>h3,#result>h2{grid-column:1/-1}
+#result .card,#guide-session:not(:empty){border:var(--line-2);background:var(--slip);padding:16px;min-width:0}
+#result .card textarea{background:var(--paper-2)}
+.cosmic-work{display:grid;gap:12px}
+.cosmic-work>h2{margin:0}
+.cosmic-gather-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.8fr);gap:24px;align-items:start}
+.cosmic-gather-grid .grid{grid-template-columns:1fr}
+#gather-details{border:var(--line-2);background:var(--slip);padding:16px}
+#gather-details:empty{display:none}
+.cosmic-gather-grid>div{min-width:0}
+h2,h3,h4{line-height:1.2}
+small,footer{font-size:13px;color:var(--ink-2)}
+footer{border-top:var(--line-dbl);padding-top:16px}
+footer details{border-bottom:var(--line-row);margin-bottom:12px}
+@media(max-width:1100px){
+.cosmic-mast{flex-wrap:wrap;gap:8px 16px;padding-block:12px}
+.cosmic-edition{margin-left:auto}
+.cosmic-nav{flex:1 1 100%;justify-content:space-between;margin:0;gap:12px}
+.profile-toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}
+.profile-actions{grid-column:1/-1}
+.cosmic-band .ol-sl-id{flex-basis:180px}
+.cosmic-band .ol-numeral{font-size:72px}
+.cosmic-band .cosmic-counters{min-width:145px;padding-left:16px}
+}
+@media(max-width:700px){
+main{gap:24px}
+.cosmic-mast .ol-mark{margin:0}
+.cosmic-mast .ol-mk-word{font-size:34px}
+.cosmic-edition{font-size:10px;letter-spacing:.08em;max-width:100px}
+.cosmic-nav{gap:8px}
+.cosmic-nav a{font-size:13px;flex:1;justify-content:center;text-align:center}
+.cosmic-band{min-height:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:12px}
+.cosmic-band .ol-sl-id{min-width:0}
+.cosmic-band .ol-numeral{font-size:52px;align-self:center}
+.cosmic-band .ol-numeral small{font-size:10px}
+.cosmic-band .cosmic-counters{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));border:0;border-top:1px solid var(--on-slab-2);padding:8px 0 0;gap:4px 12px;min-width:0}
+.cosmic-counter{gap:4px;display:grid;padding:2px 0;border:0}
+.cosmic-counter span{font-size:12px}
+.cosmic-chapter .ol-num{min-width:28px}
+.cosmic-chapter .ol-sum{font-size:12px;max-width:82px}
+.profile-toolbar,#craft,.cosmic-gather-grid{grid-template-columns:minmax(0,1fr);gap:12px}
+.cosmic-ledger,#gather-details,#result .card,#guide-session:not(:empty){padding:12px}
+#craft .cosmic-actions{gap:8px}
+#craft .grid{gap:8px 12px}
+#craft .cosmic-ledger:first-of-type .grid{grid-template-columns:minmax(0,1fr)}
+#craft .cosmic-ledger:nth-child(2) .grid{grid-template-columns:minmax(0,1fr)}
+#solve{width:100%}
+.profile-actions{grid-column:auto}
+}
+</style></head><body class="ol-page"><header class="ol-hdr"><div class="ol-hdr-in cosmic-mast"><div class="ol-mark" aria-label="Eveniunt Cosmic"><span class="ol-mk-top">Eveniunt</span><span class="ol-mk-word">Cosmic</span><span class="ol-mk-gauge" aria-hidden="true"><i></i><i></i><i></i></span></div><nav class="cosmic-nav" aria-label="Companion sections"><a href="#profiles">Character &amp; relics</a><a href="#craft">Crafting</a><a href="#gather-title">Gathering &amp; fishing</a></nav><span class="cosmic-edition">Field workbook<br>Standalone edition</span></div></header><main>
+<div class="ol-slab cosmic-band"><div class="ol-sl-id"><span class="ol-kick">Cosmic Exploration · Four destinations</span><h1>Stellar mission workbook</h1><span class="ol-sl-sub">Plan the craft. Read the terrain. Record your research.</span></div><div class="ol-numeral">1,699<small>Unique mission records</small></div><div class="cosmic-counters"><div class="cosmic-counter"><span>Crafting</span><b>1,240</b></div><div class="cosmic-counter"><span>Gathering</span><b>475</b></div><div class="cosmic-counter"><span>Shared missions</span><b>16</b></div><div class="cosmic-counter"><span>Jobs</span><b>11</b></div></div></div>
+<section id="profiles"><div class="ol-chap cosmic-chapter"><span class="ol-num" aria-hidden="true">I</span><div><h2>Expedition records</h2><p class="ol-sub">Your character, tools and research</p></div><span class="ol-sum">11 jobs</span></div><div class="cosmic-ledger"><div class="profile-toolbar">
+<label>Active character<select id="profile-select"></select></label><label>Character label (create or rename)<input id="profile-name" maxlength="80"></label><div class="profile-actions"><button id="profile-create" type="button">Create character</button><button id="profile-rename" type="button">Rename active character</button></div></div><div class="profile-meta"><p id="profile-count"></p><button id="profile-reload" class="ol-btn-q" type="button">Reload saved data</button></div>
 <details><summary>Cosmic relic progress</summary><p>Record the actual tool stage and cumulative Type I–VII research shown in Cosmic Research, separately for each job. Blank means unknown, not zero. Upgrade with Researchingway; the tool need not be equipped to earn research. Tier origins: Sinus Ardorum (Novice), Phaenna (Intermediate), Oizys (Advanced), Auxesia (Expert). Earlier research can also be earned on later destinations. Mission completion does not automatically add research.</p>
 <label>Relic job<select id="relic-job"></select></label><label>Observed tool stage<select id="relic-stage"></select></label><div class="grid"><label>Type I cumulative<input id="relic-data-0" type="text" inputmode="numeric"></label><label>Type II cumulative<input id="relic-data-1" type="text" inputmode="numeric"></label><label>Type III cumulative<input id="relic-data-2" type="text" inputmode="numeric"></label><label>Type IV cumulative<input id="relic-data-3" type="text" inputmode="numeric"></label><label>Type V cumulative<input id="relic-data-4" type="text" inputmode="numeric"></label><label>Type VI cumulative<input id="relic-data-5" type="text" inputmode="numeric"></label><label>Type VII cumulative<input id="relic-data-6" type="text" inputmode="numeric"></label></div><button id="relic-save" type="button">Save relic observation</button><button id="relic-clear" type="button">Clear observation</button><div id="relic-progress" aria-live="polite"></div><small>Community cumulative targets (patch 7.51); verify in-game requirements, unlocks and caps. No credit, score, mastery-point or mission-to-data conversion. Sources: <a href="https://ffxiv.consolegameswiki.com/wiki/Cosmic_Tools">Community Wiki</a>, <a href="https://www.icy-veins.com/ffxiv/cosmic-tools">Icy Veins</a>, <a href="https://na.finalfantasyxiv.com/lodestone/topics/detail/c46881a31a2c90d0965493c921b434eca09113f8/">Lodestone 7.51</a>.</small></details>
 <details><summary>Save effective gathering stats</summary><label>Gathering job<select id="profile-gather-job"></select></label><div class="grid">
 <label>Gatherer level<input id="profile-level" type="number" min="1" max="100" step="1"></label><label>Gathering<input id="profile-gathering" type="number" min="1" max="99999" step="1"></label><label>Perception<input id="profile-perception" type="number" min="1" max="99999" step="1"></label><label>Maximum GP<input id="profile-gp" type="number" min="0" max="99999" step="1"></label></div><button id="profile-gather-save" type="button">Save gathering stats</button><p>Maximum GP is not live available GP. No recommended thresholds are inferred.</p></details>
-<details><summary>Backup and restore Cosmic data</summary><p>Export before replacing records. Import replaces the entire Cosmic save only after confirmation. No automatic merge. Keep a separate backup, especially when moving the offline HTML to another location or browser.</p><label>Cosmic backup JSON<textarea id="profile-transfer" rows="5" spellcheck="false"></textarea></label><button id="profile-export" type="button">Prepare export</button><button id="profile-download" type="button">Download JSON backup</button><label>Load backup file for validation<input id="profile-file" type="file" accept=".json,application/json"></label><button id="profile-import" type="button">Validate and import</button></details><button id="profile-reload" type="button">Reload saved data</button><p id="profile-status" role="status"></p><small>Storage is local to this browser and location. Where supported, cooperating pages use a write lock; otherwise simultaneous writes cannot be guaranteed safe. Keep backups and avoid editing in multiple pages.</small></section>
-<form id="craft">
-<fieldset><legend>1. Cosmic recipe</legend><div class="grid">
+<details><summary>Backup and restore Cosmic data</summary><p>Export before replacing records. Import replaces the entire Cosmic save only after confirmation. No automatic merge. Keep a separate backup, especially when moving the offline HTML to another location or browser.</p><label>Cosmic backup JSON<textarea id="profile-transfer" rows="5" spellcheck="false"></textarea></label><button id="profile-export" type="button">Prepare export</button><button id="profile-download" type="button">Download JSON backup</button><label>Load backup file for validation<input id="profile-file" type="file" accept=".json,application/json"></label><button id="profile-import" type="button">Validate and import</button></details><p id="profile-status" role="status"></p><small>Storage is local to this browser and location. Where supported, cooperating pages use a write lock; otherwise simultaneous writes cannot be guaranteed safe. Keep backups and avoid editing in multiple pages. Switching characters discards unsaved inputs and live attempts. No shared save or game access.</small></div></section>
+<form id="craft"><section><div class="ol-chap cosmic-chapter"><span class="ol-num" aria-hidden="true">II</span><div><h2>Crafting workbook</h2><p class="ol-sub">Choose a stellar mission and prepare a rotation</p></div><span class="ol-sum">8 crafting jobs</span></div></section><div class="cosmic-ledger"><fieldset><legend>Mission &amp; recipe</legend><div class="grid">
 <label>Planet<select id="planet"><option value="">All planets</option></select></label>
 <label>Crafter<select id="job"><option value="">All crafting jobs</option></select></label>
 <label>Class<select id="rank"><option value="">All classes</option></select></label>
-<label>Find by mission or recipe name, recipe ID, or exact mission ID (e.g. mission 1)<input id="query" type="search"></label></div>
+<label style="grid-column:1/-1">Find by mission or recipe name, recipe ID, or exact mission ID (e.g. mission 1)<input id="query" type="search"></label></div>
 <label>Crafting mission<select id="mission"><option value="">All matching missions</option></select></label><small id="mission-count"></small>
 <label>Recipe<select id="recipe"></select></label><small id="count"></small><p id="summary"></p>
 <div id="mission-details"></div>
 <label>Quality target<select id="target"></select></label>
-</fieldset>
-<fieldset><legend>2. Effective crafter stats</legend><p>Enter the numbers shown in game with your current food and medicine already applied. These are example values, not recommended stats. A community patch 7.21 macro author reported 5408 Craftsmanship, 5216 Control and 630 CP (non-specialist configuration). This is a dated example, not a requirement or current best-in-slot. Use Save crafter stats to record the selected job's effective stats and action availability.</p>
+</fieldset></div><div class="cosmic-ledger"><fieldset><legend>Effective crafter stats</legend><p>Enter your in-game stats with food and medicine applied. Defaults are examples, not recommendations.</p>
 <div class="grid">
 <label>Level<input id="level" type="number" min="1" max="100" step="1" value="100" required></label>
 <label>Craftsmanship<input id="craftsmanship" type="number" min="1" max="9999" step="1" value="4900" required></label>
 <label>Control<input id="control" type="number" min="1" max="9999" step="1" value="4800" required></label>
 <label>CP<input id="cp" type="number" min="1" max="2000" step="1" value="620" required></label>
 <label id="iq-label" hidden>Initial quality (HQ materials only)<input id="initialQuality" type="number" min="0" step="1" value="0" required></label></div>
-<label><input id="manipulation" type="checkbox" checked> Manipulation unlocked</label>
+<details class="craft-options" open><summary>Actions &amp; solver options</summary><label><input id="manipulation" type="checkbox" checked> Manipulation unlocked</label>
 <label><input id="heartAndSoul" type="checkbox"> Heart and Soul available (specialist)</label>
 <label><input id="quickInnovation" type="checkbox"> Quick Innovation available (specialist)</label>
 <label><input id="adversarial" type="checkbox"> Use Raphael adversarial solver mode</label>
 <label><input id="cosmicTool" type="checkbox"> Cosmic tool with Good ×1.75 bonus (expert replay only)</label>
-<p><small>Material Miracle is not used by the macro replay or manual guide. Verify special action charges in game. Historical configuration source: weyway.com/cosmic-exploration/ (patch 7.21). Check actual recipe requirements and effective stats; neither this example nor the solver guarantees a medal.</small></p>
-<button id="profile-craft-save" type="button" disabled>Save crafter stats</button><p id="craft-save-feedback" role="status"></p></fieldset><button id="solve" type="submit" disabled>Solve macro</button><button id="start-guide" type="submit" disabled>Start manual expert guide</button></form>
-<button id="cancel" type="button" disabled>Cancel solve</button><button id="retry" type="button" hidden>Retry loading</button>
-<p id="status" role="status" aria-live="polite">Starting…</p><div id="result"></div><section id="guide-session" aria-live="polite"></section>
-<section class="card" aria-labelledby="gather-title"><h2 id="gather-title">Gathering mission inventory</h2><p>Miner, Botanist and Fisher. Source-backed inventory and initial manual Miner/Botanist guidance; no guaranteed medal advice. Dual crafting/gathering missions appear in both catalogs.</p>
-<div class="grid"><label>Planet<select id="gather-planet"><option value="">All planets</option></select></label>
+</details><details><summary>Stat guidance &amp; solver limitations</summary><p><small>A community patch 7.21 macro author reported 5408 Craftsmanship, 5216 Control and 630 CP (non-specialist). This dated configuration is not a requirement or current best-in-slot. Material Miracle is not used by the macro replay or manual guide. Verify special action charges in game. Historical configuration source: weyway.com/cosmic-exploration/ (patch 7.21). Check actual recipe requirements and effective stats; neither this example nor the solver guarantees a medal.</small></p></details>
+<button id="profile-craft-save" type="button" disabled>Save crafter stats</button><p id="craft-save-feedback" role="status"></p></fieldset></div><div class="cosmic-actions"><button id="solve" class="ol-seal" type="submit" disabled>Solve macro</button><button id="start-guide" type="submit" disabled>Start manual expert guide</button></div></form>
+<section class="cosmic-work"><div class="ol-chap cosmic-chapter"><span class="ol-num" aria-hidden="true">III</span><div><h2>The rotation</h2><p class="ol-sub">Macro output or manual expert guidance</p></div><span class="ol-sum">Solver</span></div><div><button id="cancel" type="button" disabled>Cancel solve</button><button id="retry" type="button" hidden>Retry loading</button></div><p id="status" role="status" aria-live="polite">Starting…</p><div id="result"></div><section id="guide-session" aria-live="polite"></section></section>
+<section aria-labelledby="gather-title"><div class="ol-chap cosmic-chapter"><span class="ol-num" aria-hidden="true">IV</span><div><h2 id="gather-title">Gathering &amp; fishing</h2><p class="ol-sub">Mission objectives, field notes and timing</p></div><span class="ol-sum">3 gathering jobs</span></div><div class="cosmic-gather-grid"><div class="cosmic-ledger"><div class="grid"><label>Planet<select id="gather-planet"><option value="">All planets</option></select></label>
 <label>Gatherer<select id="gather-job"><option value="">All gathering jobs</option></select></label>
 <label>Find by name or exact mission ID<input id="gather-query" type="search"></label></div>
-<label>Gathering mission<select id="gather-mission"></select></label><p id="gather-count" role="status"></p><div id="gather-details"></div></section>
-<footer>Powered by Raphael (KonaeAkira/raphael-rs, Apache-2.0) and the Eveniunt simulator. Game data © SQUARE ENIX. Data and solver reused from the pinned Atelier build. No game automation or network service.</footer>
+<label>Gathering mission<select id="gather-mission"></select></label><p id="gather-count" role="status"></p><small>Source-backed inventory with conditional manual guidance, not guaranteed medals. Shared missions also appear in crafting.</small></div><div id="gather-details"></div></div></section>
+<footer><details><summary>Coverage, sources &amp; limitations</summary><p>Offline development companion. Mission and recipe catalogs are source-backed. Mission-specific stat thresholds, strategies and bite windows are incomplete; no medal guarantee. All research and completion records are manual. No network sync or game automation.</p></details>Fonts from the pinned Atelier build under the SIL Open Font License. Powered by Raphael (KonaeAkira/raphael-rs, Apache-2.0) and the Eveniunt simulator. Game data © SQUARE ENIX. Data and solver reused from the pinned Atelier build. No game automation or network service.</footer>
 </main>
 <script id="cosmic-data" type="application/json">{{DATA}}</script>
 <script id="raphael-glue" type="text/plain">{{GLUE}}</script>
