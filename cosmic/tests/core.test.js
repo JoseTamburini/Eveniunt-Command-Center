@@ -705,11 +705,11 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
   });
   check('advanced Fisher mission decisions reconcile bait, objective, spot and deadline',()=>{
     const gd=JSON.parse(gatherSource),fd=JSON.parse(fisherSource),by=new Map(gd.missions.map(m=>[m.id,m]));
-    const expected=[[452,10044,45947,5,null,null,0],[969,10112,47682,999,150,null,0],[972,10115,47683,999,260,null,0],[1326,10169,50233,999,null,null,0],[1340,10183,50248,999,null,null,0],[974,10117,47684,20,null,null,0],[1325,10168,50233,20,null,null,0],[1655,10206,52239,20,null,null,0],[1670,10221,52245,10,null,null,0],[1333,10176,50240,999,290,null,1],[1663,10214,52244,999,510,null,1],[1665,10216,52246,999,300,22,3],[1673,10224,52243,999,165,26,2],[1330,10173,50238,999,null,null,0],[1660,10211,52242,999,null,null,0],[1654,10205,52238,5,null,null,0],[1344,10187,50244,10,null,null,0],[1343,10186,50249,999,null,null,0],[451,10043,45947,999,110,5,0],[458,10050,45949,999,260,null,0],[470,10062,45955,999,250,13,0],[474,10066,45958,999,315,18,0],[965,10108,47681,999,120,5,0],[988,10131,47692,999,290,15,0],[1320,10163,50230,999,100,5,0],[1332,10175,50237,999,230,12,3],[1335,10178,50243,999,300,22,3],[1345,10188,50243,999,240,48,3],[1650,10201,52236,999,100,5,0],[1662,10213,52241,999,230,12,3]];
+    const expected=[[473,10065,45958,10,null,null,0],[991,10134,47693,15,null,null,0],[1339,10182,50241,10,null,null,0],[1342,10185,50244,999,null,null,0],[452,10044,45947,5,null,null,0],[969,10112,47682,999,150,null,0],[972,10115,47683,999,260,null,0],[1326,10169,50233,999,null,null,0],[1340,10183,50248,999,null,null,0],[974,10117,47684,20,null,null,0],[1325,10168,50233,20,null,null,0],[1655,10206,52239,20,null,null,0],[1670,10221,52245,10,null,null,0],[1333,10176,50240,999,290,null,1],[1663,10214,52244,999,510,null,1],[1665,10216,52246,999,300,22,3],[1673,10224,52243,999,165,26,2],[1330,10173,50238,999,null,null,0],[1660,10211,52242,999,null,null,0],[1654,10205,52238,5,null,null,0],[1344,10187,50244,10,null,null,0],[1343,10186,50249,999,null,null,0],[451,10043,45947,999,110,5,0],[458,10050,45949,999,260,null,0],[470,10062,45955,999,250,13,0],[474,10066,45958,999,315,18,0],[965,10108,47681,999,120,5,0],[988,10131,47692,999,290,15,0],[1320,10163,50230,999,100,5,0],[1332,10175,50237,999,230,12,3],[1335,10178,50243,999,300,22,3],[1345,10188,50243,999,240,48,3],[1650,10201,52236,999,100,5,0],[1662,10213,52241,999,230,12,3]];
     for(const [id,spot,bait,count,elapsed,quantity,uses] of expected){
       const m=by.get(id),v=G.fishMissionDecision(m,fd);
       eq([v.spot,v.bait.item,v.bait.count,v.deadline?.goldElapsed??null,v.quantity,v.multihookUses],[spot,bait,count,elapsed,quantity,uses]);
-      eq(v.steps.length>=2,true);eq(v.sources.length,2);
+      eq(v.steps.length>=2,true);eq(v.sources.length,id===1342?3:2);
       eq(G.fishMissionDecision({...m,gold:m.gold+1},fd),null);
       eq(G.fishMissionDecision({...m,raw:{...m.raw,WKSMissionSupplyItem:'0'}},fd),null);
       eq(G.fishMissionDecision({...m,objectives:[{...m.objectives[0],raw:{...m.objectives[0].raw,RequiredFishQuantity:99}}]},fd),null);
@@ -718,7 +718,7 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
       eq(G.fishMissionDecision(m,{...fd,source:{...fd.source,commit:'wrong'}}),null);
     }
     eq(gd.missions.filter(m=>G.fishMissionDecision(m,fd)).map(m=>m.id).sort((a,b)=>a-b),expected.map(x=>x[0]).sort((a,b)=>a-b));
-    for(const id of [452,969,972,1326,1340,451,458,470,474,965,988,1320,1332,1335,1345,1650,1662]){const m=by.get(id),o=m.objectives[0];eq(G.fishMissionDecision({...m,objectives:[{...o,raw:{...o.raw,TemporaryActionCount:o.raw.TemporaryActionCount+1}}]},fd),null);eq(G.fishMissionDecision({...m,objectives:[{...o,raw:{...o.raw,TemporaryAction:999}}]},fd),null);}
+    for(const id of [473,991,1339,1342,452,969,972,1326,1340,451,458,470,474,965,988,1320,1332,1335,1345,1650,1662]){const m=by.get(id),o=m.objectives[0];eq(G.fishMissionDecision({...m,objectives:[{...o,raw:{...o.raw,TemporaryActionCount:o.raw.TemporaryActionCount+1}}]},fd),null);eq(G.fishMissionDecision({...m,objectives:[{...o,raw:{...o.raw,TemporaryAction:999}}]},fd),null);}
     eq(G.fishMissionDecision(by.get(361),fd),null);
     eq(G.fishMissionDecision(by.get(1672),fd),null);
   });
@@ -970,6 +970,12 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
     for(const [n,seconds] of [['',10],[1,''],[-1,10],[1,361],[1,1.5]])rejects(()=>a.fusingwayProgress(m,f,n,seconds));
     for(const bad of [{...m,id:1002},{...m,previousMission:0},{...m,timeLimitSec:361},{...m,raw:{...m.raw,WKSMissionSupplyItem:'0'}},{...m,objectives:[{...m.objectives[0],raw:{...m.objectives[0].raw,RequiredFishQuantity:20}}]}])eq(a.fusingwayModel(bad,f),null);
     eq(a.fusingwayModel(m,{...f,source:{...f.source,commit:'wrong'}}),null);
+  });
+  check('limited-bait targeting and collectability decisions distinguish lure eligibility from catch certainty',()=>{
+    const gd=JSON.parse(gatherSource),fd=JSON.parse(fisherSource),M={exports:{}};new Function('module',gatherCode)(M);
+    const d=id=>M.exports.fishMissionDecision(gd.missions.find(x=>x.id===id),fd);
+    for(const [id,terms] of [[473,['Lunar Academician','Skipping Star','460 GP','550 GP','760 GP']],[991,['Cobalt Horn','260 GP gross','not that it will bite']],[1339,['Elongated Cameroceras','230/260 GP','two Angler']],[1342,['Marine Magnet','Stellar Hookset','accumulated collectability score']]])for(const term of terms)eq(d(id).steps.join(' ').includes(term),true);
+    eq(d(1342).multihookUses,0);eq(d(473).goldScore,3500);eq(d(991).goldScore,14060);eq(d(1339).goldScore,14790);
   });
   return {passed,buildCharacters:built.length};
 }

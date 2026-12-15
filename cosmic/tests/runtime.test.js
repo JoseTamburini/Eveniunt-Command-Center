@@ -796,7 +796,7 @@ test('advanced Fisher decisions show exact bait, quantity and scoring without le
   const {ctx,page,errors,external}=await open(360);
   try{
     const details=page.locator('#gather-details'),route=page.locator('#fisher-mission-decision');
-    for(const [id,needle] of [[1665,'finish within 5:00'],[1673,'finish within 2:45'],[1344,'5,680'],[1654,'5 × Cosmic Crane Fly'],[452,'best individual fish'],[969,'finish within 2:30'],[972,'Untitled Work No. 11'],[1326,'live accumulated score'],[1340,'37,000'],[474,'No Stellar Action Multihook'],[988,'400 GP'],[1345,'2500 GP'],[1663,'Topiary Megagar']]){
+    for(const [id,needle] of [[1665,'finish within 5:00'],[1673,'finish within 2:45'],[1344,'5,680'],[1654,'5 × Cosmic Crane Fly'],[452,'best individual fish'],[969,'finish within 2:30'],[972,'Untitled Work No. 11'],[1326,'live accumulated score'],[1340,'37,000'],[473,'Lunar Academician'],[991,'Cobalt Horn'],[1339,'Elongated Cameroceras'],[1342,'Stellar Hookset'],[474,'No Stellar Action Multihook'],[988,'400 GP'],[1345,'2500 GP'],[1663,'Topiary Megagar']]){
       await page.fill('#gather-query','mission #'+id);
       assert.ok((await route.textContent()).includes(needle));
       assert.ok((await details.textContent()).indexOf('Fisher mission-specific decisions')<(await details.textContent()).indexOf('Objective 1'));
