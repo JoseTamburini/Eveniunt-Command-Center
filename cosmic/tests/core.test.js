@@ -539,6 +539,20 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
     const e=G.relations(by.get(539),gd.missions);
     eq([e.samePlace.length,e.sharedItems.every(x=>x[1].length===0)],[0,true]);
   });
+  check('mission GP budgets and exact fish target comparisons',()=>{
+    const by=validate(gd).byId,fd=JSON.parse(B.extract(built,'fisher-data'));
+    const a=G.missionBudget(by.get(361),600,100);
+    eq([a.spendable,a.reserveMet,a.actions.find(x=>x.name==="King's Yield II").affordable],[500,true,true]);
+    eq(G.missionBudget(by.get(361),599,100).actions.find(x=>x.name==="King's Yield II").shortfall,1);
+    eq(G.missionBudget(by.get(433),199,0).actions.find(x=>x.name==='Scrutiny').affordable,false);
+    eq(G.missionBudget(by.get(1336),700,100).actions.find(x=>x.name==='Triple Hook').shortfall,100);
+    eq(G.missionBudget(by.get(1336),0,50).reserveMet,false);
+    for(const m of gd.missions){const v=G.missionBudget(m,1000,0);eq(v.actions.every(x=>x.affordable),true);}
+    for(const v of ['',-1,' 100',0.1,100000])rejects(()=>G.missionBudget(by.get(361),v,0));
+    const fish=G.fishTargetComparison(by.get(1336),fd,0,true).find(x=>x.item===50162);eq([fish.higher,fish.lower],[4,4]);
+    const zero=G.fishTargetComparison(by.get(476),fd,0,false).find(x=>x.item===45799);eq([zero.higher,zero.lower],[null,null]);
+    rejects(()=>G.fishTargetComparison({...by.get(1336),gold:1},fd,0,true));rejects(()=>G.fishTargetComparison(by.get(361),fd,0,true));
+  });
   return {passed,buildCharacters:built.length};
 }
 if(typeof module!=='undefined')module.exports=run;

@@ -441,6 +441,7 @@ test('offline gathering catalog filters and objective details at 360px',{timeout
     await page.fill('#gather-query','1666');
     assert.match(await page.locator('#gather-details').textContent(),/Eupseudohedron: DH 2, TH 3.*Identical Cast reported possible/);
     await page.getByLabel('Fisher current displayed score').fill('0');
+    assert.match(await page.locator('#gather-details').textContent(),/Target comparison \(conditional individual catches at reported endpoints\)/);
     await page.getByLabel('Fisher target fish').selectOption('52168');
     await page.getByLabel('Compare large-sized fish').check();
     assert.match(await page.locator('#gather-details').textContent(),/Triple Hook: 3 fish, 4200 points, 1 successful equal-score batches/);
@@ -448,9 +449,18 @@ test('offline gathering catalog filters and objective details at 360px',{timeout
     assert.doesNotMatch(await page.locator('#gather-details').textContent(),/Fisher mission-specific numerical planning/);
     assert.equal(await page.getByLabel('Seconds remaining').count(),0);
     await page.fill('#gather-query','388');
-    assert.equal(await page.getByLabel('Required reduced items already produced').count(),0);
+    assert.equal(await page.getByLabel('Required reduced items already produced').count(),1);
+    assert.match(await page.locator('#gather-details').textContent(),/Mission-specific progress planner/);
     await page.fill('#gather-query','361');
     assert.equal(await page.getByLabel('Current displayed mission score').count(),0);
+    assert.equal(await page.getByLabel('Required reduced items already produced').count(),0);
+    await page.getByLabel('Available mission GP').fill('599');
+    await page.getByLabel('GP to keep in reserve').fill('100');
+    assert.match(await page.locator('#gather-details').textContent(),/King's Yield II \(500 GP\): short by 1 GP including reserve/);
+    await page.getByLabel('Available mission GP').fill('600');
+    assert.match(await page.locator('#gather-details').textContent(),/King's Yield II \(500 GP\): affordable by GP alone/);
+    await page.getByLabel('Available mission GP').fill('-1');
+    assert.match(await page.locator('#gather-details').textContent(),/Enter valid whole GP and reserve values/);
     await page.fill('#gather-query','496');assert.match(await page.locator('#gather-details').textContent(),/Also requires CRP/);
     await page.fill('#gather-query','1699');assert.match(await page.locator('#gather-details').textContent(),/Objective 2/);
     assert.equal(await page.getByLabel('Current GP').count(),0);

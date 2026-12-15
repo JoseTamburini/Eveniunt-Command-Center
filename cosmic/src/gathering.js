@@ -44,6 +44,42 @@ function guidance(o,job){
   else advice='No validated strategy for this objective.';
   return {kind,advice,calculator:quantityKinds.includes(kind)};
 }
+// GP costs are official level-100 action costs, not a rotation or stat threshold.
+// Select only objective-relevant candidates; the live action state is authoritative.
+function missionBudget(m,gp,reserve){
+  if(!m||!jobs.includes(m.job)||!Array.isArray(m.objectives)||!m.objectives.length)throw Error('Invalid mission');
+  gp=observedWhole(gp,99999);reserve=observedWhole(reserve,99999);
+  const ks=m.objectives.map(o=>objectiveKind(o,m.job)),has=p=>ks.some(p);
+  const actions=new Map(),add=(name,cost)=>actions.set(name,cost);
+  if(m.job==='FSH'){
+    if(has(k=>k.includes('fish')||k==='dual crafting')){
+      add('Chum',100);add('Identical Cast',350);add('Surface Slap',200);
+      if(has(k=>k.includes('size')||k.includes('collectability'))){
+        add('Patience',200);add('Patience II',560);add('Precision Hookset',50);add('Powerful Hookset',50);add('Prize Catch',200);
+      }
+      if(has(k=>k.includes('quantity')||k.includes('speed')||k==='dual crafting')){add('Double Hook',400);add('Triple Hook',700);}
+    }
+  }else{
+    const min=m.job==='MIN';
+    if(has(k=>quantityKinds.includes(k)||k==='dual crafting'||k.includes('chain')||k.includes('boon'))){
+      add(min?'Sharp Vision II':'Field Mastery II',100);
+      if(has(k=>quantityKinds.includes(k)||k==='dual crafting')){add(min?'Bountiful Yield II':'Bountiful Harvest II',100);add(min?"King's Yield II":'Blessed Harvest II',500);}
+      if(has(k=>k.includes('boon')))add(min?"Mountaineer's Gift II":"Pioneer's Gift II",100);
+    }
+    if(has(k=>k.includes('collectability')||k.includes('reduction')))add('Scrutiny',200);
+    if(actions.size)add(min?'Solid Reason':'Ageless Words',300);
+  }
+  return {spendable:Math.max(0,gp-reserve),reserveMet:gp>=reserve,actions:[...actions].map(([name,cost])=>({name,cost,affordable:gp>=reserve&&gp-reserve>=cost,shortfall:Math.max(0,reserve+cost-gp)}))};
+}
+function fishTargetComparison(m,fisher,score,large){
+  const model=fishScoreModel(m,fisher);
+  if(!model||!['quantity','range'].includes(model.mode)||typeof large!=='boolean')throw Error('No matching additive score observations');
+  score=observedWhole(score);
+  return model.fish.map(f=>{
+    const v=model.mode==='quantity'?fishQuantityPlan(m,fisher,score,f[0],large):fishRangePlan(m,fisher,score,f[0],large);
+    return {item:f[0],name:f[1],higher:model.mode==='quantity'?v.additional:v.fewest,lower:model.mode==='quantity'?v.additional:v.most,identicalCast:identicalCastStatus(f[8])};
+  });
+}
 // Each entry is independently matched to its own community mission page, not inferred
 // from a similar mission. Source fields match the pinned inventory; numbers remain observations.
 const scoreRows={
@@ -1633,6 +1669,18 @@ function mount(document,g,craft,fisher){
     const {byId}=validate(g,craft),rows=[...byId.values()];
     let F=null,fisherError=null;try{F=fisher?validateFisher(fisher,g,craft):null;}catch(e){fisherError=e.message;}
     planets.forEach((p,i)=>add($('gather-planet'),p,labels[i]));jobs.forEach((j,i)=>add($('gather-job'),j,['Miner','Botanist','Fisher'][i]));
+    function budgetPanel(parent,m){
+      const initial=missionBudget(m,0,0);if(!initial.actions.length)return;
+      const box=text(parent,'div','');text(box,'h4','GP and stat decisions for this mission');
+      text(box,'p',m.job==='FSH'?'Gathering affects multihook yield; Perception affects large-fish outcomes. Check live catch and score before spending on a repeat target. Keep enough GP for a hookset if Patience is active; when Angler’s Art reaches three stacks, consider Thaliak’s Favor (150 GP restored), subject to live availability and GP cap.':'Check gathering chance, boon chance or appraisal preview as appropriate to the objective. Gathering affects yield and appraisal; Perception affects boon and Scrutiny. Prioritize the weakest live measure rather than a guessed gear threshold. '+(m.objectives.some(o=>objectiveKind(o,m.job).includes('chain'))?'Community chain guidance suggests 900 starting GP or 600 as a fallback for extra attempts; this is a dated general tactic, not a mission requirement or demonstrated character configuration.':''));
+      text(box,'p','No verified mission-specific minimum or comfortable Gathering/Perception/GP configuration. The following checks base GP cost only, assuming unlocked level-100 actions; discounts, regeneration, action availability, compatibility and scoring are not predicted. Set aside GP for a later action if desired.');
+      const input=label=>{const l=text(box,'label',label),e=document.createElement('input');e.type='number';e.min=0;e.max=99999;e.step=1;l.append(e);return e;};
+      const gp=input('Available mission GP'),reserve=input('GP to keep in reserve');reserve.value='0';
+      const out=text(box,'p','Enter current GP and optional reserve.');out.setAttribute('role','status');
+      const calc=()=>{try{const v=missionBudget(m,gp.value,reserve.value);out.textContent='GP available above reserve: '+v.spendable+'. '+(!v.reserveMet?'Reserve not yet met. ':'')+v.actions.map(a=>a.name+' ('+a.cost+' GP): '+(a.affordable?'affordable by GP alone':'short by '+a.shortfall+' GP including reserve')).join('; ')+'. Each action is compared separately; not a combined rotation.';}catch{out.textContent='Enter valid whole GP and reserve values.';}};
+      gp.addEventListener('input',calc);reserve.addEventListener('input',calc);
+      text(box,'small','Sources: official Miner, Botanist and Fisher job guides; Stellar Missions/Tips, revision 1007073; reviewed 2026-12-14.');
+    }
     function calculator(parent,job){
       const box=text(parent,'div','');text(box,'h4','Compare item-yield actions (level 100, unlocked)');
       text(box,'p','Enter current GP, remaining attempts and your known Bountiful II extra yield per successful attempt. Assumes every attempt succeeds, no active buffs, regeneration, boon, extra attempts, stacking or other bonuses. Does not predict score.');
@@ -1761,6 +1809,12 @@ function mount(document,g,craft,fisher){
         const l=text(box,'label','Largest observed fish size (ilms)'),e=document.createElement('input');e.type='number';e.min=0;e.max=9999.99;e.step='0.01';l.append(e);
         e.addEventListener('input',()=>{try{const v=fishLargestPlan(m,fisher,e.value);out.textContent='Reported formula score: '+v.points+'. Remaining score: '+v.gap+'. Conditional target size: '+v.targetIlms+' ilms. Compare with live score.';}catch{out.textContent='Enter a nonnegative size with up to two decimal places.';}});
       }
+      if(['quantity','range'].includes(model.mode)){
+        const compare=text(box,'p','Enter current displayed score above to compare all reported fish targets.');compare.setAttribute('role','status');
+        const score=box.querySelector('input[type="number"]'),large=box.querySelector('input[type="checkbox"]');
+        const calc=()=>{try{const rows=fishTargetComparison(m,fisher,score.value,large.checked);compare.textContent='Target comparison (conditional individual catches at reported endpoints): '+rows.map(f=>f.name+' (#'+f.item+'): '+(f.higher===null?'no positive or unknown observation':f.higher+(f.lower===null?' at higher endpoint only':f.lower===f.higher?'':' / '+f.lower+' at higher / lower endpoint'))+'; Identical Cast '+f.identicalCast).join(' · ')+'. Compare live score and bait; this is not a ranking by catch probability, GP or time.';}catch{compare.textContent='Enter a valid whole score to compare targets.';}};
+        score.addEventListener('input',calc);large.addEventListener('change',calc);
+      }
       text(box,'small',model.evidence+'; retrieved 2026-12-14. Exact item IDs from pinned FishingSpot and Item sheets.');
     }
     function intuitionCalculator(parent,m,model){
@@ -1797,6 +1851,7 @@ function mount(document,g,craft,fisher){
       if(ladder.silver||ladder.gold){
         text(details,'p','Source score ladder: objective Bronze values '+ladder.bronze.map(b=>'#'+(b.slot+1)+': '+b.score).join(', ')+' (sum '+ladder.bronzeSum+') · Silver threshold '+ladder.silver+' · Gold threshold '+ladder.gold+'.'+(ladder.bronzeSum<ladder.silver?' Objective source values alone do not reach the Silver threshold; how those values relate to actual scoring is not established.':''));
       }else text(details,'p','Source score ladder: no Silver or Gold thresholds in the source data; objective Bronze values '+ladder.bronze.map(b=>'#'+(b.slot+1)+': '+b.score).join(', ')+'.');
+      budgetPanel(details,m);
       const observed=observedScoreModel(m);
       if(observed)observedCalculator(details,m,observed);
       const collect=observedCollectModel(m),reduction=observedReductionModel(m);
@@ -1920,6 +1975,6 @@ function mount(document,g,craft,fisher){
     select.addEventListener('change',show);refresh();
   }catch(e){status.textContent='Gathering inventory unavailable: '+e.message;select.disabled=true;details.replaceChildren();}
 }
-const api={validate,validateFisher,requiredSpots,scoreLadder,pace,itemPace,relations,filter,mount,objectiveKind,guidance,yieldPlans,observedScoreModel,observedScorePlan,observedCollectModel,observedCollectPlan,observedReductionModel,observedReductionPlan,reductionBatchPlan,missionProgressModel,missionProgressPlan,fishScoreModel,fishQuantityPlan,fishRangePlan,fishVarietyPlan,fishLargestPlan,fishActionModel,fishActionComparison,identicalCastStatus,fishIntuitionModel,fishIntuitionPlan,fishMasterModel,fishMasterPlan,fishMasterStages,landMasterStages,landMasterObservedPlan,fishMasterBaitModel};
+const api={validate,validateFisher,requiredSpots,scoreLadder,pace,itemPace,relations,filter,mount,objectiveKind,guidance,yieldPlans,observedScoreModel,observedScorePlan,observedCollectModel,observedCollectPlan,observedReductionModel,observedReductionPlan,reductionBatchPlan,missionProgressModel,missionProgressPlan,fishScoreModel,fishQuantityPlan,fishRangePlan,fishVarietyPlan,fishLargestPlan,fishActionModel,fishActionComparison,identicalCastStatus,fishIntuitionModel,fishIntuitionPlan,fishMasterModel,fishMasterPlan,fishMasterStages,landMasterStages,landMasterObservedPlan,fishMasterBaitModel,missionBudget,fishTargetComparison};
 if(typeof module!=='undefined')module.exports=api;else root.CosmicGathering=api;
 })(globalThis);
