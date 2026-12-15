@@ -254,7 +254,411 @@ function matchesObservation(m,row,kind,time=600){
     m.timeLimitSec===time&&m.silver===row[6]&&m.gold===row[7]&&m.objectives.length===1&&
     o?.slot===0&&o.todo===row[4]&&objectiveKind(o,m.job)===kind&&o.raw.BronzeScore===row[5]);
 }
+// Basic land scoring observations: exact pinned mission identity and community-reported target/score.
+const basicScoreRows={
+  "370": {
+    "identity": [
+      "sinus-ardorum",
+      "MIN",
+      "Sustained Productivity Review",
+      2,
+      5230,
+      600,
+      null,
+      850,
+      1050,
+      "0",
+      [
+        [
+          0,
+          62,
+          106,
+          "Achieve the target score within the time limit.\nSuccessful chains will be scored.",
+          3,
+          650,
+          0,
+          0,
+          0,
+          0,
+          4,
+          []
+        ]
+      ]
+    ],
+    "target": {
+      "item": 48644,
+      "name": "Lunar Cobalt Ore"
+    },
+    "kind": "chains",
+    "revision": 1056257
+  },
+  "371": {
+    "identity": [
+      "sinus-ardorum",
+      "MIN",
+      "Material Collection Appraisal",
+      2,
+      5230,
+      600,
+      null,
+      2000,
+      2600,
+      "0",
+      [
+        [
+          0,
+          63,
+          107,
+          "Achieve the target score within the time limit.\nInstances of Gatherer's Boon will be scored.",
+          4,
+          1800,
+          0,
+          0,
+          0,
+          0,
+          4,
+          []
+        ]
+      ]
+    ],
+    "target": {
+      "item": 48644,
+      "name": "Lunar Cobalt Ore"
+    },
+    "kind": "boons",
+    "revision": 1056258
+  },
+  "377": {
+    "identity": [
+      "sinus-ardorum",
+      "MIN",
+      "Lunar Yellow Copper Ore",
+      3,
+      5221,
+      600,
+      null,
+      850,
+      1050,
+      "0",
+      [
+        [
+          0,
+          69,
+          106,
+          "Achieve the target score within the time limit.\nSuccessful chains will be scored.",
+          3,
+          650,
+          0,
+          0,
+          0,
+          0,
+          7,
+          []
+        ]
+      ]
+    ],
+    "target": {
+      "item": 48654,
+      "name": "Lunar Yellow Copper Ore"
+    },
+    "kind": "chains",
+    "revision": 1056264
+  },
+  "378": {
+    "identity": [
+      "sinus-ardorum",
+      "MIN",
+      "Technique Appraisal",
+      3,
+      5232,
+      600,
+      null,
+      2000,
+      2600,
+      "0",
+      [
+        [
+          0,
+          70,
+          107,
+          "Achieve the target score within the time limit.\nInstances of Gatherer's Boon will be scored.",
+          4,
+          1800,
+          0,
+          0,
+          0,
+          0,
+          9,
+          []
+        ]
+      ]
+    ],
+    "target": {
+      "item": 48654,
+      "name": "Lunar Yellow Copper Ore"
+    },
+    "kind": "boons",
+    "revision": 1056265
+  },
+  "386": {
+    "identity": [
+      "sinus-ardorum",
+      "MIN",
+      "Meteoric Deposits",
+      4,
+      5226,
+      600,
+      null,
+      4000,
+      5200,
+      "0",
+      [
+        [
+          0,
+          78,
+          107,
+          "Achieve the target score within the time limit.\nInstances of Gatherer's Boon will be scored.",
+          4,
+          2800,
+          0,
+          0,
+          0,
+          0,
+          6,
+          []
+        ]
+      ]
+    ],
+    "target": {
+      "item": 48649,
+      "name": "Lunar Earth Fragment"
+    },
+    "kind": "boons",
+    "revision": 1007033
+  },
+  "415": {
+    "identity": [
+      "sinus-ardorum",
+      "BTN",
+      "Sustained Productivity Review",
+      2,
+      5220,
+      600,
+      null,
+      850,
+      1050,
+      "0",
+      [
+        [
+          0,
+          107,
+          106,
+          "Achieve the target score within the time limit.\nSuccessful chains will be scored.",
+          3,
+          650,
+          0,
+          0,
+          0,
+          0,
+          15,
+          []
+        ]
+      ]
+    ],
+    "target": {
+      "item": 48681,
+      "name": "Coraleaf"
+    },
+    "kind": "chains",
+    "revision": 1056278
+  },
+  "416": {
+    "identity": [
+      "sinus-ardorum",
+      "BTN",
+      "Material Collection Appraisal",
+      2,
+      5220,
+      600,
+      null,
+      2000,
+      2600,
+      "0",
+      [
+        [
+          0,
+          108,
+          107,
+          "Achieve the target score within the time limit.\nInstances of Gatherer's Boon will be scored.",
+          4,
+          1800,
+          0,
+          0,
+          0,
+          0,
+          15,
+          []
+        ]
+      ]
+    ],
+    "target": {
+      "item": 48681,
+      "name": "Coraleaf"
+    },
+    "kind": "boons",
+    "revision": 1056279
+  },
+  "422": {
+    "identity": [
+      "sinus-ardorum",
+      "BTN",
+      "Blue Fiber Collection Appraisal",
+      3,
+      5222,
+      600,
+      null,
+      850,
+      1050,
+      "0",
+      [
+        [
+          0,
+          114,
+          106,
+          "Achieve the target score within the time limit.\nSuccessful chains will be scored.",
+          3,
+          650,
+          0,
+          0,
+          0,
+          0,
+          18,
+          []
+        ]
+      ]
+    ],
+    "target": {
+      "item": 48693,
+      "name": "Blue Mycophlox Log"
+    },
+    "kind": "chains",
+    "revision": 1056285
+  },
+  "423": {
+    "identity": [
+      "sinus-ardorum",
+      "BTN",
+      "Technique Appraisal",
+      3,
+      5222,
+      600,
+      null,
+      2000,
+      2600,
+      "0",
+      [
+        [
+          0,
+          115,
+          107,
+          "Achieve the target score within the time limit.\nInstances of Gatherer's Boon will be scored.",
+          4,
+          1800,
+          0,
+          0,
+          0,
+          0,
+          20,
+          []
+        ]
+      ]
+    ],
+    "target": {
+      "item": 48705,
+      "name": "Moonglory Log"
+    },
+    "kind": "boons",
+    "revision": 1056286
+  },
+  "430": {
+    "identity": [
+      "sinus-ardorum",
+      "BTN",
+      "Fungi Collection",
+      4,
+      5220,
+      600,
+      null,
+      2350,
+      2950,
+      "0",
+      [
+        [
+          0,
+          122,
+          106,
+          "Achieve the target score within the time limit.\nSuccessful chains will be scored.",
+          3,
+          1750,
+          0,
+          0,
+          0,
+          0,
+          14,
+          []
+        ]
+      ]
+    ],
+    "target": {
+      "item": 48680,
+      "name": "Red Spider Fungus"
+    },
+    "kind": "chains",
+    "revision": 1007050
+  },
+  "431": {
+    "identity": [
+      "sinus-ardorum",
+      "BTN",
+      "Fiber Collection Appraisal",
+      4,
+      5227,
+      600,
+      null,
+      4000,
+      5200,
+      "0",
+      [
+        [
+          0,
+          123,
+          107,
+          "Achieve the target score within the time limit.\nInstances of Gatherer's Boon will be scored.",
+          4,
+          2800,
+          0,
+          0,
+          0,
+          0,
+          17,
+          []
+        ]
+      ]
+    ],
+    "target": {
+      "item": 48689,
+      "name": "Red Mycophlox Log"
+    },
+    "kind": "boons",
+    "revision": 1007049
+  }
+};
 function observedScoreModel(m){
+  const basic=basicScoreRows[m?.id];
+  if(basic){
+    try{if(JSON.stringify(fishSequenceSignature(m))!==JSON.stringify(basic.identity))return null;}catch{return null;}
+    return {bronze:m.objectives[0].raw.BronzeScore,silver:m.silver,gold:m.gold,boon:basic.kind==='boons'?200:null,chain:basic.kind==='chains'?[0,50,100,150,300,500,700,900,1100]:null,wikiRevision:basic.revision,target:{...basic.target},predecessor:null};
+  }
   const r=scoreRows[m?.id];if(!matchesObservation(m,r,r?.[9]||'chains and boons')||m.objectives[0].items.length!==0)return null;
   const seq=sequentialScoreRows[m.id];
   if(seq){try{if(JSON.stringify(fishSequenceSignature(m))!==JSON.stringify(seq.identity))return null;}catch{return null;}}
@@ -4956,12 +5360,13 @@ function mount(document,g,craft,fisher){
     }
     function observedCalculator(parent,m,model){
       const box=text(parent,'div','');text(box,'h4','Mission-specific score planning (community observations)');
-      if(model.target)text(box,'p','Community-reported gathering target: '+model.target.name+' (item '+model.target.item+'). Prior mission #'+model.predecessor+'; confirm its completion and current mission availability in game. No special duty action is modeled.');
+      if(model.target)text(box,'p','Community-reported gathering target: '+model.target.name+' (item '+model.target.item+').'+(model.predecessor===null?' No predecessor is recorded; confirm mission availability in game.':' Prior mission #'+model.predecessor+'; confirm its completion and current mission availability in game.')+' No special duty action is modeled.');
       const observations=[];
       if(model.boon)observations.push(model.boon+' points per boon');
       if(model.chain)observations.push('fresh chain totals of '+model.chain.slice(1).join(', ')+' for 1–8 successes');
       text(box,'p','For this exact mission only: community reports '+observations.join(' and ')+'. Not verified in game by this project. Compare with current mission chat.'+(model.chain?' Do not extrapolate beyond eight.':'')+(!model.chain&&objectiveKind(m.objectives[0],m.job)==='chains and boons'?' Chain scoring is reported as an objective but its numerical values are unknown.':''));
       if(model.boon)text(box,'p','At level 100, if the boon chance is above zero but below 100%, consider '+(m.job==='MIN'?"Mountaineer's Gift II":"Pioneer's Gift II")+' (100 GP) before gathering.');
+      if(model.target&&model.predecessor===null&&model.boon)text(box,'p','If the displayed boon chance remains below 100% and is nonzero, consider '+(m.job==='MIN'?"Mountaineer's Gift I":"Pioneer's Gift I")+' (50 GP) as an alternative or in combination with Gift II when both are available. Check the resulting live chance; yield buffs do not create additional boon events.');
       if(model.chain)text(box,'p','For chains, disable automatic gathering, keep the node open and consider '+(m.job==='MIN'?'Solid Reason':'Ageless Words')+' (300 GP) only when another attempt can be used; Wise to the World requires Eureka Moment. Do not count a proc or bonus before it occurs.');
       const input=(label,max)=>{const l=text(box,'label',label),e=document.createElement('input');e.type='number';e.min=0;e.max=max;e.step='1';l.append(e);return e;};
       const score=input('Current displayed mission score',Number.MAX_SAFE_INTEGER),chain=model.chain?input('Fresh chain successes to compare (0–8)',8):null;

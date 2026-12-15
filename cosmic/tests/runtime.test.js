@@ -1234,3 +1234,22 @@ test('Separate actual file locations observe storage scope without silently losi
     assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
   }finally{await ctx.close();fs.rmSync(dir,{recursive:true,force:true});}
 });
+
+
+test('I56 basic land boon and chain score observations stay exact',{timeout:120000},async()=>{
+  const {ctx,page,errors,external}=await open(360);
+  try{
+    for(const [id,name,chain,gold] of [[370,"Lunar Cobalt Ore",true,1050],[371,"Lunar Cobalt Ore",false,2600],[377,"Lunar Yellow Copper Ore",true,1050],[378,"Lunar Yellow Copper Ore",false,2600],[386,"Lunar Earth Fragment",false,5200],[415,"Coraleaf",true,1050],[416,"Coraleaf",false,2600],[422,"Blue Mycophlox Log",true,1050],[423,"Moonglory Log",false,2600],[430,"Red Spider Fungus",true,2950],[431,"Red Mycophlox Log",false,5200]]){
+      await page.fill('#gather-query','mission #'+id);
+      const score=page.getByLabel('Current displayed mission score',{exact:true}),steps=page.getByLabel('Fresh chain successes to compare (0–8)',{exact:true});
+      assert.equal(await score.inputValue(),'');
+      const target=await page.getByText('Community-reported gathering target:',{exact:false}).textContent();assert.ok(target.includes(name)&&target.includes('No predecessor is recorded')&&!target.includes('#null'));
+      assert.equal(await steps.count(),chain?1:0);
+      await score.fill(String(gold-401));if(chain)await steps.fill('4');
+      assert.match(await page.getByText('Gap to source Gold threshold:',{exact:false}).textContent(),chain?/Fresh chain scenario: 300 points; remaining gap 101/:/Boon-only scenario: 3 additional boons/);
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=360));
+    }
+    await page.fill('#gather-query','mission #385');assert.equal(await page.getByLabel('Current displayed mission score',{exact:true}).count(),0);
+    assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+  }finally{await ctx.close();}
+});
