@@ -168,7 +168,7 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
     const by=validate(gd).byId,m=by.get(887),n=by.get(929);
     eq(G.observedScoreModel(m),{bronze:2050,silver:2350,gold:2850,boon:200,chain:[0,50,100,150,300,500,700,900,1100],wikiRevision:1056518});
     eq(G.observedScoreModel(n).wikiRevision,1056539);
-    eq(gd.missions.filter(x=>G.observedScoreModel(x)).map(x=>x.id).sort((a,b)=>a-b),[372,379,417,424,887,888,905,912,929,930,947,954]);
+    eq(gd.missions.filter(x=>G.observedScoreModel(x)).map(x=>x.id).sort((a,b)=>a-b),[372,379,394,396,417,424,439,441,887,888,905,912,929,930,947,954]);
     for(const x of [by.get(361),by.get(453),{...m,id:929},{...m,gold:2800},{...m,objectives:[{...m.objectives[0],raw:{...m.objectives[0].raw,BronzeScore:2049}}]}]){
       eq(G.observedScoreModel(x),null);rejects(()=>G.observedScorePlan(x,0,0));
     }
@@ -846,6 +846,16 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
   check('standalone readable software and font license notices',()=>{
     eq(built.includes('id="cosmic-licenses"'),true);
     for(const phrase of ['Apache License','TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION','SIL OPEN FONT LICENSE Version 1.1','Copyright 2020 The Fraunces Project Authors','Copyright 2020 Braille Institute of America','Copyright 2017 IBM Corp.','Copyright the Big Shoulders Display Project Authors','Copyright 2020 The Cinzel Project Authors','Distribution rights for extracted game data'])eq(built.includes(phrase),true);
+  });
+  check('Sinus sequential land chains and boons use independent exact identities',()=>{
+    const G={exports:{}};new Function('module',gatherCode)(G);const a=G.exports,d=JSON.parse(gatherSource);
+    for(const [id,prev,item,name,info,kind,rev] of [[394,393,48649,'Lunar Earth Fragment',380,'chain',1007034],[396,395,48654,'Lunar Yellow Copper Ore',385,'boon',1007035],[439,438,48681,'Coraleaf',412,'chain',1007068],[441,440,48705,'Moonglory Log',436,'boon',1007067]]){
+      const m=d.missions.find(x=>x.id===id),v=a.observedScoreModel(m);
+      eq([v.target,v.predecessor,v.wikiRevision],[{item,name,info},prev,rev]);
+      if(kind==='chain'){eq(a.observedScorePlan(m,1850,8),{gap:1100,boonsOnly:null,chainPoints:1100,gapAfterChain:0});rejects(()=>a.observedScorePlan(m,1850,9));}
+      else{eq(a.observedScorePlan(m,4999),{gap:401,boonsOnly:3,chainPoints:null,gapAfterChain:null});rejects(()=>a.observedScorePlan(m,4999,0));}
+      for(const changed of [{...m,previousMission:0},{...m,placeNameId:0},{...m,objectives:[{...m.objectives[0],raw:{...m.objectives[0].raw,TemporaryAction:1}}]}])eq(a.observedScoreModel(changed),null);
+    }
   });
   return {passed,buildCharacters:built.length};
 }

@@ -83,6 +83,10 @@ function fishTargetComparison(m,fisher,score,large){
 // Each entry is independently matched to its own community mission page, not inferred
 // from a similar mission. Source fields match the pinned inventory; numbers remain observations.
 const scoreRows={
+  394:["sinus-ardorum","MIN","EX: Hub Vicinity Gathering II",5,86,1750,2350,2950,1007034,"chains",true,false],
+  396:["sinus-ardorum","MIN","EX: High-grade Energization Materials II",5,88,2800,4200,5400,1007035,"boons",false,true],
+  439:["sinus-ardorum","BTN","EX: Hub Vicinity Gathering II",5,131,1750,2350,2950,1007068,"chains",true,false],
+  441:["sinus-ardorum","BTN","EX: High-grade Energization Materials II",5,133,2800,4200,5400,1007067,"boons",false,true],
   372:['sinus-ardorum','MIN','Additional Meteoric Deposits',2,64,2450,2850,3550,1056259,'chains and boons',false,true],
   424:['sinus-ardorum','BTN','Energization Materials',3,116,2450,2850,3550,1056287],
   888:['phaenna','MIN','Millefiorite Collection',1,592,650,750,850,1056519,'chains',true,false],
@@ -95,6 +99,141 @@ const scoreRows={
   929:['phaenna','BTN','Material Collection Evaluation',3,633,2050,2350,2850,1056539],
   912:['phaenna','MIN','Sustained Productivity Evaluation',2,616,2050,2350,2850,1056531],
   954:['phaenna','BTN','Sustained Productivity Evaluation',2,658,2050,2350,2850,1056552]
+};
+// Exact sequential land objectives; item identities are from the respective mission observations, matched to the pinned Item and WKSItemInfo sheets.
+const sequentialScoreRows={
+  "394": {
+    "identity": [
+      "sinus-ardorum",
+      "MIN",
+      "EX: Hub Vicinity Gathering II",
+      5,
+      5226,
+      600,
+      393,
+      2350,
+      2950,
+      "0",
+      [
+        [
+          0,
+          86,
+          106,
+          "Achieve the target score within the time limit.\nSuccessful chains will be scored.",
+          3,
+          1750,
+          0,
+          0,
+          0,
+          0,
+          6,
+          []
+        ]
+      ]
+    ],
+    "item": 48649,
+    "name": "Lunar Earth Fragment",
+    "info": 380
+  },
+  "396": {
+    "identity": [
+      "sinus-ardorum",
+      "MIN",
+      "EX: High-grade Energization Materials II",
+      5,
+      5221,
+      600,
+      395,
+      4200,
+      5400,
+      "0",
+      [
+        [
+          0,
+          88,
+          107,
+          "Achieve the target score within the time limit.\nInstances of Gatherer's Boon will be scored.",
+          4,
+          2800,
+          0,
+          0,
+          0,
+          0,
+          7,
+          []
+        ]
+      ]
+    ],
+    "item": 48654,
+    "name": "Lunar Yellow Copper Ore",
+    "info": 385
+  },
+  "439": {
+    "identity": [
+      "sinus-ardorum",
+      "BTN",
+      "EX: Hub Vicinity Gathering II",
+      5,
+      5220,
+      600,
+      438,
+      2350,
+      2950,
+      "0",
+      [
+        [
+          0,
+          131,
+          106,
+          "Achieve the target score within the time limit.\nSuccessful chains will be scored.",
+          3,
+          1750,
+          0,
+          0,
+          0,
+          0,
+          15,
+          []
+        ]
+      ]
+    ],
+    "item": 48681,
+    "name": "Coraleaf",
+    "info": 412
+  },
+  "441": {
+    "identity": [
+      "sinus-ardorum",
+      "BTN",
+      "EX: High-grade Energization Materials II",
+      5,
+      5222,
+      600,
+      440,
+      4200,
+      5400,
+      "0",
+      [
+        [
+          0,
+          133,
+          107,
+          "Achieve the target score within the time limit.\nInstances of Gatherer's Boon will be scored.",
+          4,
+          2800,
+          0,
+          0,
+          0,
+          0,
+          20,
+          []
+        ]
+      ]
+    ],
+    "item": 48705,
+    "name": "Moonglory Log",
+    "info": 436
+  }
 };
 const collectRows={
   913:['phaenna','MIN','Geological Materials',2,617,100,120,140,1056532,'Glass Agate',[[150,299,1,1],[300,899,10,10],[900,1000,30,40]]],
@@ -117,7 +256,9 @@ function matchesObservation(m,row,kind,time=600){
 }
 function observedScoreModel(m){
   const r=scoreRows[m?.id];if(!matchesObservation(m,r,r?.[9]||'chains and boons')||m.objectives[0].items.length!==0)return null;
-  return {bronze:r[5],silver:m.silver,gold:m.gold,boon:r[11]===false?null:200,chain:r[10]===false?null:[0,50,100,150,300,500,700,900,1100],wikiRevision:r[8]};
+  const seq=sequentialScoreRows[m.id];
+  if(seq){try{if(JSON.stringify(fishSequenceSignature(m))!==JSON.stringify(seq.identity))return null;}catch{return null;}}
+  return {bronze:r[5],silver:m.silver,gold:m.gold,boon:r[11]===false?null:200,chain:r[10]===false?null:[0,50,100,150,300,500,700,900,1100],wikiRevision:r[8],...(seq?{target:{item:seq.item,name:seq.name,info:seq.info},predecessor:m.previousMission}:{})};
 }
 function observedWhole(v,max=Number.MAX_SAFE_INTEGER){
   if(typeof v==='string'&&(!/^\d+$/.test(v)||v.trim()!==v))throw Error('Enter whole numbers');
@@ -3201,6 +3342,7 @@ function mount(document,g,craft,fisher){
     }
     function observedCalculator(parent,m,model){
       const box=text(parent,'div','');text(box,'h4','Mission-specific score planning (community observations)');
+      if(model.target)text(box,'p','Community-reported gathering target: '+model.target.name+' (item '+model.target.item+'). Prior mission #'+model.predecessor+'; confirm its completion and current mission availability in game. No special duty action is modeled.');
       const observations=[];
       if(model.boon)observations.push(model.boon+' points per boon');
       if(model.chain)observations.push('fresh chain totals of '+model.chain.slice(1).join(', ')+' for 1–8 successes');

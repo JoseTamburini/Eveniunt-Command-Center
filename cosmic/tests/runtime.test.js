@@ -964,3 +964,21 @@ test('Unidentified Aquatic Specimens routes track catch quota and distinct speci
     assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
   }finally{await ctx.close();}
 });
+
+
+test('Sinus sequential chain and boon calculations preserve objective distinction',{timeout:120000},async()=>{
+  const {ctx,page,errors,external}=await open(360);
+  try{
+    for(const [id,name,prev,chain] of [[394,'Lunar Earth Fragment',393,true],[396,'Lunar Yellow Copper Ore',395,false],[439,'Coraleaf',438,true],[441,'Moonglory Log',440,false]]){
+      await page.fill('#gather-query','mission #'+id);
+      const score=page.getByLabel('Current displayed mission score',{exact:true}),steps=page.getByLabel('Fresh chain successes to compare (0–8)',{exact:true});
+      assert.equal(await score.inputValue(),'');
+      assert.match(await page.getByText('Community-reported gathering target:',{exact:false}).textContent(),new RegExp(name+'.*Prior mission #'+prev));
+      assert.equal(await steps.count(),chain?1:0);
+      await score.fill(chain?'1850':'4999');if(chain)await steps.fill('8');
+      assert.match(await page.getByText('Gap to source Gold threshold:',{exact:false}).textContent(),chain?/Fresh chain scenario: 1100 points; remaining gap 0/:/Boon-only scenario: 3 additional boons/);
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=360));
+    }
+    assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+  }finally{await ctx.close();}
+});
