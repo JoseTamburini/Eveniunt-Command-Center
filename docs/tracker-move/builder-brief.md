@@ -11,6 +11,7 @@ it needs; Vibe reads only the job file it is given.
 | --- | --- | --- | --- |
 | T1a | `vibe-jobs/T1a-fixture-and-verify.md` | `tools/fixture.mjs` (data, characters, example ticks, counts), `tools/verify.mjs` (headless page check) | 0 |
 | T1b | `vibe-jobs/T1b-shared-parts.md` | `tools/parts.mjs`, `tools/pages-parts.mjs`, `tools/make-mock.mjs`, `mockups/tracker-mock.css`, page `parts` | 1 |
+| T1b2 | `vibe-jobs/T1b2-header-fix.md` | `tools/parts.mjs`, page `parts` (header gets the Main menu button and navigation) | 1 |
 | T1c | `vibe-jobs/T1c-overview.md` | `tools/pages-overview.mjs`, page `overview` | 2 |
 | T1d | `vibe-jobs/T1d-section.md` | `tools/pages-section.mjs`, pages `section`, `section-open` | 4 |
 | T1e | `vibe-jobs/T1e-eight-characters.md` | `tools/pages-eight.mjs`, pages `section-8`, `section-8-mid`, `section-8-phone` | 7 |

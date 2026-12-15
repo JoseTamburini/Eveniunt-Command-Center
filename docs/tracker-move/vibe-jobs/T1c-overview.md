@@ -12,7 +12,7 @@ with figures in rows (leaders and per-character percents).
 
 ## 3. Repository, branch, base
 - Repository: Eveniunt Command Center. Branch: `claude/tracker-look-b`. Base commit: `BASE_TO_FILL` (the orchestrator
-  replaces it with the full hash of the commit "T1b: record the result").
+  replaces it with the full hash of the commit "T1b2: record the result").
 - Run: `git checkout claude/tracker-look-b && git pull --ff-only && git merge-base --is-ancestor BASE_TO_FILL HEAD && echo BASE_OK`
 - Expected: the single word `BASE_OK` (the base commit is part of the branch; the branch head may be later than the base, which is normal). If you see anything else, or if the text `BASE_TO_FILL` is still in the command above: ESCALATE (step 0). Do not continue.
 
@@ -139,7 +139,7 @@ console.log('make-mock: ' + count + ' pages');
    (in particular no ` M docs/tracker-move/mockups/parts.html`).
 
 ## 11. Self-check (copy into the result file and tick)
-- [ ] Step 0 showed the base hash and `T1b: record the result`.
+- [ ] Step 0 showed the base hash and `T1b2: record the result`.
 - [ ] Parts A and B copied exactly; part C appended at the very end, nothing above it changed.
 - [ ] Steps 4 and 5 and acceptance 1 to 5 gave exactly the expected output.
 - [ ] The number of folder rows is in Notes.
