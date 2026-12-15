@@ -361,7 +361,7 @@ Nothing waiting.
    game's order" is fixed inside this move; `save.js` still unchanged). The spec was revised to match and added questions
    11 (the single-file Tracker) and 12 (what stays of Import and backup); the revision was not reviewed again.
    Questions 11 A and 12 A were answered, and the all-characters strip confirmed the Q2 reading. The measurements found
-   what does not meet the rules yet: phone first row 286 px against 273 px on nine pages; the shared header's "Lists" link
+   what does not meet the rules yet (besides the phone height, now fixed): the phone first row was 334 px and is now 258 px at most (limit 273 px, fixed in two passes); the shared header's "Lists" link
    is 32 by 39 px (the Lists mock-up has it too); the empty and setup pages draw no chapter or band (by design); the
    phone Index sheet shows no main action. A Claude review of the finished mock-ups (same family, not independent) was
    not run. **Next:** the owner approves the mock-ups or asks for changes, and decides the open points; only then does
