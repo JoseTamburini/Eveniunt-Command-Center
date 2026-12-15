@@ -96,7 +96,7 @@ function mount(document,craft,gather){
  const $=id=>document.getElementById(id),index=catalog(craft,gather);
  let storage;try{storage=root.localStorage;}catch{storage={getItem(){fail('Storage unavailable.');},setItem(){fail('Storage unavailable.');}};}
  const db=store(storage,index),status=$('profile-status'),picker=$('profile-select'),name=$('profile-name');
- const say=s=>status.textContent=s;
+ const say=s=>{status.textContent=s;$('craft-save-feedback').textContent=s;};
  function option(el,v,t){const o=document.createElement('option');o.value=v;o.textContent=t;el.append(o);}
  function drawCount(){const p=db.active();$('profile-count').textContent=p?Object.keys(p.missions).length+' / '+index.size+' exact mission IDs manually recorded complete.':'Guest mode: stats and mission results are not saved.';}
  const job=$('profile-gather-job');for(const j of gatherJobs)option(job,j,j);
@@ -135,6 +135,7 @@ function mount(document,craft,gather){
   const pr=relicProgress(r);
   const title=document.createElement('p');title.textContent=pr.next?'Next upgrade: '+pr.next.name+' (i'+pr.next.il+'). Compare cumulative research with the exotablet.':'Final tool stage recorded. Auxesia mastery missions may now be available for this job.';note.append(title);
   if(pr.next)for(let i=0;i<7;i++){const row=document.createElement('div'),target=pr.next.requirements[i];row.textContent='Type '+['I','II','III','IV','V','VI','VII'][i]+': '+(target===null?'No target listed':(r.data[i]===null?'Unknown':r.data[i])+' / '+target+' · '+(pr.remaining[i]===null?'remaining unknown':pr.remaining[i]+' remaining'));note.append(row);}
+  const advice=document.createElement('p');advice.textContent='Check the exotablet before selecting missions. Community starting points by tier: Novice D/C, Intermediate C/B, Advanced B/A, Expert A. Choose missions you can actually clear; upgrade when the game permits to avoid wasting capped research.';note.append(advice);
   const bonus=document.createElement('p');bonus.textContent='Recorded other-job research bonus by tier: '+tiers.map((t,i)=>t.name+' +'+tierBonus(p.relic,i,relicJob.value)+'%').join(' · ')+'. Lower-bound estimate from recorded stages; verify actual bonus in game.';note.append(bonus);
  }
  relicJob.onchange=relicEditor;
@@ -149,7 +150,7 @@ function mount(document,craft,gather){
  $('profile-rename').onclick=async()=>{const n=name.value.trim();if(await attempt(()=>db.rename(n),'Character label changed.')){const active=db.active();picker.selectedOptions[0].textContent=active.name;name.value='';}};
  job.onchange=gatherEditor;
  $('profile-gather-save').onclick=async()=>{const j=job.value;try{const s={};for(const k of keys(j)){const v=$('profile-'+k).value;if(!/^[0-9]+$/.test(v))fail('Enter all gathering stats as whole numbers.');s[k]=Number(v);}if(await attempt(()=>db.saveStats(j,s),'Gathering stats saved for '+j+'.'))document.dispatchEvent(new Event('cosmic-gather-stats'));}catch(e){say('Not saved: '+e.message);}};
- $('profile-export').onclick=()=>{if(busy){say('A save is in progress. Export after it finishes.');return;}try{$('profile-transfer').value=db.export();say('Backup prepared. Copy this JSON to a safe file; it contains character labels and progress.');}catch(e){say(e.message);}};
+ $('profile-export').onclick=()=>{if(busy){say('A save is in progress. Export after it finishes.');return;}try{$('profile-transfer').value=db.export();say('Backup prepared. Copy this JSON to a safe file; it contains character labels and progress.');}catch(e){$('profile-transfer').value='';say(e.message);}};
  $('profile-download').onclick=()=>{if(busy){say('A save is in progress. Export after it finishes.');return;}try{const value=db.export(),url=URL.createObjectURL(new Blob([value],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='eveniunt-cosmic-backup.json';document.body.append(a);a.click();a.remove();root.setTimeout(()=>URL.revokeObjectURL(url),1000);say('Backup download requested. Check your downloads.');}catch(e){say('Backup refused: '+e.message);}};
  let fileSequence=0;
  $('profile-file').onchange=async()=>{

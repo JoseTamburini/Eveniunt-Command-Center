@@ -624,6 +624,22 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
     rejects(()=>db.export());rejects(()=>db.rename('Stale'));eq(P.store(storage,index).active().name,'Renamed');
     rejects(()=>P.decode(JSON.stringify({...migrated.read(),version:1}),index));
   });
+  check('All twenty relic stages and bonus boundaries',()=>{
+    const expected=[[null,null,null,null,null,null,null],[200,null,null,null,null,null,null],[500,null,null,null,null,null,null],[700,300,null,null,null,null,null],[1000,800,null,null,null,null,null],[1300,1200,500,null,null,null,null],[1700,1700,1100,null,null,null,null],[2200,2300,1700,700,null,null,null],[2800,2900,2300,1500,null,null,null],[3000,3000,3000,2000,null,null,null],[3450,3400,3250,2250,100,null,null],[3900,3800,3650,2650,400,null,null],[4300,4300,4150,3200,900,null,null],[4700,4700,4700,4000,1500,null,null],[5500,5500,5500,4300,1800,null,null],[6300,6300,6300,5500,2550,600,null],[7100,7100,7100,7100,3150,1600,null],[7900,7900,7900,7900,3950,1900,null],[8700,8700,8700,8700,4750,2300,600],[9500,9500,9500,9500,5600,2700,1600]];
+    eq(P.stages.map(s=>s.requirements),expected);
+    for(let i=0;i<19;i++){
+      const target=expected[i+1],v={stage:i,data:target.map(n=>n===null?null:n+1)};
+      eq(P.relicProgress(v).remaining,target.map(n=>n===null?null:0));
+      eq(P.relicProgress({stage:i,data:Array(7).fill(null)}).remaining,Array(7).fill(null));
+      eq(P.relicProgress({stage:i,data:Array(7).fill(0)}).remaining,target);
+    }
+    const jobs=[...P.craftJobs,...P.gatherJobs];
+    for(const [tier,end] of [8,13,16,19].entries())for(let n=0;n<=10;n++){
+      const observations=Object.fromEntries(jobs.slice(0,n+1).map(j=>[j,{stage:end,data:Array(7).fill(null)}]));
+      eq(P.tierBonus(observations,tier,jobs[0]),n>=5?150:n>=3?100:n>=1?50:0);
+      eq(P.tierBonus({CRP:{stage:end-1,data:Array(7).fill(null)}},tier,'MIN'),0);
+    }
+  });
   return {passed,buildCharacters:built.length};
 }
 if(typeof module!=='undefined')module.exports=run;
