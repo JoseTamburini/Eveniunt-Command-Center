@@ -270,8 +270,8 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
   });
   check('Fisher numerical models match exact missions and source spot item IDs',()=>{
     const by=validate(gd).byId,fd=JSON.parse(B.extract(built,'fisher-data'));
-    eq(gd.missions.filter(m=>G.fishScoreModel(m,fd)).map(m=>m.id).sort((a,b)=>a-b),[483,968,971,973,989,1322,1324,1328,1652,1658]);
-    for(const [id,spot] of [[483,10075],[968,10111],[971,10114],[973,10116],[989,10132],[1322,10165],[1324,10167],[1328,10171],[1652,10203],[1658,10209]]){
+    eq(gd.missions.filter(m=>G.fishScoreModel(m,fd)).map(m=>m.id).sort((a,b)=>a-b),[468,475,483,968,971,973,989,1001,1322,1324,1327,1328,1652,1657,1658]);
+    for(const [id,spot] of [[468,10060],[475,10067],[1001,10147],[1327,10170],[1657,10208],[483,10075],[968,10111],[971,10114],[973,10116],[989,10132],[1322,10165],[1324,10167],[1328,10171],[1652,10203],[1658,10209]]){
       const m=by.get(id);eq(G.fishScoreModel(m,fd).spot,spot);
       for(const x of [{...m,placeNameId:0},{...m,gold:1},{...m,timeLimitSec:1},{...m,id:1654},{...m,objectives:[{...m.objectives[0],todo:999}]}])eq(G.fishScoreModel(x,fd),null);
       const s=fd.spots.find(s=>s.id===spot),bad={...fd,spots:fd.spots.map(x=>x===s?{...s,fish:s.fish.slice(1)}:x)};
@@ -307,6 +307,21 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
     rejects(()=>G.fishQuantityPlan(by.get(968),fd,0,47448,true));
     eq(G.fishLargestPlan(by.get(971),fd,'36.89'),{points:3689,gap:1,targetIlms:'36.90'});
     rejects(()=>G.fishQuantityPlan(by.get(971),fd,0,47440,true));
+  });
+  check('reported Fisher endpoints preserve unknown and zero without infinite catches',()=>{
+    const by=validate(gd).byId,fd=JSON.parse(B.extract(built,'fisher-data')),p=(id,...args)=>G.fishRangePlan(by.get(id),fd,...args);
+    eq(p(468,0,45763,true),{gap:4500,minPoints:1500,maxPoints:1600,fewest:3,most:3});
+    eq(p(468,0,45762,false),{gap:4500,minPoints:30,maxPoints:300,fewest:15,most:150});
+    eq(p(468,0,45759,false),{gap:4500,minPoints:0,maxPoints:0,fewest:null,most:null});
+    eq(p(468,4500,45759,false).most,0);
+    eq(p(475,0,45794,false),{gap:7700,minPoints:null,maxPoints:null,fewest:null,most:null});
+    eq(p(475,0,45798,true),{gap:7700,minPoints:1200,maxPoints:1200,fewest:7,most:7});
+    eq(p(1001,0,47584,true),{gap:2000,minPoints:550,maxPoints:1210,fewest:2,most:4});
+    eq(p(1327,0,50117,true),{gap:2750,minPoints:1200,maxPoints:1300,fewest:3,most:3});
+    eq(p(1657,0,52122,true),{gap:2750,minPoints:1000,maxPoints:1090,fewest:3,most:3});
+    for(const args of [[468,'',45763,true],[468,0,45763,1],[468,0,45798,true],[483,0,45804,true],[1654,0,52122,true]])rejects(()=>p(...args));
+    rejects(()=>G.fishQuantityPlan(by.get(475),fd,0,45798,true));
+    const copy=G.fishScoreModel(by.get(468),fd);copy.fish[4][3][0]=1;eq(p(468,0,45763,true).minPoints,1500);
   });
   check('relationships list same-location missions and shared source items',()=>{
     const by=validate(gd).byId;
