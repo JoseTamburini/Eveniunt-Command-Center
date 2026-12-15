@@ -423,6 +423,19 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
     }
     eq(G.landMasterStages(by.get(361),0),null);
   });
+  check('land Master observed-gain estimates stop at milestone boundaries and require exact identity',()=>{
+    const by=validate(gd).byId;
+    for(const id of [1619,1620,1621,1647,1648,1649]){
+      const m=by.get(id),[a,b]=G.landMasterStages(m,0).stages.map(x=>x.threshold),p=(before,score)=>G.landMasterObservedPlan(m,before,score);
+      eq(p(0,100),{next:1,gap:a-100,gain:100,repeats:Math.ceil((a-100)/100)});
+      eq(p(a,a+100),{next:2,gap:b-a-100,gain:100,repeats:Math.ceil((b-a-100)/100)});
+      eq(p(b-2,b-1),{next:2,gap:1,gain:1,repeats:1});
+      eq(p('',b),{next:null,gap:0,gain:null,repeats:null});
+      for(const args of [[a-1,a],[0,a+1],[100,100],[101,100],['',100],[-1,100],[0,0.5],[0,' 100'],[0,Number.MAX_SAFE_INTEGER+1]])rejects(()=>p(...args));
+      rejects(()=>G.landMasterObservedPlan({...m,gold:1},0,100));
+    }
+    rejects(()=>G.landMasterObservedPlan(by.get(361),0,100));
+  });
   check('Hollow Harbor and Moros exact numerical observations and negative identity cases',()=>{
     const by=validate(gd).byId,fd=JSON.parse(B.extract(built,'fisher-data'));
     eq(G.fishRangePlan(by.get(476),fd,0,45803,true),{gap:15000,minPoints:2500,maxPoints:2900,fewest:6,most:6});

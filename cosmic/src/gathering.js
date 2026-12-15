@@ -1350,6 +1350,17 @@ function landMasterStages(m,score){
   }));
   return {stages,canComplete:stages[0].reached,next:stages.findIndex(s=>!s.reached)+1||null,initialSeconds:120,sourceActionId:action,sourceInitialUses:uses};
 }
+// Conditional arithmetic from a player-observed batch; never extrapolate across a milestone.
+function landMasterObservedPlan(m,before,score){
+  const now=landMasterStages(m,score);
+  if(!now)throw Error('No matching land Master mission');
+  if(now.next===null)return {next:null,gap:0,gain:null,repeats:null};
+  const previous=landMasterStages(m,before);
+  const gain=observedWhole(score)-observedWhole(before);
+  if(previous.next!==now.next||gain<=0)throw Error('Use a positive observed gain entirely within the current objective');
+  const gap=now.stages[now.next-1].gap;
+  return {next:now.next,gap,gain,repeats:Math.ceil(gap/gain)};
+}
 function fishMasterStages(m,fisher,score){
   const model=fishMasterModel(m,fisher), row=masterStageRows[m?.id];
   if(!model||!row)return null;
@@ -1766,9 +1777,9 @@ function mount(document,g,craft,fisher){
           const v=s.reportedBonus;text(box,'p','Objective '+(i+1)+' community-reported bonus: +'+v.seconds+' seconds, +'+v.gp+' GP, +'+v.dutyUses+' duty-action uses, score multiplier '+v.multiplierAfter+'×.');
         }
         if(landMaster.sourceActionId===42060){
-          text(box,'p','Greater Reach: check availability at chains 4, 8, 12 and 16; restores 200 GP and randomly restores up to four attempts or integrity. Disable quick gathering to use it. '+(m.id===1619||m.id===1647?'Prioritize item yield and remaining attempts.':'Prioritize successful chains and Gatherer’s Boon rather than assuming extra item yield is extra score.'));
+          text(box,'p','Greater Reach: check availability at chains 4, 8, 12 and 16; restores 200 GP and randomly restores up to four attempts or integrity. Disable quick gathering to use it. Check the live action icon: community reports that an earned use can remain available past the listed chain. '+(m.id===1619||m.id===1647?'Prioritize item yield and remaining attempts.':'Prioritize successful chains and Gatherer’s Boon rather than assuming extra item yield is extra score.'));
         }else{
-          text(box,'p','Collector’s Stellar Standard: maximizes the next Brazen collectability increase or increases the next Meticulous integrity-preservation chance by 40 percentage points according to the action description. Check live buff and uses; choose based on remaining integrity and collectability.');
+          text(box,'p','Collector’s Stellar Standard: maximizes the next Brazen collectability increase and increases the next Meticulous integrity-preservation chance by 40 percentage points according to the action description. Check live buff and uses; choose based on remaining integrity and collectability.');
           text(box,'p','June 12, 2026 hotfix changed Ecological Research target scores and item scoring. Older wiki pages list a conflicting 500-point minimum; this tracker uses the pinned 2500/6250 objectives. Confirm live thresholds before relying on the gaps.');
         }
         text(box,'p','Use the displayed score, not raw item counts. Confirm live milestones and available GP; no automatic bonus, score, time, GP-cap or duty-action interaction calculation.');
@@ -1778,7 +1789,16 @@ function mount(document,g,craft,fisher){
           const v=landMasterStages(m,score.value);
           out.textContent='Gap to first objective: '+v.stages[0].gap+' points. Gap to second objective: '+v.stages[1].gap+' points. '+(v.next===null?'Both score thresholds reached; confirm live mission state.':v.canComplete?'First threshold reached; choose whether to complete or continue.':'First threshold not yet reached.');
         }catch{out.textContent='Enter a valid nonnegative whole score.';}});
-        text(box,'small','Sources: Patch 7.51; pinned WKSMissionToDo and WKSMissionToDoRecover.csv (44948e4c); ff14.huijiwiki.com mission table #'+m.id+'. Checked 2026-12-14. Community data interpretation, not in-game validation.');
+        text(box,'h5','Compare an observed score gain');
+        text(box,'p','Enter the displayed score before your most recent comparable gathering batch. Both readings must be within the same objective stage. The result is a conditional repeat count at that observed gain, not an item score, rotation, time estimate or guarantee. Re-measure after each milestone or change of actions.');
+        const priorLabel=text(box,'label','Displayed score before observed batch'),prior=document.createElement('input');prior.type='number';prior.min=0;prior.max=Number.MAX_SAFE_INTEGER;prior.step=1;priorLabel.append(prior);
+        const estimate=text(box,'p','Enter two actual score readings.');estimate.setAttribute('role','status');
+        const updateEstimate=()=>{try{
+          const p=landMasterObservedPlan(m,prior.value,score.value);
+          estimate.textContent=p.next===null?'Both objectives reached; no repeat estimate needed.':'Observed gain: '+p.gain+' points. At the same gain, '+p.repeats+' more comparable batches to objective '+p.next+'. Stop and re-measure when the stage changes.';
+        }catch{estimate.textContent='Enter valid increasing whole scores from the same objective stage.';}};
+        prior.addEventListener('input',updateEstimate);score.addEventListener('input',updateEstimate);
+        text(box,'small','Sources: Patch 7.51; pinned WKSMissionToDo and WKSMissionToDoRecover.csv (44948e4c); ff14.huijiwiki.com mission table #'+m.id+'; community action pages Greater Reach and Collector’s Stellar Standard. Checked 2026-12-14. Community data interpretation, not in-game validation.');
       }
       const master=F?fishMasterModel(m,fisher):null;
       if(master){
@@ -1853,6 +1873,6 @@ function mount(document,g,craft,fisher){
     select.addEventListener('change',show);refresh();
   }catch(e){status.textContent='Gathering inventory unavailable: '+e.message;select.disabled=true;details.replaceChildren();}
 }
-const api={validate,validateFisher,requiredSpots,scoreLadder,pace,itemPace,relations,filter,mount,objectiveKind,guidance,yieldPlans,observedScoreModel,observedScorePlan,observedCollectModel,observedCollectPlan,observedReductionModel,observedReductionPlan,missionProgressModel,missionProgressPlan,fishScoreModel,fishQuantityPlan,fishRangePlan,fishVarietyPlan,fishLargestPlan,fishActionModel,fishActionComparison,identicalCastStatus,fishIntuitionModel,fishIntuitionPlan,fishMasterModel,fishMasterPlan,fishMasterStages,landMasterStages,fishMasterBaitModel};
+const api={validate,validateFisher,requiredSpots,scoreLadder,pace,itemPace,relations,filter,mount,objectiveKind,guidance,yieldPlans,observedScoreModel,observedScorePlan,observedCollectModel,observedCollectPlan,observedReductionModel,observedReductionPlan,missionProgressModel,missionProgressPlan,fishScoreModel,fishQuantityPlan,fishRangePlan,fishVarietyPlan,fishLargestPlan,fishActionModel,fishActionComparison,identicalCastStatus,fishIntuitionModel,fishIntuitionPlan,fishMasterModel,fishMasterPlan,fishMasterStages,landMasterStages,landMasterObservedPlan,fishMasterBaitModel};
 if(typeof module!=='undefined')module.exports=api;else root.CosmicGathering=api;
 })(globalThis);
