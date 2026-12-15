@@ -193,7 +193,7 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
   });
   check('collectability range is conditional and rejects unsupported tiers and missions',()=>{
     const by=validate(gd).byId,m=by.get(916),n=by.get(958);
-    eq(gd.missions.filter(x=>G.observedCollectModel(x)).map(x=>x.id),[913,916,955,958]);
+    eq(gd.missions.filter(x=>G.observedCollectModel(x)).map(x=>x.id),[896,913,916,938,955,958]);
     eq(G.observedCollectModel(m).item,'Glass Agate');eq(G.observedCollectModel(n).item,'Slumpbloom');
     eq(G.observedCollectPlan(m,0,900),{gap:900,minPoints:70,maxPoints:100,fewest:9,most:13});
     eq(G.observedCollectPlan(n,899,350),{gap:1,minPoints:10,maxPoints:10,fewest:1,most:1});
@@ -779,7 +779,7 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
       rejects(()=>G.landRoutePlan(m,{...live,gp:''}));
       rejects(()=>G.landRoutePlan(m,{...live,seconds:v.time+1}));
     }
-    eq(gd.missions.filter(m=>G.landRouteModel(m)&&!G.landRouteModel(m).output).map(m=>m.id),expected.map(x=>x[0]));
+    eq(gd.missions.filter(m=>G.landRouteModel(m)&&!G.landRouteModel(m).output).map(m=>m.id),[...expected.map(x=>x[0]),442,896,919,938,961].sort((a,b)=>a-b));
   });
 
 
@@ -856,6 +856,26 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
       else{eq(a.observedScorePlan(m,4999),{gap:401,boonsOnly:3,chainPoints:null,gapAfterChain:null});rejects(()=>a.observedScorePlan(m,4999,0));}
       for(const changed of [{...m,previousMission:0},{...m,placeNameId:0},{...m,objectives:[{...m.objectives[0],raw:{...m.objectives[0].raw,TemporaryAction:1}}]}])eq(a.observedScoreModel(changed),null);
     }
+  });
+  check('three-minute exact collectable routes, weather identity and observed score bands',()=>{
+    const G={exports:{}};new Function('module',gatherCode)(G);const a=G.exports,d=JSON.parse(gatherSource);
+    for(const [id,prev,item,name,bronze,silver,place,todo,marker,lot,special,link,rev] of [[442,441,48701,"Mycophlox Scales",800,900,5222,134,18,"0","0","EX%2B%3A_High-grade_Energization_Materials_III_%28Botanist%29",null],[896,null,47371,"Soda Vitrilith",700,1000,5305,600,53,"0","15","EX%2B%3A_Hyper-refractive_Lenses",1025135],[919,918,47375,"Glass Jasper",700,1000,5308,623,60,"12","0","EX%2B%3A_Geothermal_Survey_%28Miner%29",null],[938,null,47402,"Myrrhine Leaf",700,1000,5319,642,64,"0","16","EX%2B%3A_Ultrathin_Lenses",1025179],[961,960,47406,"Ventweed",700,1000,5308,665,71,"12","0","EX%2B%3A_Geothermal_Survey_%28Botanist%29",null]]){
+      const m=d.missions.find(x=>x.id===id),v=a.landRouteModel(m);
+      eq([v.targets,v.predecessor,v.bronze,v.silver,v.gold,v.time,v.action,v.uses],[[{item,name}],prev,bronze,silver,1200,180,41307,2]);
+      const live={score:1000,seconds:60,gp:300,reserve:100,integrity:2,uses:1,dutyReady:true};
+      const p=a.landRoutePlan(m,live);eq([p.gap,p.spendable],[200,200]);
+      eq(p.actions.some(x=>x.name.includes('Standard')),true);
+      eq(a.landRoutePlan(m,{...live,integrity:1}).actions.some(x=>x.name.includes('Standard')),false);
+      eq(a.landRoutePlan(m,{...live,seconds:0}).actions,[]);
+      eq(a.landRoutePlan(m,{...live,score:1200}).actions,[]);
+      rejects(()=>a.landRoutePlan(m,{...live,uses:3}));
+      for(const bad of [{...m,previousMission:9999},{...m,placeNameId:0},{...m,raw:{...m.raw,WKSMissionLotterySpecialCond:'999'}},{...m,objectives:[{...m.objectives[0],raw:{...m.objectives[0].raw,TemporaryActionCount:1}}]}]){
+        eq(a.landRouteModel(bad),null);eq(a.observedCollectModel(bad),null);
+      }
+      if(rev){eq(a.observedCollectModel(m).wikiRevision,rev);eq(a.observedCollectPlan(m,1000,900),{gap:200,minPoints:70,maxPoints:100,fewest:2,most:3});rejects(()=>a.observedCollectPlan(m,1000,349));}
+      else eq(a.observedCollectModel(m),null);
+    }
+    eq(built.includes('Copyright 2026 SplitzHappen'),true);
   });
   return {passed,buildCharacters:built.length};
 }

@@ -982,3 +982,24 @@ test('Sinus sequential chain and boon calculations preserve objective distinctio
     assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
   }finally{await ctx.close();}
 });
+
+test('short collectable routes separate live action decisions and reported score bands',{timeout:120000},async()=>{
+  const {ctx,page,errors,external}=await open(360);
+  try{
+    const route=page.locator('#land-advanced-strategy'),status=route.locator('[role=status]');
+    for(const [id,name,hasBand] of [[896,'Soda Vitrilith',true],[938,'Myrrhine Leaf',true],[919,'Glass Jasper',false],[961,'Ventweed',false],[442,'Mycophlox Scales',false]]){
+      await page.fill('#gather-query','mission #'+id);
+      assert.match(await route.textContent(),new RegExp(name));
+      for(const [label,value] of [['Land displayed score','1000'],['Land seconds remaining','60'],['Land live GP','300'],['Land GP reserve','100'],['Land remaining node integrity','2'],['Land duty uses remaining','1']])await route.getByLabel(label,{exact:true}).fill(value);
+      await route.getByLabel('Land duty action is lit',{exact:true}).check();
+      assert.match(await status.textContent(),/Displayed Gold gap: 200.*Collector's Stellar Standard/);
+      const band=page.getByLabel('Collectability to compare',{exact:true});
+      assert.equal(await band.count(),hasBand?1:0);
+      if(hasBand){await page.getByLabel('Current displayed mission score',{exact:true}).fill('1000');await band.fill('900');assert.match(await page.getByText('Conditional additional items:',{exact:false}).textContent(),/2–3/);}
+      await route.getByLabel('Land seconds remaining',{exact:true}).fill('0');
+      assert.match(await status.textContent(),/No time remaining/);
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=360));
+    }
+    assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+  }finally{await ctx.close();}
+});
