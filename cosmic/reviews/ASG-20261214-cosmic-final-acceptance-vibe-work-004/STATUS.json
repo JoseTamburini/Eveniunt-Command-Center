@@ -1,9 +1,41 @@
 {
   "assignment_id": "ASG-20261214-cosmic-final-acceptance-vibe-work-004",
   "candidate": "03d39c1ea3095971cf243ca42615bcfde78ae4c9",
+  "main_baseline": "a83d4843767e4c4a5e188c32355af30e10a85b50",
+  "development_pr": "https://github.com/JoseTamburini/Eveniunt-Command-Center/pull/25",
+  "assignment_package_commit": "1d45451c248f6b28bc55a2188ae147cbe35a4842",
   "reviewer": "Vibe Work (GLM 5.3)",
-  "state": "PENDING",
-  "verdict": null,
+  "state": "COMPLETED",
+  "verdict": "PARTIAL",
   "report_path": "cosmic/reviews/ASG-20261214-cosmic-final-acceptance-vibe-work-004/REPORT.md",
-  "publication_state": "review_not_started"
+  "evidence_path": "cosmic/reviews/ASG-20261214-cosmic-final-acceptance-vibe-work-004/evidence/",
+  "findings_summary": {
+    "confirmed_defects": 0,
+    "blocking_findings": 0,
+    "total_findings": 8,
+    "finding_ids": ["F-001-stale-pr-body-low", "F-002-viewport-keyboard-coverage-low", "F-003-fisher-place-attribution-scope-info", "F-004-duplicate-display-names-info", "F-005-node20-deprecation-info", "F-006-extracted-html-hash-unverified-low", "F-007-local-execution-limits-low", "F-008-general-checks-pending-info"]
+  },
+  "independently_executed": {
+    "reviewer_adversarial_assertions": 63,
+    "passed": 63,
+    "failed": 0,
+    "suites": ["evidence/gathering-adv.test.js", "evidence/profiles-adv.test.js", "evidence/core-adv.test.js"]
+  },
+  "ci_evidence": {
+    "cosmic_run": "https://github.com/JoseTamburini/Eveniunt-Command-Center/actions/runs/49455842706",
+    "cosmic_conclusion": "success",
+    "artifact_archive_digests_match_developer_claims": true,
+    "general_checks_run": "https://github.com/JoseTamburini/Eveniunt-Command-Center/actions/runs/49455848316",
+    "general_checks_conclusion": "in_progress_at_publication"
+  },
+  "coverage_limitations": [
+    "Extracted standalone HTML SHA-256 and commit.txt/sha256.txt contents not independently recomputed (artifact download impossible in the offline review environment); archive digests corroborated via GitHub public artifact-digest display.",
+    "build.js and the full portable suite not executed locally (pinned 9.1MB Atelier dist and 2.8MB cosmic-db.json not materializable); CI-only execution evidence.",
+    "Chromium/Wasm acceptance tests not executed locally (no Playwright offline); CI-only.",
+    "Usability verified only at 360px simulated touch via CI; 320/768/1440px, keyboard-only navigation, physical devices and assistive technology unverified.",
+    "No in-game gameplay validation; gameplay figures verified against cited official/community sources at all reachable checkpoints only.",
+    "General Checks run 49455848316 not concluded at publication; its conclusion is outside this review."
+  ],
+  "publication_state": "published_on_authorized_review_branch",
+  "publication_branch": "cosmic-review/ASG-20261214-cosmic-final-acceptance-vibe-work-004"
 }
