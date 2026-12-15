@@ -261,6 +261,8 @@ Files changed: <one per line>
 4. `git add docs/tracker-move/vibe-jobs/T1i-shoot-and-measure.result.md && git commit -m "T1i: record the result"`
 5. `git push origin claude/tracker-look-b`. Never push elsewhere; never force.
 
+**Re-run rule.** If `git log --format=%s -n 10` already shows the work commit named in step 2 and `git show --name-only --format= <that commit>` lists only the allowed files of section 5, the work is already committed by an earlier run: skip the work steps that change files and skip steps 1 and 2 above, run every acceptance command again, and write the result file with `Head commit:` = that commit's hash. An empty `git diff` is then correct.
+
 ## 15. Verification by the orchestrator
 Claude checks: head subject `T1i: record the result`; only the allowed paths changed; `shoot.mjs` matches section 9; it
 re-runs acceptance 1 to 3; it compares five pictures with their `measures.json` entries (overview 1440, section 360,

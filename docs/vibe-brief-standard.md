@@ -150,6 +150,15 @@ commits the result file as a second commit. "Head commit" then names the work co
 `<Job id>: <imperative summary under 60 characters>`, a blank line, then `Brief: <brief path>`, `Result: <result path>`,
 `Status: DONE` or `Status: ESCALATE`. No personal names or e-mail addresses in the message.
 
+### Re-run rule (every job must state it)
+
+A job may be run twice (the first run may have been interrupted or reported ESCALATE after the work was committed).
+Every job therefore says, in its commit section: "If `git log --format=%s -n 10` already shows a commit with this
+job's work subject, and `git show --name-only --format= <that commit>` lists exactly the allowed files, the work is
+already committed: skip the work steps and the work commit, re-run the acceptance commands (an empty `git diff` is
+then correct for the 'only these files changed' check, which is applied to that commit instead), and write the result
+file with that commit as 'Head commit'." The acceptance line that lists changed files is written for both cases.
+
 ## 6. Pre-send checklist (the orchestrator ticks every line before telling the owner)
 
 - [ ] All 15 sections present, in order.
@@ -161,7 +170,7 @@ commits the result file as a second commit. "Head commit" then names the work co
 - [ ] Every step is one action with an exact command or text and an "Expected:" line.
 - [ ] Every non-trivial output has a skeleton or worked example.
 - [ ] Every acceptance command has its exact expected output.
-- [ ] Self-check list, when-stuck rule, result file format and commit form present.
+- [ ] Self-check list, when-stuck rule, result file format, commit form and re-run rule present.
 - [ ] No banned word (rule 3), no ambiguity, no personal data, keys or tokens.
 - [ ] House rules (rule 8) copied in; MedFlow rule (rule 9) applied if MedFlow is touched.
 - [ ] Verification by the orchestrator lists what will be checked.

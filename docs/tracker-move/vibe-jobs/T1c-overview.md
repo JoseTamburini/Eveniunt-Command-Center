@@ -11,10 +11,10 @@ The Overview is the Tracker's first screen; the owner approves the look from its
 with figures in rows (leaders and per-character percents).
 
 ## 3. Repository, branch, base
-- Repository: Eveniunt Command Center. Branch: `claude/tracker-look-b`. Base commit: `BASE_TO_FILL` (the orchestrator
+- Repository: Eveniunt Command Center. Branch: `claude/tracker-look-b`. Base commit: `bb7572c90b4dbe3002ee277af4231230a5ba6e0c` (the orchestrator
   replaces it with the full hash of the commit "T1b2: record the result").
-- Run: `git checkout claude/tracker-look-b && git pull --ff-only && git merge-base --is-ancestor BASE_TO_FILL HEAD && echo BASE_OK`
-- Expected: the single word `BASE_OK` (the base commit is part of the branch; the branch head may be later than the base, which is normal). If you see anything else, or if the text `BASE_TO_FILL` is still in the command above: ESCALATE (step 0). Do not continue.
+- Run: `git checkout claude/tracker-look-b && git pull --ff-only && git merge-base --is-ancestor bb7572c90b4dbe3002ee277af4231230a5ba6e0c HEAD && echo BASE_OK`
+- Expected: the single word `BASE_OK` (the base commit is part of the branch; the branch head may be later than the base, which is normal). If you see anything else, or if the text `bb7572c90b4dbe3002ee277af4231230a5ba6e0c` is still in the command above: ESCALATE (step 0). Do not continue.
 
 ## 4. Read first
 - `docs/tracker-move/tools/parts.mjs` (whole file, written in T1b): the functions you will call. Do not change it.
@@ -179,6 +179,8 @@ Files changed: <one per line>
 3. Write the result file with `Head commit:` = `git log -1 --format=%H`.
 4. `git add docs/tracker-move/vibe-jobs/T1c-overview.result.md && git commit -m "T1c: record the result"`
 5. `git push origin claude/tracker-look-b`. Never push elsewhere; never force.
+
+**Re-run rule.** If `git log --format=%s -n 10` already shows the work commit named in step 2 and `git show --name-only --format= <that commit>` lists only the allowed files of section 5, the work is already committed by an earlier run: skip the work steps that change files and skip steps 1 and 2 above, run every acceptance command again, and write the result file with `Head commit:` = that commit's hash. An empty `git diff` is then correct.
 
 ## 15. Verification by the orchestrator
 Claude checks: the head subject `T1c: record the result`; only the allowed paths changed; part A to C copied; it re-runs
