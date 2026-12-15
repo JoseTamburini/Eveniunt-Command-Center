@@ -168,7 +168,7 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
     const by=validate(gd).byId,m=by.get(887),n=by.get(929);
     eq(G.observedScoreModel(m),{bronze:2050,silver:2350,gold:2850,boon:200,chain:[0,50,100,150,300,500,700,900,1100],wikiRevision:1056518});
     eq(G.observedScoreModel(n).wikiRevision,1056539);
-    eq(gd.missions.filter(x=>G.observedScoreModel(x)).map(x=>x.id).sort((a,b)=>a-b),[379,417,887,912,929,954]);
+    eq(gd.missions.filter(x=>G.observedScoreModel(x)).map(x=>x.id).sort((a,b)=>a-b),[372,379,417,424,887,888,905,912,929,930,947,954]);
     for(const x of [by.get(361),by.get(453),{...m,id:929},{...m,gold:2800},{...m,objectives:[{...m.objectives[0],raw:{...m.objectives[0].raw,BronzeScore:2049}}]}]){
       eq(G.observedScoreModel(x),null);rejects(()=>G.observedScorePlan(x,0,0));
     }
@@ -189,11 +189,11 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
       eq(G.observedScoreModel({...m,planet:'auxesia'}),null);
       eq(G.observedScoreModel({...m,objectives:[{...m.objectives[0],todo:999}]}),null);
     }
-    eq(G.observedScoreModel(by.get(424)),null);
+    eq(G.observedScoreModel(by.get(424)).wikiRevision,1056287);
   });
   check('collectability range is conditional and rejects unsupported tiers and missions',()=>{
     const by=validate(gd).byId,m=by.get(916),n=by.get(958);
-    eq(gd.missions.filter(x=>G.observedCollectModel(x)).map(x=>x.id),[916,958]);
+    eq(gd.missions.filter(x=>G.observedCollectModel(x)).map(x=>x.id),[913,916,955,958]);
     eq(G.observedCollectModel(m).item,'Glass Agate');eq(G.observedCollectModel(n).item,'Slumpbloom');
     eq(G.observedCollectPlan(m,0,900),{gap:900,minPoints:70,maxPoints:100,fewest:9,most:13});
     eq(G.observedCollectPlan(n,899,350),{gap:1,minPoints:10,maxPoints:10,fewest:1,most:1});
@@ -204,16 +204,44 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
   });
   check('reduction arithmetic keeps output quantity separate from actual score',()=>{
     const by=validate(gd).byId,m=by.get(951);
-    eq(gd.missions.filter(x=>G.observedReductionModel(x)).map(x=>x.id),[951]);
+    eq(gd.missions.filter(x=>G.observedReductionModel(x)).map(x=>x.id),[909,951]);
     eq(G.observedReductionModel(m),{item:'Spongos Glioaether',itemId:47412,required:25,points:50,wikiRevision:1025177});
     eq(G.observedReductionPlan(m,1250,25),{gap:350,quantityGap:0,scoreItems:7,additional:7});
     eq(G.observedReductionPlan(m,1600,20),{gap:0,quantityGap:5,scoreItems:0,additional:5});
     eq(G.observedReductionPlan(m,1599,25),{gap:1,quantityGap:0,scoreItems:1,additional:1});
     eq(G.observedReductionPlan(m,1700,32),{gap:0,quantityGap:0,scoreItems:0,additional:0});
     for(const args of [[0,''],[0,-1],[0,1.5],['1e3',25],[0,true]])rejects(()=>G.observedReductionPlan(m,...args));
-    for(const x of [by.get(433),by.get(909),{...m,objectives:[{...m.objectives[0],items:[{...m.objectives[0].items[0],item:47381}]}]}]){
+    for(const x of [by.get(433),by.get(388),{...m,objectives:[{...m.objectives[0],items:[{...m.objectives[0].items[0],item:47381}]}]}]){
       eq(G.observedReductionModel(x),null);rejects(()=>G.observedReductionPlan(x,0,0));
     }
+  });
+  check('chain-only and boon-only observations do not invent missing scoring components',()=>{
+    const by=validate(gd).byId;
+    for(const id of [888,930]){
+      const m=by.get(id);eq(G.observedScorePlan(m,0,7),{gap:850,boonsOnly:null,chainPoints:900,gapAfterChain:0});
+      eq(G.observedScorePlan(m,150,6),{gap:700,boonsOnly:null,chainPoints:700,gapAfterChain:0});
+      rejects(()=>G.observedScorePlan(m,0,9));eq(G.observedScoreModel({...m,id:892}),null);
+    }
+    for(const id of [905,947,372]){
+      const m=by.get(id);eq(G.observedScorePlan(m,m.gold-401),{gap:401,boonsOnly:3,chainPoints:null,gapAfterChain:null});
+      rejects(()=>G.observedScorePlan(m,0,0));rejects(()=>G.observedScorePlan(m,''));
+      eq(G.observedScoreModel({...m,timeLimitSec:599}),null);
+    }
+    eq(G.observedScoreModel(by.get(893)),null);
+  });
+  check('distinct collectability tiers and Miner reduction match their own observations',()=>{
+    const by=validate(gd).byId;
+    for(const id of [913,955]){
+      const m=by.get(id);
+      for(const [c,min,max] of [[150,1,1],[299,1,1],[300,10,10],[899,10,10],[900,30,40],[1000,30,40]]){
+        const v=G.observedCollectPlan(m,0,c);eq([v.minPoints,v.maxPoints],[min,max]);
+      }
+      eq(G.observedCollectPlan(m,0,900),{gap:140,minPoints:30,maxPoints:40,fewest:4,most:5});
+      rejects(()=>G.observedCollectPlan(m,0,149));eq(G.observedCollectModel({...m,id:916}),null);
+    }
+    const m=by.get(909);eq(G.observedReductionModel(m),{item:'Ironquartz Sand',itemId:47381,required:25,points:50,wikiRevision:1025133});
+    eq(G.observedReductionPlan(m,1250,25),{gap:350,quantityGap:0,scoreItems:7,additional:7});
+    eq(G.observedReductionModel({...m,objectives:[{...m.objectives[0],items:[{...m.objectives[0].items[0],info:1169}]}]}),null);
   });
   check('relationships list same-location missions and shared source items',()=>{
     const by=validate(gd).byId;
