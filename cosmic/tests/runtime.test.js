@@ -941,3 +941,26 @@ test('Oizys chain and boon objectives recommend distinct actions',{timeout:12000
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=360));assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
   }finally{await ctx.close();}
 });
+
+
+test('Unidentified Aquatic Specimens routes track catch quota and distinct species',{timeout:120000},async()=>{
+  const {ctx,page,errors,external}=await open(360);
+  try{
+    await page.fill('#gather-query','mission #493');
+    const route=page.locator('#fisher-sequence-strategy'),status=route.locator('[role=status]');
+    assert.match(await route.textContent(),/Required fish: 18/);
+    await route.getByLabel('Target catches confirmed',{exact:true}).fill('16');
+    await route.getByLabel('Mission seconds remaining',{exact:true}).fill('81');
+    assert.match(await status.textContent(),/Target catch gap: 2. Seconds until reported Gold cutoff: 1/);
+    await page.fill('#gather-query','mission #494');
+    assert.match(await route.textContent(),/Cosmic Leech/);
+    assert.equal(await route.getByLabel('Target catches confirmed',{exact:true}).count(),0);
+    for(const name of ['Lunar Scorpion','Arsenical Proto-hropken','Lunar Oil Eel','Galactic Noise','Onychodictyon','Eolactoria Arsenici'])await route.getByLabel(new RegExp('^'+name+' \\(item')).check();
+    await route.getByLabel('Mission seconds remaining',{exact:true}).fill('229');
+    assert.match(await status.textContent(),/Variety gap: 0. Reported Gold time cutoff has passed/);
+    const licenses=page.locator('#cosmic-licenses');await licenses.locator('summary').click();
+    assert.match(await licenses.textContent(),/SIL OPEN FONT LICENSE Version 1.1/);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=360));
+    assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+  }finally{await ctx.close();}
+});

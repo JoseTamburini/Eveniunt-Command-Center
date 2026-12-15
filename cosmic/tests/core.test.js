@@ -746,7 +746,7 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
       else eq(G.fishSequenceProgress(m,fd,0,m.timeLimitSec).gap,kind==='specified'?m.objectives[0].items[0].quantity:m.gold);
       rejects(()=>G.fishSequenceProgress(m,fd,kind==='variety'?[]:0,m.timeLimitSec+1));
     }
-    eq(gd.missions.filter(m=>G.fishSequenceModel(m,fd)).map(m=>m.id).sort((a,b)=>a-b),[...expected.map(x=>x[0]),488,489,490,491,492,996,998].sort((a,b)=>a-b));
+    eq(gd.missions.filter(m=>G.fishSequenceModel(m,fd)).map(m=>m.id).sort((a,b)=>a-b),[...expected.map(x=>x[0]),488,489,490,491,492,493,494,996,998].sort((a,b)=>a-b));
     eq(G.fishSequenceModel(by.get(1003),fd),null);
   });
 
@@ -831,6 +831,22 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
     }
   });
 
+  check('Unidentified Aquatic Specimens quantity and timed species route',()=>{
+    const G={exports:{}};new Function('module',gatherCode)(G);const a=G.exports,d=JSON.parse(gatherSource),f=JSON.parse(fisherSource),m=d.missions.find(x=>x.id===493),n=d.missions.find(x=>x.id===494);
+    const v=a.fishSequenceModel(m,f),w=a.fishSequenceModel(n,f);
+    eq([v.kind,v.requiredQuantity,v.spot,v.baits[0].item,v.deadline.goldElapsed],['quantity',18,10085,45963,160]);
+    eq([w.kind,w.minimumVariety,w.spot,w.baits[0].item,w.deadline.goldElapsed,w.predecessor],['variety',6,10086,45964,280,493]);
+    eq(a.fishSequenceProgress(m,f,16,81),{gap:2,goldTimeRemaining:1});eq(a.fishSequenceProgress(m,f,18,79),{gap:0,goldTimeRemaining:-1});
+    eq(a.fishSequenceProgress(n,f,w.pool.slice(0,5).map(p=>p.item),230).gap,1);
+    eq(a.fishSequenceProgress(n,f,w.pool.map(p=>p.item),229).goldTimeRemaining,-1);
+    rejects(()=>a.fishSequenceProgress(m,f,-1,80));rejects(()=>a.fishSequenceProgress(n,f,[w.pool[0].item,w.pool[0].item],230));
+    eq(a.fishSequenceModel({...m,objectives:[{...m.objectives[0],raw:{...m.objectives[0].raw,RequiredFishQuantity:17}}]},f),null);
+    eq(a.fishSequenceModel({...n,previousMission:492},f),null);
+  });
+  check('standalone readable software and font license notices',()=>{
+    eq(built.includes('id="cosmic-licenses"'),true);
+    for(const phrase of ['Apache License','TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION','SIL OPEN FONT LICENSE Version 1.1','Copyright 2020 The Fraunces Project Authors','Copyright 2020 Braille Institute of America','Copyright 2017 IBM Corp.','Copyright the Big Shoulders Display Project Authors','Copyright 2020 The Cinzel Project Authors','Distribution rights for extracted game data'])eq(built.includes(phrase),true);
+  });
   return {passed,buildCharacters:built.length};
 }
 if(typeof module!=='undefined')module.exports=run;
