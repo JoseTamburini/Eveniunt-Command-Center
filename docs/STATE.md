@@ -364,8 +364,10 @@ Nothing waiting.
    what does not meet the rules yet (besides the phone height, now fixed): the phone first row was 334 px and is now 258 px at most (limit 273 px, fixed in two passes); the shared header's "Lists" link
    is 32 by 39 px (the Lists mock-up has it too); the empty and setup pages draw no chapter or band (by design); the
    phone Index sheet shows no main action. A Claude review of the finished mock-ups (same family, not independent) was
-   not run. **Next:** the owner approves the mock-ups or asks for changes, and decides the open points; only then does
-   T2b onward start.
+   not run. **Approved by the owner (2026-12-15):** the mock-ups as they stand, with the phone Index sheet's Close as its
+   one main action (job T1n, done). The "Lists" link size in the shared header is to be fixed separately, in its own
+   small pull request after this move (owner, 2026-12-15). **Next:** the build, from T0 and T2b onward of the spec, in
+   its own pull requests, each with tests and checks and the owner's `ship`; nothing in the module is changed yet.
    **One look, step 6: move the Atelier into look B, with A1 to A7 (started 2026-12-06, owner's order; branch
    `claude/gracious-hopper-do20t5`).** First a spec (`docs/atelier-move-spec.md`) with the owner's questions, then
    mock-ups for the owner's approval, then the build, independent review and the Ship Request, as the Lists move did.
