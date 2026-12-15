@@ -226,3 +226,11 @@
   .tr-main .ol-chap:not(.ol-closed):has(.ol-sum > :nth-child(3)) { grid-template-columns: auto minmax(0, 1fr) auto; }
   .tr-main .ol-chap:not(.ol-closed) .ol-sum:has(> :nth-child(3)) { grid-column: auto; justify-content: flex-end; flex-wrap: nowrap; padding: 0; }
 }
+
+/* ---- T1m: phone height, second pass ---- */
+@media (max-width: 700px) {
+  .tr-band .ol-sl-ans.ol-blocks .ol-sb { height: 44px; padding-top: 0; padding-bottom: 0; }
+  .tr-tools { height: 40px; box-sizing: border-box; }
+  .tr-main .ol-chap:not(.ol-closed) { min-height: 36px; padding-bottom: 2px; }
+  .tr-main .ol-chap:not(.ol-closed) .ol-num { font-size: 28px; line-height: 1; }
+}

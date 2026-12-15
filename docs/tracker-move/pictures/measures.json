@@ -80,9 +80,9 @@
   "scrollWidth": 360,
   "headerBottom": 113,
   "bandTop": 0,
-  "bandHeight": 194,
-  "firstRowFromHeader": 286,
-  "rowsInView": 6,
+  "bandHeight": 172,
+  "firstRowFromHeader": 258,
+  "rowsInView": 7,
   "rowMax": 59,
   "openedHeights": [],
   "a2Max": 2,
@@ -139,10 +139,8 @@
     "first": []
    },
    "P3a": {
-    "violations": 1,
-    "first": [
-     "first row starts 286 px under the header (limit 273)"
-    ]
+    "violations": 0,
+    "first": []
    }
   },
   "errors": [],
@@ -341,8 +339,8 @@
   "scrollWidth": 360,
   "headerBottom": 113,
   "bandTop": 0,
-  "bandHeight": 182,
-  "firstRowFromHeader": 230,
+  "bandHeight": 172,
+  "firstRowFromHeader": 218,
   "rowsInView": 4,
   "rowMax": 71,
   "openedHeights": [],
@@ -476,9 +474,9 @@
   "scrollWidth": 360,
   "headerBottom": 113,
   "bandTop": 0,
-  "bandHeight": 194,
-  "firstRowFromHeader": 286,
-  "rowsInView": 6,
+  "bandHeight": 172,
+  "firstRowFromHeader": 258,
+  "rowsInView": 7,
   "rowMax": 59,
   "openedHeights": [],
   "a2Max": 2,
@@ -530,10 +528,8 @@
     "first": []
    },
    "P3a": {
-    "violations": 1,
-    "first": [
-     "first row starts 286 px under the header (limit 273)"
-    ]
+    "violations": 0,
+    "first": []
    }
   },
   "errors": [],
@@ -679,9 +675,9 @@
   "scrollWidth": 360,
   "headerBottom": 113,
   "bandTop": 0,
-  "bandHeight": 181,
-  "firstRowFromHeader": 223,
-  "rowsInView": 7,
+  "bandHeight": 159,
+  "firstRowFromHeader": 197,
+  "rowsInView": 8,
   "rowMax": 48,
   "openedHeights": [],
   "a2Max": 1,
@@ -713,9 +709,9 @@
    "C6": {
     "violations": 5,
     "first": [
-     "div.ol-chap \"ICharacterTamsin Reed\" is 40 px high, needs 44",
-     "div.ol-chap \"IIDutyTamsin Reed\" is 40 px high, needs 44",
-     "div.ol-chap \"IIILogsTamsin Reed\" is 40 px high, needs 44"
+     "div.ol-chap \"ICharacterTamsin Reed\" is 36 px high, needs 44",
+     "div.ol-chap \"IIDutyTamsin Reed\" is 36 px high, needs 44",
+     "div.ol-chap \"IIILogsTamsin Reed\" is 36 px high, needs 44"
     ]
    },
    "C7": {
@@ -898,9 +894,9 @@
   "scrollWidth": 360,
   "headerBottom": 113,
   "bandTop": 0,
-  "bandHeight": 194,
-  "firstRowFromHeader": 286,
-  "rowsInView": 6,
+  "bandHeight": 172,
+  "firstRowFromHeader": 258,
+  "rowsInView": 7,
   "rowMax": 59,
   "openedHeights": [],
   "a2Max": 2,
@@ -957,10 +953,8 @@
     "first": []
    },
    "P3a": {
-    "violations": 1,
-    "first": [
-     "first row starts 286 px under the header (limit 273)"
-    ]
+    "violations": 0,
+    "first": []
    }
   },
   "errors": [],
@@ -1042,8 +1036,8 @@
   "scrollWidth": 360,
   "headerBottom": 113,
   "bandTop": 0,
-  "bandHeight": 169,
-  "firstRowFromHeader": 217,
+  "bandHeight": 159,
+  "firstRowFromHeader": 205,
   "rowsInView": 8,
   "rowMax": 59,
   "openedHeights": [],
@@ -1249,9 +1243,9 @@
   "scrollWidth": 360,
   "headerBottom": 113,
   "bandTop": 0,
-  "bandHeight": 194,
-  "firstRowFromHeader": 286,
-  "rowsInView": 6,
+  "bandHeight": 172,
+  "firstRowFromHeader": 258,
+  "rowsInView": 7,
   "rowMax": 59,
   "openedHeights": [],
   "a2Max": 2,
@@ -1303,10 +1297,8 @@
     "first": []
    },
    "P3a": {
-    "violations": 1,
-    "first": [
-     "first row starts 286 px under the header (limit 273)"
-    ]
+    "violations": 0,
+    "first": []
    }
   },
   "errors": [],
@@ -1406,9 +1398,9 @@
   "scrollWidth": 360,
   "headerBottom": 113,
   "bandTop": 0,
-  "bandHeight": 194,
-  "firstRowFromHeader": 286,
-  "rowsInView": 6,
+  "bandHeight": 172,
+  "firstRowFromHeader": 258,
+  "rowsInView": 7,
   "rowMax": 59,
   "openedHeights": [],
   "a2Max": 2,
@@ -1472,10 +1464,8 @@
     "first": []
    },
    "P3a": {
-    "violations": 1,
-    "first": [
-     "first row starts 286 px under the header (limit 273)"
-    ]
+    "violations": 0,
+    "first": []
    }
   },
   "errors": [],
@@ -1663,9 +1653,9 @@
   "scrollWidth": 360,
   "headerBottom": 113,
   "bandTop": 0,
-  "bandHeight": 194,
-  "firstRowFromHeader": 286,
-  "rowsInView": 6,
+  "bandHeight": 172,
+  "firstRowFromHeader": 258,
+  "rowsInView": 7,
   "rowMax": 59,
   "openedHeights": [],
   "a2Max": 2,
@@ -1729,10 +1719,8 @@
     "first": []
    },
    "P3a": {
-    "violations": 1,
-    "first": [
-     "first row starts 286 px under the header (limit 273)"
-    ]
+    "violations": 0,
+    "first": []
    }
   },
   "errors": [],
@@ -1744,8 +1732,8 @@
   "scrollWidth": 390,
   "headerBottom": 113,
   "bandTop": 0,
-  "bandHeight": 169,
-  "firstRowFromHeader": 261,
+  "bandHeight": 159,
+  "firstRowFromHeader": 245,
   "rowsInView": 8,
   "rowMax": 48,
   "openedHeights": [],
@@ -1895,9 +1883,9 @@
   "scrollWidth": 360,
   "headerBottom": 113,
   "bandTop": 0,
-  "bandHeight": 194,
-  "firstRowFromHeader": 286,
-  "rowsInView": 0,
+  "bandHeight": 172,
+  "firstRowFromHeader": 258,
+  "rowsInView": 1,
   "rowMax": 59,
   "openedHeights": [
    348
@@ -1951,10 +1939,9 @@
     "first": []
    },
    "P3a": {
-    "violations": 2,
+    "violations": 1,
     "first": [
-     "first row starts 286 px under the header (limit 273)",
-     "only 0 rows wholly in view"
+     "only 1 rows wholly in view"
     ]
    }
   },
@@ -2042,9 +2029,9 @@
   "scrollWidth": 360,
   "headerBottom": 113,
   "bandTop": 0,
-  "bandHeight": 194,
-  "firstRowFromHeader": 286,
-  "rowsInView": 6,
+  "bandHeight": 172,
+  "firstRowFromHeader": 258,
+  "rowsInView": 7,
   "rowMax": 59,
   "openedHeights": [],
   "a2Max": 2,
@@ -2101,10 +2088,8 @@
     "first": []
    },
    "P3a": {
-    "violations": 1,
-    "first": [
-     "first row starts 286 px under the header (limit 273)"
-    ]
+    "violations": 0,
+    "first": []
    }
   },
   "errors": [],
@@ -2192,9 +2177,9 @@
   "scrollWidth": 360,
   "headerBottom": 113,
   "bandTop": 0,
-  "bandHeight": 194,
-  "firstRowFromHeader": 286,
-  "rowsInView": 6,
+  "bandHeight": 172,
+  "firstRowFromHeader": 258,
+  "rowsInView": 7,
   "rowMax": 59,
   "openedHeights": [],
   "a2Max": 2,
@@ -2251,10 +2236,8 @@
     "first": []
    },
    "P3a": {
-    "violations": 1,
-    "first": [
-     "first row starts 286 px under the header (limit 273)"
-    ]
+    "violations": 0,
+    "first": []
    }
   },
   "errors": [],
