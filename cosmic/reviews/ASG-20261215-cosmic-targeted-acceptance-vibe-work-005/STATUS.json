@@ -6,11 +6,82 @@
   "development_pr": 25,
   "reviewer": "Vibe Work (GLM 5.3)",
   "work_class": "READ_ONLY",
-  "state": "PENDING",
-  "verdict": null,
+  "state": "COMPLETED",
+  "verdict": "PARTIAL",
   "publication_branch": "cosmic-review/ASG-20261215-cosmic-targeted-acceptance-vibe-work-005",
   "report_path": "cosmic/reviews/ASG-20261215-cosmic-targeted-acceptance-vibe-work-005/REPORT.md",
   "evidence_path": "cosmic/reviews/ASG-20261215-cosmic-targeted-acceptance-vibe-work-005/evidence/",
-  "publication_state": "assignment_package_only",
-  "prior_review_commit": "8dec5b76769ecdeaca5887e2050f9919b2d1486a"
+  "publication_state": "published_and_verified",
+  "prior_review_commit": "8dec5b76769ecdeaca5887e2050f9919b2d1486a",
+  "assignment_package_commit": "2bb38d52d317944135d284638f0f119bf1747f10",
+  "review_completed_at": "2026-12-15T04:24:26Z",
+  "targeted_findings": [
+    {
+      "id": "TF-001",
+      "severity": "Low",
+      "summary": "Assignment 004 check D25 was a false pass caused by a synchronous-finally mock harness; independently reproduced and corrected. Product behavior is correct under a sound harness. 004 coverage reads as 62 genuine + 1 vacuous.",
+      "block": false
+    },
+    {
+      "id": "TF-002",
+      "severity": "Low",
+      "summary": "Assignment 004's all-eleven-jobs coverage claim was overstated (D8 tested CRP/MIN only); closed by independent execution across all eleven jobs on the byte-exact candidate. No product defect found.",
+      "block": false
+    },
+    {
+      "id": "TF-003",
+      "severity": "Info",
+      "summary": "Canceled import is silent by design: after a 'no' answer the status line is not updated. Observation, not a defect.",
+      "block": false
+    },
+    {
+      "id": "TF-004",
+      "severity": "Info",
+      "summary": "Artifact ZIP download and CI job logs require authenticated access; extracted-HTML hash and evidence-ZIP contents remain developer/CI-corroborated, not independently recomputed.",
+      "block": false
+    }
+  ],
+  "independently_executed": {
+    "harness": "evidence/lib-corrected.js (async-safe withGlobals, serial execution, failure forces exit 1; semantics proven by evidence/harness-selftest.js)",
+    "targeted_restore_checks": "12/12 passed (exit 0): D25 false-pass reproduction, genuine canceled restore (1 dialog, no lock request, bytes untouched), genuine accepted restore (2 dialogs, 2 lock requests/grants, bytes = backup, backup active restored, fresh-store readback deep-equal), missing-confirmation and lock-unavailable negative controls, instrumented re-verification of D20-D24, D26, D27",
+    "all_jobs_checks": "5/5 passed (exit 0): per-job field semantics for all eleven jobs (CRP BSM ARM GSM LTW WVR ALC CUL MIN BTN FSH), two-character isolation, persistence/reload, backup restoration with unknown-versus-zero, mount-level UI paths with lock counts",
+    "inputs": "profiles.js and cosmic/data/*.json byte-exact vs candidate git blobs (evidence/verify-inputs.sh); crafting inventory synthetic with true ID partition; cosmic-db.json not transportable through reviewer tools"
+  },
+  "independently_inspected": {
+    "cosmic_ci_run": {
+      "run_id": 49460312309,
+      "job_id": 152255452526,
+      "result": "completed, success; all steps green including build, portable assertions, browser/Wasm acceptance, artifact uploads",
+      "assertions": "61 check() calls verified in byte-exact core.test.js (fail-hard runner); 9 browser/Wasm tests verified in byte-exact runtime.test.js (5 direct + 4 viewport widths 320/360/768/1440)"
+    },
+    "artifacts": {
+      "html_artifact": { "id": 16841554979, "size_bytes": 2150073, "sha256": "c2e634adab9991320c0ecafdcc1d2cd1e539f2cb5242dc3f224c6cbf7092ed28", "bound_head": "e3d70610d99ef66a66cb901c54f2f28a7929d714" },
+      "evidence_artifact": { "id": 16842540416, "size_bytes": 1719, "sha256": "2a742c35fbf219b88bd2c2cbb4734a02b665a8014df32d6c7cf0e6e42fb7f55c", "bound_head": "e3d70610d99ef66a66cb901c54f2f28a7929d714" },
+      "note": "metadata verified via public API; archive bytes not downloadable by reviewer (authentication required)"
+    },
+    "build_input_identity": "all build inputs git-blob-identical between previous and exact candidate; build.js deterministic; byte-identical HTML between candidates is a labeled inference corroborating the developer's claim",
+    "expected_html_sha256_claim": "74a70fcf865b50cd06ceaf4b7da85fe9ba752c24aa14137fb7e89f4264617879 (CI/developer-claimed, not independently recomputed)"
+  },
+  "general_checks_run": {
+    "run_id": 49460318607,
+    "job_id": 152255513838,
+    "final_observation": "in_progress at 2026-12-15T04:24:55Z (last query immediately before publication)",
+    "detail": "checkout, setup-node, tool install, built-copies, unit tests and tuning steps completed success; browser tests running since 04:10:09Z; Command Center checks and evidence steps pending. No conclusion inferred; re-checked immediately before publication.",
+    "publication_time_observation": "in_progress at 2026-12-15T04:24:55Z; browser tests running since 04:10:09Z; no conclusion available at publication time. Per assignment instructions, reported as pending without waiting indefinitely."
+  },
+  "coverage_limitations": [
+    "Artifact ZIPs and CI job logs require authenticated access; no archive bytes or log text obtained.",
+    "cosmic-db.json (2.9 MB) and eveniunt-atelier.html (9.1 MB) not transportable through reviewer tools; local build and full portable suite not executable (ENOENT on pinned Atelier dist).",
+    "Playwright/Chromium not installable offline; browser/Wasm acceptance is CI-only for this reviewer.",
+    "General Checks run 49460318607 pending at last observation before publication.",
+    "Crafting inventory in all-jobs tests is synthetic with the true ID partition; catalog-dependent validation remains covered by 004 real-data suite and CI."
+  ],
+  "prior_findings_reassessment": {
+    "F-001_stale_pr_body": "open (PR #25 body still names 3528bef as current candidate)",
+    "F-002_viewport_keyboard": "code-level fix verified in byte-exact sources; CI ran 9 browser tests successfully; device/AT validation still open",
+    "F-003_F-004_F-005": "unchanged, no action required for release",
+    "F-006_extracted_html_hash": "still open; strengthened by build-input identity inference",
+    "F-007_local_execution": "still open for build/portable/browser suites; corrected-harness execution adds independent byte-exact coverage of restore/dialog/lock and all-job semantics",
+    "F-008_general_checks": "superseded by this review's observation of run 49460318607"
+  }
 }
