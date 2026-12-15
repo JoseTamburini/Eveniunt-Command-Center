@@ -88,6 +88,7 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
     bad(ms.slice(1));bad([...ms,m]);bad([{...m,planet:'auxesia'},...ms.slice(1)]);
     bad([{...m,gold:1},...ms.slice(1)]);bad([{...m,objectives:[]},...ms.slice(1)]);
     bad([{...m,objectives:[{...m.objectives[0],items:[]}]},...ms.slice(1)]);
+    bad([{...m,objectives:[{...m.objectives[0],raw:{...m.objectives[0].raw,BronzeScore:'0'}}]},...ms.slice(1)]);
     bad(ms.map(x=>x.id===496?{...x,craftJob:'BSM'}:x));
     rejects(()=>validate({...gd,source:{commit:'wrong'}}));
   });
@@ -118,6 +119,17 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
     eq(fd.spots.find(s=>s.id===10033).fish,[]);
     eq(fd.spots.find(s=>s.id===10045).fish,[45699,45700,45701]);
   });
+  check('fisher name coverage and exact-ID target spot lookup',()=>{
+    const fd=JSON.parse(B.extract(built,'fisher-data')),v=G.validateFisher(fd,gd,data.missions),by=validate(gd).byId;
+    eq(fd.source.sheets.Item,'7ba78567b60c763375f2f0596119cd5aff149229');
+    eq(Object.keys(fd.names).length,738);
+    eq([fd.names[45699],fd.names[45700],fd.names[45701],fd.names[52235]],['Bluemoon Loach','Lunar Raiamas','Cobalt Eel','Auxesian Cabomba']);
+    eq(G.requiredSpots(by.get(453),v),[{slot:0,item:45701,quantity:2,spots:[10045]}]);
+    eq(G.requiredSpots(by.get(1699),v),[{slot:0,item:52235,quantity:4,spots:[10230]}]);
+    eq(G.requiredSpots(by.get(361),v),[]);
+    const targets=gd.missions.flatMap(m=>G.requiredSpots(m,v));eq(targets.length,32);eq(targets.every(x=>x.spots.length===1),true);
+    const duplicateNames=Object.values(fd.names);eq(new Set(duplicateNames).size<duplicateNames.length,true);
+  });
   check('fisher fails closed on unpinned, malformed or incomplete spot data',()=>{
     const fd=JSON.parse(B.extract(built,'fisher-data'));
     const f=x=>rejects(()=>G.validateFisher(x,gd,data.missions));
@@ -127,6 +139,12 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
     f({...fd,spots:fd.spots.filter(s=>s.placeNameId!==5208)});
     f({...fd,spots:fd.spots.map(s=>s.id===10045?{...s,fish:s.fish.filter(x=>x!==45701)}:s)});
     f({...fd,placeBounds:[[0,1]]});
+    f({...fd,source:{...fd.source,sheets:{...fd.source.sheets,Item:'wrong'}}});
+    const missing={...fd.names};delete missing[45701];f({...fd,names:missing});
+    f({...fd,names:{...fd.names,999999:'extra'}});
+    f({...fd,names:{...fd.names,45699:' '}});
+    f({...fd,names:{...fd.names,45701:'Wrong fish'}});
+    f({...fd,names:{...missing,999999:'replacement'}});
   });
   check('score ladder reports source bronze sums and medal thresholds',()=>{
     const by=validate(gd).byId;
@@ -139,6 +157,12 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
     eq(G.pace(by.get(361)),[{slot:0,quantity:25,perMinute:2.5}]);
     eq(G.pace(by.get(453)),[{slot:0,quantity:2,perMinute:0.07}]);
     eq(G.pace({timeLimitSec:0,objectives:by.get(361).objectives}),[]);
+  });
+  check('per-item pace retains separate quantities in multi-item objectives',()=>{
+    const by=validate(gd).byId,m=by.get(367);
+    eq(G.pace(m),[{slot:0,quantity:25,perMinute:2.5}]);
+    eq(G.itemPace(m),[{slot:0,item:48649,quantity:10,perMinute:1},{slot:0,item:48650,quantity:15,perMinute:1.5}]);
+    eq(G.itemPace({...m,timeLimitSec:0}),[]);
   });
   check('relationships list same-location missions and shared source items',()=>{
     const by=validate(gd).byId;

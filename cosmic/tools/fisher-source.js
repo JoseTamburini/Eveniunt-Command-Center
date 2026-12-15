@@ -1,9 +1,9 @@
 'use strict';
 // Reproduce Fisher-specific data from the English FishingSpot.csv at the exact upstream
-// commit. No network calls. Cosmic fishing spots are identified by PlaceName ID intervals
+// commit, plus Item.csv English display names. No network calls. Cosmic fishing spots are identified by PlaceName ID intervals
 // already cross-checked in the gathering generator; no coordinates are published because the
 // pinned source rows carry placeholder zeros for X, Z, Radius and GatheringLevel.
-const SOURCE={repository:'https://github.com/xivapi/ffxiv-datamining',commit:'44948e4cda5846eab0baa9872122a888fcc4f1b1',sheets:{'FishingSpot':'288b46bf688f3e203a69e3d6470081921db70f6d'}};
+const SOURCE={repository:'https://github.com/xivapi/ffxiv-datamining',commit:'44948e4cda5846eab0baa9872122a888fcc4f1b1',sheets:{'FishingSpot':'288b46bf688f3e203a69e3d6470081921db70f6d','Item':'7ba78567b60c763375f2f0596119cd5aff149229'}};
 const PLACE_BOUNDS=[[5206,5236],[5286,5319],[5408,5431],[5537,5566]];
 function csv(s){
   const rows=[];let row=[],v='',q=false;
@@ -17,7 +17,17 @@ function csv(s){
 }
 function num(v){if(!/^\d+$/.test(v)||!Number.isSafeInteger(Number(v)))throw Error('Invalid source integer '+v);return Number(v);}
 function interval(place){const hit=PLACE_BOUNDS.find(([lo,hi])=>place>=lo&&place<=hi);if(!hit)throw Error('Unmapped fishing place '+place);return hit;}
-function generate(fishingSpot,gather){
+function fishNames(itemCsv,ids,known){
+  const rows=csv(itemCsv),names={};
+  for(const id of [...ids].sort((a,b)=>a-b)){
+    const name=rows.get(String(id))?.Name;
+    if(typeof name!=='string'||!name.trim())throw Error('Missing fish name '+id);
+    if(Object.hasOwn(known,id)&&known[id]!==name)throw Error('Conflicting fish name '+id);
+    names[id]=name;
+  }
+  return names;
+}
+function generate(fishingSpot,gather,itemCsv){
   const t=csv(fishingSpot);
   const fsh=gather.missions.filter(m=>m.job==='FSH');
   const fshPlaces=new Set(fsh.map(m=>m.placeNameId));
@@ -44,22 +54,25 @@ function generate(fishingSpot,gather){
   const placeDiff=[...fshPlaces].filter(p=>!byPlace.has(p));
   if(placeDiff.length||byPlace.size!==fshPlaces.size)throw Error('Fishing spot place coverage changed');
   if(requiredFish.size!==32||matched!==32||missionsWithFish!==29||fsh.length!==157)throw Error('Fisher reconciliation counts changed');
-  return {schema:1,source:SOURCE,placeBounds:PLACE_BOUNDS,
-    note:'Cosmic fishing spots identified by PlaceName ID intervals shared with the gathering generator. Source X, Z, Radius and GatheringLevel are placeholder zeros in the pinned sheet and are not published. Fish item names come from the gathering name set where available; other item IDs remain unnamed. No bait, bite-window, weather or time-of-day claims.',
+  const names=fishNames(itemCsv,seenFish,gather.enrichment.items);
+  return {schema:1,source:SOURCE,placeBounds:PLACE_BOUNDS,names,
+    note:'Cosmic fishing spots identified by PlaceName ID intervals shared with the gathering generator. Source X, Z, Radius and GatheringLevel are placeholder zeros in the pinned sheet and are not published. Fish display names are joined by exact Item ID to the pinned English Item.csv Name field; required fish names must agree with gathering enrichment. No bait, bite-window, weather or time-of-day claims.',
     spots,
     reconciliation:{spots:spots.length,places:byPlace.size,fish:seenFish.size,fshMissions:fsh.length,fshMissionsWithRequiredFish:missionsWithFish,requiredFish:requiredFish.size,requiredMatched:matched}};
 }
-module.exports={generate,SOURCE};
+module.exports={generate,SOURCE,fishNames};
 if(require.main===module){
   const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
-  if(!process.argv[2])throw Error('Usage: node cosmic/tools/fisher-source.js <directory containing pinned FishingSpot.csv>');
+  if(!process.argv[2])throw Error('Usage: node cosmic/tools/fisher-source.js <directory containing pinned FishingSpot.csv and Item.csv>');
   const b=fs.readFileSync(path.join(process.argv[2],'FishingSpot.csv'));
   if(crypto.createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex')!==SOURCE.sheets['FishingSpot'])throw Error('Unpinned FishingSpot');
+  const itemBytes=fs.readFileSync(path.join(process.argv[2],'Item.csv'));
+  if(crypto.createHash('sha1').update('blob '+itemBytes.length+'\0').update(itemBytes).digest('hex')!==SOURCE.sheets.Item)throw Error('Unpinned Item');
   const B=require('../build');
   const gatherBytes=fs.readFileSync(path.join(__dirname,'../data/gathering.json'));
   if(crypto.createHash('sha1').update('blob '+gatherBytes.length+'\0').update(gatherBytes).digest('hex')!==B.GATHER_BLOB)throw Error('Unpinned gathering source');
   const gather=JSON.parse(gatherBytes);
-  const output=JSON.stringify(generate(b.toString('utf8'),gather))+'\n';
+  const output=JSON.stringify(generate(b.toString('utf8'),gather,itemBytes.toString('utf8')))+'\n';
   fs.writeFileSync(path.join(__dirname,'../data/fisher.json'),output);
   console.log('Wrote cosmic/data/fisher.json ('+Buffer.byteLength(output)+' bytes)');
 }

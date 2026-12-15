@@ -11,7 +11,7 @@ function extract(html,id) {
 }
 const MISSION_BLOB = 'a5d7945311e9bb843674d9218fbd9c275f9a4f78';
 const GATHER_BLOB = 'e7db8a2b640d18618720685c74194b370aac7846';
-const FISHER_BLOB = 'e31085b2b98881f572135de9df8a78c6726b00a8';
+const FISHER_BLOB = '8bcd2f3a83ff912302932c005c7aa52e550484f7';
 function build(upstream,template,core,app,missionSource,gatherSource,gatherCode,fisherSource){
   const all=JSON.parse(extract(upstream,'atelier-data'));
   const db=JSON.parse(missionSource);
