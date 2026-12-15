@@ -2658,6 +2658,374 @@ Object.assign(fishDecisionRows,{
 "478":{"identity":["sinus-ardorum","FSH","EX: Assorted Alchemical Materials",5,5209,1800,null,34000,36000,"32",[[0,35,119,"Achieve the target score within the time limit.\nSize of fish will be scored.",6,30000,0,0,[]]]],"spot":10070,"pool":[[45820,"Star Pleco"],[45821,"Lunar Grass Carp"],[45822,"Moonlit Snakehead"],[45823,"Southeastern Pike"],[45824,"Lunarsword Snook"],[45825,"Lamentorum Garpike"]],"supply":[32,310,45958,"Lunar Fruit Worm",999],"uses":0,"duty":[0,0],"times":null,"scoreMode":"sum","steps":["Lamentorum Garpike has the highest reported large size ratings (9350–9760) and the sheet reports Identical Cast is unavailable for it. Lunarsword Snook is an alternative reported high scorer. Use eligible size actions; don't spend GP on an unavailable repeat or extrapolate a guaranteed catch count.","Reported species observations: Star Pleco: 8–15 s ! (ordinary 1250–2770; large 2970–3130) · Lunar Grass Carp: 9–16 s !! (ordinary 1590–3590; large 3700–3920) · Moonlit Snakehead: 16–20 s ! (ordinary 1430–3300; large 3320–3530) · Southeastern Pike: 13.5–16 s !! (ordinary 1990–4330; large 4430–4710) · Lunarsword Snook: 17.5–21 s !! (ordinary 3330–7070; large 7410–7840) · Lamentorum Garpike: 23–28 s !! (ordinary 4190–9210; large 9350–9760). Sheet reports one fish for Double and Triple Hook in every listed row; do not assume a quantity gain.","Community bite observations are in seconds; timing protocol and Chum status are not established. Score observations are not guaranteed bounds, stat requirements or Gold routes."],"sources":["https://ffxiv.consolegameswiki.com/mediawiki/index.php?title=EX:_Assorted_Alchemical_Materials&oldid=1004710","https://docs.google.com/spreadsheets/d/18W9anVuP2UzuLcohtJI2T0oULWr5c11Dyxe1YuUD4OU/edit#gid=853053302&range=A29:R36"]},
 "479":{"identity":["sinus-ardorum","FSH","EX: Aetherial Falls Experiment",5,5214,1800,null,2250,2650,"33",[[0,36,118,"Catch collectables with limited bait and achieve the target score.\nCollectability will be scored.",1,1500,0,0,[]]]],"spot":10071,"pool":[[45831,"Ctenophora Lunaris"],[45832,"Protomyke #721"],[45833,"Argonauta Lunaris"],[45834,"Nadirichthys"],[45835,"Atolla Jellyfish"]],"supply":[33,316,45964,"Cosmic Leech",10],"uses":0,"duty":[0,0],"times":null,"scoreMode":"sum","steps":["Collectable targets are Nadirichthys and Atolla Jellyfish. The latter has higher reported contributions, but both are medium tugs and share the 17-second endpoint. Take eligible collectables and inspect actual score; do not reject bites solely by this cue. Ten bait: Patience II costs 560 GP plus 50 GP per appropriate hookset while active; one activation plus ten hooksets would cost 1060 GP gross if all occurred within its duration. Prize Catch costs 200 GP each, or 2000 GP gross for ten; these are separate budgeting examples, not a guaranteed route. Thaliak's Favor restores 150 GP for three Angler's Art stacks when available.","Reported species observations: Ctenophora Lunaris: 7–12 s ! · Protomyke #721: 7–12 s !! · Argonauta Lunaris: 14–25 s ! · Nadirichthys: 14–17 s !! (ordinary 200; large 400–600) · Atolla Jellyfish: 17–28 s !! (ordinary 500; large 1000–1500). Sheet reports one fish for Double and Triple Hook in every listed row; do not assume a quantity gain.","Community bite observations are in seconds; timing protocol and Chum status are not established. Score observations are not guaranteed bounds, stat requirements or Gold routes."],"sources":["https://ffxiv.consolegameswiki.com/mediawiki/index.php?title=EX:_Aetherial_Falls_Experiment&oldid=1054211","https://docs.google.com/spreadsheets/d/18W9anVuP2UzuLcohtJI2T0oULWr5c11Dyxe1YuUD4OU/edit#gid=1599622355&range=A3:R9"]}
 });
+// I54: bounded species observations; exact single-bait mission records.
+Object.assign(fishDecisionRows,{
+  "460": {
+    "identity": [
+      "sinus-ardorum",
+      "FSH",
+      "Southeast Well Ecological Survey",
+      2,
+      5209,
+      1800,
+      null,
+      3000,
+      4000,
+      "14",
+      [
+        [
+          0,
+          17,
+          116,
+          "Catch the specified number of a variety of fish with limited bait.\nGreater variety will earn a higher score.",
+          9,
+          0,
+          2,
+          0,
+          []
+        ]
+      ]
+    ],
+    "spot": 10052,
+    "pool": [
+      [
+        45723,
+        "Star Pleco"
+      ],
+      [
+        45724,
+        "Pinkmoon Cichlid"
+      ],
+      [
+        45725,
+        "Lunar Sole"
+      ],
+      [
+        45726,
+        "Silver Sturgeon"
+      ]
+    ],
+    "supply": [
+      14,
+      301,
+      45949,
+      "Cosmic Crane Fly",
+      20
+    ],
+    "uses": 0,
+    "duty": [
+      0,
+      0
+    ],
+    "times": null,
+    "variety": true,
+    "steps": [
+      "Twenty bait; two distinct species are required for completion, with displayed Gold 4000. The sheet reports 1000 per distinct species, independently of size; verify actual score rather than assuming this conversion. Use the checklist, avoid repeating a species intentionally, and use Surface Slap only on a confirmed duplicate if unlocked.",
+      "Observed Star Pleco 9–15 s !; Pinkmoon Cichlid 9–16 s !; Lunar Sole 9–16 s !!. The sheet calls the fourth fish White Sturgeon, whereas the pinned item and wiki identify Silver Sturgeon; omit its disputed timing. Do not infer a unique species from the overlapping light bites.",
+      "Community observations only; timing protocol and Chum status are not established. Check live action eligibility, actual yield and displayed score."
+    ],
+    "sources": [
+      "https://ffxiv.consolegameswiki.com/wiki/Southeast_Well_Ecological_Survey",
+      "https://docs.google.com/spreadsheets/d/18W9anVuP2UzuLcohtJI2T0oULWr5c11Dyxe1YuUD4OU/edit#gid=853053302&range=A9:R14"
+    ]
+  },
+  "1341": {
+    "identity": [
+      "oizys",
+      "FSH",
+      "EX: Desert Burrow Environmental Survey",
+      5,
+      5431,
+      1800,
+      null,
+      12000,
+      15000,
+      "1136",
+      [
+        [
+          0,
+          1414,
+          121,
+          "Achieve the target score within the time limit.\nNumber and size of fish will be scored.",
+          1,
+          3000,
+          0,
+          0,
+          []
+        ]
+      ]
+    ],
+    "spot": 10184,
+    "pool": [
+      [
+        50185,
+        "Burrow Shrimp"
+      ],
+      [
+        50186,
+        "Pseudoturtle"
+      ],
+      [
+        50187,
+        "Burrow Clam"
+      ],
+      [
+        50188,
+        "Inverted Bass"
+      ],
+      [
+        50189,
+        "Pseudosnake"
+      ],
+      [
+        50190,
+        "Ruined Relic"
+      ]
+    ],
+    "supply": [
+      1136,
+      1657,
+      50241,
+      "Freshwater Arthrolure",
+      999
+    ],
+    "uses": 1,
+    "duty": [
+      42059,
+      1
+    ],
+    "times": null,
+    "scoreMode": "sum",
+    "steps": [
+      "Ruined Relic is the valuable reported medium-tug target (16–20.5 s; 1250 ordinary, 2500 large). Inverted Bass overlaps (16.5–20 s). Catch a confirmed bass and use Surface Slap if eligible; then prepare Prize Catch and the single Multihook duty action before casting, use Ambitious Lure when available and Triple Hook on the promising medium bite if GP permits. Community route reports six large Relics = 15000, sufficient for Gold if reproduced. Do not assume the yield or target identity; check actual score. Identical Cast reportedly cannot repeat Ruined Relic.",
+      "Other reported bites: Burrow Shrimp 6–10 s !; Pseudoturtle 7.5–12.5 s !!; Burrow Clam 14.5–17.5 s !; Pseudosnake 9.5–11 s !!. The first three score 50 ordinary/100 large, Bass and Pseudosnake 100/200. Reserve the single duty use for a promising cast.",
+      "Community observations only; timing protocol and Chum status are not established. Check live action eligibility, actual yield and displayed score."
+    ],
+    "sources": [
+      "https://ffxiv.consolegameswiki.com/wiki/EX:_Desert_Burrow_Environmental_Survey",
+      "https://docs.google.com/spreadsheets/d/1WumUzytw2Pon9aTAGn20Wtb5h94nM7qg8CIaVHvghc0/edit#gid=174319827&range=A5:M12"
+    ]
+  },
+  "1656": {
+    "identity": [
+      "auxesia",
+      "FSH",
+      "Large Aquatic Specimen Collection",
+      2,
+      5537,
+      1800,
+      null,
+      20800,
+      26000,
+      "1375",
+      [
+        [
+          0,
+          1811,
+          119,
+          "Achieve the target score within the time limit.\nSize of fish will be scored.",
+          6,
+          5200,
+          0,
+          0,
+          []
+        ]
+      ]
+    ],
+    "spot": 10207,
+    "pool": [
+      [
+        52116,
+        "Timberpond Skipper"
+      ],
+      [
+        52117,
+        "Highwood Leaffish"
+      ],
+      [
+        52118,
+        "Stargazy Perch"
+      ],
+      [
+        52119,
+        "Timberpond Muskellunge"
+      ]
+    ],
+    "supply": [
+      1375,
+      1960,
+      52239,
+      "Cosmoworm",
+      999
+    ],
+    "uses": 0,
+    "duty": [
+      0,
+      0
+    ],
+    "times": null,
+    "scoreMode": "sum",
+    "steps": [
+      "Favor larger specimens with unlocked size actions and correct hooksets. Timberpond Muskellunge has the highest observed large ratings (7560–7740), followed by Stargazy Perch (5620–5830); shorter medium bites also contribute. Patience II is only an option if unlocked at your actual mission level.",
+      "Reported observations: Timberpond Skipper 10–14 s !, ordinary 440–640, large 730–770; Highwood Leaffish 10–18 s !!, 1750–2510/3710–3890; Stargazy Perch 12–19 s !!, ordinary 2850/large 5620–5830; Timberpond Muskellunge 27–29 s !!, ordinary 5690/large 7560–7740. Inspect live accumulated score.",
+      "Community observations only; timing protocol and Chum status are not established. Check live action eligibility, actual yield and displayed score."
+    ],
+    "sources": [
+      "https://ffxiv.consolegameswiki.com/wiki/Large_Aquatic_Specimen_Collection",
+      "https://docs.google.com/spreadsheets/d/11SoWf-bPBKDxpFBX1ibQyVE5rVW_PXwItdx9OaPlWmc/edit#gid=887843577&range=A21:M26"
+    ]
+  },
+  "1671": {
+    "identity": [
+      "auxesia",
+      "FSH",
+      "EX: Large Mutant Distribution Survey",
+      5,
+      5542,
+      1800,
+      null,
+      48000,
+      60000,
+      "1390",
+      [
+        [
+          0,
+          1826,
+          119,
+          "Achieve the target score within the time limit.\nSize of fish will be scored.",
+          6,
+          12000,
+          0,
+          0,
+          []
+        ]
+      ]
+    ],
+    "spot": 10222,
+    "pool": [
+      [
+        52191,
+        "Fishform: Alluvimix"
+      ],
+      [
+        52192,
+        "Soaking Betta"
+      ],
+      [
+        52193,
+        "Fishform: Alluvimark"
+      ],
+      [
+        52194,
+        "Indicoresin Trahira"
+      ],
+      [
+        52195,
+        "Turquoise Vine"
+      ]
+    ],
+    "supply": [
+      1390,
+      1966,
+      52245,
+      "Cosmic Honeybee",
+      999
+    ],
+    "uses": 0,
+    "duty": [
+      0,
+      0
+    ],
+    "times": null,
+    "scoreMode": "sum",
+    "steps": [
+      "Available during the reported 04:00–07:59 ET window, subject to development unlock. Both community sources report number and size contribute despite the size-only mission text. Turquoise Vine is the valuable reported target: 12–16 s !!, ordinary 12750–14220, large 20390–21610, Double Hook 3 / Triple Hook 5. Community route suggests Prize Catch then Ambitious Lure; the rare cue is “A fluid shadow flits through the water!” Catch and Slap a confirmed Alluvimark if needed, then attempt a promising medium bite with Double Hook if eligible. Three large Vines at the reported low endpoint would total 61170; this is conditional arithmetic, not a guarantee.",
+      "Other reported observations: Alluvimix 7–10 s ! (1060–1270/1480–1490); Soaking Betta 8–13 s ! (460–540/960); Alluvimark 11–15 s !! (1570–2900/2950–3130); Indicoresin Trahira 20–24 s !! (1700–3030/3820–3910). Do not treat overlapping windows as unique species.",
+      "Community observations only; timing protocol and Chum status are not established. Check live action eligibility, actual yield and displayed score."
+    ],
+    "sources": [
+      "https://ffxiv.consolegameswiki.com/wiki/EX:_Large_Mutant_Distribution_Survey_(Auxesia)",
+      "https://docs.google.com/spreadsheets/d/11SoWf-bPBKDxpFBX1ibQyVE5rVW_PXwItdx9OaPlWmc/edit#gid=2144238074&range=A5:M11"
+    ]
+  },
+  "1674": {
+    "identity": [
+      "auxesia",
+      "FSH",
+      "EX+: Stratostone Shores Environmental Survey",
+      6,
+      5543,
+      540,
+      null,
+      16200,
+      18200,
+      "1393",
+      [
+        [
+          0,
+          1829,
+          121,
+          "Achieve the target score within the time limit.\nNumber and size of fish will be scored.",
+          1,
+          8100,
+          0,
+          0,
+          []
+        ]
+      ]
+    ],
+    "spot": 10225,
+    "pool": [
+      [
+        52208,
+        "Skylit Petal"
+      ],
+      [
+        52209,
+        "Indigo Pulpscale"
+      ],
+      [
+        52210,
+        "Sylvan Core"
+      ],
+      [
+        52211,
+        "Fishform: Aquameter"
+      ],
+      [
+        52212,
+        "Bluebloom"
+      ],
+      [
+        52213,
+        "Crabby Indicolite"
+      ]
+    ],
+    "supply": [
+      1393,
+      1964,
+      52243,
+      "Red Cosmomaggots",
+      999
+    ],
+    "uses": 0,
+    "duty": [
+      41278,
+      0
+    ],
+    "times": null,
+    "scoreMode": "sum",
+    "steps": [
+      "Clouds and development unlock required; nine minutes. Crabby Indicolite is the only reported heavy tug and highest contribution (2000 ordinary/4000 large). Community suggests Stellar Hookset on heavy bites when Triple Hook is unaffordable, or Prize Catch before casting and Triple Hook if GP permits. Verify live duty availability and effect; no finite use count established. Bluebloom also has useful points. Compare actual accumulated score.",
+      "Reported observations: Skylit Petal 13–15 s ! (50/100); Indigo Pulpscale 7–12 s !! (100/200); Sylvan Core 13–16 s !! (150/300); Fishform: Aquameter 25–32 s ! (100/200); Bluebloom 18–20 s !! (1000/2000); Crabby Indicolite 20–28 s !!! (2000/4000). Sheet reports ordinary Double/Triple yields 2/3; check actual yield.",
+      "Community observations only; timing protocol and Chum status are not established. Check live action eligibility, actual yield and displayed score."
+    ],
+    "sources": [
+      "https://ffxiv.consolegameswiki.com/wiki/EX%2B:_Stratostone_Shores_Environmental_Survey",
+      "https://docs.google.com/spreadsheets/d/11SoWf-bPBKDxpFBX1ibQyVE5rVW_PXwItdx9OaPlWmc/edit#gid=1351404642&range=A5:M12"
+    ]
+  }
+});
 function fishMissionDecision(m,fisher){
   const row=fishDecisionRows[m?.id];
   if(!row||!Array.isArray(m.objectives))return null;
@@ -2695,6 +3063,376 @@ Object.assign(fishSequenceRows,{"488":{"identity":["sinus-ardorum","FSH","EX: Co
 Object.assign(fishSequenceRows,{"493":{"identity":["sinus-ardorum","FSH","EX+: Unidentified Aquatic Specimens I",6,5214,240,null,300,800,"47",[[0,50,115,"Catch fish as quickly as possible.\nMore time remaining will earn a higher score.",8,0,0,18,0,0,31,[]]]],"spot":10085,"pool":[[45907,"Ctenophora Lunaris"],[45908,"Protomyke #721"],[45909,"Argonauta Lunaris"],[45910,"Aetherial Sword"],[45911,"Macropinna"],[45912,"Deepmoon Seadragon"]],"baits":[{"supply":47,"info":315,"item":45963,"name":"Cosmic Chimera Worm","count":999}],"kind":"quantity","times":[30,80],"steps":["Eighteen fish are required. Favor quantity over size alone. Community observations identify Deepmoon Seadragon as a useful multihook target; its ferocious tug can be confused with Macropinna, so do not spend GP on an unconfirmed target blindly.","Consider Modest Lure, and reserve GP for Triple Hook when the target can be distinguished from your own observations. Check actual fish count after each hook; no fixed yield or bite-time guarantee. Keep a cordial available if permitted.","This is a time-restricted entry mission. Check availability in game; completing Gold can open the next mission. Confirm the actual completion and follow-up availability."],"sources":["https://ffxiv.consolegameswiki.com/wiki/EX%2B%3A_Unidentified_Aquatic_Specimens_I","https://na.finalfantasyxiv.com/crafting_gathering_guide/fisher/","https://www.youtube.com/watch?v=NOM7EKxpTgQ (Fruity Snacks, description only; not measured)"]},"494":{"identity":["sinus-ardorum","FSH","EX+: Unidentified Aquatic Specimens II",6,5211,510,493,1600,2300,"48",[[0,51,113,"Catch a variety of fish as quickly as possible.\nMore time remaining will earn a higher score.",8,0,6,0,0,0,28,[]]]],"spot":10086,"pool":[[45895,"Lunar Scorpion"],[45896,"Arsenical Proto-hropken"],[45897,"Lunar Oil Eel"],[45898,"Galactic Noise"],[45899,"Onychodictyon"],[45900,"Eolactoria Arsenici"]],"baits":[{"supply":48,"info":316,"item":45964,"name":"Cosmic Leech","count":999}],"kind":"variety","times":[160,230],"steps":["Record each of the six distinct species; duplicates do not fill missing species. Prefer new catches rather than multihooking for quantity.","If a duplicate is caught, consider Surface Slap when available and affordable; it excludes only the last fish, not every recorded species. Use a lure only where you have a live basis to distinguish a missing target.","Watch the live time and species checklist. Confirm mission II is offered after mission I; verify actual completion before attempting mission III."],"sources":["https://ffxiv.consolegameswiki.com/wiki/EX%2B%3A_Unidentified_Aquatic_Specimens_II","https://na.finalfantasyxiv.com/crafting_gathering_guide/fisher/"]}});
 // Mission-specific size and quantity routes.
 Object.assign(fishSequenceRows,{"477":{"identity":["sinus-ardorum","FSH","EX: Large Aquatic Specimens",5,5206,1800,null,10240,10260,"31",[[0,34,117,"Catch large fish with limited bait and achieve the target score.\nLargest fish caught will be scored.",7,7730,0,0,0,0,23,[]]]],"spot":10069,"pool":[[45826,"Astacus Lamentorum"],[45827,"Starcrier"],[45828,"Rainbow Tear"],[45829,"Dark Carp"],[45830,"Goldcheek"]],"baits":[{"supply":31,"info":311,"item":45959,"name":"Lunar Baitbugs","count":15}],"kind":"largest","times":null,"steps":["Goldcheek is a community-reported target. A 33–36 second bite window is reported after a rare Ambitious Lure cue; this is not a locally measured window or guaranteed catch. Chum timing is unverified.","With 15 bait, consider Rest before a bite if the cue is absent; check actual bait consumption. Use Prize Catch before casting or Big-game Fishing when eligible. Largest individual fish, not total quantity, matters."],"sources":["https://ffxiv.consolegameswiki.com/wiki/EX%3A_Large_Aquatic_Specimens","https://na.finalfantasyxiv.com/crafting_gathering_guide/fisher/"]},"480":{"identity":["sinus-ardorum","FSH","EX: Foodstuff Emergency",5,5212,1800,null,15300,15500,"34",[[0,37,115,"Catch fish as quickly as possible.\nMore time remaining will earn a higher score.",8,0,0,18,0,0,29,[]]]],"spot":10072,"pool":[[45836,"Arsenic Axolotl"],[45837,"Sunny Jellyfish"],[45838,"Universal Darkfin"],[45839,"Etheirys Croppie"],[45840,"Moon Mora"]],"baits":[{"supply":34,"info":314,"item":45962,"name":"Stellar Worm","count":999}],"kind":"quantity","times":[1530,1550],"steps":["Count eligible fish, not species. Consider Double or Triple Hook on confirmed multihook targets and check actual GP and yield. Use ordinary Hook when appropriate.","Community reports Moon Dust availability; verify in game. No species-specific yield or weather forecast is established."],"sources":["https://ffxiv.consolegameswiki.com/wiki/EX%3A_Foodstuff_Emergency","https://na.finalfantasyxiv.com/crafting_gathering_guide/fisher/"]},"482":{"identity":["sinus-ardorum","FSH","EX+: Large Aquatic Specimens",6,5210,240,null,8500,8550,"36",[[0,39,120,"Catch large fish and achieve the target score within the time limit.\nLargest fish caught will be scored.",7,4660,0,0,0,0,27,[]]]],"spot":10074,"pool":[[45871,"Moonrock Candy"],[45872,"Lunar Platyfish"],[45873,"Crenicichla Lunaris"],[45874,"Fullmoon Ray"],[45875,"Lunar Yellowfin"],[45876,"Wayeater"]],"baits":[{"supply":36,"info":310,"item":45958,"name":"Lunar Fruit Worm","count":999}],"kind":"largest","times":null,"steps":["Only the best individual fish contributes. Consider Prize Catch before casting or Big-game Fishing when eligible. Compare displayed score rather than spending GP for quantity.","Four minutes and reported Moon Dust restriction make time important. Verify availability. No target species or minimum Gold size verified."],"sources":["https://ffxiv.consolegameswiki.com/wiki/EX%2B%3A_Large_Aquatic_Specimens","https://na.finalfantasyxiv.com/crafting_gathering_guide/fisher/"]},"984":{"identity":["phaenna","FSH","Vitrified Freshwater Fish Observations",3,5288,1800,null,13500,14400,"489",[[0,688,115,"Catch fish as quickly as possible.\nMore time remaining will earn a higher score.",8,0,0,17,0,0,74,[]]]],"spot":10127,"pool":[[47510,"Pearl Shell"],[47511,"Cobalt Bijou"],[47512,"Kintsugi Chip"],[47513,"Opalescent Stingship"]],"baits":[{"supply":489,"info":1095,"item":47688,"name":"Cosmic Tarantula","count":999}],"kind":"quantity","times":[1350,1440],"steps":["Community observations identify Opalescent Stingship as a useful Double Hook target on a ferocious bite. Confirm fish identity and actual yield; no minimum stat or yield guaranteed.","Track eligible catches independently of time. Reserve GP for a confirmed productive multihook; ordinary Hook can suffice when the remaining count is small."],"sources":["https://ffxiv.consolegameswiki.com/wiki/Vitrified_Freshwater_Fish_Observations","https://na.finalfantasyxiv.com/crafting_gathering_guide/fisher/"]},"994":{"identity":["phaenna","FSH","EX+: Large Saltpeter Shore Resources",6,5293,180,null,29500,34500,"499",[[0,698,119,"Achieve the target score within the time limit.\nSize of fish will be scored.",6,23000,0,0,0,0,79,[]]]],"spot":10138,"pool":[[47632,"Untitled Work No. 288"],[47633,"Desertingway"],[47634,"Sandglass Helm"],[47635,"Reluctant Paperweight"],[47636,"Glass Vajrajaw"],[47637,"Saltpeter Rose"]],"baits":[{"supply":499,"info":1104,"item":47697,"name":"Dunefishing Arthrolure","count":999}],"kind":"score","times":null,"steps":["Size contributes to displayed score, rather than only the best individual fish. Consider Prize Catch or Big-game Fishing when eligible. Check score after each catch.","Community reports 04:00–07:59 Eorzean time availability. Verify the three-minute mission is offered. No species score conversion or optimal rotation verified."],"sources":["https://ffxiv.consolegameswiki.com/wiki/EX%2B%3A_Large_Saltpeter_Shore_Resources","https://na.finalfantasyxiv.com/crafting_gathering_guide/fisher/"]}});
+// I54: exact variety and multi-bait routes.
+Object.assign(fishSequenceRows,{
+  "455": {
+    "identity": [
+      "sinus-ardorum",
+      "FSH",
+      "Weeping Pool Ecological Survey",
+      1,
+      5206,
+      1800,
+      null,
+      16600,
+      16800,
+      "9",
+      [
+        [
+          0,
+          12,
+          113,
+          "Catch a variety of fish as quickly as possible.\nMore time remaining will earn a higher score.",
+          8,
+          0,
+          2,
+          0,
+          0,
+          0,
+          23,
+          []
+        ]
+      ]
+    ],
+    "spot": 10047,
+    "pool": [
+      [
+        45705,
+        "Astacus Lamentorum"
+      ],
+      [
+        45706,
+        "Lunar Peacock Bass"
+      ],
+      [
+        45707,
+        "Lunar Hemiodus"
+      ]
+    ],
+    "baits": [
+      {
+        "supply": 9,
+        "info": 300,
+        "item": 45948,
+        "name": "Moon Ball",
+        "count": 999
+      }
+    ],
+    "kind": "variety",
+    "times": [
+      1660,
+      1680
+    ],
+    "steps": [
+      "Two different species within 120 seconds for Gold. Reported bite observations: Astacus Lamentorum 9–14 s !; Lunar Peacock Bass 12–21 s !!; Lunar Hemiodus 14–21 s !. Take the first catch, then seek a different species; the two light-tug windows meet. At level 10, do not rely on locked Surface Slap or lures. Duplicates do not advance variety.",
+      "Community observations only; timing protocol and Chum status are not established. Check live action eligibility, actual yield and displayed score."
+    ],
+    "location": null,
+    "sources": [
+      "https://ffxiv.consolegameswiki.com/wiki/Weeping_Pool_Ecological_Survey",
+      "https://docs.google.com/spreadsheets/d/18W9anVuP2UzuLcohtJI2T0oULWr5c11Dyxe1YuUD4OU/edit#gid=1399559468&range=A8:R12"
+    ]
+  },
+  "466": {
+    "identity": [
+      "sinus-ardorum",
+      "FSH",
+      "Hollow Harbor Ecological Survey",
+      3,
+      5210,
+      1800,
+      null,
+      4000,
+      5000,
+      "20",
+      [
+        [
+          0,
+          23,
+          116,
+          "Catch the specified number of a variety of fish with limited bait.\nGreater variety will earn a higher score.",
+          9,
+          0,
+          3,
+          0,
+          0,
+          0,
+          27,
+          []
+        ]
+      ]
+    ],
+    "spot": 10058,
+    "pool": [
+      [
+        45749,
+        "Moonrock Candy"
+      ],
+      [
+        45750,
+        "Moongill"
+      ],
+      [
+        45751,
+        "Lunar Cabomba"
+      ],
+      [
+        45752,
+        "Opal Eel"
+      ],
+      [
+        45753,
+        "Lunar Pirarucu"
+      ]
+    ],
+    "baits": [
+      {
+        "supply": 20,
+        "info": 306,
+        "item": 45954,
+        "name": "Cosmic Tarantula",
+        "count": 6
+      },
+      {
+        "supply": 20,
+        "info": 307,
+        "item": 45955,
+        "name": "Freshwater Arthrolure",
+        "count": 6
+      }
+    ],
+    "kind": "limited variety",
+    "times": null,
+    "steps": [
+      "Six of each bait; three distinct species for completion and displayed Gold 5000. Reported bait mapping: Tarantula catches Opal Eel (14–25 s !!) and Lunar Pirarucu (17–28 s !!!); Arthrolure catches Moongill (8–13 s !!) and Lunar Cabomba (11–19 s !); Moonrock Candy (6–10 s !) on both. Start with either, switch when its distinct targets are recorded, and preserve the other bait for missing species. Sheet reports 1000 per distinct species, not a guaranteed conversion. Confirm live score; do not multihook duplicates.",
+      "Community observations only; timing protocol and Chum status are not established. Check live action eligibility, actual yield and displayed score."
+    ],
+    "location": null,
+    "sources": [
+      "https://ffxiv.consolegameswiki.com/wiki/Hollow_Harbor_Ecological_Survey",
+      "https://docs.google.com/spreadsheets/d/18W9anVuP2UzuLcohtJI2T0oULWr5c11Dyxe1YuUD4OU/edit#gid=882693868&range=A10:R16"
+    ]
+  },
+  "469": {
+    "identity": [
+      "sinus-ardorum",
+      "FSH",
+      "Westward Ecological Survey",
+      3,
+      5208,
+      1800,
+      null,
+      15500,
+      16100,
+      "23",
+      [
+        [
+          0,
+          26,
+          113,
+          "Catch a variety of fish as quickly as possible.\nMore time remaining will earn a higher score.",
+          8,
+          0,
+          4,
+          0,
+          0,
+          0,
+          25,
+          []
+        ]
+      ]
+    ],
+    "spot": 10061,
+    "pool": [
+      [
+        45764,
+        "Bluemoon Loach"
+      ],
+      [
+        45765,
+        "Leaping Loach"
+      ],
+      [
+        45766,
+        "Lunar Bronze Pleco"
+      ],
+      [
+        45767,
+        "Starry Stingray"
+      ],
+      [
+        45768,
+        "Lunar Lungfish"
+      ]
+    ],
+    "baits": [
+      {
+        "supply": 23,
+        "info": 304,
+        "item": 45952,
+        "name": "Cosmolarva",
+        "count": 999
+      },
+      {
+        "supply": 23,
+        "info": 305,
+        "item": 45953,
+        "name": "Lunar Larva",
+        "count": 999
+      }
+    ],
+    "kind": "variety",
+    "times": [
+      1550,
+      1610
+    ],
+    "steps": [
+      "Four distinct species within 190 seconds for Gold. Reported Cosmolarva targets: Leaping Loach 9–16 s !, Starry Stingray 18–23 s !!; Lunar Larva targets: Lunar Bronze Pleco 9–16 s !, Lunar Lungfish 11–16 s !!. Bluemoon Loach occurs on both (7.5–13 s and 8–13 s !). Switch bait to seek missing targets; use Surface Slap on a confirmed duplicate when available, not multihook for variety.",
+      "Community observations only; timing protocol and Chum status are not established. Check live action eligibility, actual yield and displayed score."
+    ],
+    "location": null,
+    "sources": [
+      "https://ffxiv.consolegameswiki.com/wiki/Westward_Ecological_Survey",
+      "https://docs.google.com/spreadsheets/d/18W9anVuP2UzuLcohtJI2T0oULWr5c11Dyxe1YuUD4OU/edit#gid=902894607&range=A22:R28"
+    ]
+  },
+  "1323": {
+    "identity": [
+      "oizys",
+      "FSH",
+      "Regular Base Resupply",
+      1,
+      5426,
+      1800,
+      null,
+      15900,
+      16200,
+      "1118",
+      [
+        [
+          0,
+          1396,
+          113,
+          "Catch a variety of fish as quickly as possible.\nMore time remaining will earn a higher score.",
+          8,
+          0,
+          2,
+          0,
+          0,
+          0,
+          140,
+          []
+        ]
+      ]
+    ],
+    "spot": 10166,
+    "pool": [
+      [
+        50099,
+        "Inverted Skipper"
+      ],
+      [
+        50100,
+        "Site Sleeper"
+      ],
+      [
+        50101,
+        "Inverse-eye"
+      ]
+    ],
+    "baits": [
+      {
+        "supply": 1118,
+        "info": 1647,
+        "item": 50231,
+        "name": "Cosmobait Ball",
+        "count": 999
+      }
+    ],
+    "kind": "variety",
+    "times": [
+      1590,
+      1620
+    ],
+    "steps": [
+      "Two distinct species in 180 seconds for Gold. Inverted Skipper 7–14 s !; Site Sleeper 15–21 s !!; Inverse-eye 13–20 s !. Take the first catch, then seek a different species. Use ordinary Hook at level 10; do not assume advanced skills are unlocked.",
+      "Community observations only; timing protocol and Chum status are not established. Check live action eligibility, actual yield and displayed score."
+    ],
+    "location": null,
+    "sources": [
+      "https://ffxiv.consolegameswiki.com/wiki/Regular_Base_Resupply_(Oizys)",
+      "https://docs.google.com/spreadsheets/d/1WumUzytw2Pon9aTAGn20Wtb5h94nM7qg8CIaVHvghc0/edit#gid=1101239857&range=A11:M15"
+    ]
+  },
+  "1653": {
+    "identity": [
+      "auxesia",
+      "FSH",
+      "Regular Base Resupply",
+      1,
+      5538,
+      1800,
+      null,
+      15900,
+      16200,
+      "1372",
+      [
+        [
+          0,
+          1808,
+          113,
+          "Catch a variety of fish as quickly as possible.\nMore time remaining will earn a higher score.",
+          8,
+          0,
+          2,
+          0,
+          0,
+          0,
+          178,
+          []
+        ]
+      ]
+    ],
+    "spot": 10204,
+    "pool": [
+      [
+        52105,
+        "Fishform: Modulight"
+      ],
+      [
+        52106,
+        "New Growth Leaffish"
+      ],
+      [
+        52107,
+        "Timberlouse"
+      ]
+    ],
+    "baits": [
+      {
+        "supply": 1372,
+        "info": 1958,
+        "item": 52237,
+        "name": "Cosmobait Ball",
+        "count": 999
+      }
+    ],
+    "kind": "variety",
+    "times": [
+      1590,
+      1620
+    ],
+    "steps": [
+      "Two different species within 180 seconds for Gold. Fishform: Modulight 8–12 s !; New Growth Leaffish 14–20 s !!; Timberlouse 18–21 s !. Catch two distinct species; at level 10, do not depend on Surface Slap unless actually unlocked. No timing guarantee.",
+      "Community observations only; timing protocol and Chum status are not established. Check live action eligibility, actual yield and displayed score."
+    ],
+    "location": null,
+    "sources": [
+      "https://ffxiv.consolegameswiki.com/wiki/Regular_Base_Resupply_(Auxesia)",
+      "https://docs.google.com/spreadsheets/d/11SoWf-bPBKDxpFBX1ibQyVE5rVW_PXwItdx9OaPlWmc/edit#gid=1399451902&range=A11:M15"
+    ]
+  }
+});
 function fishSequenceSignature(m){
   return [m.planet,m.job,m.name,m.levelGroup,m.placeNameId,m.timeLimitSec,m.previousMission,m.silver,m.gold,m.raw?.WKSMissionSupplyItem,m.objectives.map(o=>[o.slot,o.todo,o.textId,o.text,o.raw?.MissionType,o.raw?.BronzeScore,o.raw?.RequiredFishVariety,o.raw?.RequiredFishQuantity,o.raw?.TemporaryAction,o.raw?.TemporaryActionCount,o.raw?.MapMarker,o.items.map(i=>[i.slot,i.info,i.item,i.quantity])])];
 }
@@ -3702,7 +4440,7 @@ function mount(document,g,craft,fisher){
       const sequence=F?fishSequenceModel(m,fisher):null;
       if(sequence){
         const box=text(details,'div','');box.id='fisher-sequence-strategy';
-        text(box,'h4',sequence.kind==='delivery'?'Fisher critical delivery route':[477,480,482,984,994].includes(m.id)?'Fisher mission route':'Fisher sequential / relic route');
+        text(box,'h4',sequence.kind==='delivery'?'Fisher critical delivery route':[455,466,469,477,480,482,984,994,1323,1653].includes(m.id)?'Fisher mission route':'Fisher sequential / relic route');
         text(box,'p','Prepare '+sequence.baits.map(b=>b.count+' × '+b.name+' (item #'+b.item+')').join(' + ')+'. Source spot #'+sequence.spot+'.');
         text(box,'p','Pool: '+sequence.pool.map(p=>p.name).join(', ')+'.');
         if(sequence.targets.length)text(box,'p','Target: '+sequence.targets.map(t=>t.quantity+' × '+t.name).join(' + ')+'.');

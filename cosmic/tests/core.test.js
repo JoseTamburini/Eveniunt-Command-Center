@@ -705,7 +705,7 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
   });
   check('advanced Fisher mission decisions reconcile bait, objective, spot and deadline',()=>{
     const gd=JSON.parse(gatherSource),fd=JSON.parse(fisherSource),by=new Map(gd.missions.map(m=>[m.id,m]));
-    const expected=[[454,10046,45947,999,null,null,0],[456,10048,45948,999,null,null,0],[457,10049,45949,5,null,null,0],[459,10051,45949,999,null,null,0],[461,10053,45950,999,null,null,0],[462,10054,45949,999,null,null,0],[465,10057,45952,999,null,null,0],[471,10063,45956,999,null,null,0],[478,10070,45958,999,null,null,0],[479,10071,45964,10,null,null,0],[966,10109,47681,5,null,null,0],[981,10124,47687,999,null,null,0],[990,10133,47695,999,null,null,0],[1329,10172,50235,12,null,null,0],[1331,10174,50234,999,null,null,0],[1334,10177,50239,15,null,null,0],[1337,10180,50245,999,null,null,0],[1659,10210,52241,12,null,null,0],[1661,10212,52240,999,null,null,0],[1664,10215,52246,20,null,null,0],[1667,10218,52244,999,null,null,0],[1668,10219,52244,10,null,null,0],[473,10065,45958,10,null,null,0],[991,10134,47693,15,null,null,0],[1339,10182,50241,10,null,null,0],[1342,10185,50244,999,null,null,0],[452,10044,45947,5,null,null,0],[969,10112,47682,999,150,null,0],[972,10115,47683,999,260,null,0],[1326,10169,50233,999,null,null,0],[1340,10183,50248,999,null,null,0],[974,10117,47684,20,null,null,0],[1325,10168,50233,20,null,null,0],[1655,10206,52239,20,null,null,0],[1670,10221,52245,10,null,null,0],[1333,10176,50240,999,290,null,1],[1663,10214,52244,999,510,null,1],[1665,10216,52246,999,300,22,3],[1673,10224,52243,999,165,26,2],[1330,10173,50238,999,null,null,0],[1660,10211,52242,999,null,null,0],[1654,10205,52238,5,null,null,0],[1344,10187,50244,10,null,null,0],[1343,10186,50249,999,null,null,0],[451,10043,45947,999,110,5,0],[458,10050,45949,999,260,null,0],[470,10062,45955,999,250,13,0],[474,10066,45958,999,315,18,0],[965,10108,47681,999,120,5,0],[988,10131,47692,999,290,15,0],[1320,10163,50230,999,100,5,0],[1332,10175,50237,999,230,12,3],[1335,10178,50243,999,300,22,3],[1345,10188,50243,999,240,48,3],[1650,10201,52236,999,100,5,0],[1662,10213,52241,999,230,12,3]];
+    const expected=[[454,10046,45947,999,null,null,0],[456,10048,45948,999,null,null,0],[457,10049,45949,5,null,null,0],[459,10051,45949,999,null,null,0],[461,10053,45950,999,null,null,0],[462,10054,45949,999,null,null,0],[465,10057,45952,999,null,null,0],[471,10063,45956,999,null,null,0],[478,10070,45958,999,null,null,0],[479,10071,45964,10,null,null,0],[966,10109,47681,5,null,null,0],[981,10124,47687,999,null,null,0],[990,10133,47695,999,null,null,0],[1329,10172,50235,12,null,null,0],[1331,10174,50234,999,null,null,0],[1334,10177,50239,15,null,null,0],[1337,10180,50245,999,null,null,0],[1659,10210,52241,12,null,null,0],[1661,10212,52240,999,null,null,0],[1664,10215,52246,20,null,null,0],[1667,10218,52244,999,null,null,0],[1668,10219,52244,10,null,null,0],[473,10065,45958,10,null,null,0],[991,10134,47693,15,null,null,0],[1339,10182,50241,10,null,null,0],[1342,10185,50244,999,null,null,0],[452,10044,45947,5,null,null,0],[969,10112,47682,999,150,null,0],[972,10115,47683,999,260,null,0],[1326,10169,50233,999,null,null,0],[1340,10183,50248,999,null,null,0],[974,10117,47684,20,null,null,0],[1325,10168,50233,20,null,null,0],[1655,10206,52239,20,null,null,0],[1670,10221,52245,10,null,null,0],[1333,10176,50240,999,290,null,1],[1663,10214,52244,999,510,null,1],[1665,10216,52246,999,300,22,3],[1673,10224,52243,999,165,26,2],[1330,10173,50238,999,null,null,0],[1660,10211,52242,999,null,null,0],[1654,10205,52238,5,null,null,0],[1344,10187,50244,10,null,null,0],[1343,10186,50249,999,null,null,0],[451,10043,45947,999,110,5,0],[458,10050,45949,999,260,null,0],[470,10062,45955,999,250,13,0],[474,10066,45958,999,315,18,0],[965,10108,47681,999,120,5,0],[988,10131,47692,999,290,15,0],[1320,10163,50230,999,100,5,0],[1332,10175,50237,999,230,12,3],[1335,10178,50243,999,300,22,3],[1345,10188,50243,999,240,48,3],[1650,10201,52236,999,100,5,0],[1662,10213,52241,999,230,12,3],[460,10052,45949,20,null,null,0],[1341,10184,50241,999,null,null,1],[1656,10207,52239,999,null,null,0],[1671,10222,52245,999,null,null,0],[1674,10225,52243,999,null,null,0]];
     for(const [id,spot,bait,count,elapsed,quantity,uses] of expected){
       const m=by.get(id),v=G.fishMissionDecision(m,fd);
       eq([v.spot,v.bait.item,v.bait.count,v.deadline?.goldElapsed??null,v.quantity,v.multihookUses],[spot,bait,count,elapsed,quantity,uses]);
@@ -763,7 +763,7 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
       else eq(G.fishSequenceProgress(m,fd,0,m.timeLimitSec).gap,kind==='specified'?m.objectives[0].items[0].quantity:m.gold);
       rejects(()=>G.fishSequenceProgress(m,fd,kind==='variety'?[]:0,m.timeLimitSec+1));
     }
-    eq(gd.missions.filter(m=>G.fishSequenceModel(m,fd)).map(m=>m.id).sort((a,b)=>a-b),[...expected.map(x=>x[0]),477,480,482,488,489,490,491,492,493,494,984,994,996,998].sort((a,b)=>a-b));
+    eq(gd.missions.filter(m=>G.fishSequenceModel(m,fd)).map(m=>m.id).sort((a,b)=>a-b),[...expected.map(x=>x[0]),455,466,469,1323,1653,477,480,482,488,489,490,491,492,493,494,984,994,996,998].sort((a,b)=>a-b));
     eq(G.fishSequenceModel(by.get(1003),fd),null);
   });
 
@@ -990,6 +990,30 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
     eq(p(m,3000,4,4000).projectedGap,0);eq(p(n,1200,3,1500).projected,2700);eq(p(n,1200,0,1500).projected,null);
     eq(p(n,1200,0,1500).projectedGap,null);rejects(()=>p(m,0,6,1));rejects(()=>p(m,'',1,1));rejects(()=>p(m,0,-1,1));rejects(()=>p(n,Number.MAX_SAFE_INTEGER,1,1));rejects(()=>p(by.get(966),0,1,1));
     eq(A.fishMissionDecision(by.get(462),fd).steps[1].includes('20 or 200'),false);eq(A.fishMissionDecision(by.get(462),fd).steps[1].includes('30 or 300'),false);
+  });
+
+  check('I54 remaining Oizys and Auxesia and Sinus variety decisions',()=>{
+    const gd=JSON.parse(gatherSource),fd=JSON.parse(fisherSource),by=new Map(gd.missions.map(m=>[m.id,m])),M={exports:{}};new Function('module',gatherCode)(M);const A=M.exports;
+    for(const id of [460,1341,1656,1671,1674]){const m=by.get(id),v=A.fishMissionDecision(m,fd);eq(v.sources[1].includes('docs.google.com'),true);eq(A.fishMissionDecision({...m,gold:m.gold+1},fd),null);const o=m.objectives[0];eq(A.fishMissionDecision({...m,objectives:[{...o,raw:{...o.raw,TemporaryActionCount:o.raw.TemporaryActionCount+1}}]},fd),null);}
+    for(const id of [455,466,469,1323,1653]){const m=by.get(id),v=A.fishSequenceModel(m,fd);eq(v.sources[1].includes('docs.google.com'),true);eq(A.fishSequenceModel({...m,gold:m.gold+1},fd),null);}
+    eq(A.fishSequenceModel(by.get(455),fd).deadline.goldElapsed,120);
+    eq(A.fishSequenceModel(by.get(469),fd).deadline.goldElapsed,190);
+    eq(A.fishSequenceModel(by.get(466),fd).baits.map(b=>b.count),[6,6]);
+    eq(A.fishSequenceModel(by.get(1323),fd).minimumVariety,2);
+    eq(A.fishSequenceProgress(by.get(455),fd,[45705],1679).goldTimeRemaining,-1);
+    const multi=A.fishSequenceProgress(by.get(466),fd,{caught:[45749,45752],bait:[3,5],score:2000},1500);
+    eq([multi.gap,multi.goldGap,multi.bait,multi.missing.length],[1,3000,[3,5],3]);
+    rejects(()=>A.fishSequenceProgress(by.get(466),fd,{caught:[45749],bait:[7,5],score:1000},1500));
+    rejects(()=>A.fishSequenceProgress(by.get(466),fd,{caught:[45749,45749],bait:[3,5],score:1000},1500));
+    eq(A.fishMissionDecision(by.get(1341),fd).multihookUses,1);
+    eq(A.fishObservedCatchPlan(by.get(1341),fd,0,1,15000).projectedGap,0);
+    eq(A.fishObservedCatchPlan(by.get(1671),fd,0,1,61170).projectedGap,0);
+    eq(A.fishObservedCatchPlan(by.get(1674),fd,10000,0,12000).projected,null);
+    const v=A.fishLimitedVarietyPlan(by.get(460),fd,[45723],19,1000);
+    eq([v.minimumGap,v.goldGap,v.missing.length],[1,3000,3]);
+    rejects(()=>A.fishLimitedVarietyPlan(by.get(460),fd,[45723,45723],18,1000));
+    rejects(()=>A.fishLimitedVarietyPlan(by.get(460),fd,[45723],21,1000));
+    eq(A.fishMissionDecision(by.get(464),fd),null);eq(A.fishMissionDecision(by.get(993),fd),null);
   });
   return {passed,buildCharacters:built.length};
 }

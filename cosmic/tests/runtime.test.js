@@ -803,6 +803,16 @@ test('advanced Fisher decisions show exact bait, quantity and scoring without le
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=360));
     }
     for(const [id,needle] of [[454,"Lunar Catfish"],[456,"Hopping Fish"],[457,"Nightscale"],[459,"Lunar Aetherlouse"],[461,"Yellowcheek"],[462,"Blue-peppered Platy"],[465,"Lunar Coelacanth"],[471,"Atopodentatus"],[478,"Lamentorum Garpike"],[479,"Atolla Jellyfish"]]){await page.fill('#gather-query','mission #'+id);assert.ok((await route.textContent()).includes(needle));}
+    for(const [id,needle] of [[460,'Silver Sturgeon'],[1341,'Ruined Relic'],[1656,'Timberpond Muskellunge'],[1671,'Turquoise Vine'],[1674,'Crabby Indicolite']]){await page.fill('#gather-query','mission #'+id);assert.ok((await route.textContent()).includes(needle));}
+    const seq=page.locator('#fisher-sequence-strategy');
+    for(const [id,needle] of [[455,'Lunar Hemiodus'],[466,'Lunar Pirarucu'],[469,'Lunar Lungfish'],[1323,'Inverse-eye'],[1653,'Timberlouse']]){await page.fill('#gather-query','mission #'+id);assert.ok((await seq.textContent()).includes(needle));assert.match(await seq.textContent(),/Fisher mission route/);}
+    await page.fill('#gather-query','mission #466');
+    await seq.getByLabel('Moonrock Candy (item 45749)',{exact:true}).check();
+    await seq.getByLabel('Remaining Cosmic Tarantula').fill('5');
+    await seq.getByLabel('Remaining Freshwater Arthrolure').fill('6');
+    await seq.getByLabel('Sequential displayed score').fill('1000');
+    assert.match(await seq.textContent(),/Minimum variety gap: 2. Displayed Gold score gap: 4000/);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=360));
     await page.fill('#gather-query','mission #457');
     const planner=page.locator('#fisher-observed-catch-plan');
     await planner.getByLabel('Current displayed score',{exact:true}).fill('3000');
