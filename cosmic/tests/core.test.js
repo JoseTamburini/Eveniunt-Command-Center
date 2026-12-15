@@ -243,6 +243,31 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
     eq(G.observedReductionPlan(m,1250,25),{gap:350,quantityGap:0,scoreItems:7,additional:7});
     eq(G.observedReductionModel({...m,objectives:[{...m.objectives[0],items:[{...m.objectives[0].items[0],info:1169}]}]}),null);
   });
+  check('mission progress models cover exact Oizys and Auxesia identities only',()=>{
+    const by=validate(gd).byId;
+    eq(gd.missions.filter(x=>G.missionProgressModel(x)).map(x=>x.id).sort((a,b)=>a-b),[1280,1282,1322,1324,1325,1327,1610,1612,1652,1654,1655,1657]);
+    for(const [id,rev] of [[1280,1196800],[1282,1196801],[1322,1196777],[1324,1196779],[1325,1196782],[1327,1196781],[1610,1334757],[1612,1334759],[1652,1334250],[1654,1334251],[1655,1334255],[1657,1334256]]){
+      const m=by.get(id);eq(G.missionProgressModel(m).revision,rev);
+      for(const x of [{...m,placeNameId:0},{...m,timeLimitSec:1},{...m,job:'BTN'},{...m,gold:1},{...m,objectives:[{...m.objectives[0],todo:999}]}])eq(G.missionProgressModel(x),null);
+    }
+    eq(G.missionProgressModel(by.get(1329)),null);eq(G.missionProgressModel(by.get(951)),null);
+    const m=by.get(1282);eq(G.missionProgressModel({...m,objectives:[{...m.objectives[0],items:[{...m.objectives[0].items[0],item:52062}]}]}),null);
+    const f=by.get(1325);eq(G.missionProgressModel({...f,objectives:[{...f.objectives[0],raw:{...f.objectives[0].raw,RequiredFishVariety:3}}]}),null);
+  });
+  check('manual progress arithmetic distinguishes additive, largest, variety and reduction',()=>{
+    const by=validate(gd).byId,p=(id,...args)=>G.missionProgressPlan(by.get(id),...args);
+    eq(p(1322,1000,120,{batchPoints:200}),{gap:500,seconds:120,bait:null,varietyGap:null,quantityGap:null,batches:3,pointsPerMinute:250,outputsPerMinute:null});
+    eq(p(1657,1000,60,{batchPoints:300}).batches,6);
+    eq(p(1610,1369,7,{}).pointsPerMinute,8.58);
+    eq(p(1280,1370,0,{}).pointsPerMinute,null);
+    eq(p(1324,2000,60,{bait:2}),{gap:1690,seconds:60,bait:2,varietyGap:null,quantityGap:null,batches:null,pointsPerMinute:null,outputsPerMinute:null});
+    eq(p(1655,3000,120,{bait:5,variety:1}).varietyGap,1);
+    eq(p(1325,4000,0,{bait:0,variety:2}).varietyGap,0);
+    eq(p(1282,1500,60,{outputs:20}),{gap:100,seconds:60,bait:null,varietyGap:null,quantityGap:5,batches:null,pointsPerMinute:100,outputsPerMinute:5});
+    eq(p(1612,1600,30,{outputs:20}).quantityGap,5);
+    eq(p(1612,1500,0,{outputs:30}).outputsPerMinute,null);
+    for(const [id,score,secs,extra] of [[1324,0,1,{bait:6}],[1324,0,1,{bait:1,batchPoints:100}],[1325,0,1,{bait:21,variety:0}],[1325,0,1,{bait:1}],[1325,0,1,{bait:1,variety:-1}],[1282,0,601,{outputs:0}],[1282,0,1,{outputs:0,batchPoints:50}],[1322,0,1,{batchPoints:0}],[1322,0,1,{bait:1}],[1322,0,1,{unknown:1}],[1322,'',1,{}],[1322,0,'',{}],[1322,0,1801,{}],[1322,0,1.5,{}],[1322,0,1,null],[361,0,1,{}]])rejects(()=>p(id,score,secs,extra));
+  });
   check('relationships list same-location missions and shared source items',()=>{
     const by=validate(gd).byId;
     const r=G.relations(by.get(361),gd.missions);
