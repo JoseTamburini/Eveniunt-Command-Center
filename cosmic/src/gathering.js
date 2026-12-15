@@ -165,6 +165,60 @@ function missionProgressPlan(m,score,seconds,extra){
     pointsPerMinute:seconds===0||(!model.additiveScenario&&model.requiredOutput===null)?null:Math.ceil(gap*6000/seconds)/100,
     outputsPerMinute:seconds===0||quantityGap===null?null:Math.ceil(quantityGap*6000/seconds)/100};
 }
+// Community observations: exact mission and exact named source spot pool.
+// Separate from the manual planners, which remain available for live score tracking.
+const fishScoreRows={
+  483:{identity:['sinus-ardorum','FSH','Aquatic Inspection I',4,40,0,5000,6000],place:5211,spot:10075,kind:'fish variety limited bait',
+    fish:[[45804,'Lunar Scorpion','either','!'],[45805,'Moonwhip','either','!'],[45806,'Lunar Anemone','Cosmic Leech','!'],[45807,'Culter Arsenici','Stellar Worm','!'],[45808,'Lamentorum Regotoise','Stellar Worm','!!'],[45809,'Polypus Sulfuris','Cosmic Leech','!!!']],
+    evidence:'Fisherman’s Horizon, Sinus Ardorum, Palus Arsenici B38:F45; Final Fantasy XIV Online Wiki revision 1004716',mode:'variety'},
+  1322:{identity:progressRows[1322],place:5425,spot:10165,kind:'fish quantity and size',
+    fish:[[50096,'Voyaging Loach',50,100,'!'],[50097,'Inverted Trout',150,300,'!!'],[50098,'Oizytrout',300,600,'!!']],
+    evidence:'Fisherman’s Horizon, Oizys, Foregone Oasis B11:M15',mode:'quantity'},
+  1652:{identity:progressRows[1652],place:5537,spot:10203,kind:'fish quantity and size',
+    fish:[[52102,'Timberpond Skipper',50,100,'!'],[52103,'Highwood Leaffish',150,300,'!!'],[52104,'Pioneering Pondfish',300,600,'!!']],
+    evidence:'Fisherman’s Horizon, Auxesia, Timberpond B10:M14',mode:'quantity'},
+  1324:{identity:progressRows[1324],place:5425,spot:10167,kind:'largest fish limited bait',
+    fish:[[50102,'Voyaging Loach'],[50103,'Inverted Trout'],[50104,'Oizys Catfish'],[50105,'Foregone Sturgeon']],
+    evidence:'Fisherman’s Horizon, Oizys, Foregone Oasis B17:M22',mode:'largest'}
+};
+function fishScoreModel(m,fisher){
+  const row=fishScoreRows[m?.id];
+  if(!row||!matchesObservation(m,row.identity,row.kind,1800)||m.placeNameId!==row.place||m.craftJob!==null)return null;
+  const o=m.objectives[0];
+  if(o.items.length!==0||o.raw.RequiredFishQuantity!==0||o.raw.RequiredFishVariety!==(row.mode==='variety'?4:0))return null;
+  if(fisher?.source?.commit!==sourceCommit||fisher.source.sheets?.FishingSpot!==fisherSheet||fisher.source.sheets?.Item!==itemSheet||!Array.isArray(fisher.spots))return null;
+  const spots=fisher.spots.filter(s=>s.id===row.spot);
+  if(spots.length!==1||spots[0].placeNameId!==row.place||JSON.stringify(spots[0].fish)!==JSON.stringify(row.fish.map(f=>f[0]))||row.fish.some(f=>fisher.names?.[f[0]]!==f[1]))return null;
+  return {mode:row.mode,fish:row.fish.map(f=>f.slice()),spot:row.spot,evidence:row.evidence};
+}
+function fishQuantityPlan(m,fisher,score,item,large){
+  const model=fishScoreModel(m,fisher);
+  if(model?.mode!=='quantity'||typeof large!=='boolean')throw Error('No matching quantity scenario');
+  score=observedWhole(score);item=observedWhole(item);
+  const fish=model.fish.find(f=>f[0]===item);if(!fish)throw Error('Unknown exact fish');
+  const points=fish[large?3:2],gap=Math.max(0,m.gold-score);
+  return {gap,points,additional:Math.ceil(gap/points)};
+}
+function fishVarietyPlan(m,fisher,caught,worm,leech){
+  const model=fishScoreModel(m,fisher);
+  if(model?.mode!=='variety'||!Array.isArray(caught))throw Error('No matching variety scenario');
+  worm=observedWhole(worm,10);leech=observedWhole(leech,10);
+  const ids=caught.map(v=>observedWhole(v)),seen=new Set(ids);
+  if(seen.size!==ids.length||ids.some(id=>!model.fish.some(f=>f[0]===id)))throw Error('Unknown or repeated exact fish');
+  const missing=model.fish.filter(f=>!seen.has(f[0]));
+  const noListedBait=missing.filter(f=>f[2]==='either'?worm===0&&leech===0:f[2]==='Stellar Worm'?worm===0:leech===0).map(f=>f[0]);
+  const points=1000*seen.size;
+  return {points,gap:Math.max(0,m.gold-points),requiredVarietyGap:Math.max(0,4-seen.size),missing:missing.map(f=>f[0]),noListedBait};
+}
+function fishLargestPlan(m,fisher,size){
+  if(fishScoreModel(m,fisher)?.mode!=='largest')throw Error('No matching largest-fish scenario');
+  // Parse decimal ilms exactly; avoid floating point rounding around 36.90.
+  if(typeof size!=='string'||!/^\d{1,4}(?:\.\d{1,2})?$/.test(size)||size.trim()!==size)throw Error('Enter size in ilms to two decimals');
+  const [whole,fraction='']=size.split('.');
+  const points=Number(whole)*100+Number(fraction.padEnd(2,'0'));
+  return {points,gap:Math.max(0,m.gold-points),targetIlms:(m.gold/100).toFixed(2)};
+}
+
 // Conditional level-100 arithmetic; no stacking, regen, extra attempts, probability,
 // boon, unlocks, already-active buffs or mission score conversion.
 function yieldPlans(gp,attempts,bonus){
@@ -372,6 +426,36 @@ function mount(document,g,craft,fisher){
       for(const e of [score,seconds,...Object.values(fields)])e.addEventListener('input',calc);
       text(box,'small','Community evidence: Final Fantasy XIV Online Wiki, '+m.name+', revision '+model.revision+'. Player-entered score scenarios are not measured by this project.');
     }
+    function fishScoreCalculator(parent,m,model){
+      const box=text(parent,'div','');text(box,'h4','Fisher mission-specific numerical planning (community observations)');
+      text(box,'p','Exact source fish pool #'+model.spot+'. Reported values are not project gameplay measurements. Compare with live mission chat; no catch-rate, time or medal guarantee.');
+      const input=(label,max)=>{const l=text(box,'label',label),e=document.createElement('input');e.type='number';e.min=0;e.max=max;e.step='1';l.append(e);return e;};
+      const out=text(box,'p','Enter values to compare reported scoring.');out.setAttribute('role','status');
+      if(model.mode==='quantity'){
+        text(box,'p','Reported average-size / large-size points per individual fish: '+model.fish.map(f=>f[1]+' (item '+f[0]+'): '+f[2]+' / '+f[3]+' ('+f[4]+')').join('; ')+'. The source labels the first column average points; this is a conditional calculation at the listed value, not a guarantee for every ordinary catch.');
+        text(box,'p','Reported bait: Cosmobait Ball. Consider Patience or Patience II and the appropriate hookset when unlocked; compare actual score after catches. Count individual fish, not casts.');
+        const score=input('Fisher current displayed score',Number.MAX_SAFE_INTEGER),l=text(box,'label','Fisher target fish'),s=document.createElement('select');l.append(s);
+        for(const f of model.fish)add(s,f[0],f[1]+' (item '+f[0]+')');
+        const ll=text(box,'label','Compare large-sized fish'),large=document.createElement('input');large.type='checkbox';ll.append(large);
+        const calc=()=>{try{const v=fishQuantityPlan(m,fisher,score.value,s.value,large.checked);out.textContent='Remaining score: '+v.gap+'. Reported points per fish: '+v.points+'. Conditional additional individual fish: '+v.additional+'. Not a medal prediction.';}catch{out.textContent='Enter a valid whole score.';}};
+        score.addEventListener('input',calc);s.addEventListener('change',calc);large.addEventListener('change',calc);
+      }else if(model.mode==='variety'){
+        text(box,'p','Community reports 1,000 points for each new species and no extra variety points for repeats. Initial supply: 10 Stellar Worm and 10 Cosmic Leech. Mark only fish already caught in this mission.');
+        const selected=[];
+        for(const f of model.fish){const l=text(box,'label',f[1]+' (item '+f[0]+') · '+f[2]+' · '+f[3]),e=document.createElement('input');e.type='checkbox';l.append(e);selected.push([f[0],e]);}
+        const worm=input('Stellar Worm remaining',10),leech=input('Cosmic Leech remaining',10);worm.value='10';leech.value='10';
+        const calc=()=>{try{const v=fishVarietyPlan(m,fisher,selected.filter(([,e])=>e.checked).map(([id])=>id),worm.value,leech.value);
+          const names=ids=>ids.map(id=>model.fish.find(f=>f[0]===id)[1]).join(', ');
+          out.textContent='Reported distinct-species score: '+v.points+'. Remaining score: '+v.gap+'. Additional types for required variety: '+v.requiredVarietyGap+'. Missing types: '+(names(v.missing)||'none')+'. Missing types with no listed bait remaining: '+(names(v.noListedBait)||'none')+'. Bait counts are manual; no catch guarantee.';
+        }catch{out.textContent='Enter actual whole bait counts from 0 to 10.';}};
+        for(const [,e] of selected)e.addEventListener('change',calc);for(const e of [worm,leech])e.addEventListener('input',calc);calc();
+      }else{
+        text(box,'p','Community reports largest-fish score = size in ilms × 100, for this mission only. The source Gold threshold corresponds to '+(m.gold/100).toFixed(2)+' ilms under that formula. The five-bait supply and actual score remain in the manual planner. Do not add scores across fish.');
+        const l=text(box,'label','Largest observed fish size (ilms)'),e=document.createElement('input');e.type='number';e.min=0;e.max=9999.99;e.step='0.01';l.append(e);
+        e.addEventListener('input',()=>{try{const v=fishLargestPlan(m,fisher,e.value);out.textContent='Reported formula score: '+v.points+'. Remaining score: '+v.gap+'. Conditional target size: '+v.targetIlms+' ilms. Compare with live score.';}catch{out.textContent='Enter a nonnegative size with up to two decimal places.';}});
+      }
+      text(box,'small',model.evidence+'; retrieved 2026-12-14. Exact item IDs from pinned FishingSpot and Item sheets.');
+    }
     function show(){
       details.replaceChildren();const m=byId.get(Number(select.value));if(!m)return;
       text(details,'h3',m.name+' · Mission #'+m.id);
@@ -389,6 +473,7 @@ function mount(document,g,craft,fisher){
       if(collect)otherScoreCalculator(details,m,collect,false);
       if(reduction)otherScoreCalculator(details,m,reduction,true);
       const progress=missionProgressModel(m);if(progress)progressCalculator(details,m,progress);
+      const fishModel=F?fishScoreModel(m,fisher):null;if(fishModel)fishScoreCalculator(details,m,fishModel);
       for(const p of pace(m))text(details,'p','Required pace (source arithmetic): '+p.quantity+' items ≈ '+p.perMinute+' per minute across the '+m.timeLimitSec+'-second source time limit. Even pacing assumed; not a tested route. Objective '+(p.slot+1)+'.');
       for(const p of itemPace(m).filter(p=>m.objectives.find(o=>o.slot===p.slot).items.length>1))text(details,'p','Objective '+(p.slot+1)+' item pace: '+g.enrichment.items[p.item]+' · '+p.quantity+' items ≈ '+p.perMinute+' per minute over the full mission limit. Not an independently timed phase.');
       const rel=relations(m,rows);
@@ -400,7 +485,7 @@ function mount(document,g,craft,fisher){
       if(m.job==='FSH'&&F){
         const spots=F.byPlace.get(m.placeNameId)||[],pool=F.pool.get(m.placeNameId)||new Set();
         const named=[...pool].filter(i=>Object.hasOwn(fisher.names,i));
-        text(details,'p','Source fishing spots at this location: '+(spots.length||'none')+' spot'+(spots.length===1?'':'s')+' ('+(spots.length?'IDs '+spots.map(s=>'#'+s.id).join(', ')+'.':'')+') Fish pool: '+pool.size+' distinct source item IDs, '+named.length+' named in the pinned Item sheet. Identical display names can have different item IDs. Availability conditions, bait and bite windows are unknown.');
+        text(details,'p','Source fishing spots at this location: '+(spots.length||'none')+' spot'+(spots.length===1?'':'s')+' ('+(spots.length?'IDs '+spots.map(s=>'#'+s.id).join(', ')+'.':'')+') Fish pool: '+pool.size+' distinct source item IDs, '+named.length+' named in the pinned Item sheet. Identical display names can have different item IDs. The source pool alone does not establish availability conditions, bait or bite windows.');
         for(const s of spots){
           const fish=s.fish.map(i=>fisher.names[i]+' (item '+i+')');
           text(details,'p','Fishing spot #'+s.id+': '+(fish.length?fish.join(' · '):'no fish listed in the source row')+'.');
@@ -431,6 +516,6 @@ function mount(document,g,craft,fisher){
     select.addEventListener('change',show);refresh();
   }catch(e){status.textContent='Gathering inventory unavailable: '+e.message;select.disabled=true;details.replaceChildren();}
 }
-const api={validate,validateFisher,requiredSpots,scoreLadder,pace,itemPace,relations,filter,mount,objectiveKind,guidance,yieldPlans,observedScoreModel,observedScorePlan,observedCollectModel,observedCollectPlan,observedReductionModel,observedReductionPlan,missionProgressModel,missionProgressPlan};
+const api={validate,validateFisher,requiredSpots,scoreLadder,pace,itemPace,relations,filter,mount,objectiveKind,guidance,yieldPlans,observedScoreModel,observedScorePlan,observedCollectModel,observedCollectPlan,observedReductionModel,observedReductionPlan,missionProgressModel,missionProgressPlan,fishScoreModel,fishQuantityPlan,fishVarietyPlan,fishLargestPlan};
 if(typeof module!=='undefined')module.exports=api;else root.CosmicGathering=api;
 })(globalThis);
