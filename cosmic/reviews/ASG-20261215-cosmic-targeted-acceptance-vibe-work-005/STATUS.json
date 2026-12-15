@@ -12,6 +12,11 @@
   "report_path": "cosmic/reviews/ASG-20261215-cosmic-targeted-acceptance-vibe-work-005/REPORT.md",
   "evidence_path": "cosmic/reviews/ASG-20261215-cosmic-targeted-acceptance-vibe-work-005/evidence/",
   "publication_state": "published_and_verified",
+  "publication_commits": [
+    "26f466bf71486d418d4942d695b3caed67a619ab (substantive publication: 8 authorized paths)",
+    "32cae149d892c68262fbd99d977ebb2b3f8a86ea (trailing-newline byte-exactness correction, same 8 paths)"
+  ],
+  "readback_verification": "all 8 published files fetched back at 32cae149 and confirmed byte-identical to reviewed local evidence by SHA-256; commit ancestry verified 32cae149 -> 26f466bf -> 2bb38d52 -> e3d7061",
   "prior_review_commit": "8dec5b76769ecdeaca5887e2050f9919b2d1486a",
   "assignment_package_commit": "2bb38d52d317944135d284638f0f119bf1747f10",
   "review_completed_at": "2026-12-15T04:24:26Z",

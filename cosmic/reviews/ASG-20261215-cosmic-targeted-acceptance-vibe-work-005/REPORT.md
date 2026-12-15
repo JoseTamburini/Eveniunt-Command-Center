@@ -159,6 +159,9 @@ This review does not approve PR #25, merge or deploy anything, or declare releas
 
 ## 14. Publication record
 
-- Published to branch `cosmic-review/ASG-20261215-cosmic-targeted-acceptance-vibe-work-005` (this commit; see `STATUS.json` for the verified remote head SHA and readback confirmation).
+- Substantive publication commit: `26f466bf71486d418d4942d695b3caed67a619ab` ("Publish targeted independent Cosmic acceptance follow-up 005 (PARTIAL)"), adding exactly the eight authorized paths below.
+- Byte-exactness correction: `32cae149d892c68262fbd99d977ebb2b3f8a86ea` ("Restore trailing newlines in published 005 review files"), touching only the same eight paths (8 additions, 8 deletions).
+- Verification: at `32cae149`, all eight published files were fetched back from the remote and confirmed byte-identical to the reviewed local evidence by SHA-256 comparison. Commit ancestry verified: `32cae149` → `26f466bf` → package commit `2bb38d52` → candidate `e3d7061`; the changed paths of both publication commits are confined to this assignment's directory.
 - Published paths: `REPORT.md`, `STATUS.json`, `evidence/{lib-corrected.js, targeted-restore.test.js, all-jobs.test.js, harness-selftest.js, verify-inputs.sh, OUTPUTS.md}`.
+- This publication-record amendment is the branch head; the substantive publication is the two commits named above.
 - Assignment 004, its branch and evidence, `main`, `cosmic-companion-dev`, shared saves and workflows were not modified. The original package files remain immutable except `STATUS.json`, as authorized.
