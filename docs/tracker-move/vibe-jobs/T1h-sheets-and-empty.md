@@ -11,10 +11,9 @@ These are the Tracker's first-run screen and its windows. The owner ruled what t
 published site (Q7 B, Q12 A) and in the single-file copy (Q11 A); the pictures show both.
 
 ## 3. Repository, branch, base
-- Repository: Eveniunt Command Center. Branch: `claude/tracker-look-b`. Base commit: `BASE_TO_FILL` (the orchestrator
-  replaces it with the full hash of the commit "T1g: record the result").
+- Repository: Eveniunt Command Center. Branch: `claude/tracker-look-b`. Base commit: `BASE_TO_FILL` (a commit the orchestrator chose).
 - Run: `git checkout claude/tracker-look-b && git pull --ff-only && git merge-base --is-ancestor BASE_TO_FILL HEAD && echo BASE_OK`
-- Expected: the single word `BASE_OK` (the base commit is part of the branch; the branch head may be later than the base, which is normal). If you see anything else, or if the text `BASE_TO_FILL` is still in the command above: ESCALATE (step 0). Do not continue.
+- Expected: the single word `BASE_OK` (the base commit is part of the branch; the branch head may be later than the base, which is normal). If you see anything else, or if the command above contains no 40-character commit hash (for example a word in capital letters with underscores instead): ESCALATE (step 0). Do not continue.
 
 ## 4. Read first
 Nothing else. The wording below is already copied from `tracker/src/app/ui.js` (lines 821, 844 to 847, 958, 969 to 976,

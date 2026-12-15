@@ -11,10 +11,9 @@ The owner ruled that rarely used list controls go into one "List options" contro
 lists through a bottom bar with an Index sheet (Q5 A). Job T1h reuses `sheet()` for the setup, settings and conflict windows.
 
 ## 3. Repository, branch, base
-- Repository: Eveniunt Command Center. Branch: `claude/tracker-look-b`. Base commit: `BASE_TO_FILL` (the orchestrator
-  replaces it with the full hash of the commit "T1f: record the result").
+- Repository: Eveniunt Command Center. Branch: `claude/tracker-look-b`. Base commit: `BASE_TO_FILL` (a commit the orchestrator chose).
 - Run: `git checkout claude/tracker-look-b && git pull --ff-only && git merge-base --is-ancestor BASE_TO_FILL HEAD && echo BASE_OK`
-- Expected: the single word `BASE_OK` (the base commit is part of the branch; the branch head may be later than the base, which is normal). If you see anything else, or if the text `BASE_TO_FILL` is still in the command above: ESCALATE (step 0). Do not continue.
+- Expected: the single word `BASE_OK` (the base commit is part of the branch; the branch head may be later than the base, which is normal). If you see anything else, or if the command above contains no 40-character commit hash (for example a word in capital letters with underscores instead): ESCALATE (step 0). Do not continue.
 
 ## 4. Read first
 - `docs/tracker-move/tools/pages-section.mjs` (T1d): you call `sectionBody()`. Do not change it.

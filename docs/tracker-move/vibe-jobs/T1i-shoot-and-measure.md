@@ -11,10 +11,9 @@ The owner approves the look from these pictures before any Tracker code changes 
 rule by rule, where a page meets the house rules and where it does not, including the phone's first-row limit (273 px).
 
 ## 3. Repository, branch, base
-- Repository: Eveniunt Command Center. Branch: `claude/tracker-look-b`. Base commit: `BASE_TO_FILL` (the orchestrator
-  replaces it with the full hash of the commit "T1h: record the result").
+- Repository: Eveniunt Command Center. Branch: `claude/tracker-look-b`. Base commit: `BASE_TO_FILL` (a commit the orchestrator chose).
 - Run: `git checkout claude/tracker-look-b && git pull --ff-only && git merge-base --is-ancestor BASE_TO_FILL HEAD && echo BASE_OK`
-- Expected: the single word `BASE_OK` (the base commit is part of the branch; the branch head may be later than the base, which is normal). If you see anything else, or if the text `BASE_TO_FILL` is still in the command above: ESCALATE (step 0). Do not continue.
+- Expected: the single word `BASE_OK` (the base commit is part of the branch; the branch head may be later than the base, which is normal). If you see anything else, or if the command above contains no 40-character commit hash (for example a word in capital letters with underscores instead): ESCALATE (step 0). Do not continue.
 
 ## 4. Read first
 - `tracker/command-center/check.js`: do not read it whole. `shoot.mjs` copies the function `lookbMeter` out of it at run
