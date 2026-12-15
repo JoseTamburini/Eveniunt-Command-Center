@@ -1308,3 +1308,20 @@ test('I59 live appraisal comparison and unsupported score on narrow screen',{tim
     assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
   }finally{await ctx.close();}
 });
+
+test('I60 mixed score and isolated observation on narrow screen',{timeout:120000},async()=>{
+  const {ctx,page,errors,external}=await open(360);
+  try{
+    await page.fill('#gather-query','mission #389');
+    await page.getByText('Compare ordinary gathering and collectability',{exact:true}).click();
+    for(const [label,value] of [['displayed score','100'],['seconds remaining','60'],['GP','600'],['GP reserve','100'],['exact ordinary item name','Lunar Durium Ore'],['ordinary remaining attempts','3'],['ordinary maximum attempts','4'],['ordinary yield per success','2'],['ordinary gathering chance (%)','80']])await page.getByLabel('Mixed: '+label,{exact:true}).fill(value);
+    await page.getByLabel('Compare available ordinary node',{exact:true}).check();
+    assert.match(await page.getByText('Mixed score gap:',{exact:false}).textContent(),/conditional points 60; remaining gap 1520; chance-weighted points 48.00/);
+    await page.getByText('Inspect an observed score batch',{exact:true}).click();
+    for(const [label,value] of [['score before','100'],['score after','160'],['ordinary items','6'],['collectables','1'],['single collectability rating (optional)','900'],['integrity consumed','3'],['GP spent','0']])await page.getByLabel('Batch: '+label,{exact:true}).fill(value);
+    await page.getByLabel('Confirmed isolated single-item and single-rating batch',{exact:true}).check();
+    assert.match(await page.getByText('Observed batch score change:',{exact:false}).textContent(),/Individual contribution unknown/);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=360));
+    assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+  }finally{await ctx.close();}
+});

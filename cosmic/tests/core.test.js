@@ -1117,6 +1117,47 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
     eq(lower.options.find(x=>x.name==='Scour then Collect').points,[140,200]);
     rejects(()=>A.collectAppraisalDecision(by(892),live));
   });
+
+  check('I60 mixed ordinary and collectable comparisons remain conditional',()=>{
+    const M={exports:{}};new Function('module',gatherCode)(M);const A=M.exports,gd=JSON.parse(gatherSource),by=id=>gd.missions.find(m=>m.id===id);
+    const ids=gd.missions.filter(m=>A.mixedLandModel(m)).map(m=>m.id);
+    eq(ids,[389,392,404,434,437,449,917,922,959,964,1280,1291,1308,1319,1610,1638]);
+    for(const id of [1621,1649,899,892])eq(A.mixedLandModel(by(id)),null);
+    const m=by(389);
+    eq(A.mixedLandModel(m).ordinaryPoints,10);
+    eq(A.mixedLandModel({...m,objectives:[{...m.objectives[0],items:[{quantity:25}]}]}),null);
+    const l={score:100,seconds:60,gp:600,reserve:100,ordinary:true,ordinaryItem:'Lunar Durium Ore',ordinaryIntegrity:3,ordinaryMaximum:4,baseYield:2,chance:80,ordinaryPoints:'',bountiful:true,bonus:3,nodeYield:true,vision:true,ordinaryRestore:true,ordinaryWise:true,collect:true,collectIntegrity:3,collectMaximum:4,rating:700,currentPoints:40,scour:900,scourPoints:50,scrutiny:1000,scrutinyPoints:100,meticulous:850,meticulousPoints:45,collectRestore:true,collectWise:true,duty:true,dutyBrazen:1000,dutyPoints:100};
+    const v=A.mixedLandDecision(m,l),find=name=>v.options.find(o=>o.name===name);
+    eq([find('Ordinary gathering').conditionalPoints,find('Ordinary gathering').expectedPoints],[60,48]);
+    eq(find('Bountiful Yield II').conditionalPoints,150);
+    eq(find('King’s Yield II').conditionalPoints,120);
+    eq(find('Collect now').conditionalPoints,120);
+    eq(find('Scour then Collect').conditionalPoints,100);
+    eq(find('Scrutiny + Scour then Collect').conditionalPoints,200);
+    eq(find('Meticulous then Collect: integrity preserved').count,3);
+    eq(v.mandatoryQuantity,null);
+    eq(A.mixedLandDecision(m,{...l,gp:0}).options.every(o=>o.cost===0),true);
+    eq(A.mixedLandDecision(m,{...l,ordinaryIntegrity:4,collectIntegrity:4}).options.some(o=>o.name.includes('Wise')||o.name.includes('Solid Reason')),false);
+    eq(A.mixedLandDecision(m,{...l,collectIntegrity:1}).options.some(o=>o.name.includes('Scour')),false);
+    eq(A.mixedLandDecision(m,{...l,ordinaryPoints:11}).conflict,true);
+    eq(A.mixedLandDecision(m,{...l,ordinaryPoints:11}).options.filter(o=>o.kind==='ordinary').every(o=>o.conditionalPoints===null),true);
+    eq(A.mixedLandDecision(by(392),{...l,currentPoints:'',scourPoints:'',scrutinyPoints:'',meticulousPoints:'',dutyPoints:''}).options.every(o=>o.conditionalPoints===null),true);
+    eq(A.mixedLandDecision(m,{...l,ordinary:false,collect:false}).options,[]);
+    eq(A.mixedLandDecision(m,{...l,seconds:0}).options,[]);
+    eq(A.mixedLandDecision(m,{...l,score:1680}).options,[]);
+    rejects(()=>A.mixedLandDecision(m,{...l,duty:false}));
+    rejects(()=>A.mixedLandDecision(m,{...l,collectMaximum:2}));
+    rejects(()=>A.mixedLandDecision(m,{...l,scour:699}));
+    rejects(()=>A.mixedLandDecision(by(1621),l));
+    const b={before:100,after:160,ordinary:6,collectables:0,rating:'',integrity:3,gp:0,isolated:true};
+    eq(A.mixedObservedBatch(m,b).rate,10);
+    eq(A.mixedObservedBatch(m,{...b,collectables:1,rating:900}).rate,null);
+    eq(A.mixedObservedBatch(m,{...b,ordinary:0,collectables:2,rating:900}).rate,30);
+    eq(A.mixedObservedBatch(m,{...b,ordinary:0,collectables:2}).rate,null);
+    eq(A.mixedObservedBatch(m,{...b,isolated:false}).rate,null);
+    rejects(()=>A.mixedObservedBatch(m,{...b,after:99}));
+  });
+
   return {passed,buildCharacters:built.length};
 }
 if(typeof module!=='undefined')module.exports=run;
