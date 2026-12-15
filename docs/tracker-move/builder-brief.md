@@ -11,17 +11,19 @@ it needs; Vibe reads only the job file it is given.
 | --- | --- | --- | --- |
 | T1a | `vibe-jobs/T1a-fixture-and-verify.md` | `tools/fixture.mjs` (data, characters, example ticks, counts), `tools/verify.mjs` (headless page check) | 0 |
 | T1b | `vibe-jobs/T1b-shared-parts.md` | `tools/parts.mjs`, `tools/pages-parts.mjs`, `tools/make-mock.mjs`, `mockups/tracker-mock.css`, page `parts` | 1 |
-| T1c | `vibe-jobs/T1c-overview.md` | page `overview` | 2 |
-| T1d | `vibe-jobs/T1d-section.md` | pages `section`, `section-open` | 4 |
-| T1e | `vibe-jobs/T1e-eight-characters.md` | pages `section-8`, `section-8-mid`, `section-8-phone` | 7 |
-| T1f | `vibe-jobs/T1f-levels-and-search.md` | pages `levels`, `search` | 9 |
-| T1g | `vibe-jobs/T1g-options-and-index.md` | pages `options`, `phone-index` | 11 |
-| T1h | `vibe-jobs/T1h-sheets-and-empty.md` | pages `empty`, `setup`, `settings`, `settings-file`, `conflict` | 16 |
-| T1i | `vibe-jobs/T1i-shoot-and-measure.md` | `tools/shoot.mjs`, `pictures/*.png`, `pictures/measures.json` | 16 |
+| T1c | `vibe-jobs/T1c-overview.md` | `tools/pages-overview.mjs`, page `overview` | 2 |
+| T1d | `vibe-jobs/T1d-section.md` | `tools/pages-section.mjs`, pages `section`, `section-open` | 4 |
+| T1e | `vibe-jobs/T1e-eight-characters.md` | `tools/pages-eight.mjs`, pages `section-8`, `section-8-mid`, `section-8-phone` | 7 |
+| T1f | `vibe-jobs/T1f-levels-and-search.md` | `tools/pages-levels-search.mjs`, pages `levels`, `search` | 9 |
+| T1g | `vibe-jobs/T1g-options-and-index.md` | `tools/pages-options-index.mjs` (with the `sheet()` part), pages `options`, `phone-index` | 11 |
+| T1h | `vibe-jobs/T1h-sheets-and-empty.md` | `tools/pages-sheets.mjs`, pages `empty`, `setup`, `settings`, `settings-file`, `conflict` | 16 |
+| T1i | `vibe-jobs/T1i-shoot-and-measure.md` | `tools/shoot.mjs`, 33 `pictures/*.png`, `pictures/measures.json` (and the phone fallbacks if needed) | 16 |
 | T1j | `vibe-jobs/T1j-notes-and-handback.md` | `tools/notes.mjs`, `pictures/notes.md`, the hand-back | 16 |
 
 All paths above are under `docs/tracker-move/`. Each job writes its result to its own file with `.md` replaced by
-`.result.md`.
+`.result.md`, then commits it as "T1<x>: record the result". Before sending a job, the orchestrator replaces
+`BASE_TO_FILL` with the full hash of the previous job's "record the result" commit (for T1a: the branch head) and ticks
+the pre-send checklist of `docs/vibe-brief-standard.md` section 6.
 
 ## Rules common to every job (each job file repeats the ones it needs)
 
@@ -60,16 +62,24 @@ All paths above are under `docs/tracker-move/`. Each job writes its result to it
 7. The header copied from `tracker/site/index.html` keeps everything but the Index button; its empty clock gets the
    example text "02:10" so the header has no empty button (said in the notes).
 8. The status line (`tr-status`) is not drawn: no page of spec section 6 shows it.
+9. **Spec deviation to confirm:** the pages keep the one-line inline script of the Lists and Atelier mock-ups that applies
+   the stored light or dark mode (spec section 6 says "no script but `look.js`"); without it the dark pictures may not be dark.
+10. **Spec deviation to confirm:** up to 700 px the column-head row is hidden and the open chapter's head carries the shown
+    character's full name (spec: "the shown column's head carries the full name"). A separate head row would add about
+    24 px to a phone first row the spec already estimates at 272 of 273 px.
+11. On the search page the strip shows each character's percent of the matching entries while each chapter's column heads
+    show that section's matches, so `matchesColumnHeads` is false there by design.
 
 ## Risks and the first thing to verify
 
 - First: T1a's two commands on Vibe's machine (`fixture.mjs` prints "fixture OK", `verify.mjs` passes the Lists page).
   That proves Node, Playwright and the hand-over before any page is drawn.
-- The phone band and first row (spec estimate 272 px against a 273 px limit) do not include the column-head row
-  (24 px at 360) that the shown column's full name needs. T1i measures it; the spec's two fallbacks save 16 px; if still
-  over, it goes to the owner before T3 with every option.
+- The phone first row is estimated at about 272 px against 273 px. T1i measures it with two and eight characters and
+  applies the spec's two fallbacks (16 px) in order; if still over, it goes to the owner before T3 with every option.
 - The header's tool classes (`btn`, `search`, `clock`, `sync-state`) are styled by the Tracker's own CSS, which the mock
-  pages do not load; the header may look plainer than the real one. The pictures show it; not a rule failure.
-- Not verified while splitting: the branch's base commit (no git command was run; the orchestrator fills `BASE_TO_FILL`
-  in each job before sending), the section and entry totals, the group counts of Mounts and Classes and Jobs, whether any
-  section falls in no folder, and whether the builder can view PNG pictures (T1j says what to write if not).
+  pages do not load; T1b gives them a minimal style, so the header may look plainer than the real one.
+- The skeleton code in the jobs was written without being run (no Node was run while planning). A syntax or runtime
+  error shows at the first command of the job; the job then escalates rather than guessing.
+- Not verified while splitting: the branch's base commit; the section and entry totals; the group counts of Mounts and
+  Classes and Jobs; whether any section falls in no folder; whether the Lists page passes `verify.mjs`; whether the
+  builder can view PNG pictures (T1j says what to write if not).

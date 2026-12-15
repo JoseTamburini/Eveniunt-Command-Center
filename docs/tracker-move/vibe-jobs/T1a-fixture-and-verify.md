@@ -12,8 +12,8 @@ page is checked by `verify.mjs` right after it is drawn. This job also proves th
 
 ## 3. Repository, branch, base
 - Repository: Eveniunt Command Center. Branch: `claude/tracker-look-b`. Base commit: `BASE_TO_FILL`.
-- Run: `git checkout claude/tracker-look-b && git pull --ff-only && git log -1 --format=%H`
-- Expected: the base commit's full hash. If you see the text `BASE_TO_FILL` above or a different hash: ESCALATE (step 0).
+- Run: `git checkout claude/tracker-look-b && git pull --ff-only && git merge-base --is-ancestor BASE_TO_FILL HEAD && echo BASE_OK`
+- Expected: the single word `BASE_OK` (the base commit is part of the branch; the branch head may be later than the base, which is normal). If you see anything else, or if the text `BASE_TO_FILL` is still in the command above: ESCALATE (step 0). Do not continue.
 
 ## 4. Read first
 Nothing else. Every fact you need is below.

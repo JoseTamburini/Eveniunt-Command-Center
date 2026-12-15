@@ -14,12 +14,12 @@ every page consistent and every later job small.
 ## 3. Repository, branch, base
 - Repository: Eveniunt Command Center. Branch: `claude/tracker-look-b`. Base commit: `BASE_TO_FILL` (the orchestrator
   replaces it with the full hash of the commit "T1a: record the result").
-- Run: `git checkout claude/tracker-look-b && git pull --ff-only && git log -1 --format=%H%n%s`
-- Expected: line 1 the base hash, line 2 `T1a: record the result`. Otherwise (or if you see `BASE_TO_FILL`): ESCALATE.
+- Run: `git checkout claude/tracker-look-b && git pull --ff-only && git merge-base --is-ancestor BASE_TO_FILL HEAD && echo BASE_OK`
+- Expected: the single word `BASE_OK` (the base commit is part of the branch; the branch head may be later than the base, which is normal). If you see anything else, or if the text `BASE_TO_FILL` is still in the command above: ESCALATE (step 0). Do not continue.
 
 ## 4. Read first
-- `tracker/site/index.html` lines 795 to 799: the Tracker's header. You do not need to copy it by hand; section 9 has
-  it already, with the one change the owner ordered (the "Index" button removed). Read it only to confirm the copy.
+- `tracker/site/index.html` lines 795 to 799: the Tracker's header. Section 9 already holds the copy, with the one change
+  the owner ordered (the "Index" button removed). Read it only to confirm the copy.
 
 ## 5. Allowed and forbidden paths
 - Create only: `docs/tracker-move/tools/parts.mjs`, `docs/tracker-move/tools/pages-parts.mjs`,
@@ -46,7 +46,8 @@ every page consistent and every later job small.
   the tick button is 36 x 36 px.
 - Sizes up to 700 px: no rail; bottom bar 56 px, fixed, four items 40 px high with icon and word (Overview, Index, Live,
   Search); band padding 12 px; strip 44 px (40 px cells plus 4 px); huge figure 52 px; band name 22 px, one line,
-  ellipsis; blocks 44 px; chapter heads 44 px; entry row 48 px with one tick button (the pressed character's).
+  ellipsis; blocks 44 px; chapter heads 44 px; entry row 48 px with one tick button (the pressed character's). The
+  column-head row is hidden; the open chapter's head shows the shown character's full name instead.
 - Strip (`tr-who`, id `charbar`, label "Characters"): first thing inside the band. One button per character with
   `data-solo="c<i>"`, `aria-pressed`, `aria-label` "<full name>, <n> percent", holding `tr-who-name` and `tr-who-pct`.
   Pressed: `--on-slab`, weight 600, 3 px `--on-slab` underline. Others: `--on-slab-2`, weight 400. From 701 px one line
@@ -79,9 +80,7 @@ every page consistent and every later job small.
    OK parts 360
    verify: 2 OK, 0 FAIL
    ```
-7. Run: `node docs/tracker-move/tools/verify.mjs parts --widths=720,1024`. Expected: `OK parts 720`, `OK parts 1024`,
-   `verify: 2 OK, 0 FAIL`.
-8. Run the acceptance of section 10, write the result file, commit and push (sections 13 and 14).
+7. Run the acceptance of section 10, write the result file, commit and push (sections 13 and 14).
 
 ## 8. Do not
 - Do not add a class without the `tr-` prefix to `tracker-mock.css`. Rules that style a shared class are allowed only
@@ -100,7 +99,7 @@ every page consistent and every later job small.
 // Shared parts of the Tracker mock-up pages (look B; work item T1 of docs/tracker-move-spec.md). Used by make-mock.mjs and every pages-*.mjs.
 import fs from 'node:fs';
 import path from 'node:path';
-import { ROOT, MENUS, NAMES2, NAMES8, FOOT_TEXT, folderEntries, counts, done, notCounted, rowState } from './fixture.mjs';
+import { ROOT, MENUS, NAMES2, NAMES8, FOOT_TEXT, folderEntries, counts, done, rowState } from './fixture.mjs';
 
 export const OUT = path.join(ROOT, 'docs', 'tracker-move', 'mockups');
 const SITE = '../../../tracker/command-center/site/';
@@ -179,6 +178,7 @@ export const ledger = (rows) => '<div class="tr-ledger">' + rows.join('') + '</d
 // ---- navigation
 const RAIL_PCT = new Map();
 const folderPct = (f, i) => { const k = f.t + '|' + i; if (!RAIL_PCT.has(k)) RAIL_PCT.set(k, counts(i, folderEntries(f)).pct); return RAIL_PCT.get(k); };
+export { folderPct };
 // current: 'overview', 'search', or a folder title such as 'Collections'
 export function rail(chars, pressed, current) {
   const line = (t, on, val, href) => '<a class="ol-ix' + (on ? ' ol-on' : '') + '" href="' + href + '"' + (on ? ' aria-current="page"' : '') + '><span class="ol-name">' + esc(t) + '</span>' + (val != null ? '<span class="ol-lead"></span><span class="ol-val">' + val + '%</span>' : '') + '</a>';
@@ -205,7 +205,6 @@ export function writePage(p) {
     '<p class="tr-foot">' + FOOT_TEXT + '</p>\n' + bottombar(p.nav || '') + (p.sheet || '') + '\n</body>\n</html>\n';
   fs.writeFileSync(path.join(OUT, p.file), html);
 }
-export { notCounted };
 ```
 
 ### Part B: `docs/tracker-move/tools/pages-parts.mjs`
@@ -240,7 +239,7 @@ console.log('make-mock: ' + count + ' pages');
 ### Part D: `docs/tracker-move/mockups/tracker-mock.css`
 
 ```css
-/* Tracker mock-up layout (work item T1 of docs/tracker-move-spec.md). Every class defined here starts with tr-.
+/* Tracker mock-up layout (work item T1 of the Tracker move spec). Every class defined here starts with tr-.
    Colours only through the theme's tokens; corners 0; no shadow. Later jobs append their own marked block at the end. */
 
 /* ---- T1b: shell ---- */
@@ -365,12 +364,27 @@ console.log('make-mock: ' + count + ' pages');
 
 ## 12. When stuck
 Stop. In the result file write `Status: ESCALATE`, the step number, the exact command and its exact output. Commit only
-the result file. Do not guess a fix. If `verify.mjs` prints a FAIL line you can trace to one CSS line of part D (for
-example the strip scrolling at 360), do not change it: copy the FAIL line into the result and ESCALATE.
+the result file. Do not guess a fix. If `verify.mjs` prints a FAIL line, do not change the CSS or the checker: copy the
+FAIL line into the result and ESCALATE.
 
 ## 13. Result file
-`docs/tracker-move/vibe-jobs/T1b-shared-parts.result.md`, in the format of T1a's result (Status, Head commit, Files
-changed, Steps, Acceptance, Self-check, Cannot meet, Notes).
+`docs/tracker-move/vibe-jobs/T1b-shared-parts.result.md`, exactly in this format:
+```
+# Result: T1b
+Status: DONE | ESCALATE
+Head commit: <full hash of the work commit>
+Files changed: <one per line>
+## Steps
+<n>: ran `<command>` -> <last 5 lines of output, verbatim>
+## Acceptance
+<command> -> <output, verbatim>
+## Self-check
+<the ticked list>
+## Cannot meet
+<rule number, page, measured figure, reason; or "none">
+## Notes
+<plain sentences, or "none">
+```
 
 ## 14. Commit
 1. `git add docs/tracker-move/tools/parts.mjs docs/tracker-move/tools/pages-parts.mjs docs/tracker-move/tools/make-mock.mjs docs/tracker-move/mockups/tracker-mock.css docs/tracker-move/mockups/parts.html`
