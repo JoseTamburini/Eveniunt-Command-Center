@@ -88,7 +88,7 @@ function store(storage,index){
  fresh,
  saveStats(job,st){edit(s=>{if(!statsOK(job,st))fail('Enter valid whole job stats.');profile(s).stats[job]=clone(st);});},
  record(id,medal){edit(s=>{if(!index.has(id))fail('Unknown mission.');const p=profile(s);if(medal==='unrecorded')delete p.missions[id];else p.missions[id]={medal};});},
- export(){fresh();if(blocked)fail('Local save unreadable; cannot export as a valid backup.');return JSON.stringify(state,null,2);},
+ export(){fresh();if(blocked)fail('Local save unreadable; cannot export as a valid backup.');const pretty=JSON.stringify(state,null,2);return pretty.length<=LIMIT?pretty:JSON.stringify(state);},
  import(rawText){commit(decode(rawText,index),true);}
  };
 }
@@ -105,7 +105,7 @@ function mount(document,craft,gather){
  let busy=false;
  async function attempt(fn,success,switched=false){
   if(busy){say('Another save is in progress. Try again.');return false;}
-  busy=true;
+  busy=true;say('Saving Cosmic data…');
   try{
    // Web Locks serialize cooperating pages sharing this storage origin; the byte guard remains mandatory.
    let ran=false;
@@ -119,7 +119,7 @@ function mount(document,craft,gather){
   }catch(e){say('Not saved: '+e.message);return false;}finally{busy=false;}
  }
  root.addEventListener('storage',e=>{if(e.key===KEY||e.key===null)say('Cosmic storage changed in another page. Reload before editing or exporting.');});
- $('profile-reload').onclick=()=>{if(root.confirm('Reload this page? Unsaved inputs and live attempts will be discarded.'))root.location.reload();};
+ $('profile-reload').onclick=()=>{if(busy){say('A save is in progress. Reload after it finishes.');return;}if(root.confirm('Reload this page? Unsaved inputs and live attempts will be discarded.'))root.location.reload();};
  const relicJob=$('relic-job'),relicStage=$('relic-stage');
  for(const j of [...craftJobs,...gatherJobs])option(relicJob,j,j);
  option(relicStage,'','Not recorded');for(const [i,s] of stages.entries())option(relicStage,String(i),s.name+' · i'+s.il+' · '+s.tier);
@@ -149,9 +149,18 @@ function mount(document,craft,gather){
  $('profile-rename').onclick=async()=>{const n=name.value.trim();if(await attempt(()=>db.rename(n),'Character label changed.')){const active=db.active();picker.selectedOptions[0].textContent=active.name;name.value='';}};
  job.onchange=gatherEditor;
  $('profile-gather-save').onclick=async()=>{const j=job.value;try{const s={};for(const k of keys(j)){const v=$('profile-'+k).value;if(!/^[0-9]+$/.test(v))fail('Enter all gathering stats as whole numbers.');s[k]=Number(v);}if(await attempt(()=>db.saveStats(j,s),'Gathering stats saved for '+j+'.'))document.dispatchEvent(new Event('cosmic-gather-stats'));}catch(e){say('Not saved: '+e.message);}};
- $('profile-export').onclick=()=>{try{$('profile-transfer').value=db.export();say('Backup prepared. Copy this JSON to a safe file; it contains character labels and progress.');}catch(e){say(e.message);}};
- $('profile-download').onclick=()=>{try{const value=db.export(),url=URL.createObjectURL(new Blob([value],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='eveniunt-cosmic-backup.json';document.body.append(a);a.click();a.remove();root.setTimeout(()=>URL.revokeObjectURL(url),1000);say('Backup download requested. Check your downloads.');}catch(e){say('Backup refused: '+e.message);}};
- $('profile-file').onchange=async()=>{try{const file=$('profile-file').files[0];if(!file)return;if(file.size>LIMIT*4)fail('Backup file is too large.');const value=await file.text();const decoded=decode(value,index);$('profile-transfer').value=value;say('Valid backup loaded: '+decoded.characters.length+' character(s). Nothing replaced yet.');}catch(e){say('Import refused: '+e.message);}finally{$('profile-file').value='';}};
+ $('profile-export').onclick=()=>{if(busy){say('A save is in progress. Export after it finishes.');return;}try{$('profile-transfer').value=db.export();say('Backup prepared. Copy this JSON to a safe file; it contains character labels and progress.');}catch(e){say(e.message);}};
+ $('profile-download').onclick=()=>{if(busy){say('A save is in progress. Export after it finishes.');return;}try{const value=db.export(),url=URL.createObjectURL(new Blob([value],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='eveniunt-cosmic-backup.json';document.body.append(a);a.click();a.remove();root.setTimeout(()=>URL.revokeObjectURL(url),1000);say('Backup download requested. Check your downloads.');}catch(e){say('Backup refused: '+e.message);}};
+ let fileSequence=0;
+ $('profile-file').onchange=async()=>{
+  const file=$('profile-file').files[0];if(!file)return;
+  const seq=++fileSequence,transfer=$('profile-transfer'),controls=[transfer,$('profile-import'),$('profile-export')];
+  transfer.value='';for(const c of controls)c.disabled=true;say('Reading backup file…');
+  try{if(file.size>LIMIT*4)fail('Backup file is too large.');const value=await file.text();if(seq!==fileSequence)return;
+   const decoded=decode(value,index);transfer.value=value;say('Valid backup loaded: '+decoded.characters.length+' character(s). Nothing replaced yet.');
+  }catch(e){if(seq===fileSequence)say('Import refused: '+e.message);}
+  finally{if(seq===fileSequence){$('profile-file').value='';for(const c of controls)c.disabled=false;}}
+ };
  $('profile-import').onclick=async()=>{try{const raw=$('profile-transfer').value,s=decode(raw,index);if(!root.confirm('Replace all '+db.read().characters.length+' local Cosmic character(s) with '+s.characters.length+' from this backup, including stats, missions and relics? Export your current backup first.'))return;await attempt(()=>db.import(raw),'Cosmic backup imported.',true);}catch(e){say('Import refused: '+e.message);}};
  const panels=new Set();
  function completion(parent,id){

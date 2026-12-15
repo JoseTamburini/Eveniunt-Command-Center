@@ -587,6 +587,12 @@ test('Cosmic character save, exact mission and switching at 360px',{timeout:1200
     assert.match(await page.locator('#gather-details').textContent(),/Maximum GP 900/);
     await page.locator('summary').filter({hasText:'Backup and restore Cosmic data'}).click();
     await page.click('#profile-export');const backup=await page.inputValue('#profile-transfer');
+    await page.locator('#profile-file').setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from('{"app":"wrong"}')});
+    await page.waitForFunction(()=>document.getElementById('profile-status').textContent.startsWith('Import refused'));
+    assert.equal(await page.inputValue('#profile-transfer'),'');
+    await page.locator('#profile-file').setInputFiles({name:'valid.json',mimeType:'application/json',buffer:Buffer.from(backup)});
+    await page.waitForFunction(()=>document.getElementById('profile-status').textContent.startsWith('Valid backup loaded'));
+    assert.equal(await page.inputValue('#profile-transfer'),backup);
     await page.fill('#profile-transfer','{"app":"wrong"}');await page.click('#profile-import');
     assert.match(await page.locator('#profile-status').textContent(),/Import refused/);
     await page.fill('#profile-transfer',backup);page.once('dialog',d=>d.dismiss());await page.click('#profile-import');
@@ -595,6 +601,27 @@ test('Cosmic character save, exact mission and switching at 360px',{timeout:1200
     assert.equal(await page.inputValue('#relic-data-0'),'250');
     assert.equal(await page.locator('#mission-details select[aria-label="Mission completion #1"]').inputValue(),'gold');
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=360));
+    assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+  }finally{await ctx.close();}
+});
+
+test('Cosmic stale page cannot overwrite or export newer character data',{timeout:120000},async()=>{
+  const {ctx,page,errors,external}=await open();
+  try{
+    await page.fill('#profile-name','Original');await page.click('#profile-create');
+    await page.waitForFunction(()=>document.getElementById('profile-status').textContent==='Character created.');
+    const second=await ctx.newPage();
+    await second.goto(url);
+    await second.waitForFunction(()=>document.getElementById('profile-select').value==='c1');
+    await second.fill('#profile-name','New name');await second.click('#profile-rename');
+    await second.waitForFunction(()=>document.getElementById('profile-status').textContent==='Character label changed.');
+    await page.fill('#profile-name','Stale name');await page.click('#profile-rename');
+    await page.waitForFunction(()=>document.getElementById('profile-status').textContent.includes('changed elsewhere'));
+    await page.locator('summary').filter({hasText:'Backup and restore Cosmic data'}).click();
+    await page.click('#profile-export');
+    assert.match(await page.locator('#profile-status').textContent(),/changed elsewhere/);
+    assert.equal(await page.inputValue('#profile-transfer'),'');
+    await page.reload();await page.waitForFunction(()=>document.getElementById('profile-select').selectedOptions[0].textContent==='New name');
     assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
   }finally{await ctx.close();}
 });
