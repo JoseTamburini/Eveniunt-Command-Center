@@ -1,0 +1,9 @@
+// Writes the Tracker mock-up pages (work item T1 of docs/tracker-move-spec.md) into docs/tracker-move/mockups/: node docs/tracker-move/tools/make-mock.mjs
+// Each pages-*.mjs exports PAGES; later jobs add one import line and one entry in MODULES. Deterministic: two runs write the same bytes.
+import { writePage } from './parts.mjs';
+import * as partsPage from './pages-parts.mjs';
+
+const MODULES = [partsPage];
+let count = 0;
+for (const m of MODULES) for (const p of m.PAGES) { writePage(p); console.log('wrote ' + p.file); count++; }
+console.log('make-mock: ' + count + ' pages');
