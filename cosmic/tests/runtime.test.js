@@ -808,3 +808,29 @@ test('advanced Fisher decisions show exact bait, quantity and scoring without le
     assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
   }finally{await ctx.close();}
 });
+
+
+test('limited bait checklist, exact speed supplies and Master advice remain mission-specific',{timeout:120000},async()=>{
+  const {ctx,page,errors,external}=await open(360);
+  try{
+    const route=page.locator('#fisher-mission-decision'),details=page.locator('#gather-details');
+    await page.fill('#gather-query','mission #1655');
+    await page.getByLabel('Fishform: Modulight (item 52112)',{exact:true}).check();
+    await page.getByLabel('Variety bait remaining').fill('19');
+    await page.getByLabel('Variety displayed score').fill('1000');
+    assert.match(await route.textContent(),/Minimum variety gap: 1. Displayed Gold score gap: 3000/);
+    await page.click('#gather-clear-filters');
+    assert.equal(await page.getByLabel('Variety bait remaining').inputValue(),'19');
+    await page.fill('#gather-query','mission #1670');
+    assert.match(await route.textContent(),/Topiary Carp/);
+    assert.equal(await page.getByLabel('Variety bait remaining').count(),0);
+    await page.fill('#gather-query','mission #453');
+    assert.match(await page.locator('#fisher-speed-strategy').textContent(),/bait item #45947/);
+    await page.fill('#gather-query','mission #1619');
+    assert.match(await details.textContent(),/Tortoisepine Amber/);
+    await page.fill('#gather-query','mission #1676');
+    assert.match(await details.textContent(),/Ecosystem Survey: enable Collect/);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=360));
+    assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+  }finally{await ctx.close();}
+});

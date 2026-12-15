@@ -698,7 +698,7 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
   });
   check('advanced Fisher mission decisions reconcile bait, objective, spot and deadline',()=>{
     const gd=JSON.parse(gatherSource),fd=JSON.parse(fisherSource),by=new Map(gd.missions.map(m=>[m.id,m]));
-    const expected=[[1333,10176,50240,999,290,null,1],[1663,10214,52244,999,510,null,1],[1665,10216,52246,999,300,22,3],[1673,10224,52243,999,165,26,2],[1330,10173,50238,999,null,null,0],[1660,10211,52242,999,null,null,0],[1654,10205,52238,5,null,null,0],[1344,10187,50244,10,null,null,0],[1343,10186,50249,999,null,null,0]];
+    const expected=[[974,10117,47684,20,null,null,0],[1325,10168,50233,20,null,null,0],[1655,10206,52239,20,null,null,0],[1670,10221,52245,10,null,null,0],[1333,10176,50240,999,290,null,1],[1663,10214,52244,999,510,null,1],[1665,10216,52246,999,300,22,3],[1673,10224,52243,999,165,26,2],[1330,10173,50238,999,null,null,0],[1660,10211,52242,999,null,null,0],[1654,10205,52238,5,null,null,0],[1344,10187,50244,10,null,null,0],[1343,10186,50249,999,null,null,0]];
     for(const [id,spot,bait,count,elapsed,quantity,uses] of expected){
       const m=by.get(id),v=G.fishMissionDecision(m,fd);
       eq([v.spot,v.bait.item,v.bait.count,v.deadline?.goldElapsed??null,v.quantity,v.multihookUses],[spot,bait,count,elapsed,quantity,uses]);
@@ -713,6 +713,21 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
     eq(gd.missions.filter(m=>G.fishMissionDecision(m,fd)).map(m=>m.id).sort((a,b)=>a-b),expected.map(x=>x[0]).sort((a,b)=>a-b));
     eq(G.fishMissionDecision(by.get(361),fd),null);
     eq(G.fishMissionDecision(by.get(1672),fd),null);
+  });
+  check('limited bait variety checklist and prior speed bait IDs',()=>{
+    const gd=JSON.parse(gatherSource),fd=JSON.parse(fisherSource),by=new Map(gd.missions.map(m=>[m.id,m]));
+    for(const id of [974,1325,1655]){
+      const m=by.get(id),ids=G.fishMissionDecision(m,fd).variety.pool.map(x=>x.item);
+      eq(G.fishLimitedVarietyPlan(m,fd,[],20,0).minimumGap,2);
+      eq(G.fishLimitedVarietyPlan(m,fd,ids,0,3000).goldGap,1000);
+      eq(G.fishLimitedVarietyPlan(m,fd,ids.slice(0,2),18,4000).missing.length,2);
+      rejects(()=>G.fishLimitedVarietyPlan(m,fd,[ids[0],ids[0]],20,0));
+      rejects(()=>G.fishLimitedVarietyPlan(m,fd,[999999],20,0));
+      rejects(()=>G.fishLimitedVarietyPlan(m,fd,[],21,0));
+      rejects(()=>G.fishLimitedVarietyPlan(m,fd,[],'',0));
+    }
+    rejects(()=>G.fishLimitedVarietyPlan(by.get(1670),fd,[],10,0));
+    for(const [id,item] of [[453,45947],[481,45964],[967,47681],[1005,47695],[1321,50230],[1347,50239],[1651,52236],[1669,52243],[1672,52245]])eq(G.fishSpeedModel(by.get(id),fd).supply.item,item);
   });
   return {passed,buildCharacters:built.length};
 }
