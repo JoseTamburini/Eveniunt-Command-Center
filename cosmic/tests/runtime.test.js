@@ -217,7 +217,7 @@ test('offline gathering catalog filters and objective details at 360px',{timeout
     await page.fill('#gather-query','1640');
     await page.getByLabel('Current displayed mission score').fill('1500');
     await page.getByLabel('Required reduced items already produced').fill('20');
-    await page.getByLabel('Seconds remaining').fill('60');
+    await page.getByLabel('Seconds remaining',{exact:true}).fill('60');
     await page.getByLabel('Observed batch collectable inputs').fill('2');
     await page.getByLabel('Observed batch required outputs').fill('3');
     assert.match(await page.locator('#gather-details').textContent(),/Conditional comparable batches: 2; additional collectable inputs: 4.*Quantity target only/);
@@ -253,14 +253,14 @@ test('offline gathering catalog filters and objective details at 360px',{timeout
     await page.fill('#gather-query','1322');
     assert.match(await page.locator('#gather-details').textContent(),/Mission-specific progress planner/);
     await page.getByLabel('Current displayed mission score').fill('1000');
-    await page.getByLabel('Seconds remaining').fill('120');
+    await page.getByLabel('Seconds remaining',{exact:true}).fill('120');
     await page.getByLabel('Hypothetical score increment per batch').fill('200');
     assert.match(await page.locator('#gather-details').textContent(),/Conditional repeated batches: 3/);
     await page.fill('#gather-query','1654');
     assert.equal(await page.getByLabel('Current displayed mission score').inputValue(),'');
     assert.equal(await page.getByLabel('Hypothetical score increment per batch').count(),0);
     await page.getByLabel('Current displayed mission score').fill('2000');
-    await page.getByLabel('Seconds remaining').fill('60');
+    await page.getByLabel('Seconds remaining',{exact:true}).fill('60');
     await page.getByLabel('Actual bait remaining').fill('2');
     assert.match(await page.locator('#gather-details').textContent(),/Bait remaining: 2/);
     assert.doesNotMatch(await page.locator('#gather-details').textContent(),/Required score pace:/);
@@ -268,7 +268,7 @@ test('offline gathering catalog filters and objective details at 360px',{timeout
     assert.match(await page.locator('#gather-details').textContent(),/Enter valid whole numbers within the mission limits/);
     await page.fill('#gather-query','1655');
     await page.getByLabel('Current displayed mission score').fill('3000');
-    await page.getByLabel('Seconds remaining').fill('120');
+    await page.getByLabel('Seconds remaining',{exact:true}).fill('120');
     await page.getByLabel('Actual bait remaining').fill('5');
     await page.getByLabel('Distinct fish types already caught').fill('1');
     assert.match(await page.locator('#gather-details').textContent(),/Additional distinct types required: 1/);
@@ -278,7 +278,7 @@ test('offline gathering catalog filters and objective details at 360px',{timeout
     assert.match(await page.locator('#gather-details').textContent(),/Both quantity and collectability are scored/);
     await page.fill('#gather-query','1282');
     await page.getByLabel('Current displayed mission score').fill('1500');
-    await page.getByLabel('Seconds remaining').fill('60');
+    await page.getByLabel('Seconds remaining',{exact:true}).fill('60');
     await page.getByLabel('Required reduced items already produced').fill('20');
     assert.match(await page.locator('#gather-details').textContent(),/Required output gap: 5. Required output pace: 5 items\/minute/);
     await page.fill('#gather-query','1322');
@@ -470,7 +470,7 @@ test('offline gathering catalog filters and objective details at 360px',{timeout
     assert.match(await page.locator('#gather-details').textContent(),/Triple Hook: 3 fish, 4200 points, 1 successful equal-score batches/);
     await page.fill('#gather-query','1329');
     assert.doesNotMatch(await page.locator('#gather-details').textContent(),/Fisher mission-specific numerical planning/);
-    assert.equal(await page.getByLabel('Seconds remaining').count(),0);
+    assert.equal(await page.getByLabel('Seconds remaining',{exact:true}).count(),0);
     await page.fill('#gather-query','388');
     assert.equal(await page.getByLabel('Required reduced items already produced').count(),1);
     assert.match(await page.locator('#gather-details').textContent(),/Mission-specific progress planner/);
