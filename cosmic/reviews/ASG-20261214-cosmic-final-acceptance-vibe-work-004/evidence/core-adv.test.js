@@ -92,7 +92,7 @@ check('E7 evaluate rejects illegal actions, bad simulations and oversized macros
   const bridge = {
     actions: () => [{ key: 'BasicSynthesis', name: 'Basic Synthesis' }],
     simulate: () => ({ settings, steps: [{ progress: 120, quality: 300, durability: 30, cp: 700 }] }),
-    macros: () => [{ text: '/ac \"Basic Synthesis\" <wait.3>', duration: 3 }],
+    macros: () => [{ text: '/ac "Basic Synthesis" <wait.3>', duration: 3 }],
   };
   const v = C.evaluate(bridge, {}, data, row, { ...req, targetQuality: 300 }, [0], false);
   eq([v.complete, v.normalOk, v.quality], [true, true, 300]);
@@ -100,7 +100,7 @@ check('E7 evaluate rejects illegal actions, bad simulations and oversized macros
   rejects(() => C.evaluate(bridge, {}, data, row, req, [-1], false));  // negative
   rejects(() => C.evaluate(bridge, {}, data, row, req, [], false));    // empty
   rejects(() => C.evaluate({ ...bridge, simulate: () => ({ settings, steps: [{ error: 'bad' }] }) }, {}, data, row, req, [0], false));
-  rejects(() => C.evaluate({ ...bridge, macros: () => [{ text: Array(16).fill('/ac \"Basic Synthesis\" <wait.3>').join('\\n') }] }, {}, data, row, req, [0], false));
+  rejects(() => C.evaluate({ ...bridge, macros: () => [{ text: Array(16).fill('/ac "Basic Synthesis" <wait.3>').join('\n') }] }, {}, data, row, req, [0], false));
   rejects(() => C.evaluate({ ...bridge, macros: () => [] }, {}, data, row, req, [0], false));
   // expert row without condFlags for its rlvl:
   rejects(() => C.evaluate(bridge, {}, data, { ...row, expert: true, rlvl: 999 }, req, [0], false));

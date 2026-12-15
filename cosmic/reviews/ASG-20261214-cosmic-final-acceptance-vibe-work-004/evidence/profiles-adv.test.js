@@ -26,11 +26,11 @@ check('D2 future and non-numeric versions are rejected', () => {
 });
 
 check('D3 malformed JSON blocks the store without overwriting existing bytes', () => {
-  const s = memStorage('{\"app\":\"eveniunt-cosmic-companion\",\"version\":2,');
+  const s = memStorage('{"app":"eveniunt-cosmic-companion","version":2,');
   const db = P.store(s, index);
   eq(db.blocked(), true);
   eq(db.read(), P.empty());
-  eq(s._raw(), '{\"app\":\"eveniunt-cosmic-companion\",\"version\":2,'); // untouched
+  eq(s._raw(), '{"app":"eveniunt-cosmic-companion","version":2,'); // untouched
   rejects(() => db.create('X'));
   db.import(JSON.stringify(P.empty())); // explicit import unblocks
   eq(db.blocked(), false);
@@ -120,13 +120,13 @@ check('D11 readback verification: a losing setItem leaves state unchanged', () =
   const db = P.store(s, index);
   db.create('One');
   drop = true;
-  rejects(() => db.create('Two')); // write \"succeeded\" but readback mismatches
+  rejects(() => db.create('Two')); // write "succeeded" but readback mismatches
   eq(db.read().characters.length, 1); // state not updated
   eq(db.read().characters[0].name, 'One');
 });
 
 check('D12 storage denial: writes fail, state stays empty, existing bytes untouched', () => {
-  const s = memStorage('{\"app\":\"eveniunt-cosmic-companion\",\"version\":2,\"active\":null,\"characters\":[]}');
+  const s = memStorage('{"app":"eveniunt-cosmic-companion","version":2,"active":null,"characters":[]}');
   s.setItem = () => { throw new Error('denied'); };
   const db = P.store(s, index);
   rejects(() => db.create('No'));
@@ -139,7 +139,7 @@ check('D13 import replaces whole save only after validation; cancel leaves data 
   const db = P.store(s, index);
   db.create('Keep');
   const before = db.read();
-  rejects(() => db.import('{\"app\":\"wrong\"}'));           // invalid backup refused
+  rejects(() => db.import('{"app":"wrong"}'));           // invalid backup refused
   eq(db.read(), before);                                  // unchanged
   const backup = P.store(memStorage(), index);
   backup.create('Other');
