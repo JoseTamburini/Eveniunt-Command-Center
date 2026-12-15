@@ -68,7 +68,9 @@ const collectRows={
 };
 const reductionRows={
   909:['phaenna','MIN','EX: Alchemical Refinement Materials',5,613,0,1350,1600,1025133,'Ironquartz Sand',1138,47381],
-  951:['phaenna','BTN','EX: Alchemical Refinement Materials',5,655,0,1350,1600,1025177,'Spongos Glioaether',1169,47412]
+  951:['phaenna','BTN','EX: Alchemical Refinement Materials',5,655,0,1350,1600,1025177,'Spongos Glioaether',1169,47412],
+  921:['phaenna','MIN','EX+: Optical Noise Reduction Research',6,625,0,2000,2500,1053822,'Aether Potash',1140,47383,180,30],
+  963:['phaenna','BTN','EX+: Optical Noise Reduction Research',6,667,0,2000,2500,1053814,'Ventweed Ash',1171,47414,180,30]
 };
 function matchesObservation(m,row,kind,time=600){
   const o=m?.objectives?.[0];
@@ -106,10 +108,10 @@ function observedCollectPlan(m,score,collectability){
   return {gap,minPoints:tier[2],maxPoints:tier[3],fewest:Math.ceil(gap/tier[3]),most:Math.ceil(gap/tier[2])};
 }
 function observedReductionModel(m){
-  const r=reductionRows[m?.id];if(!matchesObservation(m,r,'timed reduction'))return null;
+  const r=reductionRows[m?.id];if(!matchesObservation(m,r,'timed reduction',r?.[12]??600))return null;
   const items=m.objectives[0].items,i=items[0];
-  if(items.length!==1||i.slot!==0||i.info!==r[10]||i.item!==r[11]||i.quantity!==25)return null;
-  return {item:r[9],itemId:r[11],required:25,points:50,wikiRevision:r[8]};
+  if(items.length!==1||i.slot!==0||i.info!==r[10]||i.item!==r[11]||i.quantity!==(r[13]??25))return null;
+  return {item:r[9],itemId:r[11],required:r[13]??25,points:50,wikiRevision:r[8]};
 }
 function observedReductionPlan(m,score,produced){
   const model=observedReductionModel(m);if(!model)throw Error('No matching reduction observation');
@@ -129,6 +131,8 @@ const progressRows={
   1610:['auxesia','MIN','Conductive Ore Procurement',4,1753,990,1130,1370,1334757,'quantity and collectability',600,5556],
   1282:['oizys','MIN','Oizys Historical Reductions',4,1131,0,1350,1600,1196801,'timed reduction',600,5409,null,1474,50381],
   1612:['auxesia','MIN','Precious Metal Reductions',4,1755,0,1350,1600,1334759,'timed reduction',600,5556,null,1994,52062],
+  1310:['oizys','BTN','Oizys Historical Reductions',4,1159,0,1350,1600,1198968,'timed reduction',600,5409,null,1499,50404],
+  1640:['auxesia','BTN','Resource Reductions for Research',4,1789,0,1350,1600,1334775,'timed reduction',600,5560,null,2016,52084],
   1322:['oizys','FSH','Foregone Oasis Environmental Survey',1,1395,300,1200,1500,1196777,'fish quantity and size',1800,5425],
   1652:['auxesia','FSH','Timberpond Environmental Survey',1,1807,300,1200,1500,1334250,'fish quantity and size',1800,5537],
   1324:['oizys','FSH','Large Aquatic Life-form Distribution Survey',2,1397,1570,2040,3690,1196779,'largest fish limited bait',1800,5425,5],
@@ -168,6 +172,17 @@ function missionProgressPlan(m,score,seconds,extra){
   return {gap,seconds,bait,varietyGap:variety===null?null:Math.max(0,model.requiredVariety-variety),quantityGap,batches,
     pointsPerMinute:seconds===0||(!model.additiveScenario&&model.requiredOutput===null)?null:Math.ceil(gap*6000/seconds)/100,
     outputsPerMinute:seconds===0||quantityGap===null?null:Math.ceil(quantityGap*6000/seconds)/100};
+}
+// Player-observed batch arithmetic, not a collectability-to-yield model.
+function reductionBatchPlan(m,score,produced,inputs,outputs){
+  const numerical=observedReductionModel(m),manual=missionProgressModel(m);
+  if(!numerical&&manual?.requiredOutput==null)throw Error('No matching reduction mission');
+  score=observedWhole(score);produced=observedWhole(produced);
+  inputs=observedWhole(inputs,9999);outputs=observedWhole(outputs,9999);
+  if(!inputs||!outputs)throw Error('A comparable batch must have positive inputs and outputs');
+  const target=numerical?observedReductionPlan(m,score,produced).additional:Math.max(0,manual.requiredOutput-produced);
+  const batches=Math.ceil(target/outputs);
+  return {target,batches,inputsNeeded:batches*inputs,includesScore:Boolean(numerical)};
 }
 // Community observations: exact mission and exact named source spot pool.
 // Separate from the manual planners, which remain available for live score tracking.
@@ -1636,10 +1651,21 @@ function mount(document,g,craft,fisher){
       for(const e of [score,chain].filter(Boolean))e.addEventListener('input',calc);
       text(box,'small','Community evidence: Final Fantasy XIV Online Wiki, '+m.name+' ('+(m.job==='MIN'?'Miner':'Botanist')+'), revision '+model.wikiRevision+'. Official action effects: level-100 job guides; scoring display: patch 7.3 notes.');
     }
+    function reductionBatchCalculator(box,m,score,produced){
+      text(box,'p','Optional observed batch: count the collectable inputs actually reduced and required outputs actually received in one comparable batch, already included in the totals above. Repeat estimates assume identical future yield; collectability and random yield may change it.');
+      const input=label=>{const l=text(box,'label',label),e=document.createElement('input');e.type='number';e.min=1;e.max=9999;e.step='1';l.append(e);return e;};
+      const inputs=input('Observed batch collectable inputs'),outputs=input('Observed batch required outputs');
+      const out=text(box,'p','');out.setAttribute('role','status');
+      const calc=()=>{if(inputs.value===''&&outputs.value===''){out.textContent='';return;}try{
+        const v=reductionBatchPlan(m,score.value,produced.value,inputs.value,outputs.value);
+        out.textContent='Conditional comparable batches: '+v.batches+'; additional collectable inputs: '+v.inputsNeeded+' for '+v.target+' additional outputs. '+(v.includesScore?'Uses the reported score per output and quantity target.':'Quantity target only; score conversion unknown.')+' Not a yield or medal guarantee.';
+      }catch{out.textContent='Enter valid current totals and positive whole batch counts (1–9999).';}};
+      for(const e of [score,produced,inputs,outputs])e.addEventListener('input',calc);
+    }
     function otherScoreCalculator(parent,m,model,reduction){
       const box=text(parent,'div','');text(box,'h4',reduction?'Mission-specific reduction score planning (community observation)':'Mission-specific collectability score planning (community observation)');
-      text(box,'p',reduction?'Reported score: 50 points per reduced output item, '+model.item+'. The source requires 25 items; its objective BronzeScore field is 0, not the community arithmetic of 1250. Count actual reduced outputs, not collected inputs. The Lodestone confirms Stellar Reduction exists; output yield and score conversion have not been validated in game.':'Reported points per '+model.item+': '+model.tiers.map(([lo,hi,min,max])=>lo+'–'+hi+' collectability: '+min+(min===max?'':'–'+max)).join('; ')+'. No reported score below '+model.tiers[0][0]+'; the top tier is a range, not a formula.');
-      text(box,'p',reduction?'Consider higher collectability before Collect, then use Stellar Reduction and inspect the output and score. The calculator does not predict reduction yield, GP, time or a medal.':'Inspect the appraisal preview; preserve integrity for Collect. Compare the actual mission score after collecting. The count assumes every future item remains in the selected reported score band, not that the band is attainable with your stats.');
+      text(box,'p',reduction?'Reported score: 50 points per reduced output item, '+model.item+'. The source requires '+model.required+' items; its objective BronzeScore field is 0, not the community arithmetic of '+model.required*model.points+'. Count actual reduced outputs, not collected inputs. The Lodestone confirms Stellar Reduction exists; output yield and score conversion have not been validated in game.':'Reported points per '+model.item+': '+model.tiers.map(([lo,hi,min,max])=>lo+'–'+hi+' collectability: '+min+(min===max?'':'–'+max)).join('; ')+'. No reported score below '+model.tiers[0][0]+'; the top tier is a range, not a formula.');
+      text(box,'p',reduction?'Consider higher collectability before Collect, then use Stellar Reduction and inspect the output and score. Community guidance: reduce manually between nodes if moving; automatic consecutive reduction can stop on movement, and reduction is unavailable while mounted. No fixed reduction yield, GP, time or medal is predicted.':'Inspect the appraisal preview; preserve integrity for Collect. Compare the actual mission score after collecting. The count assumes every future item remains in the selected reported score band, not that the band is attainable with your stats.');
       const input=(label,max)=>{const l=text(box,'label',label),e=document.createElement('input');e.type='number';e.min=0;e.max=max;e.step='1';l.append(e);return e;};
       const score=input('Current displayed mission score',Number.MAX_SAFE_INTEGER),value=input(reduction?'Required reduced items already produced':'Collectability to compare',reduction?Number.MAX_SAFE_INTEGER:1000);
       const out=text(box,'p','Enter both values for conditional arithmetic.');out.setAttribute('role','status');
@@ -1649,6 +1675,7 @@ function mount(document,g,craft,fisher){
         out.textContent='Gap to source Gold threshold: '+v.gap+' points. Reported points per item: '+v.minPoints+'–'+v.maxPoints+'. Conditional additional items: '+v.fewest+'–'+v.most+'. Not a medal prediction.';
       }}catch{out.textContent='Enter valid whole numbers within the reported range.';}};
       for(const e of [score,value])e.addEventListener('input',calc);
+      if(reduction)reductionBatchCalculator(box,m,score,value);
       text(box,'small','Community evidence: Final Fantasy XIV Online Wiki, '+m.name+', revision '+model.wikiRevision+'. Not verified in game by this project.');
     }
     function progressCalculator(parent,m,model){
@@ -1681,6 +1708,7 @@ function mount(document,g,craft,fisher){
           (v.batches===null?'':' Conditional repeated batches: '+v.batches+'.')+' Not a medal prediction.';
       }catch{out.textContent='Enter valid whole numbers within the mission limits; optional batch score must be positive.';}};
       for(const e of [score,seconds,...Object.values(fields)])e.addEventListener('input',calc);
+      if(fields.outputs)reductionBatchCalculator(box,m,score,fields.outputs);
       text(box,'small','Community evidence: Final Fantasy XIV Online Wiki, '+m.name+', revision '+model.revision+'. Player-entered score scenarios are not measured by this project.');
     }
     function fishScoreCalculator(parent,m,model){
@@ -1884,6 +1912,6 @@ function mount(document,g,craft,fisher){
     select.addEventListener('change',show);refresh();
   }catch(e){status.textContent='Gathering inventory unavailable: '+e.message;select.disabled=true;details.replaceChildren();}
 }
-const api={validate,validateFisher,requiredSpots,scoreLadder,pace,itemPace,relations,filter,mount,objectiveKind,guidance,yieldPlans,observedScoreModel,observedScorePlan,observedCollectModel,observedCollectPlan,observedReductionModel,observedReductionPlan,missionProgressModel,missionProgressPlan,fishScoreModel,fishQuantityPlan,fishRangePlan,fishVarietyPlan,fishLargestPlan,fishActionModel,fishActionComparison,identicalCastStatus,fishIntuitionModel,fishIntuitionPlan,fishMasterModel,fishMasterPlan,fishMasterStages,landMasterStages,landMasterObservedPlan,fishMasterBaitModel};
+const api={validate,validateFisher,requiredSpots,scoreLadder,pace,itemPace,relations,filter,mount,objectiveKind,guidance,yieldPlans,observedScoreModel,observedScorePlan,observedCollectModel,observedCollectPlan,observedReductionModel,observedReductionPlan,reductionBatchPlan,missionProgressModel,missionProgressPlan,fishScoreModel,fishQuantityPlan,fishRangePlan,fishVarietyPlan,fishLargestPlan,fishActionModel,fishActionComparison,identicalCastStatus,fishIntuitionModel,fishIntuitionPlan,fishMasterModel,fishMasterPlan,fishMasterStages,landMasterStages,landMasterObservedPlan,fishMasterBaitModel};
 if(typeof module!=='undefined')module.exports=api;else root.CosmicGathering=api;
 })(globalThis);
