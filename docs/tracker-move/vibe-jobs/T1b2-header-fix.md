@@ -31,6 +31,7 @@ Nothing else. Every fact you need is below.
 ## 7. Steps
 0. Run the base check of section 3. Expected: `BASE_OK`.
 0b. Run `npm ci` in the repository root. Expected: exit code 0, and `ls node_modules/playwright/package.json` prints that path. Then run `npx playwright install chromium`. Expected: exit code 0. (Without this, the checker stops with "Cannot find module .../node_modules/playwright".) `npm ci` changes no tracked file; if `git status --porcelain` lists `package-lock.json`, run `git checkout package-lock.json`.
+0c. Check that the browser starts: run `node -e "require('playwright').chromium.launch().then(b=>b.close()).then(()=>console.log('BROWSER_OK'))"`. Expected: `BROWSER_OK`. If it fails with `error while loading shared libraries`, run `npx playwright install-deps chromium` once (if that says permission denied, run `sudo npx playwright install-deps chromium`), then run the node command again. If the browser still does not start, do not stop: every step and every acceptance line of this job that runs `verify.mjs` or a screenshot script is **NOT RUN**. Write `NOT RUN (browser cannot start in this sandbox)` for each of them in the result file, set `Status: DONE-NOT-RUN` instead of DONE, copy the exact error into Notes, and carry on with every step that needs no browser. The orchestrator then runs the browser checks itself and reports the result.
 1. **Re-run case.** If `grep -c 'class="ol-menu"' docs/tracker-move/tools/parts.mjs` prints `1` and `grep -c 'aria-label="Command Center" hidden' docs/tracker-move/tools/parts.mjs` prints `0`, the two edits of steps 2 and 3 are already in your working tree from an earlier run of this job: skip steps 1 to 3 and go to step 4. Otherwise continue with the next line.
 1b. Open `docs/tracker-move/tools/parts.mjs`. Find the exact text `<div class="ol-hdr-in"><a class="ol-mark"` (it occurs once, inside `HEADER`). Expected: exactly one match (check with `grep -c 'ol-hdr-in"><a class="ol-mark"' docs/tracker-move/tools/parts.mjs`, which prints `1`).
 2. Replace that text by `<div class="ol-hdr-in">` + the Main menu line of section 6 + `<a class="ol-mark"`. That is: insert the Main menu line between `<div class="ol-hdr-in">` and `<a class="ol-mark"`. Change nothing else on that line.
@@ -55,6 +56,7 @@ Not needed: the whole change is the two edits of steps 2 and 3. After step 2 the
 5. `git diff --name-only` before committing -> exactly `docs/tracker-move/mockups/parts.html` and `docs/tracker-move/tools/parts.mjs`.
 
 ## 11. Self-check (copy into the result file and tick)
+- [ ] Step 0c ran. If the browser did not start, every browser step is written as NOT RUN with the exact error and the status is DONE-NOT-RUN.
 - [ ] Step 0b ran `npm ci` and `npx playwright install chromium` with exit code 0.
 - [ ] Step 0 printed `BASE_OK`.
 - [ ] Only the two edits of steps 2 and 3 were made in `parts.mjs`.
@@ -68,7 +70,7 @@ Stop. In the result file write `Status: ESCALATE`, the step number, the exact co
 `docs/tracker-move/vibe-jobs/T1b2-header-fix.result.md`, in this format:
 ```
 # Result: T1b2
-Status: DONE | ESCALATE
+Status: DONE | DONE-NOT-RUN | ESCALATE
 Head commit: <full hash of the work commit>
 Files changed: <one per line>
 ## Steps

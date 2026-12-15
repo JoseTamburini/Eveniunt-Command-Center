@@ -371,7 +371,7 @@ FAIL line into the result and ESCALATE.
 `docs/tracker-move/vibe-jobs/T1b-shared-parts.result.md`, exactly in this format:
 ```
 # Result: T1b
-Status: DONE | ESCALATE
+Status: DONE | DONE-NOT-RUN | ESCALATE
 Head commit: <full hash of the work commit>
 Files changed: <one per line>
 ## Steps

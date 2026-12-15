@@ -53,6 +53,7 @@ rule by rule, where a page meets the house rules and where it does not, includin
 ## 7. Steps
 0. Run the base check of section 3.
 0b. Run `npm ci` in the repository root. Expected: exit code 0, and `ls node_modules/playwright/package.json` prints that path. Then run `npx playwright install chromium`. Expected: exit code 0. (Without this, the checker stops with "Cannot find module .../node_modules/playwright".) `npm ci` changes no tracked file; if `git status --porcelain` lists `package-lock.json`, run `git checkout package-lock.json`.
+0c. Check that the browser starts: run `node -e "require('playwright').chromium.launch().then(b=>b.close()).then(()=>console.log('BROWSER_OK'))"`. Expected: `BROWSER_OK`. If it fails with `error while loading shared libraries`, run `npx playwright install-deps chromium` once (if that says permission denied, run `sudo npx playwright install-deps chromium`), then run the node command again. If the browser still does not start, do not stop: every step and every acceptance line of this job that runs `verify.mjs` or a screenshot script is **NOT RUN**. Write `NOT RUN (browser cannot start in this sandbox)` for each of them in the result file, set `Status: DONE-NOT-RUN` instead of DONE, copy the exact error into Notes, and carry on with every step that needs no browser. The orchestrator then runs the browser checks itself and reports the result.
 1. Create `docs/tracker-move/tools/shoot.mjs` with exactly the code of section 9.
 2. Run: `node docs/tracker-move/tools/make-mock.mjs > /dev/null && git status --porcelain docs/tracker-move/mockups`.
    Expected: no output (the pages are as T1h left them).
@@ -220,6 +221,7 @@ console.log('shoot: ' + vals.length + ' pictures, ' + vals.filter((m) => m.error
    file, and ` M docs/tracker-move/mockups/tracker-mock.css` only if a fallback was appended.
 
 ## 11. Self-check (copy into the result file and tick)
+- [ ] Step 0c ran. If the browser did not start, every browser step is written as NOT RUN with the exact error and the status is DONE-NOT-RUN.
 - [ ] Step 0b ran `npm ci` and `npx playwright install chromium` with exit code 0.
 - [ ] Step 0 showed the base hash and `T1h: record the result`.
 - [ ] `shoot.mjs` is the code of section 9, or every difference is in Notes with its reason.
@@ -237,7 +239,7 @@ A failing rule figure is not "stuck": record it under "Cannot meet" and continue
 `docs/tracker-move/vibe-jobs/T1i-shoot-and-measure.result.md`, exactly in this format:
 ```
 # Result: T1i
-Status: DONE | ESCALATE
+Status: DONE | DONE-NOT-RUN | ESCALATE
 Head commit: <full hash of the work commit>
 Files changed: <one per line>
 ## Steps

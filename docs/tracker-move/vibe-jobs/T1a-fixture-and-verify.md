@@ -311,7 +311,7 @@ the result file. Do not guess a fix; do not change a rule or number of section 6
 `docs/tracker-move/vibe-jobs/T1a-fixture-and-verify.result.md`, in this format:
 ```
 # Result: T1a
-Status: DONE | ESCALATE
+Status: DONE | DONE-NOT-RUN | ESCALATE
 Head commit: <full hash of the work commit>
 Files changed: <one per line>
 ## Steps
