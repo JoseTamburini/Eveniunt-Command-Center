@@ -16,7 +16,7 @@ function build(upstream,template,core,app,missionSource,gatherSource,gatherCode,
   const all=JSON.parse(extract(upstream,'atelier-data'));
   const db=JSON.parse(missionSource);
   if(db.schema!==1||db.generated_from?.commit!=='44948e4cda5846eab0baa9872122a888fcc4f1b1'||!Array.isArray(db.missions))throw new Error('Unexpected crafting mission source.');
-  const data=JSON.stringify({cosmic:all.cosmic,condFlags:all.condFlags,sources:all.sources,missionSource:{blob:MISSION_BLOB,generatedFrom:db.generated_from},missions:db.missions}).replace(/</g,'\\u003c');
+  const data=JSON.stringify({cosmic:all.cosmic,condFlags:all.condFlags,sources:all.sources,missionSource:{blob:MISSION_BLOB,generatedFrom:db.generated_from},missions:db.missions.map(({text:unusedBriefing,...mission})=>mission)}).replace(/</g,'\\u003c');
   const gather=JSON.parse(gatherSource);
   if(gather.schema!==1||gather.source?.commit!==db.generated_from.commit)throw Error('Unexpected gathering source');
   const fisher=JSON.parse(fisherSource);

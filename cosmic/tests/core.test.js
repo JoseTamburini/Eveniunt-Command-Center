@@ -23,6 +23,13 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
     eq(catalog.byId.get(10).recipes,[36174,36175]);
     eq(data.missionSource.blob,B.MISSION_BLOB);
   });
+  check('standalone excludes unused narrative briefings and preserves every other crafting field',()=>{
+    const pinned=JSON.parse(missionSource).missions;
+    eq(pinned.length,1240);eq(pinned.every(m=>typeof m.text==='string'&&m.text.length>0),true);
+    eq(data.missions.every(m=>!Object.hasOwn(m,'text')),true);
+    eq(data.missions,pinned.map(({text:unusedBriefing,...mission})=>mission));
+    eq(data.missions.reduce((n,m)=>n+m.objectives.length,0),1368);
+  });
   check('catalog rejects missing, duplicate, mismatched and dangling links',()=>{
     const ms=data.missions, m=ms[0];
     for(const bad of [ms.slice(1),[...ms,m],[{...m,recipes:[...m.recipes,m.recipes[0]]},...ms.slice(1)],

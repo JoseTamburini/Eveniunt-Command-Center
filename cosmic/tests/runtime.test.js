@@ -1129,3 +1129,81 @@ test('Storage write denial, recovery, corrupt save and explicit backup replaceme
     assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
   }finally{await ctx.close();}
 });
+
+
+test('Initial storage read denial cannot replace existing bytes after permission returns',{timeout:120000},async()=>{
+  const {ctx,page,errors,external}=await open();
+  const status=s=>page.waitForFunction(s=>document.getElementById('profile-status').textContent.includes(s),s);
+  try{
+    await page.fill('#profile-name','Read recovery original');await page.click('#profile-create');await status('Character created.');
+    await page.getByText('Backup and restore Cosmic data',{exact:true}).click();
+    await page.click('#profile-export');const backup=await page.inputValue('#profile-transfer');
+    const original=await page.evaluate(()=>localStorage.getItem(CosmicProfiles.KEY));
+    await ctx.addInitScript(()=>{
+      const get=Storage.prototype.getItem;
+      Storage.prototype.getItem=function(key){
+        if(window.name==='cosmic-read-denied'&&key==='eveniunt-cosmic-companion:save:v1')throw new DOMException('Injected read denial','SecurityError');
+        return get.call(this,key);
+      };
+    });
+    await page.evaluate(()=>{window.name='cosmic-read-denied';});await page.reload();
+    await status('Local Cosmic storage could not be read');
+    assert.equal(await page.inputValue('#profile-select'),'');
+    await page.getByText('Backup and restore Cosmic data',{exact:true}).click();
+    await page.click('#profile-export');assert.equal(await page.inputValue('#profile-transfer'),'');
+    await status('Injected read denial');
+    await page.evaluate(()=>{window.name='';});
+    await page.fill('#profile-name','Must not replace');await page.click('#profile-create');await status('Local save unreadable');
+    assert.match(await page.locator('#profile-status').textContent(),/Not saved:/);
+    await page.fill('#profile-transfer',backup);
+    page.once('dialog',d=>d.accept());await page.click('#profile-import');await status('changed elsewhere');
+    assert.match(await page.locator('#profile-status').textContent(),/Not saved:/);
+    assert.equal(await page.evaluate(()=>localStorage.getItem(CosmicProfiles.KEY)),original);
+    await page.reload();
+    await page.waitForFunction(()=>document.getElementById('profile-select').selectedOptions[0].textContent==='Read recovery original');
+    assert.equal(await page.evaluate(()=>localStorage.getItem(CosmicProfiles.KEY)),original);
+    assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+  }finally{await ctx.close();}
+});
+
+test('Separate actual file locations observe storage scope without silently losing prior data',{timeout:120000},async()=>{
+  const fs=require('node:fs'),os=require('node:os');
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'cosmic-file-scope-'));
+  const copy=path.join(dir,'copy.html');
+  const {ctx,page,errors,external}=await open();
+  try{
+    fs.copyFileSync(path.join(__dirname,'../dist/eveniunt-cosmic.html'),copy);
+    await page.fill('#profile-name','File one');await page.click('#profile-create');
+    await page.waitForFunction(()=>document.getElementById('profile-status').textContent==='Character created.');
+    const original=await page.evaluate(()=>localStorage.getItem(CosmicProfiles.KEY));
+    const second=await ctx.newPage();
+    second.on('pageerror',e=>errors.push(e.message));
+    second.on('request',r=>{if(!/^(file|blob|data):/.test(r.url()))external.push(r.url());});
+    await second.goto(pathToFileURL(copy).href);
+    await second.waitForFunction(()=>document.getElementById('status').textContent.startsWith('1584 Cosmic recipes loaded'));
+    const seen=await second.evaluate(()=>localStorage.getItem(CosmicProfiles.KEY));
+    if(seen===null){
+      assert.equal(await second.inputValue('#profile-select'),'');
+      await second.fill('#profile-name','File two');await second.click('#profile-create');
+      await second.waitForFunction(()=>document.getElementById('profile-status').textContent==='Character created.');
+      assert.equal(await page.evaluate(()=>localStorage.getItem(CosmicProfiles.KEY)),original);
+      await second.reload();
+      await second.waitForFunction(()=>document.getElementById('profile-select').selectedOptions[0].textContent==='File two');
+      await page.reload();
+      await page.waitForFunction(()=>document.getElementById('profile-select').selectedOptions[0].textContent==='File one');
+      console.log('Cosmic separate-file observation: isolated storage in this Chromium run');
+    }else{
+      assert.equal(seen,original);
+      await second.waitForFunction(()=>document.getElementById('profile-select').selectedOptions[0].textContent==='File one');
+      await second.fill('#profile-name','Shared newer');await second.click('#profile-rename');
+      await second.waitForFunction(()=>document.getElementById('profile-status').textContent==='Character label changed.');
+      await page.fill('#profile-name','Stale file one');await page.click('#profile-rename');
+      await page.waitForFunction(()=>document.getElementById('profile-status').textContent.startsWith('Not saved:'));
+      assert.match(await page.locator('#profile-status').textContent(),/changed elsewhere/);
+      await page.reload();
+      await page.waitForFunction(()=>document.getElementById('profile-select').selectedOptions[0].textContent==='Shared newer');
+      console.log('Cosmic separate-file observation: shared storage in this Chromium run; stale edit refused');
+    }
+    assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+  }finally{await ctx.close();fs.rmSync(dir,{recursive:true,force:true});}
+});
