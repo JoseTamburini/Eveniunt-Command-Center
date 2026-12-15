@@ -1,6 +1,6 @@
 # Result: T1b2
-Status: ESCALATE
-Head commit: none (escalate path: no work commit; only this result file is committed)
+Status: DONE
+Head commit: 8552c39503057231f918e506fa5e095555529656
 Files changed: docs/tracker-move/tools/parts.mjs
 docs/tracker-move/mockups/parts.html
 docs/tracker-move/vibe-jobs/T1b2-header-fix.result.md
@@ -10,35 +10,50 @@ docs/tracker-move/vibe-jobs/T1b2-header-fix.result.md
 ```
 M	docs/tracker-move/tools/parts.mjs
 Your branch is up to date with 'origin/claude/tracker-look-b'.
-   4ab04e6..982cc56  cosmic-companion-dev -> origin/cosmic-companion-dev
 Already up to date.
 BASE_OK
 ```
 0b: ran `npm ci` ->
 ```
+added 2 packages, and audited 3 packages in 1s
+
 found 0 vulnerabilities
-npm notice
-npm notice New major version of npm available! 10.9.9 -> 12.2.3
-npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
-npm notice To update run: npm install -g npm@12.2.3
 NPM_CI_EXIT=0
 node_modules/playwright/package.json
 ```
 0b: ran `npx playwright install chromium` ->
 ```
-|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 114.3 MiB
-Chrome Headless Shell 153.0.8010.12 (playwright chromium-headless-shell v1243) downloaded to /home/appuser/.cache/ms-playwright/chromium_headless_shell-1243
-PW_INSTALL_EXIT=0
-=== porcelain ===
- M docs/tracker-move/mockups/parts.html
- M docs/tracker-move/tools/parts.mjs
+PW_EXIT=0
+```
+0c: ran `node -e "require('playwright').chromium.launch().then(b=>b.close()).then(()=>console.log('BROWSER_OK'))"` ->
+```
+    '  - [pid=1927] finished temporary directories cleanup',
+    '  - [pid=1927] <gracefully close end>'
+  ]
+}
+
+Node.js v22.24.0
+BROWSER_EXIT=1
+```
+0c: failed with `error while loading shared libraries: libglib-2.0.so.0`, so ran `npx playwright install-deps chromium` once (it did not say permission denied, so no `sudo` was needed) ->
+```
+Setting up xserver-common (2:21.1.16-1.3+deb13u4) ...
+Setting up xvfb (2:21.1.16-1.3+deb13u4) ...
+Processing triggers for man-db (2.13.1-1) ...
+Processing triggers for libc-bin (2.41-12+deb13u6) ...
+DEPS_EXIT=0
+```
+0c: ran the node `BROWSER_OK` command again ->
+```
+BROWSER_OK
+BROWSER_EXIT=0
 ```
 1: re-run case, ran `grep -c 'class="ol-menu"' docs/tracker-move/tools/parts.mjs` and `grep -c 'aria-label="Command Center" hidden' docs/tracker-move/tools/parts.mjs` ->
 ```
 ol-menu: 1
 nav-hidden: 0
 ```
-1 to 3: skipped, because step 1 printed `1` and `0` (the two edits are already in the working tree from the earlier run).
+1 to 3: skipped, because step 1 printed `1` and `0` (the two edits were already in the working tree from an earlier run).
 4: ran `node docs/tracker-move/tools/make-mock.mjs` ->
 ```
 wrote parts.html
@@ -52,53 +67,54 @@ make-mock: 1 pages
 ```
 6: ran `node docs/tracker-move/tools/verify.mjs parts --widths=1440,1024,720,360` ->
 ```
-  - [pid=1451] exception while trying to kill process: Error: kill ESRCH
-[pid=1451] <process did exit: exitCode=127, signal=null>
-  - <will force kill>
-  - [pid=1451] starting temporary directories cleanup
-  - [pid=1451] finished temporary directories cleanup
-Node.js v22.24.0
-VERIFY_EXIT=1
-```
-The first lines of that same output were:
-```
-browserType.launch: Target page, context or browser has been closed
-Browser logs:
-<launched> pid=1451
-[pid=1451][err] /home/appuser/.cache/ms-playwright/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell: error while loading shared libraries: libglib-2.0.so.0: cannot open shared object file: No such file or directory
+OK parts 1440
+OK parts 1024
+OK parts 720
+OK parts 360
+verify: 4 OK, 0 FAIL
+VERIFY_EXIT=0
 ```
 
 ## Acceptance
-`node docs/tracker-move/tools/make-mock.mjs` ->
+1. `node docs/tracker-move/tools/make-mock.mjs` ->
 ```
 wrote parts.html
 make-mock: 1 pages
 ```
-`sha1sum docs/tracker-move/mockups/* > /tmp/t1b2-a.txt && node docs/tracker-move/tools/make-mock.mjs >/dev/null && sha1sum docs/tracker-move/mockups/* | diff /tmp/t1b2-a.txt -` -> no output (the generator is deterministic)
-The three `grep` commands of step 5 ->
+2. `sha1sum docs/tracker-move/mockups/* > /tmp/t1b2-a.txt && node docs/tracker-move/tools/make-mock.mjs >/dev/null && sha1sum docs/tracker-move/mockups/* | diff /tmp/t1b2-a.txt -` -> no output (the generator is deterministic)
+3. The three `grep` commands of step 5 ->
 ```
 1
 1
 0
 ```
-`node docs/tracker-move/tools/verify.mjs parts --widths=1440,1024,720,360` -> FAIL, no `OK` lines and no `verify: 4 OK, 0 FAIL`; the browser cannot start: `error while loading shared libraries: libglib-2.0.so.0: cannot open shared object file`, launch exit code 127.
-`git diff --name-only` ->
+4. `node docs/tracker-move/tools/verify.mjs parts --widths=1440,1024,720,360` ->
+```
+OK parts 1440
+OK parts 1024
+OK parts 720
+OK parts 360
+verify: 4 OK, 0 FAIL
+ACC4_EXIT=0
+```
+5. `git diff --name-only` ->
 ```
 docs/tracker-move/mockups/parts.html
 docs/tracker-move/tools/parts.mjs
 ```
 
 ## Self-check
+- [x] Step 0c ran. If the browser did not start, every browser step is written as NOT RUN with the exact error and the status is DONE-NOT-RUN.
 - [x] Step 0b ran `npm ci` and `npx playwright install chromium` with exit code 0.
 - [x] Step 0 printed `BASE_OK`.
 - [x] Only the two edits of steps 2 and 3 were made in `parts.mjs`.
-- [ ] Acceptance 1 to 5 gave exactly the expected output.
+- [x] Acceptance 1 to 5 gave exactly the expected output.
 - [x] No other file changed. No personal name, e-mail address, private path, key or token was written.
 
 ## Cannot meet
-Acceptance 4 and step 6: `verify.mjs parts --widths=1440,1024,720,360` cannot produce its four `OK` lines because the Playwright Chromium binary will not start in this container. `npm ci` and `npx playwright install chromium` both succeeded, so the module and the browser are present; what is missing is a system library, `libglib-2.0.so.0`, which is not installed in the image. The job's header change is in place and every check that does not need a browser passes.
+none
 
 ## Notes
-The re-run case applied: the working tree kept the two header edits from the earlier run (`ol-menu` present, ` hidden` gone), so steps 1 to 3 were skipped and no new edit was made this time. Step 0b behaved as described, installed the Playwright module and the headless Chromium build, and touched no tracked file: `git status --porcelain` lists only the two allowed files, with no `package-lock.json` change, so the `git checkout package-lock.json` fallback was not needed.
-The generator is deterministic and the regenerated page carries one `class="ol-menu"`, one `<span>Main menu</span>` and no hidden navigation tag, so the delivered HTML is correct as far as grep can tell.
-The blocker is the container image, not the change: the bundled `chrome-headless-shell` needs `libglib-2.0.so.0` and the other libraries Playwright expects from the host, and the image does not provide them. I did not install system packages, because that is a host-level change outside this brief and no fix was to be guessed. Following section 12, this escalation commit contains only this result file; the two allowed-file edits are still in the working tree, uncommitted and not discarded, ready to be committed together with a passing verify run once the browser can start.
+Step 0c needed its one allowed attempt: the first browser launch died with `error while loading shared libraries: libglib-2.0.so.0: cannot open shared object file`, `npx playwright install-deps chromium` then completed with exit code 0 without asking for permission, and the second launch printed `BROWSER_OK`. Because the browser starts, no step of this job is NOT RUN and the status is DONE: step 6 and acceptance 4 both ran here and gave four `OK` lines and `verify: 4 OK, 0 FAIL`.
+The re-run case applied, so the two header edits were not touched again this time: the working tree carried them from the earlier run, with `class="ol-menu"` present once in `parts.mjs` and no ` hidden` on the navigation tag. The regenerated page shows one `class="ol-menu"`, one `<span>Main menu</span>` and no hidden navigation, and regenerating twice produced byte-identical mock-ups.
+The dependency work touched no tracked file: `git status --porcelain` lists only the two allowed files, so no `package-lock.json` restore was needed and `node_modules` stayed out of the commit. The commit holds two lines changed in `docs/tracker-move/tools/parts.mjs` and the matching two replacements in `docs/tracker-move/mockups/parts.html`, nothing else.
