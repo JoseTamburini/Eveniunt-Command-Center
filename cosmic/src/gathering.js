@@ -1810,6 +1810,661 @@ function fishSpeedModel(m,fisher){
   if(spots.length!==1||spots[0].placeNameId!==m.placeNameId||JSON.stringify(spots[0].fish)!==JSON.stringify(row.pool.map(f=>f[0]))||row.pool.some(([id,n])=>fisher.names?.[id]!==n))return null;
   return {spot:row.spot,targets:row.targets.map(([item,quantity])=>({item,quantity,name:fisher.names[item]})),bait:row.bait,patch:row.patch,silverRemaining:row.silver,goldRemaining:row.gold,silverElapsed:m.timeLimitSec-row.silver,goldElapsed:m.timeLimitSec-row.gold,steps:[...row.steps],sources:[...row.sources]};
 }
+// Increment 38: discrete community routes, exact pinned identities and resolved bait IDs.
+const fishDecisionRows={
+  "1330": {
+    "identity": [
+      "oizys",
+      "FSH",
+      "Oceanic Impesctor Research",
+      3,
+      5427,
+      1800,
+      null,
+      7390,
+      12940,
+      "1125",
+      [
+        [
+          0,
+          1403,
+          120,
+          "Catch large fish and achieve the target score within the time limit.\nLargest fish caught will be scored.",
+          7,
+          3140,
+          0,
+          0,
+          []
+        ]
+      ]
+    ],
+    "spot": 10173,
+    "pool": [
+      [
+        50128,
+        "Inverted Anchovy"
+      ],
+      [
+        50129,
+        "Magnetic Clam"
+      ],
+      [
+        50130,
+        "Calciferous Squid"
+      ],
+      [
+        50131,
+        "Geras Nautilus"
+      ],
+      [
+        50132,
+        "Pseudoshark"
+      ]
+    ],
+    "supply": [
+      1125,
+      1654,
+      50238,
+      "Plump Cosmoworm",
+      999
+    ],
+    "times": null,
+    "uses": 0,
+    "steps": [
+      "Only the largest fish determines the score; do not spend GP on increasing the number caught. The community identifies Pseudoshark (!!!) as a promising specimen.",
+      "Before casting, reserve 200 GP for Prize Catch to ensure a large catch if the hook succeeds. If the catch is not Pseudoshark or the displayed score is still below 12,940, repeat while GP and time allow. Big-game Fishing is an optional size aid when unlocked and two Angler’s Art stacks are available; it is not a guaranteed maximum."
+    ],
+    "sources": [
+      "https://ffxiv.consolegameswiki.com/wiki/Oceanic_Impesctor_Research",
+      "https://ffxiv.gamerescape.com/wiki/Oceanic_Impesctor_Research"
+    ]
+  },
+  "1333": {
+    "identity": [
+      "oizys",
+      "FSH",
+      "Collapsed Tunnel Specimen Survey",
+      4,
+      5428,
+      1800,
+      null,
+      14400,
+      15100,
+      "1128",
+      [
+        [
+          0,
+          1406,
+          114,
+          "Catch specified fish as quickly as possible.\nMore time remaining will earn a higher score.",
+          8,
+          0,
+          0,
+          0,
+          [
+            [
+              50147,
+              5
+            ]
+          ]
+        ]
+      ]
+    ],
+    "spot": 10176,
+    "pool": [
+      [
+        50142,
+        "Upside-down Squeaker"
+      ],
+      [
+        50143,
+        "Inverted Lungfish"
+      ],
+      [
+        50144,
+        "Wronghair Catfish"
+      ],
+      [
+        50145,
+        "Gravity Core"
+      ],
+      [
+        50146,
+        "Pseudomander"
+      ],
+      [
+        50147,
+        "Collapsed Sucker"
+      ]
+    ],
+    "supply": [
+      1128,
+      1656,
+      50240,
+      "Stellar Salmon Roe",
+      999
+    ],
+    "times": [
+      1440,
+      1510
+    ],
+    "uses": 1,
+    "steps": [
+      "Need five Collapsed Suckers. Seek !!! bites; Pseudomander is a competing catch. If you land Pseudomander, consider Surface Slap (200 GP) before the next cast. If the next bite is suitable and the game offers Multihook, use it with Triple Hook (700 GP) only when affordable.",
+      "After landing the actual Collapsed Sucker, the reported repeat route is Identical Cast (350 GP), then Multihook with Double Hook (400 GP). Keep at least 750 GP for this combination before reserving more for other actions. Confirm the observed count; finish with additional ordinary catches if short."
+    ],
+    "sources": [
+      "https://ffxiv.consolegameswiki.com/wiki/Collapsed_Tunnel_Specimen_Survey",
+      "https://ffxiv.gamerescape.com/wiki/Collapsed_Tunnel_Specimen_Survey"
+    ]
+  },
+  "1343": {
+    "identity": [
+      "oizys",
+      "FSH",
+      "EX+: Dune Resource Emergency II",
+      6,
+      5429,
+      210,
+      null,
+      27000,
+      31000,
+      "1138",
+      [
+        [
+          0,
+          1416,
+          119,
+          "Achieve the target score within the time limit.\nSize of fish will be scored.",
+          6,
+          12000,
+          0,
+          0,
+          []
+        ]
+      ]
+    ],
+    "spot": 10186,
+    "pool": [
+      [
+        50196,
+        "Moros Scorpion"
+      ],
+      [
+        50197,
+        "Moros Crab"
+      ],
+      [
+        50198,
+        "Moros Egg"
+      ],
+      [
+        50199,
+        "Desert Expanse Catfish"
+      ],
+      [
+        50200,
+        "Moros Saw"
+      ],
+      [
+        50201,
+        "Moros Sandworm"
+      ]
+    ],
+    "supply": [
+      1138,
+      1665,
+      50249,
+      "Cosmic Sand Leech",
+      999
+    ],
+    "times": null,
+    "uses": 0,
+    "steps": [
+      "Time-restricted 4:00–7:59 ET mission; only 3:30 to score. Seek Moros Sandworm using Ambitious Lure, but retain other catches to build the live score.",
+      "After confirming a useful !!! fish, the reported repeat is Identical Cast (350 GP), Prize Catch (200 GP), then Triple Hook (700 GP). That is 1250 GP total before lures and restoration; check each action at execution, use a cheaper eligible hook or ordinary Hook if necessary. Do not wait for an unaffordable combination. Aim for 31,000 displayed points; no fixed size-to-score formula."
+    ],
+    "sources": [
+      "https://ffxiv.consolegameswiki.com/wiki/EX%2B%3A_Dune_Resource_Emergency_II",
+      "https://ffxiv.gamerescape.com/wiki/EX%2B%3A_Dune_Resource_Emergency_II"
+    ]
+  },
+  "1344": {
+    "identity": [
+      "oizys",
+      "FSH",
+      "EX+: Cosmokrill Testing",
+      6,
+      5427,
+      360,
+      null,
+      4880,
+      5680,
+      "1139",
+      [
+        [
+          0,
+          1417,
+          118,
+          "Catch collectables with limited bait and achieve the target score.\nCollectability will be scored.",
+          1,
+          3680,
+          0,
+          0,
+          []
+        ]
+      ]
+    ],
+    "spot": 10187,
+    "pool": [
+      [
+        50202,
+        "Inverted Anchovy"
+      ],
+      [
+        50203,
+        "Inverted Barracuda"
+      ],
+      [
+        50204,
+        "Captivating Clam"
+      ],
+      [
+        50205,
+        "Geras Eel"
+      ],
+      [
+        50206,
+        "Mirrorshark"
+      ],
+      [
+        50207,
+        "Pseudosaurus"
+      ]
+    ],
+    "supply": [
+      1139,
+      1660,
+      50244,
+      "Cosmokrill",
+      10
+    ],
+    "times": null,
+    "uses": 0,
+    "steps": [
+      "Clouds mission, six minutes and ten bait. Confirm Collect is active if required by the live mission. Seek !!! bites with Ambitious Lure and use Prize Catch (200 GP) before a cast to favor large collectables.",
+      "After a productive confirmed catch, consider Identical Cast (350 GP) and Prize Catch (200 GP), if eligible, to repeat. Use Big-game Fishing (two Angler’s Art stacks) before a cast if available. Keep live collectability score in view; stop once 5,680 is reached. No conversion from fish length or raw collectability to score is assumed."
+    ],
+    "sources": [
+      "https://ffxiv.consolegameswiki.com/wiki/EX%2B%3A_Cosmokrill_Testing",
+      "https://ffxiv.gamerescape.com/wiki/EX%2B%3A_Cosmokrill_Testing"
+    ]
+  },
+  "1654": {
+    "identity": [
+      "auxesia",
+      "FSH",
+      "Large Aquatic Specimen Distribution Survey",
+      2,
+      5537,
+      1800,
+      null,
+      2040,
+      3690,
+      "1373",
+      [
+        [
+          0,
+          1809,
+          117,
+          "Catch large fish with limited bait and achieve the target score.\nLargest fish caught will be scored.",
+          7,
+          1570,
+          0,
+          0,
+          []
+        ]
+      ]
+    ],
+    "spot": 10205,
+    "pool": [
+      [
+        52108,
+        "Timberpond Skipper"
+      ],
+      [
+        52109,
+        "Highwood Leaffish"
+      ],
+      [
+        52110,
+        "Fishform: Aquaclear"
+      ],
+      [
+        52111,
+        "Cosmic Belonesox"
+      ]
+    ],
+    "supply": [
+      1373,
+      1959,
+      52238,
+      "Cosmic Crane Fly",
+      5
+    ],
+    "times": null,
+    "uses": 0,
+    "steps": [
+      "Five bait only: maximize individual size rather than number. If unlocked, use Prize Catch (200 GP) before casting and Ambitious Lure during the cast; community guidance favors !! bites.",
+      "Check the live score after each catch; Gold is 3,690. Reserve enough GP to use size aids on the remaining bait when possible. Avoid treating a tug as certain identity, and do not assume an unlimited number of missed or canceled casts."
+    ],
+    "sources": [
+      "https://ffxiv.consolegameswiki.com/wiki/Large_Aquatic_Specimen_Distribution_Survey",
+      "https://ffxiv.gamerescape.com/wiki/Large_Aquatic_Specimen_Distribution_Survey"
+    ]
+  },
+  "1660": {
+    "identity": [
+      "auxesia",
+      "FSH",
+      "Botanifish Research",
+      3,
+      5539,
+      1800,
+      null,
+      7390,
+      12940,
+      "1379",
+      [
+        [
+          0,
+          1815,
+          120,
+          "Catch large fish and achieve the target score within the time limit.\nLargest fish caught will be scored.",
+          7,
+          3140,
+          0,
+          0,
+          []
+        ]
+      ]
+    ],
+    "spot": 10211,
+    "pool": [
+      [
+        52134,
+        "Mossy Globule"
+      ],
+      [
+        52135,
+        "Sproutfin"
+      ],
+      [
+        52136,
+        "Radial Cichlid"
+      ],
+      [
+        52137,
+        "Pseudohedron"
+      ],
+      [
+        52138,
+        "Topiary Gar"
+      ]
+    ],
+    "supply": [
+      1379,
+      1963,
+      52242,
+      "Gold Starfly Nymph",
+      999
+    ],
+    "times": null,
+    "uses": 0,
+    "steps": [
+      "Seek larger individual fish, not aggregate catch counts. A community approach is Patience II (560 GP) with Ambitious Lure and catching bites with the appropriate hookset (50 GP).",
+      "Reserve GP for hooksets and do not combine this approach with ordinary multihooking. If short of GP or the action is locked, use Prize Catch (200 GP) before a cast when available. Retain the best live score; finish at 12,940 or above, not after a fixed number of fish."
+    ],
+    "sources": [
+      "https://ffxiv.consolegameswiki.com/wiki/Botanifish_Research",
+      "https://ffxiv.gamerescape.com/wiki/Botanifish_Research"
+    ]
+  },
+  "1663": {
+    "identity": [
+      "auxesia",
+      "FSH",
+      "Emerald Springs Specimen Survey",
+      4,
+      5539,
+      1800,
+      null,
+      11600,
+      12900,
+      "1382",
+      [
+        [
+          0,
+          1818,
+          114,
+          "Catch specified fish as quickly as possible.\nMore time remaining will earn a higher score.",
+          8,
+          0,
+          0,
+          0,
+          [
+            [
+              52153,
+              1
+            ]
+          ]
+        ]
+      ]
+    ],
+    "spot": 10214,
+    "pool": [
+      [
+        52148,
+        "Mossy Globule"
+      ],
+      [
+        52149,
+        "Greatfrond Turtle"
+      ],
+      [
+        52150,
+        "Cosmocarp"
+      ],
+      [
+        52151,
+        "Netroot Tortoise"
+      ],
+      [
+        52152,
+        "Arowana Analog"
+      ],
+      [
+        52153,
+        "Topiary Megagar"
+      ]
+    ],
+    "supply": [
+      1382,
+      1965,
+      52244,
+      "Stellar Salmon Roe",
+      999
+    ],
+    "times": [
+      1160,
+      1290
+    ],
+    "uses": 1,
+    "steps": [
+      "Seek Arowana Analog using Ambitious Lure on a cast and check the identity of a !!! catch. On a confirmed Arowana Analog, the community route uses Identical Cast followed by Multihook and Double Hook to activate Intuition (750 GP before lures). The required count and duration are not established here.",
+      "Once Intuition appears, seek Topiary Megagar with Ambitious Lure and use a live mooch opportunity only if offered. Surface Slap cancels an existing mooch opportunity; do not use it on a fish you intend to mooch. Catch one confirmed Topiary Megagar before the cutoff. If Intuition fails to activate, check live prerequisites rather than assuming success."
+    ],
+    "sources": [
+      "https://ffxiv.consolegameswiki.com/wiki/Emerald_Springs_Specimen_Survey",
+      "https://ffxiv.gamerescape.com/wiki/Emerald_Springs_Specimen_Survey"
+    ]
+  },
+  "1665": {
+    "identity": [
+      "auxesia",
+      "FSH",
+      "Aquatic Mechanism Operational Survey",
+      4,
+      5540,
+      1800,
+      null,
+      14300,
+      15000,
+      "1384",
+      [
+        [
+          0,
+          1820,
+          115,
+          "Catch fish as quickly as possible.\nMore time remaining will earn a higher score.",
+          8,
+          0,
+          0,
+          22,
+          []
+        ]
+      ]
+    ],
+    "spot": 10216,
+    "pool": [
+      [
+        52159,
+        "Perchsplorer"
+      ],
+      [
+        52160,
+        "Nervure Driftwood"
+      ],
+      [
+        52161,
+        "Auxesian Marjoram"
+      ],
+      [
+        52162,
+        "Fishform: Aquamotion"
+      ],
+      [
+        52163,
+        "Nervure Corntail"
+      ]
+    ],
+    "supply": [
+      1384,
+      1967,
+      52246,
+      "Freshwater Arthrolure",
+      999
+    ],
+    "times": [
+      1430,
+      1500
+    ],
+    "uses": 3,
+    "steps": [
+      "All fish count toward 22. Keep casting and use ordinary Hook for catches while seeking Fishform: Aquamotion or Nervure Corntail; both are community-reported candidates for a high-yield repeat.",
+      "After confirming either candidate, spend 350 GP on Identical Cast and use one Multihook with Triple Hook (700 GP) if both are available and affordable at the actual bite. This is 1050 GP before regeneration or restoration; do not assume you can fund it. If short, consider Double Hook only if eligible, or keep catching. Never assume a fixed yield."
+    ],
+    "sources": [
+      "https://ffxiv.consolegameswiki.com/wiki/Aquatic_Mechanism_Operational_Survey",
+      "https://ffxiv.gamerescape.com/wiki/Aquatic_Mechanism_Operational_Survey"
+    ]
+  },
+  "1673": {
+    "identity": [
+      "auxesia",
+      "FSH",
+      "EX+: Western Nervure Cultivation Survey",
+      6,
+      5540,
+      480,
+      null,
+      2500,
+      3150,
+      "1392",
+      [
+        [
+          0,
+          1828,
+          115,
+          "Catch fish as quickly as possible.\nMore time remaining will earn a higher score.",
+          8,
+          0,
+          0,
+          26,
+          []
+        ]
+      ]
+    ],
+    "spot": 10224,
+    "pool": [
+      [
+        52202,
+        "Perchsplorer"
+      ],
+      [
+        52203,
+        "Nervure Driftwood"
+      ],
+      [
+        52204,
+        "Autumn's Wealth"
+      ],
+      [
+        52205,
+        "Chlorotic Butterfly"
+      ],
+      [
+        52206,
+        "Pileus Corn Dace"
+      ],
+      [
+        52207,
+        "Verdant Veil"
+      ]
+    ],
+    "supply": [
+      1392,
+      1964,
+      52243,
+      "Red Cosmomaggots",
+      999
+    ],
+    "times": [
+      250,
+      315
+    ],
+    "uses": 2,
+    "steps": [
+      "Clear Skies mission: 26 fish. Use Modest Lure to seek Verdant Veil (reported !!!), but take other bites rather than wasting the short time limit.",
+      "On a confirmed Verdant Veil, prioritize one repeat using Identical Cast (350 GP) with Multihook and Triple Hook (700 GP) when affordable at the bite; Double Hook (400 GP) is the cheaper alternative. The reported combined yields are 16 and 10 respectively, not guaranteed at your gathering rating. Keep count and use the second duty action where it can close the actual gap."
+    ],
+    "sources": [
+      "https://ffxiv.consolegameswiki.com/wiki/EX%2B%3A_Western_Nervure_Cultivation_Survey",
+      "https://ffxiv.gamerescape.com/wiki/EX%2B%3A_Western_Nervure_Cultivation_Survey"
+    ]
+  }
+};
+function fishMissionDecision(m,fisher){
+  const row=fishDecisionRows[m?.id];
+  if(!row||!Array.isArray(m.objectives))return null;
+  try{if(JSON.stringify(fishSpeedSignature(m))!==JSON.stringify(row.identity))return null;}catch{return null;}
+  if(fisher?.source?.commit!==sourceCommit||fisher.source.sheets?.FishingSpot!==fisherSheet||fisher.source.sheets?.Item!==itemSheet||!Array.isArray(fisher.spots))return null;
+  const spots=fisher.spots.filter(s=>s.id===row.spot);
+  if(spots.length!==1||spots[0].placeNameId!==m.placeNameId||JSON.stringify(spots[0].fish)!==JSON.stringify(row.pool.map(f=>f[0]))||row.pool.some(([id,n])=>fisher.names?.[id]!==n))return null;
+  const [supplyId,infoId,item,name,count]=row.supply;
+  const objective=m.objectives[0];
+  return {spot:row.spot,bait:{supplyId,infoId,item,name,count},multihookUses:row.uses,quantity:objective.raw.RequiredFishQuantity||null,targets:objective.items.map(i=>({item:i.item,quantity:i.quantity,name:fisher.names[i.item]})),goldScore:m.gold,silverScore:m.silver,deadline:row.times?{silverRemaining:row.times[0],goldRemaining:row.times[1],goldElapsed:m.timeLimitSec-row.times[1]}:null,steps:[...row.steps],sources:[...row.sources]};
+}
 function speedClock(sec){return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');}
 
 function fishIntuitionModel(m,fisher){
@@ -2610,6 +3265,19 @@ function mount(document,g,craft,fisher){
         text(box,'p','Community-reported route, not an in-game validation or guaranteed result. GP costs are base costs, not minimum stat requirements; verify unlocked actions, observed catches and the live mission timer. Lures cost 10/20/30 GP for successive uses on a cast. Ordinary Hook is appropriate without Patience; if already active, confirm the correct hookset. No measured Chum window or fixed timing macro is implied.');
         text(box,'small','Sources consulted 2026-12-15: '+speed.sources.join(' · ')+' · Official job guide: https://na.finalfantasyxiv.com/crafting_gathering_guide/fisher/');
       }
+      const decision=F?fishMissionDecision(m,fisher):null;
+      if(decision){
+        const box=text(details,'div','');box.id='fisher-mission-decision';
+        text(box,'h4','Fisher mission-specific decisions');
+        text(box,'p','Prepare '+decision.bait.count+' × '+decision.bait.name+' (bait item #'+decision.bait.item+'). Source spot #'+decision.spot+'.'+(decision.multihookUses?' Reported Multihook uses: '+decision.multihookUses+'.':''));
+        if(decision.targets.length)text(box,'p','Target: '+decision.targets.map(t=>t.quantity+' × '+t.name).join(' + ')+'.');
+        if(decision.quantity!==null)text(box,'p','Target quantity: '+decision.quantity+' fish.');
+        if(decision.deadline)text(box,'p','Gold: '+speedClock(decision.deadline.goldRemaining)+' remaining (finish within '+speedClock(decision.deadline.goldElapsed)+'). Silver: '+speedClock(decision.deadline.silverRemaining)+' remaining.');
+        else text(box,'p','Gold displayed score: '+decision.goldScore.toLocaleString('en-US')+'; Silver: '+decision.silverScore.toLocaleString('en-US')+'.');
+        const steps=text(box,'ol','');for(const step of decision.steps)text(steps,'li',step);
+        text(box,'p','Conditional community strategy, not a tested Gold guarantee. Confirm unlocked actions, bait, actual GP and duty uses, live score and catch identity. Lure uses cost 10/20/30 GP during a cast; no verified Chum timing. Do not assume a fixed multihook yield or use ordinary Hook during Patience without checking hookset eligibility.');
+        text(box,'small','Sources accessed 2026-12-15: '+decision.sources.join(' · ')+' · Official Fisher guide: https://na.finalfantasyxiv.com/crafting_gathering_guide/fisher/ · Pinned bait chain: WKSMissionSupplyItem → WKSItemInfo → Item.');
+      }
       for(const o of m.objectives){
         text(details,'h4','Objective '+(o.slot+1)+' · Source #'+o.todo);
         if(o.text)text(details,'p',o.text);
@@ -2745,6 +3413,6 @@ function mount(document,g,craft,fisher){
     select.addEventListener('change',show);document.addEventListener('cosmic-profile-change',()=>{displayedMission=null;show();});document.addEventListener('cosmic-gather-stats',refreshSavedStats);refresh();
   }catch(e){status.textContent='Gathering inventory unavailable: '+e.message;select.disabled=true;details.replaceChildren();}
 }
-const api={validate,validateFisher,requiredSpots,scoreLadder,pace,itemPace,relations,filter,mount,objectiveKind,guidance,yieldPlans,observedScoreModel,observedScorePlan,observedCollectModel,observedCollectPlan,observedReductionModel,observedReductionPlan,reductionBatchPlan,missionProgressModel,missionProgressPlan,fishScoreModel,fishQuantityPlan,fishRangePlan,fishVarietyPlan,fishLargestPlan,fishActionModel,fishActionComparison,identicalCastStatus,fishIntuitionModel,fishIntuitionPlan,fishMasterModel,fishMasterPlan,fishMasterStages,landMasterStages,landMasterObservedPlan,fishMasterBaitModel,missionBudget,fishTargetComparison,fishPriority,fishHookDecision,landQuantityDecision,fishSpeedModel};
+const api={validate,validateFisher,requiredSpots,scoreLadder,pace,itemPace,relations,filter,mount,objectiveKind,guidance,yieldPlans,observedScoreModel,observedScorePlan,observedCollectModel,observedCollectPlan,observedReductionModel,observedReductionPlan,reductionBatchPlan,missionProgressModel,missionProgressPlan,fishScoreModel,fishQuantityPlan,fishRangePlan,fishVarietyPlan,fishLargestPlan,fishActionModel,fishActionComparison,identicalCastStatus,fishIntuitionModel,fishIntuitionPlan,fishMasterModel,fishMasterPlan,fishMasterStages,landMasterStages,landMasterObservedPlan,fishMasterBaitModel,missionBudget,fishTargetComparison,fishPriority,fishHookDecision,landQuantityDecision,fishSpeedModel,fishMissionDecision};
 if(typeof module!=='undefined')module.exports=api;else root.CosmicGathering=api;
 })(globalThis);

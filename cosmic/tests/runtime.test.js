@@ -786,3 +786,25 @@ test('Fisher speed routes display before the generic objective and do not leak a
     assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
   }finally{await ctx.close();}
 });
+
+test('advanced Fisher decisions show exact bait, quantity and scoring without leaking into other missions',{timeout:120000},async()=>{
+  const {ctx,page,errors,external}=await open(360);
+  try{
+    const details=page.locator('#gather-details'),route=page.locator('#fisher-mission-decision');
+    for(const [id,needle] of [[1665,'finish within 5:00'],[1673,'finish within 2:45'],[1344,'5,680'],[1654,'5 × Cosmic Crane Fly'],[1663,'Topiary Megagar']]){
+      await page.fill('#gather-query','mission #'+id);
+      assert.ok((await route.textContent()).includes(needle));
+      assert.ok((await details.textContent()).indexOf('Fisher mission-specific decisions')<(await details.textContent()).indexOf('Objective 1'));
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=360));
+    }
+    await page.click('#gather-clear-filters');
+    assert.equal(await page.inputValue('#gather-mission'),'1663');
+    assert.match(await route.textContent(),/Topiary Megagar/);
+    await page.fill('#gather-query','mission #1672');
+    assert.equal(await route.count(),0);
+    assert.equal(await page.locator('#fisher-speed-strategy').count(),1);
+    await page.fill('#gather-query','mission #361');
+    assert.equal(await route.count(),0);
+    assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+  }finally{await ctx.close();}
+});

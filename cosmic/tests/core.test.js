@@ -696,6 +696,24 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
     eq(gd.missions.filter(m=>G.fishSpeedModel(m,fd)).map(m=>m.id).sort((a,b)=>a-b),expected.map(x=>x[0]).sort((a,b)=>a-b));
     eq(G.fishSpeedModel(by.get(1666),fd),null);
   });
+  check('advanced Fisher mission decisions reconcile bait, objective, spot and deadline',()=>{
+    const gd=JSON.parse(gatherSource),fd=JSON.parse(fisherSource),by=new Map(gd.missions.map(m=>[m.id,m]));
+    const expected=[[1333,10176,50240,999,290,null,1],[1663,10214,52244,999,510,null,1],[1665,10216,52246,999,300,22,3],[1673,10224,52243,999,165,26,2],[1330,10173,50238,999,null,null,0],[1660,10211,52242,999,null,null,0],[1654,10205,52238,5,null,null,0],[1344,10187,50244,10,null,null,0],[1343,10186,50249,999,null,null,0]];
+    for(const [id,spot,bait,count,elapsed,quantity,uses] of expected){
+      const m=by.get(id),v=G.fishMissionDecision(m,fd);
+      eq([v.spot,v.bait.item,v.bait.count,v.deadline?.goldElapsed??null,v.quantity,v.multihookUses],[spot,bait,count,elapsed,quantity,uses]);
+      eq(v.steps.length>=2,true);eq(v.sources.length,2);
+      eq(G.fishMissionDecision({...m,gold:m.gold+1},fd),null);
+      eq(G.fishMissionDecision({...m,raw:{...m.raw,WKSMissionSupplyItem:'0'}},fd),null);
+      eq(G.fishMissionDecision({...m,objectives:[{...m.objectives[0],raw:{...m.objectives[0].raw,RequiredFishQuantity:99}}]},fd),null);
+      eq(G.fishMissionDecision(m,{...fd,spots:fd.spots.map(x=>x.id===spot?{...x,fish:x.fish.slice(1)}:x)}),null);
+      eq(G.fishMissionDecision(m,{...fd,names:{...fd.names,[fd.spots.find(x=>x.id===spot).fish[0]]:'wrong'}}),null);
+      eq(G.fishMissionDecision(m,{...fd,source:{...fd.source,commit:'wrong'}}),null);
+    }
+    eq(gd.missions.filter(m=>G.fishMissionDecision(m,fd)).map(m=>m.id).sort((a,b)=>a-b),expected.map(x=>x[0]).sort((a,b)=>a-b));
+    eq(G.fishMissionDecision(by.get(361),fd),null);
+    eq(G.fishMissionDecision(by.get(1672),fd),null);
+  });
   return {passed,buildCharacters:built.length};
 }
 if(typeof module!=='undefined')module.exports=run;
