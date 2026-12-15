@@ -270,8 +270,8 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
   });
   check('Fisher numerical models match exact missions and source spot item IDs',()=>{
     const by=validate(gd).byId,fd=JSON.parse(B.extract(built,'fisher-data'));
-    eq(gd.missions.filter(m=>G.fishScoreModel(m,fd)).map(m=>m.id).sort((a,b)=>a-b),[483,1322,1324,1652]);
-    for(const [id,spot] of [[483,10075],[1322,10165],[1324,10167],[1652,10203]]){
+    eq(gd.missions.filter(m=>G.fishScoreModel(m,fd)).map(m=>m.id).sort((a,b)=>a-b),[483,968,971,973,989,1322,1324,1328,1652,1658]);
+    for(const [id,spot] of [[483,10075],[968,10111],[971,10114],[973,10116],[989,10132],[1322,10165],[1324,10167],[1328,10171],[1652,10203],[1658,10209]]){
       const m=by.get(id);eq(G.fishScoreModel(m,fd).spot,spot);
       for(const x of [{...m,placeNameId:0},{...m,gold:1},{...m,timeLimitSec:1},{...m,id:1654},{...m,objectives:[{...m.objectives[0],todo:999}]}])eq(G.fishScoreModel(x,fd),null);
       const s=fd.spots.find(s=>s.id===spot),bad={...fd,spots:fd.spots.map(x=>x===s?{...s,fish:s.fish.slice(1)}:x)};
@@ -293,6 +293,20 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
     eq(G.fishLargestPlan(by.get(1324),fd,'36.90').gap,0);
     for(const size of ['','-1','36.901','1e2','36.90\n',36.9])rejects(()=>G.fishLargestPlan(by.get(1324),fd,size));
     rejects(()=>G.fishLargestPlan(by.get(1654),fd,'36.90'));
+  });
+  check('new Fisher observations preserve missing hook evidence and exact bait',()=>{
+    const by=validate(gd).byId,fd=JSON.parse(B.extract(built,'fisher-data'));
+    eq(G.fishScoreModel(by.get(973),fd).bait,'Cosmoworm');
+    eq(G.fishScoreModel(by.get(1328),fd).fish[0].slice(5),[null,null,'6-12']);
+    eq(G.fishScoreModel(by.get(989),fd).fish[4].slice(5),[2,3,'18-31s',true]);
+    eq(G.fishQuantityPlan(by.get(968),fd,300,47433,true),{gap:1200,points:600,additional:2});
+    eq(G.fishQuantityPlan(by.get(973),fd,401,47451,true),{gap:1599,points:600,additional:3});
+    eq(G.fishQuantityPlan(by.get(989),fd,0,47539,true).additional,4);
+    eq(G.fishQuantityPlan(by.get(1328),fd,0,50122,true).additional,3);
+    eq(G.fishQuantityPlan(by.get(1658),fd,0,52128,true).additional,3);
+    rejects(()=>G.fishQuantityPlan(by.get(968),fd,0,47448,true));
+    eq(G.fishLargestPlan(by.get(971),fd,'36.89'),{points:3689,gap:1,targetIlms:'36.90'});
+    rejects(()=>G.fishQuantityPlan(by.get(971),fd,0,47440,true));
   });
   check('relationships list same-location missions and shared source items',()=>{
     const by=validate(gd).byId;

@@ -168,6 +168,12 @@ function missionProgressPlan(m,score,seconds,extra){
 // Community observations: exact mission and exact named source spot pool.
 // Separate from the manual planners, which remain available for live score tracking.
 const fishScoreRows={
+  968:{"identity":["phaenna","FSH","Bulk Provision Procurement",1,672,300,1200,1500],"place":5286,"spot":10111,"kind":"fish quantity and size","fish":[[47431,"Macrobrachium Phaennense",50,100,"!",2,3,"9 - 16s"],[47432,"Eelsplorer",150,300,"!!",2,3,"8 - 14s"],[47433,"Lehr Salamander",300,600,"!!",2,3,"9 - 17s",true]],"bait":"Cosmobait Ball","evidence":"Fisherman's Horizon, Phaenna, The Lehr B11:M15; wiki revision 1056557","mode":"quantity"},
+  973:{"identity":["phaenna","FSH","Fish Paste Ingredients",2,677,400,1600,2000],"place":5286,"spot":10116,"kind":"fish quantity and size","fish":[[47448,"Macrobrachium Phaennense",50,100,"!",2,3,"8 - 14s"],[47449,"Eelsplorer",100,200,"!!",2,3,"9 - 17s"],[47450,"Cosmocaecilian",200,400,"!!",2,3,"14 - 24s"],[47451,"Lehr Carp",300,600,"!",2,3,"17 - 25s"]],"bait":"Cosmoworm","evidence":"Fisherman's Horizon, Phaenna, The Lehr B23:M28; wiki revision 1056562","mode":"quantity"},
+  989:{"identity":["phaenna","FSH","Prismatic Pull Distribution Survey",4,693,800,3200,4000],"place":5293,"spot":10132,"kind":"fish quantity and size","fish":[[47535,"Untitled Work No. 288",50,100,"!",null,null,"9-16s"],[47536,"Desertingway",100,200,"!",2,null,"9-12s"],[47537,"Gold Broochback",150,300,"!!",null,null,"12-18s"],[47538,"Nitric Chelid",400,800,"!",null,null,"~26s"],[47539,"Sunken Kite",600,1200,"!!",2,3,"18-31s",true]],"bait":"Dunefishing Arthrolure","evidence":"Fisherman's Horizon, Phaenna, The Prismatic Pull B19:M25; wiki revision 1025218","mode":"quantity"},
+  1328:{"identity":["oizys","FSH","Magnetic Horizon Environmental Survey",3,1401,600,2400,3000],"place":5427,"spot":10171,"kind":"fish quantity and size","fish":[[50118,"Inverted Anchovy",50,100,"!",null,null,"6-12"],[50119,"Inverted Barracuda",100,200,"!!",null,null,"12-17"],[50120,"Geras Crab",150,300,"!",null,null,"23-28"],[50121,"Pole Shifter",200,400,"!!",null,null,"23-30"],[50122,"Iron Longnose",500,1000,"!!!",2,3,"22-33",true]],"bait":"Cosmic Lugworm","evidence":"Fisherman's Horizon, Oizys, Magnetic Horizon B5:M11; wiki revision 1196785","mode":"quantity"},
+  1658:{"identity":["auxesia","FSH","Sprouting Towerling Environmental Survey",3,1813,600,2400,3000],"place":5539,"spot":10209,"kind":"fish quantity and size","fish":[[52124,"Mossy Globule",50,100,"!",2,3,"8-13"],[52125,"Greatfrond Turtle",100,200,"!!",2,3,"9-17"],[52126,"Towerling Stemling",150,300,"!",2,3,"15-26"],[52127,"Crenicichla Cosmica",200,400,"!!",2,3,"18-28"],[52128,"Timberland Camofin",500,1000,"!!!",2,3,"20-31"]],"bait":"Sticky Larva","evidence":"Fisherman's Horizon, Auxesia, Emerald Springs B5:M11; wiki revision 1334257","mode":"quantity"},
+  971:{"identity":["phaenna","FSH","Efficient Aquatic Foodstuffs Procurement",2,675,1570,2040,3690],"place":5286,"spot":10114,"kind":"largest fish limited bait","fish":[[47440,"Macrobrachium Phaennense"],[47441,"Eelsplorer"],[47442,"Dark Expanse Catfish"],[47443,"Light Expanse Catfish"]],"bait":"Cosmic Crane Fly","evidence":"Fisherman's Horizon, Phaenna, The Lehr B17:M22; wiki revision 1056560","mode":"largest"},
   483:{identity:['sinus-ardorum','FSH','Aquatic Inspection I',4,40,0,5000,6000],place:5211,spot:10075,kind:'fish variety limited bait',
     fish:[[45804,'Lunar Scorpion','either','!'],[45805,'Moonwhip','either','!'],[45806,'Lunar Anemone','Cosmic Leech','!'],[45807,'Culter Arsenici','Stellar Worm','!'],[45808,'Lamentorum Regotoise','Stellar Worm','!!'],[45809,'Polypus Sulfuris','Cosmic Leech','!!!']],
     evidence:'Fisherman’s Horizon, Sinus Ardorum, Palus Arsenici B38:F45; Final Fantasy XIV Online Wiki revision 1004716',mode:'variety'},
@@ -189,7 +195,7 @@ function fishScoreModel(m,fisher){
   if(fisher?.source?.commit!==sourceCommit||fisher.source.sheets?.FishingSpot!==fisherSheet||fisher.source.sheets?.Item!==itemSheet||!Array.isArray(fisher.spots))return null;
   const spots=fisher.spots.filter(s=>s.id===row.spot);
   if(spots.length!==1||spots[0].placeNameId!==row.place||JSON.stringify(spots[0].fish)!==JSON.stringify(row.fish.map(f=>f[0]))||row.fish.some(f=>fisher.names?.[f[0]]!==f[1]))return null;
-  return {mode:row.mode,fish:row.fish.map(f=>f.slice()),spot:row.spot,evidence:row.evidence};
+  return {mode:row.mode,fish:row.fish.map(f=>f.slice()),spot:row.spot,evidence:row.evidence,bait:row.bait||null};
 }
 function fishQuantityPlan(m,fisher,score,item,large){
   const model=fishScoreModel(m,fisher);
@@ -433,7 +439,8 @@ function mount(document,g,craft,fisher){
       const out=text(box,'p','Enter values to compare reported scoring.');out.setAttribute('role','status');
       if(model.mode==='quantity'){
         text(box,'p','Reported average-size / large-size points per individual fish: '+model.fish.map(f=>f[1]+' (item '+f[0]+'): '+f[2]+' / '+f[3]+' ('+f[4]+')').join('; ')+'. The source labels the first column average points; this is a conditional calculation at the listed value, not a guarantee for every ordinary catch.');
-        text(box,'p','Reported bait: Cosmobait Ball. Consider Patience or Patience II and the appropriate hookset when unlocked; compare actual score after catches. Count individual fish, not casts.');
+        text(box,'p','Reported bait: '+(model.bait||'Cosmobait Ball')+'. Consider Patience or Patience II and the appropriate hookset when unlocked; compare actual score after catches. Count individual fish, not casts.');
+        if(model.fish.some(f=>f.length>5))text(box,'p','Community catch observations (DH = Double Hook; TH = Triple Hook; blank data = unknown): '+model.fish.map(f=>f[1]+': DH '+(f[5]??'unknown')+', TH '+(f[6]??'unknown')+', bite timing as reported '+(f[7]??'unknown')+(f[8]?' · Identical Cast reported possible':'')).join('; ')+'. Timing is approximate and not a validated timer window; no GP, catch-rate or cast-score prediction. Unmarked Identical Cast status is unknown.');
         const score=input('Fisher current displayed score',Number.MAX_SAFE_INTEGER),l=text(box,'label','Fisher target fish'),s=document.createElement('select');l.append(s);
         for(const f of model.fish)add(s,f[0],f[1]+' (item '+f[0]+')');
         const ll=text(box,'label','Compare large-sized fish'),large=document.createElement('input');large.type='checkbox';ll.append(large);
@@ -450,7 +457,8 @@ function mount(document,g,craft,fisher){
         }catch{out.textContent='Enter actual whole bait counts from 0 to 10.';}};
         for(const [,e] of selected)e.addEventListener('change',calc);for(const e of [worm,leech])e.addEventListener('input',calc);calc();
       }else{
-        text(box,'p','Community reports largest-fish score = size in ilms × 100, for this mission only. The source Gold threshold corresponds to '+(m.gold/100).toFixed(2)+' ilms under that formula. The five-bait supply and actual score remain in the manual planner. Do not add scores across fish.');
+        text(box,'p','Community reports largest-fish score = size in ilms × 100, for this mission only. The source Gold threshold corresponds to '+(m.gold/100).toFixed(2)+' ilms under that formula. Initial reported supply: five bait. Do not add scores across fish.');
+        if(model.bait)text(box,'p','Reported bait: '+model.bait+'.');
         const l=text(box,'label','Largest observed fish size (ilms)'),e=document.createElement('input');e.type='number';e.min=0;e.max=9999.99;e.step='0.01';l.append(e);
         e.addEventListener('input',()=>{try{const v=fishLargestPlan(m,fisher,e.value);out.textContent='Reported formula score: '+v.points+'. Remaining score: '+v.gap+'. Conditional target size: '+v.targetIlms+' ilms. Compare with live score.';}catch{out.textContent='Enter a nonnegative size with up to two decimal places.';}});
       }
