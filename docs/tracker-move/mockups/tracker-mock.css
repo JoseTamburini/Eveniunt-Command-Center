@@ -141,3 +141,16 @@
 .tr-main .ol-chap { grid-template-columns: auto minmax(0, 1fr) minmax(0, max-content); }
 .tr-main .ol-chap .ol-sum { flex-wrap: wrap; justify-content: flex-end; gap: 0; }
 .tr-name { overflow-wrap: anywhere; }
+
+/* ---- T1f: level fields ---- */
+.tr-lvl { width: 48px; }
+.tr-lvl input.ol-fig { box-sizing: border-box; width: 44px; height: 40px; padding: 0 2px; text-align: right; font-size: 17px; }
+@media (min-width: 701px) and (max-width: 1100px) {
+  .tr-lvl { width: 36px; }
+  .tr-lvl input.ol-fig { width: 36px; height: 36px; font-size: 15px; }
+}
+@media (max-width: 700px) {
+  .tr-fig > .tr-lvl:not(.tr-shown) { display: none; }
+  .tr-lvl { width: 64px; }
+  .tr-lvl input.ol-fig { width: 64px; text-align: left; }
+}
