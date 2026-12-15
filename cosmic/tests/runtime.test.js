@@ -10,8 +10,9 @@ const url=pathToFileURL(path.join(__dirname,'../dist/eveniunt-cosmic.html')).hre
 let browser;
 test.before(async()=>{browser=await chromium.launch();});
 test.after(async()=>{if(browser)await browser.close();});
-async function open(){
-  const ctx=await browser.newContext({viewport:{width:360,height:800},isMobile:true,hasTouch:true});
+async function open(width=360){
+  const mobile=width<=360;
+  const ctx=await browser.newContext({viewport:{width,height:800},isMobile:mobile,hasTouch:mobile});
   const page=await ctx.newPage(),errors=[],external=[];
   page.on('pageerror',e=>errors.push(e.message));
   page.on('request',r=>{if(!/^(file|blob|data):/.test(r.url()))external.push(r.url());});
@@ -631,3 +632,50 @@ test('Cosmic stale page cannot overwrite or export newer character data',{timeou
     assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
   }finally{await ctx.close();}
 });
+
+/* Representative keyboard and responsive acceptance; not physical device or AT testing. */
+for(const width of [320,360,768,1440]){
+  test('offline responsive layout and keyboard access at '+width+'px',{timeout:120000},async()=>{
+    const {ctx,page,errors,external}=await open(width);
+    try{
+      const noOverflow=async label=>assert.ok(await page.evaluate(w=>document.documentElement.scrollWidth<=w,width),label+' at '+width+'px');
+      const keyboardFocus=async selector=>{
+        for(let i=0;i<160;i++){
+          await page.keyboard.press('Tab');
+          if(await page.evaluate(s=>document.activeElement.matches(s),selector)){
+            const ring=await page.evaluate(()=>{
+              const e=document.activeElement,c=getComputedStyle(e);
+              return {visible:e.matches(':focus-visible'),style:c.outlineStyle,width:parseFloat(c.outlineWidth)};
+            });
+            assert.equal(ring.visible,true,selector);
+            assert.notEqual(ring.style,'none',selector);
+            assert.ok(ring.width>=2,selector);
+            return;
+          }
+        }
+        assert.fail('Keyboard could not reach '+selector);
+      };
+      await noOverflow('initial layout');
+      for(const anchor of ['#profiles','#craft','#gather-title']){
+        await page.keyboard.press('Tab');
+        assert.equal(await page.evaluate(()=>document.activeElement.getAttribute('href')),anchor);
+      }
+      await keyboardFocus('#profiles details:first-of-type > summary');
+      await page.keyboard.press('Enter');
+      assert.equal(await page.locator('#profiles details').first().evaluate(e=>e.open),true);
+      await noOverflow('expanded relic panel');
+      await keyboardFocus('#query');
+      await page.keyboard.type('mission 1');
+      await page.waitForFunction(()=>document.getElementById('mission-count').textContent==='1 matching crafting missions');
+      assert.match(await page.locator('#mission-details').textContent(),/Gold 2400/);
+      await noOverflow('crafting mission details');
+      await keyboardFocus('#gather-query');
+      await page.keyboard.type('mission #361');
+      await page.waitForFunction(()=>document.getElementById('gather-count').textContent==='1 matching gathering missions');
+      assert.match(await page.locator('#gather-details').textContent(),/Hub Vicinity Survey/);
+      await noOverflow('gathering mission details');
+      assert.deepEqual(errors,[]);
+      assert.deepEqual(external,[]);
+    }finally{await ctx.close();}
+  });
+}
