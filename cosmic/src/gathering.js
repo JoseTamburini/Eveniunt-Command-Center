@@ -1321,6 +1321,32 @@ const masterStageRows={
   1676:{second:30500,recoverIds:[20,21],recover:[[240,700,1],[360,700,1]],action:42068,uses:2},
   1677:{second:150000,recoverIds:[18,19],recover:[[90,700,0],[330,700,0]],action:0,uses:0}
 };
+// Community mission tables independently label the pinned recovery fields for
+// each of these exact six land-gathering missions. No score formula inferred.
+const landMasterRows={
+  1619:['MIN','Geological',1762,312,1,2250,7500,12,42060,0,291,1196,159],
+  1620:['MIN','Botanical',1765,313,5,6000,17100,14,42060,0,292,0,159],
+  1621:['MIN','Ecological',1768,314,1,2500,6250,16,41307,2,293,1198,159],
+  1647:['BTN','Geological',1796,312,1,2250,7500,12,42060,0,319,1211,172],
+  1648:['BTN','Botanical',1799,313,5,6000,17100,14,42060,0,320,0,172],
+  1649:['BTN','Ecological',1802,314,1,2500,6250,16,41307,2,321,1213,172]
+};
+function landMasterStages(m,score){
+  const row=landMasterRows[m?.id];if(!row)return null;
+  const [job,name,todo,txt,type,first,second,recover,action,uses,node,evalId,marker]=row;
+  const thresholds=[first,second,0],recoverIds=[recover,recover+1,0];
+  const identity=['auxesia',job,'Master: Auxesia '+name+' Research',6,5557,120,null,0,0,thresholds.map((n,i)=>[i,todo+i,txt,type,n,0,0,[]])];
+  try{
+    if(JSON.stringify(intuitionSignature(m))!==JSON.stringify(identity)||m.raw?.Unknown2!=='True')return null;
+    if(!m.objectives.every((o,i)=>o.raw.Unknown18===[100,150,200][i]&&o.raw.Unknown19===recoverIds[i]&&o.raw.TemporaryAction===action&&o.raw.TemporaryActionCount===uses&&o.raw.Unknown11===node&&o.raw.Unknown10===evalId&&o.raw.MapMarker===marker))return null;
+  }catch{return null;}
+  const current=observedWhole(score);
+  const stages=thresholds.slice(0,2).map((threshold,i)=>({
+    threshold,gap:Math.max(0,threshold-current),reached:current>=threshold,
+    recoveryId:recoverIds[i],reportedBonus:{seconds:[60,120][i],gp:1000,dutyUses:uses,multiplierAfter:[1.5,2][i]}
+  }));
+  return {stages,canComplete:stages[0].reached,next:stages.findIndex(s=>!s.reached)+1||null,initialSeconds:120,sourceActionId:action,sourceInitialUses:uses};
+}
 function fishMasterStages(m,fisher,score){
   const model=fishMasterModel(m,fisher), row=masterStageRows[m?.id];
   if(!model||!row)return null;
@@ -1717,6 +1743,23 @@ function mount(document,g,craft,fisher){
         if(actions.sizeNote!==null)text(details,'p','The Inverted Brindlebass row (item '+actions.sizeNote+') reports size in ilms × 100. Largest fish is scored; do not add points across catches or assume the formula applies to every fish.');
         text(details,'small',actions.evidence+'; retrieved 2026-12-14.');
       }
+      const landMaster=landMasterStages(m,0);
+      if(landMaster){
+        const box=text(details,'div','');text(box,'h4','Master mission score objectives (Miner / Botanist)');
+        text(box,'p','Initial time: '+landMaster.initialSeconds+' seconds. First objective: '+landMaster.stages[0].threshold+' points. Second objective: '+landMaster.stages[1].threshold+' points. Complete after the first or continue; no Gold threshold or Mastery Point conversion.');
+        text(box,'p','Source duty-action ID: '+landMaster.sourceActionId+'; initial source uses: '+landMaster.sourceInitialUses+'.');
+        for(const [i,s] of landMaster.stages.entries()){
+          const v=s.reportedBonus;text(box,'p','Objective '+(i+1)+' community-reported bonus: +'+v.seconds+' seconds, +'+v.gp+' GP, +'+v.dutyUses+' duty-action uses, score multiplier '+v.multiplierAfter+'×.');
+        }
+        text(box,'p','Use the displayed score, not raw item counts. Confirm live milestones and available GP; no automatic bonus, score, time, GP-cap or duty-action interaction calculation.');
+        const label=text(box,'label','Master current displayed score'),score=document.createElement('input');score.type='number';score.min=0;score.max=Number.MAX_SAFE_INTEGER;score.step=1;label.append(score);
+        const out=text(box,'p','Enter the actual displayed mission score.');out.setAttribute('role','status');
+        score.addEventListener('input',()=>{try{
+          const v=landMasterStages(m,score.value);
+          out.textContent='Gap to first objective: '+v.stages[0].gap+' points. Gap to second objective: '+v.stages[1].gap+' points. '+(v.next===null?'Both score thresholds reached; confirm live mission state.':v.canComplete?'First threshold reached; choose whether to complete or continue.':'First threshold not yet reached.');
+        }catch{out.textContent='Enter a valid nonnegative whole score.';}});
+        text(box,'small','Sources: Patch 7.51; pinned WKSMissionToDo and WKSMissionToDoRecover.csv (44948e4c); ff14.huijiwiki.com mission table #'+m.id+'. Checked 2026-12-14. Community data interpretation, not in-game validation.');
+      }
       const master=F?fishMasterModel(m,fisher):null;
       if(master){
         const box=text(details,'div','');text(box,'h4','Master mission completion score (community corroboration)');
@@ -1782,6 +1825,6 @@ function mount(document,g,craft,fisher){
     select.addEventListener('change',show);refresh();
   }catch(e){status.textContent='Gathering inventory unavailable: '+e.message;select.disabled=true;details.replaceChildren();}
 }
-const api={validate,validateFisher,requiredSpots,scoreLadder,pace,itemPace,relations,filter,mount,objectiveKind,guidance,yieldPlans,observedScoreModel,observedScorePlan,observedCollectModel,observedCollectPlan,observedReductionModel,observedReductionPlan,missionProgressModel,missionProgressPlan,fishScoreModel,fishQuantityPlan,fishRangePlan,fishVarietyPlan,fishLargestPlan,fishActionModel,fishActionComparison,identicalCastStatus,fishIntuitionModel,fishIntuitionPlan,fishMasterModel,fishMasterPlan,fishMasterStages};
+const api={validate,validateFisher,requiredSpots,scoreLadder,pace,itemPace,relations,filter,mount,objectiveKind,guidance,yieldPlans,observedScoreModel,observedScorePlan,observedCollectModel,observedCollectPlan,observedReductionModel,observedReductionPlan,missionProgressModel,missionProgressPlan,fishScoreModel,fishQuantityPlan,fishRangePlan,fishVarietyPlan,fishLargestPlan,fishActionModel,fishActionComparison,identicalCastStatus,fishIntuitionModel,fishIntuitionPlan,fishMasterModel,fishMasterPlan,fishMasterStages,landMasterStages};
 if(typeof module!=='undefined')module.exports=api;else root.CosmicGathering=api;
 })(globalThis);

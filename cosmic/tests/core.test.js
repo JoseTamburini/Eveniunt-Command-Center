@@ -404,6 +404,25 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
     }
     eq(G.fishMasterStages(by.get(1338),fd,0),null);
   });
+  check('six exact land Master milestones, bonuses and manual progress',()=>{
+    const by=validate(gd).byId;
+    eq(gd.missions.filter(m=>G.landMasterStages(m,0)).map(m=>m.id).sort((a,b)=>a-b),[1619,1620,1621,1647,1648,1649]);
+    for(const [id,first,second,rec,uses] of [[1619,2250,7500,12,0],[1620,6000,17100,14,0],[1621,2500,6250,16,2],[1647,2250,7500,12,0],[1648,6000,17100,14,0],[1649,2500,6250,16,2]]){
+      const m=by.get(id),at=score=>G.landMasterStages(m,score);
+      eq(at(0).stages.map(s=>s.threshold),[first,second]);
+      eq(at(first-1).next,1);eq(at(first-1).canComplete,false);eq(at(first).next,2);eq(at(first).canComplete,true);eq(at(second-1).stages[1].gap,1);eq(at(second).next,null);eq(at(second+1).stages[1].gap,0);
+      eq(at(0).stages.map(s=>s.recoveryId),[rec,rec+1]);
+      eq(at(0).stages.map(s=>s.reportedBonus),[{seconds:60,gp:1000,dutyUses:uses,multiplierAfter:1.5},{seconds:120,gp:1000,dutyUses:uses,multiplierAfter:2}]);
+      for(const bad of ['',-1,0.5,' 1',Number.MAX_SAFE_INTEGER+1])rejects(()=>at(bad));
+      for(const altered of [{...m,job:'FSH'},{...m,id:1675},{...m,gold:1},{...m,timeLimitSec:1},{...m,objectives:m.objectives.slice(1)},{...m,raw:{...m.raw,Unknown2:'False'}}])eq(G.landMasterStages(altered,0),null);
+      for(const key of ['Unknown18','Unknown19','TemporaryAction','TemporaryActionCount','Unknown11','Unknown10','MapMarker','BronzeScore','MissionType']){
+        const altered={...m,objectives:m.objectives.map((o,i)=>i===1?{...o,raw:{...o.raw,[key]:999}}:o)};
+        eq(G.landMasterStages(altered,0),null);
+      }
+      at(0).stages[0].reportedBonus.gp=1;eq(at(0).stages[0].reportedBonus.gp,1000);
+    }
+    eq(G.landMasterStages(by.get(361),0),null);
+  });
   check('relationships list same-location missions and shared source items',()=>{
     const by=validate(gd).byId;
     const r=G.relations(by.get(361),gd.missions);
