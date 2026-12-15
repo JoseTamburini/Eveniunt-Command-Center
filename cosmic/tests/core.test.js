@@ -352,6 +352,25 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
     eq(p(1666,2500,52168,false).tripleHook.batches,0);
     for(const args of [[1338,0,50173,true],[510,0,45928,true],[1327,0,50117,true],[1004,0,52168,true],[1666,'',52168,true],[1666,0,52168,1]])rejects(()=>p(...args));
   });
+  check('exact mission-specific intuition models and manual progress',()=>{
+    const by=validate(gd).byId,fd=JSON.parse(B.extract(built,'fisher-data'));
+    eq(gd.missions.filter(m=>G.fishIntuitionModel(m,fd)).map(m=>m.id).sort((a,b)=>a-b),[472,495,986,999,1005,1006,1338,1675,1677]);
+    const m=by.get(1677),v=G.fishIntuitionModel(m,fd);
+    eq([v.target,v.seconds,v.prerequisites.map(p=>[p.item,p.quantity])],[52231,90,[[52226,2],[52228,1],[52230,1]]]);
+    eq(G.fishIntuitionPlan(m,fd,{52226:1,52228:1,52230:0},'45'),{gaps:[{item:52226,remaining:1},{item:52228,remaining:0},{item:52230,remaining:1}],requirementsMet:false,reportedDuration:90,observedRemaining:45});
+    eq(G.fishIntuitionPlan(m,fd,{52226:3,52228:1,52230:1},0).requirementsMet,true);
+    eq(G.fishIntuitionPlan(by.get(495),fd,{45905:3,45903:1}).reportedDuration,null);
+    eq(G.fishIntuitionModel(by.get(1675),fd).seconds,null);
+    for(const [id,seconds] of [[986,220],[999,160],[1005,420],[1006,300],[1338,360]])eq(G.fishIntuitionModel(by.get(id),fd).seconds,seconds);
+    for(const counts of [{52226:1},{52226:-1,52228:1,52230:1},{52226:'',52228:1,52230:1},{52226:1,52228:1,52230:1,52214:1}])rejects(()=>G.fishIntuitionPlan(m,fd,counts));
+    rejects(()=>G.fishIntuitionPlan(m,fd,{52226:1,52228:1,52230:1},91));
+    rejects(()=>G.fishIntuitionPlan(by.get(495),fd,{45905:3,45903:1},1));
+    for(const altered of [{...m,placeNameId:0},{...m,objectives:m.objectives.slice(1)},{...m,timeLimitSec:1},{...m,name:'Other'}])eq(G.fishIntuitionModel(altered,fd),null);
+    eq(G.fishIntuitionModel(m,{...fd,names:{...fd.names,52226:'Wrong'}}),null);
+    eq(G.fishIntuitionModel(m,{...fd,spots:fd.spots.map(s=>s.id===10228?{...s,fish:s.fish.slice(1)}:s)}),null);
+    v.prerequisites[0].quantity=99;eq(G.fishIntuitionModel(m,fd).prerequisites[0].quantity,2);
+    eq(G.fishIntuitionModel(by.get(1676),fd),null);
+  });
   check('relationships list same-location missions and shared source items',()=>{
     const by=validate(gd).byId;
     const r=G.relations(by.get(361),gd.missions);

@@ -434,6 +434,661 @@ const fishActionRows={
     "evidence": "Fisherman's Horizon, Oizys, Magnetic Horizon B39:M46; wiki revision 1197822 and Fisher's Intuition table"
   }
 };
+
+// Intuition observations are separate from score models and action compatibility.
+// Master missions have multiple objective rows and no ordinary medal threshold.
+const intuitionRows={
+  "472": {
+    "identity": [
+      "sinus-ardorum",
+      "FSH",
+      "Northward Ecological Survey",
+      4,
+      5207,
+      1800,
+      null,
+      15800,
+      16100,
+      [
+        [
+          0,
+          29,
+          114,
+          8,
+          0,
+          0,
+          0,
+          [
+            [
+              45783,
+              1
+            ]
+          ]
+        ]
+      ]
+    ],
+    "spot": 10064,
+    "pool": [
+      [
+        45778,
+        "Melancholia"
+      ],
+      [
+        45779,
+        "Mooncrystal Perch"
+      ],
+      [
+        45780,
+        "Lunar Prismfish"
+      ],
+      [
+        45781,
+        "Hopping Goby"
+      ],
+      [
+        45782,
+        "Lunar Wolffish"
+      ],
+      [
+        45783,
+        "Platinum Bichir"
+      ]
+    ],
+    "target": 45783,
+    "prerequisites": [
+      {
+        "item": 45782,
+        "name": "Lunar Wolffish",
+        "quantity": 3
+      }
+    ],
+    "seconds": null,
+    "evidence": "Fisher’s Intuition wiki revision 1571836; individual mission page"
+  },
+  "495": {
+    "identity": [
+      "sinus-ardorum",
+      "FSH",
+      "EX+: Unidentified Aquatic Specimens III",
+      6,
+      5213,
+      480,
+      null,
+      8000,
+      20000,
+      [
+        [
+          0,
+          52,
+          121,
+          1,
+          6000,
+          0,
+          0,
+          []
+        ]
+      ]
+    ],
+    "spot": 10087,
+    "pool": [
+      [
+        45901,
+        "Lunar Goldfish"
+      ],
+      [
+        45902,
+        "Lunar Minnow"
+      ],
+      [
+        45903,
+        "Lunar Glassfish"
+      ],
+      [
+        45904,
+        "Gleaming Deathworm"
+      ],
+      [
+        45905,
+        "Leanchoilia"
+      ],
+      [
+        45906,
+        "Harpagofututor"
+      ]
+    ],
+    "target": 45906,
+    "prerequisites": [
+      {
+        "item": 45905,
+        "name": "Leanchoilia",
+        "quantity": 3
+      },
+      {
+        "item": 45903,
+        "name": "Lunar Glassfish",
+        "quantity": 1
+      }
+    ],
+    "seconds": null,
+    "evidence": "Fisher’s Intuition wiki revision 1571836; individual mission page"
+  },
+  "986": {
+    "identity": [
+      "phaenna",
+      "FSH",
+      "Cultivated Specimen Survey",
+      4,
+      5286,
+      1800,
+      null,
+      11900,
+      13100,
+      [
+        [
+          0,
+          690,
+          114,
+          8,
+          0,
+          0,
+          0,
+          [
+            [
+              47524,
+              2
+            ]
+          ]
+        ]
+      ]
+    ],
+    "spot": 10129,
+    "pool": [
+      [
+        47519,
+        "Macrobrachium Phaennense"
+      ],
+      [
+        47520,
+        "Stellar Skink"
+      ],
+      [
+        47521,
+        "Star Crabtain"
+      ],
+      [
+        47522,
+        "Lehr Killifish"
+      ],
+      [
+        47523,
+        "Doomed Voyager"
+      ],
+      [
+        47524,
+        "Bottom-layer"
+      ]
+    ],
+    "target": 47524,
+    "prerequisites": [
+      {
+        "item": 47523,
+        "name": "Doomed Voyager",
+        "quantity": 2
+      }
+    ],
+    "seconds": 220,
+    "evidence": "Fisher’s Intuition wiki revision 1571836; individual mission page; Fisherman’s Horizon Phaenna, The Lehr B36:M43"
+  },
+  "999": {
+    "identity": [
+      "phaenna",
+      "FSH",
+      "EX: Rare Aquatic Resources",
+      5,
+      5291,
+      1800,
+      null,
+      12100,
+      13300,
+      [
+        [
+          0,
+          703,
+          113,
+          8,
+          0,
+          0,
+          5,
+          []
+        ]
+      ]
+    ],
+    "spot": 10143,
+    "pool": [
+      [
+        47573,
+        "White Starburst"
+      ],
+      [
+        47574,
+        "Skippingway"
+      ],
+      [
+        47575,
+        "Glass Coral"
+      ],
+      [
+        47576,
+        "Shallnot Shell"
+      ],
+      [
+        47577,
+        "Full-blown Bubble"
+      ]
+    ],
+    "target": 47577,
+    "prerequisites": [
+      {
+        "item": 47576,
+        "name": "Shallnot Shell",
+        "quantity": 2
+      }
+    ],
+    "seconds": 160,
+    "evidence": "Fisher’s Intuition wiki revision 1571836; individual mission page"
+  },
+  "1005": {
+    "identity": [
+      "phaenna",
+      "FSH",
+      "EX+: Elemental-esque Chasm Specimens",
+      6,
+      5294,
+      600,
+      null,
+      2800,
+      4200,
+      [
+        [
+          0,
+          709,
+          114,
+          8,
+          0,
+          0,
+          0,
+          [
+            [
+              47661,
+              1
+            ]
+          ]
+        ]
+      ]
+    ],
+    "spot": 10151,
+    "pool": [
+      [
+        47656,
+        "Glass Guppish"
+      ],
+      [
+        47657,
+        "Nyctichthys"
+      ],
+      [
+        47658,
+        "False Tetraform"
+      ],
+      [
+        47659,
+        "Capsulette"
+      ],
+      [
+        47660,
+        "Glass Nib"
+      ],
+      [
+        47661,
+        "Encapsulated Impesctor"
+      ]
+    ],
+    "target": 47661,
+    "prerequisites": [
+      {
+        "item": 47659,
+        "name": "Capsulette",
+        "quantity": 3
+      }
+    ],
+    "seconds": 420,
+    "evidence": "Fisher’s Intuition wiki revision 1571836; individual mission page; Fisherman’s Horizon Phaenna, Capsule Pools B14:M21"
+  },
+  "1006": {
+    "identity": [
+      "phaenna",
+      "FSH",
+      "EX+: Elemental-esque Vent Specimens",
+      6,
+      5296,
+      600,
+      null,
+      22200,
+      22590,
+      [
+        [
+          0,
+          710,
+          120,
+          7,
+          16600,
+          0,
+          0,
+          []
+        ]
+      ]
+    ],
+    "spot": 10152,
+    "pool": [
+      [
+        47662,
+        "Shearclaw"
+      ],
+      [
+        47663,
+        "Bellows Crab"
+      ],
+      [
+        47664,
+        "Crimplouse"
+      ],
+      [
+        47665,
+        "Confusing Catfusion"
+      ],
+      [
+        47666,
+        "Specious Shark"
+      ],
+      [
+        47667,
+        "Fused Animus"
+      ]
+    ],
+    "target": 47667,
+    "prerequisites": [
+      {
+        "item": 47666,
+        "name": "Specious Shark",
+        "quantity": 2
+      }
+    ],
+    "seconds": 300,
+    "evidence": "Fisher’s Intuition wiki revision 1571836; individual mission page; Fisherman’s Horizon Phaenna, Fusingway Flow B13:O20; mission wiki pool differs; sheet and pinned pool agree."
+  },
+  "1338": {
+    "identity": [
+      "oizys",
+      "FSH",
+      "Marine Distribution Survey",
+      4,
+      5427,
+      1800,
+      null,
+      5540,
+      6290,
+      [
+        [
+          0,
+          1411,
+          117,
+          7,
+          4800,
+          0,
+          0,
+          []
+        ]
+      ]
+    ],
+    "spot": 10181,
+    "pool": [
+      [
+        50168,
+        "Inverted Anchovy"
+      ],
+      [
+        50169,
+        "Inverted Barracuda"
+      ],
+      [
+        50170,
+        "Geras Trap"
+      ],
+      [
+        50171,
+        "Pseudolumpsucker"
+      ],
+      [
+        50172,
+        "Inverted Brindlebass"
+      ],
+      [
+        50173,
+        "Craggy Sunfish"
+      ]
+    ],
+    "target": 50173,
+    "prerequisites": [
+      {
+        "item": 50171,
+        "name": "Pseudolumpsucker",
+        "quantity": 2
+      }
+    ],
+    "seconds": 360,
+    "evidence": "Fisher’s Intuition wiki revision 1571836; individual mission page; Fisherman’s Horizon Oizys, Magnetic Horizon B39:M46"
+  },
+  "1675": {
+    "identity": [
+      "auxesia",
+      "FSH",
+      "Master: Botanifish Diversity Survey",
+      6,
+      5544,
+      240,
+      null,
+      0,
+      0,
+      [
+        [
+          0,
+          1830,
+          315,
+          1,
+          10000,
+          0,
+          0,
+          []
+        ],
+        [
+          1,
+          1831,
+          315,
+          1,
+          40000,
+          0,
+          0,
+          []
+        ],
+        [
+          2,
+          1832,
+          315,
+          1,
+          0,
+          0,
+          0,
+          []
+        ]
+      ]
+    ],
+    "spot": 10226,
+    "pool": [
+      [
+        52214,
+        "Topiary Gibal"
+      ],
+      [
+        52215,
+        "Botanitrout"
+      ],
+      [
+        52216,
+        "Peachpetal Shell"
+      ],
+      [
+        52217,
+        "Chlorotic Pike"
+      ],
+      [
+        52218,
+        "Riotous Dianthus"
+      ],
+      [
+        52219,
+        "Wisteria Jellyfish"
+      ]
+    ],
+    "target": 52219,
+    "prerequisites": [
+      {
+        "item": 52218,
+        "name": "Riotous Dianthus",
+        "quantity": 3
+      }
+    ],
+    "seconds": null,
+    "evidence": "Fisherman’s Horizon Auxesia, Sprouting Cisterns B5:M12; individual mission wiki confirms pool"
+  },
+  "1677": {
+    "identity": [
+      "auxesia",
+      "FSH",
+      "Master: Legendary Botanifish Survey",
+      6,
+      5544,
+      420,
+      null,
+      0,
+      0,
+      [
+        [
+          0,
+          1836,
+          317,
+          6,
+          30000,
+          0,
+          0,
+          []
+        ],
+        [
+          1,
+          1837,
+          317,
+          6,
+          150000,
+          0,
+          0,
+          []
+        ],
+        [
+          2,
+          1838,
+          317,
+          6,
+          0,
+          0,
+          0,
+          []
+        ]
+      ]
+    ],
+    "spot": 10228,
+    "pool": [
+      [
+        52226,
+        "Topiary Gibal"
+      ],
+      [
+        52227,
+        "Fishform: Nutrigrowth"
+      ],
+      [
+        52228,
+        "Drifting Dragon"
+      ],
+      [
+        52229,
+        "Auroral Petalfish"
+      ],
+      [
+        52230,
+        "Fishform: Aqualevel"
+      ],
+      [
+        52231,
+        "Topiary Serpent"
+      ]
+    ],
+    "target": 52231,
+    "prerequisites": [
+      {
+        "item": 52226,
+        "name": "Topiary Gibal",
+        "quantity": 2
+      },
+      {
+        "item": 52228,
+        "name": "Drifting Dragon",
+        "quantity": 1
+      },
+      {
+        "item": 52230,
+        "name": "Fishform: Aqualevel",
+        "quantity": 1
+      }
+    ],
+    "seconds": 90,
+    "evidence": "Fisherman’s Horizon Auxesia, Sprouting Cisterns B21:M29; individual mission wiki confirms pool"
+  }
+};
+function intuitionSignature(m){
+  return [m.planet,m.job,m.name,m.levelGroup,m.placeNameId,m.timeLimitSec,m.craftJob,m.silver,m.gold,m.objectives.map(o=>[o.slot,o.todo,o.textId,o.raw.MissionType,o.raw.BronzeScore,o.raw.RequiredFishQuantity,o.raw.RequiredFishVariety,o.items.map(i=>[i.item,i.quantity])])];
+}
+function fishIntuitionModel(m,fisher){
+  const row=intuitionRows[m?.id];
+  if(!row||!Array.isArray(m.objectives))return null;
+  try{if(JSON.stringify(intuitionSignature(m))!==JSON.stringify(row.identity))return null;}catch{return null;}
+  if(fisher?.source?.commit!==sourceCommit||fisher.source.sheets?.FishingSpot!==fisherSheet||fisher.source.sheets?.Item!==itemSheet||!Array.isArray(fisher.spots))return null;
+  const spots=fisher.spots.filter(s=>s.id===row.spot);
+  if(spots.length!==1||spots[0].placeNameId!==m.placeNameId||JSON.stringify(spots[0].fish)!==JSON.stringify(row.pool.map(f=>f[0]))||row.pool.some(([i,n])=>fisher.names?.[i]!==n))return null;
+  return {spot:row.spot,target:row.target,targetName:fisher.names[row.target],prerequisites:row.prerequisites.map(p=>({...p})),seconds:row.seconds,evidence:row.evidence};
+}
+// Manual counts for the player's current attempt, not a simulated game state.
+// The player confirms the buff and may enter its actual remaining duration.
+function fishIntuitionPlan(m,fisher,counts,remaining){
+  const model=fishIntuitionModel(m,fisher);
+  if(!model||!counts||typeof counts!=='object'||Array.isArray(counts)||Object.keys(counts).length!==model.prerequisites.length||model.prerequisites.some(p=>!Object.hasOwn(counts,p.item)))throw Error('No matching intuition progress');
+  const gaps=model.prerequisites.map(p=>({item:p.item,remaining:Math.max(0,p.quantity-observedWhole(counts[p.item]))}));
+  let seconds=null;
+  if(remaining!==undefined&&remaining!==''){
+    if(model.seconds===null)throw Error('Unknown reported duration');
+    seconds=observedWhole(remaining,model.seconds);
+  }
+  return {gaps,requirementsMet:gaps.every(p=>p.remaining===0),reportedDuration:model.seconds,observedRemaining:seconds};
+}
+
 function identicalCastStatus(value){
   return value===true?'reported possible':value===false?'reported restricted':'unknown';
 }
@@ -751,6 +1406,23 @@ function mount(document,g,craft,fisher){
       }
       text(box,'small',model.evidence+'; retrieved 2026-12-14. Exact item IDs from pinned FishingSpot and Item sheets.');
     }
+    function intuitionCalculator(parent,m,model){
+      const box=text(parent,'div','');text(box,'h4','Fisher’s Intuition progress (manual)');
+      text(box,'p','Target: '+model.targetName+' (item '+model.target+'); exact source pool #'+model.spot+'. Reported duration: '+(model.seconds===null?'unknown':model.seconds+' seconds')+'. Enter individual fish caught in your current attempt, not casts. Check the live buff; counts alone do not establish activation, renewal, eligibility or catch success.');
+      const input=(label,max)=>{const l=text(box,'label',label),e=document.createElement('input');e.type='number';e.min=0;e.max=max;e.step='1';l.append(e);return e;};
+      const fields=model.prerequisites.map(p=>[p,input('Intuition: '+p.name+' caught (need '+p.quantity+')',Number.MAX_SAFE_INTEGER)]);
+      for(const [,e] of fields)e.value='0';
+      const remaining=model.seconds===null?null:input('Actual intuition seconds remaining (optional)',model.seconds);
+      const out=text(box,'p','');out.setAttribute('role','status');
+      const calc=()=>{try{
+        const v=fishIntuitionPlan(m,fisher,Object.fromEntries(fields.map(([p,e])=>[p.item,e.value])),remaining?.value);
+        out.textContent='Still needed in this attempt: '+v.gaps.map((p,i)=>fields[i][0].name+' '+p.remaining).join('; ')+'. '+(v.requirementsMet?'Reported counts met; confirm the live buff.':'Reported counts not yet met.')+(v.observedRemaining===null?'':' Entered live buff time: '+v.observedRemaining+' seconds.')+' No automatic timer or inferred buff state.';
+      }catch{out.textContent='Enter valid nonnegative whole counts and, if known, seconds within the reported duration.';}};
+      for(const e of [...fields.map(([,e])=>e),remaining].filter(Boolean))e.addEventListener('input',calc);calc();
+      const reset=text(box,'button','Reset intuition progress');reset.type='button';reset.addEventListener('click',()=>{for(const [,e] of fields)e.value='0';if(remaining)remaining.value='';calc();});
+      text(box,'p','Official level-100 guide: Fisher’s Instinct may reset the buff when certain fish are caught; chance varies by fish. Confirm the live duration instead of assuming refresh. Double Hook costs 400 GP (level 65 quest), Triple Hook 700 GP (level 90); species and gathering rating affect yield. Identical Cast costs 350 GP (level 79), lasts 15 seconds, cannot be used consecutively and does not work on all fish. No mission-specific compatibility or combined rotation is inferred.');
+      text(box,'small',model.evidence+'; retrieved 2026-12-14. Official action reference: na.finalfantasyxiv.com/crafting_gathering_guide/fisher/');
+    }
     function show(){
       details.replaceChildren();const m=byId.get(Number(select.value));if(!m)return;
       text(details,'h3',m.name+' · Mission #'+m.id);
@@ -780,6 +1452,7 @@ function mount(document,g,craft,fisher){
         if(actions.sizeNote!==null)text(details,'p','The Inverted Brindlebass row (item '+actions.sizeNote+') reports size in ilms × 100. Largest fish is scored; do not add points across catches or assume the formula applies to every fish.');
         text(details,'small',actions.evidence+'; retrieved 2026-12-14.');
       }
+      const intuition=F?fishIntuitionModel(m,fisher):null;if(intuition)intuitionCalculator(details,m,intuition);
       for(const p of pace(m))text(details,'p','Required pace (source arithmetic): '+p.quantity+' items ≈ '+p.perMinute+' per minute across the '+m.timeLimitSec+'-second source time limit. Even pacing assumed; not a tested route. Objective '+(p.slot+1)+'.');
       for(const p of itemPace(m).filter(p=>m.objectives.find(o=>o.slot===p.slot).items.length>1))text(details,'p','Objective '+(p.slot+1)+' item pace: '+g.enrichment.items[p.item]+' · '+p.quantity+' items ≈ '+p.perMinute+' per minute over the full mission limit. Not an independently timed phase.');
       const rel=relations(m,rows);
@@ -822,6 +1495,6 @@ function mount(document,g,craft,fisher){
     select.addEventListener('change',show);refresh();
   }catch(e){status.textContent='Gathering inventory unavailable: '+e.message;select.disabled=true;details.replaceChildren();}
 }
-const api={validate,validateFisher,requiredSpots,scoreLadder,pace,itemPace,relations,filter,mount,objectiveKind,guidance,yieldPlans,observedScoreModel,observedScorePlan,observedCollectModel,observedCollectPlan,observedReductionModel,observedReductionPlan,missionProgressModel,missionProgressPlan,fishScoreModel,fishQuantityPlan,fishRangePlan,fishVarietyPlan,fishLargestPlan,fishActionModel,fishActionComparison,identicalCastStatus};
+const api={validate,validateFisher,requiredSpots,scoreLadder,pace,itemPace,relations,filter,mount,objectiveKind,guidance,yieldPlans,observedScoreModel,observedScorePlan,observedCollectModel,observedCollectPlan,observedReductionModel,observedReductionPlan,missionProgressModel,missionProgressPlan,fishScoreModel,fishQuantityPlan,fishRangePlan,fishVarietyPlan,fishLargestPlan,fishActionModel,fishActionComparison,identicalCastStatus,fishIntuitionModel,fishIntuitionPlan};
 if(typeof module!=='undefined')module.exports=api;else root.CosmicGathering=api;
 })(globalThis);
