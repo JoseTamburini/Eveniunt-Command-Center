@@ -351,16 +351,21 @@ Nothing waiting.
    (`docs/tracker-move/builder-brief.md`). Written by the Opus architect, reviewed once by the Opus reviewer (same
    family, not independent; two blockers and three major issues found and fixed; the revision was not reviewed again).
    Found while planning, not caused by this move: "Keep the game's order" is dropped on every load (`model.js` 101, its
-   own question, Q10). **Not done:** the mock-ups (`docs/tracker-move/mockups/`). By the owner's decision of 2026-12-10 no
-   Claude model builds; Mistral Vibe running DeepSeek draws them from the brief, and that builder is not wired into the
-   tier rules, so this step runs outside them. No module code, built copy or `save.js` was touched.
+   own question, Q10). **Done (2026-12-15):** the mock-ups: 16 pages (`docs/tracker-move/mockups/`), 33 pictures and their
+   measures and notes (`docs/tracker-move/pictures/`). By the owner's decision of 2026-12-10 no Claude model builds;
+   Mistral Vibe running DeepSeek built them from twelve one-deliverable jobs (`docs/tracker-move/vibe-jobs/`, standard in
+   `docs/vibe-brief-standard.md`), and that builder is not wired into the tier rules, so this step runs outside them. No module code, built copy or `save.js` was touched.
    **Owner's rulings (2026-12-10):** 1 A, 2 A for the chosen character with a character toggle at the top of the band at
    all times (reading to confirm), 3 A, 4 A, 5 A, 6 B (Live keeps its look now and moves in a second pull request), 7 B
    (Appearance, Cloud sync and backup move to the main Settings in this move), 8 A, 9 A, 10 B (the dropped "Keep the
    game's order" is fixed inside this move; `save.js` still unchanged). The spec was revised to match and added questions
    11 (the single-file Tracker) and 12 (what stays of Import and backup); the revision was not reviewed again.
-   **Next:** the owner answers 11 and 12 and confirms the Q2 reading; the builder commits the mock-ups to the branch;
-   the owner approves them; only then does T2b onward start.
+   Questions 11 A and 12 A were answered, and the all-characters strip confirmed the Q2 reading. The measurements found
+   what does not meet the rules yet: phone first row 286 px against 273 px on nine pages; the shared header's "Lists" link
+   is 32 by 39 px (the Lists mock-up has it too); the empty and setup pages draw no chapter or band (by design); the
+   phone Index sheet shows no main action. A Claude review of the finished mock-ups (same family, not independent) was
+   not run. **Next:** the owner approves the mock-ups or asks for changes, and decides the open points; only then does
+   T2b onward start.
    **One look, step 6: move the Atelier into look B, with A1 to A7 (started 2026-12-06, owner's order; branch
    `claude/gracious-hopper-do20t5`).** First a spec (`docs/atelier-move-spec.md`) with the owner's questions, then
    mock-ups for the owner's approval, then the build, independent review and the Ship Request, as the Lists move did.
