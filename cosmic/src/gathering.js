@@ -1089,6 +1089,244 @@ function fishIntuitionPlan(m,fisher,counts,remaining){
   return {gaps,requirementsMet:gaps.every(p=>p.remaining===0),reportedDuration:model.seconds,observedRemaining:seconds};
 }
 
+// Master completion minima: first source objective independently corroborated by mission wiki.
+const masterRows={
+  "1675": {
+    "identity": [
+      "auxesia",
+      "FSH",
+      "Master: Botanifish Diversity Survey",
+      6,
+      5544,
+      240,
+      null,
+      0,
+      0,
+      [
+        [
+          0,
+          1830,
+          315,
+          1,
+          10000,
+          0,
+          0,
+          []
+        ],
+        [
+          1,
+          1831,
+          315,
+          1,
+          40000,
+          0,
+          0,
+          []
+        ],
+        [
+          2,
+          1832,
+          315,
+          1,
+          0,
+          0,
+          0,
+          []
+        ]
+      ]
+    ],
+    "spot": 10226,
+    "pool": [
+      [
+        52214,
+        "Topiary Gibal"
+      ],
+      [
+        52215,
+        "Botanitrout"
+      ],
+      [
+        52216,
+        "Peachpetal Shell"
+      ],
+      [
+        52217,
+        "Chlorotic Pike"
+      ],
+      [
+        52218,
+        "Riotous Dianthus"
+      ],
+      [
+        52219,
+        "Wisteria Jellyfish"
+      ]
+    ],
+    "minimum": 10000,
+    "revision": 1337718
+  },
+  "1676": {
+    "identity": [
+      "auxesia",
+      "FSH",
+      "Master: Botanifish Ecosystem Survey",
+      6,
+      5544,
+      300,
+      null,
+      0,
+      0,
+      [
+        [
+          0,
+          1833,
+          316,
+          1,
+          8000,
+          0,
+          0,
+          []
+        ],
+        [
+          1,
+          1834,
+          316,
+          1,
+          30500,
+          0,
+          0,
+          []
+        ],
+        [
+          2,
+          1835,
+          316,
+          1,
+          0,
+          0,
+          0,
+          []
+        ]
+      ]
+    ],
+    "spot": 10227,
+    "pool": [
+      [
+        52220,
+        "Topiary Gibal"
+      ],
+      [
+        52221,
+        "Botanitrout"
+      ],
+      [
+        52222,
+        "Cotyledon Grouper"
+      ],
+      [
+        52223,
+        "Greater Petalwing"
+      ],
+      [
+        52224,
+        "Shroud in a Bottle"
+      ],
+      [
+        52225,
+        "Topiary Cetacean"
+      ]
+    ],
+    "minimum": 8000,
+    "revision": 1337717
+  },
+  "1677": {
+    "identity": [
+      "auxesia",
+      "FSH",
+      "Master: Legendary Botanifish Survey",
+      6,
+      5544,
+      420,
+      null,
+      0,
+      0,
+      [
+        [
+          0,
+          1836,
+          317,
+          6,
+          30000,
+          0,
+          0,
+          []
+        ],
+        [
+          1,
+          1837,
+          317,
+          6,
+          150000,
+          0,
+          0,
+          []
+        ],
+        [
+          2,
+          1838,
+          317,
+          6,
+          0,
+          0,
+          0,
+          []
+        ]
+      ]
+    ],
+    "spot": 10228,
+    "pool": [
+      [
+        52226,
+        "Topiary Gibal"
+      ],
+      [
+        52227,
+        "Fishform: Nutrigrowth"
+      ],
+      [
+        52228,
+        "Drifting Dragon"
+      ],
+      [
+        52229,
+        "Auroral Petalfish"
+      ],
+      [
+        52230,
+        "Fishform: Aqualevel"
+      ],
+      [
+        52231,
+        "Topiary Serpent"
+      ]
+    ],
+    "minimum": 30000,
+    "revision": 1337720
+  }
+};
+function fishMasterModel(m,fisher){
+  const row=masterRows[m?.id];if(!row)return null;
+  try{if(JSON.stringify(intuitionSignature(m))!==JSON.stringify(row.identity))return null;}catch{return null;}
+  if(fisher?.source?.commit!==sourceCommit||fisher.source.sheets?.FishingSpot!==fisherSheet||fisher.source.sheets?.Item!==itemSheet||!Array.isArray(fisher.spots))return null;
+  const spots=fisher.spots.filter(s=>s.id===row.spot);
+  if(spots.length!==1||spots[0].placeNameId!==m.placeNameId||JSON.stringify(spots[0].fish)!==JSON.stringify(row.pool.map(f=>f[0]))||row.pool.some(([i,n])=>fisher.names?.[i]!==n))return null;
+  return {spot:row.spot,minimum:row.minimum,revision:row.revision};
+}
+function fishMasterPlan(m,fisher,score){
+  const model=fishMasterModel(m,fisher);if(!model)throw Error('No matching Master completion model');
+  const current=observedWhole(score);
+  return {minimum:model.minimum,gap:Math.max(0,model.minimum-current)};
+}
 function identicalCastStatus(value){
   return value===true?'reported possible':value===false?'reported restricted':'unknown';
 }
@@ -1423,8 +1661,14 @@ function mount(document,g,craft,fisher){
       text(box,'p','Official level-100 guide: Fisher’s Instinct may reset the buff when certain fish are caught; chance varies by fish. Confirm the live duration instead of assuming refresh. Double Hook costs 400 GP (level 65 quest), Triple Hook 700 GP (level 90); species and gathering rating affect yield. Identical Cast costs 350 GP (level 79), lasts 15 seconds, cannot be used consecutively and does not work on all fish. No mission-specific compatibility or combined rotation is inferred.');
       text(box,'small',model.evidence+'; retrieved 2026-12-14. Official action reference: na.finalfantasyxiv.com/crafting_gathering_guide/fisher/');
     }
+    // Filters only change the catalog, not the selected mission's static details.
+    // Keep the actual controls (including invalid edits) for the same attempt.
+    // Leaving a mission, even via an empty result, discards that attempt.
+    let displayedMission=null;
     function show(){
-      details.replaceChildren();const m=byId.get(Number(select.value));if(!m)return;
+      const m=byId.get(Number(select.value));
+      if(m&&displayedMission===m.id)return;
+      displayedMission=m?.id??null;details.replaceChildren();if(!m)return;
       text(details,'h3',m.name+' · Mission #'+m.id);
       text(details,'p',labels[planets.indexOf(m.planet)]+' · '+m.job+' · Source level group '+m.levelGroup+(m.special?' · Special mission':'')+(m.craftJob?' · Also requires '+m.craftJob:''));
       text(details,'p','Source time limit: '+(m.timeLimitSec?m.timeLimitSec+' seconds':'0 (not specified)')+' · Silver score: '+(m.silver||'0 (not specified)')+' · Gold score: '+(m.gold||'0 (not specified)'));
@@ -1451,6 +1695,15 @@ function mount(document,g,craft,fisher){
         }
         if(actions.sizeNote!==null)text(details,'p','The Inverted Brindlebass row (item '+actions.sizeNote+') reports size in ilms × 100. Largest fish is scored; do not add points across catches or assume the formula applies to every fish.');
         text(details,'small',actions.evidence+'; retrieved 2026-12-14.');
+      }
+      const master=F?fishMasterModel(m,fisher):null;
+      if(master){
+        const box=text(details,'div','');text(box,'h4','Master mission completion score (community corroboration)');
+        text(box,'p','Reported minimum completion score: '+master.minimum+' (matches first source objective). This is not a Gold medal threshold or a Mastery Point conversion. Higher score may improve rewards; the reward multiplier and later objective relationships are not established. Check live mission completion.');
+        const label=text(box,'label','Master current displayed score'),score=document.createElement('input');score.type='number';score.min=0;score.max=Number.MAX_SAFE_INTEGER;score.step=1;label.append(score);
+        const out=text(box,'p','Enter the actual displayed mission score.');out.setAttribute('role','status');
+        score.addEventListener('input',()=>{try{const v=fishMasterPlan(m,fisher,score.value);out.textContent='Gap to reported minimum completion score: '+v.gap+' points. '+(v.gap===0?'Confirm completion in game.':'Not a catch or time prediction.');}catch{out.textContent='Enter a valid nonnegative whole score.';}});
+        text(box,'small','Community evidence: Final Fantasy XIV Online Wiki, mission revision '+master.revision+'; exact source pool #'+master.spot+'; checked 2026-12-14.');
       }
       const intuition=F?fishIntuitionModel(m,fisher):null;if(intuition)intuitionCalculator(details,m,intuition);
       for(const p of pace(m))text(details,'p','Required pace (source arithmetic): '+p.quantity+' items ≈ '+p.perMinute+' per minute across the '+m.timeLimitSec+'-second source time limit. Even pacing assumed; not a tested route. Objective '+(p.slot+1)+'.');
@@ -1495,6 +1748,6 @@ function mount(document,g,craft,fisher){
     select.addEventListener('change',show);refresh();
   }catch(e){status.textContent='Gathering inventory unavailable: '+e.message;select.disabled=true;details.replaceChildren();}
 }
-const api={validate,validateFisher,requiredSpots,scoreLadder,pace,itemPace,relations,filter,mount,objectiveKind,guidance,yieldPlans,observedScoreModel,observedScorePlan,observedCollectModel,observedCollectPlan,observedReductionModel,observedReductionPlan,missionProgressModel,missionProgressPlan,fishScoreModel,fishQuantityPlan,fishRangePlan,fishVarietyPlan,fishLargestPlan,fishActionModel,fishActionComparison,identicalCastStatus,fishIntuitionModel,fishIntuitionPlan};
+const api={validate,validateFisher,requiredSpots,scoreLadder,pace,itemPace,relations,filter,mount,objectiveKind,guidance,yieldPlans,observedScoreModel,observedScorePlan,observedCollectModel,observedCollectPlan,observedReductionModel,observedReductionPlan,missionProgressModel,missionProgressPlan,fishScoreModel,fishQuantityPlan,fishRangePlan,fishVarietyPlan,fishLargestPlan,fishActionModel,fishActionComparison,identicalCastStatus,fishIntuitionModel,fishIntuitionPlan,fishMasterModel,fishMasterPlan};
 if(typeof module!=='undefined')module.exports=api;else root.CosmicGathering=api;
 })(globalThis);

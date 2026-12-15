@@ -371,6 +371,21 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
     v.prerequisites[0].quantity=99;eq(G.fishIntuitionModel(m,fd).prerequisites[0].quantity,2);
     eq(G.fishIntuitionModel(by.get(1676),fd),null);
   });
+  check('Master completion minima are independent of medal thresholds and exact to mission/pool',()=>{
+    const by=validate(gd).byId,fd=JSON.parse(B.extract(built,'fisher-data'));
+    eq(gd.missions.filter(m=>G.fishMasterModel(m,fd)).map(m=>m.id).sort((a,b)=>a-b),[1675,1676,1677]);
+    for(const [id,minimum,spot] of [[1675,10000,10226],[1676,8000,10227],[1677,30000,10228]]){
+      const m=by.get(id);
+      eq([m.gold,m.silver,G.fishMasterModel(m,fd).minimum,G.fishMasterModel(m,fd).spot],[0,0,minimum,spot]);
+      eq(G.fishMasterPlan(m,fd,String(minimum-1)),{minimum,gap:1});
+      eq(G.fishMasterPlan(m,fd,minimum+1),{minimum,gap:0});
+      for(const score of ['',-1,0.5,' 1',Number.MAX_SAFE_INTEGER+1])rejects(()=>G.fishMasterPlan(m,fd,score));
+      for(const altered of [{...m,id:0},{...m,gold:1},{...m,placeNameId:0},{...m,objectives:m.objectives.slice(1)}])eq(G.fishMasterModel(altered,fd),null);
+      eq(G.fishMasterModel(m,{...fd,spots:fd.spots.map(s=>s.id===spot?{...s,fish:s.fish.slice(1)}:s)}),null);
+      const item=fd.spots.find(s=>s.id===spot).fish[0];eq(G.fishMasterModel(m,{...fd,names:{...fd.names,[item]:'Wrong'}}),null);
+    }
+    rejects(()=>G.fishMasterPlan(by.get(1338),fd,0));
+  });
   check('relationships list same-location missions and shared source items',()=>{
     const by=validate(gd).byId;
     const r=G.relations(by.get(361),gd.missions);
