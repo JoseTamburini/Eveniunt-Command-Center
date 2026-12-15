@@ -2510,6 +2510,51 @@ function fishSequenceProgress(m,fisher,observed,seconds,delivered=false){
   return {gap:Math.max(0,v.gold-n),seconds:remaining};
 }
 
+
+/* Exact land routes: community-reported gathered targets joined to pinned Item IDs,
+   pinned objective/action identity, official GP costs. No score or yield prediction. */
+const landRouteRows={"1289":{"identity":["oizys","MIN","EX+: Ruin Excavation Support",6,5413,150,null,6400,7400,"0",[[0,1138,107,"Achieve the target score within the time limit.\nInstances of Gatherer's Boon will be scored.",4,5200,0,0,42060,0,125,[]]]],"targets":[[50375,"Unruined Relic"]],"kind":"boons","source":"https://ffxiv.consolegameswiki.com/wiki/EX%2B%3A_Ruin_Excavation_Support"},"1290":{"identity":["oizys","MIN","EX+: Voyager Ecological Research",6,5413,120,1289,9900,11400,"0",[[0,1139,108,"Achieve the target score within the time limit.\nChains and instances of Gatherer's Boon will be scored.",5,8400,0,0,42060,0,125,[]]]],"targets":[[50376,"Reliqued Claw"]],"kind":"chains and boons","source":"https://ffxiv.consolegameswiki.com/wiki/EX%2B%3A_Voyager_Ecological_Research"},"1291":{"identity":["oizys","MIN","EX+: Voyager Excavation Research",6,5413,300,1290,1400,1750,"0",[[0,1140,111,"Gather items and achieve the target score within the time limit.\nNumber of items and collectability will be scored.",1,1000,0,0,41307,2,125,[]]]],"targets":[[50375,"Unruined Relic"],[50378,"Reliqued Earring"]],"kind":"quantity and collectability","source":"https://ffxiv.consolegameswiki.com/wiki/EX%2B%3A_Voyager_Excavation_Research"},"1317":{"identity":["oizys","BTN","EX+: Subterranean Ruin Research",6,5413,150,null,6400,7400,"0",[[0,1166,107,"Achieve the target score within the time limit.\nInstances of Gatherer's Boon will be scored.",4,5200,0,0,42060,0,138,[]]]],"targets":[[50398,"Ghost Terrestrianemone Tentacle"]],"kind":"boons","source":"https://ffxiv.consolegameswiki.com/wiki/EX%2B%3A_Subterranean_Ruin_Research"},"1318":{"identity":["oizys","BTN","EX+: Subterranean Aetherial Research",6,5413,120,1317,9900,11400,"0",[[0,1167,108,"Achieve the target score within the time limit.\nChains and instances of Gatherer's Boon will be scored.",5,8400,0,0,42060,0,138,[]]]],"targets":[[50399,"Ghost Terrestrianemone Disc"]],"kind":"chains and boons","source":"https://ffxiv.consolegameswiki.com/wiki/EX%2B%3A_Subterranean_Aetherial_Research"},"1319":{"identity":["oizys","BTN","EX+: Ruin Sample Procurement",6,5413,300,1318,1400,1750,"0",[[0,1168,111,"Gather items and achieve the target score within the time limit.\nNumber of items and collectability will be scored.",1,1000,0,0,41307,2,138,[]]]],"targets":[[50398,"Ghost Terrestrianemone Tentacle"],[50401,"Ghost Terrestrianemone Sand"]],"kind":"quantity and collectability","source":"https://ffxiv.consolegameswiki.com/wiki/EX%2B%3A_Ruin_Sample_Procurement"},"1614":{"identity":["auxesia","MIN","EX: Granny Nickel Mining Analysis",5,5565,600,null,9100,10800,"0",[[0,1757,108,"Achieve the target score within the time limit.\nChains and instances of Gatherer's Boon will be scored.",5,7100,0,0,42060,0,156,[]]]],"targets":[[52054,"Granny Nickel"]],"kind":"chains and boons","source":"https://ffxiv.consolegameswiki.com/wiki/EX%3A_Granny_Nickel_Mining_Analysis"},"1642":{"identity":["auxesia","BTN","EX: Dayspring Dew Harvesting Analysis",5,5565,600,null,9100,10800,"0",[[0,1791,108,"Achieve the target score within the time limit.\nChains and instances of Gatherer's Boon will be scored.",5,7100,0,0,42060,0,169,[]]]],"targets":[[52076,"Dayspring Dew Leaves"]],"kind":"chains and boons","source":"https://ffxiv.consolegameswiki.com/wiki/EX%3A_Dayspring_Dew_Harvesting_Analysis"}};
+function landRouteModel(m){
+  const r=landRouteRows[m?.id];if(!r)return null;
+  try{if(JSON.stringify(fishSequenceSignature(m))!==JSON.stringify(r.identity))return null;}catch{return null;}
+  const o=m.objectives[0];
+  return {kind:r.kind,targets:r.targets.map(([item,name])=>({item,name})),source:r.source,
+    action:o.raw.TemporaryAction,uses:o.raw.TemporaryActionCount,bronze:o.raw.BronzeScore,
+    silver:m.silver,gold:m.gold,time:m.timeLimitSec,predecessor:m.previousMission};
+}
+// All decisions are alternatives based on the player's current node, not a rotation.
+// No prediction of Greater Reach restoration, collectable points, or future success.
+function landRoutePlan(m,live){
+  const r=landRouteModel(m);if(!r||!live||typeof live!=='object'||Array.isArray(live))throw Error('Invalid land route');
+  const allowed=['score','seconds','gp','reserve','integrity','chance','boon','chain','dutyReady','quick','uses'];
+  if(Object.keys(live).some(k=>!allowed.includes(k)))throw Error('Unknown live field');
+  const score=observedWhole(live.score),seconds=observedWhole(live.seconds,r.time),gp=observedWhole(live.gp,99999),reserve=observedWhole(live.reserve,99999),integrity=observedWhole(live.integrity,99);
+  const min=m.job==='MIN',spendable=Math.max(0,gp-reserve),actions=[];
+  const offer=(name,cost,reason)=>actions.push({name,cost,affordable:cost<=spendable,reason});
+  const gap=Math.max(0,r.gold-score);
+  if(r.action===42060){
+    if(Object.hasOwn(live,'uses'))throw Error('No finite duty use count');
+    const chance=observedWhole(live.chance,100),boon=observedWhole(live.boon,100),chain=observedWhole(live.chain,999);
+    if(typeof live.dutyReady!=='boolean'||typeof live.quick!=='boolean')throw Error('Confirm live duty and quick gathering state');
+    if(gap&&seconds&&integrity){
+      if(chance>0&&chance<100)offer(min?'Sharp Vision II':'Field Mastery II',100,'Improve success before extending a chain; check the resulting live chance.');
+      if(chance>0&&boon>0&&boon<100)offer(min?"Mountaineer's Gift II":"Pioneer's Gift II",100,'Improve boon chance before the next gather; check the displayed chance.');
+      if(chance>0&&chain>0&&integrity===1)offer(min?'Solid Reason':'Ageless Words',300,'If integrity is below maximum, extend the current node before its last attempt; use Wise to the World only if lit.');
+      if(chance>0&&live.dutyReady&&!live.quick)offer('Greater Reach',0,'Use the lit duty action while still on the node with room for restoration; restores GP and a random number of attempts, not a guaranteed four.');
+    }
+  }else{
+    if(['chance','boon','chain','quick'].some(k=>Object.hasOwn(live,k)))throw Error('Scoring-chain fields do not apply');
+    const uses=observedWhole(live.uses,r.uses);
+    if(typeof live.dutyReady!=='boolean')throw Error('Confirm duty availability');
+    if(gap&&seconds&&integrity>1){
+      offer('Scrutiny',200,'Compare the next appraisal preview; leave at least one integrity for Collect.');
+      if(uses&&live.dutyReady)offer("Collector's Stellar Standard",0,'Use before the next Brazen or Meticulous appraisal; compare the preview and remaining integrity. Do not assume both appraisals benefit from a single use.');
+    }
+    if(gap&&seconds&&integrity>0)offer(min?'Solid Reason':'Ageless Words',300,'Only if integrity is below maximum and the extra collect or appraisal is useful.');
+  }
+  return {gap,seconds,spendable,actions,scoreTargetMet:gap===0};
+}
+
 function speedClock(sec){return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');}
 
 function fishIntuitionModel(m,fisher){
@@ -3300,6 +3345,30 @@ function mount(document,g,craft,fisher){
       text(details,'p','Source time limit: '+(m.timeLimitSec?m.timeLimitSec+' seconds':'0 (not specified)')+' · Silver score: '+(m.silver||'0 (not specified)')+' · Gold score: '+(m.gold||'0 (not specified)'));
       if(m.previousMission!==null)text(details,'p','Source predecessor: #'+m.previousMission+' '+byId.get(m.previousMission).name);
       text(details,'p','Source location: '+g.enrichment.places[m.placeNameId]+' · PlaceName ID '+m.placeNameId+' (coordinates not verified).');
+
+      const landRoute=landRouteModel(m);
+      if(landRoute){
+        const box=text(details,'div','');box.id='land-advanced-strategy';
+        text(box,'h4','Advanced land mission · manual decisions');
+        text(box,'p','Reported node items: '+landRoute.targets.map(t=>t.name+' (#'+t.item+')').join(' / ')+'. Select the matching live node; these are gathered item identities, not fixed quantity quotas.');
+        text(box,'p','Bronze '+landRoute.bronze+' · Silver '+landRoute.silver+' · Gold '+landRoute.gold+' · '+landRoute.time+' seconds.');
+        if(landRoute.predecessor!==null)text(box,'p','Sequential stage: complete mission #'+landRoute.predecessor+' and confirm this stage is available. Prepare live GP before accepting.');
+        const reach=landRoute.action===42060;
+        text(box,'p',reach?(landRoute.kind==='boons'?'Only boon events are scored here. ':'Chains and boons both score here. ')+'Choose a node with reliable gather and boon chances. Disable quick gathering. Use Greater Reach when lit (reported chain milestones 4, 8, 12, 16); it restores 200 GP and up to four random attempts. Community reports availability may persist past the milestone; trust the live button. Avoid yield buffs for event scoring.':'Check each listed collectable and the actual appraisal preview. Collector’s Stellar Standard has two source uses; use on a worthwhile Brazen or Meticulous appraisal. Preserve integrity for Collect, then inspect actual score. Quantity-to-score and collectability thresholds are unverified.');
+        const field=(label,max)=>{const l=text(box,'label',label),e=document.createElement('input');e.type='number';e.min=0;e.max=max;e.step=1;l.append(e);return e;};
+        const flag=label=>{const l=text(box,'label',label),e=document.createElement('input');e.type='checkbox';l.append(e);return e;};
+        const fields={score:field('Land displayed score',Number.MAX_SAFE_INTEGER),seconds:field('Land seconds remaining',landRoute.time),gp:field('Land live GP',99999),reserve:field('Land GP reserve',99999),integrity:field('Land remaining node integrity',99)};
+        if(reach){fields.chance=field('Land gathering chance (%)',100);fields.boon=field('Land boon chance (%)',100);fields.chain=field('Land current chain',999);}else fields.uses=field('Land duty uses remaining',landRoute.uses);
+        const duty=flag('Land duty action is lit'),quick=reach?flag('Land quick gathering active'):null;
+        const out=text(box,'p','');out.setAttribute('role','status');
+        const calc=()=>{try{const live=Object.fromEntries(Object.entries(fields).map(([k,e])=>[k,e.value]));live.dutyReady=duty.checked;if(quick)live.quick=quick.checked;
+          const v=landRoutePlan(m,live);
+          out.textContent='Displayed Gold gap: '+v.gap+'. Spendable GP: '+v.spendable+'. '+(v.scoreTargetMet?'Score target entered as met; confirm completion in game.':v.seconds===0?'No time remaining in this scenario.':v.actions.length?v.actions.map(a=>a.name+' ('+a.cost+' GP; '+(a.affordable?'within reserve':'over budget')+'): '+a.reason).join(' '):'No modeled action fits these live observations; reassess the node.');
+        }catch{out.textContent='Enter all current node observations to compare actions.';}};
+        for(const e of [...Object.values(fields),duty,quick].filter(Boolean))e.addEventListener('input',calc);calc();
+        text(box,'small','Conditional developer advice; community target and action reports, pinned item and mission IDs, official job action costs. No measured Gold route. Sources: '+landRoute.source+' · https://ffxiv.consolegameswiki.com/wiki/'+(reach?'Greater_Reach':'Collector%27s_Stellar_Standard')+' · https://na.finalfantasyxiv.com/crafting_gathering_guide/'+(m.job==='MIN'?'miner':'botanist')+'/');
+      }
+
       const speed=F?fishSpeedModel(m,fisher):null;
       if(speed){
         const box=text(details,'div','');box.id='fisher-speed-strategy';
@@ -3501,6 +3570,6 @@ function mount(document,g,craft,fisher){
     select.addEventListener('change',show);document.addEventListener('cosmic-profile-change',()=>{displayedMission=null;show();});document.addEventListener('cosmic-gather-stats',refreshSavedStats);refresh();
   }catch(e){status.textContent='Gathering inventory unavailable: '+e.message;select.disabled=true;details.replaceChildren();}
 }
-const api={validate,validateFisher,requiredSpots,scoreLadder,pace,itemPace,relations,filter,mount,objectiveKind,guidance,yieldPlans,observedScoreModel,observedScorePlan,observedCollectModel,observedCollectPlan,observedReductionModel,observedReductionPlan,reductionBatchPlan,missionProgressModel,missionProgressPlan,fishScoreModel,fishQuantityPlan,fishRangePlan,fishVarietyPlan,fishLargestPlan,fishActionModel,fishActionComparison,identicalCastStatus,fishIntuitionModel,fishIntuitionPlan,fishMasterModel,fishMasterPlan,fishMasterStages,landMasterStages,landMasterObservedPlan,fishMasterBaitModel,missionBudget,fishTargetComparison,fishPriority,fishHookDecision,landQuantityDecision,fishSpeedModel,fishMissionDecision,fishLimitedVarietyPlan,fishSequenceModel,fishSequenceProgress};
+const api={validate,validateFisher,requiredSpots,scoreLadder,pace,itemPace,relations,filter,mount,objectiveKind,guidance,yieldPlans,observedScoreModel,observedScorePlan,observedCollectModel,observedCollectPlan,observedReductionModel,observedReductionPlan,reductionBatchPlan,missionProgressModel,missionProgressPlan,fishScoreModel,fishQuantityPlan,fishRangePlan,fishVarietyPlan,fishLargestPlan,fishActionModel,fishActionComparison,identicalCastStatus,fishIntuitionModel,fishIntuitionPlan,fishMasterModel,fishMasterPlan,fishMasterStages,landMasterStages,landMasterObservedPlan,fishMasterBaitModel,missionBudget,fishTargetComparison,fishPriority,fishHookDecision,landQuantityDecision,fishSpeedModel,fishMissionDecision,fishLimitedVarietyPlan,fishSequenceModel,fishSequenceProgress,landRouteModel,landRoutePlan};
 if(typeof module!=='undefined')module.exports=api;else root.CosmicGathering=api;
 })(globalThis);

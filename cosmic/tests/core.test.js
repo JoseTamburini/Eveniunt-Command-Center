@@ -749,6 +749,36 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
     eq(gd.missions.filter(m=>G.fishSequenceModel(m,fd)).map(m=>m.id).sort((a,b)=>a-b),expected.map(x=>x[0]).sort((a,b)=>a-b));
     eq(G.fishSequenceModel(by.get(1003),fd),null);
   });
+
+  check('advanced land routes: source identity and conditional live decisions',()=>{
+    const gd=JSON.parse(gatherSource),by=new Map(gd.missions.map(m=>[m.id,m]));
+    const expected=[[1289,42060,0,[50375],7400],[1290,42060,0,[50376],11400],[1291,41307,2,[50375,50378],1750],[1317,42060,0,[50398],7400],[1318,42060,0,[50399],11400],[1319,41307,2,[50398,50401],1750],[1614,42060,0,[52054],10800],[1642,42060,0,[52076],10800]];
+    for(const [id,action,uses,targets,gold] of expected){
+      const m=by.get(id),v=G.landRouteModel(m);
+      eq([v.action,v.uses,v.targets.map(t=>t.item),v.gold],[action,uses,targets,gold]);
+      eq(G.landRouteModel({...m,previousMission:999}),null);
+      eq(G.landRouteModel({...m,placeNameId:999}),null);
+      eq(G.landRouteModel({...m,objectives:m.objectives.map(o=>({...o,raw:{...o.raw,TemporaryAction:99}}))}),null);
+      const live={score:0,seconds:v.time,gp:350,reserve:100,integrity:1,dutyReady:true,...(action===42060?{chance:90,boon:50,chain:4,quick:false}:{uses:2})};
+      const p=G.landRoutePlan(m,live);eq([p.gap,p.spendable],[gold,250]);
+      eq(p.actions.find(a=>a.cost===300).affordable,false);
+      if(action===42060){
+        eq(p.actions.some(a=>a.name==='Greater Reach'),true);
+        eq(G.landRoutePlan(m,{...live,quick:true}).actions.some(a=>a.name==='Greater Reach'),false);
+        eq(G.landRoutePlan(m,{...live,boon:0}).actions.some(a=>a.name.includes('Gift')),false);
+      }else{
+        eq(p.actions.some(a=>a.name.includes('Standard')),false);
+        eq(G.landRoutePlan(m,{...live,integrity:2}).actions.some(a=>a.name.includes('Standard')),true);
+        rejects(()=>G.landRoutePlan(m,{...live,uses:3}));
+      }
+      eq(G.landRoutePlan(m,{...live,score:gold}).actions,[]);
+      eq(G.landRoutePlan(m,{...live,seconds:0}).actions,[]);
+      rejects(()=>G.landRoutePlan(m,{...live,gp:''}));
+      rejects(()=>G.landRoutePlan(m,{...live,seconds:v.time+1}));
+    }
+    eq(gd.missions.filter(m=>G.landRouteModel(m)).map(m=>m.id),expected.map(x=>x[0]));
+  });
+
   return {passed,buildCharacters:built.length};
 }
 if(typeof module!=='undefined')module.exports=run;

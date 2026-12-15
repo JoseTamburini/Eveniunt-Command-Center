@@ -858,3 +858,26 @@ test('sequential and delivery progress stays manual and mission-specific',{timeo
     assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
   }finally{await ctx.close();}
 });
+
+test('advanced land routes compare live GP and isolate sequential stage controls',{timeout:120000},async()=>{
+  const {ctx,page,errors,external}=await open(360);
+  try{
+    const route=page.locator('#land-advanced-strategy');
+    await page.fill('#gather-query','mission #1289');
+    assert.match(await route.textContent(),/Unruined Relic/);
+    for(const [name,value] of [['Land displayed score','1000'],['Land seconds remaining','120'],['Land live GP','350'],['Land GP reserve','100'],['Land remaining node integrity','1'],['Land gathering chance (%)','90'],['Land boon chance (%)','50'],['Land current chain','4']])await page.getByLabel(name,{exact:true}).fill(value);
+    await page.getByLabel('Land duty action is lit').check();
+    assert.match(await route.locator('[role=status]').textContent(),/Displayed Gold gap: 6400.*Greater Reach/);
+    await page.getByLabel('Land quick gathering active').check();
+    assert.doesNotMatch(await route.locator('[role=status]').textContent(),/Greater Reach/);
+    await page.fill('#gather-query','mission #1291');
+    assert.match(await route.textContent(),/Reliqued Earring/);
+    assert.equal(await page.getByLabel('Land displayed score').inputValue(),'');
+    assert.equal(await page.getByLabel('Land current chain').count(),0);
+    assert.equal(await page.getByLabel('Land duty uses remaining').count(),1);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=360));
+    await page.fill('#gather-query','mission #543');
+    assert.equal(await route.count(),0);assert.equal(await page.locator('#fisher-sequence-strategy').count(),1);
+    assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+  }finally{await ctx.close();}
+});
