@@ -1,0 +1,84 @@
+# Tracker move into look B: build plan, pull request 1 of 4
+
+Status: proposed, waiting for the owner's confirmation of the split (section 2). Written 2026-12-15. A plan only: no
+module source, built copy or `save.js` is touched by this document.
+
+## 1. What the owner asked for
+
+"Start with the build plan for the first pull request." The mock-ups are approved (pull request 23, documents only).
+The spec (`docs/tracker-move-spec.md`, section 7) lists the build as items T0 and T2 to T8, written as one pull request.
+
+## 2. Proposed split into four pull requests (owner decides)
+
+| Pull request | Items | What changes for the player | Risk |
+| --- | --- | --- | --- |
+| **1. Facts, safety net, game-order fix** (this plan) | T0, T2, T2b | One thing: "Keep the game's order" stops resetting (today it is dropped on every load and never syncs). Nothing else changes. | Low. Touches two core lines, each with tests seen failing first. |
+| 2. The new look | T3, T4, T5 | The Tracker's screens move into look B as approved. | Medium: large, but all tests of pull request 1 already guard it. |
+| 3. Settings move | T5b | Appearance, Cloud sync and backup move to the main Settings; the published Tracker loses them. | Highest: loading a backup writes the whole save from a second page. Its own pull request so it can be reviewed alone. |
+| 4. Evidence and clean-up | T7, T8 | Nothing; pictures of the built screens beside the mock-ups, a clean built copy. | Low. |
+
+Why split: the spec says one pull request, but one pull request with all of it would change the screens, the shared save
+path and two modules' settings at once, which is hard to review and hard to undo. Pull request 1 can ship alone, is
+small, and gives every later pull request a test net. **This departs from the approved spec's wording (not from any
+ruling); it needs the owner's yes.** Alternative: keep one pull request and run the same work in the same order; nothing
+else changes, only the size of the review.
+
+## 3. Pull request 1: scope
+
+- Branch `claude/tracker-build-1`, from `main` (`a83d484`). Independent of pull request 23 (documents only).
+- **In:** T0 (facts, read-only, recorded in a document); T2 (tests TR-D1 to TR-D3 on today's markup); T2b (tests TR-G1 to
+  TR-G4 first, then the two-line fix in `model.js` line 101 and `merge.js` line 10).
+- **Out:** every screen, style and markup change; `save.js`; anything in the shared header; the settings move.
+- **Files that may change:** `tracker/src/core/model.js` (one line), `tracker/src/core/merge.js` (one line),
+  `tracker/tests/core.test.js`, `tracker/tests/ui.test.js`, one fixture under `tracker/tests/fixtures/`, the built copies
+  that `npm run build` rewrites (every build that embeds `model.js` or `merge.js`), `docs/tracker-move/build-1-facts.md`
+  (new), `docs/STATE.md`. **`tracker/src/core/save.js` stays byte-identical.**
+
+## 4. Jobs (one deliverable each, for the Vibe builder; one at a time)
+
+Each job is a file `docs/tracker-move/vibe-jobs/B1x-*.md` with the 15 sections of `docs/vibe-brief-standard.md`, and
+Vibe writes `B1x-*.result.md`. I verify each result before writing the next job (head commit, changed paths, tests re-run).
+
+| Job | Deliverable | Notes |
+| --- | --- | --- |
+| **B1a** | `docs/tracker-move/build-1-facts.md`: T0's list (suites pass on the base; build changes nothing; checks C196 to C202 and C240 recorded; C245 to C248 free; the data counts; facts (a) to (g) by reading only). | Reading and running only; no source change. The phone measurements of T0 are already done by the mock-up work and are skipped. Stops if a suite fails on the base or a build changes a file. |
+| **B1b** | TR-D1 (fixture save written by the base build, loads equal, one tick round-trips) with its fixture. | Broken-copy proof by a test-only switch, as the spec says. |
+| **B1c** | TR-D2 (view-only actions leave the save's revision unchanged and the device record's keys as D3 lists them). | Browser test. |
+| **B1d** | TR-D3 (real taps at 360 and 1440: tick, clear, press-and-hold, group tick with Undo, a level typed then Tab, one Live tick; the level field keeps focus while another window's save arrives). | The hardest test; if Vibe stops twice, I hand it to the Opus planner for a worked skeleton. |
+| **B1e** | TR-G1 and TR-G2 in `core.test.js` (and the base copy of line 101 for TR-G4). Shown failing, output recorded. | Test only. Vibe gets the exact test code in the brief. |
+| **B1f** | TR-G3 in `ui.test.js`: the switch stays on after a reload and after another window's save. Shown failing. | Browser test; the brief copies the pattern of an existing "two windows" test. |
+| **B1g** | The fix: `gameOrder: s.gameOrder === true` in `model.js` and `'gameOrder'` in `merge.js`; `npm run build` twice; TR-G1 to TR-G4 pass; every rebuilt copy committed. | Two lines. Fails the job if any other core line or `save.js` changes. |
+| **B1h** | Hand-back: full `npm run build` twice (second changes nothing), `npm run test:unit`, `npm run test:browser`, a search of the diff for personal names, addresses, private paths and tokens. | The browser checks (`npm run check`, about 10 minutes) run once at the end. |
+
+Order: B1a to B1h as listed, which is the spec's order (T2, then T2b). The D tests are written against today's code, so
+they also prove the fix changes nothing else. Each test job is first shown failing (the G tests on the base, the D tests
+on a broken copy), as the spec requires.
+
+## 4b. Who does what (owner's rules)
+
+Vibe builds. I write the jobs, verify, and keep the records. The Opus planner is used only if a job fails twice. A Sonnet
+review of the finished pull request is read-only and same-family, so not independent; the owner's choice of an
+independent reviewer applies before shipping.
+
+## 5. Risks and what stops the work
+
+- **Core exception.** Pull request 1 changes core: two lines, no `save.js`. Stop if any other core line must change, if a
+  build that embeds the old `model.js` cannot be rebuilt, or if TR-G2 shows the merge needs more than the list entry.
+- **Older tabs.** A Tracker tab open from before the fix drops `gameOrder` once when it saves; the player sees the switch
+  off once, nothing else is lost (TR-G4 proves it). Sync copies written by older builds have no `gameOrder`; the merge keeps
+  the newer side.
+- **Tests written by a weaker builder.** A test that always passes proves nothing, so every new test is shown failing
+  first and its failing output is copied into the result. I re-run it myself on the base and on the fix.
+- **Not testable here:** Firefox, Safari, a real phone, a real two-device sync.
+- **Public repository:** no personal names, addresses, private paths or tokens in tests or fixtures.
+
+## 6. Acceptance for the pull request
+
+`npm run build` twice (second changes nothing); `npm run test:unit`; `npm run test:browser`; `npm run check` green;
+`git diff main -- tracker/src/core/` shows only the two lines; `save.js` byte-identical; `Checks` workflow green at the
+latest commit. Then a draft pull request, the independent-review decision, and the owner's `ship`.
+
+## 7. Decision for the owner
+
+**Split or not** (section 2). Recommended: split into the four pull requests; confidence about 80%. If you keep one pull
+request, this plan is unchanged and the later items follow in the same branch.
