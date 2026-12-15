@@ -67,6 +67,7 @@ const collectRows={
   958:['phaenna','BTN','EX: Mutated Fungi Survey',5,662,700,800,900,1025186,'Slumpbloom']
 };
 const reductionRows={
+  433:['sinus-ardorum','BTN','EX: Alchemical Refinement Materials',5,125,0,1750,1950,1017754,'Goldeye Nectar',408,48677],
   909:['phaenna','MIN','EX: Alchemical Refinement Materials',5,613,0,1350,1600,1025133,'Ironquartz Sand',1138,47381],
   951:['phaenna','BTN','EX: Alchemical Refinement Materials',5,655,0,1350,1600,1025177,'Spongos Glioaether',1169,47412],
   921:['phaenna','MIN','EX+: Optical Noise Reduction Research',6,625,0,2000,2500,1053822,'Aether Potash',1140,47383,180,30],
@@ -123,6 +124,11 @@ function observedReductionPlan(m,score,produced){
 // limited). No fixed points-per-fish, size formula, collectability or yield table.
 // Player inputs are scenario assumptions, never community or project measurements.
 const progressRows={
+  388:['sinus-ardorum','MIN','EX: Alchemical Refinement Materials',5,80,0,1750,1950,1017758,'timed reduction',600,5220,null,370,48639],
+  399:['sinus-ardorum','MIN','EX+: Fine-grade Water Filter Materials II',6,91,0,1750,2100,1007082,'timed reduction',180,5234,null,404,48673],
+  444:['sinus-ardorum','BTN','EX+: Fine-grade Water Filter Materials II',6,136,0,1750,2100,1007081,'timed reduction',180,5236,null,453,48722],
+  1308:['oizys','BTN','Fibrous Gravitational Stabilizers',4,1157,990,1130,1370,1197804,'quantity and collectability',600,5409],
+  1638:['auxesia','BTN','Conductive Fiber Procurement',4,1787,990,1130,1370,1334773,'quantity and collectability',600,5560],
   980:['phaenna','FSH','Arthrolure Field Test',3,684,400,1600,2000,1056569,'fish collectability limited bait',1800,5291,12],
   995:['phaenna','FSH','EX+: Stardust Bait Test',6,699,3680,4880,5680,1025225,'fish collectability limited bait',360,5289,10],
   1001:['phaenna','FSH','Lower Soda-lime Float Distribution Survey',4,705,400,1600,2000,1025226,'fish collectability limited bait',1800,5292,10],
@@ -180,6 +186,8 @@ function reductionBatchPlan(m,score,produced,inputs,outputs){
   score=observedWhole(score);produced=observedWhole(produced);
   inputs=observedWhole(inputs,9999);outputs=observedWhole(outputs,9999);
   if(!inputs||!outputs)throw Error('A comparable batch must have positive inputs and outputs');
+  if(outputs>produced)throw Error('Observed batch outputs must be included in the current output total');
+  if(numerical&&score<outputs*numerical.points)throw Error('Current score must include the reported score from the observed batch');
   const target=numerical?observedReductionPlan(m,score,produced).additional:Math.max(0,manual.requiredOutput-produced);
   const batches=Math.ceil(target/outputs);
   return {target,batches,inputsNeeded:batches*inputs,includesScore:Boolean(numerical)};
@@ -1659,7 +1667,7 @@ function mount(document,g,craft,fisher){
       const calc=()=>{if(inputs.value===''&&outputs.value===''){out.textContent='';return;}try{
         const v=reductionBatchPlan(m,score.value,produced.value,inputs.value,outputs.value);
         out.textContent='Conditional comparable batches: '+v.batches+'; additional collectable inputs: '+v.inputsNeeded+' for '+v.target+' additional outputs. '+(v.includesScore?'Uses the reported score per output and quantity target.':'Quantity target only; score conversion unknown.')+' Not a yield or medal guarantee.';
-      }catch{out.textContent='Enter valid current totals and positive whole batch counts (1–9999).';}};
+      }catch(e){out.textContent='Enter valid current totals and positive whole batch counts (1–9999). '+(e.message.startsWith('Observed batch outputs')||e.message.startsWith('Current score must')?e.message+'.':'');}};
       for(const e of [score,produced,inputs,outputs])e.addEventListener('input',calc);
     }
     function otherScoreCalculator(parent,m,model,reduction){
@@ -1688,7 +1696,7 @@ function mount(document,g,craft,fisher){
       if(kind==='fish variety limited bait')text(box,'p','Distinct fish types are the objective. Track actual variety separately from score. Repeated catches of one type are not new types; no bait-to-fish or variety-to-score conversion is known.');
       if(kind==='fish quantity and size'||kind==='fish collectability')text(box,'p','Official Fisher guide: Patience increases the chance of large fish but reduces hooking efficiency; when active use Precision Hookset for weak bites and Powerful Hookset for strong bites, if available. '+(kind==='fish collectability'?'Enable Collect and inspect the actual collectability and mission score. Community mission page reports Stellar Hookset; check the current action tooltip.':'Size and quantity both matter; check actual score changes, not just catch count.'));
       if(kind==='quantity and collectability')text(box,'p','Both quantity and collectability are scored. Community mission page reports two uses of Collector’s Stellar Standard. Check the tooltip and compare actual score changes before choosing between collecting ordinary and collectable items.');
-      if(kind==='timed reduction')text(box,'p','Track actual reduced outputs separately from the score. Community mission page reports two uses of Collector’s Stellar Standard. Reserve time to perform Stellar Reduction; no yield, points-per-output or time-to-reduce formula is established for this mission.');
+      if(kind==='timed reduction')text(box,'p','Track actual reduced outputs separately from the score. Community mission page reports two uses of Collector’s Stellar Standard. Reserve time to perform Stellar Reduction; no yield, points-per-output or time-to-reduce formula is established for this mission. Aim for higher collectability when the appraisal preview and remaining integrity permit it, then reduce between nodes manually when moving rather than relying on consecutive automatic reduction. Compare actual output yield before deciding whether to gather more.');
       const input=(label,max)=>{const l=text(box,'label',label),e=document.createElement('input');e.type='number';e.min=0;e.max=max;e.step='1';l.append(e);return e;};
       const score=input('Current displayed mission score',Number.MAX_SAFE_INTEGER),seconds=input('Seconds remaining',model.time);
       const fields={};

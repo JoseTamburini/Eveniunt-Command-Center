@@ -204,14 +204,14 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
   });
   check('reduction arithmetic keeps output quantity separate from actual score',()=>{
     const by=validate(gd).byId,m=by.get(951);
-    eq(gd.missions.filter(x=>G.observedReductionModel(x)).map(x=>x.id),[909,921,951,963]);
+    eq(gd.missions.filter(x=>G.observedReductionModel(x)).map(x=>x.id),[433,909,921,951,963]);
     eq(G.observedReductionModel(m),{item:'Spongos Glioaether',itemId:47412,required:25,points:50,wikiRevision:1025177});
     eq(G.observedReductionPlan(m,1250,25),{gap:350,quantityGap:0,scoreItems:7,additional:7});
     eq(G.observedReductionPlan(m,1600,20),{gap:0,quantityGap:5,scoreItems:0,additional:5});
     eq(G.observedReductionPlan(m,1599,25),{gap:1,quantityGap:0,scoreItems:1,additional:1});
     eq(G.observedReductionPlan(m,1700,32),{gap:0,quantityGap:0,scoreItems:0,additional:0});
     for(const args of [[0,''],[0,-1],[0,1.5],['1e3',25],[0,true]])rejects(()=>G.observedReductionPlan(m,...args));
-    for(const x of [by.get(433),by.get(388),{...m,objectives:[{...m.objectives[0],items:[{...m.objectives[0].items[0],item:47381}]}]}]){
+    for(const x of [by.get(361),by.get(388),{...m,objectives:[{...m.objectives[0],items:[{...m.objectives[0].items[0],item:47381}]}]}]){
       eq(G.observedReductionModel(x),null);rejects(()=>G.observedReductionPlan(x,0,0));
     }
   });
@@ -233,7 +233,24 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
       eq(G.reductionBatchPlan(m,1500,20,2,3),{target:5,batches:2,inputsNeeded:4,includesScore:false});
       eq(G.reductionBatchPlan(m,0,25,2,3),{target:0,batches:0,inputsNeeded:0,includesScore:false});
     }
-    rejects(()=>G.reductionBatchPlan(by.get(388),0,0,2,7));
+    rejects(()=>G.reductionBatchPlan(by.get(361),0,0,2,7));
+  });
+  check('Sinus reduction expansion and batch consistency across all supported reduction rows',()=>{
+    const by=validate(gd).byId;
+    eq(G.observedReductionModel(by.get(433)),{item:'Goldeye Nectar',itemId:48677,required:25,points:50,wikiRevision:1017754});
+    eq(G.observedReductionPlan(by.get(433),1250,25),{gap:700,quantityGap:0,scoreItems:14,additional:14});
+    for(const id of [433,909,951,921,963,388,399,444,1282,1310,1612,1640]){
+      const m=by.get(id),n=G.observedReductionModel(m);
+      rejects(()=>G.reductionBatchPlan(m,500,2,1,3));
+      if(n)rejects(()=>G.reductionBatchPlan(m,149,3,1,3));
+      const v=G.reductionBatchPlan(m,n?150:0,3,1,3);eq(v.includesScore,Boolean(n));eq(v.batches,Math.ceil(v.target/3));
+    }
+    for(const [id,time,place,item] of [[388,600,5220,48639],[399,180,5234,48673],[444,180,5236,48722]]){
+      const m=by.get(id);eq(G.missionProgressModel(m).itemId,item);eq(G.missionProgressModel(m).time,time);
+      eq(G.reductionBatchPlan(m,0,20,2,5),{target:5,batches:1,inputsNeeded:2,includesScore:false});
+      eq(G.missionProgressModel({...m,placeNameId:place+1}),null);
+    }
+    for(const id of [1308,1638]){const m=by.get(id);eq(G.missionProgressModel(m).kind,'quantity and collectability');eq(G.missionProgressPlan(m,1000,60,{batchPoints:100}).batches,4);eq(G.missionProgressModel({...m,gold:1371}),null);}
   });
   check('chain-only and boon-only observations do not invent missing scoring components',()=>{
     const by=validate(gd).byId;
@@ -265,7 +282,7 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
   });
   check('mission progress models cover exact Phaenna, Oizys and Auxesia identities',()=>{
     const by=validate(gd).byId;
-    eq(gd.missions.filter(x=>G.missionProgressModel(x)).map(x=>x.id).sort((a,b)=>a-b),[980,987,995,1001,1280,1282,1310,1322,1324,1325,1327,1610,1612,1640,1652,1654,1655,1657]);
+    eq(gd.missions.filter(x=>G.missionProgressModel(x)).map(x=>x.id).sort((a,b)=>a-b),[388,399,444,980,987,995,1001,1280,1282,1308,1310,1322,1324,1325,1327,1610,1612,1638,1640,1652,1654,1655,1657]);
     for(const [id,rev] of [[980,1056569],[987,1025216],[995,1025225],[1001,1025226],[1280,1196800],[1282,1196801],[1310,1198968],[1322,1196777],[1324,1196779],[1325,1196782],[1327,1196781],[1610,1334757],[1612,1334759],[1640,1334775],[1652,1334250],[1654,1334251],[1655,1334255],[1657,1334256]]){
       const m=by.get(id);eq(G.missionProgressModel(m).revision,rev);
       for(const x of [{...m,placeNameId:0},{...m,timeLimitSec:1},{...m,job:m.job==='BTN'?'MIN':'BTN'},{...m,gold:1},{...m,objectives:[{...m.objectives[0],todo:999}]}])eq(G.missionProgressModel(x),null);
