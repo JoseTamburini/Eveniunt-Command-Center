@@ -1,6 +1,6 @@
 # Tracker move into look B: build plan, pull request 1 of 4
 
-Status: proposed, waiting for the owner's confirmation of the split (section 2). Written 2026-12-15. A plan only: no
+Status: split into four pull requests confirmed by the owner (2026-12-15). Written 2026-12-15. A plan only: no
 module source, built copy or `save.js` is touched by this document.
 
 ## 1. What the owner asked for
@@ -78,7 +78,19 @@ independent reviewer applies before shipping.
 `git diff main -- tracker/src/core/` shows only the two lines; `save.js` byte-identical; `Checks` workflow green at the
 latest commit. Then a draft pull request, the independent-review decision, and the owner's `ship`.
 
-## 7. Decision for the owner
+## 7. Decision and facts so far
 
-**Split or not** (section 2). Recommended: split into the four pull requests; confidence about 80%. If you keep one pull
-request, this plan is unchanged and the later items follow in the same branch.
+**Decision (owner, 2026-12-15):** split into four pull requests.
+
+**Facts from job B1a** (`docs/tracker-move/build-1-facts.md`, read by the orchestrator):
+- `npm run build` changes no tracked file; the unit and browser tests ran to the end with no failure. `npm run test:browser`
+  rewrites a tracked picture, `crafting/tests/screenshots/phone-crafting.png`; it must not be committed (restore it after a run).
+- C196 to C202 and C240 exist; C245 to C248 are free.
+- 150 sections, 48,652 entries; the largest section has 121 groups (Goldsmith); Mounts has 6 groups and no `xp`.
+- (a) The Tracker runs `migrateAliases` on boot (`ui.js` 1312), so the settings move (pull request 3) may go ahead.
+- (b) A readable flag already exists: `HOSTED = /^https?:/.test(location.protocol)` (`ui.js` 19), false for the single file
+  opened from disk. Pull request 3 needs no build-script change unless the owner wants the single file served over http.
+- (g) Cloud sync cannot start from a file: `cloud.js` 26 returns no config unless the protocol is http or https and `ui.js`
+  uses `HOSTED`. Question 13 is therefore not needed.
+- (c) The built files that embed `model.js` and `merge.js`: `tracker/site/index.html`, `tracker/dist/eveniunt-tracker.html`,
+  `tracker/command-center/site/core/model.js` and `merge.js`. All four must be rebuilt in the fix (B1g).
