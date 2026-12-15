@@ -1314,6 +1314,27 @@ const masterRows={
     "revision": 1337720
   }
 };
+// Pinned WKSMissionToDoRecover.csv at 44948e4c, blob d59004e6499eeafadc2c9c0220581bd994e85352.
+// Preserve unknown field labels. Ecosystem's mission table independently corroborates the interpretation for #1676 only.
+const masterStageRows={
+  1675:{second:40000,recoverIds:[4,5],recover:[[60,500,1],[270,600,1]],action:42059,uses:2},
+  1676:{second:30500,recoverIds:[20,21],recover:[[240,700,1],[360,700,1]],action:42068,uses:2},
+  1677:{second:150000,recoverIds:[18,19],recover:[[90,700,0],[330,700,0]],action:0,uses:0}
+};
+function fishMasterStages(m,fisher,score){
+  const model=fishMasterModel(m,fisher), row=masterStageRows[m?.id];
+  if(!model||!row)return null;
+  if(!m.objectives.every((o,i)=>o.raw?.Unknown18===[100,150,200][i]&&o.raw.Unknown19===(row.recoverIds[i]??0)&&o.raw.TemporaryAction===row.action&&o.raw.TemporaryActionCount===row.uses))return null;
+  const current=observedWhole(score);
+  const stages=[model.minimum,row.second].map((threshold,i)=>({
+    threshold,gap:Math.max(0,threshold-current),reached:current>=threshold,
+    rawMultiplierAfter:[150,200][i],rawRecoveryId:row.recoverIds[i],
+    rawRecovery:[...row.recover[i]],
+    // Community table explicitly reports these values for #1676.
+    reportedBonus:m.id===1676?{seconds:row.recover[i][0],gp:row.recover[i][1],dutyUses:row.recover[i][2],multiplierAfter:[1.5,2][i]}:null
+  }));
+  return {stages,canComplete:stages[0].reached,next:stages.findIndex(s=>!s.reached)+1||null};
+}
 function fishMasterModel(m,fisher){
   const row=masterRows[m?.id];if(!row)return null;
   try{if(JSON.stringify(intuitionSignature(m))!==JSON.stringify(row.identity))return null;}catch{return null;}
@@ -1699,10 +1720,23 @@ function mount(document,g,craft,fisher){
       const master=F?fishMasterModel(m,fisher):null;
       if(master){
         const box=text(details,'div','');text(box,'h4','Master mission completion score (community corroboration)');
-        text(box,'p','Reported minimum completion score: '+master.minimum+' (matches first source objective). This is not a Gold medal threshold or a Mastery Point conversion. Higher score may improve rewards; the reward multiplier and later objective relationships are not established. Check live mission completion.');
+        text(box,'p','Reported minimum completion score: '+master.minimum+' (matches first source objective). This is not a Gold medal threshold or a Mastery Point conversion. Higher displayed scores affect mastery rewards; the conversion is not established. Check live mission completion.');
         const label=text(box,'label','Master current displayed score'),score=document.createElement('input');score.type='number';score.min=0;score.max=Number.MAX_SAFE_INTEGER;score.step=1;label.append(score);
         const out=text(box,'p','Enter the actual displayed mission score.');out.setAttribute('role','status');
-        score.addEventListener('input',()=>{try{const v=fishMasterPlan(m,fisher,score.value);out.textContent='Gap to reported minimum completion score: '+v.gap+' points. '+(v.gap===0?'Confirm completion in game.':'Not a catch or time prediction.');}catch{out.textContent='Enter a valid nonnegative whole score.';}});
+        const stage=fishMasterStages(m,fisher,0);
+        const stageOut=text(box,'p','');stageOut.setAttribute('role','status');
+        if(stage){
+          text(box,'p','Patch 7.51: after the first objective you can finish or continue to the second. Milestones can extend time, increase score multiplier, restore GP and grant duty-action uses. Exact reward conversion is unknown.');
+          text(box,'p','Second objective: '+stage.stages[1].threshold+' points (pinned source'+(m.id===1676?', also community corroboration':'; not independently observed')+').');
+          for(const [i,s] of stage.stages.entries()){
+            if(s.reportedBonus){const v=s.reportedBonus;text(box,'p','Objective '+(i+1)+' community-reported bonus: +'+v.seconds+' seconds, +'+v.gp+' GP, +'+v.dutyUses+' duty-action use, score multiplier '+v.multiplierAfter+'×. Confirm live values; no retroactive score or GP-cap calculation.');}
+            else text(box,'p','Objective '+(i+1)+' raw recovery row #'+s.rawRecoveryId+': Unknown0/1/2 = '+s.rawRecovery.join('/')+'; next objective Unknown18 = '+s.rawMultiplierAfter+'. Not verified gameplay amounts.');
+          }
+          text(box,'small','Sources: official Patch 7.51 notes; pinned WKSMissionToDo and WKSMissionToDoRecover.csv (44948e4c); #1676 community mission table at ff14.huijiwiki.com, mission ID 1676. Checked 2026-12-14.');
+        }
+        score.addEventListener('input',()=>{try{const v=fishMasterPlan(m,fisher,score.value);out.textContent='Gap to reported minimum completion score: '+v.gap+' points. '+(v.gap===0?'Confirm completion in game.':'Not a catch or time prediction.');
+          const p=fishMasterStages(m,fisher,score.value);stageOut.textContent=p?'Gap to second source objective: '+p.stages[1].gap+' points. '+(p.next===null?'Both score thresholds reached; confirm live mission state.':p.canComplete?'First threshold reached; choose whether to complete or continue.':'First threshold not yet reached.'):'';
+        }catch{out.textContent='Enter a valid nonnegative whole score.';stageOut.textContent='';}});
         text(box,'small','Community evidence: Final Fantasy XIV Online Wiki, mission revision '+master.revision+'; exact source pool #'+master.spot+'; checked 2026-12-14.');
       }
       const intuition=F?fishIntuitionModel(m,fisher):null;if(intuition)intuitionCalculator(details,m,intuition);
@@ -1748,6 +1782,6 @@ function mount(document,g,craft,fisher){
     select.addEventListener('change',show);refresh();
   }catch(e){status.textContent='Gathering inventory unavailable: '+e.message;select.disabled=true;details.replaceChildren();}
 }
-const api={validate,validateFisher,requiredSpots,scoreLadder,pace,itemPace,relations,filter,mount,objectiveKind,guidance,yieldPlans,observedScoreModel,observedScorePlan,observedCollectModel,observedCollectPlan,observedReductionModel,observedReductionPlan,missionProgressModel,missionProgressPlan,fishScoreModel,fishQuantityPlan,fishRangePlan,fishVarietyPlan,fishLargestPlan,fishActionModel,fishActionComparison,identicalCastStatus,fishIntuitionModel,fishIntuitionPlan,fishMasterModel,fishMasterPlan};
+const api={validate,validateFisher,requiredSpots,scoreLadder,pace,itemPace,relations,filter,mount,objectiveKind,guidance,yieldPlans,observedScoreModel,observedScorePlan,observedCollectModel,observedCollectPlan,observedReductionModel,observedReductionPlan,missionProgressModel,missionProgressPlan,fishScoreModel,fishQuantityPlan,fishRangePlan,fishVarietyPlan,fishLargestPlan,fishActionModel,fishActionComparison,identicalCastStatus,fishIntuitionModel,fishIntuitionPlan,fishMasterModel,fishMasterPlan,fishMasterStages};
 if(typeof module!=='undefined')module.exports=api;else root.CosmicGathering=api;
 })(globalThis);

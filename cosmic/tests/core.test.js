@@ -386,6 +386,24 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
     }
     rejects(()=>G.fishMasterPlan(by.get(1338),fd,0));
   });
+  check('Master milestones use exact raw stage signature and separate corroboration',()=>{
+    const by=validate(gd).byId,fd=JSON.parse(B.extract(built,'fisher-data'));
+    for(const [id,first,second,ids] of [[1675,10000,40000,[4,5]],[1676,8000,30500,[20,21]],[1677,30000,150000,[18,19]]]){
+      const m=by.get(id),at=score=>G.fishMasterStages(m,fd,score);
+      eq(at(first-1).next,1);eq(at(first-1).canComplete,false);
+      eq(at(first).next,2);eq(at(first).canComplete,true);
+      eq(at(second-1).stages[1].gap,1);eq(at(second).next,null);eq(at(second+1).stages[1].gap,0);
+      eq(at(0).stages.map(s=>s.rawRecoveryId),ids);
+      eq(at(0).stages.map(s=>s.rawMultiplierAfter),[150,200]);
+      eq(at(0).stages.map(s=>s.reportedBonus),id===1676?[{seconds:240,gp:700,dutyUses:1,multiplierAfter:1.5},{seconds:360,gp:700,dutyUses:1,multiplierAfter:2}]:[null,null]);
+      for(const [key,value] of [['Unknown18',999],['Unknown19',999],['TemporaryAction',999],['TemporaryActionCount',999]]){
+        const altered={...m,objectives:m.objectives.map((o,i)=>i===1?{...o,raw:{...o.raw,[key]:value}}:o)};
+        eq(G.fishMasterStages(altered,fd,0),null);
+      }
+      for(const score of ['',-1,0.5,' 1',Number.MAX_SAFE_INTEGER+1])rejects(()=>at(score));
+    }
+    eq(G.fishMasterStages(by.get(1338),fd,0),null);
+  });
   check('relationships list same-location missions and shared source items',()=>{
     const by=validate(gd).byId;
     const r=G.relations(by.get(361),gd.missions);
