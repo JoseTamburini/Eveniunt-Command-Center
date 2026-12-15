@@ -158,3 +158,26 @@ Question 1 (what Claude may still write): **A**, only briefs, specs, review note
 content. Question 2 (enforcing "Claude never builds"): **A**, an instruction plus the orchestrator's diff check; a file-edit
 fence only if drift shows. The session's main model and orchestrator is Sonnet. Implementation (items V1 onward) has not
 started; every item is a Vibe job.
+
+## 10. Addendum: the Vibe brief standard (owner mandate 2026-12-10)
+
+The owner asked the same day that every plan sent to Vibe be much more detailed, with clear steps, in the Eveniunt Command
+Center, Continuity and MedFlow. The standard is drafted at `docs/vibe-brief-standard.md` in the Eveniunt Command Center
+repository (on a work branch, not merged at the time of writing): 15 required sections in a fixed order, a blank template,
+a result-file format, a commit form, a size limit (one job, about 5 files or 300 lines, else sequential jobs), and a
+pre-send checklist. It supersedes the shorter brief contents of section 4, step 2, which stay valid as a subset.
+
+**The orchestrator checks each brief against the standard's pre-send checklist before the owner starts Vibe**, and says
+in its message to the owner that the checklist passed, or which line did not and why. For a large or risky job it may ask
+the `reviewer` (Sonnet) to check the brief against the standard; that check is same-family and is reported as such.
+
+**V4 — wire the standard into the rules (after V1, which edits the same two files).** builder: Vibe. The brief for it
+follows the standard itself.
+Files: `CLAUDE.md` (section "Models: who does which job" only: one sentence, "Every brief to Vibe follows
+`docs/vibe-brief-standard.md`; the orchestrator ticks its pre-send checklist before telling the owner to start Vibe."),
+`docs/model-tiers.md` (the hand-over loop: the same check as a numbered step between writing the brief and telling the
+owner), `docs/vibe-jobs/README.md` (if V1 created it: replace its brief template with a pointer to the standard's
+template, keeping the result format of decision 7). Acceptance: `git diff --name-only <base>..HEAD` lists only these
+files plus the job's brief and result; `npm run build` leaves no change; `grep -c 'vibe-brief-standard.md' CLAUDE.md
+docs/model-tiers.md` gives at least 1 for each. Escalate if: V1 has not landed; the sentence would change any other part of
+`CLAUDE.md`; the standard file is not on the branch the job starts from.
