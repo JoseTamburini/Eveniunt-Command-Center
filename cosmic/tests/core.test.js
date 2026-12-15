@@ -168,7 +168,7 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
     const by=validate(gd).byId,m=by.get(887),n=by.get(929);
     eq(G.observedScoreModel(m),{bronze:2050,silver:2350,gold:2850,boon:200,chain:[0,50,100,150,300,500,700,900,1100],wikiRevision:1056518});
     eq(G.observedScoreModel(n).wikiRevision,1056539);
-    eq(gd.missions.filter(x=>G.observedScoreModel(x)).map(x=>x.id).sort((a,b)=>a-b),[887,929]);
+    eq(gd.missions.filter(x=>G.observedScoreModel(x)).map(x=>x.id).sort((a,b)=>a-b),[379,417,887,912,929,954]);
     for(const x of [by.get(361),by.get(453),{...m,id:929},{...m,gold:2800},{...m,objectives:[{...m.objectives[0],raw:{...m.objectives[0].raw,BronzeScore:2049}}]}]){
       eq(G.observedScoreModel(x),null);rejects(()=>G.observedScorePlan(x,0,0));
     }
@@ -180,6 +180,40 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
     eq(G.observedScorePlan(m,3000,0),{gap:0,boonsOnly:0,chainPoints:0,gapAfterChain:0});
     eq(G.observedScorePlan(m,2849,1),{gap:1,boonsOnly:1,chainPoints:50,gapAfterChain:0});
     for(const args of [['',1],[1,''],[-1,1],[0,9],[0,-1],[1,1.5],['2e3',0],['1\n',0],[true,0],[Number.MAX_SAFE_INTEGER+1,0]])rejects(()=>G.observedScorePlan(m,...args));
+  });
+  check('new chain observations retain independent exact identities',()=>{
+    const by=validate(gd).byId;
+    for(const [id,rev,gold] of [[379,1056266,3550],[417,1056280,3550],[912,1056531,2850],[954,1056552,2850]]){
+      const m=by.get(id);eq([G.observedScoreModel(m).wikiRevision,G.observedScoreModel(m).gold],[rev,gold]);
+      eq(G.observedScorePlan(m,gold-1100,8),{gap:1100,boonsOnly:6,chainPoints:1100,gapAfterChain:0});
+      eq(G.observedScoreModel({...m,planet:'auxesia'}),null);
+      eq(G.observedScoreModel({...m,objectives:[{...m.objectives[0],todo:999}]}),null);
+    }
+    eq(G.observedScoreModel(by.get(424)),null);
+  });
+  check('collectability range is conditional and rejects unsupported tiers and missions',()=>{
+    const by=validate(gd).byId,m=by.get(916),n=by.get(958);
+    eq(gd.missions.filter(x=>G.observedCollectModel(x)).map(x=>x.id),[916,958]);
+    eq(G.observedCollectModel(m).item,'Glass Agate');eq(G.observedCollectModel(n).item,'Slumpbloom');
+    eq(G.observedCollectPlan(m,0,900),{gap:900,minPoints:70,maxPoints:100,fewest:9,most:13});
+    eq(G.observedCollectPlan(n,899,350),{gap:1,minPoints:10,maxPoints:10,fewest:1,most:1});
+    eq(G.observedCollectPlan(n,800,899),{gap:100,minPoints:30,maxPoints:30,fewest:4,most:4});
+    eq(G.observedCollectPlan(n,900,1000),{gap:0,minPoints:70,maxPoints:100,fewest:0,most:0});
+    for(const args of [[0,349],[0,1001],[0,899.5],['',900],[true,900],[0,'900\n'],[-1,900]])rejects(()=>G.observedCollectPlan(m,...args));
+    for(const x of [by.get(397),{...m,job:'BTN'},{...m,timeLimitSec:599}]){eq(G.observedCollectModel(x),null);rejects(()=>G.observedCollectPlan(x,0,900));}
+  });
+  check('reduction arithmetic keeps output quantity separate from actual score',()=>{
+    const by=validate(gd).byId,m=by.get(951);
+    eq(gd.missions.filter(x=>G.observedReductionModel(x)).map(x=>x.id),[951]);
+    eq(G.observedReductionModel(m),{item:'Spongos Glioaether',itemId:47412,required:25,points:50,wikiRevision:1025177});
+    eq(G.observedReductionPlan(m,1250,25),{gap:350,quantityGap:0,scoreItems:7,additional:7});
+    eq(G.observedReductionPlan(m,1600,20),{gap:0,quantityGap:5,scoreItems:0,additional:5});
+    eq(G.observedReductionPlan(m,1599,25),{gap:1,quantityGap:0,scoreItems:1,additional:1});
+    eq(G.observedReductionPlan(m,1700,32),{gap:0,quantityGap:0,scoreItems:0,additional:0});
+    for(const args of [[0,''],[0,-1],[0,1.5],['1e3',25],[0,true]])rejects(()=>G.observedReductionPlan(m,...args));
+    for(const x of [by.get(433),by.get(909),{...m,objectives:[{...m.objectives[0],items:[{...m.objectives[0].items[0],item:47381}]}]}]){
+      eq(G.observedReductionModel(x),null);rejects(()=>G.observedReductionPlan(x,0,0));
+    }
   });
   check('relationships list same-location missions and shared source items',()=>{
     const by=validate(gd).byId;

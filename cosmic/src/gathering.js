@@ -44,32 +44,68 @@ function guidance(o,job){
   else advice='No validated strategy for this objective.';
   return {kind,advice,calculator:quantityKinds.includes(kind)};
 }
-// Community observations tied to exact mission identity and pinned objective fields.
-// The official 7.3 notes expose chain/boon scores in chat; they do not publish these values.
-// Wiki oldid 1056518 (MIN), 1056539 (BTN), checked 2026-12-14.
-function observedScoreModel(m){
-  const job=m?.id===887?'MIN':m?.id===929?'BTN':null;
+// Each entry is independently matched to its own community mission page, not inferred
+// from a similar mission. Source fields match the pinned inventory; numbers remain observations.
+const scoreRows={
+  379:['sinus-ardorum','MIN','Energization Materials',3,71,2450,2850,3550,1056266],
+  417:['sinus-ardorum','BTN','Branch Collection',2,109,2450,2850,3550,1056280],
+  887:['phaenna','MIN','Material Collection Evaluation',3,591,2050,2350,2850,1056518],
+  929:['phaenna','BTN','Material Collection Evaluation',3,633,2050,2350,2850,1056539],
+  912:['phaenna','MIN','Sustained Productivity Evaluation',2,616,2050,2350,2850,1056531],
+  954:['phaenna','BTN','Sustained Productivity Evaluation',2,658,2050,2350,2850,1056552]
+};
+const collectRows={
+  916:['phaenna','MIN','EX: Conductive Core Materials',5,620,700,800,900,1025141,'Glass Agate'],
+  958:['phaenna','BTN','EX: Mutated Fungi Survey',5,662,700,800,900,1025186,'Slumpbloom']
+};
+const reductionRows={
+  951:['phaenna','BTN','EX: Alchemical Refinement Materials',5,655,0,1350,1600,1025177,'Spongos Glioaether']
+};
+function matchesObservation(m,row,kind){
   const o=m?.objectives?.[0];
-  if(!job||m.job!==job||m.planet!=='phaenna'||m.name!=='Material Collection Evaluation'||
-    m.levelGroup!==3||m.timeLimitSec!==600||m.silver!==2350||m.gold!==2850||
-    m.objectives.length!==1||o?.slot!==0||o.todo!==(job==='MIN'?591:633)||
-    objectiveKind(o,job)!=='chains and boons'||o.raw.BronzeScore!==2050)return null;
-  return {bronze:2050,silver:m.silver,gold:m.gold,boon:200,chain:[0,50,100,150,300,500,700,900,1100],
-    wikiRevision:job==='MIN'?1056518:1056539};
+  return Boolean(row&&m.planet===row[0]&&m.job===row[1]&&m.name===row[2]&&m.levelGroup===row[3]&&
+    m.timeLimitSec===600&&m.silver===row[6]&&m.gold===row[7]&&m.objectives.length===1&&
+    o?.slot===0&&o.todo===row[4]&&objectiveKind(o,m.job)===kind&&o.raw.BronzeScore===row[5]);
 }
-// A fresh, uncounted chain of at most eight successes. Separate conditional
-// alternatives only: no assumption that chain and boon awards stack.
+function observedScoreModel(m){
+  const r=scoreRows[m?.id];if(!matchesObservation(m,r,'chains and boons')||m.objectives[0].items.length!==0)return null;
+  return {bronze:r[5],silver:m.silver,gold:m.gold,boon:200,chain:[0,50,100,150,300,500,700,900,1100],wikiRevision:r[8]};
+}
+function observedWhole(v,max=Number.MAX_SAFE_INTEGER){
+  if(typeof v==='string'&&(!/^\d+$/.test(v)||v.trim()!==v))throw Error('Enter whole numbers');
+  if(typeof v!=='number'&&typeof v!=='string')throw Error('Enter whole numbers');
+  const n=Number(v);if(!integer(n)||n>max)throw Error('Input outside observation range');return n;
+}
+// Fresh uncounted chain only; separate alternatives, no assumption of stacking.
 function observedScorePlan(m,score,chain){
-  const model=observedScoreModel(m);
-  if(!model)throw Error('No matching mission observation');
-  const parse=(v,max)=>{
-    if(typeof v==='string'&&(!/^\d+$/.test(v)||v.trim()!==v))throw Error('Enter whole numbers');
-    if(typeof v!=='number'&&typeof v!=='string')throw Error('Enter whole numbers');
-    const n=Number(v);if(!integer(n)||n>max)throw Error('Input outside observation range');return n;
-  };
-  score=parse(score,Number.MAX_SAFE_INTEGER);chain=parse(chain,8);
+  const model=observedScoreModel(m);if(!model)throw Error('No matching mission observation');
+  score=observedWhole(score);chain=observedWhole(chain,8);
   const gap=Math.max(0,model.gold-score),chainPoints=model.chain[chain];
   return {gap,boonsOnly:Math.ceil(gap/model.boon),chainPoints,gapAfterChain:Math.max(0,gap-chainPoints)};
+}
+function observedCollectModel(m){
+  const r=collectRows[m?.id];if(!matchesObservation(m,r,'collectability')||m.objectives[0].items.length!==0)return null;
+  return {item:r[9],wikiRevision:r[8],tiers:[[350,699,10,10],[700,899,30,30],[900,1000,70,100]]};
+}
+function observedCollectPlan(m,score,collectability){
+  const model=observedCollectModel(m);if(!model)throw Error('No matching collectability observation');
+  score=observedWhole(score);collectability=observedWhole(collectability,1000);
+  const tier=model.tiers.find(t=>collectability>=t[0]&&collectability<=t[1]);
+  if(!tier)throw Error('No reported score at this collectability');
+  const gap=Math.max(0,m.gold-score);
+  return {gap,minPoints:tier[2],maxPoints:tier[3],fewest:Math.ceil(gap/tier[3]),most:Math.ceil(gap/tier[2])};
+}
+function observedReductionModel(m){
+  const r=reductionRows[m?.id];if(!matchesObservation(m,r,'timed reduction'))return null;
+  const items=m.objectives[0].items,i=items[0];
+  if(items.length!==1||i.slot!==0||i.info!==1169||i.item!==47412||i.quantity!==25)return null;
+  return {item:r[9],itemId:47412,required:25,points:50,wikiRevision:r[8]};
+}
+function observedReductionPlan(m,score,produced){
+  const model=observedReductionModel(m);if(!model)throw Error('No matching reduction observation');
+  score=observedWhole(score);produced=observedWhole(produced);
+  const gap=Math.max(0,m.gold-score),quantityGap=Math.max(0,model.required-produced),scoreItems=Math.ceil(gap/model.points);
+  return {gap,quantityGap,scoreItems,additional:Math.max(quantityGap,scoreItems)};
 }
 // Conditional level-100 arithmetic; no stacking, regen, extra attempts, probability,
 // boon, unlocks, already-active buffs or mission score conversion.
@@ -217,7 +253,7 @@ function mount(document,g,craft,fisher){
     }
     function observedCalculator(parent,m,model){
       const box=text(parent,'div','');text(box,'h4','Mission-specific score planning (community observations)');
-      text(box,'p','For this exact Phaenna mission only: the community reports 200 points per boon and fresh chain totals of '+model.chain.slice(1).join(', ')+' for 1–8 successes. Not verified in game by this project. Check the current mission chat before relying on these values; do not extrapolate beyond eight.');
+      text(box,'p','For this exact mission only: the community reports 200 points per boon and fresh chain totals of '+model.chain.slice(1).join(', ')+' for 1–8 successes. Not verified in game by this project. Check the current mission chat before relying on these values; do not extrapolate beyond eight.');
       text(box,'p','At level 100, if the boon chance is above zero but below 100%, consider '+(m.job==='MIN'?"Mountaineer's Gift II":"Pioneer's Gift II")+' (100 GP) before gathering. For chains, keep the node open and consider '+(m.job==='MIN'?'Solid Reason':'Ageless Words')+' (300 GP) only when another attempt can be used; Wise to the World requires Eureka Moment. Do not count a proc or bonus before it occurs.');
       const input=(label,max)=>{const l=text(box,'label',label),e=document.createElement('input');e.type='number';e.min=0;e.max=max;e.step='1';l.append(e);return e;};
       const score=input('Current displayed mission score',Number.MAX_SAFE_INTEGER),chain=input('Fresh chain successes to compare (0–8)',8);
@@ -226,7 +262,22 @@ function mount(document,g,craft,fisher){
         out.textContent='Gap to source Gold threshold: '+v.gap+' points. Boon-only scenario: '+v.boonsOnly+' additional boons at 200 points each. Fresh chain scenario: '+v.chainPoints+' points; remaining gap '+v.gapAfterChain+'. These are separate calculations, not a prediction of medal, GP use or time.';
       }catch{out.textContent='Enter a nonnegative whole score and a fresh chain length from 0 to 8.';}};
       for(const e of [score,chain])e.addEventListener('input',calc);
-      text(box,'small','Community evidence: Final Fantasy XIV Online Wiki, Material Collection Evaluation ('+(m.job==='MIN'?'Miner':'Botanist')+'), revision '+model.wikiRevision+'. Official action effects: level-100 job guides; scoring display: patch 7.3 notes.');
+      text(box,'small','Community evidence: Final Fantasy XIV Online Wiki, '+m.name+' ('+(m.job==='MIN'?'Miner':'Botanist')+'), revision '+model.wikiRevision+'. Official action effects: level-100 job guides; scoring display: patch 7.3 notes.');
+    }
+    function otherScoreCalculator(parent,m,model,reduction){
+      const box=text(parent,'div','');text(box,'h4',reduction?'Mission-specific reduction score planning (community observation)':'Mission-specific collectability score planning (community observation)');
+      text(box,'p',reduction?'Reported score: 50 points per reduced output item, '+model.item+'. The source requires 25 items; its objective BronzeScore field is 0, not the community arithmetic of 1250. Count actual reduced outputs, not collected inputs. The Lodestone confirms Stellar Reduction exists; output yield and score conversion have not been validated in game.':'Reported points per '+model.item+': 350–699 collectability: 10; 700–899: 30; 900–1000: 70–100. No reported score below 350; the top tier is a range, not a formula.');
+      text(box,'p',reduction?'Consider higher collectability before Collect, then use Stellar Reduction and inspect the output and score. The calculator does not predict reduction yield, GP, time or a medal.':'Inspect the appraisal preview; preserve integrity for Collect. Compare the actual mission score after collecting. The count assumes every future item remains in the selected reported score band, not that the band is attainable with your stats.');
+      const input=(label,max)=>{const l=text(box,'label',label),e=document.createElement('input');e.type='number';e.min=0;e.max=max;e.step='1';l.append(e);return e;};
+      const score=input('Current displayed mission score',Number.MAX_SAFE_INTEGER),value=input(reduction?'Required reduced items already produced':'Collectability to compare',reduction?Number.MAX_SAFE_INTEGER:1000);
+      const out=text(box,'p','Enter both values for conditional arithmetic.');out.setAttribute('role','status');
+      const calc=()=>{try{if(reduction){const v=observedReductionPlan(m,score.value,value.value);
+        out.textContent='Gap to source Gold threshold: '+v.gap+' points. Quantity still required: '+v.quantityGap+'. Score-only additional outputs: '+v.scoreItems+'. Conditional additional outputs to meet both: '+v.additional+'. Not a medal prediction.';
+      }else{const v=observedCollectPlan(m,score.value,value.value);
+        out.textContent='Gap to source Gold threshold: '+v.gap+' points. Reported points per item: '+v.minPoints+'–'+v.maxPoints+'. Conditional additional items: '+v.fewest+'–'+v.most+'. Not a medal prediction.';
+      }}catch{out.textContent='Enter valid whole numbers within the reported range.';}};
+      for(const e of [score,value])e.addEventListener('input',calc);
+      text(box,'small','Community evidence: Final Fantasy XIV Online Wiki, '+m.name+', revision '+model.wikiRevision+'. Not verified in game by this project.');
     }
     function show(){
       details.replaceChildren();const m=byId.get(Number(select.value));if(!m)return;
@@ -241,6 +292,9 @@ function mount(document,g,craft,fisher){
       }else text(details,'p','Source score ladder: no Silver or Gold thresholds in the source data; objective Bronze values '+ladder.bronze.map(b=>'#'+(b.slot+1)+': '+b.score).join(', ')+'.');
       const observed=observedScoreModel(m);
       if(observed)observedCalculator(details,m,observed);
+      const collect=observedCollectModel(m),reduction=observedReductionModel(m);
+      if(collect)otherScoreCalculator(details,m,collect,false);
+      if(reduction)otherScoreCalculator(details,m,reduction,true);
       for(const p of pace(m))text(details,'p','Required pace (source arithmetic): '+p.quantity+' items ≈ '+p.perMinute+' per minute across the '+m.timeLimitSec+'-second source time limit. Even pacing assumed; not a tested route. Objective '+(p.slot+1)+'.');
       for(const p of itemPace(m).filter(p=>m.objectives.find(o=>o.slot===p.slot).items.length>1))text(details,'p','Objective '+(p.slot+1)+' item pace: '+g.enrichment.items[p.item]+' · '+p.quantity+' items ≈ '+p.perMinute+' per minute over the full mission limit. Not an independently timed phase.');
       const rel=relations(m,rows);
@@ -272,7 +326,7 @@ function mount(document,g,craft,fisher){
         for(const i of o.items)text(details,'p','Required quantity (source): '+i.quantity+' · '+g.enrichment.items[i.item]+' · Game item ID '+i.item);
         for(const [k,label] of [['BronzeScore','Bronze score'],['RequiredFishVariety','Fish variety'],['RequiredFishQuantity','Fish quantity'],['TemporaryAction','Temporary action ID'],['TemporaryActionCount','Temporary action count']])if(o.raw[k])text(details,'p',label+': '+o.raw[k]);
       }
-      text(details,'small','Action costs/effects: official level-100 job guides, checked 2026-12-14. Mission labels and advice are inferred; coordinates, unlocks, general Gold scoring formulas, stats and bite windows remain unknown. The two explicitly identified community score observations are conditional, not live validation. On gathering mission completion, the official 7.3 notes describe refunding GP spent and resetting GP-item recast. No in-mission GP refund is assumed.');
+      text(details,'small','Action costs/effects: official level-100 job guides, checked 2026-12-14. Mission labels and advice are inferred; coordinates, unlocks, general Gold scoring formulas, stats and bite windows remain unknown. Mission-specific community score observations are conditional, not live validation. On gathering mission completion, the official 7.3 notes describe refunding GP spent and resetting GP-item recast. No in-mission GP refund is assumed.');
     }
     function refresh(){const prior=select.value,found=filter(rows,$('gather-planet').value,$('gather-job').value,$('gather-query').value);
       select.replaceChildren();for(const m of found)add(select,m.id,m.name+' · '+m.job+' · '+labels[planets.indexOf(m.planet)]+' · #'+m.id);
@@ -283,6 +337,6 @@ function mount(document,g,craft,fisher){
     select.addEventListener('change',show);refresh();
   }catch(e){status.textContent='Gathering inventory unavailable: '+e.message;select.disabled=true;details.replaceChildren();}
 }
-const api={validate,validateFisher,requiredSpots,scoreLadder,pace,itemPace,relations,filter,mount,objectiveKind,guidance,yieldPlans,observedScoreModel,observedScorePlan};
+const api={validate,validateFisher,requiredSpots,scoreLadder,pace,itemPace,relations,filter,mount,objectiveKind,guidance,yieldPlans,observedScoreModel,observedScorePlan,observedCollectModel,observedCollectPlan,observedReductionModel,observedReductionPlan};
 if(typeof module!=='undefined')module.exports=api;else root.CosmicGathering=api;
 })(globalThis);
