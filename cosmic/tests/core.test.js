@@ -845,7 +845,7 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
   });
   check('standalone readable software and font license notices',()=>{
     eq(built.includes('id="cosmic-licenses"'),true);
-    for(const phrase of ['Apache License','TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION','SIL OPEN FONT LICENSE Version 1.1','Copyright 2020 The Fraunces Project Authors','Copyright 2020 Braille Institute of America','Copyright 2017 IBM Corp.','Copyright the Big Shoulders Display Project Authors','Copyright 2020 The Cinzel Project Authors','Distribution rights for extracted game data'])eq(built.includes(phrase),true);
+    for(const phrase of ['Apache License','TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION','SIL OPEN FONT LICENSE Version 1.1','Copyright 2020 The Fraunces Project Authors','Copyright 2020 Braille Institute of America','Copyright 2017 IBM Corp.','Copyright 2019 The Big Shoulders Project Authors (https://github.com/xotypeco/big_shoulders)','Copyright 2020 The Cinzel Project Authors','Distribution rights for extracted game data'])eq(built.includes(phrase),true);
   });
   check('Sinus sequential land chains and boons use independent exact identities',()=>{
     const G={exports:{}};new Function('module',gatherCode)(G);const a=G.exports,d=JSON.parse(gatherSource);
