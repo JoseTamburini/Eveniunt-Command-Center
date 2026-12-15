@@ -599,9 +599,21 @@ test('Cosmic character save, exact mission and switching at 360px',{timeout:1200
     assert.equal(await page.inputValue('#profile-transfer'),backup);
     await page.fill('#profile-transfer','{"app":"wrong"}');await page.click('#profile-import');
     assert.match(await page.locator('#profile-status').textContent(),/Import refused/);
-    await page.fill('#profile-transfer',backup);page.once('dialog',d=>d.dismiss());await page.click('#profile-import');
+    // The live record must differ from the backup or a broken cancel could look correct.
     await page.fill('#profile-name','Temporary');await page.click('#profile-rename');await saved(page,'Character label changed.');
-    await page.fill('#profile-transfer',backup);page.once('dialog',d=>d.accept());await page.click('#profile-import');await saved(page,'Cosmic backup imported.');
+    await page.fill('#profile-transfer',backup);
+    let canceledDialog=false;
+    page.once('dialog',async d=>{canceledDialog=d.type()==='confirm';await d.dismiss();});
+    await page.click('#profile-import');
+    assert.equal(canceledDialog,true);
+    assert.equal(await page.locator('#profile-select option:checked').textContent(),'Temporary');
+    await page.click('#profile-export');
+    assert.equal(JSON.parse(await page.inputValue('#profile-transfer')).characters.find(p=>p.id===first).name,'Temporary');
+    await page.fill('#profile-transfer',backup);
+    let acceptedDialog=false;
+    page.once('dialog',async d=>{acceptedDialog=d.type()==='confirm';await d.accept();});
+    await page.click('#profile-import');await saved(page,'Cosmic backup imported.');
+    assert.equal(acceptedDialog,true);
     assert.equal(await page.locator('#profile-select option:checked').textContent(),'First renamed');
     await page.reload();await page.waitForFunction(()=>document.getElementById('status').textContent.startsWith('1584 Cosmic recipes loaded'),null,{timeout:60000});
     await pick(page,36165);assert.equal(await page.inputValue('#craftsmanship'),'5800');

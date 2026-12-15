@@ -599,6 +599,27 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
     rejects(()=>db.import(backup.replace('"relic": {}','"relic": {"points":1}')));eq(db.export(),backup);
     db.record(496,'unrecorded');eq(db.active().missions,{'536':{medal:null}});rejects(()=>reopened.record(1,'gold'));db.import(backup);eq(db.active().missions['496'],{medal:'gold'});
   });
+  check('All eleven jobs retain distinct stats and relic observations across characters and backups',()=>{
+    let raw=null;const storage={getItem:()=>raw,setItem:(k,v)=>{raw=v;}};
+    const db=P.store(storage,index);db.create('First');const first=db.active().id;
+    const jobs=[...P.craftJobs,...P.gatherJobs];eq(jobs.length,11);
+    const stats={},relic={};
+    for(const [i,job] of jobs.entries()){
+      const s=P.craftJobs.includes(job)?{level:90+i,craftsmanship:5000+i,control:4800+i,cp:600+i,manipulation:true,heartAndSoul:false,quickInnovation:false,cosmicTool:false}:{level:100,gathering:5000+i,perception:4800+i,gp:900+i};
+      const r={stage:i,data:[i,null,0,null,null,null,null]};
+      db.saveStats(job,s);db.saveRelic(job,r);stats[job]=s;relic[job]=r;
+    }
+    eq(db.active().stats,stats);eq(db.active().relic,relic);
+    db.create('Second');const second=db.active().id;
+    eq(db.active().stats,{});eq(db.active().relic,{});
+    db.saveStats('CRP',{...stats.CRP,cp:750});db.saveRelic('CRP',{stage:19,data:Array(7).fill(0)});
+    const backup=db.export();
+    db.switch(first);eq(db.active().stats,stats);eq(db.active().relic,relic);
+    db.import(backup);eq(db.active().id,second);eq(db.active().stats.CRP.cp,750);
+    eq(db.active().relic.CRP.stage,19);
+    const reopened=P.store(storage,index);reopened.switch(first);
+    eq(reopened.active().stats,stats);eq(reopened.active().relic,relic);
+  });
   check('Cosmic save refuses corrupted storage and failed writes',()=>{
     let raw='broken';const storage={getItem:()=>raw,setItem:(k,v)=>{raw=v;}};
     const db=P.store(storage,index);eq(db.blocked(),true);rejects(()=>db.create('No'));eq(raw,'broken');db.import(JSON.stringify(P.empty()));eq(db.blocked(),false);
