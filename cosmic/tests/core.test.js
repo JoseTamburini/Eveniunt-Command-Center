@@ -746,7 +746,7 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
       else eq(G.fishSequenceProgress(m,fd,0,m.timeLimitSec).gap,kind==='specified'?m.objectives[0].items[0].quantity:m.gold);
       rejects(()=>G.fishSequenceProgress(m,fd,kind==='variety'?[]:0,m.timeLimitSec+1));
     }
-    eq(gd.missions.filter(m=>G.fishSequenceModel(m,fd)).map(m=>m.id).sort((a,b)=>a-b),expected.map(x=>x[0]).sort((a,b)=>a-b));
+    eq(gd.missions.filter(m=>G.fishSequenceModel(m,fd)).map(m=>m.id).sort((a,b)=>a-b),[...expected.map(x=>x[0]),488,489,490,491,492,996,998].sort((a,b)=>a-b));
     eq(G.fishSequenceModel(by.get(1003),fd),null);
   });
 
@@ -807,6 +807,25 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
       eq(G.landDeliveryModel({...m,special:false}),null);
     }
     eq(gd.missions.filter(m=>G.landDeliveryModel(m)).map(m=>m.id),ids);
+  });
+
+
+  check('sequential entry routes and independent limited-bait variety score',()=>{
+    const gd=JSON.parse(gatherSource),fd=JSON.parse(fisherSource),by=new Map(gd.missions.map(m=>[m.id,m]));
+    for(const [id,spot,bait,kind] of [[488,10080,[45960],"score"],[489,10081,[45963],"score"],[490,10082,[45964],"largest"],[491,10083,[45965,45963],"limited variety"],[492,10084,[45964],"largest"],[996,10140,[47694],"largest"],[998,10142,[47693],"largest"]]){
+      const m=by.get(id),v=G.fishSequenceModel(m,fd);
+      eq([v.spot,v.baits.map(b=>b.item),v.kind],[spot,bait,kind]);
+      eq(G.fishSequenceModel({...m,previousMission:123456},fd),null);
+      eq(G.fishSequenceModel({...m,raw:{...m.raw,WKSMissionSupplyItem:'0'}},fd),null);
+      eq(G.fishSequenceModel(m,{...fd,spots:fd.spots.map(p=>p.id===spot?{...p,fish:p.fish.slice().reverse()}:p)}),null);
+      if(kind==='limited variety'){
+        const live={caught:v.pool.slice(0,4).map(p=>p.item),score:5000,bait:[5,7]};
+        const p=G.fishSequenceProgress(m,fd,live,50);eq([p.gap,p.goldGap,p.bait],[0,1000,[5,7]]);
+        rejects(()=>G.fishSequenceProgress(m,fd,{...live,bait:[13,7]},50));
+        rejects(()=>G.fishSequenceProgress(m,fd,{...live,score:''},50));
+        rejects(()=>G.fishSequenceProgress(m,fd,{...live,caught:[v.pool[0].item,v.pool[0].item]},50));
+      }else eq(G.fishSequenceProgress(m,fd,0,m.timeLimitSec).gap,m.gold);
+    }
   });
 
   return {passed,buildCharacters:built.length};

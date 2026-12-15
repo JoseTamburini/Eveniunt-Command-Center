@@ -902,3 +902,26 @@ test('land reduction and critical delivery have separate manual completion state
     assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
   }finally{await ctx.close();}
 });
+
+test('sequential bait-specific variety stays distinct from Gold score',{timeout:120000},async()=>{
+  const {ctx,page,errors,external}=await open(360);
+  try{
+    const route=page.locator('#fisher-sequence-strategy'),status=route.locator('[role=status]');
+    await page.fill('#gather-query','mission #491');
+    assert.match(await route.textContent(),/Aetherochem Arthrolure.*Cosmic Chimera Worm/);
+    assert.match(await status.textContent(),/Enter observed score/);
+    await route.getByLabel('Sequential displayed score',{exact:true}).fill('5000');
+    await route.getByLabel('Remaining Aetherochem Arthrolure',{exact:true}).fill('5');
+    await route.getByLabel('Remaining Cosmic Chimera Worm',{exact:true}).fill('7');
+    for(const name of ['Lunar Goldfish (item 45859)','Lunar Minnow (item 45860)','Gleamingray (item 45861)','Lunar Butterfly (item 45862)'])await route.getByLabel(name,{exact:true}).check();
+    assert.match(await status.textContent(),/Minimum variety gap: 0. Displayed Gold score gap: 1000. Remaining bait: 5 \/ 7/);
+    await route.getByLabel('Remaining Cosmic Chimera Worm',{exact:true}).fill('13');
+    assert.match(await status.textContent(),/Enter observed score/);
+    await page.fill('#gather-query','mission #998');
+    assert.match(await route.textContent(),/Sinking Crystascute/);
+    assert.equal(await page.getByLabel('Sequential displayed score',{exact:true}).count(),0);
+    await page.fill('#gather-query','mission #1003');assert.equal(await route.count(),0);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=360));
+    assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+  }finally{await ctx.close();}
+});
