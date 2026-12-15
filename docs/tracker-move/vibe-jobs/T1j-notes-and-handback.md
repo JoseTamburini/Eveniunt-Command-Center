@@ -130,7 +130,7 @@ console.log('notes: ' + Object.keys(M).length + ' pictures, ' + Object.keys(M).f
 ## 10. Acceptance (run in this order)
 1. `node docs/tracker-move/tools/notes.mjs` -> `notes: 33 pictures, 0 without a sentence, <n> hand-back lines`, n from 5 to 15.
 2. `grep -c 'MISSING' docs/tracker-move/pictures/notes.md` -> `0`.
-3. `grep -c '^- T1[a-ik]: ' docs/tracker-move/pictures/notes.md` -> `10`.
+3. `grep -c '^- T1[a-ik]: ' docs/tracker-move/pictures/notes.md` and `ls docs/tracker-move/vibe-jobs/ | grep -cE '^T1[a-ik]-.*\.result\.md$'` -> the same number twice (9 if T1k is not finished yet, 10 if it is; the file `T1b2-...` is not counted by either).
 4. `node docs/tracker-move/tools/notes.mjs >/dev/null && git diff --stat docs/tracker-move/pictures/notes.md` -> no output
    after the first commit, or run before committing: `sha1sum docs/tracker-move/pictures/notes.md`, run notes.mjs again,
    `sha1sum` again -> the same hash twice.
