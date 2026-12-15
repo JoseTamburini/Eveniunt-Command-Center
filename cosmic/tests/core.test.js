@@ -705,7 +705,7 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
   });
   check('advanced Fisher mission decisions reconcile bait, objective, spot and deadline',()=>{
     const gd=JSON.parse(gatherSource),fd=JSON.parse(fisherSource),by=new Map(gd.missions.map(m=>[m.id,m]));
-    const expected=[[974,10117,47684,20,null,null,0],[1325,10168,50233,20,null,null,0],[1655,10206,52239,20,null,null,0],[1670,10221,52245,10,null,null,0],[1333,10176,50240,999,290,null,1],[1663,10214,52244,999,510,null,1],[1665,10216,52246,999,300,22,3],[1673,10224,52243,999,165,26,2],[1330,10173,50238,999,null,null,0],[1660,10211,52242,999,null,null,0],[1654,10205,52238,5,null,null,0],[1344,10187,50244,10,null,null,0],[1343,10186,50249,999,null,null,0],[451,10043,45947,999,110,5,0],[458,10050,45949,999,260,null,0],[470,10062,45955,999,250,13,0],[474,10066,45958,999,315,18,0],[965,10108,47681,999,120,5,0],[988,10131,47692,999,290,15,0],[1320,10163,50230,999,100,5,0],[1332,10175,50237,999,230,12,3],[1335,10178,50243,999,300,22,3],[1345,10188,50243,999,240,48,3],[1650,10201,52236,999,100,5,0],[1662,10213,52241,999,230,12,3]];
+    const expected=[[452,10044,45947,5,null,null,0],[969,10112,47682,999,150,null,0],[972,10115,47683,999,260,null,0],[1326,10169,50233,999,null,null,0],[1340,10183,50248,999,null,null,0],[974,10117,47684,20,null,null,0],[1325,10168,50233,20,null,null,0],[1655,10206,52239,20,null,null,0],[1670,10221,52245,10,null,null,0],[1333,10176,50240,999,290,null,1],[1663,10214,52244,999,510,null,1],[1665,10216,52246,999,300,22,3],[1673,10224,52243,999,165,26,2],[1330,10173,50238,999,null,null,0],[1660,10211,52242,999,null,null,0],[1654,10205,52238,5,null,null,0],[1344,10187,50244,10,null,null,0],[1343,10186,50249,999,null,null,0],[451,10043,45947,999,110,5,0],[458,10050,45949,999,260,null,0],[470,10062,45955,999,250,13,0],[474,10066,45958,999,315,18,0],[965,10108,47681,999,120,5,0],[988,10131,47692,999,290,15,0],[1320,10163,50230,999,100,5,0],[1332,10175,50237,999,230,12,3],[1335,10178,50243,999,300,22,3],[1345,10188,50243,999,240,48,3],[1650,10201,52236,999,100,5,0],[1662,10213,52241,999,230,12,3]];
     for(const [id,spot,bait,count,elapsed,quantity,uses] of expected){
       const m=by.get(id),v=G.fishMissionDecision(m,fd);
       eq([v.spot,v.bait.item,v.bait.count,v.deadline?.goldElapsed??null,v.quantity,v.multihookUses],[spot,bait,count,elapsed,quantity,uses]);
@@ -718,9 +718,18 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
       eq(G.fishMissionDecision(m,{...fd,source:{...fd.source,commit:'wrong'}}),null);
     }
     eq(gd.missions.filter(m=>G.fishMissionDecision(m,fd)).map(m=>m.id).sort((a,b)=>a-b),expected.map(x=>x[0]).sort((a,b)=>a-b));
-    for(const id of [451,458,470,474,965,988,1320,1332,1335,1345,1650,1662]){const m=by.get(id),o=m.objectives[0];eq(G.fishMissionDecision({...m,objectives:[{...o,raw:{...o.raw,TemporaryActionCount:o.raw.TemporaryActionCount+1}}]},fd),null);eq(G.fishMissionDecision({...m,objectives:[{...o,raw:{...o.raw,TemporaryAction:999}}]},fd),null);}
+    for(const id of [452,969,972,1326,1340,451,458,470,474,965,988,1320,1332,1335,1345,1650,1662]){const m=by.get(id),o=m.objectives[0];eq(G.fishMissionDecision({...m,objectives:[{...o,raw:{...o.raw,TemporaryActionCount:o.raw.TemporaryActionCount+1}}]},fd),null);eq(G.fishMissionDecision({...m,objectives:[{...o,raw:{...o.raw,TemporaryAction:999}}]},fd),null);}
     eq(G.fishMissionDecision(by.get(361),fd),null);
     eq(G.fishMissionDecision(by.get(1672),fd),null);
+  });
+  check('conditional Fisher size and action advice stays objective-specific',()=>{
+    const gd=JSON.parse(gatherSource),fd=JSON.parse(fisherSource),by=new Map(gd.missions.map(m=>[m.id,m])),G2={exports:{}};new Function('module',gatherCode)(G2);const a=G2.exports;
+    const d=id=>a.fishMissionDecision(by.get(id),fd), has=(id,s)=>eq(d(id).steps.join(' ').includes(s),true);
+    has(452,'best individual fish');has(452,'synchronization');has(969,'two different species');eq(d(969).variety,undefined);
+    eq(d(972).targets.map(x=>[x.item,x.quantity]),[[47446,1],[47447,1]]);
+    has(1326,'live accumulated score');has(1340,'560 GP plus 50 GP');has(474,'No Stellar Action Multihook');has(988,'400 GP');has(988,'not apply the 18-second cue to Chum');has(1345,'2500 GP');
+    eq(d(988).sources[0].endsWith('oldid=1506820'),true);eq(d(1662).sources[0].endsWith('oldid=1334259'),true);
+    eq(d(464),null);
   });
   check('limited bait variety checklist and prior speed bait IDs',()=>{
     const gd=JSON.parse(gatherSource),fd=JSON.parse(fisherSource),by=new Map(gd.missions.map(m=>[m.id,m]));
