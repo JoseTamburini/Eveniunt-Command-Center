@@ -766,3 +766,23 @@ test('live gathering decision support is conditional and preserves mission input
     assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
   }finally{await ctx.close();}
 });
+
+test('Fisher speed routes display before the generic objective and do not leak across missions',{timeout:120000},async()=>{
+  const {ctx,page,errors,external}=await open(360);
+  try{
+    const details=page.locator('#gather-details'),route=page.locator('#fisher-speed-strategy');
+    for(const [id,target,deadline] of [[1347,'Euhedroturtle','5:50'],[1672,'Topiary Pirarucu','4:10'],[1669,'Grand Green Guppy','9:10'],[1321,'Lithic Megaloach','4:30']]){
+      await page.fill('#gather-query','mission #'+id);
+      assert.match(await route.textContent(),new RegExp(target));
+      assert.ok((await route.textContent()).includes('finish within '+deadline));
+      assert.ok((await details.textContent()).indexOf('manual Gold route')<(await details.textContent()).indexOf('Objective 1'));
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=360));
+    }
+    await page.click('#gather-clear-filters');
+    assert.equal(await page.inputValue('#gather-mission'),'1321');
+    assert.match(await route.textContent(),/Lithic Megaloach/);
+    await page.fill('#gather-query','mission #361');
+    assert.equal(await route.count(),0);
+    assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+  }finally{await ctx.close();}
+});

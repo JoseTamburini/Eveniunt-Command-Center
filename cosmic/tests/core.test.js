@@ -680,6 +680,22 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
     rejects(()=>G.landQuantityDecision(m,0,i.item,0,0,500,3,2));
     for(const mission of gd.missions){const v=G.fishPriority(mission,fd,false);if(v){eq(v.targets.every(t=>t.points>0),true);eq(v.targets.every(t=>G.fishScoreModel(mission,fd).fish.some(row=>row[0]===t.item)),true);}}
   });
+
+  check('Fisher speed routes use exact objectives, pool and explicit reported remaining-time thresholds',()=>{
+    const gd=JSON.parse(gatherSource),fd=JSON.parse(fisherSource),by=new Map(gd.missions.map(m=>[m.id,m]));
+    const expected=[[453,10045,[[45701,2]],1510,1530,270],[967,10110,[[47430,2]],1460,1530,270],[1321,10164,[[50095,2]],1460,1530,270],[1651,10202,[[52101,2]],1460,1530,270],[481,10073,[[45870,1]],160,200,100],[1005,10151,[[47661,1]],280,420,180],[1347,10190,[[50225,1]],100,250,350],[1669,10220,[[52184,1]],1110,1250,550],[1672,10223,[[52200,1],[52201,1]],250,400,250]];
+    for(const [id,spot,targets,silver,gold,elapsed] of expected){
+      const m=by.get(id),v=G.fishSpeedModel(m,fd);
+      eq([v.spot,v.targets.map(t=>[t.item,t.quantity]),v.silverRemaining,v.goldRemaining,v.goldElapsed],[spot,targets,silver,gold,elapsed]);
+      eq(v.steps.length>=2,true);eq(v.sources.length>=2,true);
+      for(const bad of [{...m,gold:1},{...m,job:'MIN'},{...m,previousMission:999},{...m,timeLimitSec:1},{...m,raw:{...m.raw,WKSMissionSupplyItem:'0'}},{...m,objectives:[{...m.objectives[0],items:m.objectives[0].items.map(i=>({...i,quantity:i.quantity+1}))}]}])eq(G.fishSpeedModel(bad,fd),null);
+      eq(G.fishSpeedModel(m,{...fd,spots:fd.spots.map(x=>x.id===spot?{...x,fish:x.fish.slice(1)}:x)}),null);
+      eq(G.fishSpeedModel(m,{...fd,names:{...fd.names,[targets[0][0]]:'Wrong fish'}}),null);
+      eq(G.fishSpeedModel(m,{...fd,source:{...fd.source,commit:'wrong'}}),null);
+    }
+    eq(gd.missions.filter(m=>G.fishSpeedModel(m,fd)).map(m=>m.id).sort((a,b)=>a-b),expected.map(x=>x[0]).sort((a,b)=>a-b));
+    eq(G.fishSpeedModel(by.get(1666),fd),null);
+  });
   return {passed,buildCharacters:built.length};
 }
 if(typeof module!=='undefined')module.exports=run;

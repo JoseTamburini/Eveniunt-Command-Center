@@ -1138,6 +1138,680 @@ const intuitionRows={
 function intuitionSignature(m){
   return [m.planet,m.job,m.name,m.levelGroup,m.placeNameId,m.timeLimitSec,m.craftJob,m.silver,m.gold,m.objectives.map(o=>[o.slot,o.todo,o.textId,o.raw.MissionType,o.raw.BronzeScore,o.raw.RequiredFishQuantity,o.raw.RequiredFishVariety,o.items.map(i=>[i.item,i.quantity])])];
 }
+
+// Exact mission-specific speed routes; factual mechanics summarized in original language.
+// Remaining-time medal criteria are independently reported for these nine missions only.
+// No assumption about the general score-to-time conversion, catch chance or optimal rotation.
+const fishSpeedRows={
+  "453": {
+    "identity": [
+      "sinus-ardorum",
+      "FSH",
+      "Western Water Inspection",
+      1,
+      5208,
+      1800,
+      null,
+      15100,
+      15300,
+      "7",
+      [
+        [
+          0,
+          10,
+          114,
+          "Catch specified fish as quickly as possible.\nMore time remaining will earn a higher score.",
+          8,
+          0,
+          0,
+          0,
+          [
+            [
+              45701,
+              2
+            ]
+          ]
+        ]
+      ]
+    ],
+    "spot": 10045,
+    "pool": [
+      [
+        45699,
+        "Bluemoon Loach"
+      ],
+      [
+        45700,
+        "Lunar Raiamas"
+      ],
+      [
+        45701,
+        "Cobalt Eel"
+      ]
+    ],
+    "targets": [
+      [
+        45701,
+        2
+      ]
+    ],
+    "silver": 1510,
+    "gold": 1530,
+    "patch": "7.3+",
+    "bait": "Cosmoth Pupa",
+    "steps": [
+      "Target !! bites. When Lunar Raiamas is landed, exclude it with Surface Slap (200 GP) and cast again.",
+      "After the first Cobalt Eel, reserve 350 GP for Identical Cast and a normal Hook on the repeat; use only if the game permits the action. If short of GP, continue ordinary casts."
+    ],
+    "sources": [
+      "https://ffxiv.consolegameswiki.com/mediawiki/index.php?title=Western_Water_Inspection&oldid=1056292",
+      "https://ffxiv.gamerescape.com/wiki/Western_Water_Inspection"
+    ]
+  },
+  "481": {
+    "identity": [
+      "sinus-ardorum",
+      "FSH",
+      "EX+: Palus Arsenici Ecological Survey",
+      6,
+      5211,
+      300,
+      null,
+      1600,
+      2000,
+      "35",
+      [
+        [
+          0,
+          38,
+          114,
+          "Catch specified fish as quickly as possible.\nMore time remaining will earn a higher score.",
+          8,
+          0,
+          0,
+          0,
+          [
+            [
+              45870,
+              1
+            ]
+          ]
+        ]
+      ]
+    ],
+    "spot": 10073,
+    "pool": [
+      [
+        45865,
+        "Lunar Scorpion"
+      ],
+      [
+        45866,
+        "Moonwhip"
+      ],
+      [
+        45867,
+        "Polypus Arsenici"
+      ],
+      [
+        45868,
+        "Arsenic Flower"
+      ],
+      [
+        45869,
+        "Arsenic Salamander"
+      ],
+      [
+        45870,
+        "Eyeballingway"
+      ]
+    ],
+    "targets": [
+      [
+        45870,
+        1
+      ]
+    ],
+    "silver": 160,
+    "gold": 200,
+    "patch": "7.3+",
+    "bait": "Cosmic Leech",
+    "steps": [
+      "The target is a !!! bite, but Arsenic Salamander shares that strength. Favor Ambitious Lure; identify the actual catch before excluding it.",
+      "If Polypus Arsenici or Arsenic Salamander is caught, consider Surface Slap (200 GP) before the next cast. Slap is not cumulative across fish; reassess the next bite. Do not spend on multihook merely to increase quantity: only one Eyeballingway is required."
+    ],
+    "sources": [
+      "https://ffxiv.consolegameswiki.com/mediawiki/index.php?title=EX%2B%3A_Palus_Arsenici_Ecological_Survey&oldid=1054219",
+      "https://ffxiv.gamerescape.com/wiki/EX%2B%3A_Palus_Arsenici_Ecological_Survey"
+    ]
+  },
+  "967": {
+    "identity": [
+      "phaenna",
+      "FSH",
+      "Opalescent Crossing Specimen Survey",
+      1,
+      5288,
+      1800,
+      null,
+      14600,
+      15300,
+      "472",
+      [
+        [
+          0,
+          671,
+          114,
+          "Catch specified fish as quickly as possible.\nMore time remaining will earn a higher score.",
+          8,
+          0,
+          0,
+          0,
+          [
+            [
+              47430,
+              2
+            ]
+          ]
+        ]
+      ]
+    ],
+    "spot": 10110,
+    "pool": [
+      [
+        47428,
+        "Pearl Shell"
+      ],
+      [
+        47429,
+        "Cobalt Bijou"
+      ],
+      [
+        47430,
+        "Untitled Work No. 33"
+      ]
+    ],
+    "targets": [
+      [
+        47430,
+        2
+      ]
+    ],
+    "silver": 1460,
+    "gold": 1530,
+    "patch": "7.31",
+    "bait": "Cosmoth Pupa",
+    "steps": [
+      "For a !! target, favor Ambitious Lure if unlocked. If Cobalt Bijou is caught, spend 200 GP on Surface Slap to narrow the next attempt.",
+      "Once Untitled Work No. 33 is in hand, use Identical Cast (350 GP) to pursue the second. Without sufficient GP, fish normally."
+    ],
+    "sources": [
+      "https://ffxiv.consolegameswiki.com/mediawiki/index.php?title=Opalescent_Crossing_Specimen_Survey&oldid=1056556",
+      "https://ffxiv.gamerescape.com/wiki/Opalescent_Crossing_Specimen_Survey"
+    ]
+  },
+  "1005": {
+    "identity": [
+      "phaenna",
+      "FSH",
+      "EX+: Elemental-esque Chasm Specimens",
+      6,
+      5294,
+      600,
+      1004,
+      2800,
+      4200,
+      "510",
+      [
+        [
+          0,
+          709,
+          114,
+          "Catch specified fish as quickly as possible.\nMore time remaining will earn a higher score.",
+          8,
+          0,
+          0,
+          0,
+          [
+            [
+              47661,
+              1
+            ]
+          ]
+        ]
+      ]
+    ],
+    "spot": 10151,
+    "pool": [
+      [
+        47656,
+        "Glass Guppish"
+      ],
+      [
+        47657,
+        "Nyctichthys"
+      ],
+      [
+        47658,
+        "False Tetraform"
+      ],
+      [
+        47659,
+        "Capsulette"
+      ],
+      [
+        47660,
+        "Glass Nib"
+      ],
+      [
+        47661,
+        "Encapsulated Impesctor"
+      ]
+    ],
+    "targets": [
+      [
+        47661,
+        1
+      ]
+    ],
+    "silver": 280,
+    "gold": 420,
+    "patch": "7.31",
+    "bait": "Freshwater Arthrolure",
+    "steps": [
+      "First obtain three Capsulette. Use Ambitious Lure and inspect !! catches. After one Capsulette, Identical Cast plus Double Hook costs 750 GP before lure expenditure; verify that the combined catches actually reach three.",
+      "If Nyctichthys is landed instead, Surface Slap followed by Triple Hook on a suitable !! bite is a reported alternative (900 GP before lure expenditure); verify the actual species, yield and Intuition. Do not combine Slap and Identical Cast.",
+      "When Fisher’s Intuition activates (reported 7 minutes), use Ambitious Lure to pursue Encapsulated Impesctor, a reported !! bite after 30+ seconds. With only one required target, use ordinary Hook; stop spending on prerequisite fish once the buff is active."
+    ],
+    "sources": [
+      "https://ffxiv.consolegameswiki.com/mediawiki/index.php?title=EX%2B%3A_Elemental-esque_Chasm_Specimens&oldid=1053846",
+      "https://ffxiv.gamerescape.com/wiki/EX%2B%3A_Elemental-esque_Chasm_Specimens"
+    ]
+  },
+  "1321": {
+    "identity": [
+      "oizys",
+      "FSH",
+      "Megalithopolis Specimen Survey",
+      1,
+      5426,
+      1800,
+      null,
+      14600,
+      15300,
+      "1116",
+      [
+        [
+          0,
+          1394,
+          114,
+          "Catch specified fish as quickly as possible.\nMore time remaining will earn a higher score.",
+          8,
+          0,
+          0,
+          0,
+          [
+            [
+              50095,
+              2
+            ]
+          ]
+        ]
+      ]
+    ],
+    "spot": 10164,
+    "pool": [
+      [
+        50093,
+        "Inverted Skipper"
+      ],
+      [
+        50094,
+        "Site Sleeper"
+      ],
+      [
+        50095,
+        "Lithic Megaloach"
+      ]
+    ],
+    "targets": [
+      [
+        50095,
+        2
+      ]
+    ],
+    "silver": 1460,
+    "gold": 1530,
+    "patch": "7.41",
+    "bait": "Cosmoth Pupa",
+    "steps": [
+      "Take a !! bite first. If it produces Site Sleeper, exclude that fish with Surface Slap (200 GP). With at least 400 additional GP and an eligible next !! bite, Double Hook is reported to yield two Lithic Megaloach; check the actual catch.",
+      "If the first catch is Lithic Megaloach, use Identical Cast (350 GP) to pursue the remaining one rather than spend 600 GP on the two-action alternative."
+    ],
+    "sources": [
+      "https://ffxiv.consolegameswiki.com/mediawiki/index.php?title=Megalithopolis_Specimen_Survey&oldid=1196784",
+      "https://ffxiv.gamerescape.com/wiki/Megalithopolis_Specimen_Survey"
+    ]
+  },
+  "1347": {
+    "identity": [
+      "oizys",
+      "FSH",
+      "EX+: Ruin Currents Environmental Survey",
+      6,
+      5431,
+      600,
+      1346,
+      1000,
+      2500,
+      "1142",
+      [
+        [
+          0,
+          1420,
+          114,
+          "Catch specified fish as quickly as possible.\nMore time remaining will earn a higher score.",
+          8,
+          0,
+          0,
+          0,
+          [
+            [
+              50225,
+              1
+            ]
+          ]
+        ]
+      ]
+    ],
+    "spot": 10190,
+    "pool": [
+      [
+        50220,
+        "Burrow Shrimp"
+      ],
+      [
+        50221,
+        "Pseudoturtle"
+      ],
+      [
+        50222,
+        "Upside-down Aether Eye"
+      ],
+      [
+        50223,
+        "Inverted Carp"
+      ],
+      [
+        50224,
+        "Burrow Bolo"
+      ],
+      [
+        50225,
+        "Euhedroturtle"
+      ]
+    ],
+    "targets": [
+      [
+        50225,
+        1
+      ]
+    ],
+    "silver": 100,
+    "gold": 250,
+    "patch": "7.41",
+    "bait": "Red Cosmomaggots",
+    "steps": [
+      "Obtain two individual Burrow Bolo. Use Ambitious Lure until the pointed-shadow notification; community reports place the eligible !! bite around 16–18 seconds. If the cue is absent or a different bite occurs, reset the attempt manually. Do not rely on Double Hook, Triple Hook or Identical Cast for Bolo.",
+      "Once Fisher’s Intuition appears (reported 6:20), switch to pursuing the only !!! fish, Euhedroturtle. Chum (100 GP) plus Ambitious Lure can shorten subsequent attempts; if an unwanted !! fish is landed, consider Surface Slap (200 GP). The target is reported near 23 seconds without a Chum-specific observation.",
+      "Use ordinary Hook on the eligible !!! bite, and check completion. The time budget for Gold is shorter than the reported Intuition duration, so do not wait for the buff to expire."
+    ],
+    "sources": [
+      "https://ffxiv.consolegameswiki.com/mediawiki/index.php?title=EX%2B%3A_Ruin_Currents_Environmental_Survey&oldid=1251690",
+      "https://ffxiv.gamerescape.com/wiki/EX%2B%3A_Ruin_Currents_Environmental_Survey",
+      "https://ffxiv.gamerescape.com/wiki/Fishing_Log:The_Subterrain"
+    ]
+  },
+  "1651": {
+    "identity": [
+      "auxesia",
+      "FSH",
+      "Timberpond Specimen Survey",
+      1,
+      5538,
+      1800,
+      null,
+      14600,
+      15300,
+      "1370",
+      [
+        [
+          0,
+          1806,
+          114,
+          "Catch specified fish as quickly as possible.\nMore time remaining will earn a higher score.",
+          8,
+          0,
+          0,
+          0,
+          [
+            [
+              52101,
+              2
+            ]
+          ]
+        ]
+      ]
+    ],
+    "spot": 10202,
+    "pool": [
+      [
+        52099,
+        "Fishform: Modulight"
+      ],
+      [
+        52100,
+        "New Growth Leaffish"
+      ],
+      [
+        52101,
+        "Auxesian Peacock Bass"
+      ]
+    ],
+    "targets": [
+      [
+        52101,
+        2
+      ]
+    ],
+    "silver": 1460,
+    "gold": 1530,
+    "patch": "7.51",
+    "bait": "Cosmoth Pupa",
+    "steps": [
+      "Start by taking a !! bite. A New Growth Leaffish catch is the cue to spend 200 GP on Surface Slap. If another !! bite follows and at least 400 GP remain, Double Hook is a reported route to both required bass; actual yield must be checked.",
+      "If the first fish is already Auxesian Peacock Bass, spend 350 GP on Identical Cast to pursue the second, or continue normal casts if the action is unavailable."
+    ],
+    "sources": [
+      "https://ffxiv.consolegameswiki.com/mediawiki/index.php?title=Timberpond_Specimen_Survey&oldid=1334253",
+      "https://ffxiv.gamerescape.com/wiki/Timberpond_Specimen_Survey"
+    ]
+  },
+  "1669": {
+    "identity": [
+      "auxesia",
+      "FSH",
+      "EX: Northern-central Specimen Survey",
+      5,
+      5541,
+      1800,
+      null,
+      11100,
+      12500,
+      "1388",
+      [
+        [
+          0,
+          1824,
+          114,
+          "Catch specified fish as quickly as possible.\nMore time remaining will earn a higher score.",
+          8,
+          0,
+          0,
+          0,
+          [
+            [
+              52184,
+              1
+            ]
+          ]
+        ]
+      ]
+    ],
+    "spot": 10220,
+    "pool": [
+      [
+        52180,
+        "Cosmic Hedgemole Cricket"
+      ],
+      [
+        52181,
+        "Fishform: Aquaflow"
+      ],
+      [
+        52182,
+        "Sylvan Swell"
+      ],
+      [
+        52183,
+        "Resinwhisker"
+      ],
+      [
+        52184,
+        "Grand Green Guppy"
+      ]
+    ],
+    "targets": [
+      [
+        52184,
+        1
+      ]
+    ],
+    "silver": 1110,
+    "gold": 1250,
+    "patch": "7.51",
+    "bait": "Red Cosmomaggots",
+    "steps": [
+      "Activate Fisher’s Intuition by catching three Sylvan Swell (!!). If Fishform: Aquaflow is landed, consider excluding it with Surface Slap (200 GP).",
+      "After one Sylvan Swell, a reported shortcut is Identical Cast plus Double Hook (750 GP); confirm the remaining prerequisite count and actual buff rather than assume the yield.",
+      "When the buff appears (reported 1:35), prioritize a ! bite using Modest Lure to favor the small-jawed Grand Green Guppy. Ordinary Hook suffices; Precision Hookset is the reported matching hookset if Patience is already active."
+    ],
+    "sources": [
+      "https://ffxiv.consolegameswiki.com/mediawiki/index.php?title=EX%3A_Northern-central_Specimen_Survey&oldid=1334266",
+      "https://ffxiv.gamerescape.com/wiki/EX%3A_Northern-central_Specimen_Survey",
+      "https://ffxiv.gamerescape.com/wiki/Grand_Green_Guppy"
+    ]
+  },
+  "1672": {
+    "identity": [
+      "auxesia",
+      "FSH",
+      "EX+: Full Bloom Fountain Specimen Survey",
+      6,
+      5541,
+      650,
+      null,
+      2500,
+      4000,
+      "1391",
+      [
+        [
+          0,
+          1827,
+          114,
+          "Catch specified fish as quickly as possible.\nMore time remaining will earn a higher score.",
+          8,
+          0,
+          0,
+          0,
+          [
+            [
+              52200,
+              1
+            ],
+            [
+              52201,
+              1
+            ]
+          ]
+        ]
+      ]
+    ],
+    "spot": 10223,
+    "pool": [
+      [
+        52196,
+        "Cosmic Hedgemole Cricket"
+      ],
+      [
+        52197,
+        "Fishform: Aquaflow"
+      ],
+      [
+        52198,
+        "Sylvan Herald"
+      ],
+      [
+        52199,
+        "Chlorotic Pleco"
+      ],
+      [
+        52200,
+        "Blooming Characin"
+      ],
+      [
+        52201,
+        "Topiary Pirarucu"
+      ]
+    ],
+    "targets": [
+      [
+        52200,
+        1
+      ],
+      [
+        52201,
+        1
+      ]
+    ],
+    "silver": 250,
+    "gold": 400,
+    "patch": "7.51",
+    "bait": "Cosmic Honeybee",
+    "steps": [
+      "Begin with Ambitious Lure and a !! bite. Inspect the catch: if it is not Blooming Characin, consider spending 200 GP on Surface Slap before the next attempt.",
+      "After obtaining Blooming Characin, exclude that now-completed species with Surface Slap (200 GP) and favor large-jawed fish with Ambitious Lure. Pursue the !!! Topiary Pirarucu. If Pirarucu is caught first, switch focus to the missing Characin; do not assume a mandatory catch order.",
+      "Check both independent item counters. Double/Triple Hook cannot replace the other required species. Avoid unnecessary size actions and keep GP for narrowing the pool and additional casts."
+    ],
+    "sources": [
+      "https://ffxiv.consolegameswiki.com/mediawiki/index.php?title=EX%2B%3A_Full_Bloom_Fountain_Specimen_Survey&oldid=1334267",
+      "https://ffxiv.gamerescape.com/wiki/EX%2B%3A_Full_Bloom_Fountain_Specimen_Survey",
+      "https://www.youtube.com/watch?v=PYzRAVUr-iI (Fruity Snacks, description only; video not measured)"
+    ]
+  }
+};
+function fishSpeedSignature(m){return [m.planet,m.job,m.name,m.levelGroup,m.placeNameId,m.timeLimitSec,m.previousMission,m.silver,m.gold,m.raw?.WKSMissionSupplyItem,m.objectives.map(o=>[o.slot,o.todo,o.textId,o.text,o.raw?.MissionType,o.raw?.BronzeScore,o.raw?.RequiredFishVariety,o.raw?.RequiredFishQuantity,o.items.map(i=>[i.item,i.quantity])])];}
+function fishSpeedModel(m,fisher){
+  const row=fishSpeedRows[m?.id];
+  if(!row||!Array.isArray(m.objectives))return null;
+  try{if(JSON.stringify(fishSpeedSignature(m))!==JSON.stringify(row.identity))return null;}catch{return null;}
+  if(fisher?.source?.commit!==sourceCommit||fisher.source.sheets?.FishingSpot!==fisherSheet||fisher.source.sheets?.Item!==itemSheet||!Array.isArray(fisher.spots))return null;
+  const spots=fisher.spots.filter(s=>s.id===row.spot);
+  if(spots.length!==1||spots[0].placeNameId!==m.placeNameId||JSON.stringify(spots[0].fish)!==JSON.stringify(row.pool.map(f=>f[0]))||row.pool.some(([id,n])=>fisher.names?.[id]!==n))return null;
+  return {spot:row.spot,targets:row.targets.map(([item,quantity])=>({item,quantity,name:fisher.names[item]})),bait:row.bait,patch:row.patch,silverRemaining:row.silver,goldRemaining:row.gold,silverElapsed:m.timeLimitSec-row.silver,goldElapsed:m.timeLimitSec-row.gold,steps:[...row.steps],sources:[...row.sources]};
+}
+function speedClock(sec){return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');}
+
 function fishIntuitionModel(m,fisher){
   const row=intuitionRows[m?.id];
   if(!row||!Array.isArray(m.objectives))return null;
@@ -1926,6 +2600,16 @@ function mount(document,g,craft,fisher){
       text(details,'p','Source time limit: '+(m.timeLimitSec?m.timeLimitSec+' seconds':'0 (not specified)')+' · Silver score: '+(m.silver||'0 (not specified)')+' · Gold score: '+(m.gold||'0 (not specified)'));
       if(m.previousMission!==null)text(details,'p','Source predecessor: #'+m.previousMission+' '+byId.get(m.previousMission).name);
       text(details,'p','Source location: '+g.enrichment.places[m.placeNameId]+' · PlaceName ID '+m.placeNameId+' (coordinates not verified).');
+      const speed=F?fishSpeedModel(m,fisher):null;
+      if(speed){
+        const box=text(details,'div','');box.id='fisher-speed-strategy';
+        text(box,'h4','Fisher speed mission · manual Gold route');
+        text(box,'p','Prepare '+speed.bait+' · '+speed.targets.map(t=>t.quantity+' × '+t.name+' (#'+t.item+')').join(' + ')+'. Reported patch '+speed.patch+'; source spot #'+speed.spot+'.');
+        text(box,'p','Gold: at least '+speedClock(speed.goldRemaining)+' remaining (finish within '+speedClock(speed.goldElapsed)+'). Silver: at least '+speedClock(speed.silverRemaining)+' remaining (finish within '+speedClock(speed.silverElapsed)+'). Leave time to confirm completion in game.');
+        const steps=text(box,'ol','');for(const step of speed.steps)text(steps,'li',step);
+        text(box,'p','Community-reported route, not an in-game validation or guaranteed result. GP costs are base costs, not minimum stat requirements; verify unlocked actions, observed catches and the live mission timer. Lures cost 10/20/30 GP for successive uses on a cast. Ordinary Hook is appropriate without Patience; if already active, confirm the correct hookset. No measured Chum window or fixed timing macro is implied.');
+        text(box,'small','Sources consulted 2026-12-15: '+speed.sources.join(' · ')+' · Official job guide: https://na.finalfantasyxiv.com/crafting_gathering_guide/fisher/');
+      }
       for(const o of m.objectives){
         text(details,'h4','Objective '+(o.slot+1)+' · Source #'+o.todo);
         if(o.text)text(details,'p',o.text);
@@ -2061,6 +2745,6 @@ function mount(document,g,craft,fisher){
     select.addEventListener('change',show);document.addEventListener('cosmic-profile-change',()=>{displayedMission=null;show();});document.addEventListener('cosmic-gather-stats',refreshSavedStats);refresh();
   }catch(e){status.textContent='Gathering inventory unavailable: '+e.message;select.disabled=true;details.replaceChildren();}
 }
-const api={validate,validateFisher,requiredSpots,scoreLadder,pace,itemPace,relations,filter,mount,objectiveKind,guidance,yieldPlans,observedScoreModel,observedScorePlan,observedCollectModel,observedCollectPlan,observedReductionModel,observedReductionPlan,reductionBatchPlan,missionProgressModel,missionProgressPlan,fishScoreModel,fishQuantityPlan,fishRangePlan,fishVarietyPlan,fishLargestPlan,fishActionModel,fishActionComparison,identicalCastStatus,fishIntuitionModel,fishIntuitionPlan,fishMasterModel,fishMasterPlan,fishMasterStages,landMasterStages,landMasterObservedPlan,fishMasterBaitModel,missionBudget,fishTargetComparison,fishPriority,fishHookDecision,landQuantityDecision};
+const api={validate,validateFisher,requiredSpots,scoreLadder,pace,itemPace,relations,filter,mount,objectiveKind,guidance,yieldPlans,observedScoreModel,observedScorePlan,observedCollectModel,observedCollectPlan,observedReductionModel,observedReductionPlan,reductionBatchPlan,missionProgressModel,missionProgressPlan,fishScoreModel,fishQuantityPlan,fishRangePlan,fishVarietyPlan,fishLargestPlan,fishActionModel,fishActionComparison,identicalCastStatus,fishIntuitionModel,fishIntuitionPlan,fishMasterModel,fishMasterPlan,fishMasterStages,landMasterStages,landMasterObservedPlan,fishMasterBaitModel,missionBudget,fishTargetComparison,fishPriority,fishHookDecision,landQuantityDecision,fishSpeedModel};
 if(typeof module!=='undefined')module.exports=api;else root.CosmicGathering=api;
 })(globalThis);
