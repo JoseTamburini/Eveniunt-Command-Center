@@ -49,6 +49,7 @@ Tracker code changes). The reviewer checks the notes against the pictures.
 
 ## 7. Steps
 0. Run the base check of section 3.
+0b. Run `npm ci` in the repository root. Expected: exit code 0, and `ls node_modules/playwright/package.json` prints that path. Then run `npx playwright install chromium`. Expected: exit code 0. (Without this, the checker stops with "Cannot find module .../node_modules/playwright".) `npm ci` changes no tracked file; if `git status --porcelain` lists `package-lock.json`, run `git checkout package-lock.json`.
 1. Create `docs/tracker-move/tools/notes.mjs` with exactly the code of section 9.
 2. Look at each of the 33 pictures (`ls docs/tracker-move/pictures/*.png`). In `notes.mjs`, fill `BOLD` with one entry
    per picture: the key is the file name without `.png`, the value is the sentence of section 6.
@@ -132,6 +133,7 @@ console.log('notes: ' + Object.keys(M).length + ' pictures, ' + Object.keys(M).f
    the result file.
 
 ## 11. Self-check (copy into the result file and tick)
+- [ ] Step 0b ran `npm ci` and `npx playwright install chromium` with exit code 0.
 - [ ] Step 0 showed the base hash and `T1i: record the result`.
 - [ ] `notes.mjs` is the code of section 9 with only `BOLD` and `HANDBACK` filled.
 - [ ] I viewed every picture I wrote a sentence for, or every sentence is "not judged: ...".

@@ -52,6 +52,7 @@ rule by rule, where a page meets the house rules and where it does not, includin
 
 ## 7. Steps
 0. Run the base check of section 3.
+0b. Run `npm ci` in the repository root. Expected: exit code 0, and `ls node_modules/playwright/package.json` prints that path. Then run `npx playwright install chromium`. Expected: exit code 0. (Without this, the checker stops with "Cannot find module .../node_modules/playwright".) `npm ci` changes no tracked file; if `git status --porcelain` lists `package-lock.json`, run `git checkout package-lock.json`.
 1. Create `docs/tracker-move/tools/shoot.mjs` with exactly the code of section 9.
 2. Run: `node docs/tracker-move/tools/make-mock.mjs > /dev/null && git status --porcelain docs/tracker-move/mockups`.
    Expected: no output (the pages are as T1h left them).
@@ -219,6 +220,7 @@ console.log('shoot: ' + vals.length + ' pictures, ' + vals.filter((m) => m.error
    file, and ` M docs/tracker-move/mockups/tracker-mock.css` only if a fallback was appended.
 
 ## 11. Self-check (copy into the result file and tick)
+- [ ] Step 0b ran `npm ci` and `npx playwright install chromium` with exit code 0.
 - [ ] Step 0 showed the base hash and `T1h: record the result`.
 - [ ] `shoot.mjs` is the code of section 9, or every difference is in Notes with its reason.
 - [ ] Step 5's 33 lines are in the result file.

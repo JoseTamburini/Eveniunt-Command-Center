@@ -41,6 +41,7 @@ with figures in rows (leaders and per-character percents).
 
 ## 7. Steps
 0. Run the base check of section 3.
+0b. Run `npm ci` in the repository root. Expected: exit code 0, and `ls node_modules/playwright/package.json` prints that path. Then run `npx playwright install chromium`. Expected: exit code 0. (Without this, the checker stops with "Cannot find module .../node_modules/playwright".) `npm ci` changes no tracked file; if `git status --porcelain` lists `package-lock.json`, run `git checkout package-lock.json`.
 1. Create `docs/tracker-move/tools/pages-overview.mjs` with exactly part A.
 2. Replace the whole content of `docs/tracker-move/tools/make-mock.mjs` with exactly part B.
 3. Append part C to the end of `docs/tracker-move/mockups/tracker-mock.css`.
@@ -139,6 +140,7 @@ console.log('make-mock: ' + count + ' pages');
    (in particular no ` M docs/tracker-move/mockups/parts.html`).
 
 ## 11. Self-check (copy into the result file and tick)
+- [ ] Step 0b ran `npm ci` and `npx playwright install chromium` with exit code 0.
 - [ ] Step 0 showed the base hash and `T1b2: record the result`.
 - [ ] Parts A and B copied exactly; part C appended at the very end, nothing above it changed.
 - [ ] Steps 4 and 5 and acceptance 1 to 5 gave exactly the expected output.

@@ -53,6 +53,7 @@ Nothing else. The wording below is already copied from `tracker/src/app/ui.js` (
 
 ## 7. Steps
 0. Run the base check of section 3.
+0b. Run `npm ci` in the repository root. Expected: exit code 0, and `ls node_modules/playwright/package.json` prints that path. Then run `npx playwright install chromium`. Expected: exit code 0. (Without this, the checker stops with "Cannot find module .../node_modules/playwright".) `npm ci` changes no tracked file; if `git status --porcelain` lists `package-lock.json`, run `git checkout package-lock.json`.
 1. Create `docs/tracker-move/tools/pages-sheets.mjs` with exactly part A.
 2. Replace the whole content of `docs/tracker-move/tools/make-mock.mjs` with exactly part B.
 3. Append part C to the end of `docs/tracker-move/mockups/tracker-mock.css`.
@@ -210,6 +211,7 @@ console.log('make-mock: ' + count + ' pages');
    `make-mock.mjs` and `tracker-mock.css`.
 
 ## 11. Self-check (copy into the result file and tick)
+- [ ] Step 0b ran `npm ci` and `npx playwright install chromium` with exit code 0.
 - [ ] Step 0 showed the base hash and `T1g: record the result`.
 - [ ] Parts A and B copied exactly; part C appended at the very end.
 - [ ] Steps 4 to 6 and acceptance 1 to 6 gave the expected output.

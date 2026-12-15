@@ -30,6 +30,7 @@ Nothing else. Every fact you need is below.
 
 ## 7. Steps
 0. Run the base check of section 3. Expected: `BASE_OK`.
+0b. Run `npm ci` in the repository root. Expected: exit code 0, and `ls node_modules/playwright/package.json` prints that path. Then run `npx playwright install chromium`. Expected: exit code 0. (Without this, the checker stops with "Cannot find module .../node_modules/playwright".) `npm ci` changes no tracked file; if `git status --porcelain` lists `package-lock.json`, run `git checkout package-lock.json`.
 1. Open `docs/tracker-move/tools/parts.mjs`. Find the exact text `<div class="ol-hdr-in"><a class="ol-mark"` (it occurs once, inside `HEADER`). Expected: exactly one match (check with `grep -c 'ol-hdr-in"><a class="ol-mark"' docs/tracker-move/tools/parts.mjs`, which prints `1`).
 2. Replace that text by `<div class="ol-hdr-in">` + the Main menu line of section 6 + `<a class="ol-mark"`. That is: insert the Main menu line between `<div class="ol-hdr-in">` and `<a class="ol-mark"`. Change nothing else on that line.
 3. Find the exact text `aria-label="Command Center" hidden>` (once). Replace it with `aria-label="Command Center">` (delete the word ` hidden` and the space before it). Expected: `grep -c 'aria-label="Command Center" hidden' docs/tracker-move/tools/parts.mjs` prints `0`.
@@ -53,6 +54,7 @@ Not needed: the whole change is the two edits of steps 2 and 3. After step 2 the
 5. `git diff --name-only` before committing -> exactly `docs/tracker-move/mockups/parts.html` and `docs/tracker-move/tools/parts.mjs`.
 
 ## 11. Self-check (copy into the result file and tick)
+- [ ] Step 0b ran `npm ci` and `npx playwright install chromium` with exit code 0.
 - [ ] Step 0 printed `BASE_OK`.
 - [ ] Only the two edits of steps 2 and 3 were made in `parts.mjs`.
 - [ ] Acceptance 1 to 5 gave exactly the expected output.
