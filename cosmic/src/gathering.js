@@ -455,7 +455,9 @@ function fishActionComparison(m,fisher,score,item,large){
   const v=fishQuantityPlan(m,fisher,score,item,large),model=fishScoreModel(m,fisher);
   const f=model.fish.find(f=>f[0]===Number(item));
   const scenario=count=>Number.isSafeInteger(count)&&count>0?{count,points:count*v.points,batches:Math.ceil(v.gap/(count*v.points))}:null;
-  return {single:scenario(1),doubleHook:scenario(f[5]),tripleHook:scenario(f[6])};
+  // A reported count below the official multihook minimum does not prove a usable action.
+  // Preserve that raw observation in the score model but omit its hypothetical action batch.
+  return {single:scenario(1),doubleHook:f[5]>=2?scenario(f[5]):null,tripleHook:f[6]>=3?scenario(f[6]):null};
 }
 
 function fishQuantityPlan(m,fisher,score,item,large){
@@ -717,7 +719,7 @@ function mount(document,g,craft,fisher){
         const score=input('Fisher current displayed score',Number.MAX_SAFE_INTEGER),l=text(box,'label','Fisher target fish'),s=document.createElement('select');l.append(s);
         for(const f of model.fish)add(s,f[0],f[1]+' (item '+f[0]+')');
         const ll=text(box,'label','Compare large-sized fish'),large=document.createElement('input');large.type='checkbox';ll.append(large);
-        const calc=()=>{try{const v=fishQuantityPlan(m,fisher,score.value,s.value,large.checked);out.textContent='Remaining score: '+v.gap+'. Reported points per fish: '+v.points+'. Conditional additional individual fish: '+v.additional+'. Not a medal prediction.';if([1004,1666].includes(m.id)){const a=fishActionComparison(m,fisher,score.value,s.value,large.checked),describe=(label,x)=>label+': '+(x?x.count+' fish, '+x.points+' points, '+x.batches+' successful equal-score batches':'unknown');out.textContent+=' Hypothetical equal-score batches: '+[describe('Single',a.single),describe('Double Hook',a.doubleHook),describe('Triple Hook',a.tripleHook)].join('; ')+'. Assumes every fish adds the selected points and the reported quantity occurs; not a forecast of hook yield, GP, size or action compatibility.';}}catch{out.textContent='Enter a valid whole score.';}};
+        const calc=()=>{try{const v=fishQuantityPlan(m,fisher,score.value,s.value,large.checked);out.textContent='Remaining score: '+v.gap+'. Reported points per fish: '+v.points+'. Conditional additional individual fish: '+v.additional+'. Not a medal prediction.';if([1004,1666].includes(m.id)){const a=fishActionComparison(m,fisher,score.value,s.value,large.checked),describe=(label,x,count)=>label+': '+(x?x.count+' fish, '+x.points+' points, '+x.batches+' successful equal-score batches':count==null?'unknown':'reported count '+count+'; no supported multihook batch');out.textContent+=' Hypothetical equal-score batches: '+[describe('Single',a.single,1),describe('Double Hook',a.doubleHook,model.fish.find(f=>f[0]===Number(s.value))[5]),describe('Triple Hook',a.tripleHook,model.fish.find(f=>f[0]===Number(s.value))[6])].join('; ')+'. Assumes every fish adds the selected points and the reported quantity occurs; not a forecast of hook yield, GP, size or action compatibility. Patience reduces hook efficiency; its compensating hooksets are distinct actions from Double and Triple Hook. Do not treat these as a combined rotation.';}}catch{out.textContent='Enter a valid whole score.';}};
         score.addEventListener('input',calc);s.addEventListener('change',calc);large.addEventListener('change',calc);
       }else if(model.mode==='range'){
         const show=r=>r===null?'unknown':r[0]===r[1]?String(r[0]):r.join('–');

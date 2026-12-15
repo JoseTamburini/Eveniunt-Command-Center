@@ -298,7 +298,8 @@ test('offline gathering catalog filters and objective details at 360px',{timeout
     await page.getByLabel('Fisher current displayed score').fill('0');
     await page.getByLabel('Fisher target fish').selectOption('47673');
     await page.getByLabel('Compare large-sized fish').check();
-    assert.match(await page.locator('#gather-details').textContent(),/Triple Hook: 1 fish, 10000 points, 5 successful equal-score batches/);
+    assert.match(await page.locator('#gather-details').textContent(),/Single: 1 fish, 10000 points, 5 successful equal-score batches; Double Hook: reported count 1; no supported multihook batch; Triple Hook: reported count 1; no supported multihook batch/);
+    assert.match(await page.locator('#gather-details').textContent(),/Do not treat these as a combined rotation/);
     await page.fill('#gather-query','1666');
     assert.match(await page.locator('#gather-details').textContent(),/Eupseudohedron: DH 2, TH 3.*Identical Cast reported possible/);
     await page.getByLabel('Fisher current displayed score').fill('0');

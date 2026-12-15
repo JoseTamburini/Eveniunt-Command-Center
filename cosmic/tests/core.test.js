@@ -344,7 +344,9 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
   });
   check('conditional equal-score action comparisons do not extrapolate to nonadditive or collectability objectives',()=>{
     const by=validate(gd).byId,fd=JSON.parse(B.extract(built,'fisher-data')),p=(id,...args)=>G.fishActionComparison(by.get(id),fd,...args);
-    eq(p(1004,0,47673,true),{single:{count:1,points:10000,batches:5},doubleHook:{count:1,points:10000,batches:5},tripleHook:{count:1,points:10000,batches:5}});
+    eq(p(1004,0,47673,true),{single:{count:1,points:10000,batches:5},doubleHook:null,tripleHook:null});
+    eq(G.fishScoreModel(by.get(1004),fd).fish.at(-1).slice(5,7),[1,1]);
+    eq(p(1004,0,47669,false).doubleHook,{count:2,points:200,batches:215});
     eq(p(1004,0,47669,false).tripleHook,null);
     eq(p(1666,0,52168,true),{single:{count:1,points:1400,batches:2},doubleHook:{count:2,points:2800,batches:1},tripleHook:{count:3,points:4200,batches:1}});
     eq(p(1666,2500,52168,false).tripleHook.batches,0);
