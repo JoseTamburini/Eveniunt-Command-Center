@@ -1026,3 +1026,50 @@ test('new Fisher quantity and size routes preserve objective isolation',{timeout
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=360));assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
   }finally{await ctx.close();}
 });
+
+
+test('File-origin fallback explicitly warns and retains stale-value protection',{timeout:120000},async()=>{
+  const {ctx,page,errors,external}=await open();
+  try{
+    await page.evaluate(()=>Object.defineProperty(navigator,'locks',{configurable:true,value:{request:async()=>{throw new DOMException('denied','SecurityError');}}}));
+    await page.fill('#profile-name','Fallback');await page.click('#profile-create');
+    await page.waitForFunction(()=>document.getElementById('profile-status').textContent==='Character created.');
+    assert.match(await page.locator('#profile-lock-warning').textContent(),/Write locking is unavailable/);
+    const second=await ctx.newPage();await second.goto(url);
+    await second.waitForFunction(()=>document.getElementById('profile-select').value==='c1');
+    await second.fill('#profile-name','Newer');await second.click('#profile-rename');
+    await second.waitForFunction(()=>document.getElementById('profile-status').textContent==='Character label changed.');
+    await page.fill('#profile-name','Stale');await page.click('#profile-rename');
+    await page.waitForFunction(()=>document.getElementById('profile-status').textContent.startsWith('Not saved:'));
+    assert.match(await page.locator('#profile-status').textContent(),/changed elsewhere/);
+    assert.match(await page.locator('#profile-lock-warning').textContent(),/cannot guarantee atomic writes/);
+    assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+  }finally{await ctx.close();}
+});
+
+test('Real Web Locks reject a competing page and stale writes on an intercepted secure origin',{timeout:120000},async()=>{
+  const ctx=await browser.newContext(), origin='https://cosmic.test/';
+  const html=require('node:fs').readFileSync(path.join(__dirname,'../dist/eveniunt-cosmic.html'),'utf8');
+  try{
+    await ctx.route('**/*',r=>r.request().url()===origin?r.fulfill({contentType:'text/html',body:html}):r.abort());
+    const first=await ctx.newPage(),second=await ctx.newPage();
+    await first.goto(origin);await first.waitForFunction(()=>document.getElementById('status').textContent.startsWith('1584 Cosmic recipes loaded'));
+    await first.fill('#profile-name','Original');await first.click('#profile-create');
+    await first.waitForFunction(()=>document.getElementById('profile-status').textContent==='Character created.');
+    await second.goto(origin);await second.waitForFunction(()=>document.getElementById('profile-select').value==='c1');
+    await first.evaluate(()=>new Promise((resolve,reject)=>{
+      window.cosmicHeldLock=navigator.locks.request(CosmicProfiles.KEY,()=>new Promise(release=>{window.cosmicReleaseLock=release;resolve();}));window.cosmicHeldLock.catch(reject);
+    }));
+    await second.fill('#profile-name','Blocked');await second.click('#profile-rename');
+    await second.waitForFunction(()=>document.getElementById('profile-status').textContent.startsWith('Not saved:'));
+    assert.match(await second.locator('#profile-status').textContent(),/Another page is saving/);
+    assert.equal(await second.locator('#profile-select option:checked').textContent(),'Original');
+    await first.evaluate(async()=>{window.cosmicReleaseLock();await window.cosmicHeldLock;});
+    await first.fill('#profile-name','Winner');await first.click('#profile-rename');
+    await first.waitForFunction(()=>document.getElementById('profile-status').textContent==='Character label changed.');
+    await second.fill('#profile-name','Stale');await second.click('#profile-rename');
+    await second.waitForFunction(()=>document.getElementById('profile-status').textContent.startsWith('Not saved:'));
+    assert.match(await second.locator('#profile-status').textContent(),/changed elsewhere/);
+    await second.reload();await second.waitForFunction(()=>document.getElementById('profile-select').selectedOptions[0].textContent==='Winner');
+  }finally{await ctx.close();}
+});

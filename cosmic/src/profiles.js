@@ -103,6 +103,9 @@ function mount(document,craft,gather){
  function gatherEditor(){const p=db.active(),s=p?.stats[job.value];for(const k of keys(job.value))$('profile-'+k).value=s?String(s[k]):'';$('profile-gather-save').disabled=!p;}
  function draw(){const s=db.read();picker.replaceChildren();option(picker,'','No character selected');for(const p of s.characters)option(picker,p.id,p.name);picker.value=s.active||'';picker.disabled=!s.characters.length;drawCount();gatherEditor();relicEditor();$('profile-rename').disabled=!s.active;}
  let busy=false;
+ const lockWarning=$('profile-lock-warning');
+ function warnUnlocked(){lockWarning.textContent='Write locking is unavailable in this browser or file location. Avoid simultaneous editing in other pages and keep a backup; the stale-value check cannot guarantee atomic writes.';}
+ if(!root.navigator?.locks)warnUnlocked();
  async function attempt(fn,success,switched=false){
   if(busy){say('Another save is in progress. Try again.');return false;}
   busy=true;say('Saving Cosmic data…');
@@ -112,8 +115,8 @@ function mount(document,craft,gather){
    const write=()=>{ran=true;fn();};
    if(root.navigator?.locks){
     try{await root.navigator.locks.request(KEY,{ifAvailable:true},lock=>{if(!lock)fail('Another page is saving. Try again or reload.');write();});}
-    catch(e){if(!ran&&e.name==='SecurityError')write();else throw e;}
-   }else write();
+    catch(e){if(!ran&&e.name==='SecurityError'){warnUnlocked();write();}else throw e;}
+   }else {warnUnlocked();write();}
    if(switched){draw();document.dispatchEvent(new Event('cosmic-profile-change'));}else drawCount();
    say(success);return true;
   }catch(e){say('Not saved: '+e.message);return false;}finally{busy=false;}

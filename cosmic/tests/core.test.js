@@ -890,6 +890,61 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
     }
     eq(a.fishSequenceModel(d.missions.find(x=>x.id===1003),f),null);
   });
+  check('Expanded acceptance: all relic columns, jobs, tiers and isolated storage',()=>{
+    const jobs=[...P.craftJobs,...P.gatherJobs],levels=[10,30,55,150,290,430,560,690,720,725,730,735,740,750,755,760,765,770,775,780];
+    eq(P.stages.map(s=>s.il),levels);
+    const tierFor=i=>i<=8?'Novice':i<=13?'Intermediate':i<=16?'Advanced':'Expert';
+    let cells=0,bonusCases=0;
+    for(const [i,stage] of P.stages.entries()){
+      eq(stage.tier,tierFor(i));
+      for(let col=0;col<7;col++){
+        const target=P.stages[i+1]?.requirements[col]??null;
+        for(const observed of [null,0,Math.max(0,(target??1)-1),(target??0)+1,Number.MAX_SAFE_INTEGER]){
+          const data=Array(7).fill(null);data[col]=observed;
+          const result=P.relicProgress({stage:i,data});
+          eq(result.next,P.stages[i+1]??null);
+          eq(result.remaining,i===19?null:Array.from({length:7},(_,k)=>k!==col||target===null||observed===null?null:Math.max(0,target-observed)));
+          cells++;
+        }
+      }
+    }
+    eq(cells,700);
+    for(const [tier,end] of [8,13,16,19].entries())for(const excluded of jobs)for(let count=0;count<=10;count++){
+      const others=jobs.filter(j=>j!==excluded);
+      const observations=Object.fromEntries(others.map((j,i)=>[j,{stage:i<count?end:end-1,data:Array(7).fill(null)}]));
+      observations[excluded]={stage:19,data:Array(7).fill(null)};
+      eq(P.tierBonus(observations,tier,excluded),count>=5?150:count>=3?100:count>=1?50:0);
+      bonusCases++;
+    }
+    eq(bonusCases,484);
+    const makeStorage=()=>{let raw=null,denyRead=false,denyWrite=false;return {getItem(){if(denyRead)throw Error('read denied');return raw;},setItem(k,v){eq(k,P.KEY);if(denyWrite)throw Error('write denied');raw=v;},denyRead(v){denyRead=v;},denyWrite(v){denyWrite=v;}};};
+    const storage=makeStorage(),db=P.store(storage,index),expect=[];
+    for(let char=0;char<2;char++){
+      db.create('Synthetic '+char);const id=db.active().id,stats={},relic={};
+      for(const [i,job] of jobs.entries()){
+        const n=char*20+i;
+        const st=P.craftJobs.includes(job)?{level:100,craftsmanship:5000+n,control:4800+n,cp:600+n,manipulation:true,heartAndSoul:!!char,quickInnovation:false,cosmicTool:false}:{level:100,gathering:5000+n,perception:4800+n,gp:900+n};
+        const obs={stage:(n+char)%20,data:[n,null,0,n+1,null,n+2,0]};
+        db.saveStats(job,st);db.saveRelic(job,obs);stats[job]=st;relic[job]=obs;
+      }
+      db.record(496,char?'silver':'gold');expect.push({id,stats,relic});
+    }
+    const backup=db.export(),other=makeStorage(),restored=P.store(other,index);restored.import(backup);
+    for(const x of expect){restored.switch(x.id);eq(restored.active().stats,x.stats);eq(restored.active().relic,x.relic);}
+    eq(db.active().id,expect[1].id);eq(restored.active().missions['496'].medal,'silver');
+    const stale=P.store(storage,index);db.rename('Current');
+    for(const fn of [()=>stale.export(),()=>stale.rename('Stale'),()=>stale.import(backup),()=>stale.saveRelic('FSH',{stage:19,data:Array(7).fill(0)})])rejects(fn);
+    eq(db.active().name,'Current');
+    const before=db.export();
+    storage.denyWrite(true);rejects(()=>db.rename('Denied'));eq(db.read().characters[1].name,'Current');
+    storage.denyWrite(false);eq(db.export(),before);
+    storage.denyRead(true);rejects(()=>db.export());rejects(()=>db.import(backup));const unreadable=P.store(storage,index);eq(unreadable.blocked(),true);rejects(()=>unreadable.import(backup));
+    storage.denyRead(false);eq(db.export(),before);
+    for(const invalid of ['{',JSON.stringify({...P.empty(),version:3}),JSON.stringify({...P.empty(),app:'eveniunt-completionist-tracker'})]){rejects(()=>db.import(invalid));eq(db.export(),before);}
+    const legacy=JSON.parse(backup);legacy.version=1;for(const ch of legacy.characters)ch.relic={};
+    const migrated=P.store(makeStorage(),index);migrated.import(JSON.stringify(legacy));eq(migrated.read().version,2);
+    for(const x of expect){migrated.switch(x.id);eq(migrated.active().stats,x.stats);eq(migrated.active().relic,{});}
+  });
   return {passed,buildCharacters:built.length};
 }
 if(typeof module!=='undefined')module.exports=run;
