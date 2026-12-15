@@ -729,6 +729,26 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
     rejects(()=>G.fishLimitedVarietyPlan(by.get(1670),fd,[],10,0));
     for(const [id,item] of [[453,45947],[481,45964],[967,47681],[1005,47695],[1321,50230],[1347,50239],[1651,52236],[1669,52243],[1672,52245]])eq(G.fishSpeedModel(by.get(id),fd).supply.item,item);
   });
+
+  check('sequential and critical delivery routes reconcile exact identities and live inputs',()=>{
+    const gd=JSON.parse(gatherSource),fd=JSON.parse(fisherSource),by=new Map(gd.missions.map(m=>[m.id,m]));
+    const expected=[[463,10055,[45735,45736,45737,45738],[45949,45950],"variety",500],[467,10059,[45754,45755,45756,45757,45758],[45953],"largest",null],[484,10076,[45841,45842,45843,45844,45845,45846],[45959],"specified",230],[486,10078,[45847,45848,45849,45850,45851],[45959,45960],"variety",180],[487,10079,[45877,45878,45879,45880,45881,45882],[45961],"score",null],[997,10141,[47567,47568,47569,47570,47571,47572],[47692],"specified",300],[1002,10148,[47626,47627,47628,47629,47630,47631],[47694],"largest",null],[542,10092,[45935,45936,45937],[45966],"delivery",null],[543,10093,[45938,45939],[45967],"delivery",null],[544,10096,[45945,45946],[45966],"delivery",null],[1037,10153,[47674,47675],[47702],"delivery",null],[1038,10154,[47676,47677],[47702],"delivery",null],[1039,10155,[47678,47679,47680],[47703],"delivery",null],[1368,10191,[50226,50227],[50251],"delivery",null],[1369,10192,[50228,50229],[50250],"delivery",null],[1698,10229,[52232,52233],[52253],"delivery",null],[1699,10230,[52234,52235],[52253],"delivery",null]];
+    for(const [id,spot,pool,bait,kind,deadline] of expected){
+      const m=by.get(id),v=G.fishSequenceModel(m,fd);
+      eq([v.spot,v.pool.map(p=>p.item),v.baits.map(b=>b.item),v.kind,v.deadline?.goldElapsed??null],[spot,pool,bait,kind,deadline]);
+      eq(G.fishSequenceModel({...m,previousMission:999},fd),null);
+      eq(G.fishSequenceModel({...m,raw:{...m.raw,WKSMissionSupplyItem:'0'}},fd),null);
+      eq(G.fishSequenceModel({...m,objectives:m.objectives.map(o=>({...o,raw:{...o.raw,TemporaryAction:99}}))},fd),null);
+      eq(G.fishSequenceModel(m,{...fd,spots:fd.spots.map(s=>s.id===spot?{...s,fish:s.fish.slice().reverse()}:s)}),null);
+      eq(G.fishSequenceModel(m,{...fd,source:{...fd.source,commit:'wrong'}}),null);
+      if(kind==='variety'){eq(G.fishSequenceProgress(m,fd,pool,0).gap,0);rejects(()=>G.fishSequenceProgress(m,fd,[pool[0],pool[0]],0));}
+      else if(kind==='delivery'){eq(G.fishSequenceProgress(m,fd,99,0).deliveryPending,true);eq(G.fishSequenceProgress(m,fd,99,0,true).deliveryPending,false);rejects(()=>G.fishSequenceProgress(m,fd,0,1,true));eq(G.fishSequenceModel({...m,objectives:m.objectives.slice(0,1)},fd),null);}
+      else eq(G.fishSequenceProgress(m,fd,0,m.timeLimitSec).gap,kind==='specified'?m.objectives[0].items[0].quantity:m.gold);
+      rejects(()=>G.fishSequenceProgress(m,fd,kind==='variety'?[]:0,m.timeLimitSec+1));
+    }
+    eq(gd.missions.filter(m=>G.fishSequenceModel(m,fd)).map(m=>m.id).sort((a,b)=>a-b),expected.map(x=>x[0]).sort((a,b)=>a-b));
+    eq(G.fishSequenceModel(by.get(1003),fd),null);
+  });
   return {passed,buildCharacters:built.length};
 }
 if(typeof module!=='undefined')module.exports=run;

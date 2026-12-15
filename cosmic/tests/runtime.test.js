@@ -834,3 +834,27 @@ test('limited bait checklist, exact speed supplies and Master advice remain miss
     assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
   }finally{await ctx.close();}
 });
+
+test('sequential and delivery progress stays manual and mission-specific',{timeout:120000},async()=>{
+  const {ctx,page,errors,external}=await open(360);
+  try{
+    const route=page.locator('#fisher-sequence-strategy'),details=page.locator('#gather-details');
+    await page.fill('#gather-query','mission #463');
+    assert.match(await route.textContent(),/Cosmic Crane Fly.*Cosmoworm/);
+    await page.getByLabel('Melancholia (item 45735)',{exact:true}).check();
+    assert.match(await route.textContent(),/Variety gap: 3/);
+    await page.click('#gather-clear-filters');
+    assert.ok(await page.getByLabel('Melancholia (item 45735)',{exact:true}).isChecked());
+    await page.fill('#gather-query','mission #484');
+    assert.match(await route.textContent(),/Moonbeam.*Moongate Cod.*Lunar Sturgeon/);
+    await page.fill('#gather-query','mission #543');
+    await page.getByLabel('Target catches confirmed').fill('3');
+    assert.match(await route.textContent(),/Target catch gap: 0. Delivery still pending/);
+    await page.getByLabel('Delivery confirmed in game').check();
+    assert.match(await route.textContent(),/Delivery entered as confirmed/);
+    assert.ok((await details.textContent()).indexOf('Fisher critical delivery route')<(await details.textContent()).indexOf('Objective 1'));
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=360));
+    await page.fill('#gather-query','mission #1003');assert.equal(await route.count(),0);
+    assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+  }finally{await ctx.close();}
+});
