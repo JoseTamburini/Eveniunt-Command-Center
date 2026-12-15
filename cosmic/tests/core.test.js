@@ -243,10 +243,10 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
     eq(G.observedReductionPlan(m,1250,25),{gap:350,quantityGap:0,scoreItems:7,additional:7});
     eq(G.observedReductionModel({...m,objectives:[{...m.objectives[0],items:[{...m.objectives[0].items[0],info:1169}]}]}),null);
   });
-  check('mission progress models cover exact Oizys and Auxesia identities only',()=>{
+  check('mission progress models cover exact Phaenna, Oizys and Auxesia identities',()=>{
     const by=validate(gd).byId;
-    eq(gd.missions.filter(x=>G.missionProgressModel(x)).map(x=>x.id).sort((a,b)=>a-b),[1280,1282,1322,1324,1325,1327,1610,1612,1652,1654,1655,1657]);
-    for(const [id,rev] of [[1280,1196800],[1282,1196801],[1322,1196777],[1324,1196779],[1325,1196782],[1327,1196781],[1610,1334757],[1612,1334759],[1652,1334250],[1654,1334251],[1655,1334255],[1657,1334256]]){
+    eq(gd.missions.filter(x=>G.missionProgressModel(x)).map(x=>x.id).sort((a,b)=>a-b),[987,1280,1282,1322,1324,1325,1327,1610,1612,1652,1654,1655,1657]);
+    for(const [id,rev] of [[987,1025216],[1280,1196800],[1282,1196801],[1322,1196777],[1324,1196779],[1325,1196782],[1327,1196781],[1610,1334757],[1612,1334759],[1652,1334250],[1654,1334251],[1655,1334255],[1657,1334256]]){
       const m=by.get(id);eq(G.missionProgressModel(m).revision,rev);
       for(const x of [{...m,placeNameId:0},{...m,timeLimitSec:1},{...m,job:'BTN'},{...m,gold:1},{...m,objectives:[{...m.objectives[0],todo:999}]}])eq(G.missionProgressModel(x),null);
     }
@@ -268,10 +268,25 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
     eq(p(1612,1500,0,{outputs:30}).outputsPerMinute,null);
     for(const [id,score,secs,extra] of [[1324,0,1,{bait:6}],[1324,0,1,{bait:1,batchPoints:100}],[1325,0,1,{bait:21,variety:0}],[1325,0,1,{bait:1}],[1325,0,1,{bait:1,variety:-1}],[1282,0,601,{outputs:0}],[1282,0,1,{outputs:0,batchPoints:50}],[1322,0,1,{batchPoints:0}],[1322,0,1,{bait:1}],[1322,0,1,{unknown:1}],[1322,'',1,{}],[1322,0,'',{}],[1322,0,1801,{}],[1322,0,1.5,{}],[1322,0,1,null],[361,0,1,{}]])rejects(()=>p(id,score,secs,extra));
   });
+  check('Phaenna collectability observations and limited bait are separate constraints',()=>{
+    const by=validate(gd).byId,fd=JSON.parse(B.extract(built,'fisher-data')),p=(id,...args)=>G.fishRangePlan(by.get(id),fd,...args);
+    eq(p(987,0,47525,false),{gap:3000,minPoints:0,maxPoints:0,fewest:null,most:null});
+    eq(p(987,500,47528,true),{gap:2500,minPoints:1000,maxPoints:1200,fewest:3,most:3});
+    eq(p(987,0,47529,false),{gap:3000,minPoints:1000,maxPoints:1000,fewest:3,most:3});
+    eq(p(976,0,47460,false),{gap:2750,minPoints:null,maxPoints:null,fewest:null,most:null});
+    eq(p(976,0,47462,false),{gap:2750,minPoints:20,maxPoints:200,fewest:14,most:138});
+    eq(p(976,500,47463,true),{gap:2250,minPoints:1200,maxPoints:1300,fewest:2,most:2});
+    eq(G.fishScoreModel(by.get(987),fd).fish[4].slice(5),[1,1,'18 - 33s',true]);
+    eq(G.fishScoreModel(by.get(976),fd).fish[2].slice(5),[2,3,'12-19s',true]);
+    eq(G.missionProgressPlan(by.get(987),1000,120,{bait:5,batchPoints:500}),{gap:2000,seconds:120,bait:5,varietyGap:null,quantityGap:null,batches:4,pointsPerMinute:1000,outputsPerMinute:null});
+    rejects(()=>G.missionProgressPlan(by.get(987),0,120,{bait:16}));
+    rejects(()=>p(987,0,47463,true));rejects(()=>p(976,0,47529,true));
+    const m=by.get(987);eq(G.fishScoreModel({...m,objectives:[{...m.objectives[0],textId:122}]},fd),null);
+  });
   check('Fisher numerical models match exact missions and source spot item IDs',()=>{
     const by=validate(gd).byId,fd=JSON.parse(B.extract(built,'fisher-data'));
-    eq(gd.missions.filter(m=>G.fishScoreModel(m,fd)).map(m=>m.id).sort((a,b)=>a-b),[468,475,476,483,968,971,973,989,1001,1004,1322,1324,1327,1328,1336,1346,1652,1657,1658,1666]);
-    for(const [id,spot] of [[1004,10150],[1666,10217],[468,10060],[475,10067],[1001,10147],[1327,10170],[1657,10208],[483,10075],[968,10111],[971,10114],[973,10116],[989,10132],[1322,10165],[1324,10167],[1328,10171],[1652,10203],[1658,10209]]){
+    eq(gd.missions.filter(m=>G.fishScoreModel(m,fd)).map(m=>m.id).sort((a,b)=>a-b),[468,475,476,483,968,971,973,976,987,989,1001,1004,1322,1324,1327,1328,1336,1346,1652,1657,1658,1666]);
+    for(const [id,spot] of [[976,10119],[987,10130],[1004,10150],[1666,10217],[468,10060],[475,10067],[1001,10147],[1327,10170],[1657,10208],[483,10075],[968,10111],[971,10114],[973,10116],[989,10132],[1322,10165],[1324,10167],[1328,10171],[1652,10203],[1658,10209]]){
       const m=by.get(id);eq(G.fishScoreModel(m,fd).spot,spot);
       for(const x of [{...m,placeNameId:0},{...m,gold:1},{...m,timeLimitSec:1},{...m,id:1654},{...m,objectives:[{...m.objectives[0],todo:999}]}])eq(G.fishScoreModel(x,fd),null);
       const s=fd.spots.find(s=>s.id===spot),bad={...fd,spots:fd.spots.map(x=>x===s?{...s,fish:s.fish.slice(1)}:x)};
