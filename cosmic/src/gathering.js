@@ -256,6 +256,14 @@ function matchesObservation(m,row,kind,time=600){
 }
 // Basic land scoring observations: exact pinned mission identity and community-reported target/score.
 const basicScoreRows={
+  "892": {"identity":["phaenna","MIN","Iridescent Vitrilith Collection",3,5305,600,null,750,850,"0",[[0,596,106,"Achieve the target score within the time limit.\nSuccessful chains will be scored.",3,650,0,0,0,0,53,[]]]],"target":{"item":47358,"name":"Phainosilicate"},"kind":"chains","revision":1056522},
+  "893": {"identity":["phaenna","MIN","Cosmoliner Conduction Materials",3,5305,600,null,1600,2000,"0",[[0,597,107,"Achieve the target score within the time limit.\nInstances of Gatherer's Boon will be scored.",4,1400,0,0,0,0,53,[]]]],"target":{"item":47358,"name":"Phainosilicate"},"kind":"boons","revision":1056523},
+  "900": {"identity":["phaenna","MIN","Alloy Procurement",4,5303,600,null,3400,4000,"0",[[0,604,107,"Achieve the target score within the time limit.\nInstances of Gatherer's Boon will be scored.",4,2800,0,0,0,0,54,[]]]],"target":{"item":47359,"name":"Silver Vitrilith"},"kind":"boons","revision":1025127},
+  "904": {"identity":["phaenna","MIN","Pegmatite Ore Collection",2,5306,600,null,750,850,"0",[[0,608,106,"Achieve the target score within the time limit.\nSuccessful chains will be scored.",3,650,0,0,0,0,56,[]]]],"target":{"item":47362,"name":"Pegmatite"},"kind":"chains","revision":1056528},
+  "934": {"identity":["phaenna","BTN","Microscopic Flora",3,5319,600,null,750,850,"0",[[0,638,106,"Achieve the target score within the time limit.\nSuccessful chains will be scored.",3,650,0,0,0,0,64,[]]]],"target":{"item":47389,"name":"Myrrhine"},"kind":"chains","revision":1056543},
+  "935": {"identity":["phaenna","BTN","Cosmoliner Conduction Materials",3,5319,600,null,1600,2000,"0",[[0,639,107,"Achieve the target score within the time limit.\nInstances of Gatherer's Boon will be scored.",4,1400,0,0,0,0,64,[]]]],"target":{"item":47389,"name":"Myrrhine"},"kind":"boons","revision":1056544},
+  "942": {"identity":["phaenna","BTN","Glass Ingot Materials",4,5303,600,null,3400,4000,"0",[[0,646,107,"Achieve the target score within the time limit.\nInstances of Gatherer's Boon will be scored.",4,2800,0,0,0,0,65,[]]]],"target":{"item":47390,"name":"Distempered Grass"},"kind":"boons","revision":1025171},
+  "946": {"identity":["phaenna","BTN","Faceted Bluegrass",2,5306,600,null,750,850,"0",[[0,650,106,"Achieve the target score within the time limit.\nSuccessful chains will be scored.",3,650,0,0,0,0,67,[]]]],"target":{"item":47393,"name":"Faceted Bluegrass"},"kind":"chains","revision":1025156},
   "370": {
     "identity": [
       "sinus-ardorum",

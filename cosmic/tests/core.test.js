@@ -175,7 +175,7 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
     const by=validate(gd).byId,m=by.get(887),n=by.get(929);
     eq(G.observedScoreModel(m),{bronze:2050,silver:2350,gold:2850,boon:200,chain:[0,50,100,150,300,500,700,900,1100],wikiRevision:1056518});
     eq(G.observedScoreModel(n).wikiRevision,1056539);
-    eq(gd.missions.filter(x=>G.observedScoreModel(x)).map(x=>x.id).sort((a,b)=>a-b),[370,371,372,377,378,379,386,394,396,415,416,417,422,423,424,430,431,439,441,887,888,905,912,929,930,947,954]);
+    eq(gd.missions.filter(x=>G.observedScoreModel(x)).map(x=>x.id).sort((a,b)=>a-b),[370,371,372,377,378,379,386,394,396,415,416,417,422,423,424,430,431,439,441,887,888,892,893,900,904,905,912,929,930,934,935,942,946,947,954]);
     for(const x of [by.get(361),by.get(453),{...m,id:929},{...m,gold:2800},{...m,objectives:[{...m.objectives[0],raw:{...m.objectives[0].raw,BronzeScore:2049}}]}]){
       eq(G.observedScoreModel(x),null);rejects(()=>G.observedScorePlan(x,0,0));
     }
@@ -271,7 +271,7 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
       rejects(()=>G.observedScorePlan(m,0,0));rejects(()=>G.observedScorePlan(m,''));
       eq(G.observedScoreModel({...m,timeLimitSec:599}),null);
     }
-    eq(G.observedScoreModel(by.get(893)),null);
+    eq(G.observedScoreModel(by.get(385)),null);
   });
   check('distinct collectability tiers and Miner reduction match their own observations',()=>{
     const by=validate(gd).byId;
@@ -1042,6 +1042,19 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
   check('I56 basic land score target, isolation and conditional arithmetic',()=>{
     const M={exports:{}};new Function('module',gatherCode)(M);const A=M.exports,gd=JSON.parse(gatherSource);
     for(const [id,item,name,kind,rev,b,s,gold] of [[370,48644,"Lunar Cobalt Ore","chains",1056257,650,850,1050],[371,48644,"Lunar Cobalt Ore","boons",1056258,1800,2000,2600],[377,48654,"Lunar Yellow Copper Ore","chains",1056264,650,850,1050],[378,48654,"Lunar Yellow Copper Ore","boons",1056265,1800,2000,2600],[386,48649,"Lunar Earth Fragment","boons",1007033,2800,4000,5200],[415,48681,"Coraleaf","chains",1056278,650,850,1050],[416,48681,"Coraleaf","boons",1056279,1800,2000,2600],[422,48693,"Blue Mycophlox Log","chains",1056285,650,850,1050],[423,48705,"Moonglory Log","boons",1056286,1800,2000,2600],[430,48680,"Red Spider Fungus","chains",1007050,1750,2350,2950],[431,48689,"Red Mycophlox Log","boons",1007049,2800,4000,5200]]){
+      const m=gd.missions.find(x=>x.id===id),o=m.objectives[0],v=A.observedScoreModel(m);
+      eq([v.target,v.wikiRevision,v.bronze,v.silver,v.gold,v.predecessor],[{item,name},rev,b,s,gold,null]);
+      eq(gd.enrichment.items[item],name);
+      eq(A.observedScorePlan(m,gold-401,kind==='chains'?4:undefined),{gap:401,boonsOnly:kind==='boons'?3:null,chainPoints:kind==='chains'?300:null,gapAfterChain:kind==='chains'?101:null});
+      for(const bad of [{...m,placeNameId:0},{...m,previousMission:1},{...m,timeLimitSec:599},{...m,objectives:[{...o,raw:{...o.raw,TemporaryAction:1}}]}]){eq(A.observedScoreModel(bad),null);rejects(()=>A.observedScorePlan(bad,0,0));}
+      v.target.name='changed';eq(A.observedScoreModel(m).target.name,name);
+      rejects(()=>A.observedScorePlan(m,0,kind==='chains'?9:0));
+    }
+    eq(A.observedScoreModel(gd.missions.find(x=>x.id===385)),null);
+  });
+  check('I57 Phaenna basic land score target, isolation and conditional arithmetic',()=>{
+    const M={exports:{}};new Function('module',gatherCode)(M);const A=M.exports,gd=JSON.parse(gatherSource);
+    for(const [id,item,name,kind,rev,b,s,gold] of [[892,47358,"Phainosilicate","chains",1056522,650,750,850],[893,47358,"Phainosilicate","boons",1056523,1400,1600,2000],[900,47359,"Silver Vitrilith","boons",1025127,2800,3400,4000],[904,47362,"Pegmatite","chains",1056528,650,750,850],[934,47389,"Myrrhine","chains",1056543,650,750,850],[935,47389,"Myrrhine","boons",1056544,1400,1600,2000],[942,47390,"Distempered Grass","boons",1025171,2800,3400,4000],[946,47393,"Faceted Bluegrass","chains",1025156,650,750,850]]){
       const m=gd.missions.find(x=>x.id===id),o=m.objectives[0],v=A.observedScoreModel(m);
       eq([v.target,v.wikiRevision,v.bronze,v.silver,v.gold,v.predecessor],[{item,name},rev,b,s,gold,null]);
       eq(gd.enrichment.items[item],name);
