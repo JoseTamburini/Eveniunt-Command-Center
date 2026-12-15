@@ -2645,6 +2645,18 @@ function fishSequenceModel(m,fisher){
   if(spots.length!==1||spots[0].placeNameId!==m.placeNameId||JSON.stringify(spots[0].fish)!==JSON.stringify(r.pool.map(p=>p[0]))||r.pool.some(([id,n])=>fisher.names?.[id]!==n))return null;
   return {kind:r.kind,spot:r.spot,pool:r.pool.map(([item,name])=>({item,name})),baits:r.baits.map(b=>({...b})),steps:[...r.steps],sources:[...r.sources],location:r.location?{...r.location}:null,predecessor:m.previousMission,minimumVariety:m.objectives[0].raw.RequiredFishVariety||null,requiredQuantity:r.kind==='quantity'?m.objectives[0].raw.RequiredFishQuantity:null,targets:m.objectives[0].items.map(i=>({item:i.item,name:fisher.names[i.item],quantity:i.quantity})),gold:r.kind==='delivery'?null:m.gold,deadline:r.times?{silverRemaining:r.times[0],goldRemaining:r.times[1],goldElapsed:m.timeLimitSec-r.times[1]}:null,time:m.timeLimitSec};
 }
+// Conditional count-only guidance; disputed fishing pool deliberately excluded.
+function fusingwayModel(m,fisher){
+  if(m?.id!==1003||!Array.isArray(m.objectives))return null;
+  const identity=["phaenna","FSH","EX+: Fusingway Flow Distribution Survey",6,5296,360,1002,450,900,"508",[[0,707,115,"Catch fish as quickly as possible.\nMore time remaining will earn a higher score.",8,0,0,21,0,0,82,[]]]];
+  try{if(JSON.stringify(fishSequenceSignature(m))!==JSON.stringify(identity))return null;}catch{return null;}
+  if(fisher?.source?.commit!==sourceCommit||fisher.source.sheets?.FishingSpot!==fisherSheet||fisher.source.sheets?.Item!==itemSheet)return null;
+  return {quantity:21,time:360,predecessor:1002,bait:"Fused Larva",baitItem:47699};
+}
+function fusingwayProgress(m,fisher,catches,seconds){
+  const model=fusingwayModel(m,fisher);if(!model)throw Error('Invalid Fusingway mission');
+  return {gap:Math.max(0,model.quantity-observedWhole(catches)),seconds:observedWhole(seconds,model.time)};
+}
 function fishSequenceProgress(m,fisher,observed,seconds,delivered=false){
   const v=fishSequenceModel(m,fisher);if(!v||typeof delivered!=='boolean'||(v.kind!=='delivery'&&delivered))throw Error('Invalid mission progress');
   const remaining=observedWhole(seconds,v.time);
@@ -3601,6 +3613,19 @@ function mount(document,g,craft,fisher){
         text(box,'small','Sources accessed 2026-12-15: '+decision.sources.join(' · ')+' · Official Fisher guide: https://na.finalfantasyxiv.com/crafting_gathering_guide/fisher/ · Pinned bait chain: WKSMissionSupplyItem → WKSItemInfo → Item.');
       }
 
+      const conditional=F?fusingwayModel(m,fisher):null;
+      if(conditional){
+        const box=text(details,'div','');box.id='fisher-conditional-fusingway';
+        text(box,'h4','Fusingway Flow: conditional catch-count aid');
+        text(box,'p','After mission #1002, verify Fused Larva (item #47699), the live objective of 21 eligible fish and the 360-second timer. The fishing pool is disputed: source spots #10149 and #10152 share this place, and community reports do not resolve the exact assignment.');
+        text(box,'p','Count eligible catches rather than distinct species or fish size. Consider Double Hook or Triple Hook only on a live-confirmed eligible target when GP and action eligibility permit; ordinary Hook may be enough near the quota. No verified species ranking, yield, bite window or Gold cutoff. Check the actual medal and completion in game.');
+        const field=(label,max)=>{const l=text(box,'label',label),e=document.createElement('input');e.type='number';e.min=0;e.max=max;e.step=1;l.append(e);return e;};
+        const n=field('Fusingway eligible catches confirmed',Number.MAX_SAFE_INTEGER),sec=field('Fusingway seconds remaining',360);
+        const out=text(box,'p','');out.setAttribute('role','status');
+        const calc=()=>{try{const v=fusingwayProgress(m,fisher,n.value,sec.value);out.textContent='Catch gap: '+v.gap+'. Seconds remaining: '+v.seconds+'. '+(v.gap===0?'Quota entered as met; verify live result.':v.seconds===0?'No time remaining.':'No Gold prediction.');}catch{out.textContent='Enter observed whole catches and seconds (0–360).';}};
+        n.addEventListener('input',calc);sec.addEventListener('input',calc);calc();
+        text(box,'small','Pinned mission #1003, objective #707, supply chain 508 / 1106 / 47699; prior source reconciliation retained. Partial count-only aid, not an exact fishing-pool model.');
+      }
       const sequence=F?fishSequenceModel(m,fisher):null;
       if(sequence){
         const box=text(details,'div','');box.id='fisher-sequence-strategy';
@@ -3774,6 +3799,6 @@ function mount(document,g,craft,fisher){
     select.addEventListener('change',show);document.addEventListener('cosmic-profile-change',()=>{displayedMission=null;show();});document.addEventListener('cosmic-gather-stats',refreshSavedStats);refresh();
   }catch(e){status.textContent='Gathering inventory unavailable: '+e.message;select.disabled=true;details.replaceChildren();}
 }
-const api={validate,validateFisher,requiredSpots,scoreLadder,pace,itemPace,relations,filter,mount,objectiveKind,guidance,yieldPlans,observedScoreModel,observedScorePlan,observedCollectModel,observedCollectPlan,observedReductionModel,observedReductionPlan,reductionBatchPlan,missionProgressModel,missionProgressPlan,fishScoreModel,fishQuantityPlan,fishRangePlan,fishVarietyPlan,fishLargestPlan,fishActionModel,fishActionComparison,identicalCastStatus,fishIntuitionModel,fishIntuitionPlan,fishMasterModel,fishMasterPlan,fishMasterStages,landMasterStages,landMasterObservedPlan,fishMasterBaitModel,missionBudget,fishTargetComparison,fishPriority,fishHookDecision,landQuantityDecision,fishSpeedModel,fishMissionDecision,fishLimitedVarietyPlan,fishSequenceModel,fishSequenceProgress,landRouteModel,landRoutePlan,landDeliveryModel,landDeliveryProgress};
+const api={validate,validateFisher,requiredSpots,scoreLadder,pace,itemPace,relations,filter,mount,objectiveKind,guidance,yieldPlans,observedScoreModel,observedScorePlan,observedCollectModel,observedCollectPlan,observedReductionModel,observedReductionPlan,reductionBatchPlan,missionProgressModel,missionProgressPlan,fishScoreModel,fishQuantityPlan,fishRangePlan,fishVarietyPlan,fishLargestPlan,fishActionModel,fishActionComparison,identicalCastStatus,fishIntuitionModel,fishIntuitionPlan,fishMasterModel,fishMasterPlan,fishMasterStages,landMasterStages,landMasterObservedPlan,fishMasterBaitModel,missionBudget,fishTargetComparison,fishPriority,fishHookDecision,landQuantityDecision,fishSpeedModel,fishMissionDecision,fishLimitedVarietyPlan,fishSequenceModel,fishSequenceProgress,fusingwayModel,fusingwayProgress,landRouteModel,landRoutePlan,landDeliveryModel,landDeliveryProgress};
 if(typeof module!=='undefined')module.exports=api;else root.CosmicGathering=api;
 })(globalThis);

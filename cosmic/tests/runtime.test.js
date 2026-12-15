@@ -120,9 +120,14 @@ test('actual offline UI, invalid stats, cancellation and fresh results at 360px'
     await page.click('#start-guide');
     await page.waitForSelector('#guide-condition',{timeout:60000});
     assert.equal(await page.locator('#result .card').count(),0);
+    assert.match(await page.locator('#guide-session').textContent(),/Material Miracle are excluded/);
+    await page.check('#guide-confirm');
+    assert.equal(await page.locator('#guide-action').count(),0);
     await page.selectOption('#guide-condition','0');
+    assert.equal(await page.locator('#guide-confirm').isChecked(),false);
     assert.equal(await page.locator('#guide-action').count(),0);
     await page.check('#guide-confirm');
+    assert.equal((await page.locator('#guide-action option').allTextContents()).some(s=>s.includes('Material Miracle')),false);
     await page.selectOption('#guide-action','Reflect');
     assert.match(await page.locator('#guide-preview').textContent(),/CP cost 6/);
     await page.selectOption('#guide-outcome','failure');
@@ -1071,5 +1076,56 @@ test('Real Web Locks reject a competing page and stale writes on an intercepted 
     await second.waitForFunction(()=>document.getElementById('profile-status').textContent.startsWith('Not saved:'));
     assert.match(await second.locator('#profile-status').textContent(),/changed elsewhere/);
     await second.reload();await second.waitForFunction(()=>document.getElementById('profile-select').selectedOptions[0].textContent==='Winner');
+  }finally{await ctx.close();}
+});
+
+test('Fusingway count-only aid does not assert a fishing pool or Gold cutoff',{timeout:120000},async()=>{
+  const {ctx,page,errors,external}=await open();
+  try{
+    await page.fill('#gather-query','mission #1003');
+    const box=page.locator('#fisher-conditional-fusingway'),out=box.locator('[role=status]');
+    assert.match(await box.textContent(),/Fused Larva.*pool is disputed/);
+    assert.equal(await page.locator('#fisher-sequence-strategy').count(),0);
+    assert.match(await out.textContent(),/Enter observed/);
+    await box.getByLabel('Fusingway eligible catches confirmed',{exact:true}).fill('20');
+    await box.getByLabel('Fusingway seconds remaining',{exact:true}).fill('1');
+    assert.match(await out.textContent(),/Catch gap: 1. Seconds remaining: 1. No Gold prediction/);
+    await box.getByLabel('Fusingway seconds remaining',{exact:true}).fill('361');
+    assert.match(await out.textContent(),/Enter observed/);
+    await box.getByLabel('Fusingway seconds remaining',{exact:true}).fill('0');
+    assert.match(await out.textContent(),/No time remaining/);
+    await box.getByLabel('Fusingway eligible catches confirmed',{exact:true}).fill('21');
+    assert.match(await out.textContent(),/verify live result/);
+    await page.fill('#gather-query','mission #1002');assert.equal(await box.count(),0);
+    await page.fill('#gather-query','mission #1003');assert.equal(await box.getByLabel('Fusingway eligible catches confirmed',{exact:true}).inputValue(),'');
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=360));assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+  }finally{await ctx.close();}
+});
+
+test('Storage write denial, recovery, corrupt save and explicit backup replacement',{timeout:120000},async()=>{
+  const {ctx,page,errors,external}=await open();
+  const status=s=>page.waitForFunction(s=>document.getElementById('profile-status').textContent.includes(s),s);
+  const backupUI=()=>page.getByText('Backup and restore Cosmic data',{exact:true}).click();
+  try{
+    await page.fill('#profile-name','Synthetic original');await page.click('#profile-create');await status('Character created.');
+    await backupUI();await page.click('#profile-export');const backup=await page.inputValue('#profile-transfer');
+    const raw=await page.evaluate(()=>localStorage.getItem(CosmicProfiles.KEY));
+    await page.evaluate(()=>{window.savedSet=Storage.prototype.setItem;Storage.prototype.setItem=function(){throw new DOMException('Injected write denial','QuotaExceededError');};});
+    await page.fill('#profile-name','Refused');await page.click('#profile-rename');await status('Not saved:');
+    assert.equal(await page.locator('#profile-select option:checked').textContent(),'Synthetic original');
+    assert.equal(await page.evaluate(()=>localStorage.getItem(CosmicProfiles.KEY)),raw);
+    await page.evaluate(()=>{Storage.prototype.setItem=window.savedSet;});
+    await page.fill('#profile-name','Recovered');await page.click('#profile-rename');await status('Character label changed.');
+    assert.equal(await page.locator('#profile-select option:checked').textContent(),'Recovered');
+    await page.evaluate(()=>localStorage.setItem(CosmicProfiles.KEY,'{broken'));
+    await page.reload();await status('Local Cosmic storage could not be read');
+    await backupUI();await page.click('#profile-export');assert.equal(await page.inputValue('#profile-transfer'),'');
+    await page.fill('#profile-transfer',backup);
+    page.once('dialog',d=>d.dismiss());await page.click('#profile-import');
+    assert.equal(await page.evaluate(()=>localStorage.getItem(CosmicProfiles.KEY)),'{broken');
+    page.once('dialog',d=>d.accept());await page.click('#profile-import');await status('Cosmic backup imported.');
+    assert.equal(await page.locator('#profile-select option:checked').textContent(),'Synthetic original');
+    await page.reload();await page.waitForFunction(()=>document.getElementById('profile-select').selectedOptions[0].textContent==='Synthetic original');
+    assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
   }finally{await ctx.close();}
 });
