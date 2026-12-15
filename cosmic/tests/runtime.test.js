@@ -925,3 +925,19 @@ test('sequential bait-specific variety stays distinct from Gold score',{timeout:
     assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
   }finally{await ctx.close();}
 });
+
+
+test('Oizys chain and boon objectives recommend distinct actions',{timeout:120000},async()=>{
+  const {ctx,page,errors,external}=await open(360);
+  try{
+    const route=page.locator('#land-advanced-strategy'),status=route.locator('[role=status]');
+    for(const [id,kind,target,gift] of [[1284,'Only successful chains','Indicolite',false],[1313,'Only boon events','Terrestrianemone Disc',true]]){
+      await page.fill('#gather-query','mission #'+id);
+      assert.match(await route.textContent(),new RegExp(kind));assert.match(await route.textContent(),new RegExp(target));
+      assert.equal(await route.getByLabel('Land displayed score',{exact:true}).inputValue(),'');
+      for(const [label,value] of [['Land displayed score','1000'],['Land seconds remaining','300'],['Land live GP','500'],['Land GP reserve','100'],['Land remaining node integrity','1'],['Land gathering chance (%)','90'],['Land boon chance (%)','50'],['Land current chain','4']])await route.getByLabel(label,{exact:true}).fill(value);
+      assert.equal((await status.textContent()).includes('Gift II'),gift);
+    }
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=360));assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+  }finally{await ctx.close();}
+});

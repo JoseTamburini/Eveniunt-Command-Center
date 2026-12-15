@@ -752,7 +752,7 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
 
   check('advanced land routes: source identity and conditional live decisions',()=>{
     const gd=JSON.parse(gatherSource),by=new Map(gd.missions.map(m=>[m.id,m]));
-    const expected=[[1289,42060,0,[50375],7400],[1290,42060,0,[50376],11400],[1291,41307,2,[50375,50378],1750],[1317,42060,0,[50398],7400],[1318,42060,0,[50399],11400],[1319,41307,2,[50398,50401],1750],[1614,42060,0,[52054],10800],[1642,42060,0,[52076],10800]];
+    const expected=[[1284,42060,0,[50427],4800],[1285,42060,0,[50372],6400],[1286,42060,0,[50373],10800],[1289,42060,0,[50375],7400],[1290,42060,0,[50376],11400],[1291,41307,2,[50375,50378],1750],[1312,42060,0,[50395],4800],[1313,42060,0,[50396],6400],[1314,42060,0,[50392],10800],[1317,42060,0,[50398],7400],[1318,42060,0,[50399],11400],[1319,41307,2,[50398,50401],1750],[1614,42060,0,[52054],10800],[1642,42060,0,[52076],10800]];
     for(const [id,action,uses,targets,gold] of expected){
       const m=by.get(id),v=G.landRouteModel(m);
       eq([v.action,v.uses,v.targets.map(t=>t.item),v.gold],[action,uses,targets,gold]);
@@ -766,6 +766,9 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
         eq(p.actions.some(a=>a.name==='Greater Reach'),true);
         eq(G.landRoutePlan(m,{...live,quick:true}).actions.some(a=>a.name==='Greater Reach'),false);
         eq(G.landRoutePlan(m,{...live,boon:0}).actions.some(a=>a.name.includes('Gift')),false);
+        eq(p.actions.some(a=>a.name.includes('Gift')),v.kind!=='chains');
+        if(v.kind==='boons')eq(G.landRoutePlan(m,{...live,chain:0}).actions.some(a=>a.cost===300),true);
+        if(v.kind==='chains')eq(G.landRoutePlan(m,{...live,chain:0}).actions.some(a=>a.cost===300),false);
       }else{
         eq(p.actions.some(a=>a.name.includes('Standard')),false);
         eq(G.landRoutePlan(m,{...live,integrity:2}).actions.some(a=>a.name.includes('Standard')),true);
