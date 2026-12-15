@@ -802,6 +802,23 @@ test('advanced Fisher decisions show exact bait, quantity and scoring without le
       assert.ok((await details.textContent()).indexOf('Fisher mission-specific decisions')<(await details.textContent()).indexOf('Objective 1'));
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=360));
     }
+    for(const [id,needle] of [[454,"Lunar Catfish"],[456,"Hopping Fish"],[457,"Nightscale"],[459,"Lunar Aetherlouse"],[461,"Yellowcheek"],[462,"Blue-peppered Platy"],[465,"Lunar Coelacanth"],[471,"Atopodentatus"],[478,"Lamentorum Garpike"],[479,"Atolla Jellyfish"]]){await page.fill('#gather-query','mission #'+id);assert.ok((await route.textContent()).includes(needle));}
+    await page.fill('#gather-query','mission #457');
+    const planner=page.locator('#fisher-observed-catch-plan');
+    await planner.getByLabel('Current displayed score',{exact:true}).fill('3000');
+    await planner.getByLabel('Remaining bait before next cast').fill('4');
+    await planner.getByLabel('Scenario catch score').fill('1000');
+    assert.match(await planner.textContent(),/Scenario score: 3000/);
+    await page.fill('#gather-query','mission #479');
+    await planner.getByLabel('Current displayed score',{exact:true}).fill('1200');
+    await planner.getByLabel('Remaining bait before next cast').fill('3');
+    await planner.getByLabel('Scenario catch score').fill('1500');
+    assert.match(await planner.textContent(),/Scenario score: 2700/);
+    await planner.getByLabel('Remaining bait before next cast').fill('0');
+    assert.match(await planner.textContent(),/No bait entered as remaining/);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=360));
+    await page.fill('#gather-query','mission #1663');
+    assert.equal(await planner.count(),0);
     await page.click('#gather-clear-filters');
     assert.equal(await page.inputValue('#gather-mission'),'1663');
     assert.match(await route.textContent(),/Topiary Megagar/);
