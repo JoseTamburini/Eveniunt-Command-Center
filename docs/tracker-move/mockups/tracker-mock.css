@@ -196,3 +196,9 @@
   .tr-deco { min-height: 120px; }
   .tr-acts .ol-btn-2 { white-space: normal; text-align: left; }
 }
+
+/* ---- T1i: P3a fallback 1 (band padding 12 to 8 px on a phone) ---- */
+@media (max-width: 700px) { .tr .tr-band { padding: 8px; } }
+
+/* ---- T1i: P3a fallback 2 (band row gaps 8 to 4 px on a phone) ---- */
+@media (max-width: 700px) { .tr .tr-band { row-gap: 4px; } }

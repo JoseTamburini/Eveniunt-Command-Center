@@ -1,0 +1,2391 @@
+{
+ "conflict-1440-default-light": {
+  "width": 1440,
+  "sideways": false,
+  "scrollWidth": 1440,
+  "headerBottom": 92,
+  "bandTop": 16,
+  "bandHeight": 191,
+  "firstRowFromHeader": 373,
+  "rowsInView": 12,
+  "rowMax": 44,
+  "openedHeights": [],
+  "a2Max": 2,
+  "a6Count": 1,
+  "a6Failures": [
+   "Lists 31x39"
+  ],
+  "strip": {
+   "height": 40,
+   "cells": 2,
+   "cellMinHeight": 40,
+   "cellWidths": [
+    150,
+    148
+   ],
+   "allInsideBand": true,
+   "scrollsInside": false,
+   "pctClipped": 0,
+   "pcts": [
+    "80%",
+    "45%"
+   ],
+   "matchesColumnHeads": true
+  },
+  "hugeText": "80%",
+  "pressedPct": "80%",
+  "tickWidths": [
+   40,
+   40
+  ],
+  "sheet": {
+   "primaries": 1,
+   "mainAction": "73x40",
+   "sheetWidth": 640,
+   "hasClose": true
+  },
+  "e1": null,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "errors": [],
+  "outside": []
+ },
+ "conflict-360-azure-dragoon-dark": {
+  "width": 360,
+  "sideways": false,
+  "scrollWidth": 360,
+  "headerBottom": 163,
+  "bandTop": 0,
+  "bandHeight": 194,
+  "firstRowFromHeader": 334,
+  "rowsInView": 4,
+  "rowMax": 59,
+  "openedHeights": [],
+  "a2Max": 2,
+  "a6Count": 0,
+  "a6Failures": [],
+  "strip": {
+   "height": 44,
+   "cells": 2,
+   "cellMinHeight": 40,
+   "cellWidths": [
+    160,
+    160
+   ],
+   "allInsideBand": true,
+   "scrollsInside": false,
+   "pctClipped": 0,
+   "pcts": [
+    "80%",
+    "45%"
+   ],
+   "matchesColumnHeads": true
+  },
+  "hugeText": "80%",
+  "pressedPct": "80%",
+  "tickWidths": [
+   40
+  ],
+  "sheet": {
+   "primaries": 1,
+   "mainAction": "336x48",
+   "sheetWidth": 360,
+   "hasClose": true
+  },
+  "e1": null,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 1,
+    "first": [
+     "first row starts 334 px under the header (limit 273)"
+    ]
+   }
+  },
+  "errors": [],
+  "outside": []
+ },
+ "empty-1440-default-light": {
+  "width": 1440,
+  "sideways": false,
+  "scrollWidth": 1440,
+  "headerBottom": 92,
+  "bandTop": null,
+  "bandHeight": null,
+  "firstRowFromHeader": null,
+  "rowsInView": 0,
+  "rowMax": null,
+  "openedHeights": [],
+  "a2Max": 0,
+  "a6Count": 1,
+  "a6Failures": [
+   "Lists 31x39"
+  ],
+  "strip": null,
+  "hugeText": null,
+  "pressedPct": null,
+  "tickWidths": [],
+  "sheet": null,
+  "e1": {
+   "headline": true,
+   "steps": 3,
+   "primaries": 1,
+   "decoHidden": true,
+   "decoHasDigit": false
+  },
+  "meter": {
+   "C6": {
+    "violations": 1,
+    "first": [
+     "no .ol-chap on the page"
+    ]
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 1,
+    "first": [
+     "no .ol-slab"
+    ]
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "errors": [],
+  "outside": []
+ },
+ "empty-360-azure-dragoon-dark": {
+  "width": 360,
+  "sideways": false,
+  "scrollWidth": 360,
+  "headerBottom": 163,
+  "bandTop": null,
+  "bandHeight": null,
+  "firstRowFromHeader": null,
+  "rowsInView": 0,
+  "rowMax": null,
+  "openedHeights": [],
+  "a2Max": 0,
+  "a6Count": 0,
+  "a6Failures": [],
+  "strip": null,
+  "hugeText": null,
+  "pressedPct": null,
+  "tickWidths": [],
+  "sheet": null,
+  "e1": {
+   "headline": true,
+   "steps": 3,
+   "primaries": 1,
+   "decoHidden": true,
+   "decoHasDigit": false
+  },
+  "meter": {
+   "C6": {
+    "violations": 1,
+    "first": [
+     "no .ol-chap on the page"
+    ]
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 1,
+    "first": [
+     "no .ol-slab"
+    ]
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "errors": [],
+  "outside": []
+ },
+ "levels-1440-default-light": {
+  "width": 1440,
+  "sideways": false,
+  "scrollWidth": 1440,
+  "headerBottom": 92,
+  "bandTop": 16,
+  "bandHeight": 191,
+  "firstRowFromHeader": 317,
+  "rowsInView": 4,
+  "rowMax": 44,
+  "openedHeights": [],
+  "a2Max": 2,
+  "a6Count": 1,
+  "a6Failures": [
+   "Lists 31x39"
+  ],
+  "strip": {
+   "height": 40,
+   "cells": 2,
+   "cellMinHeight": 40,
+   "cellWidths": [
+    150,
+    148
+   ],
+   "allInsideBand": true,
+   "scrollsInside": false,
+   "pctClipped": 0,
+   "pcts": [
+    "43%",
+    "36%"
+   ],
+   "matchesColumnHeads": true
+  },
+  "hugeText": "43%",
+  "pressedPct": "43%",
+  "tickWidths": [],
+  "sheet": null,
+  "e1": null,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "errors": [],
+  "outside": []
+ },
+ "levels-360-azure-dragoon-dark": {
+  "width": 360,
+  "sideways": false,
+  "scrollWidth": 360,
+  "headerBottom": 163,
+  "bandTop": 0,
+  "bandHeight": 182,
+  "firstRowFromHeader": 270,
+  "rowsInView": 4,
+  "rowMax": 71,
+  "openedHeights": [],
+  "a2Max": 1,
+  "a6Count": 0,
+  "a6Failures": [],
+  "strip": {
+   "height": 44,
+   "cells": 2,
+   "cellMinHeight": 40,
+   "cellWidths": [
+    160,
+    160
+   ],
+   "allInsideBand": true,
+   "scrollsInside": false,
+   "pctClipped": 0,
+   "pcts": [
+    "43%",
+    "36%"
+   ],
+   "matchesColumnHeads": true
+  },
+  "hugeText": "43%",
+  "pressedPct": "43%",
+  "tickWidths": [],
+  "sheet": null,
+  "e1": null,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "errors": [],
+  "outside": []
+ },
+ "options-1440-default-light": {
+  "width": 1440,
+  "sideways": false,
+  "scrollWidth": 1440,
+  "headerBottom": 92,
+  "bandTop": 16,
+  "bandHeight": 191,
+  "firstRowFromHeader": 373,
+  "rowsInView": 12,
+  "rowMax": 44,
+  "openedHeights": [],
+  "a2Max": 2,
+  "a6Count": 1,
+  "a6Failures": [
+   "Lists 31x39"
+  ],
+  "strip": {
+   "height": 40,
+   "cells": 2,
+   "cellMinHeight": 40,
+   "cellWidths": [
+    150,
+    148
+   ],
+   "allInsideBand": true,
+   "scrollsInside": false,
+   "pctClipped": 0,
+   "pcts": [
+    "80%",
+    "45%"
+   ],
+   "matchesColumnHeads": true
+  },
+  "hugeText": "80%",
+  "pressedPct": "80%",
+  "tickWidths": [
+   40,
+   40
+  ],
+  "sheet": null,
+  "e1": null,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "errors": [],
+  "outside": []
+ },
+ "options-360-azure-dragoon-dark": {
+  "width": 360,
+  "sideways": false,
+  "scrollWidth": 360,
+  "headerBottom": 163,
+  "bandTop": 0,
+  "bandHeight": 194,
+  "firstRowFromHeader": 334,
+  "rowsInView": 4,
+  "rowMax": 59,
+  "openedHeights": [],
+  "a2Max": 2,
+  "a6Count": 0,
+  "a6Failures": [],
+  "strip": {
+   "height": 44,
+   "cells": 2,
+   "cellMinHeight": 40,
+   "cellWidths": [
+    160,
+    160
+   ],
+   "allInsideBand": true,
+   "scrollsInside": false,
+   "pctClipped": 0,
+   "pcts": [
+    "80%",
+    "45%"
+   ],
+   "matchesColumnHeads": true
+  },
+  "hugeText": "80%",
+  "pressedPct": "80%",
+  "tickWidths": [
+   40
+  ],
+  "sheet": null,
+  "e1": null,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 1,
+    "first": [
+     "first row starts 334 px under the header (limit 273)"
+    ]
+   }
+  },
+  "errors": [],
+  "outside": []
+ },
+ "overview-1024-default-light": {
+  "width": 1024,
+  "sideways": false,
+  "scrollWidth": 1024,
+  "headerBottom": 192,
+  "bandTop": 16,
+  "bandHeight": 191,
+  "firstRowFromHeader": 317,
+  "rowsInView": 6,
+  "rowMax": 44,
+  "openedHeights": [],
+  "a2Max": 1,
+  "a6Count": 1,
+  "a6Failures": [
+   "Lists 31x39"
+  ],
+  "strip": {
+   "height": 40,
+   "cells": 2,
+   "cellMinHeight": 40,
+   "cellWidths": [
+    150,
+    148
+   ],
+   "allInsideBand": true,
+   "scrollsInside": false,
+   "pctClipped": 0,
+   "pcts": [
+    "80%",
+    "45%"
+   ],
+   "matchesColumnHeads": true
+  },
+  "hugeText": "80%",
+  "pressedPct": "80%",
+  "tickWidths": [],
+  "sheet": null,
+  "e1": null,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "errors": [],
+  "outside": []
+ },
+ "overview-1440-default-light": {
+  "width": 1440,
+  "sideways": false,
+  "scrollWidth": 1440,
+  "headerBottom": 92,
+  "bandTop": 16,
+  "bandHeight": 191,
+  "firstRowFromHeader": 317,
+  "rowsInView": 10,
+  "rowMax": 44,
+  "openedHeights": [],
+  "a2Max": 1,
+  "a6Count": 1,
+  "a6Failures": [
+   "Lists 31x39"
+  ],
+  "strip": {
+   "height": 40,
+   "cells": 2,
+   "cellMinHeight": 40,
+   "cellWidths": [
+    150,
+    148
+   ],
+   "allInsideBand": true,
+   "scrollsInside": false,
+   "pctClipped": 0,
+   "pcts": [
+    "80%",
+    "45%"
+   ],
+   "matchesColumnHeads": true
+  },
+  "hugeText": "80%",
+  "pressedPct": "80%",
+  "tickWidths": [],
+  "sheet": null,
+  "e1": null,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "errors": [],
+  "outside": []
+ },
+ "overview-360-azure-dragoon-dark": {
+  "width": 360,
+  "sideways": false,
+  "scrollWidth": 360,
+  "headerBottom": 163,
+  "bandTop": 0,
+  "bandHeight": 181,
+  "firstRowFromHeader": 227,
+  "rowsInView": 7,
+  "rowMax": 48,
+  "openedHeights": [],
+  "a2Max": 1,
+  "a6Count": 0,
+  "a6Failures": [],
+  "strip": {
+   "height": 44,
+   "cells": 2,
+   "cellMinHeight": 40,
+   "cellWidths": [
+    160,
+    160
+   ],
+   "allInsideBand": true,
+   "scrollsInside": false,
+   "pctClipped": 0,
+   "pcts": [
+    "80%",
+    "45%"
+   ],
+   "matchesColumnHeads": true
+  },
+  "hugeText": "80%",
+  "pressedPct": "80%",
+  "tickWidths": [],
+  "sheet": null,
+  "e1": null,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "errors": [],
+  "outside": []
+ },
+ "phone-index-1024-default-light": {
+  "width": 1024,
+  "sideways": false,
+  "scrollWidth": 1024,
+  "headerBottom": 192,
+  "bandTop": 16,
+  "bandHeight": 201,
+  "firstRowFromHeader": 383,
+  "rowsInView": 5,
+  "rowMax": 44,
+  "openedHeights": [],
+  "a2Max": 2,
+  "a6Count": 1,
+  "a6Failures": [
+   "Lists 31x39"
+  ],
+  "strip": {
+   "height": 40,
+   "cells": 2,
+   "cellMinHeight": 40,
+   "cellWidths": [
+    150,
+    148
+   ],
+   "allInsideBand": true,
+   "scrollsInside": false,
+   "pctClipped": 0,
+   "pcts": [
+    "80%",
+    "45%"
+   ],
+   "matchesColumnHeads": true
+  },
+  "hugeText": "80%",
+  "pressedPct": "80%",
+  "tickWidths": [
+   36,
+   36
+  ],
+  "sheet": {
+   "primaries": 0,
+   "mainAction": null,
+   "sheetWidth": 640,
+   "hasClose": true
+  },
+  "e1": null,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "errors": [],
+  "outside": []
+ },
+ "phone-index-1440-default-light": {
+  "width": 1440,
+  "sideways": false,
+  "scrollWidth": 1440,
+  "headerBottom": 92,
+  "bandTop": 16,
+  "bandHeight": 191,
+  "firstRowFromHeader": 373,
+  "rowsInView": 12,
+  "rowMax": 44,
+  "openedHeights": [],
+  "a2Max": 2,
+  "a6Count": 1,
+  "a6Failures": [
+   "Lists 31x39"
+  ],
+  "strip": {
+   "height": 40,
+   "cells": 2,
+   "cellMinHeight": 40,
+   "cellWidths": [
+    150,
+    148
+   ],
+   "allInsideBand": true,
+   "scrollsInside": false,
+   "pctClipped": 0,
+   "pcts": [
+    "80%",
+    "45%"
+   ],
+   "matchesColumnHeads": true
+  },
+  "hugeText": "80%",
+  "pressedPct": "80%",
+  "tickWidths": [
+   40,
+   40
+  ],
+  "sheet": {
+   "primaries": 0,
+   "mainAction": null,
+   "sheetWidth": 640,
+   "hasClose": true
+  },
+  "e1": null,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "errors": [],
+  "outside": []
+ },
+ "phone-index-360-azure-dragoon-dark": {
+  "width": 360,
+  "sideways": false,
+  "scrollWidth": 360,
+  "headerBottom": 163,
+  "bandTop": 0,
+  "bandHeight": 194,
+  "firstRowFromHeader": 334,
+  "rowsInView": 4,
+  "rowMax": 59,
+  "openedHeights": [],
+  "a2Max": 2,
+  "a6Count": 0,
+  "a6Failures": [],
+  "strip": {
+   "height": 44,
+   "cells": 2,
+   "cellMinHeight": 40,
+   "cellWidths": [
+    160,
+    160
+   ],
+   "allInsideBand": true,
+   "scrollsInside": false,
+   "pctClipped": 0,
+   "pcts": [
+    "80%",
+    "45%"
+   ],
+   "matchesColumnHeads": true
+  },
+  "hugeText": "80%",
+  "pressedPct": "80%",
+  "tickWidths": [
+   40
+  ],
+  "sheet": {
+   "primaries": 0,
+   "mainAction": null,
+   "sheetWidth": 360,
+   "hasClose": true
+  },
+  "e1": null,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 1,
+    "first": [
+     "first row starts 334 px under the header (limit 273)"
+    ]
+   }
+  },
+  "errors": [],
+  "outside": []
+ },
+ "search-1440-default-light": {
+  "width": 1440,
+  "sideways": false,
+  "scrollWidth": 1440,
+  "headerBottom": 92,
+  "bandTop": 16,
+  "bandHeight": 191,
+  "firstRowFromHeader": 317,
+  "rowsInView": 11,
+  "rowMax": 44,
+  "openedHeights": [],
+  "a2Max": 2,
+  "a6Count": 1,
+  "a6Failures": [
+   "Lists 31x39"
+  ],
+  "strip": {
+   "height": 40,
+   "cells": 2,
+   "cellMinHeight": 40,
+   "cellWidths": [
+    150,
+    148
+   ],
+   "allInsideBand": true,
+   "scrollsInside": false,
+   "pctClipped": 0,
+   "pcts": [
+    "73%",
+    "50%"
+   ],
+   "matchesColumnHeads": false
+  },
+  "hugeText": "84",
+  "pressedPct": "73%",
+  "tickWidths": [
+   40,
+   40
+  ],
+  "sheet": null,
+  "e1": null,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "errors": [],
+  "outside": []
+ },
+ "search-360-azure-dragoon-dark": {
+  "width": 360,
+  "sideways": false,
+  "scrollWidth": 360,
+  "headerBottom": 163,
+  "bandTop": 0,
+  "bandHeight": 169,
+  "firstRowFromHeader": 257,
+  "rowsInView": 6,
+  "rowMax": 59,
+  "openedHeights": [],
+  "a2Max": 2,
+  "a6Count": 0,
+  "a6Failures": [],
+  "strip": {
+   "height": 44,
+   "cells": 2,
+   "cellMinHeight": 40,
+   "cellWidths": [
+    160,
+    160
+   ],
+   "allInsideBand": true,
+   "scrollsInside": false,
+   "pctClipped": 0,
+   "pcts": [
+    "73%",
+    "50%"
+   ],
+   "matchesColumnHeads": false
+  },
+  "hugeText": "84",
+  "pressedPct": "73%",
+  "tickWidths": [
+   40
+  ],
+  "sheet": null,
+  "e1": null,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "errors": [],
+  "outside": []
+ },
+ "section-1024-default-light": {
+  "width": 1024,
+  "sideways": false,
+  "scrollWidth": 1024,
+  "headerBottom": 192,
+  "bandTop": 16,
+  "bandHeight": 201,
+  "firstRowFromHeader": 383,
+  "rowsInView": 5,
+  "rowMax": 44,
+  "openedHeights": [],
+  "a2Max": 2,
+  "a6Count": 1,
+  "a6Failures": [
+   "Lists 31x39"
+  ],
+  "strip": {
+   "height": 40,
+   "cells": 2,
+   "cellMinHeight": 40,
+   "cellWidths": [
+    150,
+    148
+   ],
+   "allInsideBand": true,
+   "scrollsInside": false,
+   "pctClipped": 0,
+   "pcts": [
+    "80%",
+    "45%"
+   ],
+   "matchesColumnHeads": true
+  },
+  "hugeText": "80%",
+  "pressedPct": "80%",
+  "tickWidths": [
+   36,
+   36
+  ],
+  "sheet": null,
+  "e1": null,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "errors": [],
+  "outside": []
+ },
+ "section-1440-default-light": {
+  "width": 1440,
+  "sideways": false,
+  "scrollWidth": 1440,
+  "headerBottom": 92,
+  "bandTop": 16,
+  "bandHeight": 191,
+  "firstRowFromHeader": 373,
+  "rowsInView": 12,
+  "rowMax": 44,
+  "openedHeights": [],
+  "a2Max": 2,
+  "a6Count": 1,
+  "a6Failures": [
+   "Lists 31x39"
+  ],
+  "strip": {
+   "height": 40,
+   "cells": 2,
+   "cellMinHeight": 40,
+   "cellWidths": [
+    150,
+    148
+   ],
+   "allInsideBand": true,
+   "scrollsInside": false,
+   "pctClipped": 0,
+   "pcts": [
+    "80%",
+    "45%"
+   ],
+   "matchesColumnHeads": true
+  },
+  "hugeText": "80%",
+  "pressedPct": "80%",
+  "tickWidths": [
+   40,
+   40
+  ],
+  "sheet": null,
+  "e1": null,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "errors": [],
+  "outside": []
+ },
+ "section-360-azure-dragoon-dark": {
+  "width": 360,
+  "sideways": false,
+  "scrollWidth": 360,
+  "headerBottom": 163,
+  "bandTop": 0,
+  "bandHeight": 194,
+  "firstRowFromHeader": 334,
+  "rowsInView": 4,
+  "rowMax": 59,
+  "openedHeights": [],
+  "a2Max": 2,
+  "a6Count": 0,
+  "a6Failures": [],
+  "strip": {
+   "height": 44,
+   "cells": 2,
+   "cellMinHeight": 40,
+   "cellWidths": [
+    160,
+    160
+   ],
+   "allInsideBand": true,
+   "scrollsInside": false,
+   "pctClipped": 0,
+   "pcts": [
+    "80%",
+    "45%"
+   ],
+   "matchesColumnHeads": true
+  },
+  "hugeText": "80%",
+  "pressedPct": "80%",
+  "tickWidths": [
+   40
+  ],
+  "sheet": null,
+  "e1": null,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 1,
+    "first": [
+     "first row starts 334 px under the header (limit 273)"
+    ]
+   }
+  },
+  "errors": [],
+  "outside": []
+ },
+ "section-8-1440-default-light": {
+  "width": 1440,
+  "sideways": false,
+  "scrollWidth": 1440,
+  "headerBottom": 92,
+  "bandTop": 16,
+  "bandHeight": 191,
+  "firstRowFromHeader": 373,
+  "rowsInView": 12,
+  "rowMax": 44,
+  "openedHeights": [],
+  "a2Max": 2,
+  "a6Count": 1,
+  "a6Failures": [
+   "Lists 31x39"
+  ],
+  "strip": {
+   "height": 40,
+   "cells": 8,
+   "cellMinHeight": 40,
+   "cellWidths": [
+    150,
+    148,
+    147,
+    128,
+    137,
+    124,
+    167,
+    147
+   ],
+   "allInsideBand": false,
+   "scrollsInside": true,
+   "pctClipped": 0,
+   "pcts": [
+    "80%",
+    "45%",
+    "70%",
+    "30%",
+    "95%",
+    "9%",
+    "60%",
+    "49%"
+   ],
+   "matchesColumnHeads": true
+  },
+  "hugeText": "80%",
+  "pressedPct": "80%",
+  "tickWidths": [
+   40,
+   40,
+   40,
+   40,
+   40,
+   40,
+   40,
+   40
+  ],
+  "sheet": null,
+  "e1": null,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "errors": [],
+  "outside": []
+ },
+ "section-8-360-azure-dragoon-dark": {
+  "width": 360,
+  "sideways": false,
+  "scrollWidth": 360,
+  "headerBottom": 163,
+  "bandTop": 0,
+  "bandHeight": 194,
+  "firstRowFromHeader": 334,
+  "rowsInView": 4,
+  "rowMax": 59,
+  "openedHeights": [],
+  "a2Max": 2,
+  "a6Count": 0,
+  "a6Failures": [],
+  "strip": {
+   "height": 44,
+   "cells": 8,
+   "cellMinHeight": 40,
+   "cellWidths": [
+    40,
+    40,
+    40,
+    40,
+    40,
+    40,
+    40,
+    40
+   ],
+   "allInsideBand": true,
+   "scrollsInside": false,
+   "pctClipped": 0,
+   "pcts": [
+    "80%",
+    "45%",
+    "70%",
+    "30%",
+    "95%",
+    "9%",
+    "60%",
+    "49%"
+   ],
+   "matchesColumnHeads": true
+  },
+  "hugeText": "80%",
+  "pressedPct": "80%",
+  "tickWidths": [
+   40
+  ],
+  "sheet": null,
+  "e1": null,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 1,
+    "first": [
+     "first row starts 334 px under the header (limit 273)"
+    ]
+   }
+  },
+  "errors": [],
+  "outside": []
+ },
+ "section-8-mid-1024-default-light": {
+  "width": 1024,
+  "sideways": false,
+  "scrollWidth": 1024,
+  "headerBottom": 192,
+  "bandTop": 16,
+  "bandHeight": 201,
+  "firstRowFromHeader": 398,
+  "rowsInView": 4,
+  "rowMax": 44,
+  "openedHeights": [],
+  "a2Max": 2,
+  "a6Count": 1,
+  "a6Failures": [
+   "Lists 31x39"
+  ],
+  "strip": {
+   "height": 40,
+   "cells": 8,
+   "cellMinHeight": 40,
+   "cellWidths": [
+    150,
+    148,
+    147,
+    128,
+    137,
+    124,
+    167,
+    147
+   ],
+   "allInsideBand": false,
+   "scrollsInside": true,
+   "pctClipped": 0,
+   "pcts": [
+    "80%",
+    "45%",
+    "70%",
+    "30%",
+    "95%",
+    "9%",
+    "60%",
+    "49%"
+   ],
+   "matchesColumnHeads": true
+  },
+  "hugeText": "80%",
+  "pressedPct": "80%",
+  "tickWidths": [
+   36,
+   36,
+   36,
+   36,
+   36,
+   36,
+   36,
+   36
+  ],
+  "sheet": null,
+  "e1": null,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "errors": [],
+  "outside": []
+ },
+ "section-8-mid-720-default-light": {
+  "width": 720,
+  "sideways": false,
+  "scrollWidth": 720,
+  "headerBottom": 192,
+  "bandTop": 16,
+  "bandHeight": 205,
+  "firstRowFromHeader": 486,
+  "rowsInView": 4,
+  "rowMax": 76,
+  "openedHeights": [],
+  "a2Max": 2,
+  "a6Count": 1,
+  "a6Failures": [
+   "Lists 31x39"
+  ],
+  "strip": {
+   "height": 40,
+   "cells": 8,
+   "cellMinHeight": 40,
+   "cellWidths": [
+    150,
+    148,
+    147,
+    128,
+    137,
+    124,
+    167,
+    147
+   ],
+   "allInsideBand": false,
+   "scrollsInside": true,
+   "pctClipped": 0,
+   "pcts": [
+    "80%",
+    "45%",
+    "70%",
+    "30%",
+    "95%",
+    "9%",
+    "60%",
+    "49%"
+   ],
+   "matchesColumnHeads": true
+  },
+  "hugeText": "80%",
+  "pressedPct": "80%",
+  "tickWidths": [
+   36,
+   36,
+   36,
+   36,
+   36,
+   36,
+   36,
+   36
+  ],
+  "sheet": null,
+  "e1": null,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "errors": [],
+  "outside": []
+ },
+ "section-8-phone-360-azure-dragoon-dark": {
+  "width": 360,
+  "sideways": false,
+  "scrollWidth": 360,
+  "headerBottom": 163,
+  "bandTop": 0,
+  "bandHeight": 194,
+  "firstRowFromHeader": 334,
+  "rowsInView": 4,
+  "rowMax": 59,
+  "openedHeights": [],
+  "a2Max": 2,
+  "a6Count": 0,
+  "a6Failures": [],
+  "strip": {
+   "height": 44,
+   "cells": 8,
+   "cellMinHeight": 40,
+   "cellWidths": [
+    40,
+    40,
+    40,
+    40,
+    40,
+    40,
+    40,
+    40
+   ],
+   "allInsideBand": true,
+   "scrollsInside": false,
+   "pctClipped": 0,
+   "pcts": [
+    "80%",
+    "45%",
+    "70%",
+    "30%",
+    "95%",
+    "9%",
+    "60%",
+    "49%"
+   ],
+   "matchesColumnHeads": true
+  },
+  "hugeText": "70%",
+  "pressedPct": "70%",
+  "tickWidths": [
+   40
+  ],
+  "sheet": null,
+  "e1": null,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 1,
+    "first": [
+     "first row starts 334 px under the header (limit 273)"
+    ]
+   }
+  },
+  "errors": [],
+  "outside": []
+ },
+ "section-8-phone-390-azure-dragoon-dark": {
+  "width": 390,
+  "sideways": false,
+  "scrollWidth": 390,
+  "headerBottom": 163,
+  "bandTop": 0,
+  "bandHeight": 169,
+  "firstRowFromHeader": 309,
+  "rowsInView": 6,
+  "rowMax": 48,
+  "openedHeights": [],
+  "a2Max": 2,
+  "a6Count": 0,
+  "a6Failures": [],
+  "strip": {
+   "height": 44,
+   "cells": 8,
+   "cellMinHeight": 40,
+   "cellWidths": [
+    44,
+    44,
+    44,
+    44,
+    44,
+    44,
+    44,
+    44
+   ],
+   "allInsideBand": true,
+   "scrollsInside": false,
+   "pctClipped": 0,
+   "pcts": [
+    "80%",
+    "45%",
+    "70%",
+    "30%",
+    "95%",
+    "9%",
+    "60%",
+    "49%"
+   ],
+   "matchesColumnHeads": true
+  },
+  "hugeText": "70%",
+  "pressedPct": "70%",
+  "tickWidths": [
+   40
+  ],
+  "sheet": null,
+  "e1": null,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 1,
+    "first": [
+     "first row starts 309 px under the header (limit 273)"
+    ]
+   }
+  },
+  "errors": [],
+  "outside": []
+ },
+ "section-open-1440-default-light": {
+  "width": 1440,
+  "sideways": false,
+  "scrollWidth": 1440,
+  "headerBottom": 92,
+  "bandTop": 16,
+  "bandHeight": 191,
+  "firstRowFromHeader": 373,
+  "rowsInView": 5,
+  "rowMax": 44,
+  "openedHeights": [
+   342
+  ],
+  "a2Max": 2,
+  "a6Count": 1,
+  "a6Failures": [
+   "Lists 31x39"
+  ],
+  "strip": {
+   "height": 40,
+   "cells": 2,
+   "cellMinHeight": 40,
+   "cellWidths": [
+    150,
+    148
+   ],
+   "allInsideBand": true,
+   "scrollsInside": false,
+   "pctClipped": 0,
+   "pcts": [
+    "80%",
+    "45%"
+   ],
+   "matchesColumnHeads": true
+  },
+  "hugeText": "80%",
+  "pressedPct": "80%",
+  "tickWidths": [
+   40,
+   40
+  ],
+  "sheet": null,
+  "e1": null,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "errors": [],
+  "outside": []
+ },
+ "section-open-360-azure-dragoon-dark": {
+  "width": 360,
+  "sideways": false,
+  "scrollWidth": 360,
+  "headerBottom": 163,
+  "bandTop": 0,
+  "bandHeight": 194,
+  "firstRowFromHeader": 334,
+  "rowsInView": 0,
+  "rowMax": 59,
+  "openedHeights": [
+   348
+  ],
+  "a2Max": 2,
+  "a6Count": 0,
+  "a6Failures": [],
+  "strip": {
+   "height": 44,
+   "cells": 2,
+   "cellMinHeight": 40,
+   "cellWidths": [
+    160,
+    160
+   ],
+   "allInsideBand": true,
+   "scrollsInside": false,
+   "pctClipped": 0,
+   "pcts": [
+    "80%",
+    "45%"
+   ],
+   "matchesColumnHeads": true
+  },
+  "hugeText": "80%",
+  "pressedPct": "80%",
+  "tickWidths": [
+   40
+  ],
+  "sheet": null,
+  "e1": null,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 2,
+    "first": [
+     "first row starts 334 px under the header (limit 273)",
+     "only 0 rows wholly in view"
+    ]
+   }
+  },
+  "errors": [],
+  "outside": []
+ },
+ "settings-1440-default-light": {
+  "width": 1440,
+  "sideways": false,
+  "scrollWidth": 1440,
+  "headerBottom": 92,
+  "bandTop": 16,
+  "bandHeight": 191,
+  "firstRowFromHeader": 373,
+  "rowsInView": 12,
+  "rowMax": 44,
+  "openedHeights": [],
+  "a2Max": 2,
+  "a6Count": 1,
+  "a6Failures": [
+   "Lists 31x39"
+  ],
+  "strip": {
+   "height": 40,
+   "cells": 2,
+   "cellMinHeight": 40,
+   "cellWidths": [
+    150,
+    148
+   ],
+   "allInsideBand": true,
+   "scrollsInside": false,
+   "pctClipped": 0,
+   "pcts": [
+    "80%",
+    "45%"
+   ],
+   "matchesColumnHeads": true
+  },
+  "hugeText": "80%",
+  "pressedPct": "80%",
+  "tickWidths": [
+   40,
+   40
+  ],
+  "sheet": {
+   "primaries": 1,
+   "mainAction": "68x40",
+   "sheetWidth": 640,
+   "hasClose": true
+  },
+  "e1": null,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "errors": [],
+  "outside": []
+ },
+ "settings-360-azure-dragoon-dark": {
+  "width": 360,
+  "sideways": false,
+  "scrollWidth": 360,
+  "headerBottom": 163,
+  "bandTop": 0,
+  "bandHeight": 194,
+  "firstRowFromHeader": 334,
+  "rowsInView": 4,
+  "rowMax": 59,
+  "openedHeights": [],
+  "a2Max": 2,
+  "a6Count": 0,
+  "a6Failures": [],
+  "strip": {
+   "height": 44,
+   "cells": 2,
+   "cellMinHeight": 40,
+   "cellWidths": [
+    160,
+    160
+   ],
+   "allInsideBand": true,
+   "scrollsInside": false,
+   "pctClipped": 0,
+   "pcts": [
+    "80%",
+    "45%"
+   ],
+   "matchesColumnHeads": true
+  },
+  "hugeText": "80%",
+  "pressedPct": "80%",
+  "tickWidths": [
+   40
+  ],
+  "sheet": {
+   "primaries": 1,
+   "mainAction": "336x48",
+   "sheetWidth": 360,
+   "hasClose": true
+  },
+  "e1": null,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 1,
+    "first": [
+     "first row starts 334 px under the header (limit 273)"
+    ]
+   }
+  },
+  "errors": [],
+  "outside": []
+ },
+ "settings-file-1440-default-light": {
+  "width": 1440,
+  "sideways": false,
+  "scrollWidth": 1440,
+  "headerBottom": 92,
+  "bandTop": 16,
+  "bandHeight": 191,
+  "firstRowFromHeader": 373,
+  "rowsInView": 12,
+  "rowMax": 44,
+  "openedHeights": [],
+  "a2Max": 2,
+  "a6Count": 2,
+  "a6Failures": [
+   "Lists 31x39",
+   "Copy 32x36"
+  ],
+  "strip": {
+   "height": 40,
+   "cells": 2,
+   "cellMinHeight": 40,
+   "cellWidths": [
+    150,
+    148
+   ],
+   "allInsideBand": true,
+   "scrollsInside": false,
+   "pctClipped": 0,
+   "pcts": [
+    "80%",
+    "45%"
+   ],
+   "matchesColumnHeads": true
+  },
+  "hugeText": "80%",
+  "pressedPct": "80%",
+  "tickWidths": [
+   40,
+   40
+  ],
+  "sheet": {
+   "primaries": 1,
+   "mainAction": "68x40",
+   "sheetWidth": 640,
+   "hasClose": true
+  },
+  "e1": null,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "errors": [],
+  "outside": []
+ },
+ "settings-file-360-azure-dragoon-dark": {
+  "width": 360,
+  "sideways": false,
+  "scrollWidth": 360,
+  "headerBottom": 163,
+  "bandTop": 0,
+  "bandHeight": 194,
+  "firstRowFromHeader": 334,
+  "rowsInView": 4,
+  "rowMax": 59,
+  "openedHeights": [],
+  "a2Max": 2,
+  "a6Count": 0,
+  "a6Failures": [],
+  "strip": {
+   "height": 44,
+   "cells": 2,
+   "cellMinHeight": 40,
+   "cellWidths": [
+    160,
+    160
+   ],
+   "allInsideBand": true,
+   "scrollsInside": false,
+   "pctClipped": 0,
+   "pcts": [
+    "80%",
+    "45%"
+   ],
+   "matchesColumnHeads": true
+  },
+  "hugeText": "80%",
+  "pressedPct": "80%",
+  "tickWidths": [
+   40
+  ],
+  "sheet": {
+   "primaries": 1,
+   "mainAction": "336x48",
+   "sheetWidth": 360,
+   "hasClose": true
+  },
+  "e1": null,
+  "meter": {
+   "C6": {
+    "violations": 0,
+    "first": []
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 0,
+    "first": []
+   },
+   "P3a": {
+    "violations": 1,
+    "first": [
+     "first row starts 334 px under the header (limit 273)"
+    ]
+   }
+  },
+  "errors": [],
+  "outside": []
+ },
+ "setup-1440-default-light": {
+  "width": 1440,
+  "sideways": false,
+  "scrollWidth": 1440,
+  "headerBottom": 92,
+  "bandTop": null,
+  "bandHeight": null,
+  "firstRowFromHeader": null,
+  "rowsInView": 0,
+  "rowMax": null,
+  "openedHeights": [],
+  "a2Max": 0,
+  "a6Count": 1,
+  "a6Failures": [
+   "Lists 31x39"
+  ],
+  "strip": null,
+  "hugeText": null,
+  "pressedPct": null,
+  "tickWidths": [],
+  "sheet": {
+   "primaries": 1,
+   "mainAction": "132x40",
+   "sheetWidth": 640,
+   "hasClose": true
+  },
+  "e1": {
+   "headline": true,
+   "steps": 3,
+   "primaries": 1,
+   "decoHidden": true,
+   "decoHasDigit": false
+  },
+  "meter": {
+   "C6": {
+    "violations": 1,
+    "first": [
+     "no .ol-chap on the page"
+    ]
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 1,
+    "first": [
+     "no .ol-slab"
+    ]
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "errors": [],
+  "outside": []
+ },
+ "setup-360-azure-dragoon-dark": {
+  "width": 360,
+  "sideways": false,
+  "scrollWidth": 360,
+  "headerBottom": 163,
+  "bandTop": null,
+  "bandHeight": null,
+  "firstRowFromHeader": null,
+  "rowsInView": 0,
+  "rowMax": null,
+  "openedHeights": [],
+  "a2Max": 0,
+  "a6Count": 0,
+  "a6Failures": [],
+  "strip": null,
+  "hugeText": null,
+  "pressedPct": null,
+  "tickWidths": [],
+  "sheet": {
+   "primaries": 1,
+   "mainAction": "336x48",
+   "sheetWidth": 360,
+   "hasClose": true
+  },
+  "e1": {
+   "headline": true,
+   "steps": 3,
+   "primaries": 1,
+   "decoHidden": true,
+   "decoHasDigit": false
+  },
+  "meter": {
+   "C6": {
+    "violations": 1,
+    "first": [
+     "no .ol-chap on the page"
+    ]
+   },
+   "C7": {
+    "violations": 0,
+    "first": []
+   },
+   "T7": {
+    "violations": 0,
+    "first": []
+   },
+   "K9": {
+    "violations": 0,
+    "first": []
+   },
+   "C8": {
+    "violations": 1,
+    "first": [
+     "no .ol-slab"
+    ]
+   },
+   "P3a": {
+    "violations": 0,
+    "first": []
+   }
+  },
+  "errors": [],
+  "outside": []
+ }
+}
