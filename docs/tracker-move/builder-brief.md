@@ -1,69 +1,75 @@
-# Builder brief: draw the Tracker's mock-ups (work item T1)
+# Tracker mock-ups (work item T1): index of the Vibe jobs
 
-For the builder (Mistral Vibe running DeepSeek, by the owner's decision of 2026-12-10). It is self-contained: read it,
-then the files it names, and nothing else is needed. The builder is not a Claude model; Claude plans and reviews.
+This file replaces the earlier single brief. Work item T1 of `docs/tracker-move-spec.md` (the Tracker's screens in look B
+as static pages, pictures and measures, for the owner to approve before any module code changes) is split into ten small
+jobs under `docs/tracker-move/vibe-jobs/`. Each job file follows `docs/vibe-brief-standard.md` and copies in every fact
+it needs; Vibe reads only the job file it is given.
 
-## The job
+## Order (each job starts only after the previous one's commit "T1<x>: record the result" is on the branch)
 
-Draw the Tracker's screens in look B as static HTML pages, shoot them, and measure them, so the owner can approve the new
-look before any module code changes. This is work item **T1** of `docs/tracker-move-spec.md` (section 6 lists the pages,
-section 7 gives T1's steps and acceptance). Read these first, in this order:
+| Job | File | Delivers | Pages after it |
+| --- | --- | --- | --- |
+| T1a | `vibe-jobs/T1a-fixture-and-verify.md` | `tools/fixture.mjs` (data, characters, example ticks, counts), `tools/verify.mjs` (headless page check) | 0 |
+| T1b | `vibe-jobs/T1b-shared-parts.md` | `tools/parts.mjs`, `tools/pages-parts.mjs`, `tools/make-mock.mjs`, `mockups/tracker-mock.css`, page `parts` | 1 |
+| T1c | `vibe-jobs/T1c-overview.md` | page `overview` | 2 |
+| T1d | `vibe-jobs/T1d-section.md` | pages `section`, `section-open` | 4 |
+| T1e | `vibe-jobs/T1e-eight-characters.md` | pages `section-8`, `section-8-mid`, `section-8-phone` | 7 |
+| T1f | `vibe-jobs/T1f-levels-and-search.md` | pages `levels`, `search` | 9 |
+| T1g | `vibe-jobs/T1g-options-and-index.md` | pages `options`, `phone-index` | 11 |
+| T1h | `vibe-jobs/T1h-sheets-and-empty.md` | pages `empty`, `setup`, `settings`, `settings-file`, `conflict` | 16 |
+| T1i | `vibe-jobs/T1i-shoot-and-measure.md` | `tools/shoot.mjs`, `pictures/*.png`, `pictures/measures.json` | 16 |
+| T1j | `vibe-jobs/T1j-notes-and-handback.md` | `tools/notes.mjs`, `pictures/notes.md`, the hand-back | 16 |
 
-1. `CLAUDE.md` (the rules of the repository; this is a public repository).
-2. `docs/tracker-move-spec.md`, all of it. Section 6 is your assignment; sections 3 and 4 say what each screen is today
-   and what look B asks of it; section 9 holds the owner's open questions (draw the alternatives it names side by side,
-   as section 6 says).
-3. `docs/design-rules.md`: look B is C6, C7, C8, T7, K9, P3a and M6. Every page must meet them; report each rule by number.
-4. The pattern to follow: `docs/atelier-move/` (tools `make-mock.mjs`, `shoot.mjs`, `notes.mjs`; pages in `mock/`;
-   `atelier-mock.css`) and `docs/lists-rebuild/` (same shape). The approved look-B pages are `docs/bourse/mock/*.html`
-   and `docs/one-look/v3/mock/*-B.html`.
+All paths above are under `docs/tracker-move/`. Each job writes its result to its own file with `.md` replaced by
+`.result.md`.
 
-## Where to write
+## Rules common to every job (each job file repeats the ones it needs)
 
-Only inside `docs/tracker-move/`:
+- Repository: Eveniunt Command Center. Branch: `claude/tracker-look-b` (a pull request is already open; do not open
+  another). Never merge, never push to `main`, never force-push.
+- Write only inside `docs/tracker-move/tools/`, `docs/tracker-move/mockups/`, `docs/tracker-move/pictures/` and the
+  job's own result file, and only the files the job names.
+- Never touch module sources (`tracker/src/`, `crafting/`, `tracker/command-center/src/`), built copies (`dist/`,
+  `site/`), `tracker/command-center/check.js`, `docs/design-rules.md`, `docs/STATE.md`, `docs/tracker-move-spec.md`,
+  `.claude/`, `.github/`, `CLAUDE.md`.
+- Public repository: no personal names, e-mail addresses, private paths, keys or tokens. The eight character names are
+  invented for the mock-ups.
+- Pages are static, make no outside request, and load only repository files by relative path.
+- Every game name and total comes from `tracker/data/tracker-data.json`; ticks, levels and typed text are examples from
+  the fixture rules of T1a, and every page's foot says: "Mock-up. Figures are examples. This app reads nothing from the game."
+- Only the owner's chosen options are drawn (rulings of 2026-12-10). Live is not drawn.
+- When a rule cannot be met on a page: write "Cannot meet" with the rule number, the page, the measured figure and the
+  reason in the result file, stop that page, and continue with the next page. Never change a rule, test or check.
+- When anything else differs from the brief: stop, write ESCALATE with the step, the exact command and its exact output.
 
-- `docs/tracker-move/tools/make-mock.mjs`, `shoot.mjs`, `notes.mjs`
-- `docs/tracker-move/mockups/` (the HTML pages and the Tracker's mock style sheet)
-- `docs/tracker-move/pictures/` (PNG pictures, `measures.json`, `notes.md`)
+## Decisions taken while splitting (for the orchestrator and the reviewer)
 
-Branch: `claude/tracker-look-b`. Commit there; do not open a pull request (one is already open); never push to `main`.
+1. The generator is split into importable modules (`fixture.mjs`, `parts.mjs`, one `pages-*.mjs` per job) so each job
+   stays under about 300 lines. Rejected: one `make-mock.mjs` grown by every job (each job would edit a large file).
+2. `tracker-mock.css` is a hand-written file each job appends a marked block to. Rejected: the generator writing the CSS
+   (spec section 6 wording); the result is the same file, and a CSS file is easier for the builder to edit.
+3. A small `verify.mjs` checks each page right after it is drawn (no page error, no outside request, no sideways scroll
+   at 360, the band figures present and agreeing). Rejected: waiting for `shoot.mjs` in T1i to find errors.
+4. **Spec correction to confirm:** spec section 6 colours the strip's pressed name `--ink` and the others `--ink-2`, but
+   the strip sits inside `ol-slab`, whose background is `--slab` = `--ink` (`one-look.css` line 12), so ink text would be
+   invisible. The jobs use `--on-slab` (pressed, with a 3 px `--on-slab` underline) and `--on-slab-2` (others).
+5. **Spec interpretation:** "not counted" is every group's third entry (index 2 inside its group, levels excepted) in
+   every figure, drawn where its group is open; spec wording "of each open group" would make figures depend on which
+   groups are drawn open. Percents are rounded down, so 100% means every counted entry is done.
+6. Rows inside a group keep data order (the app sorts A to Z by default); the fixture's tick rule is defined on data order.
+7. The header copied from `tracker/site/index.html` keeps everything but the Index button; its empty clock gets the
+   example text "02:10" so the header has no empty button (said in the notes).
+8. The status line (`tr-status`) is not drawn: no page of spec section 6 shows it.
 
-## Do not touch
+## Risks and the first thing to verify
 
-Any module source (`tracker/src/`, `crafting/`, `tracker/command-center/src/`), any built copy (`dist/`, `site/`),
-`tracker/src/core/save.js`, `tracker/command-center/check.js`, `docs/design-rules.md`, `docs/STATE.md` and the spec
-itself. If the spec and a rule disagree, or a screen cannot meet a rule, stop that page and write the rule number, the
-measure and the reason in `docs/tracker-move/pictures/notes.md` under "Cannot meet"; do not change a rule.
-
-## How the pages are made
-
-- Static pages with no behaviour, loading the built site's `fonts.css`, `shared.css`, `one-look.css` and `look.js` from
-  `tracker/command-center/site/` and a mock style sheet of their own (every class prefixed `tr-`; the file is `docs/tracker-move/mockups/tracker-mock.css`; colours only through the
-  theme's tokens and the shared role pointers; square corners, no shadow). Copy the way `docs/atelier-move/mock/start.html`
-  does it.
-- Every name and total comes from `tracker/data/tracker-data.json` (a name or total that is not there is not drawn).
-  Ticks, values and typed text are examples, and each page's foot says so: "Mock-up. Figures are examples. This app reads
-  nothing from the game."
-- Fixture: two characters, Tamsin Reed and Joss Marlowe; the eight-character pages add six invented names (spec section 6).
-- Pages: exactly the blocks in spec section 6, as amended by the owner's rulings of 2026-12-10 (section 9): draw only the
-  chosen options, and put the character toggle (ruling Q2) in the band of every page that has one, as section 6 specifies.
-  The alternative forms and the Live pages are not drawn in this step.
-- `make-mock.mjs` must be deterministic: running it twice leaves no diff.
-
-## Pictures and measures
-
-`shoot.mjs` uses Playwright (installed in the repository: `npm ci`, `npx playwright install chromium`; do not install it
-another way). Per page: 1440 × 1000 in the default theme, light; 360 × 800 in Azure Dragoon, dark; the section, overview
-and phone-index pages also at 1024, light. Write `measures.json` with the figures for C6, C7, C8, T7, K9, P1, P3a, P4, A2
-and A6 beside each picture, and in `notes.md` one plain sentence per picture: "bold" or "still tame: <what>" (rule 6 of
-section 12 in the design rules). No page error, no external request, no sideways scroll at 360 px.
-
-## Hand-back (at most 15 lines, in the commit message and as the last lines of `notes.md`)
-
-What was drawn; what was measured and what was not; every "Cannot meet"; any name or total the data did not have; the
-commit. A skipped step or a failure is reported as such.
-
-## Review
-
-The Opus reviewer then checks your pages against the design rules and the spec. That review is by a Claude model, so it is
-a same-family check of work built by another family; the owner decides from the pictures.
+- First: T1a's two commands on Vibe's machine (`fixture.mjs` prints "fixture OK", `verify.mjs` passes the Lists page).
+  That proves Node, Playwright and the hand-over before any page is drawn.
+- The phone band and first row (spec estimate 272 px against a 273 px limit) do not include the column-head row
+  (24 px at 360) that the shown column's full name needs. T1i measures it; the spec's two fallbacks save 16 px; if still
+  over, it goes to the owner before T3 with every option.
+- The header's tool classes (`btn`, `search`, `clock`, `sync-state`) are styled by the Tracker's own CSS, which the mock
+  pages do not load; the header may look plainer than the real one. The pictures show it; not a rule failure.
+- Not verified while splitting: the branch's base commit (no git command was run; the orchestrator fills `BASE_TO_FILL`
+  in each job before sending), the section and entry totals, the group counts of Mounts and Classes and Jobs, whether any
+  section falls in no folder, and whether the builder can view PNG pictures (T1j says what to write if not).
