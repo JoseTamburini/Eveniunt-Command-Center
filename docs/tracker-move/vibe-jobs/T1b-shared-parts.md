@@ -12,10 +12,10 @@ Every later page job (T1c to T1h) imports these parts and only adds its own page
 every page consistent and every later job small.
 
 ## 3. Repository, branch, base
-- Repository: Eveniunt Command Center. Branch: `claude/tracker-look-b`. Base commit: `BASE_TO_FILL` (the orchestrator
+- Repository: Eveniunt Command Center. Branch: `claude/tracker-look-b`. Base commit: `91e9ebecefdd986aeb3849ebceaa593ca5774059` (the orchestrator
   replaces it with the full hash of the commit "T1a: record the result").
-- Run: `git checkout claude/tracker-look-b && git pull --ff-only && git merge-base --is-ancestor BASE_TO_FILL HEAD && echo BASE_OK`
-- Expected: the single word `BASE_OK` (the base commit is part of the branch; the branch head may be later than the base, which is normal). If you see anything else, or if the text `BASE_TO_FILL` is still in the command above: ESCALATE (step 0). Do not continue.
+- Run: `git checkout claude/tracker-look-b && git pull --ff-only && git merge-base --is-ancestor 91e9ebecefdd986aeb3849ebceaa593ca5774059 HEAD && echo BASE_OK`
+- Expected: the single word `BASE_OK` (the base commit is part of the branch; the branch head may be later than the base, which is normal). If you see anything else, or if the text `91e9ebecefdd986aeb3849ebceaa593ca5774059` is still in the command above: ESCALATE (step 0). Do not continue.
 
 ## 4. Read first
 - `tracker/site/index.html` lines 795 to 799: the Tracker's header. Section 9 already holds the copy, with the one change

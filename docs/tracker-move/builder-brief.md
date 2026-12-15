@@ -83,3 +83,10 @@ the pre-send checklist of `docs/vibe-brief-standard.md` section 6.
 - Not verified while splitting: the branch's base commit; the section and entry totals; the group counts of Mounts and
   Classes and Jobs; whether any section falls in no folder; whether the Lists page passes `verify.mjs`; whether the
   builder can view PNG pictures (T1j says what to write if not).
+
+## Owner's approvals (2026-12-10)
+
+The three departures in this index (decisions 4, 9 and 10: the strip's slab colours, the inline light/dark script, the shown
+character's name in the open chapter's head on a phone) are approved. T1a is done and verified (head `8dc6a77`, record
+`91e9ebe`): the fixture is deterministic and the checker passes. The levels list has nine groups (the ninth is Desynthesis), not
+eight; jobs take the groups from the fixture.
