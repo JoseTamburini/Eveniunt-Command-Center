@@ -746,7 +746,7 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
       else eq(G.fishSequenceProgress(m,fd,0,m.timeLimitSec).gap,kind==='specified'?m.objectives[0].items[0].quantity:m.gold);
       rejects(()=>G.fishSequenceProgress(m,fd,kind==='variety'?[]:0,m.timeLimitSec+1));
     }
-    eq(gd.missions.filter(m=>G.fishSequenceModel(m,fd)).map(m=>m.id).sort((a,b)=>a-b),[...expected.map(x=>x[0]),488,489,490,491,492,493,494,996,998].sort((a,b)=>a-b));
+    eq(gd.missions.filter(m=>G.fishSequenceModel(m,fd)).map(m=>m.id).sort((a,b)=>a-b),[...expected.map(x=>x[0]),477,480,482,488,489,490,491,492,493,494,984,994,996,998].sort((a,b)=>a-b));
     eq(G.fishSequenceModel(by.get(1003),fd),null);
   });
 
@@ -876,6 +876,19 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
       else eq(a.observedCollectModel(m),null);
     }
     eq(built.includes('Copyright 2026 SplitzHappen'),true);
+  });
+  check('five exact Fisher size and quantity routes',()=>{
+    const G={exports:{}};new Function('module',gatherCode)(G);const a=G.exports,d=JSON.parse(gatherSource),f=JSON.parse(fisherSource);
+    for(const [id,kind,spot,item,count,quota,deadline] of [[477,'largest',10069,45959,15,null,null],[480,'quantity',10072,45962,999,18,1550],[482,'largest',10074,45958,999,null,null],[984,'quantity',10127,47688,999,17,1440],[994,'score',10138,47697,999,null,null]]){
+      const m=d.missions.find(x=>x.id===id),v=a.fishSequenceModel(m,f);
+      eq([v.kind,v.spot,v.baits[0].item,v.baits[0].count,v.requiredQuantity,v.deadline?.goldRemaining??null],[kind,spot,item,count,quota,deadline]);
+      eq(a.fishSequenceModel({...m,placeNameId:0},f),null);eq(a.fishSequenceModel({...m,raw:{...m.raw,WKSMissionSupplyItem:'0'}},f),null);
+      eq(a.fishSequenceModel(m,{...f,spots:f.spots.map(s=>s.id===spot?{...s,fish:s.fish.slice(1)}:s)}),null);
+      if(quota){eq(a.fishSequenceProgress(m,f,quota-2,deadline+1),{gap:2,goldTimeRemaining:1});eq(a.fishSequenceProgress(m,f,quota,deadline-1),{gap:0,goldTimeRemaining:-1});}
+      else eq(a.fishSequenceProgress(m,f,m.gold-1,1),{gap:1,seconds:1});
+      rejects(()=>a.fishSequenceProgress(m,f,-1,1));rejects(()=>a.fishSequenceProgress(m,f,0,m.timeLimitSec+1));
+    }
+    eq(a.fishSequenceModel(d.missions.find(x=>x.id===1003),f),null);
   });
   return {passed,buildCharacters:built.length};
 }

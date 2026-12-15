@@ -1003,3 +1003,26 @@ test('short collectable routes separate live action decisions and reported score
     assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
   }finally{await ctx.close();}
 });
+
+test('new Fisher quantity and size routes preserve objective isolation',{timeout:120000},async()=>{
+  const {ctx,page,errors,external}=await open(360);
+  try{
+    const route=page.locator('#fisher-sequence-strategy'),status=route.locator('[role=status]');
+    for(const [id,name,quota,deadline] of [[480,'Stellar Worm',18,1550],[984,'Cosmic Tarantula',17,1440]]){
+      await page.fill('#gather-query','mission #'+id);
+      assert.match(await route.textContent(),new RegExp(name));
+      await route.getByLabel('Target catches confirmed',{exact:true}).fill(String(quota-2));
+      await route.getByLabel('Mission seconds remaining',{exact:true}).fill(String(deadline+1));
+      assert.match(await status.textContent(),/Target catch gap: 2. Seconds until reported Gold cutoff: 1/);
+    }
+    for(const [id,name,gold] of [[477,'Goldcheek',10260],[482,'Lunar Fruit Worm',8550],[994,'Dunefishing Arthrolure',34500]]){
+      await page.fill('#gather-query','mission #'+id);
+      assert.match(await route.textContent(),new RegExp(name));
+      assert.equal(await route.getByLabel('Target catches confirmed',{exact:true}).count(),0);
+      await route.getByLabel('Current displayed score',{exact:true}).fill(String(gold-1));
+      assert.match(await status.textContent(),/Displayed score gap: 1/);
+    }
+    await page.fill('#gather-query','mission #1003');assert.equal(await route.count(),0);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=360));assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+  }finally{await ctx.close();}
+});
