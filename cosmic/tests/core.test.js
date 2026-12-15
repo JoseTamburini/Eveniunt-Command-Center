@@ -583,7 +583,7 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
   check('Cosmic save exact identities and unsupported medals',()=>{
     eq(index.size,1699);eq(P.medals(index.get(496)),['bronze','silver','gold']);eq(P.medals(index.get(536)),[]);
     rejects(()=>P.validate({...P.empty(),app:'eveniunt-completionist-tracker'},index));
-    rejects(()=>P.validate({...P.empty(),version:2},index));
+    rejects(()=>P.validate({...P.empty(),version:3},index));
     rejects(()=>P.catalog([data.missions[0]],[{...data.missions[0],name:'different'}]));
   });
   check('Cosmic profiles isolate jobs and exact completion; round trip',()=>{
@@ -595,7 +595,7 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
     db.create('Two');eq(db.active().missions,{});eq(db.active().stats,{});db.record(496,'silver');db.switch(one);
     eq(db.active().missions,{'496':{medal:'gold'},'536':{medal:null}});eq(db.active().stats.CRP,c);
     const reopened=P.store(storage,index);eq(reopened.read(),db.read());const backup=db.export();
-    rejects(()=>db.import(JSON.stringify({...db.read(),version:2})));eq(db.export(),backup);
+    rejects(()=>db.import(JSON.stringify({...db.read(),version:3})));eq(db.export(),backup);
     rejects(()=>db.import(backup.replace('"relic": {}','"relic": {"points":1}')));eq(db.export(),backup);
     db.record(496,'unrecorded');eq(db.active().missions,{'536':{medal:null}});rejects(()=>reopened.record(1,'gold'));db.import(backup);eq(db.active().missions['496'],{medal:'gold'});
   });
@@ -603,6 +603,26 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
     let raw='broken';const storage={getItem:()=>raw,setItem:(k,v)=>{raw=v;}};
     const db=P.store(storage,index);eq(db.blocked(),true);rejects(()=>db.create('No'));eq(raw,'broken');db.import(JSON.stringify(P.empty()));eq(db.blocked(),false);
     const denied=P.store({getItem:()=>null,setItem:()=>{throw Error('denied');}},index);rejects(()=>denied.create('No'));eq(denied.read(),P.empty());
+  });
+  check('Cosmic relic stage targets, unknowns, job and character isolation, v1 migration',()=>{
+    eq(P.stages.length,20);eq(P.stages[8].requirements,[2800,2900,2300,1500,null,null,null]);
+    eq(P.stages[13].requirements,[4700,4700,4700,4000,1500,null,null]);
+    eq(P.stages[19].requirements,[9500,9500,9500,9500,5600,2700,1600]);
+    let raw=null;const storage={getItem:()=>raw,setItem:(k,v)=>{raw=v;}};
+    const db=P.store(storage,index);db.create('One');const id=db.active().id;
+    db.record(496,'gold');const legacy={...db.read(),version:1};raw=JSON.stringify(legacy);
+    const migrated=P.store(storage,index);eq(migrated.read().version,2);eq(migrated.active().missions,{'496':{medal:'gold'}});
+    const v={stage:1,data:[250,null,0,null,null,null,null]};migrated.saveRelic('CRP',v);
+    eq(P.relicProgress(v).remaining,[250,null,null,null,null,null,null]);
+    rejects(()=>migrated.saveRelic('invalid',v));rejects(()=>migrated.saveRelic('MIN',{...v,stage:20}));rejects(()=>migrated.saveRelic('MIN',{...v,data:[1]}));
+    rejects(()=>migrated.saveRelic('MIN',{...v,data:[-1,null,null,null,null,null,null]}));
+    migrated.saveRelic('MIN',{stage:19,data:[null,null,null,null,null,null,null]});
+    eq(P.relicProgress(migrated.active().relic.MIN).next,null);eq(P.tierBonus(migrated.active().relic,0,'CRP'),50);
+    migrated.create('Two');eq(migrated.active().relic,{});migrated.switch(id);eq(migrated.active().relic.CRP,v);
+    migrated.rename('Renamed');eq(migrated.active().name,'Renamed');rejects(()=>migrated.rename('Two'));
+    eq(P.store(storage,index).read(),migrated.read());const backup=migrated.export();migrated.clearRelic('CRP');eq(migrated.active().relic.CRP,undefined);migrated.import(backup);eq(migrated.active().relic.CRP,v);
+    rejects(()=>db.export());rejects(()=>db.rename('Stale'));eq(P.store(storage,index).active().name,'Renamed');
+    rejects(()=>P.decode(JSON.stringify({...migrated.read(),version:1}),index));
   });
   return {passed,buildCharacters:built.length};
 }

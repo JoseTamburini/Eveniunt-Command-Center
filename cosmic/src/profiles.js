@@ -1,4 +1,4 @@
-/* Isolated Cosmic save, version 1. */
+/* Isolated Cosmic save, version 2; version 1 remains readable. */
 (function(root){
 'use strict';
 const KEY='eveniunt-cosmic-companion:save:v1',TAG='eveniunt-cosmic-companion',LIMIT=2000000;
@@ -8,7 +8,7 @@ const obj=o=>o!==null&&typeof o==='object'&&!Array.isArray(o)&&Object.getPrototy
 const shape=(o,ks)=>obj(o)&&Object.keys(o).length===ks.length&&ks.every(k=>own(o,k));
 const whole=(n,min,max)=>Number.isSafeInteger(n)&&n>=min&&n<=max;
 const nameOK=n=>typeof n==='string'&&n===n.trim()&&n.length>=1&&n.length<=80&&!/[\u0000-\u001f\u007f]/.test(n);
-const clone=o=>JSON.parse(JSON.stringify(o)),empty=()=>({app:TAG,version:1,active:null,characters:[]});
+const clone=o=>JSON.parse(JSON.stringify(o)),empty=()=>({app:TAG,version:2,active:null,characters:[]});
 const fields={level:[1,100],craftsmanship:[1,9999],control:[1,9999],cp:[1,2000],gathering:[1,99999],perception:[1,99999],gp:[0,99999]};
 const flags=['manipulation','heartAndSoul','quickInnovation','cosmicTool'];
 function keys(job){if(craftJobs.includes(job))return ['level','craftsmanship','control','cp',...flags];if(gatherJobs.includes(job))return ['level','gathering','perception','gp'];fail('Unknown job.');}
@@ -27,11 +27,35 @@ function catalog(craft,gather){
  return map;
 }
 function medals(m){return m&&m.silver>0&&m.gold>0?['bronze','silver','gold']:[];}
+// Cumulative research targets: corroborated community tables, patch 7.51.
+const stageNames=['Prototype v0.1','Prototype v0.2','Prototype v0.3','Prototype v0.4','Prototype v0.5','Prototype v0.6','Prototype v0.7','Prototype v0.8','Cosmic','Cosmic v1.1','Cosmic v1.2','Cosmic v1.3','Cosmic v1.4','Stellar','Stellar v1.1','Stellar v1.2','Hyper','Hyper v1.1','Hyper v1.2','Stars'];
+const il=[10,30,55,150,290,430,560,690,720,725,730,735,740,750,755,760,765,770,775,780];
+const columns=[
+ [200,500,700,1000,1300,1700,2200,2800,3000,3450,3900,4300,4700,5500,6300,7100,7900,8700,9500],
+ [300,800,1200,1700,2300,2900,3000,3400,3800,4300,4700,5500,6300,7100,7900,8700,9500],
+ [500,1100,1700,2300,3000,3250,3650,4150,4700,5500,6300,7100,7900,8700,9500],
+ [700,1500,2000,2250,2650,3200,4000,4300,5500,7100,7900,8700,9500],
+ [100,400,900,1500,1800,2550,3150,3950,4750,5600],
+ [600,1600,1900,2300,2700],
+ [600,1600]
+];
+const tiers=[{name:'Novice',planet:'Sinus Ardorum',end:8},{name:'Intermediate',planet:'Phaenna',end:13},{name:'Advanced',planet:'Oizys',end:16},{name:'Expert',planet:'Auxesia',end:19}];
+const stages=stageNames.map((name,i)=>({name,il:il[i],tier:tiers.find(t=>i<=t.end).name,requirements:columns.map(c=>c[i-(stageNames.length-c.length)]??null)}));
+function relicOK(r){return shape(r,['stage','data'])&&whole(r.stage,0,19)&&Array.isArray(r.data)&&r.data.length===7&&r.data.every(n=>n===null||whole(n,0,Number.MAX_SAFE_INTEGER));}
+function relicProgress(r){
+ if(!relicOK(r))fail('Invalid relic observation.');
+ const next=stages[r.stage+1]||null;
+ return {next:next?clone(next):null,remaining:next?next.requirements.map((n,i)=>n===null||r.data[i]===null?null:Math.max(0,n-r.data[i])):null};
+}
+function tierBonus(relic,tier,excludeJob){
+ const count=Object.entries(relic).filter(([j,v])=>j!==excludeJob&&relicOK(v)&&v.stage>=tiers[tier].end).length;
+ return count>=5?150:count>=3?100:count>=1?50:0;
+}
 function validate(s,index){
- if(!shape(s,['app','version','active','characters'])||s.app!==TAG||s.version!==1||!Array.isArray(s.characters)||s.characters.length>50)fail('Unsupported or invalid Cosmic save.');
+ if(!shape(s,['app','version','active','characters'])||s.app!==TAG||![1,2].includes(s.version)||!Array.isArray(s.characters)||s.characters.length>50)fail('Unsupported or invalid Cosmic save.');
  const ids=new Set(),names=new Set();
  for(const p of s.characters){
-  if(!shape(p,['id','name','stats','missions','relic'])||typeof p.id!=='string'||!/^c[1-9][0-9]{0,8}$/.test(p.id)||ids.has(p.id)||!nameOK(p.name)||names.has(p.name.toLowerCase())||!obj(p.stats)||!obj(p.missions)||!shape(p.relic,[]))fail('Invalid character record or unsupported relic data.');
+  if(!shape(p,['id','name','stats','missions','relic'])||typeof p.id!=='string'||!/^c[1-9][0-9]{0,8}$/.test(p.id)||ids.has(p.id)||!nameOK(p.name)||names.has(p.name.toLowerCase())||!obj(p.stats)||!obj(p.missions)||!obj(p.relic)||(s.version===1?Object.keys(p.relic).length!==0:Object.entries(p.relic).some(([job,v])=>![...craftJobs,...gatherJobs].includes(job)||!relicOK(v))))fail('Invalid character record or unsupported relic data.');
   ids.add(p.id);names.add(p.name.toLowerCase());
   for(const [job,st] of Object.entries(p.stats))if(!statsOK(job,st))fail('Invalid saved job stats.');
   for(const [id,record] of Object.entries(p.missions)){
@@ -40,26 +64,31 @@ function validate(s,index){
   }
  }
  if(s.characters.length?!ids.has(s.active):s.active!==null)fail('Invalid active character.');
- return s;
+ return s.version===1?{...s,version:2}:s;
 }
 function decode(raw,index){if(typeof raw!=='string'||raw.length>LIMIT)fail('Cosmic save is too large or invalid.');return validate(JSON.parse(raw),index);}
 function store(storage,index){
  let raw=null,state=empty(),blocked=false;
  try{raw=storage.getItem(KEY);if(raw!==null)state=decode(raw,index);}catch{blocked=true;}
  function commit(next,replace=false){
-  validate(next,index);const value=JSON.stringify(next);if(value.length>LIMIT)fail('Cosmic save is too large.');
+  next=validate(next,index);const value=JSON.stringify(next);if(value.length>LIMIT)fail('Cosmic save is too large.');
   if(blocked&&!replace)fail('Local save unreadable. Import a valid backup explicitly or reload.');
-  if(storage.getItem(KEY)!==raw)fail('Cosmic save changed elsewhere. Reload before editing.');
-  storage.setItem(KEY,value);raw=value;state=clone(next);blocked=false;
+  fresh();
+  storage.setItem(KEY,value);if(storage.getItem(KEY)!==value)fail('Could not confirm the saved value. Reload before editing.');raw=value;state=clone(next);blocked=false;
  }
+ function fresh(){if(storage.getItem(KEY)!==raw)fail('Cosmic save changed elsewhere. Reload before editing or exporting.');}
  function edit(fn){const next=clone(state);fn(next);commit(next);}
  function profile(s){const p=s.characters.find(x=>x.id===s.active);if(!p)fail('Create or select a character first.');return p;}
  return {read:()=>clone(state),blocked:()=>blocked,active:()=>state.active===null?null:clone(profile(state)),
  create(name){edit(s=>{if(!nameOK(name))fail('Enter a character label (1–80 characters).');let n=1;while(s.characters.some(p=>p.id==='c'+n))n++;s.active='c'+n;s.characters.push({id:s.active,name,stats:{},missions:{},relic:{}});});},
  switch(id){edit(s=>{s.active=id;});},
+ rename(name){edit(s=>{if(!nameOK(name))fail('Enter a character label (1–80 characters).');profile(s).name=name;});},
+ saveRelic(job,r){edit(s=>{if(![...craftJobs,...gatherJobs].includes(job)||!relicOK(r))fail('Invalid relic observation.');profile(s).relic[job]=clone(r);});},
+ clearRelic(job){edit(s=>{if(![...craftJobs,...gatherJobs].includes(job))fail('Unknown job.');delete profile(s).relic[job];});},
+ fresh,
  saveStats(job,st){edit(s=>{if(!statsOK(job,st))fail('Enter valid whole job stats.');profile(s).stats[job]=clone(st);});},
  record(id,medal){edit(s=>{if(!index.has(id))fail('Unknown mission.');const p=profile(s);if(medal==='unrecorded')delete p.missions[id];else p.missions[id]={medal};});},
- export(){if(blocked)fail('Local save unreadable; cannot export as a valid backup.');return JSON.stringify(state,null,2);},
+ export(){fresh();if(blocked)fail('Local save unreadable; cannot export as a valid backup.');return JSON.stringify(state,null,2);},
  import(rawText){commit(decode(rawText,index),true);}
  };
 }
@@ -72,14 +101,58 @@ function mount(document,craft,gather){
  function drawCount(){const p=db.active();$('profile-count').textContent=p?Object.keys(p.missions).length+' / '+index.size+' exact mission IDs manually recorded complete.':'Guest mode: stats and mission results are not saved.';}
  const job=$('profile-gather-job');for(const j of gatherJobs)option(job,j,j);
  function gatherEditor(){const p=db.active(),s=p?.stats[job.value];for(const k of keys(job.value))$('profile-'+k).value=s?String(s[k]):'';$('profile-gather-save').disabled=!p;}
- function draw(){const s=db.read();picker.replaceChildren();option(picker,'','No character selected');for(const p of s.characters)option(picker,p.id,p.name);picker.value=s.active||'';picker.disabled=!s.characters.length;drawCount();gatherEditor();}
- function attempt(fn,success,switched=false){try{fn();if(switched){draw();document.dispatchEvent(new Event('cosmic-profile-change'));}else drawCount();say(success);return true;}catch(e){say('Not saved: '+e.message);return false;}}
- picker.onchange=()=>{if(!picker.value){picker.value=db.read().active||'';return;}if(!attempt(()=>db.switch(picker.value),'Character switched. Unsaved inputs and live attempts reset.',true))picker.value=db.read().active||'';};
- $('profile-create').onclick=()=>{if(attempt(()=>db.create(name.value.trim()),'Character created.',true))name.value='';};
+ function draw(){const s=db.read();picker.replaceChildren();option(picker,'','No character selected');for(const p of s.characters)option(picker,p.id,p.name);picker.value=s.active||'';picker.disabled=!s.characters.length;drawCount();gatherEditor();relicEditor();$('profile-rename').disabled=!s.active;}
+ let busy=false;
+ async function attempt(fn,success,switched=false){
+  if(busy){say('Another save is in progress. Try again.');return false;}
+  busy=true;
+  try{
+   // Web Locks serialize cooperating pages sharing this storage origin; the byte guard remains mandatory.
+   let ran=false;
+   const write=()=>{ran=true;fn();};
+   if(root.navigator?.locks){
+    try{await root.navigator.locks.request(KEY,{ifAvailable:true},lock=>{if(!lock)fail('Another page is saving. Try again or reload.');write();});}
+    catch(e){if(!ran&&e.name==='SecurityError')write();else throw e;}
+   }else write();
+   if(switched){draw();document.dispatchEvent(new Event('cosmic-profile-change'));}else drawCount();
+   say(success);return true;
+  }catch(e){say('Not saved: '+e.message);return false;}finally{busy=false;}
+ }
+ root.addEventListener('storage',e=>{if(e.key===KEY||e.key===null)say('Cosmic storage changed in another page. Reload before editing or exporting.');});
+ $('profile-reload').onclick=()=>{if(root.confirm('Reload this page? Unsaved inputs and live attempts will be discarded.'))root.location.reload();};
+ const relicJob=$('relic-job'),relicStage=$('relic-stage');
+ for(const j of [...craftJobs,...gatherJobs])option(relicJob,j,j);
+ option(relicStage,'','Not recorded');for(const [i,s] of stages.entries())option(relicStage,String(i),s.name+' · i'+s.il+' · '+s.tier);
+ function relicEditor(){
+  const p=db.active(),r=p?.relic[relicJob.value];
+  relicStage.value=r?String(r.stage):'';
+  for(let i=0;i<7;i++)$('relic-data-'+i).value=r?.data[i]??'';
+  $('relic-save').disabled=!p;
+  $('relic-clear').disabled=!r;
+  const note=$('relic-progress');note.replaceChildren();
+  if(!p){note.textContent='Select a character to track a tool.';return;}
+  if(!r){note.textContent='No saved observation for this job.';return;}
+  const pr=relicProgress(r);
+  const title=document.createElement('p');title.textContent=pr.next?'Next upgrade: '+pr.next.name+' (i'+pr.next.il+'). Compare cumulative research with the exotablet.':'Final tool stage recorded. Auxesia mastery missions may now be available for this job.';note.append(title);
+  if(pr.next)for(let i=0;i<7;i++){const row=document.createElement('div'),target=pr.next.requirements[i];row.textContent='Type '+['I','II','III','IV','V','VI','VII'][i]+': '+(target===null?'No target listed':(r.data[i]===null?'Unknown':r.data[i])+' / '+target+' · '+(pr.remaining[i]===null?'remaining unknown':pr.remaining[i]+' remaining'));note.append(row);}
+  const bonus=document.createElement('p');bonus.textContent='Recorded other-job research bonus by tier: '+tiers.map((t,i)=>t.name+' +'+tierBonus(p.relic,i,relicJob.value)+'%').join(' · ')+'. Lower-bound estimate from recorded stages; verify actual bonus in game.';note.append(bonus);
+ }
+ relicJob.onchange=relicEditor;
+ $('relic-save').onclick=async()=>{const j=relicJob.value,v=relicStage.value;try{
+  if(v==='')fail('Choose the observed tool stage.');
+  const data=Array.from({length:7},(_,i)=>{const x=$('relic-data-'+i).value;if(x==='')return null;if(!/^[0-9]+$/.test(x))fail('Use whole research totals or leave unknown blank.');return Number(x);});
+  if(await attempt(()=>db.saveRelic(j,{stage:Number(v),data}),'Relic observation saved for '+j+'.'))relicEditor();
+ }catch(e){say('Not saved: '+e.message);}};
+ $('relic-clear').onclick=async()=>{const j=relicJob.value;if(root.confirm('Clear the saved relic observation for '+j+' on this character?')&&await attempt(()=>db.clearRelic(j),'Relic observation cleared.'))relicEditor();};
+ picker.onchange=async()=>{const id=picker.value;if(!id){picker.value=db.read().active||'';return;}if(!await attempt(()=>db.switch(id),'Character switched. Unsaved inputs and live attempts reset.',true))picker.value=db.read().active||'';};
+ $('profile-create').onclick=async()=>{const n=name.value.trim();if(await attempt(()=>db.create(n),'Character created.',true))name.value='';};
+ $('profile-rename').onclick=async()=>{const n=name.value.trim();if(await attempt(()=>db.rename(n),'Character label changed.')){const active=db.active();picker.selectedOptions[0].textContent=active.name;name.value='';}};
  job.onchange=gatherEditor;
- $('profile-gather-save').onclick=()=>{if(attempt(()=>{const s={};for(const k of keys(job.value)){const v=$('profile-'+k).value;if(!/^[0-9]+$/.test(v))fail('Enter all gathering stats as whole numbers.');s[k]=Number(v);}db.saveStats(job.value,s);},'Gathering stats saved for '+job.value+'.'))document.dispatchEvent(new Event('cosmic-gather-stats'));};
+ $('profile-gather-save').onclick=async()=>{const j=job.value;try{const s={};for(const k of keys(j)){const v=$('profile-'+k).value;if(!/^[0-9]+$/.test(v))fail('Enter all gathering stats as whole numbers.');s[k]=Number(v);}if(await attempt(()=>db.saveStats(j,s),'Gathering stats saved for '+j+'.'))document.dispatchEvent(new Event('cosmic-gather-stats'));}catch(e){say('Not saved: '+e.message);}};
  $('profile-export').onclick=()=>{try{$('profile-transfer').value=db.export();say('Backup prepared. Copy this JSON to a safe file; it contains character labels and progress.');}catch(e){say(e.message);}};
- $('profile-import').onclick=()=>{try{const raw=$('profile-transfer').value;decode(raw,index);if(!root.confirm('Replace all Cosmic characters, stats and completion records on this device? Export your current backup first.'))return;attempt(()=>db.import(raw),'Cosmic backup imported.',true);}catch(e){say('Import refused: '+e.message);}};
+ $('profile-download').onclick=()=>{try{const value=db.export(),url=URL.createObjectURL(new Blob([value],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='eveniunt-cosmic-backup.json';document.body.append(a);a.click();a.remove();root.setTimeout(()=>URL.revokeObjectURL(url),1000);say('Backup download requested. Check your downloads.');}catch(e){say('Backup refused: '+e.message);}};
+ $('profile-file').onchange=async()=>{try{const file=$('profile-file').files[0];if(!file)return;if(file.size>LIMIT*4)fail('Backup file is too large.');const value=await file.text();const decoded=decode(value,index);$('profile-transfer').value=value;say('Valid backup loaded: '+decoded.characters.length+' character(s). Nothing replaced yet.');}catch(e){say('Import refused: '+e.message);}finally{$('profile-file').value='';}};
+ $('profile-import').onclick=async()=>{try{const raw=$('profile-transfer').value,s=decode(raw,index);if(!root.confirm('Replace all '+db.read().characters.length+' local Cosmic character(s) with '+s.characters.length+' from this backup, including stats, missions and relics? Export your current backup first.'))return;await attempt(()=>db.import(raw),'Cosmic backup imported.',true);}catch(e){say('Import refused: '+e.message);}};
  const panels=new Set();
  function completion(parent,id){
   const m=index.get(id);if(!m)return;
@@ -89,13 +162,13 @@ function mount(document,craft,gather){
   option(sel,'unrecorded','Not recorded');option(sel,'complete','Completed (medal not recorded)');for(const medal of medals(m))option(sel,medal,'Completed · '+medal);
   const note=document.createElement('small');box.append(note);
   function refresh(){const p=db.active(),v=p?.missions[id];sel.value=v?(v.medal??'complete'):'unrecorded';sel.disabled=!p;note.textContent=!p?'Select a character to record completion.':medals(m).length?'Record only your actual in-game result. Not a predicted medal.':'Completion only: medal or progression mechanics not established. No relic rewards inferred.';}
-  sel.onchange=()=>{if(attempt(()=>db.record(id,sel.value==='complete'?null:sel.value),'Mission #'+id+' record saved.')){for(const update of panels){if(update.box.isConnected)update.refresh();else panels.delete(update);}}else refresh();};
+  sel.onchange=async()=>{const v=sel.value;if(await attempt(()=>db.record(id,v==='complete'?null:v),'Mission #'+id+' record saved.')){for(const update of panels){if(update.box.isConnected)update.refresh();else panels.delete(update);}}else refresh();};
   for(const update of panels)if(!update.box.isConnected)panels.delete(update);
   panels.add({box,refresh});refresh();
  }
  draw();if(db.blocked())say('Local Cosmic storage could not be read. Existing data was not overwritten. Import a valid backup explicitly or reload.');
  return {active:db.active,completion,saveCraft(job,s){return attempt(()=>db.saveStats(job,s),'Crafter stats saved for '+job+'.');},gatherStats(job){return db.active()?.stats[job]||null;}};
 }
-root.CosmicProfiles={KEY,TAG,empty,catalog,validate,decode,store,statsOK,medals,craftJobs,gatherJobs,mount};
+root.CosmicProfiles={KEY,TAG,empty,catalog,validate,decode,store,statsOK,medals,craftJobs,gatherJobs,stages,tiers,relicProgress,tierBonus,mount};
 if(typeof module!=='undefined')module.exports=root.CosmicProfiles;
 })(globalThis);
