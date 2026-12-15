@@ -270,8 +270,8 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
   });
   check('Fisher numerical models match exact missions and source spot item IDs',()=>{
     const by=validate(gd).byId,fd=JSON.parse(B.extract(built,'fisher-data'));
-    eq(gd.missions.filter(m=>G.fishScoreModel(m,fd)).map(m=>m.id).sort((a,b)=>a-b),[468,475,483,968,971,973,989,1001,1322,1324,1327,1328,1652,1657,1658]);
-    for(const [id,spot] of [[468,10060],[475,10067],[1001,10147],[1327,10170],[1657,10208],[483,10075],[968,10111],[971,10114],[973,10116],[989,10132],[1322,10165],[1324,10167],[1328,10171],[1652,10203],[1658,10209]]){
+    eq(gd.missions.filter(m=>G.fishScoreModel(m,fd)).map(m=>m.id).sort((a,b)=>a-b),[468,475,483,968,971,973,989,1001,1004,1322,1324,1327,1328,1652,1657,1658,1666]);
+    for(const [id,spot] of [[1004,10150],[1666,10217],[468,10060],[475,10067],[1001,10147],[1327,10170],[1657,10208],[483,10075],[968,10111],[971,10114],[973,10116],[989,10132],[1322,10165],[1324,10167],[1328,10171],[1652,10203],[1658,10209]]){
       const m=by.get(id);eq(G.fishScoreModel(m,fd).spot,spot);
       for(const x of [{...m,placeNameId:0},{...m,gold:1},{...m,timeLimitSec:1},{...m,id:1654},{...m,objectives:[{...m.objectives[0],todo:999}]}])eq(G.fishScoreModel(x,fd),null);
       const s=fd.spots.find(s=>s.id===spot),bad={...fd,spots:fd.spots.map(x=>x===s?{...s,fish:s.fish.slice(1)}:x)};
@@ -322,6 +322,33 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
     for(const args of [[468,'',45763,true],[468,0,45763,1],[468,0,45798,true],[483,0,45804,true],[1654,0,52122,true]])rejects(()=>p(...args));
     rejects(()=>G.fishQuantityPlan(by.get(475),fd,0,45798,true));
     const copy=G.fishScoreModel(by.get(468),fd);copy.fish[4][3][0]=1;eq(p(468,0,45763,true).minPoints,1500);
+  });
+  check('mission-specific action evidence distinguishes restriction, observation and unknown',()=>{
+    const by=validate(gd).byId,fd=JSON.parse(B.extract(built,'fisher-data'));
+    eq(gd.missions.filter(m=>G.fishActionModel(m,fd)).map(m=>m.id).sort((a,b)=>a-b),[485,509,510,1338]);
+    for(const [id,item,dh,th] of [[485,45814,1,1],[509,45922,1,1],[510,45928,4,7]]){
+      const m=by.get(id),a=G.fishActionModel(m,fd);
+      eq(a.fish.find(x=>x.item===item).identicalCast,'reported restricted');
+      eq([a.fish.find(x=>x.item===item).doubleHook,a.fish.find(x=>x.item===item).tripleHook],[dh,th]);
+      eq(a.fish[0].identicalCast,'unknown');
+      for(const x of [{...m,placeNameId:0},{...m,timeLimitSec:1},{...m,craftJob:'BTN'},{...m,gold:1},{...m,objectives:[{...m.objectives[0],todo:999}]}])eq(G.fishActionModel(x,fd),null);
+      eq(G.fishActionModel(m,{...fd,names:{...fd.names,[item]:'Wrong'}}),null);
+      eq(G.fishActionModel(m,{...fd,spots:fd.spots.map(s=>s.id===a.spot?{...s,fish:s.fish.slice(1)}:s)}),null);
+    }
+    const m=by.get(1338),a=G.fishActionModel(m,fd);
+    eq(a.intuition,{target:50173,prerequisite:50171,quantity:2,seconds:360});
+    eq(a.sizeNote,50172);eq(a.fish.at(-1).tripleHook,6);eq(a.fish.at(-1).identicalCast,'unknown');
+    a.intuition.quantity=9;eq(G.fishActionModel(m,fd).intuition.quantity,2);
+    eq(G.identicalCastStatus(true),'reported possible');eq(G.identicalCastStatus(false),'reported restricted');eq(G.identicalCastStatus(undefined),'unknown');
+    eq(G.fishScoreModel(by.get(1004),fd).fish.at(-1)[8],false);eq(G.fishScoreModel(by.get(1666),fd).fish.at(-1)[8],true);
+  });
+  check('conditional equal-score action comparisons do not extrapolate to nonadditive or collectability objectives',()=>{
+    const by=validate(gd).byId,fd=JSON.parse(B.extract(built,'fisher-data')),p=(id,...args)=>G.fishActionComparison(by.get(id),fd,...args);
+    eq(p(1004,0,47673,true),{single:{count:1,points:10000,batches:5},doubleHook:{count:1,points:10000,batches:5},tripleHook:{count:1,points:10000,batches:5}});
+    eq(p(1004,0,47669,false).tripleHook,null);
+    eq(p(1666,0,52168,true),{single:{count:1,points:1400,batches:2},doubleHook:{count:2,points:2800,batches:1},tripleHook:{count:3,points:4200,batches:1}});
+    eq(p(1666,2500,52168,false).tripleHook.batches,0);
+    for(const args of [[1338,0,50173,true],[510,0,45928,true],[1327,0,50117,true],[1004,0,52168,true],[1666,'',52168,true],[1666,0,52168,1]])rejects(()=>p(...args));
   });
   check('relationships list same-location missions and shared source items',()=>{
     const by=validate(gd).byId;

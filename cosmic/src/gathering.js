@@ -168,6 +168,8 @@ function missionProgressPlan(m,score,seconds,extra){
 // Community observations: exact mission and exact named source spot pool.
 // Separate from the manual planners, which remain available for live score tracking.
 const fishScoreRows={
+  1004:{"identity":["phaenna","FSH","EX+: Elemental-esque Saltpeter Shore Specimens",6,708,13000,23000,43000],"time":360,"place":5293,"spot":10150,"kind":"fish quantity and size","fish":[[47668,"Untitled Work No. 288",100,200,"!",null,null,"8 - 14s"],[47669,"Desertingway",100,200,"!",2,null,"9 - 14s"],[47670,"Mosaic Bricklayer",300,600,"!!",2,null,"9 - 13s"],[47671,"Sandglass Slasher",100,200,"!!!",2,null,"17 - 20s"],[47672,"Garbled Gar",1000,2000,"!!",null,null,"14.5 - 17s"],[47673,"Sandwyrm",5000,10000,"!!!",1,1,"17 - 19s",false]],"bait":"Gold Stardust","evidence":"Fisherman's Horizon, Phaenna, The Prismatic Pull B34:M41; wiki revision 1053844","mode":"quantity"},
+  1666:{"identity":["auxesia","FSH","Emerald Springs Environmental Survey",4,1821,500,2000,2500],"place":5539,"spot":10217,"kind":"fish quantity and size","fish":[[52164,"Mossy Globule",50,100,"!",2,3,"9-15"],[52165,"Mossy Spongescale",150,200,"!",2,3,"14-16"],[52166,"Family Netweaver",150,300,"!!",2,3,"16-20"],[52167,"Autumn's Garb",500,800,"!!",2,3,"19-24"],[52168,"Eupseudohedron",700,1400,"!!!",2,3,"19-22",true]],"bait":"Red Cosmomaggots","evidence":"Fisherman's Horizon, Auxesia, Emerald Springs B35:M50; wiki revision 1334261","mode":"quantity"},
   468:{"identity":["sinus-ardorum","FSH","Aetherochemical Creatures",3,25,2400,3800,4500],"place":5211,"spot":10060,"kind":"fish collectability","fish":[[45759,"Lunar Scorpion",[0,0],[0,0],"!",1,1,"9 - 15s"],[45760,"Moonwhip",[0,0],[0,0],"!",1,1,"16 - 21s"],[45761,"Polypus Arsenici",[0,0],[0,0],"!!",1,1,"17 - 24s"],[45762,"Eolactoria",[30,300],[800,900],"!",1,1,"17 - 19s",true],[45763,"Raw Lunar Tourmaline",[40,400],[1500,1600],"!!",1,1,"16 - 27s",true]],"bait":"Aetherochem Arthrolure","evidence":"Fisherman's Horizon, Sinus Ardorum, Palus Arsenici B5:M11; wiki revision 1056307","mode":"range"},
   475:{"identity":["sinus-ardorum","FSH","Precise Water Survey",4,32,5500,7200,7700],"place":5211,"spot":10067,"kind":"fish quantity and size","fish":[[45794,"Lunar Scorpion",null,null,"!",1,1,"9 - 14s"],[45795,"Moonwhip",null,null,"!",1,1,"9 - 16s"],[45796,"Polypus Arsenici",[150,150],[300,300],"!!",1,1,"12 - 19s"],[45797,"Broodingway",[400,400],[800,800],"!",1,1,"21 - 30s"],[45798,"Galactic Haze",[600,600],[1200,1200],"!!",1,1,"18 - 30s"]],"bait":"Cosmic Chimera Worm","evidence":"Fisherman's Horizon, Sinus Ardorum, Palus Arsenici B21:M27; wiki revision 1004718","mode":"range"},
   1001:{"identity":["phaenna","FSH","Lower Soda-lime Float Distribution Survey",4,705,400,1600,2000],"place":5292,"spot":10147,"kind":"fish collectability limited bait","fish":[[47579,"Kissing Counterfeit",[0,0],[0,0],"!",null,null,"9 - 11s"],[47580,"Float Cloud",[0,0],[0,0],"!",null,null,"10 - 11s"],[47581,"Navy Coelacanth",[0,0],[0,0],"!!",null,null,"~17s"],[47582,"Untitled Work No. 345",[200,200],[250,550],"!",1,1,"14 - 15s",true],[47583,"Royal Comet Tail",[360,360],[450,990],"!",1,1,"20 - 22s",true],[47584,"Grim Impesctor",[440,440],[550,1210],"!!!",1,1,"22 - 23s",true]],"bait":"Blue Stardust","evidence":"Fisherman's Horizon, Phaenna, Lower Soda-lime Float B28:M35; wiki revision 1025226","mode":"range"},
@@ -194,7 +196,7 @@ const fishScoreRows={
 };
 function fishScoreModel(m,fisher){
   const row=fishScoreRows[m?.id];
-  if(!row||!matchesObservation(m,row.identity,row.kind,1800)||m.placeNameId!==row.place||m.craftJob!==null)return null;
+  if(!row||!matchesObservation(m,row.identity,row.kind,row.time??1800)||m.placeNameId!==row.place||m.craftJob!==null)return null;
   const o=m.objectives[0];
   if(o.items.length!==0||o.raw.RequiredFishQuantity!==0||o.raw.RequiredFishVariety!==(row.mode==='variety'?4:0))return null;
   if(fisher?.source?.commit!==sourceCommit||fisher.source.sheets?.FishingSpot!==fisherSheet||fisher.source.sheets?.Item!==itemSheet||!Array.isArray(fisher.spots))return null;
@@ -202,6 +204,260 @@ function fishScoreModel(m,fisher){
   if(spots.length!==1||spots[0].placeNameId!==row.place||JSON.stringify(spots[0].fish)!==JSON.stringify(row.fish.map(f=>f[0]))||row.fish.some(f=>fisher.names?.[f[0]]!==f[1]))return null;
   return {mode:row.mode,fish:row.fish.map(f=>f.map(v=>Array.isArray(v)?v.slice():v)),spot:row.spot,evidence:row.evidence,bait:row.bait||null};
 }
+
+ // Action evidence is independent of the score model, including dual-job and non-additive objectives.
+const fishActionRows={
+  "485": {
+    "identity": [
+      "sinus-ardorum",
+      "FSH",
+      "Fine-grade Water Filter Materials I",
+      4,
+      42,
+      4510,
+      6500,
+      6540
+    ],
+    "time": 1800,
+    "kind": "largest fish",
+    "craft": null,
+    "place": 5208,
+    "spot": 10077,
+    "bait": "Lunar Baitbugs",
+    "fish": [
+      [
+        45810,
+        "Bluemoon Loach",
+        1,
+        1
+      ],
+      [
+        45811,
+        "Lunar Raiamas",
+        1,
+        1
+      ],
+      [
+        45812,
+        "Preceptor Betta",
+        1,
+        1
+      ],
+      [
+        45813,
+        "Starcrystal Knife",
+        1,
+        1
+      ],
+      [
+        45814,
+        "Bright Cobalt Eel",
+        1,
+        1,
+        false
+      ]
+    ],
+    "evidence": "Fisherman's Horizon, Sinus Ardorum, Westward Hop-print B40:M47; wiki revision 1004715"
+  },
+  "509": {
+    "identity": [
+      "sinus-ardorum",
+      "FSH",
+      "EX: Refined Moon Gel",
+      5,
+      516,
+      900,
+      1800,
+      2700
+    ],
+    "time": 1200,
+    "kind": "dual crafting",
+    "craft": "ALC",
+    "place": 5208,
+    "spot": 10089,
+    "bait": "Stellar Salmon Roe",
+    "fish": [
+      [
+        45918,
+        "Bluemoon Loach",
+        1,
+        1
+      ],
+      [
+        45919,
+        "Lunar Raiamas",
+        1,
+        1
+      ],
+      [
+        45920,
+        "Preceptor Betta",
+        1,
+        1
+      ],
+      [
+        45921,
+        "Moonlit Carp",
+        1,
+        1
+      ],
+      [
+        45922,
+        "Hopping Lungfish",
+        1,
+        1,
+        false
+      ]
+    ],
+    "evidence": "Fisherman's Horizon, Sinus Ardorum, Westward Hop-print B49:M55; wiki EX: Refined Moon Gel"
+  },
+  "510": {
+    "identity": [
+      "sinus-ardorum",
+      "FSH",
+      "EX+: Crystallic Gems",
+      6,
+      517,
+      900,
+      1800,
+      2700
+    ],
+    "time": 1200,
+    "kind": "dual crafting",
+    "craft": "GSM",
+    "place": 5211,
+    "spot": 10090,
+    "bait": "Aetherochem Arthrolure",
+    "fish": [
+      [
+        45923,
+        "Lunar Scorpion",
+        1,
+        1
+      ],
+      [
+        45924,
+        "Moonwhip",
+        1,
+        1
+      ],
+      [
+        45925,
+        "Polypus Arsenici",
+        1,
+        1
+      ],
+      [
+        45926,
+        "Darkside Shrimp",
+        1,
+        1
+      ],
+      [
+        45927,
+        "Stardust Octopus",
+        1,
+        1
+      ],
+      [
+        45928,
+        "Raw Moonbright Tourmaline",
+        4,
+        7,
+        false
+      ]
+    ],
+    "evidence": "Fisherman's Horizon, Sinus Ardorum, Palus Arsenici B65:M72; wiki revision 1199542"
+  },
+  "1338": {
+    "identity": [
+      "oizys",
+      "FSH",
+      "Marine Distribution Survey",
+      4,
+      1411,
+      4800,
+      5540,
+      6290
+    ],
+    "time": 1800,
+    "kind": "largest fish limited bait",
+    "craft": null,
+    "place": 5427,
+    "spot": 10181,
+    "bait": "Blooded Baitball",
+    "fish": [
+      [
+        50168,
+        "Inverted Anchovy",
+        2,
+        3
+      ],
+      [
+        50169,
+        "Inverted Barracuda",
+        2,
+        3
+      ],
+      [
+        50170,
+        "Geras Trap",
+        2,
+        3
+      ],
+      [
+        50171,
+        "Pseudolumpsucker",
+        2,
+        3
+      ],
+      [
+        50172,
+        "Inverted Brindlebass",
+        2,
+        3
+      ],
+      [
+        50173,
+        "Craggy Sunfish",
+        2,
+        6
+      ]
+    ],
+    "intuition": {
+      "target": 50173,
+      "prerequisite": 50171,
+      "quantity": 2,
+      "seconds": 360
+    },
+    "sizeNote": 50172,
+    "evidence": "Fisherman's Horizon, Oizys, Magnetic Horizon B39:M46; wiki revision 1197822 and Fisher's Intuition table"
+  }
+};
+function identicalCastStatus(value){
+  return value===true?'reported possible':value===false?'reported restricted':'unknown';
+}
+function fishActionModel(m,fisher){
+  const row=fishActionRows[m?.id];
+  if(!row||!matchesObservation(m,row.identity,row.kind,row.time)||m.placeNameId!==row.place||m.craftJob!==row.craft)return null;
+  const o=m.objectives[0];
+  if(o.items.length!==0||o.raw.RequiredFishQuantity!==0||o.raw.RequiredFishVariety!==0)return null;
+  if(fisher?.source?.commit!==sourceCommit||fisher.source.sheets?.FishingSpot!==fisherSheet||fisher.source.sheets?.Item!==itemSheet||!Array.isArray(fisher.spots))return null;
+  const spots=fisher.spots.filter(s=>s.id===row.spot);
+  if(spots.length!==1||spots[0].placeNameId!==row.place||JSON.stringify(spots[0].fish)!==JSON.stringify(row.fish.map(f=>f[0]))||row.fish.some(f=>fisher.names?.[f[0]]!==f[1]))return null;
+  return {spot:row.spot,bait:row.bait,fish:row.fish.map(f=>({item:f[0],name:f[1],doubleHook:f[2]??null,tripleHook:f[3]??null,identicalCast:identicalCastStatus(f[4])})),intuition:row.intuition?{...row.intuition}:null,sizeNote:row.sizeNote??null,evidence:row.evidence};
+}
+// Only the newly reconciled quantity-and-size observations support this comparison.
+// Each hypothetical fish must contribute the same selected reported points.
+// Reported counts depend on gear and species; do not predict action success or stacking.
+function fishActionComparison(m,fisher,score,item,large){
+  if(![1004,1666].includes(m?.id))throw Error('No supported action score comparison');
+  const v=fishQuantityPlan(m,fisher,score,item,large),model=fishScoreModel(m,fisher);
+  const f=model.fish.find(f=>f[0]===Number(item));
+  const scenario=count=>Number.isSafeInteger(count)&&count>0?{count,points:count*v.points,batches:Math.ceil(v.gap/(count*v.points))}:null;
+  return {single:scenario(1),doubleHook:scenario(f[5]),tripleHook:scenario(f[6])};
+}
+
 function fishQuantityPlan(m,fisher,score,item,large){
   const model=fishScoreModel(m,fisher);
   if(model?.mode!=='quantity'||typeof large!=='boolean')throw Error('No matching quantity scenario');
@@ -457,17 +713,17 @@ function mount(document,g,craft,fisher){
       if(model.mode==='quantity'){
         text(box,'p','Reported average-size / large-size points per individual fish: '+model.fish.map(f=>f[1]+' (item '+f[0]+'): '+f[2]+' / '+f[3]+' ('+f[4]+')').join('; ')+'. The source labels the first column average points; this is a conditional calculation at the listed value, not a guarantee for every ordinary catch.');
         text(box,'p','Reported bait: '+(model.bait||'Cosmobait Ball')+'. Consider Patience or Patience II and the appropriate hookset when unlocked; compare actual score after catches. Count individual fish, not casts.');
-        if(model.fish.some(f=>f.length>5))text(box,'p','Community catch observations (DH = Double Hook; TH = Triple Hook; blank data = unknown): '+model.fish.map(f=>f[1]+': DH '+(f[5]??'unknown')+', TH '+(f[6]??'unknown')+', bite timing as reported '+(f[7]??'unknown')+(f[8]?' · Identical Cast reported possible':'')).join('; ')+'. Timing is approximate and not a validated timer window; no GP, catch-rate or cast-score prediction. Unmarked Identical Cast status is unknown.');
+        if(model.fish.some(f=>f.length>5))text(box,'p','Community catch observations (DH = Double Hook; TH = Triple Hook; blank data = unknown): '+model.fish.map(f=>f[1]+': DH '+(f[5]??'unknown')+', TH '+(f[6]??'unknown')+', bite timing as reported '+(f[7]??'unknown')+(' · Identical Cast '+identicalCastStatus(f[8]))).join('; ')+'. Timing is approximate and not a validated timer window; no GP, catch-rate or cast-score prediction. Unknown does not establish compatibility or a restriction.');
         const score=input('Fisher current displayed score',Number.MAX_SAFE_INTEGER),l=text(box,'label','Fisher target fish'),s=document.createElement('select');l.append(s);
         for(const f of model.fish)add(s,f[0],f[1]+' (item '+f[0]+')');
         const ll=text(box,'label','Compare large-sized fish'),large=document.createElement('input');large.type='checkbox';ll.append(large);
-        const calc=()=>{try{const v=fishQuantityPlan(m,fisher,score.value,s.value,large.checked);out.textContent='Remaining score: '+v.gap+'. Reported points per fish: '+v.points+'. Conditional additional individual fish: '+v.additional+'. Not a medal prediction.';}catch{out.textContent='Enter a valid whole score.';}};
+        const calc=()=>{try{const v=fishQuantityPlan(m,fisher,score.value,s.value,large.checked);out.textContent='Remaining score: '+v.gap+'. Reported points per fish: '+v.points+'. Conditional additional individual fish: '+v.additional+'. Not a medal prediction.';if([1004,1666].includes(m.id)){const a=fishActionComparison(m,fisher,score.value,s.value,large.checked),describe=(label,x)=>label+': '+(x?x.count+' fish, '+x.points+' points, '+x.batches+' successful equal-score batches':'unknown');out.textContent+=' Hypothetical equal-score batches: '+[describe('Single',a.single),describe('Double Hook',a.doubleHook),describe('Triple Hook',a.tripleHook)].join('; ')+'. Assumes every fish adds the selected points and the reported quantity occurs; not a forecast of hook yield, GP, size or action compatibility.';}}catch{out.textContent='Enter a valid whole score.';}};
         score.addEventListener('input',calc);s.addEventListener('change',calc);large.addEventListener('change',calc);
       }else if(model.mode==='range'){
         const show=r=>r===null?'unknown':r[0]===r[1]?String(r[0]):r.join('–');
         text(box,'p','Reported points (sheet average / large columns): '+model.fish.map(f=>f[1]+' (item '+f[0]+'): '+show(f[2])+' / '+show(f[3])+' ('+f[4]+')').join('; ')+'. Observations, not established minimum or maximum scores. Missing entries are unknown, not zero.');
         text(box,'p','Reported bait: '+model.bait+'. '+(m.objectives[0].textId===121?'Number and size are scored.':'Enable Collect. The mission scores collectability; the sheet column labels do not establish a collectability breakpoint or size-to-score formula.')+(m.id===1001?' Initial bait supply: 10; scenarios do not estimate bait use.':''));
-        text(box,'p','Catch observations (DH/TH = Double/Triple Hook): '+model.fish.map(f=>f[1]+': DH '+(f[5]??'unknown')+', TH '+(f[6]??'unknown')+', bite timing as reported '+(f[7]??'unknown')+(f[8]?' · Identical Cast reported possible':'')).join('; ')+'. Unmarked Identical Cast is unknown. No guaranteed timing, catch size, yield or score per cast.');
+        text(box,'p','Catch observations (DH/TH = Double/Triple Hook): '+model.fish.map(f=>f[1]+': DH '+(f[5]??'unknown')+', TH '+(f[6]??'unknown')+', bite timing as reported '+(f[7]??'unknown')+(' · Identical Cast '+identicalCastStatus(f[8]))).join('; ')+'. Unknown does not establish compatibility or a restriction. No guaranteed timing, catch size, yield or score per cast.');
         const score=input('Fisher current displayed score',Number.MAX_SAFE_INTEGER),l=text(box,'label','Fisher target fish'),s=document.createElement('select');l.append(s);
         for(const f of model.fish)add(s,f[0],f[1]+' (item '+f[0]+')');
         const ll=text(box,'label','Compare sheet large column'),large=document.createElement('input');large.type='checkbox';ll.append(large);
@@ -511,6 +767,17 @@ function mount(document,g,craft,fisher){
       if(reduction)otherScoreCalculator(details,m,reduction,true);
       const progress=missionProgressModel(m);if(progress)progressCalculator(details,m,progress);
       const fishModel=F?fishScoreModel(m,fisher):null;if(fishModel)fishScoreCalculator(details,m,fishModel);
+      const actions=F?fishActionModel(m,fisher):null;
+      if(actions){
+        text(details,'h4','Fisher mission-specific action observations');
+        text(details,'p','Exact source pool #'+actions.spot+'. Supplied bait: '+actions.bait+'. Community observations, not verified catch probabilities. Reported hook quantities depend on gathering rating; unknown Identical Cast does not mean possible or restricted.');
+        for(const f of actions.fish)text(details,'p',f.name+' (item '+f.item+'): Identical Cast '+f.identicalCast+'; Double Hook reported count '+(f.doubleHook??'unknown')+'; Triple Hook reported count '+(f.tripleHook??'unknown')+'.');
+        if(actions.intuition){const x=actions.intuition,n=id=>actions.fish.find(f=>f.item===id).name;
+          text(details,'p','Reported Fisher’s Intuition for '+n(x.target)+' (item '+x.target+'): catch '+x.quantity+' × '+n(x.prerequisite)+' (item '+x.prerequisite+'); duration '+x.seconds/60+' minutes. Check the live buff. The sheet labels bait Bloodied Bait; the mission page lists Blooded Baitball. No alternate bait, multihook trigger behavior, refresh rule or bite guarantee established.');
+        }
+        if(actions.sizeNote!==null)text(details,'p','The Inverted Brindlebass row (item '+actions.sizeNote+') reports size in ilms × 100. Largest fish is scored; do not add points across catches or assume the formula applies to every fish.');
+        text(details,'small',actions.evidence+'; retrieved 2026-12-14.');
+      }
       for(const p of pace(m))text(details,'p','Required pace (source arithmetic): '+p.quantity+' items ≈ '+p.perMinute+' per minute across the '+m.timeLimitSec+'-second source time limit. Even pacing assumed; not a tested route. Objective '+(p.slot+1)+'.');
       for(const p of itemPace(m).filter(p=>m.objectives.find(o=>o.slot===p.slot).items.length>1))text(details,'p','Objective '+(p.slot+1)+' item pace: '+g.enrichment.items[p.item]+' · '+p.quantity+' items ≈ '+p.perMinute+' per minute over the full mission limit. Not an independently timed phase.');
       const rel=relations(m,rows);
@@ -553,6 +820,6 @@ function mount(document,g,craft,fisher){
     select.addEventListener('change',show);refresh();
   }catch(e){status.textContent='Gathering inventory unavailable: '+e.message;select.disabled=true;details.replaceChildren();}
 }
-const api={validate,validateFisher,requiredSpots,scoreLadder,pace,itemPace,relations,filter,mount,objectiveKind,guidance,yieldPlans,observedScoreModel,observedScorePlan,observedCollectModel,observedCollectPlan,observedReductionModel,observedReductionPlan,missionProgressModel,missionProgressPlan,fishScoreModel,fishQuantityPlan,fishRangePlan,fishVarietyPlan,fishLargestPlan};
+const api={validate,validateFisher,requiredSpots,scoreLadder,pace,itemPace,relations,filter,mount,objectiveKind,guidance,yieldPlans,observedScoreModel,observedScorePlan,observedCollectModel,observedCollectPlan,observedReductionModel,observedReductionPlan,missionProgressModel,missionProgressPlan,fishScoreModel,fishQuantityPlan,fishRangePlan,fishVarietyPlan,fishLargestPlan,fishActionModel,fishActionComparison,identicalCastStatus};
 if(typeof module!=='undefined')module.exports=api;else root.CosmicGathering=api;
 })(globalThis);
