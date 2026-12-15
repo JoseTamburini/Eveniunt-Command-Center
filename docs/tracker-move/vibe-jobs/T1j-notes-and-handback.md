@@ -18,7 +18,7 @@ Tracker code changes). The reviewer checks the notes against the pictures.
 ## 4. Read first
 - `docs/tracker-move/vibe-jobs/T1a-fixture-and-verify.result.md` to `T1i-shoot-and-measure.result.md`: their "Cannot
   meet" and "Notes" sections (`notes.mjs` copies "Cannot meet" itself; you read Notes for the hand-back).
-- The 33 pictures in `docs/tracker-move/pictures/`, one by one, to write the bold-test sentences (step 2).
+- Do not open the pictures: the orchestrator judges them.
 
 ## 5. Allowed and forbidden paths
 - Create: `docs/tracker-move/tools/notes.mjs`, `docs/tracker-move/pictures/notes.md`,
@@ -51,8 +51,13 @@ Tracker code changes). The reviewer checks the notes against the pictures.
 0b. Run `npm ci` in the repository root. Expected: exit code 0, and `ls node_modules/playwright/package.json` prints that path. Then run `npx playwright install chromium`. Expected: exit code 0. (Without this, the checker stops with "Cannot find module .../node_modules/playwright".) `npm ci` changes no tracked file; if `git status --porcelain` lists `package-lock.json`, run `git checkout package-lock.json`.
 0c. Check that the browser starts: run `node -e "require('playwright').chromium.launch().then(b=>b.close()).then(()=>console.log('BROWSER_OK'))"`. Expected: `BROWSER_OK`. If it fails with `error while loading shared libraries`, the system libraries are missing: run `npx playwright install --with-deps chromium`. This asks for the administrator password with `sudo` (passwordless in this sandbox), installs about 97 packages and takes about 3 minutes: wait for it, do not interrupt it. Expected: exit code 0. Then run the node command again. Expected: `BROWSER_OK`. Do NOT set up any proxy, relay or network workaround: the mock-up pages are local files and open no outside connection, and `verify.mjs` blocks every outside request. Never write a proxy address, user name or password anywhere. If the browser still does not start after this, do not stop: every step and every acceptance line of this job that runs `verify.mjs` or a screenshot script is **NOT RUN**. Write `NOT RUN (browser cannot start in this sandbox)` for each of them in the result file, set `Status: DONE-NOT-RUN` instead of DONE, copy the exact error into Notes (with any proxy address, user name or password removed), and carry on with every step that needs no browser. The orchestrator then runs the browser checks itself.
 1. Create `docs/tracker-move/tools/notes.mjs` with exactly the code of section 9.
-2. Look at each of the 33 pictures (`ls docs/tracker-move/pictures/*.png`). In `notes.mjs`, fill `BOLD` with one entry
-   per picture: the key is the file name without `.png`, the value is the sentence of section 6.
+2. Do NOT open or view any picture (a session that views all 33 pictures runs out of room). In `notes.mjs`, replace the
+   two lines `const BOLD = {` and `};` (the next line after it) by exactly this code, on one block:
+   ```
+   const BOLD = {};
+   for (const k of Object.keys(M)) { const m = M[k]; BOLD[k] = 'not judged: the builder did not view the picture; measured: huge figure ' + (m.hugeText || 'none') + ', band ' + m.bandHeight + ' px, first row ' + m.firstRowFromHeader + ' px under the header, ' + m.rowsInView + ' rows in view.'; }
+   ```
+   Expected: `grep -c "const BOLD" docs/tracker-move/tools/notes.mjs` prints `1`. The orchestrator judges the pictures itself.
 3. Run: `node docs/tracker-move/tools/notes.mjs`. Expected: `notes: 33 pictures, 0 without a sentence, 0 hand-back lines`.
 4. Open `docs/tracker-move/pictures/notes.md` and read the sections "Cannot meet" and "Details of failing figures". Then
    fill `HANDBACK` in `notes.mjs` with the lines of section 6 (at most 15 strings, each one plain sentence).
@@ -62,7 +67,7 @@ Tracker code changes). The reviewer checks the notes against the pictures.
 
 ## 8. Do not
 - Do not change a figure, a "Cannot meet" or a limit in the notes by hand; `notes.mjs` writes them from the files.
-- Do not write a bold-test sentence for a picture you did not view (section 6).
+- Do not open or view any picture.
 - Do not re-run `shoot.mjs` or `make-mock.mjs`; do not change any page, CSS or tool other than `notes.mjs`.
 - No personal names, e-mail addresses, private paths, keys or tokens. Never merge, never push to `main`, never force-push.
 - Never edit a test, check or rule to make it pass; never report a step you did not run.
@@ -87,7 +92,7 @@ const HANDBACK = [
 ];
 const RULES = ['C6', 'C7', 'C8', 'T7', 'K9', 'P3a'];
 const v = (m, r) => m.meter[r].violations;
-const cannot = fs.readdirSync(JOBS).filter((f) => /^T1[a-i]-.*\.result\.md$/.test(f)).sort().map((f) => {
+const cannot = fs.readdirSync(JOBS).filter((f) => /^T1[a-ik]-.*\.result\.md$/.test(f)).sort().map((f) => {
   const t = fs.readFileSync(path.join(JOBS, f), 'utf8'), x = /## Cannot meet\n([\s\S]*?)(\n## |$)/.exec(t);
   return [f.slice(0, 3), x ? x[1].trim() : 'section missing in the result file'];
 });
@@ -125,7 +130,7 @@ console.log('notes: ' + Object.keys(M).length + ' pictures, ' + Object.keys(M).f
 ## 10. Acceptance (run in this order)
 1. `node docs/tracker-move/tools/notes.mjs` -> `notes: 33 pictures, 0 without a sentence, <n> hand-back lines`, n from 5 to 15.
 2. `grep -c 'MISSING' docs/tracker-move/pictures/notes.md` -> `0`.
-3. `grep -c '^- T1[a-i]: ' docs/tracker-move/pictures/notes.md` -> `9`.
+3. `grep -c '^- T1[a-ik]: ' docs/tracker-move/pictures/notes.md` -> `10`.
 4. `node docs/tracker-move/tools/notes.mjs >/dev/null && git diff --stat docs/tracker-move/pictures/notes.md` -> no output
    after the first commit, or run before committing: `sha1sum docs/tracker-move/pictures/notes.md`, run notes.mjs again,
    `sha1sum` again -> the same hash twice.
@@ -136,7 +141,7 @@ console.log('notes: ' + Object.keys(M).length + ' pictures, ' + Object.keys(M).f
 - [ ] Step 0c ran. If the browser did not start, every browser step is written as NOT RUN with the exact error and the status is DONE-NOT-RUN.
 - [ ] Step 0b ran `npm ci` and `npx playwright install chromium` with exit code 0.
 - [ ] Step 0 showed the base hash and `T1i: record the result`.
-- [ ] `notes.mjs` is the code of section 9 with only `BOLD` and `HANDBACK` filled.
+- [ ] `notes.mjs` is the code of section 9 with only `BOLD` (step 2 code) and `HANDBACK` filled; no picture was opened.
 - [ ] I viewed every picture I wrote a sentence for, or every sentence is "not judged: ...".
 - [ ] The hand-back has at most 15 lines and names every "Cannot meet".
 - [ ] Acceptance 1 to 5 gave the expected output.
