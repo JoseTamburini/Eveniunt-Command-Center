@@ -136,3 +136,8 @@
   .tr-optword { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .tr-more .ol-btn-q { min-height: 40px; }
 }
+
+/* ---- T1e: eight characters (chapter heads with eight counts wrap inside the head) ---- */
+.tr-main .ol-chap { grid-template-columns: auto minmax(0, 1fr) minmax(0, max-content); }
+.tr-main .ol-chap .ol-sum { flex-wrap: wrap; justify-content: flex-end; gap: 0; }
+.tr-name { overflow-wrap: anywhere; }
