@@ -164,6 +164,23 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
     eq(G.itemPace(m),[{slot:0,item:48649,quantity:10,perMinute:1},{slot:0,item:48650,quantity:15,perMinute:1.5}]);
     eq(G.itemPace({...m,timeLimitSec:0}),[]);
   });
+  check('mission-specific community observations are restricted to exact matching IDs and fields',()=>{
+    const by=validate(gd).byId,m=by.get(887),n=by.get(929);
+    eq(G.observedScoreModel(m),{bronze:2050,silver:2350,gold:2850,boon:200,chain:[0,50,100,150,300,500,700,900,1100],wikiRevision:1056518});
+    eq(G.observedScoreModel(n).wikiRevision,1056539);
+    eq(gd.missions.filter(x=>G.observedScoreModel(x)).map(x=>x.id).sort((a,b)=>a-b),[887,929]);
+    for(const x of [by.get(361),by.get(453),{...m,id:929},{...m,gold:2800},{...m,objectives:[{...m.objectives[0],raw:{...m.objectives[0].raw,BronzeScore:2049}}]}]){
+      eq(G.observedScoreModel(x),null);rejects(()=>G.observedScorePlan(x,0,0));
+    }
+  });
+  check('conditional score scenarios use current score and bounded fresh chains',()=>{
+    const by=validate(gd).byId,m=by.get(887),n=by.get(929);
+    eq(G.observedScorePlan(m,2050,4),{gap:800,boonsOnly:4,chainPoints:300,gapAfterChain:500});
+    eq(G.observedScorePlan(n,'2051','8'),{gap:799,boonsOnly:4,chainPoints:1100,gapAfterChain:0});
+    eq(G.observedScorePlan(m,3000,0),{gap:0,boonsOnly:0,chainPoints:0,gapAfterChain:0});
+    eq(G.observedScorePlan(m,2849,1),{gap:1,boonsOnly:1,chainPoints:50,gapAfterChain:0});
+    for(const args of [['',1],[1,''],[-1,1],[0,9],[0,-1],[1,1.5],['2e3',0],['1\n',0],[true,0],[Number.MAX_SAFE_INTEGER+1,0]])rejects(()=>G.observedScorePlan(m,...args));
+  });
   check('relationships list same-location missions and shared source items',()=>{
     const by=validate(gd).byId;
     const r=G.relations(by.get(361),gd.missions);
