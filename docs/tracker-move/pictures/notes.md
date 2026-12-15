@@ -54,9 +54,8 @@ Limits: C6 chapter head at least 64 px open, 48 px closed (44 px on a phone), 2 
 - `overview-1024-default-light`: A6: Lists 31x39
 - `overview-1440-default-light`: A6: Lists 31x39
 - `overview-360-azure-dragoon-dark`: C6: div.ol-chap "ICharacterTamsin Reed" is 36 px high, needs 44; div.ol-chap "IIDutyTamsin Reed" is 36 px high, needs 44; div.ol-chap "IIILogsTamsin Reed" is 36 px high, needs 44
-- `phone-index-1024-default-light`: A6: Lists 31x39 / window has 0 main actions
-- `phone-index-1440-default-light`: A6: Lists 31x39 / window has 0 main actions
-- `phone-index-360-azure-dragoon-dark`: window has 0 main actions
+- `phone-index-1024-default-light`: A6: Lists 31x39
+- `phone-index-1440-default-light`: A6: Lists 31x39
 - `search-1440-default-light`: A6: Lists 31x39
 - `section-1024-default-light`: A6: Lists 31x39
 - `section-1440-default-light`: A6: Lists 31x39
@@ -133,7 +132,7 @@ Limits: C6 chapter head at least 64 px open, 48 px closed (44 px on a phone), 2 
 - Cannot meet, rows in view: section-open on a 360 px phone shows 0 rows wholly in view where a phone needs 3, because the opened row fills the window.
 - Cannot meet, chapter head: overview at 360 px draws heads 40 px high where a phone needs 44, and empty and setup draw no chapter head at all at 1440 or 360 px.
 - Cannot meet, the band: empty and setup draw no band, so the band rule has nothing to measure on those four pictures; the huge figure is 96 px at every width where a band is drawn.
-- Standing out too: the phone-index window shows 0 main actions on its three pictures, where a window shows exactly one.
+- Phone index window: its Close button is now the window's one main action.
 - Phone fallbacks applied: the band padding went from 12 to 8 px and its row gaps from 8 to 4 px, then the tool row, the chapter head and the state blocks were made shorter; the table of figures has the result.
 - The Cannot meet lists copied from the job results still quote 334 and 309 px, because they were written before that last pass; the figures in the table above are the current ones.
 - Data: 150 sections and 48,652 entries, the same as the spec, no unfiled section, 31 folder rows in five menus and 84 chocobo matches, so no name or total on the pages is invented.

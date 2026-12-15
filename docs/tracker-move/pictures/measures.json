@@ -778,8 +778,8 @@
    36
   ],
   "sheet": {
-   "primaries": 0,
-   "mainAction": null,
+   "primaries": 1,
+   "mainAction": "96x40",
    "sheetWidth": 640,
    "hasClose": true
   },
@@ -853,8 +853,8 @@
    40
   ],
   "sheet": {
-   "primaries": 0,
-   "mainAction": null,
+   "primaries": 1,
+   "mainAction": "96x40",
    "sheetWidth": 640,
    "hasClose": true
   },
@@ -925,8 +925,8 @@
    40
   ],
   "sheet": {
-   "primaries": 0,
-   "mainAction": null,
+   "primaries": 1,
+   "mainAction": "96x48",
    "sheetWidth": 360,
    "hasClose": true
   },
