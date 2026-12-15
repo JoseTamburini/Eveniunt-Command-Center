@@ -1843,6 +1843,8 @@ function mount(document,g,craft,fisher){
       if(m&&displayedMission===m.id)return;
       displayedMission=m?.id??null;details.replaceChildren();if(!m)return;
       text(details,'h3',m.name+' · Mission #'+m.id);
+      root.cosmicProfiles?.completion(details,m.id);
+      const statsNote=text(details,'p','');statsNote.id='gather-saved-stats';refreshSavedStats();
       text(details,'p',labels[planets.indexOf(m.planet)]+' · '+m.job+' · Source level group '+m.levelGroup+(m.special?' · Special mission':'')+(m.craftJob?' · Also requires '+m.craftJob:''));
       text(details,'p','Source time limit: '+(m.timeLimitSec?m.timeLimitSec+' seconds':'0 (not specified)')+' · Silver score: '+(m.silver||'0 (not specified)')+' · Gold score: '+(m.gold||'0 (not specified)'));
       if(m.previousMission!==null)text(details,'p','Source predecessor: #'+m.previousMission+' '+byId.get(m.previousMission).name);
@@ -1973,7 +1975,8 @@ function mount(document,g,craft,fisher){
       status.textContent=found.length+' matching gathering missions';select.disabled=!found.length;show();
     }
     for(const id of ['gather-planet','gather-job','gather-query'])$(id).addEventListener('input',refresh);
-    select.addEventListener('change',show);refresh();
+    function refreshSavedStats(){const note=$('gather-saved-stats'),m=byId.get(Number(select.value));if(!note||!m)return;const s=root.cosmicProfiles?.gatherStats(m.job);note.textContent=s?'Saved effective '+m.job+' stats: level '+s.level+' · Gathering '+s.gathering+' · Perception '+s.perception+' · Maximum GP '+s.gp+'. Enter live available GP separately.':'';}
+    select.addEventListener('change',show);document.addEventListener('cosmic-profile-change',()=>{displayedMission=null;show();});document.addEventListener('cosmic-gather-stats',refreshSavedStats);refresh();
   }catch(e){status.textContent='Gathering inventory unavailable: '+e.message;select.disabled=true;details.replaceChildren();}
 }
 const api={validate,validateFisher,requiredSpots,scoreLadder,pace,itemPace,relations,filter,mount,objectiveKind,guidance,yieldPlans,observedScoreModel,observedScorePlan,observedCollectModel,observedCollectPlan,observedReductionModel,observedReductionPlan,reductionBatchPlan,missionProgressModel,missionProgressPlan,fishScoreModel,fishQuantityPlan,fishRangePlan,fishVarietyPlan,fishLargestPlan,fishActionModel,fishActionComparison,identicalCastStatus,fishIntuitionModel,fishIntuitionPlan,fishMasterModel,fishMasterPlan,fishMasterStages,landMasterStages,landMasterObservedPlan,fishMasterBaitModel,missionBudget,fishTargetComparison};

@@ -2,9 +2,10 @@
 (function () {
   'use strict';
   const $=id=>document.getElementById(id);
-  const C=globalThis.CosmicCore;
+  const C=globalThis.CosmicCore, profiles=globalThis.cosmicProfiles;
   const data=JSON.parse($('cosmic-data').textContent);
   const form=$('craft'), result=$('result'), status=$('status');
+  let loadedJob=null;
   let worker, workerUrl, rows=[], ready=false, pending=false, seq=0, selected=null, missionIndex;
   const text=(tag,value,parent)=>{const n=document.createElement(tag);n.textContent=value;parent.append(n);return n;};
   function workerMain() {
@@ -39,10 +40,30 @@
       } catch(e){self.postMessage({kind:'error',seq:d.seq,message:String(e.message||e)});}
     };
   }
+  const statKeys=['level','craftsmanship','control','cp'], flagKeys=['manipulation','heartAndSoul','quickInnovation','cosmicTool'];
+  function loadStats(force=false){
+    const job=selected?C.jobs[selected.job]:null,p=profiles?.active();
+    $('profile-craft-save').disabled=!p||!job||pending||!ready;
+    if(!p||!job||(!force&&loadedJob===job))return;
+    loadedJob=job;const s=p.stats[job];
+    for(const k of statKeys)$(k).value=s?String(s[k]):$(k).defaultValue;
+    for(const k of flagKeys)$(k).checked=s?s[k]:$(k).defaultChecked;
+  }
+  $('profile-craft-save').onclick=()=>{if(!selected||pending)return;const s={};try{
+    for(const k of statKeys){if(!/^[0-9]+$/.test($(k).value))throw Error('Enter whole crafter stats.');s[k]=Number($(k).value);}
+    for(const k of flagKeys)s[k]=$(k).checked;
+    profiles.saveCraft(C.jobs[selected.job],s);
+  }catch(e){$('profile-status').textContent='Not saved: '+e.message;}};
+  document.addEventListener('cosmic-profile-change',()=>{
+    ++seq;clear();loadedJob=null;$('initialQuality').value='0';$('target').value='auto';$('adversarial').checked=false;
+    for(const k of statKeys)$(k).value=$(k).defaultValue;for(const k of flagKeys)$(k).checked=$(k).defaultChecked;
+    if(pending){boot();return;}if(ready)select();
+  });
   function lock(on){
     pending=on;
     for(const el of form.querySelectorAll('input,select,button')) el.disabled=on||!ready;
     $('cancel').disabled=!on;
+    $('profile-craft-save').disabled=on||!ready||!selected||!profiles?.active();
     $('solve').disabled=on||!ready||!selected;
     $('start-guide').disabled=on||!ready||!selected?.expert;
     $('initialQuality').disabled=on||!ready||!selected||!selected.ingredients?.some(i=>i.hqable);
@@ -90,6 +111,7 @@
   function select(){
     const oldId=selected?.id, oldTarget=$('target').value;
     selected=rows.find(r=>String(r.id)===$('recipe').value)||null;
+    loadStats();
     if(selected?.id!==oldId)$('initialQuality').value='0';
     const hq=!!selected?.ingredients?.some(i=>i.hqable);
     $('iq-label').hidden=!hq;
@@ -105,6 +127,7 @@
     if(!selected)return;
     const m=missionIndex.byId.get(selected.missionId);
     text('h3',m.name+' · Mission #'+m.id,details);
+    profiles?.completion(details,m.id);
     text('p','Minimum mission level: '+m.minLevel+' · '+(m.synced?'Level synced':'Not level synced')+
       ' · '+(m.timeLimitSec?m.timeLimitSec+' seconds (source time limit)':'No nonzero time limit in source'),details);
     text('p','Source score requirements: Silver '+(m.silver||'not listed (0)')+' · Gold '+(m.gold||'not listed (0)')+
@@ -183,11 +206,11 @@
           const advance=text('button','Record action and continue',choices);advance.type='button';advance.id='guide-advance';advance.disabled=true;
           const preview=()=>{const o=list.find(x=>x.key===actions.value);outcome.value='';advance.disabled=true;detail.textContent=o?'Modeled immediate success rate '+o.rate+'%; CP cost '+o.cp+'; durability cost '+o.dur+'. On success: progress '+o.progress+', quality '+o.quality+', CP '+o.nextCp+', durability '+o.nextDur+'. '+(o.risk?'Warning: '+o.risk+'.':'This is not a full-craft reliability estimate.'):'Select an action to compare its modeled immediate outcome.';};
           actions.onchange=preview;outcome.onchange=()=>{advance.disabled=!actions.value||!outcome.value;};
-          advance.onclick=()=>{try{state=C.guideAdvance(E,st,observed,actions.value,outcome.value);draw();}catch(e){detail.textContent=e.message;advance.disabled=true;}};
+          advance.onclick=()=>{advance.disabled=true;try{state=C.guideAdvance(E,st,observed,actions.value,outcome.value);draw();}catch(e){detail.textContent=e.message;advance.disabled=true;}};
           if(v.recommended){actions.value=v.recommended;preview();}
         }catch(e){text('p',e.message,choices);}
       }
-      cond.onchange=compare;confirm.onchange=compare;
+      cond.onchange=()=>{confirm.checked=false;compare();};confirm.onchange=compare;
     }
     draw();
   }

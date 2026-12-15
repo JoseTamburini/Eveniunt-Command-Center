@@ -554,3 +554,38 @@ test('offline gathering catalog filters and objective details at 360px',{timeout
     assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
   }finally{await ctx.close();}
 });
+
+test('Cosmic character save, exact mission and switching at 360px',{timeout:120000},async()=>{
+  const {ctx,page,errors,external}=await open();
+  try{
+    await page.fill('#profile-name','First');await page.click('#profile-create');
+    const first=await page.inputValue('#profile-select');
+    await pick(page,36165);await stats(page);await page.click('#profile-craft-save');
+    await page.locator('#mission-details select[aria-label="Mission completion #1"]').selectOption('gold');
+    await page.locator('summary').filter({hasText:'Save effective gathering stats'}).click();
+    await page.selectOption('#profile-gather-job','MIN');
+    for(const [k,v] of Object.entries({level:100,gathering:4900,perception:4800,gp:900}))await page.fill('#profile-'+k,String(v));
+    await page.click('#profile-gather-save');
+    await page.fill('#gather-query','361');await page.locator('#gather-details select[aria-label="Mission completion #361"]').selectOption('silver');
+    await page.getByLabel('Available mission GP').fill('500');
+    await page.fill('#profile-name','Second');await page.click('#profile-create');
+    assert.equal(await page.inputValue('#craftsmanship'),'4900');
+    assert.equal(await page.locator('#mission-details select[aria-label="Mission completion #1"]').inputValue(),'unrecorded');
+    assert.equal(await page.getByLabel('Available mission GP').inputValue(),'');
+    await page.selectOption('#profile-select',first);
+    assert.equal(await page.inputValue('#craftsmanship'),'5800');
+    assert.equal(await page.locator('#mission-details select[aria-label="Mission completion #1"]').inputValue(),'gold');
+    assert.equal(await page.locator('#gather-details select[aria-label="Mission completion #361"]').inputValue(),'silver');
+    assert.match(await page.locator('#gather-details').textContent(),/Maximum GP 900/);
+    await page.locator('summary').filter({hasText:'Backup and restore Cosmic data'}).click();
+    await page.click('#profile-export');const backup=await page.inputValue('#profile-transfer');
+    await page.fill('#profile-transfer','{"app":"wrong"}');await page.click('#profile-import');
+    assert.match(await page.locator('#profile-status').textContent(),/Import refused/);
+    await page.fill('#profile-transfer',backup);page.once('dialog',d=>d.dismiss());await page.click('#profile-import');
+    await page.reload();await page.waitForFunction(()=>document.getElementById('status').textContent.startsWith('1584 Cosmic recipes loaded'),null,{timeout:60000});
+    await pick(page,36165);assert.equal(await page.inputValue('#craftsmanship'),'5800');
+    assert.equal(await page.locator('#mission-details select[aria-label="Mission completion #1"]').inputValue(),'gold');
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=360));
+    assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+  }finally{await ctx.close();}
+});

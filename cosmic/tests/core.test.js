@@ -1,11 +1,11 @@
 'use strict';
 // Portable assertions; run from the checkout with node cosmic/tests/core.test.js.
-function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gatherCode,fisherSource){
+function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gatherCode,fisherSource,profiles){
   let passed=0;
   function check(name,fn){try{fn();passed++;}catch(e){throw new Error(name+': '+e.message);}}
   function eq(a,b){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error(JSON.stringify(a)+' != '+JSON.stringify(b));}
   function rejects(fn){let threw=false;try{fn();}catch{threw=true;}eq(threw,true);}
-  const built=B.build(upstream,template,core,app,missionSource,gatherSource,gatherCode,fisherSource);
+  const built=B.build(upstream,template,core,app,missionSource,gatherSource,gatherCode,fisherSource,profiles);
   const data=JSON.parse(B.extract(built,'cosmic-data'));
   const catalog=C.catalog(data);
   const fake=Object.keys(data.cosmic).map(id=>({id:Number(id),job:catalog.byRecipe.get(Number(id)).job,name:'Test',expert:false,level:1,rlvl:0}));
@@ -578,6 +578,32 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
     eq(finish.recommended,'BasicSynthesis');
     rejects(()=>C.guideSettings(data,row,req,settings,false));
   });
+  const P=new Function('module',B.extract(built,'cosmic-profiles')+';return module.exports;')({exports:{}});
+  const index=P.catalog(data.missions,JSON.parse(gatherSource).missions);
+  check('Cosmic save exact identities and unsupported medals',()=>{
+    eq(index.size,1699);eq(P.medals(index.get(496)),['bronze','silver','gold']);eq(P.medals(index.get(536)),[]);
+    rejects(()=>P.validate({...P.empty(),app:'eveniunt-completionist-tracker'},index));
+    rejects(()=>P.validate({...P.empty(),version:2},index));
+    rejects(()=>P.catalog([data.missions[0]],[{...data.missions[0],name:'different'}]));
+  });
+  check('Cosmic profiles isolate jobs and exact completion; round trip',()=>{
+    let raw=null;const storage={getItem:k=>{eq(k,P.KEY);return raw;},setItem:(k,v)=>{eq(k,P.KEY);raw=v;}};
+    const db=P.store(storage,index);db.create('One');const one=db.active().id;
+    const c={level:100,craftsmanship:5000,control:4900,cp:600,manipulation:true,heartAndSoul:false,quickInnovation:false,cosmicTool:false};
+    db.saveStats('CRP',c);db.saveStats('MIN',{level:100,gathering:5000,perception:4800,gp:900});db.record(496,'gold');db.record(536,null);
+    rejects(()=>db.record(536,'gold'));rejects(()=>db.record(999999,'gold'));rejects(()=>db.saveStats('CRP',{...c,cp:'600'}));rejects(()=>db.create('one'));
+    db.create('Two');eq(db.active().missions,{});eq(db.active().stats,{});db.record(496,'silver');db.switch(one);
+    eq(db.active().missions,{'496':{medal:'gold'},'536':{medal:null}});eq(db.active().stats.CRP,c);
+    const reopened=P.store(storage,index);eq(reopened.read(),db.read());const backup=db.export();
+    rejects(()=>db.import(JSON.stringify({...db.read(),version:2})));eq(db.export(),backup);
+    rejects(()=>db.import(backup.replace('"relic": {}','"relic": {"points":1}')));eq(db.export(),backup);
+    db.record(496,'unrecorded');eq(db.active().missions,{'536':{medal:null}});rejects(()=>reopened.record(1,'gold'));db.import(backup);eq(db.active().missions['496'],{medal:'gold'});
+  });
+  check('Cosmic save refuses corrupted storage and failed writes',()=>{
+    let raw='broken';const storage={getItem:()=>raw,setItem:(k,v)=>{raw=v;}};
+    const db=P.store(storage,index);eq(db.blocked(),true);rejects(()=>db.create('No'));eq(raw,'broken');db.import(JSON.stringify(P.empty()));eq(db.blocked(),false);
+    const denied=P.store({getItem:()=>null,setItem:()=>{throw Error('denied');}},index);rejects(()=>denied.create('No'));eq(denied.read(),P.empty());
+  });
   return {passed,buildCharacters:built.length};
 }
 if(typeof module!=='undefined')module.exports=run;
@@ -596,5 +622,5 @@ if(typeof require!=='undefined'&&require.main===module){
   if(require('node:crypto').createHash('sha1').update('blob '+gb.length+'\0').update(gb).digest('hex')!==B.GATHER_BLOB)throw Error('Unpinned gathering source');
   const fisherSource=read('data/fisher.json'),fb=Buffer.from(fisherSource);
   if(require('node:crypto').createHash('sha1').update('blob '+fb.length+'\0').update(fb).digest('hex')!==B.FISHER_BLOB)throw Error('Unpinned fisher source');
-  console.log(run(C,B,engine.exports,upstream,read('src/companion.html'),read('src/core.js'),read('src/app.js'),missionSource,gatherSource,read('src/gathering.js'),fisherSource));
+  console.log(run(C,B,engine.exports,upstream,read('src/companion.html'),read('src/core.js'),read('src/app.js'),missionSource,gatherSource,read('src/gathering.js'),fisherSource,read('src/profiles.js')));
 }
