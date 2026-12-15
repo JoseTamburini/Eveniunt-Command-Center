@@ -19,7 +19,7 @@ const HANDBACK = [
   'Cannot meet, phone first row: on a 360 px phone the first row starts 286 px under the header on nine pages, over the 273 px limit; overview is 223, levels 230 and search 217, and empty and setup show no row.',
   'Cannot meet, rows in view: section-open on a 360 px phone shows 0 rows wholly in view where a phone needs 3, because the opened row fills the window.',
   'Cannot meet, chapter head: overview at 360 px draws heads 40 px high where a phone needs 44, and empty and setup draw no chapter head at all at 1440 or 360 px.',
-  'Cannot meet, the band: empty and setup draw no band, and at 720 and 1024 px the huge figure is 72 px where 96 px is the minimum from 701 px, on five pictures.',
+  'Cannot meet, the band: empty and setup draw no band, so the band rule has nothing to measure on those four pictures; the huge figure is 96 px at every width where a band is drawn.',
   'Standing out too: the phone-index window shows 0 main actions on its three pictures, where a window shows exactly one.',
   'Phone fallback applied: the padding of the band went from 12 to 8 px and its row gaps from 8 to 4 px, which took the phone first rows from 350 to 342 and then 334 px; the latest pass brought them to 286 px and the 390 px phone to 261 px, under the 273 px limit.',
   'The Cannot meet lists copied from the job results still quote 334 and 309 px, because they were written before that last pass; the figures in the table above are the current ones.',

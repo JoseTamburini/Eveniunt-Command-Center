@@ -545,9 +545,9 @@
   "scrollWidth": 1024,
   "headerBottom": 192,
   "bandTop": 16,
-  "bandHeight": 351,
-  "firstRowFromHeader": 477,
-  "rowsInView": 3,
+  "bandHeight": 371,
+  "firstRowFromHeader": 497,
+  "rowsInView": 2,
   "rowMax": 44,
   "openedHeights": [],
   "a2Max": 1,
@@ -595,10 +595,8 @@
     "first": []
    },
    "C8": {
-    "violations": 1,
-    "first": [
-     "huge figure Big Shoulders Display 900 72px"
-    ]
+    "violations": 0,
+    "first": []
    },
    "P3a": {
     "violations": 0,
@@ -750,8 +748,8 @@
   "scrollWidth": 1024,
   "headerBottom": 192,
   "bandTop": 16,
-  "bandHeight": 351,
-  "firstRowFromHeader": 571,
+  "bandHeight": 371,
+  "firstRowFromHeader": 591,
   "rowsInView": 0,
   "rowMax": 44,
   "openedHeights": [],
@@ -808,10 +806,8 @@
     "first": []
    },
    "C8": {
-    "violations": 1,
-    "first": [
-     "huge figure Big Shoulders Display 900 72px"
-    ]
+    "violations": 0,
+    "first": []
    },
    "P3a": {
     "violations": 0,
@@ -1113,8 +1109,8 @@
   "scrollWidth": 1024,
   "headerBottom": 192,
   "bandTop": 16,
-  "bandHeight": 351,
-  "firstRowFromHeader": 571,
+  "bandHeight": 371,
+  "firstRowFromHeader": 591,
   "rowsInView": 0,
   "rowMax": 44,
   "openedHeights": [],
@@ -1166,10 +1162,8 @@
     "first": []
    },
    "C8": {
-    "violations": 1,
-    "first": [
-     "huge figure Big Shoulders Display 900 72px"
-    ]
+    "violations": 0,
+    "first": []
    },
    "P3a": {
     "violations": 0,
@@ -1493,8 +1487,8 @@
   "scrollWidth": 1024,
   "headerBottom": 192,
   "bandTop": 16,
-  "bandHeight": 351,
-  "firstRowFromHeader": 571,
+  "bandHeight": 371,
+  "firstRowFromHeader": 591,
   "rowsInView": 0,
   "rowMax": 44,
   "openedHeights": [],
@@ -1564,10 +1558,8 @@
     "first": []
    },
    "C8": {
-    "violations": 1,
-    "first": [
-     "huge figure Big Shoulders Display 900 72px"
-    ]
+    "violations": 0,
+    "first": []
    },
    "P3a": {
     "violations": 0,
@@ -1583,9 +1575,9 @@
   "scrollWidth": 720,
   "headerBottom": 192,
   "bandTop": 16,
-  "bandHeight": 351,
-  "firstRowFromHeader": 663,
-  "rowsInView": 1,
+  "bandHeight": 371,
+  "firstRowFromHeader": 683,
+  "rowsInView": 0,
   "rowMax": 76,
   "openedHeights": [],
   "a2Max": 2,
@@ -1654,10 +1646,8 @@
     "first": []
    },
    "C8": {
-    "violations": 1,
-    "first": [
-     "huge figure Big Shoulders Display 900 72px"
-    ]
+    "violations": 0,
+    "first": []
    },
    "P3a": {
     "violations": 0,

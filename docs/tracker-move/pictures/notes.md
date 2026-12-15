@@ -18,21 +18,21 @@ Limits: C6 chapter head at least 64 px open, 48 px closed (44 px on a phone), 2 
 | `levels-360-azure-dragoon-dark.png` | 0 | 0 | 0 | 0 | 0 | 0 | 230 | 4 | 71 | - | 1 | 0 | false | 44, 2, true, false, 0 |
 | `options-1440-default-light.png` | 0 | 0 | 0 | 0 | 0 | 0 | 373 | 12 | 44 | - | 2 | 1 | false | 40, 2, true, false, 0 |
 | `options-360-azure-dragoon-dark.png` | 0 | 0 | 0 | 0 | 0 | 1 | 286 | 6 | 59 | - | 2 | 0 | false | 44, 2, true, false, 0 |
-| `overview-1024-default-light.png` | 0 | 0 | 1 | 0 | 0 | 0 | 477 | 3 | 44 | - | 1 | 1 | false | 40, 2, true, false, 0 |
+| `overview-1024-default-light.png` | 0 | 0 | 0 | 0 | 0 | 0 | 497 | 2 | 44 | - | 1 | 1 | false | 40, 2, true, false, 0 |
 | `overview-1440-default-light.png` | 0 | 0 | 0 | 0 | 0 | 0 | 317 | 10 | 44 | - | 1 | 1 | false | 40, 2, true, false, 0 |
 | `overview-360-azure-dragoon-dark.png` | 5 | 0 | 0 | 0 | 0 | 0 | 223 | 7 | 48 | - | 1 | 0 | false | 44, 2, true, false, 0 |
-| `phone-index-1024-default-light.png` | 0 | 0 | 1 | 0 | 0 | 0 | 571 | 0 | 44 | - | 2 | 1 | false | 40, 2, true, false, 0 |
+| `phone-index-1024-default-light.png` | 0 | 0 | 0 | 0 | 0 | 0 | 591 | 0 | 44 | - | 2 | 1 | false | 40, 2, true, false, 0 |
 | `phone-index-1440-default-light.png` | 0 | 0 | 0 | 0 | 0 | 0 | 373 | 12 | 44 | - | 2 | 1 | false | 40, 2, true, false, 0 |
 | `phone-index-360-azure-dragoon-dark.png` | 0 | 0 | 0 | 0 | 0 | 1 | 286 | 6 | 59 | - | 2 | 0 | false | 44, 2, true, false, 0 |
 | `search-1440-default-light.png` | 0 | 0 | 0 | 0 | 0 | 0 | 317 | 11 | 44 | - | 2 | 1 | false | 40, 2, true, false, 0 |
 | `search-360-azure-dragoon-dark.png` | 0 | 0 | 0 | 0 | 0 | 0 | 217 | 8 | 59 | - | 2 | 0 | false | 44, 2, true, false, 0 |
-| `section-1024-default-light.png` | 0 | 0 | 1 | 0 | 0 | 0 | 571 | 0 | 44 | - | 2 | 1 | false | 40, 2, true, false, 0 |
+| `section-1024-default-light.png` | 0 | 0 | 0 | 0 | 0 | 0 | 591 | 0 | 44 | - | 2 | 1 | false | 40, 2, true, false, 0 |
 | `section-1440-default-light.png` | 0 | 0 | 0 | 0 | 0 | 0 | 373 | 12 | 44 | - | 2 | 1 | false | 40, 2, true, false, 0 |
 | `section-360-azure-dragoon-dark.png` | 0 | 0 | 0 | 0 | 0 | 1 | 286 | 6 | 59 | - | 2 | 0 | false | 44, 2, true, false, 0 |
 | `section-8-1440-default-light.png` | 0 | 0 | 0 | 0 | 0 | 0 | 373 | 12 | 44 | - | 2 | 1 | false | 40, 8, false, true, 0 |
 | `section-8-360-azure-dragoon-dark.png` | 0 | 0 | 0 | 0 | 0 | 1 | 286 | 6 | 59 | - | 2 | 0 | false | 44, 8, true, false, 0 |
-| `section-8-mid-1024-default-light.png` | 0 | 0 | 1 | 0 | 0 | 0 | 571 | 0 | 44 | - | 2 | 1 | false | 40, 8, false, true, 0 |
-| `section-8-mid-720-default-light.png` | 0 | 0 | 1 | 0 | 0 | 0 | 663 | 1 | 76 | - | 2 | 1 | false | 40, 8, false, true, 0 |
+| `section-8-mid-1024-default-light.png` | 0 | 0 | 0 | 0 | 0 | 0 | 591 | 0 | 44 | - | 2 | 1 | false | 40, 8, false, true, 0 |
+| `section-8-mid-720-default-light.png` | 0 | 0 | 0 | 0 | 0 | 0 | 683 | 0 | 76 | - | 2 | 1 | false | 40, 8, false, true, 0 |
 | `section-8-phone-360-azure-dragoon-dark.png` | 0 | 0 | 0 | 0 | 0 | 1 | 286 | 6 | 59 | - | 2 | 0 | false | 44, 8, true, false, 0 |
 | `section-8-phone-390-azure-dragoon-dark.png` | 0 | 0 | 0 | 0 | 0 | 0 | 261 | 8 | 48 | - | 2 | 0 | false | 44, 8, true, false, 0 |
 | `section-open-1440-default-light.png` | 0 | 0 | 0 | 0 | 0 | 0 | 373 | 5 | 44 | 342 | 2 | 1 | false | 40, 2, true, false, 0 |
@@ -53,20 +53,20 @@ Limits: C6 chapter head at least 64 px open, 48 px closed (44 px on a phone), 2 
 - `levels-1440-default-light`: A6: Lists 31x39
 - `options-1440-default-light`: A6: Lists 31x39
 - `options-360-azure-dragoon-dark`: P3a: first row starts 286 px under the header (limit 273)
-- `overview-1024-default-light`: C8: huge figure Big Shoulders Display 900 72px / A6: Lists 31x39
+- `overview-1024-default-light`: A6: Lists 31x39
 - `overview-1440-default-light`: A6: Lists 31x39
 - `overview-360-azure-dragoon-dark`: C6: div.ol-chap "ICharacterTamsin Reed" is 40 px high, needs 44; div.ol-chap "IIDutyTamsin Reed" is 40 px high, needs 44; div.ol-chap "IIILogsTamsin Reed" is 40 px high, needs 44
-- `phone-index-1024-default-light`: C8: huge figure Big Shoulders Display 900 72px / A6: Lists 31x39 / window has 0 main actions
+- `phone-index-1024-default-light`: A6: Lists 31x39 / window has 0 main actions
 - `phone-index-1440-default-light`: A6: Lists 31x39 / window has 0 main actions
 - `phone-index-360-azure-dragoon-dark`: P3a: first row starts 286 px under the header (limit 273) / window has 0 main actions
 - `search-1440-default-light`: A6: Lists 31x39
-- `section-1024-default-light`: C8: huge figure Big Shoulders Display 900 72px / A6: Lists 31x39
+- `section-1024-default-light`: A6: Lists 31x39
 - `section-1440-default-light`: A6: Lists 31x39
 - `section-360-azure-dragoon-dark`: P3a: first row starts 286 px under the header (limit 273)
 - `section-8-1440-default-light`: A6: Lists 31x39
 - `section-8-360-azure-dragoon-dark`: P3a: first row starts 286 px under the header (limit 273)
-- `section-8-mid-1024-default-light`: C8: huge figure Big Shoulders Display 900 72px / A6: Lists 31x39
-- `section-8-mid-720-default-light`: C8: huge figure Big Shoulders Display 900 72px / A6: Lists 31x39
+- `section-8-mid-1024-default-light`: A6: Lists 31x39
+- `section-8-mid-720-default-light`: A6: Lists 31x39
 - `section-8-phone-360-azure-dragoon-dark`: P3a: first row starts 286 px under the header (limit 273)
 - `section-open-1440-default-light`: A6: Lists 31x39
 - `section-open-360-azure-dragoon-dark`: P3a: first row starts 286 px under the header (limit 273); only 0 rows wholly in view
@@ -104,21 +104,21 @@ Limits: C6 chapter head at least 64 px open, 48 px closed (44 px on a phone), 2 
 - `levels-360-azure-dragoon-dark.png`: not judged: the builder did not view the picture; measured: huge figure 43%, band 182 px, first row 230 px under the header, 4 rows in view.
 - `options-1440-default-light.png`: not judged: the builder did not view the picture; measured: huge figure 80%, band 191 px, first row 373 px under the header, 12 rows in view.
 - `options-360-azure-dragoon-dark.png`: not judged: the builder did not view the picture; measured: huge figure 80%, band 194 px, first row 286 px under the header, 6 rows in view.
-- `overview-1024-default-light.png`: not judged: the builder did not view the picture; measured: huge figure 80%, band 351 px, first row 477 px under the header, 3 rows in view.
+- `overview-1024-default-light.png`: not judged: the builder did not view the picture; measured: huge figure 80%, band 371 px, first row 497 px under the header, 2 rows in view.
 - `overview-1440-default-light.png`: not judged: the builder did not view the picture; measured: huge figure 80%, band 191 px, first row 317 px under the header, 10 rows in view.
 - `overview-360-azure-dragoon-dark.png`: not judged: the builder did not view the picture; measured: huge figure 80%, band 181 px, first row 223 px under the header, 7 rows in view.
-- `phone-index-1024-default-light.png`: not judged: the builder did not view the picture; measured: huge figure 80%, band 351 px, first row 571 px under the header, 0 rows in view.
+- `phone-index-1024-default-light.png`: not judged: the builder did not view the picture; measured: huge figure 80%, band 371 px, first row 591 px under the header, 0 rows in view.
 - `phone-index-1440-default-light.png`: not judged: the builder did not view the picture; measured: huge figure 80%, band 191 px, first row 373 px under the header, 12 rows in view.
 - `phone-index-360-azure-dragoon-dark.png`: not judged: the builder did not view the picture; measured: huge figure 80%, band 194 px, first row 286 px under the header, 6 rows in view.
 - `search-1440-default-light.png`: not judged: the builder did not view the picture; measured: huge figure 84, band 191 px, first row 317 px under the header, 11 rows in view.
 - `search-360-azure-dragoon-dark.png`: not judged: the builder did not view the picture; measured: huge figure 84, band 169 px, first row 217 px under the header, 8 rows in view.
-- `section-1024-default-light.png`: not judged: the builder did not view the picture; measured: huge figure 80%, band 351 px, first row 571 px under the header, 0 rows in view.
+- `section-1024-default-light.png`: not judged: the builder did not view the picture; measured: huge figure 80%, band 371 px, first row 591 px under the header, 0 rows in view.
 - `section-1440-default-light.png`: not judged: the builder did not view the picture; measured: huge figure 80%, band 191 px, first row 373 px under the header, 12 rows in view.
 - `section-360-azure-dragoon-dark.png`: not judged: the builder did not view the picture; measured: huge figure 80%, band 194 px, first row 286 px under the header, 6 rows in view.
 - `section-8-1440-default-light.png`: not judged: the builder did not view the picture; measured: huge figure 80%, band 191 px, first row 373 px under the header, 12 rows in view.
 - `section-8-360-azure-dragoon-dark.png`: not judged: the builder did not view the picture; measured: huge figure 80%, band 194 px, first row 286 px under the header, 6 rows in view.
-- `section-8-mid-1024-default-light.png`: not judged: the builder did not view the picture; measured: huge figure 80%, band 351 px, first row 571 px under the header, 0 rows in view.
-- `section-8-mid-720-default-light.png`: not judged: the builder did not view the picture; measured: huge figure 80%, band 351 px, first row 663 px under the header, 1 rows in view.
+- `section-8-mid-1024-default-light.png`: not judged: the builder did not view the picture; measured: huge figure 80%, band 371 px, first row 591 px under the header, 0 rows in view.
+- `section-8-mid-720-default-light.png`: not judged: the builder did not view the picture; measured: huge figure 80%, band 371 px, first row 683 px under the header, 0 rows in view.
 - `section-8-phone-360-azure-dragoon-dark.png`: not judged: the builder did not view the picture; measured: huge figure 70%, band 194 px, first row 286 px under the header, 6 rows in view.
 - `section-8-phone-390-azure-dragoon-dark.png`: not judged: the builder did not view the picture; measured: huge figure 70%, band 169 px, first row 261 px under the header, 8 rows in view.
 - `section-open-1440-default-light.png`: not judged: the builder did not view the picture; measured: huge figure 80%, band 191 px, first row 373 px under the header, 5 rows in view.
@@ -139,7 +139,7 @@ Limits: C6 chapter head at least 64 px open, 48 px closed (44 px on a phone), 2 
 - Cannot meet, phone first row: on a 360 px phone the first row starts 286 px under the header on nine pages, over the 273 px limit; overview is 223, levels 230 and search 217, and empty and setup show no row.
 - Cannot meet, rows in view: section-open on a 360 px phone shows 0 rows wholly in view where a phone needs 3, because the opened row fills the window.
 - Cannot meet, chapter head: overview at 360 px draws heads 40 px high where a phone needs 44, and empty and setup draw no chapter head at all at 1440 or 360 px.
-- Cannot meet, the band: empty and setup draw no band, and at 720 and 1024 px the huge figure is 72 px where 96 px is the minimum from 701 px, on five pictures.
+- Cannot meet, the band: empty and setup draw no band, so the band rule has nothing to measure on those four pictures; the huge figure is 96 px at every width where a band is drawn.
 - Standing out too: the phone-index window shows 0 main actions on its three pictures, where a window shows exactly one.
 - Phone fallback applied: the padding of the band went from 12 to 8 px and its row gaps from 8 to 4 px, which took the phone first rows from 350 to 342 and then 334 px; the latest pass brought them to 286 px and the 390 px phone to 261 px, under the 273 px limit.
 - The Cannot meet lists copied from the job results still quote 334 and 309 px, because they were written before that last pass; the figures in the table above are the current ones.

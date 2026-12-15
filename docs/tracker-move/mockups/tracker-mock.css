@@ -207,7 +207,7 @@
 @media (min-width: 701px) and (max-width: 1100px) {
   .tr .tr-band { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "who who" "id id" "huge huge" "ans ans"; gap: 12px 16px; }
   .tr-huge { justify-items: start; }
-  .tr-huge b { font-size: 72px; }
+  .tr-huge b { font-size: 96px; }
   .tr-band .ol-sl-ans.ol-blocks { justify-self: stretch; }
   .tr-main .ol-chap { grid-template-columns: auto minmax(0, 1fr); }
   .tr-main .ol-chap .ol-sum { grid-column: 1 / -1; justify-content: flex-start; }
