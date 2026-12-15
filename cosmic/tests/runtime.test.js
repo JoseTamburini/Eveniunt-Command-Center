@@ -1271,3 +1271,24 @@ test('I57 Phaenna basic land boon and chain score observations stay exact',{time
     assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
   }finally{await ctx.close();}
 });
+
+test('I58 marginal chain and live alternatives on a narrow screen',{timeout:120000},async()=>{
+  const {ctx,page,errors,external}=await open(360);
+  try{
+    await page.fill('#gather-query','mission #892');
+    await page.getByLabel('Current displayed mission score',{exact:true}).fill('300');
+    await page.getByLabel('Active chain already scored (0–8)',{exact:true}).fill('4');
+    await page.getByLabel('Additional consecutive successes',{exact:true}).fill('2');
+    assert.match(await page.getByText('Additional chain points:',{exact:false}).textContent(),/400; remaining score gap: 150/);
+    await page.getByLabel('Additional consecutive successes',{exact:true}).fill('5');
+    assert.equal(await page.getByText('Additional chain points:',{exact:false}).count(),0);
+    await page.fill('#gather-query','mission #385');
+    assert.equal(await page.getByLabel('Active chain already scored (0–8)',{exact:true}).count(),0);
+    await page.getByText('Compare live chain / boon actions',{exact:true}).click();
+    for(const [label,value] of [['displayed mission score','100'],['seconds remaining','60'],['current GP','400'],['GP to reserve','100'],['remaining attempts','3'],['maximum attempts','4'],['gathering chance (%)','80'],['boon chance (%)','60']])await page.getByLabel('Live node: '+label,{exact:true}).fill(value);
+    await page.getByLabel('Solid Reason available',{exact:true}).check();
+    assert.match(await page.getByText('Live score gap:',{exact:false}).textContent(),/Solid Reason \(300 GP\): 4 attempts/);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=360));
+    assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+  }finally{await ctx.close();}
+});

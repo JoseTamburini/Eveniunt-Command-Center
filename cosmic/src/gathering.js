@@ -685,6 +685,52 @@ function observedScorePlan(m,score,chain){
   const gap=Math.max(0,model.gold-score),chainPoints=model.chain?model.chain[observedWhole(chain,8)]:null;
   return {gap,boonsOnly:model.boon?Math.ceil(gap/model.boon):null,chainPoints,gapAfterChain:chainPoints===null?null:Math.max(0,gap-chainPoints)};
 }
+// Additional successes only. On a break, re-read the score and reset to zero.
+function marginalChainPlan(m,score,active,additional){
+  const model=observedScoreModel(m);
+  if(!model?.chain)throw Error('No reported chain table for this mission');
+  score=observedWhole(score);
+  const max=model.chain.length-1;
+  active=observedWhole(active,max);additional=observedWhole(additional,max-active);
+  if(score<model.chain[active])throw Error('Displayed score does not include the entered active chain');
+  const gap=Math.max(0,model.gold-score),points=model.chain[active+additional]-model.chain[active];
+  return {gap,active,additional,points,remaining:Math.max(0,gap-points)};
+}
+// Separate open-node scenarios, not a rotation or a numerical score forecast.
+function chainBoonDecision(m,live){
+  const kind=m?.objectives?.length===1?objectiveKind(m.objectives[0],m.job):'unknown';
+  if(!['MIN','BTN'].includes(m?.job)||!['chains','boons','chains and boons','chains or boons'].includes(kind)||!integer(m.gold)||m.gold===0)throw Error('No applicable single scoring objective');
+  if(!live||typeof live!=='object'||Array.isArray(live))throw Error('Invalid live node');
+  const fields=['score','seconds','gp','reserve','integrity','maximum','chance','boon','vision','gift1','gift2','restore','wise'];
+  if(Object.keys(live).some(k=>!fields.includes(k)))throw Error('Unknown live field');
+  for(const k of fields.slice(8))if(typeof live[k]!=='boolean')throw Error('Confirm live action availability');
+  const score=observedWhole(live.score),seconds=observedWhole(live.seconds,m.timeLimitSec),gp=observedWhole(live.gp,99999),reserve=observedWhole(live.reserve,99999);
+  const maximum=observedWhole(live.maximum,99),n=observedWhole(live.integrity,maximum),p=observedWhole(live.chance,100),q=observedWhole(live.boon,100);
+  if(!maximum)throw Error('Enter maximum node integrity');
+  const gap=Math.max(0,m.gold-score),spendable=Math.max(0,gp-reserve),min=m.job==='MIN',boons=kind!=='chains',chains=kind!=='boons',options=[];
+  // Expected events under fixed chances; boon chance conditional on success.
+  const add=(name,cost,attempts,chance,boon)=>{
+    if(cost>spendable)return;
+    options.push({name,cost,attempts,chance,boon,expectedSuccesses:attempts*chance/100,
+      expectedBoons:boons?attempts*chance*boon/10000:null,
+      uninterrupted:chains?Math.pow(chance/100,attempts):null});
+  };
+  if(gap&&seconds&&n){
+    add('No action',0,n,p,q);
+    if(live.vision&&p>0&&p<100)add(min?'Sharp Vision II':'Field Mastery II',100,n,Math.min(100,p+15),q);
+    const gift=min?"Mountaineer's Gift":"Pioneer's Gift";
+    if(boons&&p>0&&q>0&&q<100){
+      if(live.gift1)add(gift+' I',50,n,p,Math.min(100,q+10));
+      if(live.gift2)add(gift+' II',100,n,p,Math.min(100,q+30));
+      if(live.gift1&&live.gift2)add(gift+' I + II',150,n,p,Math.min(100,q+40));
+    }
+    if(p>0&&n<maximum){
+      if(live.restore)add(min?'Solid Reason':'Ageless Words',300,n+1,p,q);
+      if(live.wise)add('Wise to the World',0,n+1,p,q);
+    }
+  }
+  return {kind,gap,spendable,options};
+}
 function observedCollectModel(m){
   const extra=landRouteRows[m?.id];
   if(extra?.collectRevision){
@@ -5383,7 +5429,39 @@ function mount(document,g,craft,fisher){
         out.textContent='Gap to source Gold threshold: '+v.gap+' points.'+(model.boon?' Boon-only scenario: '+v.boonsOnly+' additional boons at '+model.boon+' points each.':'')+(model.chain?' Fresh chain scenario: '+v.chainPoints+' points; remaining gap '+v.gapAfterChain+'.':'')+' Conditional arithmetic, not a prediction of medal, GP use or time.';
       }catch{out.textContent='Enter a nonnegative whole score'+(model.chain?' and a fresh chain length from 0 to 8.':'.');}};
       for(const e of [score,chain].filter(Boolean))e.addEventListener('input',calc);
+      if(model.chain){
+        text(box,'p','Active chain: use the displayed score after all previously awarded points. Enter only additional consecutive successes. If the chain breaks, read the new score and reset the active length to zero.');
+        const active=input('Active chain already scored (0–8)',8),more=input('Additional consecutive successes',8);
+        const marginal=text(box,'p','Enter the displayed score, active chain and additional successes.');marginal.setAttribute('role','status');
+        const update=()=>{try{const v=marginalChainPlan(m,score.value,active.value,more.value);
+          marginal.textContent='Additional chain points: '+v.points+'; remaining score gap: '+v.remaining+'. Assumes every entered additional gather succeeds consecutively.';
+        }catch{marginal.textContent='Enter a consistent displayed score and chain lengths totaling at most eight; no extrapolation.';}};
+        for(const e of [score,active,more])e.addEventListener('input',update);
+      }
       text(box,'small','Community evidence: Final Fantasy XIV Online Wiki, '+m.name+' ('+(m.job==='MIN'?'Miner':'Botanist')+'), revision '+model.wikiRevision+'. Official action effects: level-100 job guides; scoring display: patch 7.3 notes.');
+    }
+    function chainBoonCalculator(parent,m){
+      const box=text(parent,'details','');text(box,'summary','Compare live chain / boon actions');
+      text(box,'p','Enter one open node’s live values. Compare separate actions, not a rotation. Tick only available actions not already applied. Assumes fixed displayed chances, boon chance conditional on success, enough time for all attempts, no GP regeneration or unobserved procs. No numerical mission score or Gold prediction.');
+      const fields={};
+      const number=(k,label,max)=>{const l=text(box,'label',label),e=document.createElement('input');e.type='number';e.min=0;e.max=max;e.step=1;l.append(e);fields[k]=e;};
+      const tick=(k,label)=>{const l=text(box,'label',label),e=document.createElement('input');e.type='checkbox';l.append(e);fields[k]=e;};
+      number('score','Live node: displayed mission score',Number.MAX_SAFE_INTEGER);number('seconds','Live node: seconds remaining',m.timeLimitSec);
+      number('gp','Live node: current GP',99999);number('reserve','Live node: GP to reserve',99999);
+      number('integrity','Live node: remaining attempts',99);number('maximum','Live node: maximum attempts',99);
+      number('chance','Live node: gathering chance (%)',100);number('boon','Live node: boon chance (%)',100);
+      const min=m.job==='MIN',gift=min?"Mountaineer's Gift":"Pioneer's Gift";
+      tick('vision',(min?'Sharp Vision II':'Field Mastery II')+' available');
+      tick('gift1',gift+' I available');tick('gift2',gift+' II available');
+      tick('restore',(min?'Solid Reason':'Ageless Words')+' available');tick('wise','Wise to the World currently lit');
+      const out=text(box,'p','Enter all live values.');out.setAttribute('role','status');
+      const update=()=>{try{
+        const live=Object.fromEntries(Object.entries(fields).map(([k,e])=>[k,e.type==='checkbox'?e.checked:e.value]));
+        const v=chainBoonDecision(m,live);
+        out.textContent='Live score gap: '+v.gap+'; spendable GP: '+v.spendable+'. '+(v.options.length?v.options.map(a=>a.name+' ('+a.cost+' GP): '+a.attempts+' attempts, '+a.expectedSuccesses.toFixed(2)+' expected successes'+(a.expectedBoons===null?'':', '+a.expectedBoons.toFixed(2)+' expected boons')+(a.uninterrupted===null?'':', '+(100*a.uninterrupted).toFixed(1)+'% uninterrupted under constant independent success assumptions')).join('; '):'No further open-node scenario with these inputs.')+'. Expected counts are not guaranteed. Yield increases do not themselves create additional scoring events. Check duty actions in the live mission separately.';
+      }catch{out.textContent='Enter valid live node values and action availability.';}};
+      for(const e of Object.values(fields))e.addEventListener('input',update);
+      text(box,'small','Action effects: official level-100 Miner and Botanist guides. General strategy: Icy Veins Cosmic Exploration, sections 11.4.2–3. No mission-specific scoring inferred.');
     }
     function reductionBatchCalculator(box,m,score,produced){
       text(box,'p','Optional observed batch: count the collectable inputs actually reduced and required outputs actually received in one comparable batch, already included in the totals above. Repeat estimates assume identical future yield; collectability and random yield may change it.');
@@ -5694,6 +5772,7 @@ function mount(document,g,craft,fisher){
       }else text(details,'p','Source score ladder: no Silver or Gold thresholds in the source data; objective Bronze values '+ladder.bronze.map(b=>'#'+(b.slot+1)+': '+b.score).join(', ')+'.');
       const observed=observedScoreModel(m);
       if(observed)observedCalculator(details,m,observed);
+      if(['MIN','BTN'].includes(m.job)&&m.gold>0&&m.objectives.length===1&&['chains','boons','chains and boons','chains or boons'].includes(objectiveKind(m.objectives[0],m.job)))chainBoonCalculator(details,m);
       const collect=observedCollectModel(m),reduction=observedReductionModel(m);
       if(collect)otherScoreCalculator(details,m,collect,false);
       if(reduction)otherScoreCalculator(details,m,reduction,true);
@@ -5817,6 +5896,6 @@ function mount(document,g,craft,fisher){
     select.addEventListener('change',show);document.addEventListener('cosmic-profile-change',()=>{displayedMission=null;show();});document.addEventListener('cosmic-gather-stats',refreshSavedStats);refresh();
   }catch(e){status.textContent='Gathering inventory unavailable: '+e.message;select.disabled=true;details.replaceChildren();}
 }
-const api={validate,validateFisher,requiredSpots,scoreLadder,pace,itemPace,relations,filter,mount,objectiveKind,guidance,yieldPlans,observedScoreModel,observedScorePlan,observedCollectModel,observedCollectPlan,observedReductionModel,observedReductionPlan,reductionBatchPlan,missionProgressModel,missionProgressPlan,fishScoreModel,fishQuantityPlan,fishRangePlan,fishVarietyPlan,fishLargestPlan,fishActionModel,fishActionComparison,identicalCastStatus,fishIntuitionModel,fishIntuitionPlan,fishMasterModel,fishMasterPlan,fishMasterStages,landMasterStages,landMasterObservedPlan,fishMasterBaitModel,missionBudget,fishTargetComparison,fishPriority,fishHookDecision,landQuantityDecision,fishSpeedModel,fishMissionDecision,fishObservedCatchPlan,fishLimitedVarietyPlan,fishSequenceModel,fishSequenceProgress,fusingwayModel,fusingwayProgress,landRouteModel,landRoutePlan,landDeliveryModel,landDeliveryProgress};
+const api={validate,validateFisher,requiredSpots,scoreLadder,pace,itemPace,relations,filter,mount,objectiveKind,guidance,yieldPlans,observedScoreModel,observedScorePlan,marginalChainPlan,chainBoonDecision,observedCollectModel,observedCollectPlan,observedReductionModel,observedReductionPlan,reductionBatchPlan,missionProgressModel,missionProgressPlan,fishScoreModel,fishQuantityPlan,fishRangePlan,fishVarietyPlan,fishLargestPlan,fishActionModel,fishActionComparison,identicalCastStatus,fishIntuitionModel,fishIntuitionPlan,fishMasterModel,fishMasterPlan,fishMasterStages,landMasterStages,landMasterObservedPlan,fishMasterBaitModel,missionBudget,fishTargetComparison,fishPriority,fishHookDecision,landQuantityDecision,fishSpeedModel,fishMissionDecision,fishObservedCatchPlan,fishLimitedVarietyPlan,fishSequenceModel,fishSequenceProgress,fusingwayModel,fusingwayProgress,landRouteModel,landRoutePlan,landDeliveryModel,landDeliveryProgress};
 if(typeof module!=='undefined')module.exports=api;else root.CosmicGathering=api;
 })(globalThis);

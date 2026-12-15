@@ -1065,6 +1065,30 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
     }
     eq(A.observedScoreModel(gd.missions.find(x=>x.id===385)),null);
   });
+  check('I58 active-chain marginal arithmetic and independent live actions',()=>{
+    const M={exports:{}};new Function('module',gatherCode)(M);const A=M.exports,gd=JSON.parse(gatherSource);
+    const by=id=>gd.missions.find(m=>m.id===id),m=by(892),b=by(893);
+    eq(A.marginalChainPlan(m,300,4,2),{gap:550,active:4,additional:2,points:400,remaining:150});
+    eq(A.marginalChainPlan(m,300,0,2).points,100);
+    eq(A.marginalChainPlan(m,1100,8,0).points,0);
+    for(const args of [[299,4,1],[300,4,5],[0,9,0],[0,0,-1],['',0,0],[0,0,1.5]])rejects(()=>A.marginalChainPlan(m,...args));
+    rejects(()=>A.marginalChainPlan(b,0,0,1));rejects(()=>A.marginalChainPlan(by(385),0,0,1));
+    const live={score:100,seconds:60,gp:400,reserve:100,integrity:3,maximum:4,chance:80,boon:60,vision:true,gift1:true,gift2:true,restore:true,wise:true};
+    const v=A.chainBoonDecision(b,live);
+    eq(v.options.map(a=>[a.cost,a.attempts,a.chance,a.boon]),[[0,3,80,60],[100,3,95,60],[50,3,80,70],[100,3,80,90],[150,3,80,100],[300,4,80,60],[0,4,80,60]]);
+    eq(v.options[0].expectedBoons,1.44);eq(v.options[0].uninterrupted,null);
+    eq(A.chainBoonDecision(m,live).options.map(a=>a.cost),[0,100,300,0]);
+    eq(A.chainBoonDecision(by(385),live).gap,2850);
+    eq(A.chainBoonDecision(b,{...live,gp:0,wise:false}).options.length,1);
+    eq(A.chainBoonDecision(b,{...live,integrity:4}).options.some(a=>a.attempts>4),false);
+    eq(A.chainBoonDecision(b,{...live,boon:0}).options.some(a=>a.name.includes('Gift')),false);
+    eq(A.chainBoonDecision(b,{...live,chance:0}).options.length,1);
+    eq(A.chainBoonDecision(b,{...live,seconds:0}).options,[]);
+    eq(A.chainBoonDecision(b,{...live,score:2000}).options,[]);
+    eq(A.chainBoonDecision(b,{...live,integrity:0}).options,[]);
+    for(const bad of [{...live,wise:'true'},{...live,maximum:2},{...live,chance:101},{...live,extra:1},{...live,score:''}])rejects(()=>A.chainBoonDecision(b,bad));
+    rejects(()=>A.chainBoonDecision(by(1620),live));
+  });
   return {passed,buildCharacters:built.length};
 }
 if(typeof module!=='undefined')module.exports=run;
