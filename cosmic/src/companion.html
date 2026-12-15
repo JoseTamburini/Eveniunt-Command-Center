@@ -59,6 +59,10 @@ details>p{color:var(--ink-2);font-size:14px}
 #craft .cosmic-ledger{align-self:start}
 #craft .cosmic-actions{grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;gap:12px}
 #solve{min-width:min(100%,230px)}
+.cosmic-shortcuts{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:4px 0 10px}
+.cosmic-shortcuts a,.cosmic-actions a{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
+.cosmic-shortcuts button{margin:0}
+#rotation{scroll-margin-top:12px}
 #craft .craft-options{margin:10px 0;border-top:var(--line-row)}
 #craft .craft-options[open]{border-bottom:var(--line-row)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));gap:12px 16px;min-width:0}
@@ -150,7 +154,7 @@ main{gap:24px}
 <label>Planet<select id="planet"><option value="">All planets</option></select></label>
 <label>Crafter<select id="job"><option value="">All crafting jobs</option></select></label>
 <label>Class<select id="rank"><option value="">All classes</option></select></label>
-<label style="grid-column:1/-1">Find by mission or recipe name, recipe ID, or exact mission ID (e.g. mission 1)<input id="query" type="search"></label></div>
+<label style="grid-column:1/-1">Find by mission or recipe name, recipe ID, or exact mission ID (e.g. mission 1)<input id="query" type="search"></label></div><div class="cosmic-shortcuts"><button id="craft-clear-filters" class="ol-btn-q" type="button">Clear crafting filters</button></div>
 <label>Crafting mission<select id="mission"><option value="">All matching missions</option></select></label><small id="mission-count"></small>
 <label>Recipe<select id="recipe"></select></label><small id="count"></small><p id="summary"></p>
 <div id="mission-details"></div>
@@ -168,11 +172,11 @@ main{gap:24px}
 <label><input id="adversarial" type="checkbox"> Use Raphael adversarial solver mode</label>
 <label><input id="cosmicTool" type="checkbox"> Cosmic tool with Good ×1.75 bonus (expert replay only)</label>
 </details><details><summary>Stat guidance &amp; solver limitations</summary><p><small>A community patch 7.21 macro author reported 5408 Craftsmanship, 5216 Control and 630 CP (non-specialist). This dated configuration is not a requirement or current best-in-slot. Material Miracle is not used by the macro replay or manual guide. Verify special action charges in game. Historical configuration source: weyway.com/cosmic-exploration/ (patch 7.21). Check actual recipe requirements and effective stats; neither this example nor the solver guarantees a medal.</small></p></details>
-<button id="profile-craft-save" type="button" disabled>Save crafter stats</button><p id="craft-save-feedback" role="status"></p></fieldset></div><div class="cosmic-actions"><button id="solve" class="ol-seal" type="submit" disabled>Solve macro</button><button id="start-guide" type="submit" disabled>Start manual expert guide</button></div></form>
-<section class="cosmic-work"><div class="ol-chap cosmic-chapter"><span class="ol-num" aria-hidden="true">III</span><div><h2>The rotation</h2><p class="ol-sub">Macro output or manual expert guidance</p></div><span class="ol-sum">Solver</span></div><div><button id="cancel" type="button" disabled>Cancel solve</button><button id="retry" type="button" hidden>Retry loading</button></div><p id="status" role="status" aria-live="polite">Starting…</p><div id="result"></div><section id="guide-session" aria-live="polite"></section></section>
+<button id="profile-craft-save" type="button" disabled>Save crafter stats</button><p id="craft-save-feedback" role="status"></p></fieldset></div><div class="cosmic-actions"><button id="solve" class="ol-seal" type="submit" disabled>Solve macro</button><button id="start-guide" type="submit" disabled>Start manual expert guide</button><a href="#rotation">View rotation ↓</a></div></form>
+<section class="cosmic-work" id="rotation" tabindex="-1"><div class="ol-chap cosmic-chapter"><span class="ol-num" aria-hidden="true">III</span><div><h2>The rotation</h2><p class="ol-sub">Macro output or manual expert guidance</p></div><span class="ol-sum">Solver</span></div><div><button id="cancel" type="button" disabled>Cancel solve</button><button id="retry" type="button" hidden>Retry loading</button><span class="cosmic-shortcuts"><a href="#craft">Return to mission and stats ↑</a></span></div><p id="status" role="status" aria-live="polite">Starting…</p><div id="result"></div><section id="guide-session" aria-live="polite"></section></section>
 <section aria-labelledby="gather-title"><div class="ol-chap cosmic-chapter"><span class="ol-num" aria-hidden="true">IV</span><div><h2 id="gather-title">Gathering &amp; fishing</h2><p class="ol-sub">Mission objectives, field notes and timing</p></div><span class="ol-sum">3 gathering jobs</span></div><div class="cosmic-gather-grid"><div class="cosmic-ledger"><div class="grid"><label>Planet<select id="gather-planet"><option value="">All planets</option></select></label>
 <label>Gatherer<select id="gather-job"><option value="">All gathering jobs</option></select></label>
-<label>Find by name or exact mission ID<input id="gather-query" type="search"></label></div>
+<label>Find by name or exact mission ID<input id="gather-query" type="search"></label></div><div class="cosmic-shortcuts"><button id="gather-clear-filters" class="ol-btn-q" type="button">Clear gathering filters</button></div>
 <label>Gathering mission<select id="gather-mission"></select></label><p id="gather-count" role="status"></p><small>Source-backed inventory with conditional manual guidance, not guaranteed medals. Shared missions also appear in crafting.</small></div><div id="gather-details"></div></div></section>
 <footer><details><summary>Coverage, sources &amp; limitations</summary><p>Offline development companion. Mission and recipe catalogs are source-backed. Mission-specific stat thresholds, strategies and bite windows are incomplete; no medal guarantee. All research and completion records are manual. No network sync or game automation.</p></details>Fonts from the pinned Atelier build under the SIL Open Font License. Powered by Raphael (KonaeAkira/raphael-rs, Apache-2.0) and the Eveniunt simulator. Game data © SQUARE ENIX. Data and solver reused from the pinned Atelier build. No game automation or network service.</footer>
 </main>

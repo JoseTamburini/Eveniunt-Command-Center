@@ -93,6 +93,10 @@ test('actual offline UI, invalid stats, cancellation and fresh results at 360px'
     await page.fill('#cp','750');await page.click('#solve');
     await page.waitForSelector('#result .card',{timeout:300000});
     assert.match(await page.locator('#status').textContent(),/Normal-condition simulation/);
+    const beforeClear=await page.locator('#result textarea').first().inputValue();
+    await page.click('#craft-clear-filters');
+    assert.equal(await page.inputValue('#recipe'),'36165');
+    assert.equal(await page.locator('#result textarea').first().inputValue(),beforeClear);
     await noOverflow();
     await pick(page,38200);
     assert.equal(await page.locator('#result .card').count(),0);
@@ -702,3 +706,35 @@ for(const width of [320,360,768,1440]){
     }finally{await ctx.close();}
   });
 }
+
+test('gameplay shortcuts preserve current selections and prioritize gathering objectives',{timeout:120000},async()=>{
+  const {ctx,page,errors,external}=await open(768);
+  try{
+    await page.fill('#query','mission 10');
+    await page.selectOption('#mission','10');
+    await page.selectOption('#recipe','36175');
+    await page.fill('#cp','735');
+    await page.click('#craft-clear-filters');
+    assert.equal(await page.inputValue('#query'),'');
+    assert.equal(await page.inputValue('#mission'),'');
+    assert.equal(await page.inputValue('#recipe'),'36175');
+    assert.equal(await page.inputValue('#cp'),'735');
+    assert.equal(await page.locator('#mission-count').textContent(),'1240 matching crafting missions');
+    await page.locator('.cosmic-actions a[href="#rotation"]').click();
+    assert.equal(new URL(page.url()).hash,'#rotation');
+    await page.locator('#rotation a[href="#craft"]').click();
+    assert.equal(new URL(page.url()).hash,'#craft');
+    await page.fill('#gather-query','mission #361');
+    await page.getByLabel('Available mission GP').fill('500');
+    const details=await page.locator('#gather-details').textContent();
+    assert.ok(details.indexOf('Suggested play')>=0);
+    assert.ok(details.indexOf('Source score ladder')>details.indexOf('Suggested play'));
+    await page.click('#gather-clear-filters');
+    assert.equal(await page.inputValue('#gather-query'),'');
+    assert.equal(await page.inputValue('#gather-mission'),'361');
+    assert.equal(await page.getByLabel('Available mission GP').inputValue(),'500');
+    assert.equal(await page.locator('#gather-count').textContent(),'475 matching gathering missions');
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=768));
+    assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+  }finally{await ctx.close();}
+});

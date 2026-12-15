@@ -1849,6 +1849,17 @@ function mount(document,g,craft,fisher){
       text(details,'p','Source time limit: '+(m.timeLimitSec?m.timeLimitSec+' seconds':'0 (not specified)')+' · Silver score: '+(m.silver||'0 (not specified)')+' · Gold score: '+(m.gold||'0 (not specified)'));
       if(m.previousMission!==null)text(details,'p','Source predecessor: #'+m.previousMission+' '+byId.get(m.previousMission).name);
       text(details,'p','Source location: '+g.enrichment.places[m.placeNameId]+' · PlaceName ID '+m.placeNameId+' (coordinates not verified).');
+      for(const o of m.objectives){
+        text(details,'h4','Objective '+(o.slot+1)+' · Source #'+o.todo);
+        if(o.text)text(details,'p',o.text);
+        const guide=guidance(o,m.job);
+        text(details,'p','Objective type (inferred from source text): '+guide.kind);
+        text(details,'p','Suggested play (not a tested Gold rotation): '+guide.advice);
+        if(o.items.length)text(details,'p','Before spending GP, check objective '+(o.slot+1)+' remaining quantities for '+o.items.map(i=>g.enrichment.items[i.item]+' (ID '+i.item+')').join(', ')+'. '+(m.job==='FSH'?'Confirm the exact target fish, bait and current spot in game; a matching source pool is not a bite guarantee.':'Match the node item and actual remaining attempts; do not spend yield GP on a different objective item.')+(m.objectives.length>1?' Reserve time for the other listed objectives.':''));
+        if(guide.calculator)calculator(details,m.job);
+        for(const i of o.items)text(details,'p','Required quantity (source): '+i.quantity+' · '+g.enrichment.items[i.item]+' · Game item ID '+i.item);
+        for(const [k,label] of [['BronzeScore','Bronze score'],['RequiredFishVariety','Fish variety'],['RequiredFishQuantity','Fish quantity'],['TemporaryAction','Temporary action ID'],['TemporaryActionCount','Temporary action count']])if(o.raw[k])text(details,'p',label+': '+o.raw[k]);
+      }
       const ladder=scoreLadder(m);
       if(ladder.silver||ladder.gold){
         text(details,'p','Source score ladder: objective Bronze values '+ladder.bronze.map(b=>'#'+(b.slot+1)+': '+b.score).join(', ')+' (sum '+ladder.bronzeSum+') · Silver threshold '+ladder.silver+' · Gold threshold '+ladder.gold+'.'+(ladder.bronzeSum<ladder.silver?' Objective source values alone do not reach the Silver threshold; how those values relate to actual scoring is not established.':''));
@@ -1956,17 +1967,6 @@ function mount(document,g,craft,fisher){
         for(const target of requiredSpots(m,F))text(details,'p','Objective '+(target.slot+1)+' target: '+target.quantity+' × '+fisher.names[target.item]+' (item '+target.item+') · matching source spot '+target.spots.map(id=>'#'+id).join(', ')+'. Spot IDs are not map coordinates or verified access conditions.');
       }
       if(m.job==='FSH'&&!F&&fisherError)text(details,'p','Fishing spot data unavailable: '+fisherError);
-      for(const o of m.objectives){
-        text(details,'h4','Objective '+(o.slot+1)+' · Source #'+o.todo);
-        if(o.text)text(details,'p',o.text);
-        const guide=guidance(o,m.job);
-        text(details,'p','Objective type (inferred from source text): '+guide.kind);
-        text(details,'p','Suggested play (not a tested Gold rotation): '+guide.advice);
-        if(o.items.length)text(details,'p','Before spending GP, check objective '+(o.slot+1)+' remaining quantities for '+o.items.map(i=>g.enrichment.items[i.item]+' (ID '+i.item+')').join(', ')+'. '+(m.job==='FSH'?'Confirm the exact target fish, bait and current spot in game; a matching source pool is not a bite guarantee.':'Match the node item and actual remaining attempts; do not spend yield GP on a different objective item.')+(m.objectives.length>1?' Reserve time for the other listed objectives.':''));
-        if(guide.calculator)calculator(details,m.job);
-        for(const i of o.items)text(details,'p','Required quantity (source): '+i.quantity+' · '+g.enrichment.items[i.item]+' · Game item ID '+i.item);
-        for(const [k,label] of [['BronzeScore','Bronze score'],['RequiredFishVariety','Fish variety'],['RequiredFishQuantity','Fish quantity'],['TemporaryAction','Temporary action ID'],['TemporaryActionCount','Temporary action count']])if(o.raw[k])text(details,'p',label+': '+o.raw[k]);
-      }
       text(details,'small','Action costs/effects: official level-100 job guides, checked 2026-12-14. Mission labels and advice are inferred; coordinates, unlocks, general Gold scoring formulas, stats and bite windows remain unknown. Mission-specific community score observations are conditional, not live validation. On gathering mission completion, the official 7.3 notes describe refunding GP spent and resetting GP-item recast. No in-mission GP refund is assumed.');
     }
     function refresh(){const prior=select.value,found=filter(rows,$('gather-planet').value,$('gather-job').value,$('gather-query').value);
@@ -1975,6 +1975,11 @@ function mount(document,g,craft,fisher){
       status.textContent=found.length+' matching gathering missions';select.disabled=!found.length;show();
     }
     for(const id of ['gather-planet','gather-job','gather-query'])$(id).addEventListener('input',refresh);
+    $('gather-clear-filters').addEventListener('click',()=>{
+      for(const id of ['gather-planet','gather-job','gather-query'])$(id).value='';
+      // refresh retains the selection; show() retains its live inputs when unchanged.
+      refresh();
+    });
     function refreshSavedStats(){const note=$('gather-saved-stats'),m=byId.get(Number(select.value));if(!note||!m)return;const s=root.cosmicProfiles?.gatherStats(m.job);note.textContent=s?'Saved effective '+m.job+' stats: level '+s.level+' · Gathering '+s.gathering+' · Perception '+s.perception+' · Maximum GP '+s.gp+'. Enter live available GP separately.':'';}
     select.addEventListener('change',show);document.addEventListener('cosmic-profile-change',()=>{displayedMission=null;show();});document.addEventListener('cosmic-gather-stats',refreshSavedStats);refresh();
   }catch(e){status.textContent='Gathering inventory unavailable: '+e.message;select.disabled=true;details.replaceChildren();}

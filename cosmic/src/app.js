@@ -214,6 +214,14 @@
     }
     draw();
   }
+  $('craft-clear-filters').onclick=()=>{
+    if(!ready||pending)return;
+    const prior=selected?.id;
+    for(const id of ['planet','job','rank','query','mission'])$(id).value='';
+    filter();
+    // Broadening the search should not discard an unchanged recipe's rotation.
+    if(selected?.id!==prior)clear();
+  };
   form.addEventListener('input',e=>{
     if(!ready||pending)return;clear();
     if(['planet','job','rank','query','mission'].includes(e.target.id))filter();
