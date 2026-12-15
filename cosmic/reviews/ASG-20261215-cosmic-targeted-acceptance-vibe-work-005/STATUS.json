@@ -1,0 +1,16 @@
+{
+  "assignment_id": "ASG-20261215-cosmic-targeted-acceptance-vibe-work-005",
+  "candidate": "e3d70610d99ef66a66cb901c54f2f28a7929d714",
+  "previous_candidate": "03d39c1ea3095971cf243ca42615bcfde78ae4c9",
+  "main_baseline": "a83d4843767e4c4a5e188c32355af30e10a85b50",
+  "development_pr": 25,
+  "reviewer": "Vibe Work (GLM 5.3)",
+  "work_class": "READ_ONLY",
+  "state": "PENDING",
+  "verdict": null,
+  "publication_branch": "cosmic-review/ASG-20261215-cosmic-targeted-acceptance-vibe-work-005",
+  "report_path": "cosmic/reviews/ASG-20261215-cosmic-targeted-acceptance-vibe-work-005/REPORT.md",
+  "evidence_path": "cosmic/reviews/ASG-20261215-cosmic-targeted-acceptance-vibe-work-005/evidence/",
+  "publication_state": "assignment_package_only",
+  "prior_review_commit": "8dec5b76769ecdeaca5887e2050f9919b2d1486a"
+}

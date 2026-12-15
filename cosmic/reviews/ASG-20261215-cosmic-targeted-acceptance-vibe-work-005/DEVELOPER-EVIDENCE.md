@@ -1,0 +1,14 @@
+# Evidence pointers (not independent reviewer findings)
+
+- Original immutable review 004: https://github.com/JoseTamburini/Eveniunt-Command-Center/tree/8dec5b76769ecdeaca5887e2050f9919b2d1486a/cosmic/reviews/ASG-20261214-cosmic-final-acceptance-vibe-work-004/
+- Developer adjudication: https://github.com/JoseTamburini/Eveniunt-Command-Center/pull/25#issuecomment-7722987298
+- Updated checkpoint and D25/D8 reproduction: https://github.com/JoseTamburini/Eveniunt-Command-Center/blob/e3d70610d99ef66a66cb901c54f2f28a7929d714/cosmic/README.md (increment 33 follow-up).
+- Exact delta: https://github.com/JoseTamburini/Eveniunt-Command-Center/compare/03d39c1ea3095971cf243ca42615bcfde78ae4c9...e3d70610d99ef66a66cb901c54f2f28a7929d714 ; connector comparison verified 2 commits ahead, 0 behind; only cosmic/README.md, cosmic/tests/core.test.js, cosmic/tests/runtime.test.js changed.
+- Exact current run: https://github.com/JoseTamburini/Eveniunt-Command-Center/actions/runs/49460312309 (job 152255452526). Developer inspection of actual logs: 61 portable checks, 9 browser/Wasm tests, 0 browser failures/skips; build and publication steps successful. CI logged HTML SHA-256 74a70fcf865b50cd06ceaf4b7da85fe9ba752c24aa14137fb7e89f4264617879. These are CI observations, not independent execution.
+- Current HTML archive: https://github.com/JoseTamburini/Eveniunt-Command-Center/actions/runs/49460312309/artifacts/16841554979 ; GitHub metadata SHA-256 c2e634adab9991320c0ecafdcc1d2cd1e539f2cb5242dc3f224c6cbf7092ed28.
+- Current evidence archive: https://github.com/JoseTamburini/Eveniunt-Command-Center/actions/runs/49460312309/artifacts/16842540416 ; GitHub metadata SHA-256 2a742c35fbf219b88bd2c2cbb4734a02b665a8014df32d6c7cf0e6e42fb7f55c.
+- Previously reviewed run: https://github.com/JoseTamburini/Eveniunt-Command-Center/actions/runs/49455842706 ; HTML artifact 16839704382 (metadata SHA-256 176d388421c7abed8fa433ba3f15aa865d69928df85d61073caeb4bff7741826), evidence artifact 16840630199 (metadata SHA-256 f1d2f189dbc4eb95435024ceee4735eca7c9276aff93a8976e15452455af17ed). Prior developer-recomputed extracted HTML: 9,225,292 bytes, SHA-256 74a70fcf865b50cd06ceaf4b7da85fe9ba752c24aa14137fb7e89f4264617879. Current archive metadata and CI log inspected, not newly downloaded or hashed for this package.
+- General Checks: https://github.com/JoseTamburini/Eveniunt-Command-Center/actions/runs/49460318607 (job 152255513838); in progress at package preparation, build and unit steps passed, tuning running, remaining steps pending. Re-query independently.
+- Original reviewer reports 63 checks, verdict PARTIAL; D25 coverage and all-job D8 claims require correction/reassessment, not automatic rejection of unrelated findings. Prior evidence remains immutable. Product limitations and deferred PR metadata/workflow maintenance remain as recorded.
+
+Do not treat any developer claim or CI success as a substitute for independent execution.
