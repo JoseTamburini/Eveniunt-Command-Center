@@ -98,7 +98,7 @@
     if (plain(st.avail)) for (const [k, v] of Object.entries(st.avail)) if (ENTRY_KEY.test(k) && (v === 'x' || v === 'ok')) avail[k] = v;
     st.avail = avail;
     const s = plain(st.settings) ? st.settings : {};
-    st.settings = { countLimited: s.countLimited === true, countGone: s.countGone === true, countUnknown: s.countUnknown === true, links: s.links !== false, gold: s.gold !== false };
+    st.settings = { countLimited: s.countLimited === true, countGone: s.countGone === true, countUnknown: s.countUnknown === true, links: s.links !== false, gold: s.gold !== false, gameOrder: s.gameOrder === true };
     const sync = plain(st.sync) ? st.sync : {};
     const fc = {};
     if (plain(sync.fc)) for (const id of ids) if (plain(sync.fc[id])) fc[id] = sync.fc[id];
