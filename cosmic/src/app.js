@@ -255,7 +255,7 @@
     const box=$('guide-session');
     text('h2','Live crafting comparison',box);
     text('p','Mission #'+st.duty.mission+' · Recipe #'+st.duty.recipe+' · '+(st.expert?'Expert':'Normal')+' · Quality target '+target,box);
-    text('p','Enter actual current state. Compare one ordinary action at the observed condition and optional conditional two-action target finishes; no next-condition, duty activation or complete rotation prediction. Specialist and unlisted active effects must be absent. After an actual action, optionally load a modeled proposal, correct it against the game and explicitly confirm again. No timer or next condition is predicted.',box);
+    text('p','Enter actual current state. Compare one ordinary action at the observed condition and optional conditional two-action target finishes and bounded resource-reservation scenarios; no next-condition, duty activation or complete rotation prediction. Specialist and unlisted active effects must be absent. After an actual action, optionally load a modeled proposal, correct it against the game and explicitly confirm again. No timer or next condition is predicted.',box);
     if(st.duty.action==='MaterialMiracle')text('p','Material Miracle: '+st.duty.charges+' source-listed uses. Observe remaining charges and timer in game. The tooltip describes a 45-second effect with Good, Sturdy, Centered, Pliant, Primed or Malleable conditions. No probability distribution or activation model is assumed.',box);
     const inputs={},field=(parent,key,label,lo,hi,val='')=>{
       const l=text('label',label,parent),e=text('input','',l);e.id='snapshot-'+key;e.type='number';e.min=lo;e.max=hi;e.step=1;e.value=val;inputs[key]=e;return e;
@@ -286,6 +286,7 @@
         const choose=selectField(out,'choice','Compare ordinary action',v.options.map(o=>[o.key,(v.finish.includes(o.key)?'Finishes at target: ':o.tags.includes('Failure risk')?'Failure risk: ':o.tags.includes('Below-target finish')?'Below-target finish: ':o.finishAfter.length?'Conditional finish: ':'')+o.name]));delete inputs.choice;
         const detail=text('p','Choose an action.',out);detail.id='snapshot-preview';
         const scenario=text('p','',out);scenario.id='snapshot-finish-scenarios';
+        const reserve=text('p','',out);reserve.id='snapshot-reservation';
         const actions=text('div','',out);
         const describe=o=>'progress '+o.progress+', quality '+o.quality+', CP '+o.cp+', durability '+o.durability+'; '+o.outcome;
         choose.onchange=()=>{
@@ -293,6 +294,9 @@
           const o=v.options.find(x=>x.key===choose.value);
           detail.textContent=o?'Modeled action success rate '+o.rate+'%; CP cost '+o.cp+'; durability cost '+o.durability+'. On success: '+describe(o.success)+'. '+(o.failure?'On failure: '+describe(o.failure)+'. ':'')+' '+o.tags.join(' · ')+'. Check the live state before acting.':'Choose an action.';
           scenario.textContent=o?.finishAfter.length?'If the first action succeeds as modeled and the next observed condition is: '+o.finishAfter.map(f=>f.condition+': '+f.name+' (remaining CP '+f.cp+', durability '+f.durability+')').join('; ')+'. Reconfirm every live value before the second action.':o?(v.ssh?'Conditional finish withheld for active Steady Hand.':'No two-action target finish found under the evaluated scenarios; longer or risky paths may exist.') :'';
+          const r=o?.reservation;
+          const describePath=w=>w.actions.map(a=>a.name+' ['+a.condition+': CP '+a.cp+', durability '+a.durability+']').join(' → ')+'; final quality '+w.quality;
+          reserve.textContent=r?'Resource scenario after this action (CP '+r.startingCp+', durability '+r.startingDurability+'): at most '+r.horizon+' further deterministic-rate actions. Engine-modeled forced conditions; otherwise hypothetical Normal after a step. Off-step actions retain the scenario condition. '+(v.mmSeconds?'Normal may not be reachable while Material Miracle remains active; its expiry is not modeled. ':'')+''+(r.target?'Target finish example: '+describePath(r.target)+'. ':r.progress?'Progress-only finish example (below target by '+r.progress.shortfall+'; not a target recommendation): '+describePath(r.progress)+'. ':'No progress finish found within this search. ')+(r.target?'':'No target finish found within this search. ')+(r.limited?'Search transition cap reached. ':'')+'Not a minimum resource requirement, prediction or proof of infeasibility. Reconfirm actual conditions, effects and resources after every action.':o?'Resource scenario withheld for risky, terminal, step-limit or active Steady Hand states.':'';
           if(!o)return;
           for(const [name,p] of [['success',o.proposedSuccess],['failure',o.proposedFailure]]){
             if(!p)continue;

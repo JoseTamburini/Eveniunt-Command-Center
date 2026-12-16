@@ -1361,6 +1361,43 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
     eq(same.finishAfter.some(f=>f.condition==='Normal'),true);
     eq(find(compare({},{quality:1800,progress:999,condition:6,step:9999}),'Observe').finishAfter,[]);
   });
+  check('I69 bounded resource witnesses and non-infeasibility boundaries',()=>{
+    const st={maxProgress:1000,maxQuality:2000,maxDurability:60,maxCp:750,baseProgress:100,baseQuality:100,level:100,
+      startQuality:0,manipulation:true,expert:false,condFlag:15,condModel:'teamcraft',specialist:false,mmCharges:0,sshCharges:0,
+      duty:{action:'MaterialMiracle'},disabled:{MaterialMiracle:true,StellarSteadyHand:true,TrainedEye:true}};
+    const v={confirm:true,step:2,progress:760,quality:1700,durability:30,cp:18,iq:0,condition:0,mmSeconds:20,ssh:0,combo:0,tp:'unused',inno:0,vene:0,gs:0,wn:0,manip:0,mume:0,fa:0,exped:0};
+    const compare=(f={},s={})=>C.snapshotCompare(CS,{...st,...s},{...v,...f},1800);
+    const find=(x,key)=>x.options.find(o=>o.key===key);
+    const r=find(compare(),'BasicTouch').reservation;
+    eq([r.startingCp,r.startingDurability,r.horizon],[0,20,2]);
+    eq(r.target.actions.map(a=>a.key),['BasicSynthesis','BasicSynthesis']);
+    eq([r.target.cp,r.target.durability,r.target.quality,r.target.shortfall],[0,0,1800,0]);
+    eq(r.target.actions.map(a=>a.condition),['Normal','Normal']);
+    eq(r.tested<=r.limit,true);
+    const low=find(compare({quality:1600}),'BasicTouch').reservation;
+    eq(low.target,null);eq(low.progress.shortfall,100);
+    const no=find(compare({durability:20}),'BasicTouch').reservation;
+    eq(no.target,null);eq(no.progress,null);
+    eq(find(compare(),'RapidSynthesis').reservation,null);
+    eq(find(compare({mmSeconds:0,ssh:3},{duty:{action:'StellarSteadyHand'}}),'BasicTouch').reservation,null);
+    eq(find(compare({step:9999}),'BasicTouch').reservation,null);
+    eq(find(compare({progress:999,quality:1800}),'BasicSynthesis').reservation,null);
+    const exhausted=find(compare({cp:750,durability:60,progress:1,quality:0}),'Innovation').reservation;
+    eq(exhausted.tested<=600,true);
+    // A real action still requires reconciliation; no next condition is proposed.
+    const first=find(compare(),'BasicTouch').proposedSuccess;
+    eq(first.confirm,false);eq(first.condition,'');
+    const a=find(compare({condition:6,cp:50}),'FinalAppraisal').reservation;
+    if(a.progress)eq(a.progress.actions[0].condition,'Pliant');
+    const excellent=find(compare({condition:2,progress:880,quality:1700,cp:18,durability:20}),'BasicTouch').reservation;
+    eq(excellent.target.actions[0].condition,'Poor');
+    const finisher=find(compare({quality:1000,progress:880,iq:10,cp:100,durability:20,mmSeconds:0}),'GreatStrides').reservation;
+    eq(finisher.target.actions.map(a=>a.key),['ByregotsBlessing','BasicSynthesis']);
+    eq(finisher.target.shortfall,0);
+    const exhaustedEngine={...CS,legalActions:(state,settings)=>Array.from({length:40},()=>CS.A.Observe)};
+    const capped=C.snapshotCompare(exhaustedEngine,st,{...v,cp:750},1800).options[0].reservation;
+    eq([capped.tested,capped.limited,capped.progress,capped.target],[600,true,null,null]);
+  });
   return {passed,buildCharacters:built.length};
 }
 if(typeof module!=='undefined')module.exports=run;

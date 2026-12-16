@@ -1535,6 +1535,8 @@ test('I66 observed Material Miracle live comparison without simulating activatio
     await page.selectOption('#snapshot-choice','BasicTouch');
     assert.match(await page.locator('#snapshot-finish-scenarios').textContent(),/Normal: Basic Synthesis/);
     assert.match(await page.locator('#snapshot-finish-scenarios').textContent(),/Reconfirm every live value/);
+    assert.match(await page.locator('#snapshot-reservation').textContent(),/Target finish example:/);
+    assert.match(await page.locator('#snapshot-reservation').textContent(),/Not a minimum resource requirement, prediction or proof of infeasibility/);
     await page.fill('#snapshot-cp','599');assert.equal(await page.locator('#snapshot-output').textContent(),'');
     assert.equal(await page.locator('#snapshot-confirm').isChecked(),false);
     assert.match(await page.locator('#snapshot-reconciliation').textContent(),/Unconfirmed live inputs/);
@@ -1567,6 +1569,7 @@ test('I67 actual normal Material Miracle and expert Steady Hand continuation bou
       await page.fill(mm?'#snapshot-mmSeconds':'#snapshot-ssh',mm?'20':'3');
       await page.check('#snapshot-confirm');
       await page.selectOption('#snapshot-choice','Observe');
+      assert.match(await page.locator('#snapshot-reservation').textContent(),mm?/Normal may not be reachable while Material Miracle remains active/:/Resource scenario withheld/);
       await page.click('#snapshot-propose-success');
       assert.equal(await page.inputValue('#snapshot-condition'),'');
       assert.equal(await page.inputValue(mm?'#snapshot-mmSeconds':'#snapshot-ssh'),'');

@@ -264,6 +264,48 @@
       }
       return results;
     }
+    // I69: resource feasibility examples, at most two further ordinary actions.
+    // After a step, use the engine's forced condition if specified, otherwise
+    // hypothetical Normal; off-step actions retain the scenario condition.
+    // Neither reachability nor real-time expiry is predicted.
+    // Keep complete witnesses, not lower-bound or optimality claims.
+    function reservation(a,rate,yes){
+      if(rate!==100||yes.done||yes.step>=9999||ssh)return null;
+      const nextCond=(action,state)=>{
+        if(!action.step)return state.cond;
+        const forced=engine.COND_MODELS[st.condModel||'teamcraft'].forced(state.cond);
+        return forced>=0?forced:0;
+      };
+      const limit=600,initial={...yes,cond:nextCond(a,s)};
+      let tested=0,limited=false,progress=null,targetFinish=null;
+      const better=(x,y)=>!y||x.cp>y.cp||(x.cp===y.cp&&
+        (x.durability>y.durability||(x.durability===y.durability&&
+         (x.quality>y.quality||(x.quality===y.quality&&x.actions.length<y.actions.length)))));
+      function visit(state,path){
+        for(const b of engine.legalActions(state,st)){
+          if(engine.successRate(b,state)!==100)continue;
+          if(tested>=limit){limited=true;return;}
+          tested++;
+          const n=engine.apply(b,state,st,true);
+          const actions=[...path,{key:b.key,name:b.name,condition:engine.COND_NAMES[state.cond],
+            cp:n.cp,durability:n.durability,progress:Math.min(n.progress,st.maxProgress),
+            quality:Math.min(n.quality,st.maxQuality)}];
+          if(n.done===1){
+            const witness={actions,cp:n.cp,durability:n.durability,quality:Math.min(n.quality,st.maxQuality),
+              shortfall:Math.max(0,target-n.quality)};
+            if(better(witness,progress))progress=witness;
+            if(!witness.shortfall&&better(witness,targetFinish))targetFinish=witness;
+          }else if(!n.done&&n.step<9999&&actions.length<2){
+            visit({...n,cond:nextCond(b,state)},actions);
+            if(limited)return;
+          }
+        }
+      }
+      visit(initial,[]);
+      return {assumption:'Engine-forced conditions where modeled; otherwise hypothetical Normal; off-step actions retain condition',
+        horizon:2,limit,tested,limited,progress,target:targetFinish,
+        startingCp:yes.cp,startingDurability:yes.durability};
+    }
     const options=engine.legalActions(s,st).map(a=>{
       const rate=engine.successRate(a,s),yes=engine.apply(a,s,st,true),
         no=rate===100?null:engine.apply(a,s,st,false);
@@ -278,7 +320,7 @@
       if(success.durability>s.durability)tags.push('Durability recovery');
       if(['inno','vene','gs','wn','manip','mume','fa','exped','tp'].some(k=>yes[k]>s[k]))tags.push('Buff setup');
       return {key:a.key,name:a.name,rate,cp:engine.cpCost(a,s),durability:engine.durCost(a,s),success,failure,tags,
-        proposedSuccess:proposal(yes),proposedFailure:no?proposal(no):null,finishAfter:followups(a,rate,yes)};
+        proposedSuccess:proposal(yes),proposedFailure:no?proposal(no):null,finishAfter:followups(a,rate,yes),reservation:reservation(a,rate,yes)};
     });
     const finish=options.filter(o=>o.rate===100&&o.success.outcome==='completed at target');
     return {options,finish:finish.map(o=>o.key),conditionalFinish:options.filter(o=>o.finishAfter.length).map(o=>o.key),mmSeconds,ssh,remainingProgress:st.maxProgress-s.progress,
