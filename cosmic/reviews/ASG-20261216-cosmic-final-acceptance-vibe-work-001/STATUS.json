@@ -42,5 +42,8 @@
     "No empirical in-game verification was attempted or claimed; unknown gameplay mechanics are treated as documented limitations, not defects, per the assignment."
   ],
   "report_path": "cosmic/reviews/ASG-20261216-cosmic-final-acceptance-vibe-work-001/REPORT.md",
-  "push_confirmation": "pending"
+  "push_confirmation": "verified",
+  "evidence_commit": "5bca864e827d579b6c0c9fecbd2b5051ec2efead",
+  "evidence_branch": "cosmic-review/ASG-20261216-cosmic-final-acceptance-vibe-work-001",
+  "push_note": "Initial evidence publication at commit 5bca864e verified remotely via the GitHub commit API (exactly the two authorized paths changed, non-force update on the existing package branch). This follow-up commit records the verification in STATUS.json; the REPORT.md content is unchanged between the two commits."
 }
