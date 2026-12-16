@@ -63,14 +63,21 @@
     for(const k of statKeys)$(k).value=$(k).defaultValue;for(const k of flagKeys)$(k).checked=$(k).defaultChecked;
     if(pending){boot();return;}if(ready)select();
   });
+  function updateModeAvailability(){
+    const unavailable=pending||!ready,level100=Number($('level').value)===100;
+    $('solve').disabled=unavailable||!selected;
+    $('start-guide').disabled=unavailable||!selected?.expert||!level100;
+    $('start-snapshot').disabled=unavailable||!(selected?.expert||selected?.mm>0)||!level100;
+    $('guide-limit-note').hidden=!(ready&&selected&&(selected.expert||selected.mm>0)&&!level100);
+  }
   function lock(on){
     pending=on;
-    for(const el of form.querySelectorAll('input,select,button')) el.disabled=on||!ready;
+    // Manual completion is owned by the profile panel, not by the solver.
+    for(const el of form.querySelectorAll('input,select,button'))
+      if(!el.closest('.cosmic-completion'))el.disabled=on||!ready;
     $('cancel').disabled=!on;
     $('profile-craft-save').disabled=on||!ready||!selected||!profiles?.active();
-    $('solve').disabled=on||!ready||!selected;
-    $('start-guide').disabled=on||!ready||!selected?.expert;
-    $('start-snapshot').disabled=on||!ready||!(selected?.expert||selected?.mm>0);
+    updateModeAvailability();
     $('initialQuality').disabled=on||!ready||!selected||!selected.ingredients?.some(i=>i.hqable);
   }
   function clear(){result.replaceChildren();$('guide-session').replaceChildren();status.textContent='';}
@@ -132,9 +139,7 @@
     $('initialQuality').disabled=!ready||pending||!hq;
     refreshTarget(selected?.id===oldId);
     $('summary').textContent=selected?names[selected.planet]+' · '+C.jobs[selected.job]+' · Class '+selected.rank+' · '+(selected.expert?'Expert':'Normal')+' · Recipe '+selected.id:'No matching Cosmic recipe.';
-    $('solve').disabled=!ready||!selected;
-    $('start-guide').disabled=!ready||!selected?.expert;
-    $('start-snapshot').disabled=!ready||!(selected?.expert||selected?.mm>0);
+    updateModeAvailability();
     const details=$('mission-details');details.replaceChildren();
     if(!selected)return;
     const m=missionIndex.byId.get(selected.missionId);
@@ -212,7 +217,9 @@
     clear();
     status.textContent=v.normalOk?'Normal-condition simulation reached the target.':'Normal-condition simulation did not reach the target.';
     text('h2','Macro result',result);
-    text('p','Progress '+v.progress+' / '+v.maxProgress+' · Quality '+v.quality+' / '+v.maxQuality+' · Target '+v.target,result);
+    text('p','Progress '+Math.min(v.progress,v.maxProgress)+' / '+v.maxProgress+' · Quality '+Math.min(v.quality,v.maxQuality)+' / '+v.maxQuality+' · Target '+v.target,result);
+    if(v.progress>v.maxProgress||v.quality>v.maxQuality)
+      text('small','Modeled gains may exceed the gauge caps; displayed progress and quality are capped.',result);
     if(v.tier!==null)text('p','Recipe quality tier '+v.tier+' of 3 (not a mission medal prediction).',result);
     if(v.sample)text('p','Expert model: '+v.sample.hits+' / '+v.sample.n+' reached target; '+v.sample.finished+' completed. Model estimates are not in-game guarantees. Start the separate manual expert guide for condition-based decisions.',result);
     if(!v.complete||!v.normalOk||(v.sample&&v.sample.hits!==v.sample.n))text('p','Do not treat this macro as reliable. Verify conditions and requirements in game.',result);
@@ -356,10 +363,17 @@
     if(selected?.id!==prior)clear();
   };
   form.addEventListener('input',e=>{
-    if(!ready||pending)return;clear();
-    if(['planet','job','rank','query','mission'].includes(e.target.id))filter();
-    else if(e.target.id==='recipe')select();
-    else if(e.target.id==='level')refreshTarget(true);
+    if(!ready||pending)return;
+    const id=e.target.id,prior=selected?.id;
+    if(['planet','job','rank','query','mission'].includes(id)){
+      filter();if(selected?.id!==prior)clear();
+    }else if(id==='recipe'){
+      select();if(selected?.id!==prior)clear();
+    }else if([...statKeys,...flagKeys,'adversarial','initialQuality','target'].includes(id)){
+      clear();
+      if(id==='level'){refreshTarget(true);updateModeAvailability();}
+    }
+    // Unrelated controls (including manual completion) cannot invalidate a rotation.
   });
   form.addEventListener('submit',e=>{
     e.preventDefault();if(!ready||pending||!selected)return;

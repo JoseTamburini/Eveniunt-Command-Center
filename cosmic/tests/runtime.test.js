@@ -93,6 +93,7 @@ test('actual offline UI, invalid stats, cancellation and fresh results at 360px'
     await page.fill('#cp','750');await page.click('#solve');
     await page.waitForSelector('#result .card',{timeout:300000});
     assert.match(await page.locator('#status').textContent(),/Normal-condition simulation/);
+    assert.equal(await page.locator('select[aria-label="Mission completion #1"]').isDisabled(),true);
     const beforeClear=await page.locator('#result textarea').first().inputValue();
     await page.click('#craft-clear-filters');
     assert.equal(await page.inputValue('#recipe'),'36165');
@@ -141,6 +142,9 @@ test('actual offline UI, invalid stats, cancellation and fresh results at 360px'
     assert.match(await page.locator('#guide-session').textContent(),/Inner Quiet 2/);
     assert.equal(await page.locator('#guide-condition').inputValue(),'');
     assert.equal(await page.locator('#guide-confirm').isChecked(),false);
+    await page.fill('#query','mission '+await page.evaluate(()=>JSON.parse(document.getElementById('cosmic-data').textContent).missions.find(m=>m.recipes.includes(38200)).id));
+    assert.equal(await page.inputValue('#recipe'),'38200');
+    assert.match(await page.locator('#guide-session').textContent(),/Inner Quiet 2/);
     await page.fill('#cp','749');
     assert.equal(await page.locator('#guide-session').textContent(),'');
     await noOverflow();assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
@@ -1811,6 +1815,39 @@ test('Phase II material identity and level-synced crafting at 360px',{timeout:36
     assert.match(await page.locator('#recipe-materials').textContent(),/7 × Raw Moonbright Tourmaline/);
     assert.match(await page.locator('#recipe-materials').textContent(),/1 × Cosmic Container/);
     assert.doesNotMatch(await page.locator('#recipe-materials').textContent(),/Heavy-duty Pulp/);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=360));
+    assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+  }finally{await ctx.close();}
+});
+
+test('Phase III valid rotations survive filtering and completion, capped gauges and clipboard fallback',{timeout:360000},async()=>{
+  const {ctx,page,errors,external}=await open();
+  try{
+    await page.fill('#profile-name','Navigation test');await page.click('#profile-create');await saved(page,'Character created.');
+    await pick(page,36165);
+    for(const [k,v] of Object.entries({level:10,craftsmanship:500,control:500,cp:300}))await page.fill('#'+k,String(v));
+    await page.uncheck('#manipulation');
+    await page.click('#solve');await page.waitForSelector('#result .card',{timeout:300000});
+    assert.match(await page.locator('#result').textContent(),/Progress 27 \/ 27 · Quality 120 \/ 120 · Target 120/);
+    assert.match(await page.locator('#result').textContent(),/displayed progress and quality are capped/);
+    const macro=await page.locator('#result textarea').first().inputValue();
+    await page.fill('#query','mission 1');await page.selectOption('#mission','1');
+    assert.equal(await page.inputValue('#recipe'),'36165');
+    assert.equal(await page.locator('#result textarea').first().inputValue(),macro);
+    await page.selectOption('select[aria-label="Mission completion #1"]','complete');
+    await saved(page,'Mission #1 record saved.');
+    assert.equal(await page.locator('#result textarea').first().inputValue(),macro);
+    await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async()=>{throw Error('simulated denial');}}}));
+    await page.getByRole('button',{name:'Copy macro 1',exact:true}).click();
+    assert.equal(await page.getByRole('button',{name:'Selected: copy manually',exact:true}).count(),1);
+    assert.deepEqual(await page.locator('#result textarea').first().evaluate(e=>[e.selectionStart,e.selectionEnd]),[0,macro.length]);
+    await page.fill('#cp','301');assert.equal(await page.locator('#result .card').count(),0);
+    await pick(page,36191);await page.fill('#level','90');
+    assert.equal(await page.locator('#start-snapshot').isDisabled(),true);
+    assert.equal(await page.locator('#guide-limit-note').isVisible(),true);
+    await page.fill('#level','100');
+    assert.equal(await page.locator('#start-snapshot').isDisabled(),false);
+    assert.equal(await page.locator('#guide-limit-note').isVisible(),false);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=360));
     assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
   }finally{await ctx.close();}
