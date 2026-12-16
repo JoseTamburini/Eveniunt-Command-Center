@@ -881,6 +881,48 @@ function mixedObservedBatch(m,b){
   const rate=b.isolated&&!(ordinary&&collectables)&&(!collectables||rating!==null)?delta/count:null;
   return {delta,ordinary,collectables,rating,integrity,gp,rate,kind:rate===null?null:ordinary?'ordinary':'collectable'};
 }
+
+ // I64: source identity only, no unsupported numerical score bands.
+ const collectI64Rows={"373":{"identity":["sinus-ardorum","MIN","Water Filter Materials",2,5226,600,null,120,140,"0",[[0,65,109,"Gather collectables and achieve the target score within the time limit.\nCollectability will be scored.",1,100,0,0,0,0,6,[]]]],"revision":1056260,"items":["Lunar Copper Sand"]},"380":{"identity":["sinus-ardorum","MIN","Fine-grade Processing Materials",3,5221,600,null,130,150,"0",[[0,72,109,"Gather collectables and achieve the target score within the time limit.\nCollectability will be scored.",1,100,0,0,0,0,7,[]]]],"revision":1056267,"items":["Lunar Gold Sand"]},"390":{"identity":["sinus-ardorum","MIN","EX: Precise Lunar Nadir Survey",5,5234,600,null,900,1100,"0",[[0,82,109,"Gather collectables and achieve the target score within the time limit.\nCollectability will be scored.",1,800,0,0,41307,2,11,[]]]],"revision":1004613,"items":["Lunar Limonite"]},"397":{"identity":["sinus-ardorum","MIN","EX+: High-grade Energization Materials III",6,5232,180,396,900,1200,"0",[[0,89,109,"Gather collectables and achieve the target score within the time limit.\nCollectability will be scored.",1,800,0,0,41307,2,9,[]]]],"revision":1004758,"items":["Lunar Gold Sand"]},"402":{"identity":["sinus-ardorum","MIN","EX: Fine-grade Air Filter Materials II",5,5223,600,400,900,1100,"0",[[0,94,109,"Gather collectables and achieve the target score within the time limit.\nCollectability will be scored.",1,800,0,0,41307,2,10,[]]]],"revision":1004657,"items":["Lunar Durium Sand"]},"418":{"identity":["sinus-ardorum","BTN","Water Filter Materials",2,5227,600,null,120,140,"0",[[0,110,109,"Gather collectables and achieve the target score within the time limit.\nCollectability will be scored.",1,100,0,0,0,0,17,[]]]],"revision":1056281,"items":["Red Mycophlox Mucilage"]},"425":{"identity":["sinus-ardorum","BTN","Fine-grade Processing Materials",3,5222,600,null,130,150,"0",[[0,117,109,"Gather collectables and achieve the target score within the time limit.\nCollectability will be scored.",1,100,0,0,0,0,18,[]]]],"revision":1056288,"items":["Blue Mycophlox Mucilage"]},"435":{"identity":["sinus-ardorum","BTN","EX: Precise Lunar Nadir Survey",5,5236,600,null,900,1100,"0",[[0,127,109,"Gather collectables and achieve the target score within the time limit.\nCollectability will be scored.",1,800,0,0,41307,2,22,[]]]],"revision":1004623,"items":["Lunar Shallot"]},"447":{"identity":["sinus-ardorum","BTN","EX: Fine-grade Air Filter Materials II",5,5233,600,445,900,1100,"0",[[0,139,109,"Gather collectables and achieve the target score within the time limit.\nCollectability will be scored.",1,800,0,0,41307,2,21,[]]]],"revision":1004658,"items":["Green Fungus"]},"1279":{"identity":["oizys","MIN","Oizys Alumen Procurement",4,5422,600,null,600,700,"0",[[0,1128,109,"Gather collectables and achieve the target score within the time limit.\nCollectability will be scored.",1,500,0,0,41307,2,121,[]]]],"revision":1196799,"items":["Oizys Alumen"]},"1307":{"identity":["oizys","BTN","Crooked Cedar Root Procurement",4,5409,600,null,600,700,"0",[[0,1156,109,"Gather collectables and achieve the target score within the time limit.\nCollectability will be scored.",1,500,0,0,41307,2,132,[]]]],"revision":1197792,"items":["Crooked Cedar Vine"]},"1609":{"identity":["auxesia","MIN","Tricolored Onionroot Ore Procurement",4,5556,600,null,600,700,"0",[[0,1752,109,"Gather collectables and achieve the target score within the time limit.\nCollectability will be scored.",1,500,0,0,41307,2,153,[]]]],"revision":1334756,"items":["Tricolored Onionroot Ore"]},"1637":{"identity":["auxesia","BTN","Rainbow Copycube Flowers Procurement",4,5560,600,null,600,700,"0",[[0,1786,109,"Gather collectables and achieve the target score within the time limit.\nCollectability will be scored.",1,500,0,0,41307,2,166,[]]]],"revision":1334772,"items":["Rainbow Copycube Flowers"]}};
+ const mixedI64Ids=[389,392,404,434,437,449,917,922,959,964];
+ function collectI64Model(m){
+   const r=collectI64Rows[m?.id];
+   if(r){
+     try{if(JSON.stringify(fishSequenceSignature(m))!==JSON.stringify(r.identity))return null;}catch{return null;}
+     return {revision:r.revision,items:[...r.items],kind:'collectability',ordinaryPoints:null,ordinaryItem:null};
+   }
+   if(!mixedI64Ids.includes(m?.id))return null;
+   const v=mixedLandModel(m);
+   return v?{revision:v.revision,items:[...v.items],kind:'mixed',ordinaryPoints:v.ordinaryPoints,ordinaryItem:v.ordinaryItem}:null;
+ }
+ // A historical batch never establishes a new score tier. Repeat only its exact
+ // composition as a conditional scenario, not an inferred per-item conversion.
+ function collectI64Compare(m,records,live){
+   const model=collectI64Model(m);
+   if(!model||!Array.isArray(records)||records.length>2||!live||!['bronze','silver','gold'].includes(live.medal))throw Error('No matching mission or medal');
+   const threshold=live.medal==='bronze'?m.objectives[0].raw.BronzeScore:m[live.medal];
+   if(!integer(threshold)||!threshold)throw Error('No known medal threshold');
+   const score=observedWhole(live.score,1e9),seconds=observedWhole(live.seconds,m.timeLimitSec),gp=observedWhole(live.gp,99999),reserve=observedWhole(live.reserve,99999);
+   const gap=Math.max(0,threshold-score),spendable=Math.max(0,gp-reserve);
+   const batches=records.map(v=>{
+     if(!v||!['ordinary','collectable','mixed'].includes(v.kind)||model.kind==='collectability'&&v.kind!=='collectable'||typeof v.isolated!=='boolean'||typeof v.sameRating!=='boolean'||typeof v.modified!=='boolean'||typeof v.repeat!=='boolean')throw Error('Confirm observation conditions');
+     const before=observedWhole(v.before,1e9),after=observedWhole(v.after,1e9),ordinary=observedWhole(v.ordinary,9999),collectables=observedWhole(v.collectables,99),integrity=observedWhole(v.integrity,99),cost=observedWhole(v.gp,99999);
+     const rating=v.rating===''||v.rating==null?null:observedWhole(v.rating,1000);
+     if(after<before||!integrity||collectables>integrity||v.kind==='ordinary'&&(!ordinary||collectables||rating!==null)||v.kind==='collectable'&&(ordinary||!collectables)||v.kind==='mixed'&&(!ordinary||!collectables))throw Error('Invalid batch counts or rating');
+     const item=typeof v.item==='string'?v.item.trim():'';
+     const delta=after-before, count=ordinary+collectables;
+     const attributable=v.isolated&&!v.modified&&v.kind!=='mixed'&&model.items.includes(item)&&(v.kind==='ordinary'||v.sameRating&&rating!==null);
+     const sourceConflict=attributable&&v.kind==='ordinary'&&item===model.ordinaryItem&&model.ordinaryPoints!==null&&delta!==ordinary*model.ordinaryPoints;
+     const key=attributable?JSON.stringify([v.kind,item,rating,ordinary,collectables]):null;
+     return {kind:v.kind,item,before,after,delta,ordinary,collectables,rating,integrity,cost,average:attributable?delta/count:null,sourceConflict,key,repeat:v.repeat};
+   });
+   const [a,b]=batches;
+   const duplicate=!!(a&&b&&a.key!==null&&a.key===b.key&&a.before===b.before&&a.after===b.after);
+   const conflict=batches.some(x=>x.sourceConflict)||!!(a&&b&&a.key!==null&&a.key===b.key&&a.delta!==b.delta);
+   const next=batches.map(x=>!conflict&&!duplicate&&gap&&seconds&&x.key!==null&&x.repeat&&x.cost<=spendable?{points:x.delta,remaining:Math.max(0,gap-x.delta)}:null);
+   return {gap,spendable,batches,duplicate,conflict,next};
+ }
+
 function mixedLandDecision(m,l){
   const model=mixedLandModel(m);if(!model||!l||typeof l!=='object')throw Error('No matching single mixed objective');
   const score=observedWhole(l.score,1e9),seconds=observedWhole(l.seconds,m.timeLimitSec),gp=observedWhole(l.gp,99999),reserve=observedWhole(l.reserve,99999);
@@ -7202,6 +7244,34 @@ function mount(document,g,craft,fisher){
       }catch(e){out.textContent='Enter valid current totals and positive whole batch counts (1–9999). '+(e.message.startsWith('Observed batch outputs')||e.message.startsWith('Current score must')?e.message+'.':'');}};
       for(const e of [score,produced,inputs,outputs])e.addEventListener('input',calc);
     }
+
+    function collectI64Calculator(parent,m,f){
+      const model=collectI64Model(m);if(!model)return;
+      const box=text(parent,'details','');text(box,'summary','Compare actual score observations');
+      text(box,'p','Listed mission targets: '+model.items.join(' / ')+'. Community revision '+model.revision+'. Numerical collectability tiers remain unverified. Uses the displayed score, timer and GP reserve above. Record up to two actual batches. Confirm the exact same rating for all collectables and no other scoring event. Mixed batches stay descriptive. Tick repeat only if the identical batch is currently feasible, including integrity, time, actions and conditions. No rate is saved or applied to other ratings.');
+      const field=(where,label,kind,max)=>{const l=text(where,'label',label),e=document.createElement('input');e.type=kind;if(kind==='number'){e.min=0;e.max=max;e.step=1;}l.append(e);return e;};
+      const selectField=(where,label,values,initial)=>{const l=text(where,'label',label),e=document.createElement('select');e.setAttribute('aria-label',label);l.append(e);for(const value of values){const o=text(e,'option',value);o.value=value;}e.value=initial;return e;};
+      const medal=selectField(box,'Collect observation target medal',['bronze','silver','gold'],'gold'),records=[];
+      for(const letter of ['A','B']){
+        const pane=text(box,'details','');text(pane,'summary','Score observation '+letter);
+        const name=k=>'Collect observation '+letter+': '+k;
+        const kind=selectField(pane,name('batch kind'),model.kind==='mixed'?['ordinary','collectable','mixed']:['collectable'],'collectable');
+        const item=selectField(pane,name('exact item'),['',...model.items],model.items.length===1?model.items[0]:'');
+        const v={kind,item};
+        for(const [k,label,max] of [['before','score before',1e9],['after','score after',1e9],['ordinary','ordinary item count',9999],['collectables','collectable count',99],['rating','single rating (blank if unknown)',1000],['integrity','integrity spent',99],['gp','GP spent',99999]])v[k]=field(pane,name(label),'number',max);
+        v.ordinary.value='0';v.collectables.value='0';
+        for(const [k,label] of [['isolated','only this exact batch contributed'],['sameRating','all collectables have the entered rating'],['modified','other score modifier or uncertain conditions'],['repeat','identical batch currently feasible']])v[k]=field(pane,name(label),'checkbox');
+        records.push({v,letter,use:field(pane,'Use collect observation '+letter,'checkbox')});
+      }
+      const out=text(box,'p','Enter live totals above and a complete observation.');out.setAttribute('role','status');
+      const calc=()=>{try{
+        const selected=records.filter(x=>x.use.checked);
+        const x=collectI64Compare(m,selected.map(({v})=>Object.fromEntries(Object.entries(v).map(([k,e])=>[k,e.type==='checkbox'?e.checked:e.value]))),{medal:medal.value,score:f.score.value,seconds:f.seconds.value,gp:f.gp.value,reserve:f.reserve.value});
+        out.textContent='Observed score gap to '+medal.value+': '+x.gap+'. '+x.batches.map((b,i)=>selected[i].letter+': actual '+b.delta+' points for '+(b.ordinary+b.collectables)+' items; '+b.integrity+' integrity, '+b.cost+' GP. '+(b.average===null?'Individual score not attributable. ':'Historical average '+b.average.toFixed(2)+' points per item'+(b.rating===null?'':' at rating '+b.rating)+'. ')+(x.next[i]?'If the identical batch repeats, remaining gap '+x.next[i].remaining+'. ':'No repeat scenario. ')).join(' ')+(x.conflict?'Conflicting score evidence; projections withheld. ':'')+(x.duplicate?'Duplicate observations; projections withheld. ':'')+'No interpolation, future availability or medal guarantee.';
+      }catch(e){out.textContent='Enter complete valid live totals and observation: '+e.message;}};
+      for(const e of [medal,f.score,f.seconds,f.gp,f.reserve,...records.flatMap(x=>[x.use,...Object.values(x.v)])])e.addEventListener('input',calc);
+    }
+
     function collectAppraisalCalculator(parent,m){
       const box=text(parent,'details','');text(box,'summary','Compare live collectability appraisals');
       text(box,'p','Compare one action followed by collecting the same item with all remaining integrity. Assumes enough time, successful collections, unchanged rating on Collect, no GP regeneration and no additional procs. Enter resulting ratings (not gains), including currently active buffs; leave unknown previews blank. A preview is a scenario, not a guaranteed result. Check actual Collect eligibility after appraisal.');
@@ -7228,6 +7298,7 @@ function mount(document,g,craft,fisher){
       text(box,'p','Collector’s Focus (100 GP) improves the next Intuition chance; Priming Touch (100 GP) improves the base chance of preserving integrity with Meticulous, not the bonus from High Standard or node effects. Neither is modeled as guaranteed; Focus’s entered scenario is conditional on the proc, while Priming retains both integrity outcomes. Restoration plus Scour assumes the same appraisal preview remains applicable. If Collector’s High Standard is active, use the actual buffed Brazen preview and reassess after the action. Do not assume a new Standard or Eureka proc.');
       if(m.objectives[0].raw.TemporaryAction===41307)text(box,'p','Source duty action: Collector’s Stellar Standard, '+m.objectives[0].raw.TemporaryActionCount+' initial uses. If currently lit, consider it before Brazen or Meticulous; enter the live buffed preview afterward. Brazen becomes maximum effectiveness; Meticulous preservation chance increases, not necessarily to certainty.');
       text(box,'small','Official level-100 job guides: https://na.finalfantasyxiv.com/crafting_gathering_guide/'+(m.job==='MIN'?'miner':'botanist')+'/ · Community duty action: https://ffxiv.consolegameswiki.com/wiki/Collector%27s_Stellar_Standard');
+      collectI64Calculator(box,m,f);
     }
 
     function mixedLandCalculator(parent,m,model){
@@ -7271,6 +7342,7 @@ function mount(document,g,craft,fisher){
         result.textContent='Observed batch score change: '+v.delta+'; '+v.integrity+' integrity; '+v.gp+' GP spent. '+(v.rate===null?'Individual contribution unknown.':'Observed '+v.kind+' average: '+v.rate+' points per item'+(v.rating===null?'':' at rating '+v.rating)+'.')+' Not a future guarantee.';
       }catch{result.textContent='Enter valid complete observation.';}};
       for(const e of Object.values(b))e.addEventListener('input',calc);
+      collectI64Calculator(box,m,f);
     }
 
     function otherScoreCalculator(parent,m,model,reduction){
@@ -7738,6 +7810,6 @@ function mount(document,g,craft,fisher){
     select.addEventListener('change',show);document.addEventListener('cosmic-profile-change',()=>{displayedMission=null;show();});document.addEventListener('cosmic-gather-stats',refreshSavedStats);refresh();
   }catch(e){status.textContent='Gathering inventory unavailable: '+e.message;select.disabled=true;details.replaceChildren();}
 }
-const api={reductionDecisionModel,reductionObservation,reductionScenario,mixedLandModel,mixedObservedBatch,mixedLandDecision,validate,validateFisher,requiredSpots,scoreLadder,pace,itemPace,relations,filter,mount,objectiveKind,guidance,yieldPlans,observedScoreModel,observedScorePlan,marginalChainPlan,chainBoonDecision,chainI63Model,chainEventObservation,chainObservationComparison,collectAppraisalDecision,observedCollectModel,observedCollectPlan,observedReductionModel,observedReductionPlan,reductionBatchPlan,missionProgressModel,missionProgressPlan,fishScoreModel,fishQuantityPlan,fishRangePlan,fishVarietyPlan,fishLargestPlan,fishActionModel,fishActionComparison,identicalCastStatus,fishIntuitionModel,fishIntuitionPlan,fishMasterModel,fishMasterPlan,fishMasterStages,landMasterStages,landMasterObservedPlan,fishMasterBaitModel,missionBudget,fishTargetComparison,fishPriority,fishHookDecision,landQuantityDecision,fishSpeedModel,fishMissionDecision,fishObservedCatchPlan,fishLimitedVarietyPlan,fishSequenceModel,fishSequenceProgress,fusingwayModel,fusingwayProgress,landRouteModel,landRoutePlan,landDeliveryModel,landDeliveryProgress};
+const api={collectI64Model,collectI64Compare,reductionDecisionModel,reductionObservation,reductionScenario,mixedLandModel,mixedObservedBatch,mixedLandDecision,validate,validateFisher,requiredSpots,scoreLadder,pace,itemPace,relations,filter,mount,objectiveKind,guidance,yieldPlans,observedScoreModel,observedScorePlan,marginalChainPlan,chainBoonDecision,chainI63Model,chainEventObservation,chainObservationComparison,collectAppraisalDecision,observedCollectModel,observedCollectPlan,observedReductionModel,observedReductionPlan,reductionBatchPlan,missionProgressModel,missionProgressPlan,fishScoreModel,fishQuantityPlan,fishRangePlan,fishVarietyPlan,fishLargestPlan,fishActionModel,fishActionComparison,identicalCastStatus,fishIntuitionModel,fishIntuitionPlan,fishMasterModel,fishMasterPlan,fishMasterStages,landMasterStages,landMasterObservedPlan,fishMasterBaitModel,missionBudget,fishTargetComparison,fishPriority,fishHookDecision,landQuantityDecision,fishSpeedModel,fishMissionDecision,fishObservedCatchPlan,fishLimitedVarietyPlan,fishSequenceModel,fishSequenceProgress,fusingwayModel,fusingwayProgress,landRouteModel,landRoutePlan,landDeliveryModel,landDeliveryProgress};
 if(typeof module!=='undefined')module.exports=api;else root.CosmicGathering=api;
 })(globalThis);

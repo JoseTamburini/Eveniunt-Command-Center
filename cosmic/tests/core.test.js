@@ -1240,6 +1240,26 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
     eq(A.chainEventObservation(by(915),{...v,active:0,next:0}).conflict,true);
     rejects(()=>A.chainEventObservation(by(1620),v));rejects(()=>A.chainObservationComparison(m,[v],{...live,medal:'invalid'}));
   });
+
+  check('I64 mission identities and exact batch observation comparisons',()=>{
+    const M={exports:{}};new Function('module',gatherCode)(M);const A=M.exports,gd=JSON.parse(gatherSource),by=id=>gd.missions.find(m=>m.id===id);
+    eq(gd.missions.filter(m=>A.collectI64Model(m)).map(m=>m.id).sort((a,b)=>a-b),[373,380,389,390,392,397,402,404,418,425,434,435,437,447,449,917,922,959,964,1279,1307,1609,1637]);
+    eq(A.collectI64Model({...by(373),timeLimitSec:599}),null);
+    const v={"kind":"collectable","item":"Lunar Copper Sand","before":10,"after":30,"ordinary":0,"collectables":2,"rating":900,"integrity":3,"gp":200,"isolated":true,"sameRating":true,"modified":false,"repeat":true},live={"medal":"gold","score":100,"seconds":30,"gp":300,"reserve":100};
+    const x=A.collectI64Compare(by(373),[v],live);
+    eq([x.gap,x.batches[0].average,x.next[0].remaining],[40,10,20]);
+    eq(A.collectI64Compare(by(373),[v,{...v,after:31}],live).next,[null,null]);
+    eq(A.collectI64Compare(by(373),[v,{...v,after:31}],live).conflict,true);
+    eq(A.collectI64Compare(by(373),[v,v],live).duplicate,true);
+    for(const l of [{...live,seconds:0},{...live,gp:299},{...live,medal:'bronze'}])eq(A.collectI64Compare(by(373),[v],l).next,[null]);
+    for(const q of [{...v,sameRating:false},{...v,modified:true},{...v,item:'wrong'},{...v,repeat:false},{...v,rating:''}])eq(A.collectI64Compare(by(373),[q],live).next,[null]);
+    eq(A.collectI64Compare(by(373),[{...v,rating:0}],live).batches[0].rating,0);
+    eq(A.collectI64Compare(by(373),[{...v,rating:1000}],live).batches[0].rating,1000);
+    eq(A.collectI64Compare(by(373),[v,{...v,rating:1000,after:40}],live).conflict,false);
+    eq(A.collectI64Compare(by(389),[{...v,kind:'ordinary',item:'Lunar Durium Ore',ordinary:2,collectables:0,rating:null,after:31}],live).conflict,true);
+    eq(A.collectI64Compare(by(389),[{...v,kind:'mixed',ordinary:2}],live).batches[0].average,null);
+    for(const q of [{...v,rating:1001},{...v,after:9},{...v,integrity:1},{...v,collectables:0},{...v,ordinary:1}])rejects(()=>A.collectI64Compare(by(373),[q],live));
+  });
   return {passed,buildCharacters:built.length};
 }
 if(typeof module!=='undefined')module.exports=run;

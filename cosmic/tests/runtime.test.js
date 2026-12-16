@@ -1442,3 +1442,27 @@ test('I63 isolated chain and boon observations, conflict and mission reset at 36
     assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
   }finally{await ctx.close();}
 });
+
+test('I64 observed collectability batches at 360px',{timeout:120000},async()=>{
+  const {ctx,page,errors,external}=await open(360);
+  try{
+    await page.fill('#gather-query','mission #373');
+    await page.getByText('Compare live collectability appraisals',{exact:true}).click();
+    for(const [label,value] of [['displayed mission score','100'],['seconds remaining','30'],['current GP','300'],['GP reserve','100']])await page.getByLabel('Appraisal: '+label,{exact:true}).fill(value);
+    await page.getByText('Compare actual score observations',{exact:true}).click();
+    await page.getByText('Score observation A',{exact:true}).click();
+    for(const [label,value] of [['score before','10'],['score after','30'],['collectable count','2'],['single rating (blank if unknown)','900'],['integrity spent','3'],['GP spent','200']])await page.getByLabel('Collect observation A: '+label,{exact:true}).fill(value);
+    for(const label of ['only this exact batch contributed','all collectables have the entered rating','identical batch currently feasible'])await page.getByLabel('Collect observation A: '+label,{exact:true}).check();
+    await page.getByLabel('Use collect observation A',{exact:true}).check();
+    assert.match(await page.getByText('Observed score gap to gold:',{exact:false}).textContent(),/Historical average 10.00 points per item at rating 900.*remaining gap 20/);
+    await page.getByLabel('Collect observation target medal',{exact:true}).selectOption('bronze');
+    assert.match(await page.getByText('Observed score gap to bronze:',{exact:false}).textContent(),/Observed score gap to bronze: 0/);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=360));
+    await page.fill('#gather-query','mission #418');
+    await page.getByText('Compare live collectability appraisals',{exact:true}).click();
+    await page.getByText('Compare actual score observations',{exact:true}).click();
+    await page.getByText('Score observation A',{exact:true}).click();
+    assert.equal(await page.getByLabel('Use collect observation A',{exact:true}).isChecked(),false);
+    assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+  }finally{await ctx.close();}
+});
