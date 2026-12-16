@@ -929,9 +929,15 @@ test('land reduction and critical delivery have separate manual completion state
     const delivery=page.locator('#land-delivery-strategy');
     assert.match(await delivery.textContent(),/16 × Gold Granny Nickel/);
     for(const [label,value] of [['Land delivery items confirmed','16'],['Land delivery seconds remaining','100'],['Land delivery travel reserve (seconds)','20']])await page.getByLabel(label,{exact:true}).fill(value);
-    assert.match(await delivery.locator('[role=status]').textContent(),/deliver now/);
+    const deliveryStatus=delivery.locator(':scope > [role=status]'),navigationStatus=delivery.locator('#red-alert-destination');
+    assert.equal(await deliveryStatus.count(),1);assert.equal(await navigationStatus.count(),1);
+    assert.match(await deliveryStatus.textContent(),/deliver now/);
+    assert.match(await navigationStatus.textContent(),/Confirm the matching/);
+    await page.getByLabel('Active Red Alert variant',{exact:true}).selectOption('match');
+    assert.match(await navigationStatus.textContent(),/X27\.4, Y21\.6/);
+    assert.match(await deliveryStatus.textContent(),/deliver now/);
     await page.getByLabel('Land delivery confirmed in game',{exact:true}).check();
-    assert.match(await delivery.locator('[role=status]').textContent(),/Delivery entered as confirmed/);
+    assert.match(await deliveryStatus.textContent(),/Delivery entered as confirmed/);
     await page.fill('#gather-query','mission #1698');assert.equal(await delivery.count(),0);assert.equal(await page.locator('#fisher-sequence-strategy').count(),1);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=360));
     assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
