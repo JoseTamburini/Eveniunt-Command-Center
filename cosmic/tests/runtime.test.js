@@ -1408,3 +1408,37 @@ test('I62 all dual job joins and bidirectional resource navigation at 360px',{ti
     assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
   }finally{await ctx.close();}
 });
+
+
+test('I63 isolated chain and boon observations, conflict and mission reset at 360px',{timeout:120000},async()=>{
+  const {ctx,page,errors,external}=await open(360);
+  try{
+    await page.fill('#gather-query','mission #915');
+    await page.getByLabel('Current displayed mission score',{exact:true}).fill('4200');
+    assert.match(await page.getByText('Gap to source Gold threshold:',{exact:false}).textContent(),/Boon-only scenario: 2 additional boons/);
+    await page.fill('#gather-query','mission #1276');
+    await page.getByText('Observe actual chain / boon scoring',{exact:true}).click();
+    const fill=async(label,value)=>page.getByLabel(label,{exact:true}).fill(value);
+    await fill('Observation current displayed score','2500');
+    await fill('Observation seconds remaining','30');
+    await fill('Observation current active chain','3');
+    for(const [letter,after] of [['A','350'],['B','351']]){
+      await page.getByText('Observed gather '+letter,{exact:true}).click();
+      for(const [name,value] of [['score before','100'],['score after',after],['chain before','3'],['chain after','4']])await fill(letter+': '+name,value);
+      for(const name of ['gathering succeeded','boon occurred','confirmed only this gather affected score and conditions match'])await page.getByLabel(letter+': '+name,{exact:true}).check();
+      await page.getByLabel('Use observation '+letter,{exact:true}).check();
+      const out=await page.getByText('Gap to gold:',{exact:false}).textContent();
+      assert.match(out,letter==='A'?/individual contributions unidentified.*remaining gap 100/:/Conflicting score observations; projections withheld/);
+      if(letter==='B')assert.doesNotMatch(out,/remaining gap 100/);
+    }
+    await page.getByLabel('Observation target medal',{exact:true}).selectOption('silver');
+    assert.match(await page.getByText('Gap to silver:',{exact:false}).textContent(),/Gap to silver: 0/);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=360));
+    await page.fill('#gather-query','mission #401');
+    await page.getByText('Observe actual chain / boon scoring',{exact:true}).click();
+    assert.equal(await page.getByLabel('Observation current displayed score',{exact:true}).inputValue(),'');
+    assert.equal(await page.getByLabel('Use observation A',{exact:true}).isChecked(),false);
+    assert.equal(await page.getByText('Reported score table withheld:',{exact:false}).count(),1);
+    assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+  }finally{await ctx.close();}
+});
