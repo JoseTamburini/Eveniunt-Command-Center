@@ -104,3 +104,12 @@ latest commit. Then a draft pull request, the independent-review decision, and t
 - It stays a requirement of the look build (pull request 2): the test is written there, seen failing first, and the
   refresh code that causes it is changed there.
 - Live ticks (the dailies page) are kept in the device's storage (`eveniunt-tracker-dailies`), not in the save; B1d tests exactly that.
+
+## 9. Decisions and observations (2026-12-16)
+
+- Owner decision on the level-field focus finding: fix it in the look pull request (pull request 2), not here.
+- B1d's builder saw the browser test "hosted site: cloud sync signs in once ... (gate 1E)" fail once during a full run and
+  pass on every re-run (it passed three times alone for the orchestrator). It looks intermittent under load and is not
+  related to this change; if it fails again in a later job, re-run once and report it, do not edit it.
+- B1e adds the game-order unit tests but does not add them to `npm run test:unit`: they fail on today's code on purpose.
+  B1g adds them to `package.json` together with the fix.
