@@ -1489,7 +1489,8 @@ test('I65 dual synthesis observations share live resource state at 360px',{timeo
     };
     await input('A','nq',0,300,20);await input('B','hq',300,1200,60);
     const out=page.locator('#dual-synthesis-output');
-    assert.match(await out.textContent(),/NQ: 6 additional crafts, 120s.*HQ: 2 additional crafts, 120s, within materials, within entered time/);
+    assert.match(await out.textContent(),/NQ: 6 additional crafts, 120s at the observed duration, missing 36 × Lunar Chromite Ore · 3 × Cosmic Container, within entered time after reserve/);
+    assert.match(await out.textContent(),/HQ: 2 additional crafts, 120s at the observed duration, within materials, within entered time after reserve/);
     await page.click('#dual-open-crafting');await page.click('#dual-open-gathering');
     assert.equal(await page.getByLabel('Synthesis B score after',{exact:true}).inputValue(),'1200');
     await page.getByLabel('Synthesis B outcome',{exact:true}).selectOption('nq');
