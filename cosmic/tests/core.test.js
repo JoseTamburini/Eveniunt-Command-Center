@@ -1335,6 +1335,32 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
     }
     rejects(()=>C.snapshotSettings(data,fake.find(x=>x.id===36165),req,settings,false));
   });
+  check('I68 conditional two-action target finishes without transition predictions',()=>{
+    const st={maxProgress:1000,maxQuality:2000,maxDurability:60,maxCp:750,baseProgress:100,baseQuality:100,level:100,
+      startQuality:0,manipulation:true,expert:false,condFlag:15,condModel:'teamcraft',specialist:false,mmCharges:0,sshCharges:0,
+      duty:{action:'MaterialMiracle'},disabled:{MaterialMiracle:true,StellarSteadyHand:true,TrainedEye:true}};
+    const v={confirm:true,step:2,progress:880,quality:1700,durability:20,cp:18,iq:0,condition:0,mmSeconds:20,ssh:0,combo:0,tp:'unused',inno:0,vene:0,gs:0,wn:0,manip:0,mume:0,fa:0,exped:0};
+    const compare=(s={},f={})=>C.snapshotCompare(CS,{...st,...s},{...v,...f},1800);
+    const find=(x,key)=>x.options.find(o=>o.key===key);
+    const x=compare(),touch=find(x,'BasicTouch');
+    eq(x.conditionalFinish.includes('BasicTouch'),true);
+    eq(touch.finishAfter.find(f=>f.condition==='Normal'),{condition:'Normal',key:'BasicSynthesis',name:'Basic Synthesis',cp:0,durability:0,quality:1800});
+    eq(touch.proposedSuccess.confirm,false);eq(touch.proposedSuccess.mmSeconds,'');
+    eq(find(x,'RapidSynthesis').finishAfter,[]);
+    eq(find(compare({},{durability:10}),'BasicTouch').finishAfter,[]);
+    eq(find(compare({},{cp:17}),'BasicTouch'),undefined);
+    const deficit=find(compare({},{progress:850}),'BasicTouch').finishAfter;
+    eq(deficit.some(f=>f.condition==='Normal'),false);
+    eq(deficit.some(f=>f.condition==='Malleable'),true);
+    eq(find(compare({},{progress:850,mmSeconds:0}),'BasicTouch').finishAfter.some(f=>f.condition==='Malleable'),false);
+    eq(find(compare({duty:{action:'StellarSteadyHand'}},{mmSeconds:0,ssh:3}),'BasicTouch').finishAfter,[]);
+    eq(find(compare({},{quality:1800,progress:999}),'BasicSynthesis').finishAfter,[]);
+    const noStep=find(compare({},{quality:1800,progress:999,condition:6}),'FinalAppraisal');
+    eq(noStep.finishAfter,[]); // appraisal prevents the next synthesis from ending the craft.
+    const same=find(compare({},{quality:1800,progress:999,condition:6}),'Observe');
+    eq(same.finishAfter.some(f=>f.condition==='Normal'),true);
+    eq(find(compare({},{quality:1800,progress:999,condition:6,step:9999}),'Observe').finishAfter,[]);
+  });
   return {passed,buildCharacters:built.length};
 }
 if(typeof module!=='undefined')module.exports=run;

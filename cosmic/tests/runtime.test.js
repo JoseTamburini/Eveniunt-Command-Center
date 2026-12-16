@@ -1528,6 +1528,13 @@ test('I66 observed Material Miracle live comparison without simulating activatio
     await page.selectOption('#snapshot-condition','0');await page.fill('#snapshot-mmSeconds','0');
     await page.check('#snapshot-confirm');
     assert.match(await page.locator('#snapshot-output').textContent(),/Observed Normal/);
+    const maxProgress=Number(await page.locator('#snapshot-progress').getAttribute('max'))+1;
+    const maxQuality=Number(await page.locator('#snapshot-quality').getAttribute('max'));
+    await page.fill('#snapshot-progress',String(maxProgress-1));await page.fill('#snapshot-quality',String(maxQuality-1));
+    await page.fill('#snapshot-durability','20');await page.check('#snapshot-confirm');
+    await page.selectOption('#snapshot-choice','BasicTouch');
+    assert.match(await page.locator('#snapshot-finish-scenarios').textContent(),/Normal: Basic Synthesis/);
+    assert.match(await page.locator('#snapshot-finish-scenarios').textContent(),/Reconfirm every live value/);
     await page.fill('#snapshot-cp','599');assert.equal(await page.locator('#snapshot-output').textContent(),'');
     assert.equal(await page.locator('#snapshot-confirm').isChecked(),false);
     assert.match(await page.locator('#snapshot-reconciliation').textContent(),/Unconfirmed live inputs/);

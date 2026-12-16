@@ -239,6 +239,31 @@
       inno:n.inno,vene:n.vene,gs:n.gs,wn:n.wn,manip:n.manip,mume:n.mume,fa:n.fa,exped:n.exped,
       condition:'',mmSeconds:st.duty.action==='MaterialMiracle'?'':0,
       ssh:st.duty.action==='StellarSteadyHand'?'':0,confirm:false};
+    // Bounded two-action finish scenarios. No transition probabilities or timer
+    // advancement; the second condition is a hypothetical observed input.
+    // Active Steady Hand is excluded from lookahead because its duration must
+    // be observed again. No duty activation or risky first/second action.
+    const scenarios=engine.COND_NAMES.map((_,i)=>i).filter(i=>i===0||
+      (st.condFlag&(1<<i))||(mmSeconds&&engine.MM_CONDS.includes(i)));
+    function followups(a,rate,yes){
+      if(rate!==100||yes.done||yes.step>=9999||ssh)return [];
+      const conditions=a.step?scenarios:[s.cond];
+      const results=[];
+      for(const cond of conditions){
+        const hypothetical={...yes,cond};
+        const candidates=engine.legalActions(hypothetical,st).filter(b=>engine.successRate(b,hypothetical)===100)
+          .map(b=>({b,n:engine.apply(b,hypothetical,st,true)}))
+          .filter(({n})=>n.done===1&&n.quality>=target)
+          .sort((x,y)=>engine.cpCost(x.b,hypothetical)-engine.cpCost(y.b,hypothetical)||
+            y.n.durability-x.n.durability||y.n.quality-x.n.quality||x.b.key.localeCompare(y.b.key));
+        if(candidates.length){
+          const {b,n}=candidates[0];
+          results.push({condition:engine.COND_NAMES[cond],key:b.key,name:b.name,
+            cp:n.cp,durability:n.durability,quality:Math.min(n.quality,st.maxQuality)});
+        }
+      }
+      return results;
+    }
     const options=engine.legalActions(s,st).map(a=>{
       const rate=engine.successRate(a,s),yes=engine.apply(a,s,st,true),
         no=rate===100?null:engine.apply(a,s,st,false);
@@ -253,10 +278,10 @@
       if(success.durability>s.durability)tags.push('Durability recovery');
       if(['inno','vene','gs','wn','manip','mume','fa','exped','tp'].some(k=>yes[k]>s[k]))tags.push('Buff setup');
       return {key:a.key,name:a.name,rate,cp:engine.cpCost(a,s),durability:engine.durCost(a,s),success,failure,tags,
-        proposedSuccess:proposal(yes),proposedFailure:no?proposal(no):null};
+        proposedSuccess:proposal(yes),proposedFailure:no?proposal(no):null,finishAfter:followups(a,rate,yes)};
     });
     const finish=options.filter(o=>o.rate===100&&o.success.outcome==='completed at target');
-    return {options,finish:finish.map(o=>o.key),mmSeconds,ssh,remainingProgress:st.maxProgress-s.progress,
+    return {options,finish:finish.map(o=>o.key),conditionalFinish:options.filter(o=>o.finishAfter.length).map(o=>o.key),mmSeconds,ssh,remainingProgress:st.maxProgress-s.progress,
       remainingQuality:Math.max(0,target-s.quality),condition:engine.COND_NAMES[condition]};
   }
 
