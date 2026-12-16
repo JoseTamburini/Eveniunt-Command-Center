@@ -1908,6 +1908,12 @@ test('Hosted appearance preserves unrelated settings and handles corrupt prefere
   const v=await page.evaluate(()=>JSON.parse(localStorage.getItem('eveniunt-tracker-ui')));
   assert.deepEqual(v.unrelated,{value:42});assert.equal(v.look.unknown,17);assert.equal(v.look.shared.theme,'electrope-skyline');
   assert.equal(await page.evaluate(()=>localStorage.getItem('eveniunt-cosmic-appearance-v1')),null);
+  await page.evaluate(()=>localStorage.setItem('eveniunt-tracker-ui','{hosted malformed'));
+  await page.reload();await settingsOpen(page);await page.selectOption('#look-mode','light');
+  assert.match(await page.locator('#appearance-status').textContent(),/backed up/);
+  assert.equal(await page.evaluate(()=>Object.keys(localStorage).some(k=>k.startsWith('eveniunt-tracker-ui-corrupt-')&&localStorage.getItem(k)==='{hosted malformed')),true);
+  await page.reload();await settingsOpen(page);assert.equal(await page.inputValue('#look-mode'),'light');
+  assert.equal(await page.evaluate(()=>localStorage.getItem('eveniunt-cosmic-appearance-v1')),null);
  }finally{await ctx.close();}
 });
 
@@ -1938,6 +1944,44 @@ test('V2 reciprocal Atelier interchange, all preset accents, readable text and m
   assert.match(await page.locator('#appearance-status').textContent(),/backed up/);
   assert.equal(await page.evaluate(()=>Object.keys(localStorage).some(k=>k.startsWith('eveniunt-cosmic-appearance-v1-corrupt-')&&localStorage.getItem(k)==='{malformed')),true);
   await page.reload();await settingsOpen(page);assert.equal(await page.inputValue('#look-mode'),'dark');
+  assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+ }finally{await ctx.close();}
+});
+
+test('V2 custom boundary colors, major-screen controls and keyboard containment',{timeout:120000},async()=>{
+ const {ctx,page,errors,external}=await open(360);
+ try{
+  await settingsOpen(page);
+  const audit=()=>page.evaluate(()=>{
+   const rgb=c=>c.startsWith('#')?c.slice(1).match(/../g).map(x=>parseInt(x,16)):c.match(/[0-9.]+/g).slice(0,3).map(Number);
+   const lum=c=>{const x=rgb(c).map(n=>n/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*x[0]+.7152*x[1]+.0722*x[2];};
+   const ratio=(a,b)=>(Math.max(lum(a),lum(b))+.05)/(Math.min(lum(a),lum(b))+.05);
+   const st=document.documentElement.style,get=k=>st.getPropertyValue(k);
+   const surfaces=['--paper','--slip','--paper-2','--paper-3','--hi'].map(get);
+   const min=Math.min(...['--ink','--ink-2','--ink-3','--cosmic-accent-text'].flatMap(k=>surfaces.map(b=>ratio(get(k),b))));
+   const sample=[['settings-open','--slip'],['mission-count','--slip'],['gather-count','--slip'],['status','--hi'],['query','--paper'],['gather-query','--paper'],['profile-select','--paper'],['settings-close','--paper']].map(([id,b])=>[id,ratio(getComputedStyle(document.getElementById(id)).color,get(b))]);
+   return {min,sample,seal:get('--seal'),ink:get('--ink'),paper:get('--paper')};
+  });
+  const ids=await page.locator('#look-theme-shared option').evaluateAll(os=>os.map(o=>o.value));
+  for(const mode of ['light','dark']){
+   await page.selectOption('#look-mode',mode);
+   for(const id of ids){await page.selectOption('#look-theme-shared',id);const a=await audit();assert.ok(a.min>=4.5,JSON.stringify({mode,id,...a}));assert.ok(a.sample.every(x=>x[1]>=4.5),JSON.stringify({mode,id,...a}));}
+  }
+  await page.getByText('Theme import, export and reset',{exact:true}).click();
+  for(const [background,foreground,accent] of [['#000000','#777777','#ffffff'],['#777777','#000000','#000000'],['#ffffff','#767676','#ffffff'],['#101010','#eeeeee','#101010']]){
+   await page.selectOption('#appearance-import-side','shared');
+   await page.fill('#appearance-transfer',JSON.stringify({atelierTheme:1,base:ids[0],background,foreground,accent}));
+   await page.click('#appearance-import');assert.match(await page.locator('#appearance-status').textContent(),/saved/);
+   const a=await audit();assert.equal(a.paper,background);assert.equal(a.ink,foreground);assert.equal(a.seal,accent);assert.ok(a.min>=4.5,JSON.stringify(a));assert.ok(a.sample.every(x=>x[1]>=4.5),JSON.stringify(a));
+  }
+  await page.locator('#settings-close').focus();
+  for(let i=0;i<48;i++){
+   await page.keyboard.press('Tab');
+   const focus=await page.evaluate(()=>{const e=document.activeElement;return {inside:document.getElementById('cosmic-settings').contains(e),body:e===document.body,visible:e.matches(':focus-visible'),style:getComputedStyle(e).outlineStyle,width:parseFloat(getComputedStyle(e).outlineWidth)};});
+   assert.ok(focus.inside||focus.body,'Focus escaped modal');
+   if(focus.inside&&focus.visible)assert.ok(focus.style!=='none'&&focus.width>=2,'Keyboard focus lacks outline');
+  }
+  await page.keyboard.press('Escape');await page.waitForFunction(()=>document.activeElement.id==='settings-open');
   assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
  }finally{await ctx.close();}
 });

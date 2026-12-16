@@ -540,10 +540,23 @@ function readableColor(base,surfaces){
    if(step===Infinity&&score(c)>score(best))best=c;
   }
  }
- return best;
+ // The requested foreground is guaranteed readable on the corrected surfaces,
+ // including unusual custom palettes where a black/white blend is insufficient.
+ return score(best)>=4.5?best:document.documentElement.style.getPropertyValue('--ink');
 }
 function applyAccessibleLook(){
- applyLook();const st=document.documentElement.style,get=k=>st.getPropertyValue(k),surfaces=['--paper','--slip'].map(get);
+ applyLook();const st=document.documentElement.style,get=k=>st.getPropertyValue(k),paper=get('--paper'),ink=get('--ink');
+ // Keep the user's actual foreground/background and authoritative accent. Derived
+ // surfaces may approach the foreground enough to fail with valid boundary colors.
+ function safeSurface(candidate){
+  if(ratio(ink,candidate)>=4.5)return candidate;
+  for(let i=1;i<=100;i++){const c=mix(hexRgb(candidate),hexRgb(paper),i/100);if(ratio(ink,c)>=4.5)return c;}
+  return paper;
+ }
+ for(const key of ['--paper-2','--paper-3','--slip'])st.setProperty(key,safeSurface(get(key)));
+ // An opaque semantic wash avoids different text contrast over nested surfaces.
+ st.setProperty('--hi',safeSurface(mix(hexRgb(paper),hexRgb(get('--seal')),.16)));
+ const surfaces=['--paper','--slip','--paper-2','--paper-3','--hi'].map(get);
  for(const key of ['--ink-2','--ink-3'])st.setProperty(key,readableColor(get(key),surfaces));
  st.setProperty('--cosmic-accent-text',readableColor(get('--seal'),surfaces));
 }
