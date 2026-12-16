@@ -964,9 +964,9 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
   });
   check('Fusingway disputed-pool count-only guidance',()=>{
     const G={exports:{}};new Function('module',gatherCode)(G);const a=G.exports,d=JSON.parse(gatherSource),f=JSON.parse(fisherSource),m=d.missions.find(x=>x.id===1003);
-    eq(a.fusingwayModel(m,f),{quantity:21,time:360,predecessor:1002,bait:'Fused Larva',baitItem:47699});
+    eq(a.fusingwayModel(m,f),{quantity:21,time:360,predecessor:1002,bait:'Fused Larva',baitItem:47699,reportedDeadline:{silverRemaining:45,goldRemaining:90,revision:1053848}});
     eq(a.fishSequenceModel(m,f),null);
-    for(const [n,seconds,gap] of [[0,360,21],[20,1,1],[21,0,0],[22,2,0]])eq(a.fusingwayProgress(m,f,n,seconds),{gap,seconds});
+    for(const [n,seconds,gap] of [[0,360,21],[20,1,1],[21,0,0],[22,2,0],[20,90,1],[21,90,0],[21,89,0],[21,45,0],[21,44,0]])eq(a.fusingwayProgress(m,f,n,seconds),{gap,seconds,goldMargin:seconds-90,silverMargin:seconds-45});
     for(const [n,seconds] of [['',10],[1,''],[-1,10],[1,361],[1,1.5]])rejects(()=>a.fusingwayProgress(m,f,n,seconds));
     for(const bad of [{...m,id:1002},{...m,previousMission:0},{...m,timeLimitSec:361},{...m,raw:{...m.raw,WKSMissionSupplyItem:'0'}},{...m,objectives:[{...m.objectives[0],raw:{...m.objectives[0].raw,RequiredFishQuantity:20}}]}])eq(a.fusingwayModel(bad,f),null);
     eq(a.fusingwayModel(m,{...f,source:{...f.source,commit:'wrong'}}),null);

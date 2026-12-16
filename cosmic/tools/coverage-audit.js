@@ -32,7 +32,7 @@ function audit(G,C,gd,fd,db){
     if(m.id===397)issues.push('exact collectability table withheld; do not transfer another mission table');
     if(m.id===464)issues.push('Gold time threshold conflict: wiki main table 26:50 remaining versus history 25:50; confirm live target; three Prismatic Fish and Cosmolarva corroborated');
     if(m.id===993)issues.push('bait conflict: sheet Ch. Worm versus pinned supply chain and wiki Freshwater Arthrolure; confirm actual bait and collectability points');
-    if(m.id===1003)issues.push('fish pool conflict: source spot lists Garnet Seahorse versus wiki Specious Shark; confirm actual catch pool and medal timer');
+    if(m.id===1003)issues.push('fish pool conflict: source spot lists Garnet Seahorse versus wiki Specious Shark; wiki revision 1053848 reports Silver 45s and Gold 90s remaining; conditional deadline arithmetic only, confirm actual eligible catch pool and live medal timer');
     if(kinds.some(k=>k.includes('reduction')))issues.push('reduction outcome by input rating and timing not empirically established for every mission');
     if(kinds.includes('delivery')||kinds.some(k=>k.includes('deliver')))issues.push('route duration and completion not empirically verified');
     return {id:m.id,planet:m.planet,job:m.job,name:m.name,kinds,bronze:m.objectives.map(o=>o.raw.BronzeScore),silver:m.silver,gold:m.gold,seconds:m.timeLimitSec,models,quantityCalculator:qty,conditionalAids:aids,counted,issues,empiricalGold:'not established by this audit'};

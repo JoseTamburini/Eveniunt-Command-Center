@@ -1109,7 +1109,7 @@ test('Real Web Locks reject a competing page and stale writes on an intercepted 
   }finally{await ctx.close();}
 });
 
-test('Fusingway count-only aid does not assert a fishing pool or Gold cutoff',{timeout:120000},async()=>{
+test('Fusingway conditional count and reported deadlines do not assert a fishing pool or live medal',{timeout:120000},async()=>{
   const {ctx,page,errors,external}=await open();
   try{
     await page.fill('#gather-query','mission #1003');
@@ -1119,13 +1119,15 @@ test('Fusingway count-only aid does not assert a fishing pool or Gold cutoff',{t
     assert.match(await out.textContent(),/Enter observed/);
     await box.getByLabel('Fusingway eligible catches confirmed',{exact:true}).fill('20');
     await box.getByLabel('Fusingway seconds remaining',{exact:true}).fill('1');
-    assert.match(await out.textContent(),/Catch gap: 1. Seconds remaining: 1. No Gold prediction/);
+    assert.match(await out.textContent(),/Catch gap: 1. Seconds remaining: 1. Quota not met; no medal prediction/);
     await box.getByLabel('Fusingway seconds remaining',{exact:true}).fill('361');
     assert.match(await out.textContent(),/Enter observed/);
     await box.getByLabel('Fusingway seconds remaining',{exact:true}).fill('0');
     assert.match(await out.textContent(),/No time remaining/);
     await box.getByLabel('Fusingway eligible catches confirmed',{exact:true}).fill('21');
-    assert.match(await out.textContent(),/verify live result/);
+    assert.match(await out.textContent(),/No time remaining/);
+    for(const [sec,pattern] of [['90',/Reported Gold time condition met if live rules match/],['89',/Reported Silver time condition met if live rules match/],['45',/Reported Silver time condition met if live rules match/],['44',/Reported Gold cutoff has passed/]]){await box.getByLabel('Fusingway seconds remaining',{exact:true}).fill(sec);assert.match(await out.textContent(),pattern);}
+    await box.getByLabel('Fusingway eligible catches confirmed',{exact:true}).fill('20');await box.getByLabel('Fusingway seconds remaining',{exact:true}).fill('90');assert.doesNotMatch(await out.textContent(),/Gold time condition met/);
     await page.fill('#gather-query','mission #1002');assert.equal(await box.count(),0);
     await page.fill('#gather-query','mission #1003');assert.equal(await box.getByLabel('Fusingway eligible catches confirmed',{exact:true}).inputValue(),'');
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=360));assert.deepEqual(errors,[]);assert.deepEqual(external,[]);

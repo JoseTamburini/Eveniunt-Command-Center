@@ -6593,7 +6593,7 @@
       ],
       "counted": false,
       "issues": [
-        "fish pool conflict: source spot lists Garnet Seahorse versus wiki Specious Shark; confirm actual catch pool and medal timer"
+        "fish pool conflict: source spot lists Garnet Seahorse versus wiki Specious Shark; wiki revision 1053848 reports Silver 45s and Gold 90s remaining; conditional deadline arithmetic only, confirm actual eligible catch pool and live medal timer"
       ],
       "empiricalGold": "not established by this audit"
     },
