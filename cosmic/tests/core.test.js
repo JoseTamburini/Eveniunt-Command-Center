@@ -1301,6 +1301,30 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
     eq(C.dualSynthesisCompare(known,kf,[{...nq,mission:496,recipe:36669,output:46858,after:301}]).conflict,true);
     for(const bad of [{...nq,recipe:0},{...nq,mission:496},{...nq,output:1},{...nq,before:400},{...nq,seconds:0},{...nq,isolated:'true'}])rejects(()=>C.dualSynthesisCompare(m,fields,[bad]));
   });
+  check('I66 duty source reconciliation and live-state boundaries',()=>{
+    const counts={};for(const [id,meta] of Object.entries(data.cosmic)){
+      const n=Number(id),m=catalog.byRecipe.get(n),d=C.craftDuty(data,{id:n},m);
+      const k=d.action||'none';counts[k]=(counts[k]||0)+1;eq(d.charges,meta.mm||meta.ssh);
+    }
+    eq(counts,{none:976,MaterialMiracle:424,StellarSteadyHand:184});
+    const r={...fake.find(x=>x.id===36183),expert:false},m=catalog.byRecipe.get(r.id);
+    eq(C.craftDuty(data,r,m).charges,3);
+    rejects(()=>C.craftDuty(data,r,{...m,objectives:[{...m.objectives[0],specialActionCharges:2}]}));
+    rejects(()=>C.craftDuty(data,r,catalog.byId.get(1)));
+    const st=C.snapshotSettings(data,r,req,{...settings,maxProgress:1000,maxQuality:2000,initialQuality:0},false);
+    const v={confirm:true,step:2,progress:100,quality:0,durability:40,cp:750,iq:0,condition:6,mmSeconds:20,ssh:0,combo:0,tp:'unused',inno:0,vene:0,gs:0,wn:0,manip:0,mume:0,fa:0,exped:0};
+    const x=C.snapshotCompare(CS,st,v,1800);
+    eq(x.options.find(o=>o.key==='BasicTouch').cp,9);
+    eq(x.options.find(o=>o.key==='BasicTouch').success.cp,741);
+    eq(x.options.some(o=>o.key==='MaterialMiracle'||o.key==='StellarSteadyHand'),false);
+    eq(C.snapshotCompare(CS,st,{...v,condition:4},1800).options.find(o=>o.key==='RapidSynthesis').rate,75);
+    const fail=C.snapshotCompare(CS,st,{...v,condition:4,durability:1},1800).options.find(o=>o.key==='RapidSynthesis');eq(fail.failure.outcome,'craft failure');
+    const win=C.snapshotCompare(CS,st,{...v,condition:0,progress:999,quality:1800,durability:1},1800);eq(win.finish.includes('BasicSynthesis'),true);
+    for(const bad of [{confirm:false},{mmSeconds:46},{mmSeconds:0},{ssh:1},{progress:1000},{quality:2001},{cp:751},{durability:0},{step:1},{iq:11},{combo:4},{tp:''},{inno:7}]){
+      try{C.snapshotCompare(CS,st,{...v,...bad},1800);}catch{continue;}throw Error('Accepted invalid snapshot '+JSON.stringify(bad));
+    }
+    rejects(()=>C.snapshotSettings(data,fake.find(x=>x.id===36165),req,settings,false));
+  });
   return {passed,buildCharacters:built.length};
 }
 if(typeof module!=='undefined')module.exports=run;

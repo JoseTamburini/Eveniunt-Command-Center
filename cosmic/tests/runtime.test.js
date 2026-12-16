@@ -1501,3 +1501,25 @@ test('I65 dual synthesis observations share live resource state at 360px',{timeo
     assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
   }finally{await ctx.close();}
 });
+
+test('I66 observed Material Miracle live comparison without simulating activation at 360px',{timeout:120000},async()=>{
+  const {ctx,page,errors,external}=await open(360);
+  try{
+    await pick(page,38200);await stats(page);
+    assert.match(await page.locator('#mission-details').textContent(),/Material Miracle · 4 source-listed charges/);
+    await page.click('#start-snapshot');await page.waitForSelector('#snapshot-confirm',{timeout:60000});
+    for(const [id,v] of Object.entries({step:2,progress:100,quality:100,durability:20,cp:600,iq:2,mmSeconds:20}))await page.fill('#snapshot-'+id,String(v));
+    await page.selectOption('#snapshot-condition','6');await page.selectOption('#snapshot-combo','0');await page.selectOption('#snapshot-tp','unused');
+    await page.check('#snapshot-confirm');
+    assert.match(await page.locator('#snapshot-output').textContent(),/Observed Pliant/);
+    await page.selectOption('#snapshot-choice','BasicTouch');
+    assert.match(await page.locator('#snapshot-preview').textContent(),/CP cost 9/);
+    assert.equal((await page.locator('#snapshot-choice option').allTextContents()).some(s=>s.includes('Material Miracle')),false);
+    await page.fill('#snapshot-cp','599');assert.equal(await page.locator('#snapshot-output').textContent(),'');
+    assert.equal(await page.locator('#snapshot-confirm').isChecked(),false);
+    await pick(page,36165);assert.equal(await page.locator('#guide-session').textContent(),'');
+    assert.equal(await page.locator('#start-snapshot').isDisabled(),true);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=360));
+    assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+  }finally{await ctx.close();}
+});

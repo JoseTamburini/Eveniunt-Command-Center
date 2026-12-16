@@ -179,6 +179,68 @@
     return engine.apply(a,s,st,outcome==='success');
   }
 
+
+  // I66: the exact recipe and mission objective must agree about the duty action.
+  function craftDuty(data,row,mission) {
+    if(!row||!mission||!own(data.cosmic,row.id)||!mission.recipes?.includes(row.id)||
+       (row.missionId!==undefined&&row.missionId!==mission.id))throw Error('Exact mission and recipe required.');
+    const meta=data.cosmic[row.id],mm=integer(meta.mm,0,4,'Source Material Miracle charges'),
+      ssh=integer(meta.ssh,0,4,'Source Stellar Steady Hand charges');
+    if(mm&&ssh)throw Error('Conflicting duty actions.');
+    const action=mm?'MaterialMiracle':ssh?'StellarSteadyHand':null,charges=mm||ssh;
+    if(!mission.objectives?.length||!mission.objectives.every(o=>charges?
+       o.specialAction===action&&o.specialActionCharges===charges:!o.specialAction&&!o.specialActionCharges))
+      throw Error('Duty-action sources disagree.');
+    return {mission:mission.id,recipe:row.id,action,charges};
+  }
+  // A real-time effect must not be approximated by a fixed number of steps.
+  // This one-action comparison never simulates Material Miracle or samples the next condition.
+  function snapshotSettings(data,row,req,rs,cosmicTool) {
+    if(req.stats.level!==100)throw Error('Live comparison currently supports level 100 only.');
+    const mission=data.missions.find(m=>m.recipes.includes(row.id)),duty=craftDuty(data,row,mission);
+    if(!row.expert&&duty.action!=='MaterialMiracle')throw Error('Live comparison is for expert or Material Miracle recipes.');
+    const flag=data.condFlags[String(row.rlvl)];
+    if(!Number.isInteger(flag)||flag<1)throw Error('Recipe condition flags unavailable.');
+    return {maxProgress:rs.maxProgress,maxQuality:rs.maxQuality,maxDurability:rs.maxDurability,maxCp:rs.maxCp,
+      baseProgress:rs.baseProgress,baseQuality:rs.baseQuality,level:rs.jobLevel,manipulation:req.stats.manipulation,
+      specialist:false,cosmicTool:!!cosmicTool,expert:!!row.expert,condFlag:flag,condModel:'teamcraft',
+      sshCharges:0,mmCharges:0,startQuality:rs.initialQuality,duty,
+      disabled:{MaterialMiracle:true,StellarSteadyHand:true,TrainedEye:true}};
+  }
+  function snapshotCompare(engine,st,fields,target){
+    if(fields.confirm!==true)throw Error('Confirm the exact live gauges, condition, buffs and combo; unsupported active effects must be absent.');
+    if(st.level!==100||!st.duty)throw Error('Unsupported live comparison settings.');
+    target=integer(target,0,st.maxQuality,'Quality target');
+    const step=integer(fields.step,1,9999,'Displayed step'),
+      condition=integer(fields.condition,0,engine.COND_NAMES.length-1,'Observed condition'),
+      mmSeconds=integer(fields.mmSeconds,0,45,'Observed Material Miracle seconds'),
+      ssh=integer(fields.ssh,0,5,'Observed Stellar Steady Hand steps');
+    if(mmSeconds&&st.duty.action!=='MaterialMiracle')throw Error('Material Miracle does not match this source mission.');
+    if(ssh&&st.duty.action!=='StellarSteadyHand')throw Error('Stellar Steady Hand does not match this source mission.');
+    if(condition!==0&&!(st.condFlag&(1<<condition))&&!(mmSeconds&&engine.MM_CONDS.includes(condition)))
+      throw Error('Observed condition not supported by this recipe or confirmed Material Miracle.');
+    if(!['unused','active','spent'].includes(fields.tp))throw Error('Choose the live Trained Perfection state.');
+    const s={...engine.initialState(st),progress:integer(fields.progress,0,st.maxProgress-1,'Progress'),
+      quality:integer(fields.quality,0,st.maxQuality,'Quality'),durability:integer(fields.durability,1,st.maxDurability,'Durability'),
+      cp:integer(fields.cp,0,st.maxCp,'CP'),step:step-1,cond:condition,iq:integer(fields.iq,0,10,'Inner Quiet'),
+      combo:integer(fields.combo,0,3,'Action combo'),tp:Number(fields.tp==='active'),usedTP:Number(fields.tp!=='unused'),ssh};
+    for(const [key,max] of Object.entries({inno:6,vene:6,gs:5,wn:10,manip:10,mume:7,fa:7,exped:1}))
+      s[key]=integer(fields[key],0,max,key+' remaining steps');
+    if(step===1&&(s.progress!==0||s.quality!==st.startQuality||s.iq!==0||s.combo!==0))
+      throw Error('First-step gauges or combo conflict with the selected recipe and initial quality.');
+    if(s.manip&&!st.manipulation)throw Error('Manipulation is active but not enabled in the selected stats.');
+    const summarize=n=>({progress:Math.min(n.progress,st.maxProgress),quality:Math.min(n.quality,st.maxQuality),
+      cp:n.cp,durability:n.durability,outcome:n.done===2?'craft failure':n.done===1?(n.quality>=target?'completed at target':'completed below target'):'continues'});
+    const options=engine.legalActions(s,st).map(a=>{
+      const rate=engine.successRate(a,s),success=summarize(engine.apply(a,s,st,true)),
+        failure=rate===100?null:summarize(engine.apply(a,s,st,false));
+      return {key:a.key,name:a.name,rate,cp:engine.cpCost(a,s),durability:engine.durCost(a,s),success,failure};
+    });
+    const finish=options.filter(o=>o.rate===100&&o.success.outcome==='completed at target');
+    return {options,finish:finish.map(o=>o.key),mmSeconds,ssh,remainingProgress:st.maxProgress-s.progress,
+      remainingQuality:Math.max(0,target-s.quality),condition:engine.COND_NAMES[condition]};
+  }
+
   // I62: WKSMissionSupplyItem.Item[] is a WKSItemInfo key, not a game Item ID.
   // All 1,240 pinned crafting mission supply arrays were reconciled against
   // WKSMissionUnit -> WKSMissionSupplyItem -> WKSItemInfo -> Item.
@@ -316,6 +378,6 @@
     return {plan,available,events,duplicate,conflict,scenarios};
   }
 
-  root.CosmicCore={dualSource,dualReviewRevisions,normalizedSupply,dualModel,dualPlan,dualSynthesisCompare,planets,ranks,jobs,call,catalog,inventory,integer,request,setTarget,evaluate,guideSettings,guideState,guideOptions,guideAdvance};
+  root.CosmicCore={craftDuty,snapshotSettings,snapshotCompare,dualSource,dualReviewRevisions,normalizedSupply,dualModel,dualPlan,dualSynthesisCompare,planets,ranks,jobs,call,catalog,inventory,integer,request,setTarget,evaluate,guideSettings,guideState,guideOptions,guideAdvance};
   if (typeof module!=='undefined' && module.exports) module.exports=root.CosmicCore;
 })(globalThis);

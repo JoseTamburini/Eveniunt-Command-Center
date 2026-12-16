@@ -23,12 +23,16 @@
             return row;
           });
           self.postMessage({kind:'ready',rows:C.inventory(data,recipes)});
-        } else if(d.kind==='guide'||d.kind==='solve'){
+        } else if(d.kind==='guide'||d.kind==='snapshot'||d.kind==='solve'){
           const row=C.call(bridge,'recipe',d.id,'en');
           if (!row || row.id!==d.id) throw new Error('Recipe identity mismatch.');
           const req=C.request(data,row,d.fields);
           const settings=C.call(bridge,'settings',JSON.stringify(req));
           const finalReq=C.setTarget(req,data.cosmic[d.id],settings,d.fields.target);
+          if(d.kind==='snapshot'){
+            const st=C.snapshotSettings(data,row,finalReq,settings,d.fields.cosmicTool);
+            self.postMessage({kind:'snapshot',seq:d.seq,st,target:finalReq.targetQuality});return;
+          }
           if(d.kind==='guide'){
             const st=C.guideSettings(data,row,finalReq,settings,d.fields.cosmicTool);
             self.postMessage({kind:'guide',seq:d.seq,st,target:finalReq.targetQuality});return;
@@ -66,6 +70,7 @@
     $('profile-craft-save').disabled=on||!ready||!selected||!profiles?.active();
     $('solve').disabled=on||!ready||!selected;
     $('start-guide').disabled=on||!ready||!selected?.expert;
+    $('start-snapshot').disabled=on||!ready||!(selected?.expert||selected?.mm>0);
     $('initialQuality').disabled=on||!ready||!selected||!selected.ingredients?.some(i=>i.hqable);
   }
   function clear(){result.replaceChildren();$('guide-session').replaceChildren();status.textContent='';}
@@ -93,6 +98,7 @@
           $('retry').hidden=true;
         }else if(d.kind==='result'&&d.seq===seq){lock(false);show(d.value);}
         else if(d.kind==='guide'&&d.seq===seq){lock(false);showGuide(d.st,d.target);}
+        else if(d.kind==='snapshot'&&d.seq===seq){lock(false);showSnapshot(d.st,d.target);}
         else if(d.kind==='error'&&(d.seq===seq||d.seq===undefined)){
           fail(d.message);
           if(!ready){stopWorker();$('retry').hidden=false;}
@@ -123,6 +129,7 @@
     $('summary').textContent=selected?names[selected.planet]+' · '+C.jobs[selected.job]+' · Class '+selected.rank+' · '+(selected.expert?'Expert':'Normal')+' · Recipe '+selected.id:'No matching Cosmic recipe.';
     $('solve').disabled=!ready||!selected;
     $('start-guide').disabled=!ready||!selected?.expert;
+    $('start-snapshot').disabled=!ready||!(selected?.expert||selected?.mm>0);
     const details=$('mission-details');details.replaceChildren();
     if(!selected)return;
     const m=missionIndex.byId.get(selected.missionId);
@@ -132,6 +139,9 @@
       ' · '+(m.timeLimitSec?m.timeLimitSec+' seconds (source time limit)':'No nonzero time limit in source'),details);
     text('p','Source score requirements: Silver '+(m.silver||'not listed (0)')+' · Gold '+(m.gold||'not listed (0)')+
       '. Recipe quality is not a mission medal prediction.',details);
+    try{const duty=C.craftDuty(data,selected,m);if(duty.action){const name=duty.action==='MaterialMiracle'?'Material Miracle':'Stellar Steady Hand';
+      text('p',name+' · '+duty.charges+' source-listed charges. Check actual remaining uses in game. '+(duty.action==='MaterialMiracle'?'45-second favorable-condition effect; fixed macros do not model its activation or expiry.':'Next three steps guaranteed success per action description; check the live effect.'),details);}}
+    catch(e){text('p','Duty-action data unavailable: '+e.message,details);}
     if(m.previousMission!==null)text('p','Previous mission in source: #'+m.previousMission+' '+missionIndex.byId.get(m.previousMission).name,details);
     for(const o of m.objectives){
       if(o.text)text('p',o.text,details);
@@ -238,6 +248,46 @@
     }
     draw();
   }
+
+  function showSnapshot(st,target){
+    clear();status.textContent='Live crafting comparison ready.';
+    const E=new Function($('engine').textContent+'\nreturn globalThis.CS;')();
+    const box=$('guide-session');
+    text('h2','Live crafting comparison',box);
+    text('p','Mission #'+st.duty.mission+' · Recipe #'+st.duty.recipe+' · '+(st.expert?'Expert':'Normal')+' · Quality target '+target,box);
+    text('p','Enter actual current state. Compare one ordinary action at the observed condition; no next-condition, duty activation or complete rotation prediction. Specialist and unlisted active effects must be absent. Re-enter state after any action or effect change.',box);
+    if(st.duty.action==='MaterialMiracle')text('p','Material Miracle: '+st.duty.charges+' source-listed uses. Observe remaining charges and timer in game. The tooltip describes a 45-second effect with Good, Sturdy, Centered, Pliant, Primed or Malleable conditions. No probability distribution or activation model is assumed.',box);
+    const inputs={},field=(parent,key,label,lo,hi,val='')=>{
+      const l=text('label',label,parent),e=text('input','',l);e.id='snapshot-'+key;e.type='number';e.min=lo;e.max=hi;e.step=1;e.value=val;inputs[key]=e;return e;
+    },selectField=(parent,key,label,options)=>{
+      const l=text('label',label,parent),e=text('select','',l);e.id='snapshot-'+key;option(e,'','Choose');for(const [v,n] of options)option(e,v,n);inputs[key]=e;return e;
+    };
+    const gauges=text('fieldset','',box);text('legend','Observed gauges',gauges);
+    for(const [key,label,lo,hi] of [['step','Displayed step',1,9999],['progress','Current progress',0,st.maxProgress-1],['quality','Current quality',0,st.maxQuality],['durability','Current durability',1,st.maxDurability],['cp','Current CP',0,st.maxCp],['iq','Inner Quiet',0,10]])field(gauges,key,label,lo,hi);
+    selectField(gauges,'condition','Observed condition',E.COND_NAMES.map((name,i)=>[i,name]).filter(([i])=>i===0||(st.condFlag&(1<<i))||(st.duty.action==='MaterialMiracle'&&E.MM_CONDS.includes(i))));
+    field(gauges,'mmSeconds','Material Miracle seconds remaining (0 if inactive)',0,45,0).disabled=st.duty.action!=='MaterialMiracle';
+    field(gauges,'ssh','Stellar Steady Hand steps remaining (0 if inactive)',0,5,0).disabled=st.duty.action!=='StellarSteadyHand';
+    const buffs=text('fieldset','',box);text('legend','Active buffs and action combo (enter 0 for inactive)',buffs);
+    for(const [key,label,max] of [['inno','Innovation',6],['vene','Veneration',6],['gs','Great Strides',5],['wn','Waste Not',10],['manip','Manipulation',10],['mume','Muscle Memory',7],['fa','Final Appraisal',7],['exped','Expedience',1]])field(buffs,key,label,0,max,0);
+    selectField(buffs,'combo','Current action combo',[[0,'None'],[1,'Basic Touch'],[2,'Standard Touch after Basic Touch'],[3,'Observe']]);
+    selectField(buffs,'tp','Trained Perfection state',[['unused','Not used'],['active','Active'],['spent','Used and consumed']]);
+    const label=text('label','',box),confirm=document.createElement('input');confirm.type='checkbox';confirm.id='snapshot-confirm';label.append(confirm,' I verified every live value, the exact recipe and effective stats; no unmodeled active effects.');
+    const out=text('div','',box);out.id='snapshot-output';out.setAttribute('role','status');
+    function compare(){
+      out.replaceChildren();if(!confirm.checked)return;
+      try{
+        const fields=Object.fromEntries(Object.entries(inputs).map(([k,e])=>[k,e.value]));fields.confirm=true;
+        const v=C.snapshotCompare(E,st,fields,target);
+        text('p','Remaining progress '+v.remainingProgress+' · Remaining target quality '+v.remainingQuality+' · Observed '+v.condition+'. '+(v.finish.length?'At least one modeled guaranteed-rate action finishes at target now.':'No modeled guaranteed-rate action finishes at target now; compare immediate outcomes.'),out);
+        const choose=selectField(out,'choice','Compare ordinary action',v.options.map(o=>[o.key,(v.finish.includes(o.key)?'Finishes at target: ':'')+o.name]));delete inputs.choice;
+        const detail=text('p','Choose an action.',out);detail.id='snapshot-preview';
+        const describe=o=>'progress '+o.progress+', quality '+o.quality+', CP '+o.cp+', durability '+o.durability+'; '+o.outcome;
+        choose.onchange=()=>{const o=v.options.find(x=>x.key===choose.value);detail.textContent=o?'Modeled action success rate '+o.rate+'%; CP cost '+o.cp+'; durability cost '+o.durability+'. On success: '+describe(o.success)+'. '+(o.failure?'On failure: '+describe(o.failure)+'. ':'')+'Check the live state before acting.':'Choose an action.';};
+      }catch(e){text('p',e.message,out);}
+    }
+    for(const e of Object.values(inputs))e.addEventListener('input',()=>{confirm.checked=false;out.replaceChildren();});
+    confirm.onchange=compare;
+  }
   $('craft-clear-filters').onclick=()=>{
     if(!ready||pending)return;
     const prior=selected?.id;
@@ -258,8 +308,8 @@
     for(const id of ['level','craftsmanship','control','cp','initialQuality','target'])fields[id]=$(id).value;
     for(const id of ['manipulation','heartAndSoul','quickInnovation','adversarial','cosmicTool'])fields[id]=$(id).checked;
     try{C.request(data,selected,fields);}catch(err){fail(err.message);return;}
-    const kind=e.submitter?.id==='start-guide'?'guide':'solve';
-    lock(true);status.textContent=(kind==='guide'?'Preparing manual guide for ':'Solving ')+selected.name+'…';
+    const kind=e.submitter?.id==='start-guide'?'guide':e.submitter?.id==='start-snapshot'?'snapshot':'solve';
+    lock(true);status.textContent=(kind==='guide'?'Preparing manual guide for ':kind==='snapshot'?'Preparing live comparison for ':'Solving ')+selected.name+'…';
     try{worker.postMessage({kind,seq:++seq,id:selected.id,fields});}catch(err){fail(err.message);}
   });
   $('cancel').onclick=()=>{++seq;clear();boot();};
