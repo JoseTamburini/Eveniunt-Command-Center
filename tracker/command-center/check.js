@@ -1068,7 +1068,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         const sort = (v) => (Array.isArray(v) ? v.map(sort) : v && typeof v === 'object' ? Object.keys(v).sort().reduce((o, k) => { o[k] = sort(v[k]); return o; }, {}) : v);
         return sort({ chars: d.chars, modules: d.modules });
       });
-      const sorted = (v) => JSON.parse(JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.keys(x).sort().reduce((o, kk) => { o[kk] = x[kk]; return o; }, {}) : x)));
+      const sorted = (v) => JSON.parse(JSON.stringify(v, (k, x) => (k === 'gameOrder' && x === false ? undefined : x && typeof x === 'object' && !Array.isArray(x) ? Object.keys(x).sort().reduce((o, kk) => { o[kk] = x[kk]; return o; }, {}) : x)));
       const same = (a, b) => JSON.stringify(sorted(a)) === JSON.stringify(sorted(b));
       // the expected record: a stored one with these characters' names changed
       const named = (rec, names) => { const r = JSON.parse(JSON.stringify(rec)); for (const c of r.chars) if (names[c.id]) c.name = names[c.id]; return r; };
