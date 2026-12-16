@@ -44,7 +44,11 @@ function build(upstream,template,core,app,missionSource,gatherSource,gatherCode,
   if(fonts.length!==28)throw Error('Unexpected pinned font inventory');
   // Shared Look B and exact Atelier light/dark palette. Fonts stay embedded, offline.
   const ATELIERSTYLE=fonts.join('\n')+'\n'+sheet.slice(shared,atelier)+'\n'+sheet.slice(atelier,baseEnd);
-  const values={ATELIERSTYLE,FISHERDATA:JSON.stringify(fisher).replace(/</g,'\\u003c'),GATHERDATA:JSON.stringify(gather).replace(/</g,'\\u003c'),GATHER:gatherCode,DATA:data,GLUE:extract(upstream,'raphael-glue'),WASM:extract(upstream,'raphael-wasm'),ENGINE:extract(upstream,'engine'),CORE:core,PROFILES:profiles,APP:app};
+  // Reuse authoritative palettes and color derivation from the pinned Atelier artifact.
+  const source=extract(upstream,'app');
+  function appearancePart(first,last){const a=source.indexOf(first),b=source.indexOf(last,a+first.length);if(a<0||b<=a||source.indexOf(first,a+first.length)>=0)throw Error('Missing or ambiguous Atelier appearance marker '+first);return source.slice(a,b);}
+  const APPEARANCE=appearancePart('  var THEMES = [','  S.look = (function')+appearancePart('  function isDark()','  function applyColors()');
+  const values={APPEARANCE,ATELIERSTYLE,FISHERDATA:JSON.stringify(fisher).replace(/</g,'\\u003c'),GATHERDATA:JSON.stringify(gather).replace(/</g,'\\u003c'),GATHER:gatherCode,DATA:data,GLUE:extract(upstream,'raphael-glue'),WASM:extract(upstream,'raphael-wasm'),ENGINE:extract(upstream,'engine'),CORE:core,PROFILES:profiles,APP:app};
   if(Object.values(values).some(v=>/<\/script/i.test(v)))throw new Error('Unsafe closing script tag.');
   if(!/^[A-Za-z0-9+/]+={0,2}$/.test(values.WASM.trim())||!values.WASM.startsWith('AGFzbQ'))throw new Error('Missing embedded Wasm.');
   const seen=new Set();

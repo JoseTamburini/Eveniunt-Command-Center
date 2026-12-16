@@ -572,26 +572,28 @@ test('offline gathering catalog filters and objective details at 360px',{timeout
   }finally{await ctx.close();}
 });
 
+async function settingsOpen(page){if(!await page.locator('#cosmic-settings').evaluate(e=>e.open))await page.click('#settings-open');}
+async function settingsClose(page){if(await page.locator('#cosmic-settings').evaluate(e=>e.open))await page.click('#settings-close');}
 async function saved(page,message){
   await page.waitForFunction(message=>document.getElementById('profile-status').textContent===message,message);
 }
 test('Cosmic character save, exact mission and switching at 360px',{timeout:120000},async()=>{
   const {ctx,page,errors,external}=await open();
   try{
-    await page.fill('#profile-name','First');await page.click('#profile-create');await saved(page,'Character created.');
-    const first=await page.inputValue('#profile-select');
+    await settingsOpen(page);await page.fill('#profile-name','First');await page.click('#profile-create');await saved(page,'Character created.');
+    const first=await page.inputValue('#profile-select');await settingsClose(page);
     await pick(page,36165);await stats(page);await page.click('#profile-craft-save');await saved(page,'Crafter stats saved for CRP.');
     await page.locator('#mission-details select[aria-label="Mission completion #1"]').selectOption('gold');await saved(page,'Mission #1 record saved.');
-    await page.locator('summary').filter({hasText:'Save effective gathering stats'}).click();
+    await settingsOpen(page);await page.locator('summary').filter({hasText:'Save effective gathering stats'}).click();
     await page.selectOption('#profile-gather-job','MIN');
     for(const [k,v] of Object.entries({level:100,gathering:4900,perception:4800,gp:900}))await page.fill('#profile-'+k,String(v));
-    await page.click('#profile-gather-save');await saved(page,'Gathering stats saved for MIN.');
+    await page.click('#profile-gather-save');await saved(page,'Gathering stats saved for MIN.');await settingsClose(page);
     await page.fill('#gather-query','361');await page.locator('#gather-details select[aria-label="Mission completion #361"]').selectOption('silver');await saved(page,'Mission #361 record saved.');
     await page.getByLabel('Available mission GP').fill('500');
     await page.locator('summary').filter({hasText:'Cosmic relic progress'}).click();
     await page.selectOption('#relic-job','CRP');await page.selectOption('#relic-stage','1');await page.fill('#relic-data-0','250');await page.click('#relic-save');
     await page.waitForFunction(()=>document.getElementById('relic-progress').textContent.includes('250 remaining'));
-    await page.fill('#profile-name','Second');await page.click('#profile-create');await saved(page,'Character created.');
+    await settingsOpen(page);await page.fill('#profile-name','Second');await page.click('#profile-create');await saved(page,'Character created.');await settingsClose(page);
     assert.equal(await page.inputValue('#craftsmanship'),'4900');
     assert.equal(await page.locator('#mission-details select[aria-label="Mission completion #1"]').inputValue(),'unrecorded');
     assert.equal(await page.getByLabel('Available mission GP').inputValue(),'');
@@ -602,10 +604,10 @@ test('Cosmic character save, exact mission and switching at 360px',{timeout:1200
     assert.equal(await page.locator('#gather-details select[aria-label="Mission completion #361"]').inputValue(),'silver');
     assert.match(await page.locator('#gather-details').textContent(),/Maximum GP 900/);
     assert.equal(await page.inputValue('#relic-data-0'),'250');
-    await page.fill('#profile-name','First renamed');await page.click('#profile-rename');
+    await settingsOpen(page);await page.fill('#profile-name','First renamed');await page.click('#profile-rename');
     await page.waitForFunction(()=>document.getElementById('profile-select').selectedOptions[0].textContent==='First renamed');
     assert.match(await page.locator('#gather-details').textContent(),/Maximum GP 900/);
-    await page.locator('summary').filter({hasText:'Backup and restore Cosmic data'}).click();
+    await settingsOpen(page);await page.locator('summary').filter({hasText:'Backup and restore Cosmic data'}).click();
     await page.click('#profile-export');const backup=await page.inputValue('#profile-transfer');
     await page.locator('#profile-file').setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from('{"app":"wrong"}')});
     await page.waitForFunction(()=>document.getElementById('profile-status').textContent.startsWith('Import refused'));
@@ -616,7 +618,7 @@ test('Cosmic character save, exact mission and switching at 360px',{timeout:1200
     await page.fill('#profile-transfer','{"app":"wrong"}');await page.click('#profile-import');
     assert.match(await page.locator('#profile-status').textContent(),/Import refused/);
     // The live record must differ from the backup or a broken cancel could look correct.
-    await page.fill('#profile-name','Temporary');await page.click('#profile-rename');await saved(page,'Character label changed.');
+    await settingsOpen(page);await page.fill('#profile-name','Temporary');await page.click('#profile-rename');await saved(page,'Character label changed.');
     await page.fill('#profile-transfer',backup);
     let canceledDialog=false;
     page.once('dialog',async d=>{canceledDialog=d.type()==='confirm';await d.dismiss();});
@@ -643,16 +645,16 @@ test('Cosmic character save, exact mission and switching at 360px',{timeout:1200
 test('Cosmic stale page cannot overwrite or export newer character data',{timeout:120000},async()=>{
   const {ctx,page,errors,external}=await open();
   try{
-    await page.fill('#profile-name','Original');await page.click('#profile-create');
+    await settingsOpen(page);await page.fill('#profile-name','Original');await page.click('#profile-create');
     await page.waitForFunction(()=>document.getElementById('profile-status').textContent==='Character created.');
     const second=await ctx.newPage();
     await second.goto(url);
     await second.waitForFunction(()=>document.getElementById('profile-select').value==='c1');
-    await second.fill('#profile-name','New name');await second.click('#profile-rename');
+    await settingsOpen(second);await second.fill('#profile-name','New name');await second.click('#profile-rename');
     await second.waitForFunction(()=>document.getElementById('profile-status').textContent==='Character label changed.');
-    await page.fill('#profile-name','Stale name');await page.click('#profile-rename');
+    await settingsOpen(page);await page.fill('#profile-name','Stale name');await page.click('#profile-rename');
     await page.waitForFunction(()=>document.getElementById('profile-status').textContent.includes('changed elsewhere'));
-    await page.locator('summary').filter({hasText:'Backup and restore Cosmic data'}).click();
+    await settingsOpen(page);await page.locator('summary').filter({hasText:'Backup and restore Cosmic data'}).click();
     await page.click('#profile-export');
     assert.match(await page.locator('#profile-status').textContent(),/changed elsewhere/);
     assert.equal(await page.inputValue('#profile-transfer'),'');
@@ -1077,14 +1079,14 @@ test('File-origin fallback explicitly warns and retains stale-value protection',
   const {ctx,page,errors,external}=await open();
   try{
     await page.evaluate(()=>Object.defineProperty(navigator,'locks',{configurable:true,value:{request:async()=>{throw new DOMException('denied','SecurityError');}}}));
-    await page.fill('#profile-name','Fallback');await page.click('#profile-create');
+    await settingsOpen(page);await page.fill('#profile-name','Fallback');await page.click('#profile-create');
     await page.waitForFunction(()=>document.getElementById('profile-status').textContent==='Character created.');
     assert.match(await page.locator('#profile-lock-warning').textContent(),/Write locking is unavailable/);
     const second=await ctx.newPage();await second.goto(url);
     await second.waitForFunction(()=>document.getElementById('profile-select').value==='c1');
-    await second.fill('#profile-name','Newer');await second.click('#profile-rename');
+    await settingsOpen(second);await second.fill('#profile-name','Newer');await second.click('#profile-rename');
     await second.waitForFunction(()=>document.getElementById('profile-status').textContent==='Character label changed.');
-    await page.fill('#profile-name','Stale');await page.click('#profile-rename');
+    await settingsOpen(page);await page.fill('#profile-name','Stale');await page.click('#profile-rename');
     await page.waitForFunction(()=>document.getElementById('profile-status').textContent.startsWith('Not saved:'));
     assert.match(await page.locator('#profile-status').textContent(),/changed elsewhere/);
     assert.match(await page.locator('#profile-lock-warning').textContent(),/cannot guarantee atomic writes/);
@@ -1099,20 +1101,20 @@ test('Real Web Locks reject a competing page and stale writes on an intercepted 
     await ctx.route('**/*',r=>r.request().url()===origin?r.fulfill({contentType:'text/html',body:html}):r.abort());
     const first=await ctx.newPage(),second=await ctx.newPage();
     await first.goto(origin);await first.waitForFunction(()=>document.getElementById('status').textContent.startsWith('1584 Cosmic recipes loaded'));
-    await first.fill('#profile-name','Original');await first.click('#profile-create');
+    await settingsOpen(first);await first.fill('#profile-name','Original');await first.click('#profile-create');
     await first.waitForFunction(()=>document.getElementById('profile-status').textContent==='Character created.');
     await second.goto(origin);await second.waitForFunction(()=>document.getElementById('profile-select').value==='c1');
     await first.evaluate(()=>new Promise((resolve,reject)=>{
       window.cosmicHeldLock=navigator.locks.request(CosmicProfiles.KEY,()=>new Promise(release=>{window.cosmicReleaseLock=release;resolve();}));window.cosmicHeldLock.catch(reject);
     }));
-    await second.fill('#profile-name','Blocked');await second.click('#profile-rename');
+    await settingsOpen(second);await second.fill('#profile-name','Blocked');await second.click('#profile-rename');
     await second.waitForFunction(()=>document.getElementById('profile-status').textContent.startsWith('Not saved:'));
     assert.match(await second.locator('#profile-status').textContent(),/Another page is saving/);
     assert.equal(await second.locator('#profile-select option:checked').textContent(),'Original');
     await first.evaluate(async()=>{window.cosmicReleaseLock();await window.cosmicHeldLock;});
-    await first.fill('#profile-name','Winner');await first.click('#profile-rename');
+    await settingsOpen(first);await first.fill('#profile-name','Winner');await first.click('#profile-rename');
     await first.waitForFunction(()=>document.getElementById('profile-status').textContent==='Character label changed.');
-    await second.fill('#profile-name','Stale');await second.click('#profile-rename');
+    await settingsOpen(second);await second.fill('#profile-name','Stale');await second.click('#profile-rename');
     await second.waitForFunction(()=>document.getElementById('profile-status').textContent.startsWith('Not saved:'));
     assert.match(await second.locator('#profile-status').textContent(),/changed elsewhere/);
     await second.reload();await second.waitForFunction(()=>document.getElementById('profile-select').selectedOptions[0].textContent==='Winner');
@@ -1147,17 +1149,17 @@ test('Fusingway conditional count and reported deadlines do not assert a fishing
 test('Storage write denial, recovery, corrupt save and explicit backup replacement',{timeout:120000},async()=>{
   const {ctx,page,errors,external}=await open();
   const status=s=>page.waitForFunction(s=>document.getElementById('profile-status').textContent.includes(s),s);
-  const backupUI=()=>page.getByText('Backup and restore Cosmic data',{exact:true}).click();
+  const backupUI=async()=>{await settingsOpen(page);await page.getByText('Backup and restore Cosmic data',{exact:true}).click();};
   try{
-    await page.fill('#profile-name','Synthetic original');await page.click('#profile-create');await status('Character created.');
+    await settingsOpen(page);await page.fill('#profile-name','Synthetic original');await page.click('#profile-create');await status('Character created.');
     await backupUI();await page.click('#profile-export');const backup=await page.inputValue('#profile-transfer');
     const raw=await page.evaluate(()=>localStorage.getItem(CosmicProfiles.KEY));
     await page.evaluate(()=>{window.savedSet=Storage.prototype.setItem;Storage.prototype.setItem=function(){throw new DOMException('Injected write denial','QuotaExceededError');};});
-    await page.fill('#profile-name','Refused');await page.click('#profile-rename');await status('Not saved:');
+    await settingsOpen(page);await page.fill('#profile-name','Refused');await page.click('#profile-rename');await status('Not saved:');
     assert.equal(await page.locator('#profile-select option:checked').textContent(),'Synthetic original');
     assert.equal(await page.evaluate(()=>localStorage.getItem(CosmicProfiles.KEY)),raw);
     await page.evaluate(()=>{Storage.prototype.setItem=window.savedSet;});
-    await page.fill('#profile-name','Recovered');await page.click('#profile-rename');await status('Character label changed.');
+    await settingsOpen(page);await page.fill('#profile-name','Recovered');await page.click('#profile-rename');await status('Character label changed.');
     assert.equal(await page.locator('#profile-select option:checked').textContent(),'Recovered');
     await page.evaluate(()=>localStorage.setItem(CosmicProfiles.KEY,'{broken'));
     await page.reload();await status('Local Cosmic storage could not be read');
@@ -1177,8 +1179,8 @@ test('Initial storage read denial cannot replace existing bytes after permission
   const {ctx,page,errors,external}=await open();
   const status=s=>page.waitForFunction(s=>document.getElementById('profile-status').textContent.includes(s),s);
   try{
-    await page.fill('#profile-name','Read recovery original');await page.click('#profile-create');await status('Character created.');
-    await page.getByText('Backup and restore Cosmic data',{exact:true}).click();
+    await settingsOpen(page);await page.fill('#profile-name','Read recovery original');await page.click('#profile-create');await status('Character created.');
+    await settingsOpen(page);await page.getByText('Backup and restore Cosmic data',{exact:true}).click();
     await page.click('#profile-export');const backup=await page.inputValue('#profile-transfer');
     const original=await page.evaluate(()=>localStorage.getItem(CosmicProfiles.KEY));
     await ctx.addInitScript(()=>{
@@ -1191,11 +1193,11 @@ test('Initial storage read denial cannot replace existing bytes after permission
     await page.evaluate(()=>{window.name='cosmic-read-denied';});await page.reload();
     await status('Local Cosmic storage could not be read');
     assert.equal(await page.inputValue('#profile-select'),'');
-    await page.getByText('Backup and restore Cosmic data',{exact:true}).click();
+    await settingsOpen(page);await page.getByText('Backup and restore Cosmic data',{exact:true}).click();
     await page.click('#profile-export');assert.equal(await page.inputValue('#profile-transfer'),'');
     await status('Injected read denial');
     await page.evaluate(()=>{window.name='';});
-    await page.fill('#profile-name','Must not replace');await page.click('#profile-create');await status('Local save unreadable');
+    await settingsOpen(page);await page.fill('#profile-name','Must not replace');await page.click('#profile-create');await status('Local save unreadable');
     assert.match(await page.locator('#profile-status').textContent(),/Not saved:/);
     await page.fill('#profile-transfer',backup);
     page.once('dialog',d=>d.accept());await page.click('#profile-import');await status('changed elsewhere');
@@ -1215,7 +1217,7 @@ test('Separate actual file locations observe storage scope without silently losi
   const {ctx,page,errors,external}=await open();
   try{
     fs.copyFileSync(path.join(__dirname,'../dist/eveniunt-cosmic.html'),copy);
-    await page.fill('#profile-name','File one');await page.click('#profile-create');
+    await settingsOpen(page);await page.fill('#profile-name','File one');await page.click('#profile-create');
     await page.waitForFunction(()=>document.getElementById('profile-status').textContent==='Character created.');
     const original=await page.evaluate(()=>localStorage.getItem(CosmicProfiles.KEY));
     const second=await ctx.newPage();
@@ -1226,7 +1228,7 @@ test('Separate actual file locations observe storage scope without silently losi
     const seen=await second.evaluate(()=>localStorage.getItem(CosmicProfiles.KEY));
     if(seen===null){
       assert.equal(await second.inputValue('#profile-select'),'');
-      await second.fill('#profile-name','File two');await second.click('#profile-create');
+      await settingsOpen(second);await second.fill('#profile-name','File two');await second.click('#profile-create');
       await second.waitForFunction(()=>document.getElementById('profile-status').textContent==='Character created.');
       assert.equal(await page.evaluate(()=>localStorage.getItem(CosmicProfiles.KEY)),original);
       await second.reload();
@@ -1237,9 +1239,9 @@ test('Separate actual file locations observe storage scope without silently losi
     }else{
       assert.equal(seen,original);
       await second.waitForFunction(()=>document.getElementById('profile-select').selectedOptions[0].textContent==='File one');
-      await second.fill('#profile-name','Shared newer');await second.click('#profile-rename');
+      await settingsOpen(second);await second.fill('#profile-name','Shared newer');await second.click('#profile-rename');
       await second.waitForFunction(()=>document.getElementById('profile-status').textContent==='Character label changed.');
-      await page.fill('#profile-name','Stale file one');await page.click('#profile-rename');
+      await settingsOpen(page);await page.fill('#profile-name','Stale file one');await page.click('#profile-rename');
       await page.waitForFunction(()=>document.getElementById('profile-status').textContent.startsWith('Not saved:'));
       assert.match(await page.locator('#profile-status').textContent(),/changed elsewhere/);
       await page.reload();
@@ -1407,9 +1409,9 @@ test('I62 all dual job joins and bidirectional resource navigation at 360px',{ti
       });
     });
     assert.equal(joined,true);
-    await page.fill('#profile-name','Dual test character');await page.click('#profile-create');
+    await settingsOpen(page);await page.fill('#profile-name','Dual test character');await page.click('#profile-create');
     await page.waitForFunction(()=>document.getElementById('profile-status').textContent.includes('Character created.'));
-    const profile=await page.inputValue('#profile-select');
+    const profile=await page.inputValue('#profile-select');await settingsClose(page);
     await page.fill('#gather-query','mission #496');await page.click('#dual-open-crafting');
     await stats(page);await page.fill('#craftsmanship','5900');await page.click('#profile-craft-save');
     await page.waitForFunction(()=>document.getElementById('profile-status').textContent.includes('Crafter stats saved for CRP.'));
@@ -1823,7 +1825,7 @@ test('Phase II material identity and level-synced crafting at 360px',{timeout:36
 test('Phase III valid rotations survive filtering and completion, capped gauges and clipboard fallback',{timeout:360000},async()=>{
   const {ctx,page,errors,external}=await open();
   try{
-    await page.fill('#profile-name','Navigation test');await page.click('#profile-create');await saved(page,'Character created.');
+    await settingsOpen(page);await page.fill('#profile-name','Navigation test');await page.click('#profile-create');await saved(page,'Character created.');await settingsClose(page);
     await pick(page,36165);
     for(const [k,v] of Object.entries({level:10,craftsmanship:500,control:500,cp:300}))await page.fill('#'+k,String(v));
     await page.uncheck('#manipulation');
@@ -1851,4 +1853,60 @@ test('Phase III valid rotations survive filtering and completion, capped gauges 
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=360));
     assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
   }finally{await ctx.close();}
+});
+
+test('V2 appearance, offline preferences, invalid imports and modal keyboard focus',{timeout:120000},async()=>{
+ const {ctx,page,errors,external}=await open(360);
+ try{
+  await page.click('#settings-open');assert.equal(await page.locator('#cosmic-settings').evaluate(e=>e.open),true);
+  assert.equal(await page.evaluate(()=>document.activeElement.id),'settings-close');
+  await page.selectOption('#look-mode','light');
+  const ids=await page.locator('#look-theme-shared option').evaluateAll(os=>os.map(o=>o.value));
+  assert.equal(ids.length,21);assert.equal(new Set(ids).size,21);
+  const expected=await page.locator('#cosmic-appearance').evaluate(e=>{const s=e.textContent;return new Function(s.slice(s.indexOf('var THEMES = ['),s.indexOf('  var ACCENTS ='))+';return THEMES;')();});
+  for(const mode of ['light','dark']){
+   await page.selectOption('#look-mode',mode);
+   for(const [id,,light,dark] of expected){
+    await page.selectOption('#look-theme-shared',id);
+    assert.equal(await page.evaluate(()=>document.documentElement.style.getPropertyValue('--paper')), (mode==='light'?light:dark)[0]);
+   }
+  }
+  await page.check('#look-separate');await page.selectOption('#look-theme-light',ids[2]);await page.selectOption('#look-theme-dark',ids[3]);
+  await page.selectOption('#look-mode','light');assert.equal(await page.evaluate(()=>document.documentElement.style.getPropertyValue('--paper')),expected[2][2][0]);
+  await page.selectOption('#look-mode','dark');assert.equal(await page.evaluate(()=>document.documentElement.style.getPropertyValue('--paper')),expected[3][3][0]);
+  await page.selectOption('#look-accent-dark','custom');await page.fill('#look-accentHex-dark','12, 34, 56');await page.locator('#look-accentHex-dark').press('Tab');
+  assert.equal(await page.evaluate(()=>document.documentElement.style.getPropertyValue('--seal')),'#0c2238');
+  await page.fill('#look-bg-dark','#101010');await page.locator('#look-bg-dark').press('Tab');
+  assert.equal(await page.evaluate(()=>document.documentElement.style.getPropertyValue('--paper')),'#101010');
+  await page.getByText('Theme import, export and reset',{exact:true}).click();
+  await page.click('#appearance-export');const exported=await page.inputValue('#appearance-transfer');
+  await page.fill('#appearance-transfer','{"eveniuntAppearance":1,"theme":"broken"}');await page.click('#appearance-import');
+  assert.match(await page.locator('#appearance-status').textContent(),/refused/);
+  await page.fill('#appearance-transfer',exported);await page.click('#appearance-import');
+  assert.match(await page.locator('#appearance-status').textContent(),/saved/);
+  await page.keyboard.press('Escape');assert.equal(await page.locator('#cosmic-settings').evaluate(e=>e.open),false);
+  await page.waitForFunction(()=>document.activeElement.id==='settings-open');
+  await page.reload();await settingsOpen(page);assert.equal(await page.inputValue('#look-mode'),'dark');assert.equal(await page.inputValue('#look-theme-dark'),ids[3]);
+  await page.selectOption('#look-mode','system');await page.emulateMedia({colorScheme:'light'});await page.waitForFunction(bg=>document.documentElement.style.getPropertyValue('--paper')===bg,expected[2][2][0]);
+  await page.emulateMedia({colorScheme:'dark'});await page.waitForFunction(()=>document.documentElement.style.getPropertyValue('--paper')==='#101010');
+  assert.ok(await page.locator('#cosmic-settings').evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+  await page.getByText('Theme import, export and reset',{exact:true}).click();page.once('dialog',d=>d.accept());await page.click('#appearance-reset');
+  assert.equal(await page.inputValue('#look-mode'),'system');assert.equal(await page.locator('#look-separate').isChecked(),false);
+  assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+ }finally{await ctx.close();}
+});
+test('Hosted appearance preserves unrelated settings and handles corrupt preferences',{timeout:120000},async()=>{
+ const ctx=await browser.newContext(),origin='https://cosmic.test/';
+ const html=require('node:fs').readFileSync(path.join(__dirname,'../dist/eveniunt-cosmic.html'),'utf8');
+ try{
+  await ctx.route('**/*',r=>r.request().url()===origin?r.fulfill({contentType:'text/html',body:html}):r.abort());
+  const page=await ctx.newPage();await page.goto(origin);
+  await page.evaluate(()=>localStorage.setItem('eveniunt-tracker-ui',JSON.stringify({unrelated:{value:42},theme:'dark',look:{shared:{theme:'invalid',bg:'bad'},unknown:17}})));
+  await page.reload();await settingsOpen(page);
+  assert.equal(await page.inputValue('#look-mode'),'dark');assert.equal(await page.inputValue('#look-theme-shared'),'crystarium-dawnglass');
+  await page.selectOption('#look-theme-shared','electrope-skyline');
+  const v=await page.evaluate(()=>JSON.parse(localStorage.getItem('eveniunt-tracker-ui')));
+  assert.deepEqual(v.unrelated,{value:42});assert.equal(v.look.unknown,17);assert.equal(v.look.shared.theme,'electrope-skyline');
+  assert.equal(await page.evaluate(()=>localStorage.getItem('eveniunt-cosmic-appearance-v1')),null);
+ }finally{await ctx.close();}
 });

@@ -6,6 +6,8 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
   function eq(a,b){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error(JSON.stringify(a)+' != '+JSON.stringify(b));}
   function rejects(fn){let threw=false;try{fn();}catch{threw=true;}eq(threw,true);}
   const built=B.build(upstream,template,core,app,missionSource,gatherSource,gatherCode,fisherSource,profiles);
+  const appearance=B.extract(built,'cosmic-appearance');
+  check('authoritative appearance extraction and syntax',()=>{new Function(appearance);const source=B.extract(upstream,'app');const a=source.indexOf('  var THEMES = ['),b=source.indexOf('  S.look = (function',a);eq(appearance.includes(source.slice(a,b)),true);const t=new Function(source.slice(a,b)+';return THEMES;')();eq(t.length,21);eq(new Set(t.map(x=>x[0])).size,21);});
   const data=JSON.parse(B.extract(built,'cosmic-data'));
   const catalog=C.catalog(data);
   const fake=Object.keys(data.cosmic).map(id=>({id:Number(id),job:catalog.byRecipe.get(Number(id)).job,name:'Test',expert:false,level:1,rlvl:0}));
