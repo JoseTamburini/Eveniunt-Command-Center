@@ -49,7 +49,7 @@
       vals, // per character: level values for entries with e.val (e.g. job levels)
       excl, // per character: entries that do not apply to that character (e.g. another city's starting quests)
       avail: {}, // key -> 'x' (user says unobtainable) | 'ok' (user says obtainable)
-      settings: { countLimited: false, countGone: false, countUnknown: false, links: true, gold: true },
+      settings: { countLimited: false, countGone: false, countUnknown: false, links: true, gold: true, gameOrder: false },
       sync: { fc: {}, drive: null, backupAt: null },
       updated: Date.now(),
     };
