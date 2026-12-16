@@ -7118,7 +7118,7 @@ function mount(document,g,craft,fisher){
       text(box,'p','Record one actual gather, not an entire node. For mixed scoring, success with a boon is a combined event. Confirm matching conditions. Entries reset on mission or character change.');
       const num=(where,label,max)=>{const l=text(where,'label',label),e=document.createElement('input');e.type='number';e.min=0;e.max=max;e.step=1;l.append(e);return e;};
       const tick=(where,label)=>{const l=text(where,'label',label),e=document.createElement('input');e.type='checkbox';l.append(e);return e;};
-      const ml=text(box,'label','Observation target medal'),medal=document.createElement('select');ml.append(medal);
+      const ml=text(box,'label','Observation target medal'),medal=document.createElement('select');medal.setAttribute('aria-label','Observation target medal');ml.append(medal);
       for(const name of ['bronze','silver','gold']){const o=text(medal,'option',name);o.value=name;}medal.value='gold';
       const score=num(box,'Observation current displayed score',Number.MAX_SAFE_INTEGER),seconds=num(box,'Observation seconds remaining',m.timeLimitSec),active=boonsOnly?null:num(box,'Observation current active chain',99);
       const records=[];
