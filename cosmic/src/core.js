@@ -393,6 +393,8 @@
   ];
   // I65 individual community revisions; missing score conversions remain unknown.
   const dualReviewRevisions=Object.freeze({496:1004480,497:1004479,498:1004478,499:1004604,500:1004606,501:1004607,502:1004484,503:1004477,504:1004476,505:1004616,506:1004617,507:1004618,508:1004502,509:1004501,510:1199542,511:1020317});
+  // Pinned evaluation groups and output identities reconciled in I78.
+  const dualEvaluationRefs=[406,407,408,409,410,411,420,421,422,423,424,425,478,479,480,481];
   function dualModel(m,c) {
     const row=dualRows.find(r=>r[0]===m?.id);
     if(!row||!c)return null;
@@ -402,7 +404,7 @@
        m.placeNameId!==place||m.timeLimitSec!==1200||m.previousMission!==null||m.silver!==1800||m.gold!==2700||
        m.raw?.WKSMissionSupplyItem!==String(supplyGroup)||m.raw?.WKSMissionRecipe!==String(recipeGroup)||
        m.objectives?.length!==1||o?.todo!==503+id-496||o?.items?.length!==0||o?.raw?.BronzeScore!==900||
-       o?.raw?.MissionType!==1||c.id!==id||c.name!==missionName||c.planet!==m.planet||jobs[c.job]!==craftJob||
+       o?.raw?.MissionType!==1||o?.raw?.Unknown10!==dualEvaluationRefs[id-496]||c.id!==id||c.name!==missionName||c.planet!==m.planet||jobs[c.job]!==craftJob||
        c.timeLimitSec!==m.timeLimitSec||c.previousMission!==null||c.silver!==m.silver||c.gold!==m.gold||
        c.recipes?.length!==1||c.recipes[0]!==recipe||c.objectives?.length!==1||co?.todo!==o.todo||
        co?.text!==o.text||co?.items?.length!==0||co?.bronzeScore!==900||co?.kind!=='score')return null;
@@ -410,7 +412,7 @@
     const baitInfo={508:313,509:312,510:317,511:311}[id];
     if(supplies.length!==(baitInfo?2:1)||!supplies.some(s=>s.info===455&&s.count===20)||
        (baitInfo&&!supplies.some(s=>s.info===baitInfo&&s.count===999)))return null;
-    return {id,recipe,gatherJob,craftJob,supplyGroup,recipeGroup,output,outputQuantity:1,
+    return {id,recipe,gatherJob,craftJob,supplyGroup,recipeGroup,output,outputQuantity:1,evaluationRef:dualEvaluationRefs[id-496],
       ingredients:[{item,name,count,supplied:false},{item:48233,name:'Cosmic Container',count:1,supplied:true}],
       supplies,thresholds:{bronze:900,silver:1800,gold:2700},seconds:1200,
       points:revision?{nq:300,hq:900,revision}:null};

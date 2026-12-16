@@ -1297,12 +1297,17 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
     eq(A.collectI64Compare(by(373),[v,{...v,collectables:1,after:20}],live).conflict,false);
     eq(A.collectI64Compare(by(389),[{...v,item:'Lunar Durium Ore'}],live).conflict,true);
     const node={score:100,seconds:30,gp:300,reserve:100,integrity:3,maximum:4,rating:700,collect:true,restore:false,wise:false,scour:900,brazenLow:800,brazenHigh:1000,meticulous:900,scrutinyScour:1000,priming:false,duty:false};
-    const matches=A.collectI64ActionMatches(by(373),[v],live,node);
+    const matches=A.collectI64ActionMatches(by(373),[v],live,node,'48652');
+    for(const target of [undefined,'','48657','Lunar Copper Sand',48652])eq(A.collectI64ActionMatches(by(373),[v],live,node,target),[]);
+    eq(A.collectI64Model({...by(373),objectives:[{...by(373).objectives[0],raw:{...by(373).objectives[0].raw,Unknown10:373}}]}),null);
+    eq(A.collectI64Model(by(380)).items,A.collectI64Model(by(397)).items);
+    eq(A.collectI64Model(by(380)).targets.collectable.id,48657);eq(A.collectI64Model(by(397)).targets.collectable.id,48658);
+    eq(A.collectI64Model(by(1307)).targets.collectable,{id:50400,name:'Crooked Cedar Vine',collectable:true});
     eq(matches.map(a=>[a.name,a.points,a.remaining]),[['Scour then Collect',20,20],['Meticulous then Collect: integrity spent',20,20]]);
-    eq(A.collectI64ActionMatches(by(373),[v],live,{...node,integrity:1}),[]);
-    eq(A.collectI64ActionMatches(by(373),[v,{...v,after:31}],live,node),[]);
+    eq(A.collectI64ActionMatches(by(373),[v],live,{...node,integrity:1},'48652'),[]);
+    eq(A.collectI64ActionMatches(by(373),[v,{...v,after:31}],live,node,'48652'),[]);
     const pricey={...node,gp:9999,scour:'',meticulous:'',scrutinyScour:900};
-    eq(A.collectI64ActionMatches(by(373),[v],{...live,gp:299},pricey),[]);
+    eq(A.collectI64ActionMatches(by(373),[v],{...live,gp:299},pricey,'48652'),[]);
     const ordinary={...v,kind:'ordinary',item:'Lunar Durium Ore',ordinary:2,collectables:0,rating:null};
     const mixedNode={score:100,seconds:30,gp:300,reserve:100,ordinary:true,collect:false,ordinaryItem:'Lunar Durium Ore',ordinaryIntegrity:1,ordinaryMaximum:4,baseYield:2,chance:80,bountiful:false,nodeYield:false,vision:false,ordinaryRestore:false,ordinaryWise:false,collectRestore:false,collectWise:false,duty:false};
     eq(A.collectI64ActionMatches(by(389),[ordinary],live,mixedNode,'').map(x=>[x.name,x.points]),[['Ordinary gathering',20]]);
@@ -1523,6 +1528,14 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
     const l={score:0,seconds:60,gp:0,reserve:0,ordinary:true,ordinaryItem:'Copycube Stalk',ordinaryIntegrity:2,ordinaryMaximum:2,baseYield:2,chance:100,ordinaryPoints:10,bountiful:false,nodeYield:false,vision:false,ordinaryRestore:false,ordinaryWise:false,collect:true,collectItem:'Rainbow Copycube Flowers',collectIntegrity:2,collectMaximum:2,rating:1000,currentPoints:50,collectRestore:false,collectWise:false,duty:false};
     eq(A.mixedLandDecision(m,l).options.map(o=>o.conditionalPoints),[40,100]);eq(A.mixedLandDecision(m,{...l,ordinaryItem:'Rainbow Copycube Flowers',collectItem:'Copycube Stalk'}).options.map(o=>o.conditionalPoints),[null,null]);eq(A.mixedLandDecision(m,{...l,ordinaryPoints:'',currentPoints:''}).options.map(o=>o.conditionalPoints),[null,null]);
     eq(A.mixedLandModel(by(404)).targets.collectable.id===A.mixedLandModel(by(389)).targets.collectable.id,false);
+  });
+  check('I78 evaluated identities',()=>{
+    const M={exports:{}};new Function('module',gatherCode)(M);const G=M.exports,gd=JSON.parse(gatherSource),fd=JSON.parse(fisherSource),by=id=>gd.missions.find(m=>m.id===id);
+    const expected={"373":[370,48652],"380":[373,48657],"390":[379,48671],"397":[399,48658],"402":[403,48665],"418":[387,48692],"425":[390,48696],"435":[396,48720],"447":[417,48712],"1279":[911,50377],"1307":[923,50400],"1609":[1192,52058],"1637":[1207,52080]};
+    for(const [id,[group,item]] of Object.entries(expected)){const m=by(+id),v=G.collectI64Model(m);eq([v.evaluationRef,v.targets.collectable.id],[group,item]);}
+    for(const m of gd.missions.filter(m=>m.craftJob)){const v=C.dualModel(m,catalog.byId.get(m.id));eq(v.evaluationRef,m.objectives[0].raw.Unknown10);eq(C.dualModel({...m,objectives:[{...m.objectives[0],raw:{...m.objectives[0].raw,Unknown10:0}}]},catalog.byId.get(m.id)),null);}
+    eq(G.fisherLocalizedModel(by(993),fd).evaluated.map(x=>x.id),[47612,47613]);for(const id of [464,1003])eq(G.fisherLocalizedModel(by(id),fd).evaluated,undefined);
+    for(const [id,todo,group,items] of [[1621,1768,1198,[52057,52059]],[1649,1802,1213,[52079,52081]]]){const v=G.landMasterStages(by(id),0);eq(v.evaluationObjectives.map(o=>[o.todo,o.group,o.items.map(x=>x.id)]),[0,1,2].map(i=>[todo+i,group,items]));}
   });
   return {passed,buildCharacters:built.length};
 }
