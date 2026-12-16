@@ -137,6 +137,16 @@
       if(o.text)text('p',o.text,details);
       if(o.items?.length)text('p',o.items.map(i=>i.quantity+' × '+i.name).join(' · '),details);
     }
+    try{
+      const supply=C.normalizedSupply(m);
+      if(supply.length)text('p','Initial mission supplies: '+supply.map(s=>s.count+' × '+s.name+' (item #'+s.item+')').join(' · ')+'. These are supplied at the start, not current inventory.',details);
+    }catch(e){text('p','Mission supply identities unavailable: '+e.message,details);}
+    if(m.id>=496&&m.id<=511){
+      const back=text('button','Open gathering mission #'+m.id,details);back.type='button';back.id='dual-open-gathering';
+      const note=text('p','',details);note.setAttribute('role','status');
+      back.onclick=()=>{if(pending){note.textContent='Finish or cancel the solver before navigating.';return;}
+        if(!globalThis.cosmicOpenGather?.(m.id))note.textContent='Exact gathering mission unavailable.';};
+    }
     text('small','Pinned crafting data; unlock conditions, medal mechanics and gameplay accuracy have not been independently verified. Gathering inventory is separate below.',details);
   }
   function filter(){
@@ -160,6 +170,20 @@
     $('count').textContent=list.length+' matching recipes';
     select();
   }
+  // Navigation uses the exact mission and recipe, never fuzzy names. When
+  // changing crafting jobs load the active character's saved stats as usual.
+  globalThis.cosmicOpenCraft=(missionId,recipeId,outputItem)=>{
+    if(!ready||pending)return false;
+    const target=rows.find(r=>r.missionId===missionId&&r.id===recipeId);
+    if(!target||target.itemId!==outputItem||target.stellarMission!==missionId||!missionIndex.byId.get(missionId)?.recipes.includes(recipeId))return false;
+    const prior=selected?.id;
+    $('planet').value=target.planet;$('job').value=String(target.job);$('rank').value=target.rank;
+    $('query').value='mission #'+missionId;$('mission').value='';filter();
+    $('mission').value=String(missionId);filter();$('recipe').value=String(recipeId);select();
+    if(selected?.id!==recipeId)return false;
+    if(prior!==recipeId)clear();
+    $('recipe').focus();return true;
+  };
   function show(v){
     clear();
     status.textContent=v.normalOk?'Normal-condition simulation reached the target.':'Normal-condition simulation did not reach the target.';

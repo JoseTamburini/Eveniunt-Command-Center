@@ -1181,6 +1181,39 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
     eq(A.reductionObservation(m,{...b,outputs:0}).outputsPerInput,0);
     rejects(()=>A.reductionObservation(m,{...b,after:99}));rejects(()=>A.reductionObservation(m,{...b,inputs:0}));
   });
+
+  check('I62 exact supply resolution and dual recipe resources',()=>{
+    const gm=JSON.parse(gatherSource).missions,fd=JSON.parse(fisherSource),by=id=>gm.find(m=>m.id===id);
+    const dual=gm.filter(m=>m.craftJob).map(m=>C.dualModel(m,catalog.byId.get(m.id)));
+    eq(dual.map(m=>m.id),Array.from({length:16},(_,i)=>496+i));
+    eq(dual.map(m=>m.recipe),[36669,36673,36675,36671,36677,36679,36678,36680,36683,36670,36674,36681,36672,36682,36676,36684]);
+    eq(dual.map(m=>m.ingredients[0].count),[9,9,9,9,9,9,9,9,9,9,9,9,7,1,7,1]);
+    eq(dual.filter(m=>m.points).map(m=>m.id),[496,505,508,509]);
+    eq(data.missions.reduce((sum,m)=>sum+C.normalizedSupply(m).length,0),1244);
+    eq(C.normalizedSupply(catalog.byId.get(508)),[
+      {info:313,item:45961,name:'Freshwater Arthrolure',count:999},
+      {info:455,item:48233,name:'Cosmic Container',count:20}]);
+    eq(dual.every(m=>m.ingredients[1].item===48233&&m.ingredients[1].count===1&&m.outputQuantity===1),true);
+    for(const m of dual.filter(m=>m.gatherJob==='FSH'))eq(fd.spots.some(s=>s.placeNameId===by(m.id).placeNameId&&s.fish.includes(m.ingredients[0].item)),true);
+    const c=catalog.byId.get(496),m=by(496),model=dual[0];
+    for(const supply of [[],[{item:48233,count:20}],[{item:455,count:0}],[{item:455,count:21}],[{item:455,count:20},{item:455,count:20}]])rejects(()=>C.normalizedSupply({...c,supply}));
+    eq(C.dualModel({...m,raw:{...m.raw,WKSMissionRecipe:'363'}},c),null);
+    eq(C.dualModel({...m,objectives:undefined},c),null);
+    eq(C.dualModel(m,{...c,recipes:[36669,36670]}),null);
+    eq(C.dualModel(m,{...c,supply:[{item:455,count:15}]}),null);
+    const input={stock:{48648:27,48233:3},desired:3,score:0,seconds:1200,medal:'gold'};
+    const plan=C.dualPlan(model,input);
+    eq([plan.maxCrafts,plan.outputItems,plan.withinStock,plan.gap,plan.scoreForQuality.nq.crafts,plan.scoreForQuality.hq.crafts,plan.scoreForQuality.hq.withinStock],[3,3,true,2700,9,3,true]);
+    eq(C.dualPlan(model,{...input,stock:{48648:26,48233:20}}).ingredients[0].additional,1);
+    eq(C.dualPlan(model,{...input,stock:{48648:27,48233:0}}).limiting,[48233]);
+    eq(C.dualPlan(model,{...input,stock:{48648:0,48233:0}}).maxCrafts,0);
+    eq(C.dualPlan(model,{...input,score:1800}).scoreForQuality.hq.crafts,1);
+    eq(C.dualPlan(model,{...input,score:2701}).scoreForQuality.hq.crafts,0);
+    eq(C.dualPlan(model,{...input,seconds:0}).expired,true);
+    eq(C.dualPlan({...model,outputQuantity:2},input).outputItems,6);
+    eq(C.dualPlan(dual[1],{...input,stock:{48641:27,48233:3}}).scoreForQuality,null);
+    for(const bad of [{stock:{48648:27}},{stock:{48648:27,48233:3,1:1}},{stock:{48648:-1,48233:3}},{stock:{48648:27,48233:''}},{score:1.5},{desired:0},{seconds:1201},{medal:'unknown'}])rejects(()=>C.dualPlan(model,{...input,...bad}));
+  });
   return {passed,buildCharacters:built.length};
 }
 if(typeof module!=='undefined')module.exports=run;

@@ -1342,3 +1342,69 @@ test('I61 reduction planning and withheld score on narrow screen',{timeout:12000
     assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
   }finally{await ctx.close();}
 });
+
+test('I62 all dual job joins and bidirectional resource navigation at 360px',{timeout:120000},async()=>{
+  const {ctx,page,errors,external}=await open(360);
+  try{
+    for(const [id,recipe] of [[496,36669],[497,36673],[498,36675],[499,36671],[500,36677],[501,36679],[502,36678],[503,36680],[504,36683],[505,36670],[506,36674],[507,36681],[508,36672],[509,36682],[510,36676],[511,36684]]){
+      await page.fill('#gather-query','mission #'+id);
+      assert.equal(await page.locator('#dual-open-crafting').textContent(),'Open crafting recipe #'+recipe);
+    }
+    await page.fill('#gather-query','mission #496');
+    await page.getByLabel('Dual: remaining Lunar Hard Water',{exact:true}).fill('27');
+    await page.getByLabel('Dual: remaining Cosmic Container',{exact:true}).fill('3');
+    await page.getByLabel('Dual: seconds remaining',{exact:true}).fill('600');
+    assert.match(await page.locator('#dual-plan-output').textContent(),/Material capacity: 3 additional crafts.*HQ: 3 additional crafts at 900 reported points per craft; within entered material capacity/);
+    await page.click('#dual-open-crafting');
+    assert.equal(await page.inputValue('#recipe'),'36669');
+    assert.equal(await page.evaluate(()=>globalThis.cosmicOpenCraft(496,36669,0)),false);
+    assert.equal(await page.inputValue('#recipe'),'36669');
+    assert.match(await page.locator('#mission-details').textContent(),/20 × Cosmic Container \(item #48233\)/);
+    assert.doesNotMatch(await page.locator('#mission-details').textContent(),/Dated Trapper/);
+    await page.fill('#craftsmanship','5900');
+    await page.click('#dual-open-gathering');
+    assert.equal(await page.getByLabel('Dual: remaining Lunar Hard Water',{exact:true}).inputValue(),'27');
+    await page.click('#dual-open-crafting');
+    assert.equal(await page.inputValue('#craftsmanship'),'5900');
+    await page.fill('#gather-query','mission #497');
+    await page.getByLabel('Dual: remaining Lunar Chromite Ore',{exact:true}).fill('18');
+    await page.getByLabel('Dual: remaining Cosmic Container',{exact:true}).fill('1');
+    await page.getByLabel('Dual: seconds remaining',{exact:true}).fill('0');
+    assert.match(await page.locator('#dual-plan-output').textContent(),/No time remaining.*Material capacity: 1 additional crafts.*No verified NQ\/HQ score conversion/);
+    await page.click('#dual-open-crafting');
+    assert.equal(await page.inputValue('#recipe'),'36673');
+    await page.fill('#gather-query','mission #502');
+    await page.click('#dual-open-crafting');
+    assert.equal(await page.inputValue('#recipe'),'36678');
+    await page.fill('#gather-query','mission #509');
+    await page.click('#dual-open-crafting');
+    assert.equal(await page.inputValue('#recipe'),'36682');
+    assert.match(await page.locator('#mission-details').textContent(),/999 × Stellar Salmon Roe \(item #45960\)/);
+    // Verify each solver's exact output identity, and exercise saved job stats.
+    const joined=await page.evaluate(async()=>{
+      const get=id=>document.getElementById(id).textContent;
+      const bridge=new Function(get('raphael-glue')+'\nreturn wasm_bindgen;')();
+      await bridge({module_or_path:Uint8Array.from(atob(get('raphael-wasm').trim()),c=>c.charCodeAt(0))});
+      const C=globalThis.CosmicCore,craft=JSON.parse(get('cosmic-data')).missions,gather=JSON.parse(get('gather-data')).missions;
+      return gather.filter(m=>m.craftJob).every(m=>{
+        const model=C.dualModel(m,craft.find(c=>c.id===m.id)),r=C.call(bridge,'recipe',model.recipe,'en');
+        return r.stellarMission===m.id&&r.itemId===model.output&&r.job===C.jobs.indexOf(model.craftJob);
+      });
+    });
+    assert.equal(joined,true);
+    await page.fill('#profile-name','Dual test character');await page.click('#profile-create');
+    await page.waitForFunction(()=>document.getElementById('profile-status').textContent.includes('Character created.'));
+    const profile=await page.inputValue('#profile-select');
+    await page.fill('#gather-query','mission #496');await page.click('#dual-open-crafting');
+    await stats(page);await page.fill('#craftsmanship','5900');await page.click('#profile-craft-save');
+    await page.waitForFunction(()=>document.getElementById('profile-status').textContent.includes('Crafter stats saved for CRP.'));
+    await page.fill('#gather-query','mission #497');await page.click('#dual-open-crafting');
+    await stats(page);await page.fill('#craftsmanship','6100');await page.click('#profile-craft-save');
+    await page.waitForFunction(()=>document.getElementById('profile-status').textContent.includes('Crafter stats saved for ARM.'));
+    await page.fill('#gather-query','mission #496');await page.click('#dual-open-crafting');
+    assert.equal(await page.inputValue('#craftsmanship'),'5900');
+    assert.equal(await page.inputValue('#profile-select'),profile);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=360));
+    assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+  }finally{await ctx.close();}
+});

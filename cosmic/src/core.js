@@ -178,6 +178,111 @@
     if(outcome==='failure'&&engine.successRate(a,s)===100)throw Error('Reported failure conflicts with modeled success rate; restart if the model differs.');
     return engine.apply(a,s,st,outcome==='success');
   }
-  root.CosmicCore={planets,ranks,jobs,call,catalog,inventory,integer,request,setTarget,evaluate,guideSettings,guideState,guideOptions,guideAdvance};
+
+  // I62: WKSMissionSupplyItem.Item[] is a WKSItemInfo key, not a game Item ID.
+  // All 1,240 pinned crafting mission supply arrays were reconciled against
+  // WKSMissionUnit -> WKSMissionSupplyItem -> WKSItemInfo -> Item.
+  const dualSource = Object.freeze({
+    commit:'44948e4cda5846eab0baa9872122a888fcc4f1b1',
+    WKSMissionUnit:'93020b56aa6a64a6baa36176f99b43c474fa3b7f',
+    WKSMissionSupplyItem:'49c53539b757c841ee744464aa3586dd92b0cb69',
+    WKSItemInfo:'fcd8736a6898c7b9b2f428c971738f9311d1e725',
+    WKSMissionRecipe:'c4db6ddaa1daf525220ac5f9a6b3778a41df2155',
+    Recipe:'6bf2fc85f2a70240f42c36ebf059a644120a46df',
+    Item:'7ba78567b60c763375f2f0596119cd5aff149229',
+    recipeLines:[13079,13094],recipeGroupLines:[364,379],
+    itemLines:[[61800,61999],[64950,65020],[65350,65500]]
+  });
+  const supplyNames = Object.freeze({
+    311:[45959,'Lunar Baitbugs'],312:[45960,'Stellar Salmon Roe'],
+    313:[45961,'Freshwater Arthrolure'],317:[45965,'Aetherochem Arthrolure'],
+    455:[48233,'Cosmic Container']
+  });
+  // The pinned legacy supply array retains raw WKSItemInfo IDs and counts.
+  // Never display its obsolete name or treat its item field as a real Item ID.
+  function normalizedSupply(m) {
+    if(!Array.isArray(m?.supply))throw Error('Mission supply data missing.');
+    const baitInfo={508:313,509:312,510:317,511:311}[m.id];
+    if(m.supply.length!==(baitInfo?2:1)||!m.supply.some(s=>s.item===455&&[1,2,3,4,5,7,10,15,20,999].includes(s.count))||
+       (baitInfo&&!m.supply.some(s=>s.item===baitInfo&&s.count===999)))throw Error('Unexpected mission supply composition.');
+    const seen=new Set();
+    return m.supply.map(s=>{
+      if(!Number.isSafeInteger(s.item)||!own(supplyNames,s.item)||seen.has(s.item)||
+         !Number.isSafeInteger(s.count)||s.count<1||s.count>999)throw Error('Unresolved or invalid mission supply.');
+      seen.add(s.item);
+      const [item,name]=supplyNames[s.item];
+      return {info:s.item,item,name,count:s.count};
+    });
+  }
+  // Exact single-recipe dual mission joins. Columns: mission, recipe, gatherer,
+  // crafter, supply group, recipe group, source location, input item, display
+  // name, count per craft, output item, mission-specific score source revision.
+  const dualRows = [
+    [496,36669,'MIN','CRP',458,362,5230,48648,'Lunar Hard Water',9,46858,1004480,'EX: Aquatic Resource Research Tanks'],
+    [497,36673,'MIN','ARM',459,363,5220,48641,'Lunar Chromite Ore',9,47096,null,'EX: Impact-resistant Containers'],
+    [498,36675,'MIN','GSM',460,364,5221,48655,'Lunar Gold Ore',9,47220,null,'EX: Soothing Censers'],
+    [499,36671,'MIN','BSM',461,365,5220,48635,'Lunar Meteorite',9,46972,null,'EX+: Automaton Digging'],
+    [500,36677,'MIN','LTW',462,366,5226,48653,'Lunar Bronze Alumen',9,47344,null,'EX+: Lunar Leather'],
+    [501,36679,'MIN','WVR',463,367,5232,48725,'Lunar Saltpeter',9,47468,null,'EX+: High-quality Floor Tiling'],
+    [502,36678,'BTN','LTW',464,368,5220,48675,'Goldeye Scales',9,47345,null,'EX: Lunar Tanning Agents'],
+    [503,36680,'BTN','WVR',465,369,5222,48706,'Moonglory Sporocarp',9,47469,null,'EX: Special Spongoi Processing'],
+    [504,36683,'BTN','CUL',466,370,5220,48684,'Moonblue Mushroom',9,47716,null,'EX: Freshness Preservation'],
+    [505,36670,'BTN','CRP',467,371,5227,48691,'Red Mycophlox Rhizome',9,46859,1004616,'EX+: Lunar Tools'],
+    [506,36674,'BTN','ARM',468,372,5222,48697,'Blue Mycophlox Mucilage',9,47097,null,'EX+: High Burn Furnace'],
+    [507,36681,'BTN','ALC',469,373,5220,48683,'Weddingbloom',9,47592,null,'EX+: Mushroom-borne Comfort'],
+    [508,36672,'FSH','BSM',454,374,5209,45917,'Heavy Ataxite',7,46973,1004502,'EX: Processed Aquatic Metals'],
+    [509,36682,'FSH','ALC',455,375,5208,45922,'Hopping Lungfish',1,47593,1004501,'EX: Refined Moon Gel'],
+    [510,36676,'FSH','GSM',456,376,5211,45928,'Raw Moonbright Tourmaline',7,47221,null,'EX+: Crystallic Gems'],
+    [511,36684,'FSH','CUL',457,377,5210,45934,'Hollow Eel',1,47717,null,'EX+: Eel Rations']
+  ];
+  function dualModel(m,c) {
+    const row=dualRows.find(r=>r[0]===m?.id);
+    if(!row||!c)return null;
+    const [id,recipe,gatherJob,craftJob,supplyGroup,recipeGroup,place,item,name,count,output,revision,missionName]=row;
+    const o=m.objectives?.[0],co=c.objectives?.[0];
+    if(m.name!==missionName||m.planet!=='sinus-ardorum'||m.job!==gatherJob||m.craftJob!==craftJob||
+       m.placeNameId!==place||m.timeLimitSec!==1200||m.previousMission!==null||m.silver!==1800||m.gold!==2700||
+       m.raw?.WKSMissionSupplyItem!==String(supplyGroup)||m.raw?.WKSMissionRecipe!==String(recipeGroup)||
+       m.objectives?.length!==1||o?.todo!==503+id-496||o?.items?.length!==0||o?.raw?.BronzeScore!==900||
+       o?.raw?.MissionType!==1||c.id!==id||c.name!==missionName||c.planet!==m.planet||jobs[c.job]!==craftJob||
+       c.timeLimitSec!==m.timeLimitSec||c.previousMission!==null||c.silver!==m.silver||c.gold!==m.gold||
+       c.recipes?.length!==1||c.recipes[0]!==recipe||c.objectives?.length!==1||co?.todo!==o.todo||
+       co?.text!==o.text||co?.items?.length!==0||co?.bronzeScore!==900||co?.kind!=='score')return null;
+    let supplies;try{supplies=normalizedSupply(c);}catch{return null;}
+    const baitInfo={508:313,509:312,510:317,511:311}[id];
+    if(supplies.length!==(baitInfo?2:1)||!supplies.some(s=>s.info===455&&s.count===20)||
+       (baitInfo&&!supplies.some(s=>s.info===baitInfo&&s.count===999)))return null;
+    return {id,recipe,gatherJob,craftJob,supplyGroup,recipeGroup,output,outputQuantity:1,
+      ingredients:[{item,name,count,supplied:false},{item:48233,name:'Cosmic Container',count:1,supplied:true}],
+      supplies,thresholds:{bronze:900,silver:1800,gold:2700},seconds:1200,
+      points:revision?{nq:300,hq:900,revision}:null};
+  }
+  function dualPlan(model,fields) {
+    if(!model||!Array.isArray(model.ingredients)||!model.ingredients.length)throw Error('Dual recipe unavailable.');
+    const stock=fields.stock;
+    if(!stock||Object.keys(stock).length!==model.ingredients.length)throw Error('Enter every ingredient balance.');
+    const score=integer(fields.score,0,999999999,'Current score'),
+      remaining=integer(fields.seconds,0,model.seconds,'Seconds remaining'),
+      desired=integer(fields.desired,1,99999,'Desired crafts');
+    if(!own(model.thresholds,fields.medal))throw Error('Choose a medal.');
+    const goal=model.thresholds[fields.medal],gap=Math.max(0,goal-score);
+    const seen=new Set(),rows=model.ingredients.map(i=>{
+      if(!Number.isSafeInteger(i.item)||i.item<1||seen.has(i.item)||!own(stock,i.item)||
+         !Number.isSafeInteger(i.count)||i.count<1||i.count>99999)throw Error('Invalid recipe or ingredient balance.');
+      seen.add(i.item);
+      const held=integer(stock[i.item],0,999999999,'Current '+i.name);
+      return {...i,held,capacity:Math.floor(held/i.count),additional:Math.max(0,desired*i.count-held)};
+    });
+    const maxCrafts=Math.min(...rows.map(i=>i.capacity)),limiting=rows.filter(i=>i.capacity===maxCrafts).map(i=>i.item);
+    const scoreForQuality=model.points&&model.outputQuantity===1?Object.fromEntries(['nq','hq'].map(q=>{
+      const p=model.points[q],crafts=Math.ceil(gap/p);
+      return [q,{points:p,crafts,withinStock:crafts<=maxCrafts,additional:rows.map(i=>({item:i.item,count:Math.max(0,crafts*i.count-i.held)}))}];
+    })):null;
+    return {goal,gap,remaining,expired:remaining===0,maxCrafts,limiting,desired,
+      ingredients:rows,withinStock:desired<=maxCrafts,
+      outputItems:maxCrafts*model.outputQuantity,scoreForQuality};
+  }
+
+  root.CosmicCore={dualSource,normalizedSupply,dualModel,dualPlan,planets,ranks,jobs,call,catalog,inventory,integer,request,setTarget,evaluate,guideSettings,guideState,guideOptions,guideAdvance};
   if (typeof module!=='undefined' && module.exports) module.exports=root.CosmicCore;
 })(globalThis);

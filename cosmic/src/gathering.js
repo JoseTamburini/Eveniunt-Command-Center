@@ -7351,6 +7351,36 @@ function mount(document,g,craft,fisher){
       text(details,'p','Source location: '+g.enrichment.places[m.placeNameId]+' · PlaceName ID '+m.placeNameId+' (coordinates not verified).');
 
 
+      if(m.craftJob){
+        const C=root.CosmicCore, linked=craft.find(c=>c.id===m.id),model=C?.dualModel(m,linked);
+        if(model){
+          const box=text(details,'div','');box.id='dual-mission-plan';
+          text(box,'h4','Gather and craft · resource planner');
+          text(box,'p','Gather '+model.ingredients.filter(i=>!i.supplied).map(i=>i.count+' × '+i.name+' (#'+i.item+')').join(' · ')+' per craft as '+model.gatherJob+'. Switch to '+model.craftJob+' for recipe #'+model.recipe+'. Each completed craft produces '+model.outputQuantity+' item (output #'+model.output+').');
+          text(box,'p','Initial mission supplies: '+model.supplies.map(i=>i.count+' × '+i.name+' (#'+i.item+')').join(' · ')+'. Check your actual remaining quantities; the supply allotment is not your live inventory.');
+          const go=text(box,'button','Open crafting recipe #'+model.recipe);go.type='button';go.id='dual-open-crafting';
+          const nav=text(box,'p','');nav.setAttribute('role','status');
+          go.onclick=()=>{nav.textContent=root.cosmicOpenCraft?.(m.id,model.recipe,model.output)?'':'Solver unavailable or busy. Finish or cancel the current solve, then try again.';};
+          const inputs=new Map(),field=(label,min,max,value='')=>{
+            const l=text(box,'label',label),e=document.createElement('input');
+            e.type='number';e.min=min;e.max=max;e.step=1;e.value=value;l.append(e);return e;
+          };
+          text(box,'p','Enter current balances after any failed or completed crafts. Use the displayed mission score including all prior awards. Count materials still held, not total previously gathered.');
+          for(const i of model.ingredients)inputs.set(i.item,field('Dual: remaining '+i.name,0,999999999));
+          const desired=field('Dual: desired additional crafts',1,99999,'3'),score=field('Dual: current displayed score',0,999999999,'0'),seconds=field('Dual: seconds remaining',0,model.seconds);
+          const label=text(box,'label','Dual: target medal'),medal=document.createElement('select');label.append(medal);
+          for(const key of ['bronze','silver','gold'])add(medal,key,key[0].toUpperCase()+key.slice(1));medal.value='gold';
+          const out=text(box,'p','');out.id='dual-plan-output';out.setAttribute('role','status');
+          const calc=()=>{try{
+            const v=C.dualPlan(model,{stock:Object.fromEntries([...inputs].map(([id,e])=>[id,e.value])),desired:desired.value,score:score.value,seconds:seconds.value,medal:medal.value});
+            const limiting=v.ingredients.filter(i=>v.limiting.includes(i.item)).map(i=>i.name).join(' and ');
+            const missing=v.ingredients.filter(i=>i.additional>0).map(i=>i.additional+' × '+i.name+(i.supplied?' (supplied ingredient; gathering alone cannot replace it)':'')).join(' · ');
+            out.textContent=(v.expired?'No time remaining. ':'')+'Material capacity: '+v.maxCrafts+' additional crafts ('+v.outputItems+' output items). Limiting: '+limiting+'. '+(v.withinStock?'Entered materials cover the desired crafts.':'Still needed: '+missing+'.')+' Score gap: '+v.gap+'. '+(v.scoreForQuality?['nq','hq'].map(q=>{const a=v.scoreForQuality[q];const need=a.additional.filter(i=>i.count>0).map(i=>i.count+' × '+v.ingredients.find(x=>x.item===i.item).name).join(' · ');return q.toUpperCase()+': '+a.crafts+' additional crafts at '+a.points+' reported points per craft; '+(a.withinStock?'within entered material capacity':'needs '+need);}).join('. ')+'.':'No verified NQ/HQ score conversion for this mission.')+' Resource arithmetic only; check live time and crafting outcomes.';
+          }catch{out.textContent='Enter valid whole-number balances, score, desired crafts and remaining seconds.';}};
+          for(const e of [...inputs.values(),desired,score,seconds,medal])e.addEventListener('input',calc);calc();
+          text(box,'small','Exact mission-to-recipe and supply joins: pinned game data, '+C.dualSource.commit+'. '+(model.points?'Community mission-specific score table, wiki revision '+model.points.revision+'. ':'Medal conversion withheld. ')+'Recipe ingredients identify targets; land node membership, timing and actual outcomes are not independently validated.');
+        }else text(details,'p','Exact dual-job resource model unavailable; use the live mission and recipe requirements.');
+      }
       const deliveryRoute=landDeliveryModel(m);
       if(deliveryRoute){
         const box=text(details,'div','');box.id='land-delivery-strategy';
@@ -7618,6 +7648,16 @@ function mount(document,g,craft,fisher){
       if(found.some(m=>String(m.id)===prior))select.value=prior;
       status.textContent=found.length+' matching gathering missions';select.disabled=!found.length;show();
     }
+    root.cosmicOpenGather=id=>{
+      const m=byId.get(id);if(!m?.craftJob)return false;
+      // Avoid replacing an unchanged mission's manual calculator state.
+      if(Number(select.value)!==id){
+        $('gather-planet').value=m.planet;$('gather-job').value=m.job;$('gather-query').value='mission #'+id;
+        refresh();select.value=String(id);show();
+      }
+      if(Number(select.value)!==id)return false;
+      select.focus();return true;
+    };
     for(const id of ['gather-planet','gather-job','gather-query'])$(id).addEventListener('input',refresh);
     $('gather-clear-filters').addEventListener('click',()=>{
       for(const id of ['gather-planet','gather-job','gather-query'])$(id).value='';
