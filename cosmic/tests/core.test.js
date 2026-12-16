@@ -657,6 +657,19 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
     const reopened=P.store(storage,index);reopened.switch(first);
     eq(reopened.active().stats,stats);eq(reopened.active().relic,relic);
   });
+  check('Central stats batch and selected character copy are atomic and preserve unrelated records',()=>{
+    let raw=null;const db=P.store({getItem:()=>raw,setItem:(k,v)=>{raw=v;}},index);
+    db.create('Source');const source=db.active().id,c={level:100,craftsmanship:5000,control:4800,cp:600,manipulation:true,heartAndSoul:false,quickInnovation:false,cosmicTool:false};
+    const g={level:100,gathering:5000,perception:4800,gp:900};
+    db.saveStatsBatch(P.craftJobs,c);db.saveStatsBatch(P.gatherJobs,g);eq(Object.keys(db.active().stats).length,11);
+    const before=db.export();rejects(()=>db.saveStatsBatch(['CRP','MIN'],c));eq(db.export(),before);
+    rejects(()=>db.saveStatsBatch(['CRP','CRP'],c));eq(db.export(),before);
+    db.create('Target');db.record(496,'gold');db.saveRelic('CRP',{stage:1,data:Array(7).fill(null)});
+    db.saveStats('BSM',{...c,cp:700});db.copyStats(source,['CRP','FSH']);
+    eq(db.active().stats,{BSM:{...c,cp:700},CRP:c,FSH:g});eq(db.active().missions,{'496':{medal:'gold'}});eq(db.active().relic.CRP.stage,1);
+    const after=db.export();rejects(()=>db.copyStats(source,['MIN','XYZ']));eq(db.export(),after);rejects(()=>db.copyStats(db.active().id,['BSM']));eq(db.export(),after);
+    db.saveStats('CRP',{...c,cp:650});db.switch(source);eq(db.active().stats.CRP,c);
+  });
   check('Cosmic save refuses corrupted storage and failed writes',()=>{
     let raw='broken';const storage={getItem:()=>raw,setItem:(k,v)=>{raw=v;}};
     const db=P.store(storage,index);eq(db.blocked(),true);rejects(()=>db.create('No'));eq(raw,'broken');db.import(JSON.stringify(P.empty()));eq(db.blocked(),false);

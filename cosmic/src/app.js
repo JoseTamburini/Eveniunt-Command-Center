@@ -48,6 +48,7 @@
   function loadStats(force=false){
     const job=selected?C.jobs[selected.job]:null,p=profiles?.active();
     $('profile-craft-save').disabled=!p||!job||pending||!ready;
+    $('craft-stat-source').textContent=p&&job?(p.stats[job]?'Saved effective stats for '+job+' available. Workbook edits override this attempt.':'No saved effective stats for '+job+'. Verify every workbook value before solving.'):'Guest or no recipe: verify all manual stats before solving.';
     if(!p||!job||(!force&&loadedJob===job))return;
     loadedJob=job;const s=p.stats[job];
     for(const k of statKeys)$(k).value=s?String(s[k]):$(k).defaultValue;
@@ -56,7 +57,7 @@
   $('profile-craft-save').onclick=()=>{if(!selected||pending)return;const s={};try{
     for(const k of statKeys){if(!/^[0-9]+$/.test($(k).value))throw Error('Enter whole crafter stats.');s[k]=Number($(k).value);}
     for(const k of flagKeys)s[k]=$(k).checked;
-    profiles.saveCraft(C.jobs[selected.job],s);
+    profiles.saveCraft(C.jobs[selected.job],s).then(ok=>{if(ok)loadStats();});
   }catch(e){$('profile-status').textContent='Not saved: '+e.message;}};
   document.addEventListener('cosmic-profile-change',()=>{
     ++seq;clear();loadedJob=null;$('initialQuality').value='0';$('target').value='auto';$('adversarial').checked=false;

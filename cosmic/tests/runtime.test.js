@@ -2115,3 +2115,31 @@ test('V2 full-catalog search rendering and actual touch scrolling at 360px', {ti
   assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
  }finally{await ctx.close();}
 });
+
+test('V2 centralized effective stats, bulk editing, and selected-character copy', {timeout:120000},async()=>{
+ const {ctx,page,errors,external}=await open(360);
+ try{
+  page.on('dialog',d=>d.accept());
+  await page.click('#settings-open');await page.fill('#profile-name','Stats source');await page.click('#profile-create');await page.waitForFunction(()=>cosmicProfiles.active()?.id==='c1');
+  await page.locator('#central-stats summary').click();
+  for(const [k,v] of Object.entries({level:100,craftsmanship:5100,control:4900,cp:620}))await page.fill('#central-'+k,String(v));
+  await page.check('#central-manipulation');await page.check('#central-targets input[value="BSM"]');await page.click('#central-save');
+  await page.waitForFunction(()=>cosmicProfiles.active()?.stats.BSM?.cp===620);
+  await page.selectOption('#central-job','FSH');
+  for(const [k,v] of Object.entries({level:100,gathering:5200,perception:5100,gp:930}))await page.fill('#central-'+k,String(v));
+  await page.click('#central-save');await page.waitForFunction(()=>cosmicProfiles.active()?.stats.FSH?.gp===930);
+  await page.fill('#profile-name','Stats target');await page.click('#profile-create');await page.waitForFunction(()=>cosmicProfiles.active()?.id==='c2');
+  await page.locator('#central-copy-section summary').click();await page.selectOption('#central-source','c1');
+  await page.check('#central-copy-jobs input[value="CRP"]');await page.check('#central-copy-jobs input[value="FSH"]');await page.click('#central-copy');
+  await page.waitForFunction(()=>cosmicProfiles.active()?.stats.FSH?.gp===930);
+  assert.deepEqual(await page.evaluate(()=>Object.keys(cosmicProfiles.active().stats).sort()),['CRP','FSH']);
+  await page.click('#settings-close');await page.fill('#query','mission #1');
+  assert.equal(await page.inputValue('#cp'),'620');
+  await page.fill('#query','');await page.fill('#gather-query','mission #361');
+  assert.match(await page.locator('#gather-saved-stats').textContent(),/^$/);
+  await page.click('#settings-open');await page.selectOption('#central-job','CRP');await page.fill('#central-cp','660');await page.click('#central-save');
+  await page.waitForFunction(()=>cosmicProfiles.active()?.stats.CRP?.cp===660);await page.click('#settings-close');
+  await page.fill('#query','mission #1');assert.equal(await page.inputValue('#cp'),'660');
+  assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+ }finally{await ctx.close();}
+});

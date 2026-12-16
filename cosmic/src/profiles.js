@@ -95,6 +95,16 @@ function store(storage,index){
  clearRelic(job){edit(s=>{if(![...craftJobs,...gatherJobs].includes(job))fail('Unknown job.');delete profile(s).relic[job];});},
  fresh,
  saveStats(job,st){edit(s=>{if(!statsOK(job,st))fail('Enter valid whole job stats.');profile(s).stats[job]=clone(st);});},
+ saveStatsBatch(jobs,st){edit(s=>{
+  if(!Array.isArray(jobs)||!jobs.length||new Set(jobs).size!==jobs.length||!jobs.every(j=>statsOK(j,st)))fail('Select compatible jobs and enter valid whole stats.');
+  const target=profile(s);for(const j of jobs)target.stats[j]=clone(st);
+ });},
+ copyStats(sourceId,jobs){edit(s=>{
+  const target=profile(s),source=s.characters.find(p=>p.id===sourceId);
+  if(!source||source.id===target.id)fail('Choose a different source character.');
+  if(!Array.isArray(jobs)||!jobs.length||new Set(jobs).size!==jobs.length||!jobs.every(j=>own(source.stats,j)&&statsOK(j,source.stats[j])))fail('Every selected job must have valid saved stats on the source character.');
+  for(const j of jobs)target.stats[j]=clone(source.stats[j]);
+ });},
  record(id,medal){edit(s=>{if(!index.has(id))fail('Unknown mission.');const p=profile(s);if(medal==='unrecorded')delete p.missions[id];else p.missions[id]={medal};});},
  observe(id,job,status,observedAt){edit(s=>{if(!index.get(id)?.jobs.includes(job))fail('Unknown mission/job identity.');const p=profile(s),key=job+':'+id;if(status==='unknown')delete p.availability[key];else p.availability[key]={status,observedAt};});},
  export(){fresh();if(blocked)fail('Local save unreadable; cannot export as a valid backup.');const pretty=JSON.stringify(state,null,2);return pretty.length<=LIMIT?pretty:JSON.stringify(state);},
@@ -110,7 +120,45 @@ function mount(document,craft,gather){
  function drawCount(){const p=db.active();$('profile-count').textContent=p?Object.keys(p.missions).length+' / '+index.size+' exact mission IDs manually recorded complete.':'Guest mode: stats and mission results are not saved.';}
  const job=$('profile-gather-job');for(const j of gatherJobs)option(job,j,j);
  function gatherEditor(){const p=db.active(),s=p?.stats[job.value];for(const k of keys(job.value))$('profile-'+k).value=s?String(s[k]):'';$('profile-gather-save').disabled=!p;}
- function draw(){const s=db.read();picker.replaceChildren();option(picker,'','No character selected');for(const p of s.characters)option(picker,p.id,p.name);picker.value=s.active||'';picker.disabled=!s.characters.length;drawCount();gatherEditor();relicEditor();$('profile-rename').disabled=!s.active;}
+ const allJobs=[...craftJobs,...gatherJobs],centralJob=$('central-job'),copySource=$('central-source');
+ for(const j of allJobs)option(centralJob,j,j);
+ const centralLabels={level:'Level',craftsmanship:'Craftsmanship',control:'Control',cp:'Maximum CP',gathering:'Gathering',perception:'Perception',gp:'Maximum GP',manipulation:'Manipulation available',heartAndSoul:'Heart and Soul available',quickInnovation:'Quick Innovation available',cosmicTool:'Cosmic tool Good bonus active'};
+ function centralEditor(){
+  const j=centralJob.value,p=db.active(),saved=p?.stats[j],form=$('central-fields'),targets=$('central-targets');form.replaceChildren();targets.replaceChildren();
+  for(const k of keys(j)){const label=document.createElement('label'),input=document.createElement('input');input.id='central-'+k;label.textContent=centralLabels[k];label.append(input);form.append(label);
+   if(own(fields,k)){input.type='number';input.min=fields[k][0];input.max=fields[k][1];input.step='1';input.value=saved?.[k]??'';}
+   else{input.type='checkbox';input.checked=saved?.[k]??false;}
+   input.disabled=!p;
+  }
+  for(const target of (craftJobs.includes(j)?craftJobs:gatherJobs)){const label=document.createElement('label'),input=document.createElement('input');input.type='checkbox';input.value=target;input.checked=target===j;input.disabled=!p;label.append(input,' '+target);targets.append(label);}
+  $('central-save').disabled=!p;$('central-note').textContent=p?(saved?'Saved effective stats for '+j+'.':'No saved stats for '+j+'. Enter all values; blank is not zero.'):'Create or select a character first.';
+ }
+ function copyEditor(){
+  const p=db.active(),source=db.read().characters.find(x=>x.id===copySource.value),box=$('central-copy-jobs');box.replaceChildren();
+  for(const j of allJobs){const label=document.createElement('label'),input=document.createElement('input');input.type='checkbox';input.value=j;input.disabled=!source||!own(source.stats,j);label.append(input,' '+j+(input.disabled?' (not saved)':''));box.append(label);}
+  $('central-copy').disabled=!p||!source||!Object.keys(source.stats).length;
+ }
+ function centralDraw(){
+  const p=db.active(),previous=copySource.value;copySource.replaceChildren();option(copySource,'','Choose source character');
+  for(const other of db.read().characters)if(other.id!==p?.id)option(copySource,other.id,other.name);
+  if([...copySource.options].some(o=>o.value===previous))copySource.value=previous;
+  centralEditor();copyEditor();
+ }
+ centralJob.onchange=centralEditor;copySource.onchange=copyEditor;
+ function selectedJobs(id){return [...$(id).querySelectorAll('input:checked')].map(el=>el.value);}
+ $('central-save').onclick=async()=>{try{
+  const j=centralJob.value,st={},jobs=selectedJobs('central-targets');
+  for(const k of keys(j)){const el=$('central-'+k);if(own(fields,k)){if(!/^[0-9]+$/.test(el.value))fail('Enter all numeric stats as whole numbers.');st[k]=Number(el.value);}else st[k]=el.checked;}
+  if(!jobs.length)fail('Choose at least one target job.');
+  if(jobs.some(x=>x!==j)&&!root.confirm('Replace effective stats and action flags for '+jobs.join(', ')+' on this character? Verify these values apply to every selected job.'))return;
+  await attempt(()=>db.saveStatsBatch(jobs,st),'Saved effective stats for '+jobs.join(', ')+'. Previous calculations and live attempts reset.',true);
+ }catch(e){say('Not saved: '+e.message);}};
+ $('central-copy').onclick=async()=>{try{
+  const source=copySource.value,jobs=selectedJobs('central-copy-jobs');if(!source||!jobs.length)fail('Choose a source character and at least one saved job.');
+  if(!root.confirm('Replace effective stats and action flags for '+jobs.join(', ')+' on the active character? Mission and relic records will not be copied.'))return;
+  await attempt(()=>db.copyStats(source,jobs),'Copied selected job stats. Previous calculations and live attempts reset.',true);
+ }catch(e){say('Not saved: '+e.message);}};
+ function draw(){const s=db.read();picker.replaceChildren();option(picker,'','No character selected');for(const p of s.characters)option(picker,p.id,p.name);picker.value=s.active||'';picker.disabled=!s.characters.length;drawCount();gatherEditor();relicEditor();centralDraw();$('profile-rename').disabled=!s.active;}
  let busy=false;
  const lockWarning=$('profile-lock-warning');
  function warnUnlocked(){lockWarning.textContent='Write locking is unavailable in this browser or file location. Avoid simultaneous editing in other pages and keep a backup; the stale-value check cannot guarantee atomic writes.';}
@@ -159,9 +207,9 @@ function mount(document,craft,gather){
  $('relic-clear').onclick=async()=>{const j=relicJob.value;if(root.confirm('Clear the saved relic observation for '+j+' on this character?')&&await attempt(()=>db.clearRelic(j),'Relic observation cleared.'))relicEditor();};
  picker.onchange=async()=>{const id=picker.value;if(!id){picker.value=db.read().active||'';return;}if(!await attempt(()=>db.switch(id),'Character switched. Unsaved inputs and live attempts reset.',true))picker.value=db.read().active||'';};
  $('profile-create').onclick=async()=>{const n=name.value.trim();if(await attempt(()=>db.create(n),'Character created.',true))name.value='';};
- $('profile-rename').onclick=async()=>{const n=name.value.trim();if(await attempt(()=>db.rename(n),'Character label changed.')){const active=db.active();picker.selectedOptions[0].textContent=active.name;name.value='';}};
+ $('profile-rename').onclick=async()=>{const n=name.value.trim();if(await attempt(()=>db.rename(n),'Character label changed.')){const active=db.active();picker.selectedOptions[0].textContent=active.name;centralDraw();name.value='';}};
  job.onchange=gatherEditor;
- $('profile-gather-save').onclick=async()=>{const j=job.value;try{const s={};for(const k of keys(j)){const v=$('profile-'+k).value;if(!/^[0-9]+$/.test(v))fail('Enter all gathering stats as whole numbers.');s[k]=Number(v);}if(await attempt(()=>db.saveStats(j,s),'Gathering stats saved for '+j+'.'))document.dispatchEvent(new Event('cosmic-gather-stats'));}catch(e){say('Not saved: '+e.message);}};
+ $('profile-gather-save').onclick=async()=>{const j=job.value;try{const s={};for(const k of keys(j)){const v=$('profile-'+k).value;if(!/^[0-9]+$/.test(v))fail('Enter all gathering stats as whole numbers.');s[k]=Number(v);}if(await attempt(()=>db.saveStats(j,s),'Gathering stats saved for '+j+'. Previous calculations and live attempts reset.',true))document.dispatchEvent(new Event('cosmic-gather-stats'));}catch(e){say('Not saved: '+e.message);}};
  $('profile-export').onclick=()=>{if(busy){say('A save is in progress. Export after it finishes.');return;}try{$('profile-transfer').value=db.export();say('Backup prepared. Copy this JSON to a safe file; it contains character labels and progress.');}catch(e){$('profile-transfer').value='';say(e.message);}};
  $('profile-download').onclick=()=>{if(busy){say('A save is in progress. Export after it finishes.');return;}try{const value=db.export(),url=URL.createObjectURL(new Blob([value],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='eveniunt-cosmic-backup.json';document.body.append(a);a.click();a.remove();root.setTimeout(()=>URL.revokeObjectURL(url),1000);say('Backup download requested. Check your downloads.');}catch(e){say('Backup refused: '+e.message);}};
  let fileSequence=0;
@@ -194,7 +242,7 @@ function mount(document,craft,gather){
   panels.add({box,refresh});refresh();
  }
  draw();if(db.blocked())say('Local Cosmic storage could not be read. Existing data was not overwritten. Import a valid backup explicitly or reload.');
- return {active:db.active,completion,async saveCraft(job,s){const ok=await attempt(()=>db.saveStats(job,s),'Crafter stats saved for '+job+'.');if(ok)document.dispatchEvent(new Event('cosmic-profile-record'));return ok;},gatherStats(job){return db.active()?.stats[job]||null;}};
+ return {active:db.active,completion,async saveCraft(job,s){const ok=await attempt(()=>db.saveStats(job,s),'Crafter stats saved for '+job+'.');if(ok){centralDraw();document.dispatchEvent(new Event('cosmic-profile-record'));}return ok;},gatherStats(job){return db.active()?.stats[job]||null;}};
 }
 root.CosmicProfiles={KEY,TAG,empty,catalog,validate,decode,store,statsOK,medals,craftJobs,gatherJobs,stages,tiers,relicProgress,tierBonus,mount};
 if(typeof module!=='undefined')module.exports=root.CosmicProfiles;
