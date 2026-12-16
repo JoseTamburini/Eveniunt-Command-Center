@@ -16,6 +16,7 @@ function audit(G,C,gd,fd,db){
     if(!isFish&&dual?.points)models.push('dualModel.points');
     const aids=['chainI63Model','collectI64Model','mixedLandModel','fusingwayModel'].filter(k=>G[k](m,fd));
     if(dual)aids.push('dualModel');
+    if(G.chainSequenceSupported(m))aids.push('chainSequencePlan');
     const counted=qty||models.length>0;
     const issues=[];
     if(!counted){
@@ -25,6 +26,7 @@ function audit(G,C,gd,fd,db){
       if(dual&&!dual.points)issues.push('NQ/HQ score conversion; record isolated exact-recipe synthesis outcomes');
       if(!aids.length)issues.push('mission-specific actionable model missing');
     }
+    if(G.chainSequenceSupported(m))issues.push('conditional open-node sequence from isolated matching observations; exact conversion, action/timing feasibility and empirical Gold still unverified');
     if([401,446].includes(m.id))issues.push('timer conflict: pinned 180 seconds, community patch history 600; confirm current timer and reported score table in game');
     if(m.id===397)issues.push('exact collectability table withheld; do not transfer another mission table');
     if(m.id===464)issues.push('Gold time threshold conflict: wiki main table 26:50 remaining versus history 25:50; confirm live target; three Prismatic Fish and Cosmolarva corroborated');

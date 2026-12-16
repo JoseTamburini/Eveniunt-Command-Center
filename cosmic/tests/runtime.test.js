@@ -1434,6 +1434,15 @@ test('I63 isolated chain and boon observations, conflict and mission reset at 36
       assert.match(out,letter==='A'?/individual contributions unidentified.*remaining gap 100/:/Conflicting score observations; projections withheld/);
       if(letter==='B')assert.doesNotMatch(out,/remaining gap 100/);
     }
+    await page.getByLabel('Use observation B',{exact:true}).uncheck();
+    await fill('Sequence current node integrity','1');
+    const confirm=page.getByLabel('Confirm matching item, node conditions and no score modifiers',{exact:true});
+    await confirm.check();
+    assert.match(await page.getByText('Conditional open-node sequence:',{exact:false}).textContent(),/A .*gap 100.*integrity limit/);
+    await fill('Sequence current node integrity','2');
+    assert.equal(await confirm.isChecked(),false);
+    await page.getByLabel('Use observation B',{exact:true}).check();
+    assert.match(await page.getByText('Conditional open-node sequence:',{exact:false}).textContent(),/no supported steps.*conflict/);
     await page.getByLabel('Observation target medal',{exact:true}).selectOption('silver');
     assert.match(await page.getByText('Gap to silver:',{exact:false}).textContent(),/Gap to silver: 0/);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=360));

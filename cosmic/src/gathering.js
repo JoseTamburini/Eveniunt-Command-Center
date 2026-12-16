@@ -768,19 +768,49 @@ function chainEventObservation(m,v){
   return {delta,event,key,reported,conflict:reported!==null&&reported!==delta,break:!v.success,identity:JSON.stringify([before,after,active,next,...keys.slice(4).map(k=>v[k])])};
 }
 function chainObservationComparison(m,observations,live){
-  if(!Array.isArray(observations)||observations.length<1||observations.length>2)throw Error('Enter one or two observations');
+  if(!Array.isArray(observations)||observations.length<1||observations.length>8)throw Error('Enter one to eight observations');
   if(!live||!['bronze','silver','gold'].includes(live.medal))throw Error('Select medal');
   const events=observations.map(v=>chainEventObservation(m,v));
   const score=observedWhole(live.score),seconds=observedWhole(live.seconds,m.timeLimitSec),active=observedWhole(live.active,99);
   const target=live.medal==='bronze'?m.objectives[0].raw.BronzeScore:m[live.medal];
   if(!integer(target)||!target)throw Error('No medal threshold');
-  const duplicate=events.length===2&&events[0].identity===events[1].identity;
-  const conflict=events.some(e=>e.conflict)||(events.length===2&&events[0].key!==null&&events[0].key===events[1].key&&events[0].delta!==events[1].delta);
+  const duplicate=new Set(events.map(e=>e.identity)).size!==events.length;
+  const conflict=events.some((e,i)=>e.conflict||events.slice(0,i).some(p=>e.key!==null&&e.key===p.key&&e.delta!==p.delta));
   const gap=Math.max(0,target-score);
   const next=events.map((e,i)=>!conflict&&!duplicate&&seconds>0&&gap>0&&e.key!==null&&
     (objectiveKind(m.objectives[0],m.job)==='boons'||observedWhole(observations[i].active,99)===active)?
     {points:e.delta,remaining:Math.max(0,gap-e.delta)}:null);
   return {target,gap,events,duplicate,conflict,next};
+}
+// I72: bounded open-node sequence from isolated observations of the exact mission.
+function chainSequenceSupported(m){
+  return [385,1267,1271,1275,1276,1295,1299,1303,1304,1597,1601,1605,1606,1615,1625,1629,1633,1634,1643].includes(m?.id)&&!!chainI63Model(m);
+}
+function chainSequencePlan(m,observations,live,integrity,confirmed){
+  if(!chainSequenceSupported(m))throw Error('No matching mission sequence model');
+  const result=chainObservationComparison(m,observations,live);
+  integrity=observedWhole(integrity,99);
+  if(typeof confirmed!=='boolean')throw Error('Confirm matching live conditions');
+  const steps=[],boonsOnly=objectiveKind(m.objectives[0],m.job)==='boons';
+  let remaining=result.gap,active=observedWhole(live.active,99);
+  if(boonsOnly&&active!==0)throw Error('Boon-only objective has no scored chain');
+  let stop=result.conflict?'conflict':result.duplicate?'duplicate':!remaining?'target reached':!observedWhole(live.seconds,m.timeLimitSec)?'expired':!confirmed?'unconfirmed':!integrity?'no integrity':null;
+  if(!stop){
+    const limit=Math.min(integrity,8);
+    for(let n=0;n<limit&&remaining;n++){
+      const candidates=result.events.map((e,i)=>({e,i})).filter(({e,i})=>e.key!==null&&(boonsOnly||Number(observations[i].active)===active));
+      // Select largest observed delta, not most likely outcome or optimal action.
+      candidates.sort((a,b)=>b.e.delta-a.e.delta||a.i-b.i);
+      if(!candidates.length){stop='missing transition';break;}
+      const {e,i}=candidates[0];
+      if(!Number.isSafeInteger(e.delta)||e.delta<0)throw Error('Invalid score delta');
+      remaining=Math.max(0,remaining-e.delta);
+      steps.push({observation:i,event:e.event,points:e.delta,remaining,active:boonsOnly?0:active+1});
+      if(!boonsOnly)active++;
+    }
+    stop=stop||(!remaining?'target reached':integrity>8?'scenario cap':'integrity limit');
+  }
+  return {gap:result.gap,remaining,steps,stop};
 }
 // I59: individually documented tables; exact source mission signatures.
 const collectI59Rows={"894":{"identity":["phaenna","MIN","Fine-grade Processing Materials",3,5305,600,null,120,140,"0",[[0,598,109,"Gather collectables and achieve the target score within the time limit.\nCollectability will be scored.",1,100,0,0,0,0,53,[]]]],"item":"Soda Vitrilith","wikiRevision":1056524,"tiers":[[150,299,1,1],[300,899,10,10],[900,1000,30,40]]},"899":{"identity":["phaenna","MIN","Copper Vitrilith Selection",4,5303,600,null,600,700,"0",[[0,603,109,"Gather collectables and achieve the target score within the time limit.\nCollectability will be scored.",1,500,0,0,41307,2,54,[]]]],"item":"Copper Vitrilith","wikiRevision":1025126,"tiers":[[350,699,10,10],[700,899,30,30],[900,1000,70,100]]},"936":{"identity":["phaenna","BTN","Fine-grade Processing Materials",3,5319,600,null,120,140,"0",[[0,640,109,"Gather collectables and achieve the target score within the time limit.\nCollectability will be scored.",1,100,0,0,0,0,64,[]]]],"item":"Myrrhine Leaf","wikiRevision":1056545,"tiers":[[150,299,1,1],[300,899,10,10],[900,1000,30,40]]},"941":{"identity":["phaenna","BTN","Rare Flora Selection",4,5303,600,null,600,700,"0",[[0,645,109,"Gather collectables and achieve the target score within the time limit.\nCollectability will be scored.",1,500,0,0,41307,2,65,[]]]],"item":"Display Acanecia","wikiRevision":1025170,"tiers":[[350,699,10,10],[700,899,30,30],[900,1000,70,100]]}};
@@ -7201,7 +7231,7 @@ function mount(document,g,craft,fisher){
       for(const name of ['bronze','silver','gold']){const o=text(medal,'option',name);o.value=name;}medal.value='gold';
       const score=num(box,'Observation current displayed score',Number.MAX_SAFE_INTEGER),seconds=num(box,'Observation seconds remaining',m.timeLimitSec),active=boonsOnly?null:num(box,'Observation current active chain',99);
       const records=[];
-      for(const label of ['A','B']){
+      for(const label of chainSequenceSupported(m)?['A','B','C','D','E','F','G','H']:['A','B']){
         const pane=text(box,'details','');text(pane,'summary','Observed gather '+label);
         const fields={before:num(pane,label+': score before',Number.MAX_SAFE_INTEGER),after:num(pane,label+': score after',Number.MAX_SAFE_INTEGER)};
         if(!boonsOnly){fields.active=num(pane,label+': chain before',99);fields.next=num(pane,label+': chain after',99);}
@@ -7209,12 +7239,19 @@ function mount(document,g,craft,fisher){
         records.push({label,fields,include:tick(pane,'Use observation '+label)});
       }
       const out=text(box,'p','Enter live totals and at least one observation.');out.setAttribute('role','status');
+      const supported=chainSequenceSupported(m),integrity=supported?num(box,'Sequence current node integrity',99):null,confirm=supported?tick(box,'Confirm matching item, node conditions and no score modifiers'):null;
+      const sequence=supported?text(box,'p','Enter remaining integrity for a conditional sequence.'):null;
+      if(sequence)sequence.setAttribute('role','status');
       const update=()=>{try{
         const selected=records.filter(r=>r.include.checked);
         const v=chainObservationComparison(m,selected.map(r=>({active:0,next:0,...Object.fromEntries(Object.entries(r.fields).map(([k,e])=>[k,e.type==='checkbox'?e.checked:e.value]))})),{score:score.value,seconds:seconds.value,active:active?.value??0,medal:medal.value});
         out.textContent='Gap to '+medal.value+': '+v.gap+'. '+v.events.map((e,i)=>'Observation '+selected[i].label+': '+e.delta+' points ('+e.event+'); '+(e.event==='combined'?'individual contributions unidentified. ':'')+(e.break?'Read current score; do not subtract prior points. ':'')+(e.key===null?'No comparable isolated success. ':v.next[i]?'If next gather repeats this exact event and conditions, remaining gap '+v.next[i].remaining+'. ':'No next-event scenario. ')).join(' ')+(v.conflict?'Conflicting score observations; projections withheld. ':'')+(v.duplicate?'Duplicate entries; projections withheld. ':'')+'No probability, complete score table or Gold guarantee.';
-      }catch(e){out.textContent=e.message;}};
-      for(const e of [score,seconds,active,medal,...records.flatMap(r=>[r.include,...Object.values(r.fields)])].filter(Boolean))e.addEventListener('input',update);
+        if(sequence){try{
+          const plan=chainSequencePlan(m,selected.map(r=>({active:0,next:0,...Object.fromEntries(Object.entries(r.fields).map(([k,e])=>[k,e.type==='checkbox'?e.checked:e.value]))})),{score:score.value,seconds:seconds.value,active:active?.value??0,medal:medal.value},integrity.value,confirm.checked);
+          sequence.textContent='Conditional open-node sequence: '+(plan.steps.length?plan.steps.map(s=>selected[s.observation].label+' ('+s.event+', +'+s.points+' points; gap '+s.remaining+')').join(' → '):'no supported steps')+'. Remaining gap '+plan.remaining+'; stop: '+plan.stop+'. Highest recorded delta at each matching transition only. Assumes all listed events recur; no time, chance, GP, duty, or Gold guarantee. Re-read live score after each gather.';
+        }catch(e){sequence.textContent=e.message;}}
+      }catch(e){out.textContent=e.message;if(sequence)sequence.textContent='Sequence unavailable until valid observations are entered.';}};
+      for(const e of [score,seconds,active,medal,integrity,confirm,...records.flatMap(r=>[r.include,...Object.values(r.fields)])].filter(Boolean))e.addEventListener('input',()=>{if(confirm&&e!==confirm)confirm.checked=false;update();});
     }
     function chainBoonCalculator(parent,m){
       const box=text(parent,'details','');text(box,'summary','Compare live chain / boon actions');
@@ -7884,6 +7921,6 @@ function mount(document,g,craft,fisher){
     select.addEventListener('change',show);document.addEventListener('cosmic-profile-change',()=>{displayedMission=null;show();});document.addEventListener('cosmic-gather-stats',refreshSavedStats);refresh();
   }catch(e){status.textContent='Gathering inventory unavailable: '+e.message;select.disabled=true;details.replaceChildren();}
 }
-const api={collectI64Model,collectI64Compare,collectI64ActionMatches,reductionDecisionModel,reductionObservation,reductionScenario,mixedLandModel,mixedObservedBatch,mixedLandDecision,validate,validateFisher,requiredSpots,scoreLadder,pace,itemPace,relations,filter,mount,objectiveKind,guidance,yieldPlans,observedScoreModel,observedScorePlan,marginalChainPlan,chainBoonDecision,chainI63Model,chainEventObservation,chainObservationComparison,collectAppraisalDecision,observedCollectModel,observedCollectPlan,observedReductionModel,observedReductionPlan,reductionBatchPlan,missionProgressModel,missionProgressPlan,fishScoreModel,fishQuantityPlan,fishRangePlan,fishVarietyPlan,fishLargestPlan,fishActionModel,fishActionComparison,identicalCastStatus,fishIntuitionModel,fishIntuitionPlan,fishMasterModel,fishMasterPlan,fishMasterStages,landMasterStages,landMasterObservedPlan,fishMasterBaitModel,missionBudget,fishTargetComparison,fishPriority,fishHookDecision,landQuantityDecision,fishSpeedModel,fishMissionDecision,fishObservedCatchPlan,fishLimitedVarietyPlan,fishSequenceModel,fishSequenceProgress,fusingwayModel,fusingwayProgress,landRouteModel,landRoutePlan,landDeliveryModel,landDeliveryProgress};
+const api={collectI64Model,collectI64Compare,collectI64ActionMatches,reductionDecisionModel,reductionObservation,reductionScenario,mixedLandModel,mixedObservedBatch,mixedLandDecision,validate,validateFisher,requiredSpots,scoreLadder,pace,itemPace,relations,filter,mount,objectiveKind,guidance,yieldPlans,observedScoreModel,observedScorePlan,marginalChainPlan,chainBoonDecision,chainI63Model,chainEventObservation,chainObservationComparison,chainSequenceSupported,chainSequencePlan,collectAppraisalDecision,observedCollectModel,observedCollectPlan,observedReductionModel,observedReductionPlan,reductionBatchPlan,missionProgressModel,missionProgressPlan,fishScoreModel,fishQuantityPlan,fishRangePlan,fishVarietyPlan,fishLargestPlan,fishActionModel,fishActionComparison,identicalCastStatus,fishIntuitionModel,fishIntuitionPlan,fishMasterModel,fishMasterPlan,fishMasterStages,landMasterStages,landMasterObservedPlan,fishMasterBaitModel,missionBudget,fishTargetComparison,fishPriority,fishHookDecision,landQuantityDecision,fishSpeedModel,fishMissionDecision,fishObservedCatchPlan,fishLimitedVarietyPlan,fishSequenceModel,fishSequenceProgress,fusingwayModel,fusingwayProgress,landRouteModel,landRoutePlan,landDeliveryModel,landDeliveryProgress};
 if(typeof module!=='undefined')module.exports=api;else root.CosmicGathering=api;
 })(globalThis);

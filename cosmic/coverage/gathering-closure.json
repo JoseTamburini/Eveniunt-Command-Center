@@ -585,11 +585,13 @@
       "models": [],
       "quantityCalculator": false,
       "conditionalAids": [
-        "chainI63Model"
+        "chainI63Model",
+        "chainSequencePlan"
       ],
       "counted": false,
       "issues": [
-        "mission-specific chain/boon point conversion; verify isolated score deltas by chain length and boon status"
+        "mission-specific chain/boon point conversion; verify isolated score deltas by chain length and boon status",
+        "conditional open-node sequence from isolated matching observations; exact conversion, action/timing feasibility and empirical Gold still unverified"
       ],
       "empiricalGold": "not established by this audit"
     },
@@ -6986,11 +6988,13 @@
       "models": [],
       "quantityCalculator": false,
       "conditionalAids": [
-        "chainI63Model"
+        "chainI63Model",
+        "chainSequencePlan"
       ],
       "counted": false,
       "issues": [
-        "mission-specific chain/boon point conversion; verify isolated score deltas by chain length and boon status"
+        "mission-specific chain/boon point conversion; verify isolated score deltas by chain length and boon status",
+        "conditional open-node sequence from isolated matching observations; exact conversion, action/timing feasibility and empirical Gold still unverified"
       ],
       "empiricalGold": "not established by this audit"
     },
@@ -7074,11 +7078,13 @@
       "models": [],
       "quantityCalculator": false,
       "conditionalAids": [
-        "chainI63Model"
+        "chainI63Model",
+        "chainSequencePlan"
       ],
       "counted": false,
       "issues": [
-        "mission-specific chain/boon point conversion; verify isolated score deltas by chain length and boon status"
+        "mission-specific chain/boon point conversion; verify isolated score deltas by chain length and boon status",
+        "conditional open-node sequence from isolated matching observations; exact conversion, action/timing feasibility and empirical Gold still unverified"
       ],
       "empiricalGold": "not established by this audit"
     },
@@ -7162,11 +7168,13 @@
       "models": [],
       "quantityCalculator": false,
       "conditionalAids": [
-        "chainI63Model"
+        "chainI63Model",
+        "chainSequencePlan"
       ],
       "counted": false,
       "issues": [
-        "mission-specific chain/boon point conversion; verify isolated score deltas by chain length and boon status"
+        "mission-specific chain/boon point conversion; verify isolated score deltas by chain length and boon status",
+        "conditional open-node sequence from isolated matching observations; exact conversion, action/timing feasibility and empirical Gold still unverified"
       ],
       "empiricalGold": "not established by this audit"
     },
@@ -7187,11 +7195,13 @@
       "models": [],
       "quantityCalculator": false,
       "conditionalAids": [
-        "chainI63Model"
+        "chainI63Model",
+        "chainSequencePlan"
       ],
       "counted": false,
       "issues": [
-        "mission-specific chain/boon point conversion; verify isolated score deltas by chain length and boon status"
+        "mission-specific chain/boon point conversion; verify isolated score deltas by chain length and boon status",
+        "conditional open-node sequence from isolated matching observations; exact conversion, action/timing feasibility and empirical Gold still unverified"
       ],
       "empiricalGold": "not established by this audit"
     },
@@ -7626,11 +7636,13 @@
       "models": [],
       "quantityCalculator": false,
       "conditionalAids": [
-        "chainI63Model"
+        "chainI63Model",
+        "chainSequencePlan"
       ],
       "counted": false,
       "issues": [
-        "mission-specific chain/boon point conversion; verify isolated score deltas by chain length and boon status"
+        "mission-specific chain/boon point conversion; verify isolated score deltas by chain length and boon status",
+        "conditional open-node sequence from isolated matching observations; exact conversion, action/timing feasibility and empirical Gold still unverified"
       ],
       "empiricalGold": "not established by this audit"
     },
@@ -7714,11 +7726,13 @@
       "models": [],
       "quantityCalculator": false,
       "conditionalAids": [
-        "chainI63Model"
+        "chainI63Model",
+        "chainSequencePlan"
       ],
       "counted": false,
       "issues": [
-        "mission-specific chain/boon point conversion; verify isolated score deltas by chain length and boon status"
+        "mission-specific chain/boon point conversion; verify isolated score deltas by chain length and boon status",
+        "conditional open-node sequence from isolated matching observations; exact conversion, action/timing feasibility and empirical Gold still unverified"
       ],
       "empiricalGold": "not established by this audit"
     },
@@ -7802,11 +7816,13 @@
       "models": [],
       "quantityCalculator": false,
       "conditionalAids": [
-        "chainI63Model"
+        "chainI63Model",
+        "chainSequencePlan"
       ],
       "counted": false,
       "issues": [
-        "mission-specific chain/boon point conversion; verify isolated score deltas by chain length and boon status"
+        "mission-specific chain/boon point conversion; verify isolated score deltas by chain length and boon status",
+        "conditional open-node sequence from isolated matching observations; exact conversion, action/timing feasibility and empirical Gold still unverified"
       ],
       "empiricalGold": "not established by this audit"
     },
@@ -7827,11 +7843,13 @@
       "models": [],
       "quantityCalculator": false,
       "conditionalAids": [
-        "chainI63Model"
+        "chainI63Model",
+        "chainSequencePlan"
       ],
       "counted": false,
       "issues": [
-        "mission-specific chain/boon point conversion; verify isolated score deltas by chain length and boon status"
+        "mission-specific chain/boon point conversion; verify isolated score deltas by chain length and boon status",
+        "conditional open-node sequence from isolated matching observations; exact conversion, action/timing feasibility and empirical Gold still unverified"
       ],
       "empiricalGold": "not established by this audit"
     },
@@ -9077,11 +9095,13 @@
       "models": [],
       "quantityCalculator": false,
       "conditionalAids": [
-        "chainI63Model"
+        "chainI63Model",
+        "chainSequencePlan"
       ],
       "counted": false,
       "issues": [
-        "mission-specific chain/boon point conversion; verify isolated score deltas by chain length and boon status"
+        "mission-specific chain/boon point conversion; verify isolated score deltas by chain length and boon status",
+        "conditional open-node sequence from isolated matching observations; exact conversion, action/timing feasibility and empirical Gold still unverified"
       ],
       "empiricalGold": "not established by this audit"
     },
@@ -9165,11 +9185,13 @@
       "models": [],
       "quantityCalculator": false,
       "conditionalAids": [
-        "chainI63Model"
+        "chainI63Model",
+        "chainSequencePlan"
       ],
       "counted": false,
       "issues": [
-        "mission-specific chain/boon point conversion; verify isolated score deltas by chain length and boon status"
+        "mission-specific chain/boon point conversion; verify isolated score deltas by chain length and boon status",
+        "conditional open-node sequence from isolated matching observations; exact conversion, action/timing feasibility and empirical Gold still unverified"
       ],
       "empiricalGold": "not established by this audit"
     },
@@ -9253,11 +9275,13 @@
       "models": [],
       "quantityCalculator": false,
       "conditionalAids": [
-        "chainI63Model"
+        "chainI63Model",
+        "chainSequencePlan"
       ],
       "counted": false,
       "issues": [
-        "mission-specific chain/boon point conversion; verify isolated score deltas by chain length and boon status"
+        "mission-specific chain/boon point conversion; verify isolated score deltas by chain length and boon status",
+        "conditional open-node sequence from isolated matching observations; exact conversion, action/timing feasibility and empirical Gold still unverified"
       ],
       "empiricalGold": "not established by this audit"
     },
@@ -9278,11 +9302,13 @@
       "models": [],
       "quantityCalculator": false,
       "conditionalAids": [
-        "chainI63Model"
+        "chainI63Model",
+        "chainSequencePlan"
       ],
       "counted": false,
       "issues": [
-        "mission-specific chain/boon point conversion; verify isolated score deltas by chain length and boon status"
+        "mission-specific chain/boon point conversion; verify isolated score deltas by chain length and boon status",
+        "conditional open-node sequence from isolated matching observations; exact conversion, action/timing feasibility and empirical Gold still unverified"
       ],
       "empiricalGold": "not established by this audit"
     },
@@ -9491,11 +9517,13 @@
       "models": [],
       "quantityCalculator": false,
       "conditionalAids": [
-        "chainI63Model"
+        "chainI63Model",
+        "chainSequencePlan"
       ],
       "counted": false,
       "issues": [
-        "mission-specific chain/boon point conversion; verify isolated score deltas by chain length and boon status"
+        "mission-specific chain/boon point conversion; verify isolated score deltas by chain length and boon status",
+        "conditional open-node sequence from isolated matching observations; exact conversion, action/timing feasibility and empirical Gold still unverified"
       ],
       "empiricalGold": "not established by this audit"
     },
@@ -9727,11 +9755,13 @@
       "models": [],
       "quantityCalculator": false,
       "conditionalAids": [
-        "chainI63Model"
+        "chainI63Model",
+        "chainSequencePlan"
       ],
       "counted": false,
       "issues": [
-        "mission-specific chain/boon point conversion; verify isolated score deltas by chain length and boon status"
+        "mission-specific chain/boon point conversion; verify isolated score deltas by chain length and boon status",
+        "conditional open-node sequence from isolated matching observations; exact conversion, action/timing feasibility and empirical Gold still unverified"
       ],
       "empiricalGold": "not established by this audit"
     },
@@ -9815,11 +9845,13 @@
       "models": [],
       "quantityCalculator": false,
       "conditionalAids": [
-        "chainI63Model"
+        "chainI63Model",
+        "chainSequencePlan"
       ],
       "counted": false,
       "issues": [
-        "mission-specific chain/boon point conversion; verify isolated score deltas by chain length and boon status"
+        "mission-specific chain/boon point conversion; verify isolated score deltas by chain length and boon status",
+        "conditional open-node sequence from isolated matching observations; exact conversion, action/timing feasibility and empirical Gold still unverified"
       ],
       "empiricalGold": "not established by this audit"
     },
@@ -9903,11 +9935,13 @@
       "models": [],
       "quantityCalculator": false,
       "conditionalAids": [
-        "chainI63Model"
+        "chainI63Model",
+        "chainSequencePlan"
       ],
       "counted": false,
       "issues": [
-        "mission-specific chain/boon point conversion; verify isolated score deltas by chain length and boon status"
+        "mission-specific chain/boon point conversion; verify isolated score deltas by chain length and boon status",
+        "conditional open-node sequence from isolated matching observations; exact conversion, action/timing feasibility and empirical Gold still unverified"
       ],
       "empiricalGold": "not established by this audit"
     },
@@ -9928,11 +9962,13 @@
       "models": [],
       "quantityCalculator": false,
       "conditionalAids": [
-        "chainI63Model"
+        "chainI63Model",
+        "chainSequencePlan"
       ],
       "counted": false,
       "issues": [
-        "mission-specific chain/boon point conversion; verify isolated score deltas by chain length and boon status"
+        "mission-specific chain/boon point conversion; verify isolated score deltas by chain length and boon status",
+        "conditional open-node sequence from isolated matching observations; exact conversion, action/timing feasibility and empirical Gold still unverified"
       ],
       "empiricalGold": "not established by this audit"
     },
@@ -10141,11 +10177,13 @@
       "models": [],
       "quantityCalculator": false,
       "conditionalAids": [
-        "chainI63Model"
+        "chainI63Model",
+        "chainSequencePlan"
       ],
       "counted": false,
       "issues": [
-        "mission-specific chain/boon point conversion; verify isolated score deltas by chain length and boon status"
+        "mission-specific chain/boon point conversion; verify isolated score deltas by chain length and boon status",
+        "conditional open-node sequence from isolated matching observations; exact conversion, action/timing feasibility and empirical Gold still unverified"
       ],
       "empiricalGold": "not established by this audit"
     },

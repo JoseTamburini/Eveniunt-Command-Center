@@ -1252,6 +1252,27 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
     rejects(()=>A.chainEventObservation(by(1620),v));rejects(()=>A.chainObservationComparison(m,[v],{...live,medal:'invalid'}));
   });
 
+  check('I72 exact mission bounded observed sequence',()=>{
+    const M={exports:{}};new Function('module',gatherCode)(M);const A=M.exports,gm=JSON.parse(gatherSource).missions,by=id=>gm.find(m=>m.id===id);
+    eq(gm.filter(A.chainSequenceSupported).map(m=>m.id).sort((a,b)=>a-b),[385,1267,1271,1275,1276,1295,1299,1303,1304,1597,1601,1605,1606,1615,1625,1629,1633,1634,1643]);
+    const v={before:100,after:350,active:3,next:4,success:true,boon:true,isolated:true,modified:false},w={...v,before:350,after:450,active:4,next:5,boon:false},live={score:2500,seconds:30,active:3,medal:'gold'},m=by(1276);
+    const plan=(obs,l=live,n=4,c=true)=>A.chainSequencePlan(m,obs,l,n,c);
+    eq(plan([v,w]).steps.map(s=>[s.points,s.remaining,s.active]),[[250,100,4],[100,0,5]]);
+    eq(plan([v,w]).stop,'target reached');eq(plan([v],live).stop,'missing transition');
+    eq(plan([v,w],live,1).remaining,100);eq(plan([v,w],live,1).stop,'integrity limit');
+    eq(plan([v,w],live,0).stop,'no integrity');eq(plan([v,w],live,4,false).steps,[]);
+    eq(plan([v,w],{...live,seconds:0}).stop,'expired');
+    eq(plan([v,w,{...v,after:351}]).stop,'conflict');eq(plan([v,w,v]).stop,'duplicate');
+    eq(plan([{...v,modified:true}]).steps,[]);eq(plan([{...v,isolated:false}]).steps,[]);
+    eq(plan([v,w],{...live,active:2}).steps,[]);
+    rejects(()=>A.chainSequencePlan({...m,gold:2849},[v],live,4,true));rejects(()=>plan([v],live,-1));rejects(()=>plan([v],live,1.5));
+    const boon={...v,active:0,next:0},bl={...live,active:0,score:1000};
+    const bp=A.chainSequencePlan(by(1271),[boon],bl,4,true);eq(bp.steps.map(s=>s.remaining),[750,500,250,0]);
+    const cap=A.chainSequencePlan(by(1271),[{...boon,after:101}],{...bl,score:0},9,true);eq([cap.steps.length,cap.stop,cap.remaining],[8,'scenario cap',1992]);
+    rejects(()=>A.chainSequencePlan(by(1271),[boon],{...bl,active:1},4,true));
+    rejects(()=>plan(Array(9).fill(v)));
+  });
+
   check('I64 mission identities and exact batch observation comparisons',()=>{
     const M={exports:{}};new Function('module',gatherCode)(M);const A=M.exports,gd=JSON.parse(gatherSource),by=id=>gd.missions.find(m=>m.id===id);
     eq(gd.missions.filter(m=>A.collectI64Model(m)).map(m=>m.id).sort((a,b)=>a-b),[373,380,389,390,392,397,402,404,418,425,434,435,437,447,449,917,922,959,964,1279,1307,1609,1637]);
