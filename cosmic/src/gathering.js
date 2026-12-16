@@ -670,6 +670,15 @@ function chainI63Model(m){
 }
 function observedScoreModel(m){
   const i63=chainI63Model(m);
+  // The two Air Filter III pages agree with the pinned 180-second field and
+  // medal thresholds, but their patch histories say 600 seconds. Keep the
+  // reported score conversions separate from any assertion about the timer.
+  if(i63?.conflict&&[401,446].includes(m.id))return {
+    bronze:m.objectives[0].raw.BronzeScore,silver:m.silver,gold:m.gold,
+    boon:200,chain:[0,50,100,150,300,500,700,900,1100],wikiRevision:i63.revision,
+    targetName:m.id===401?'Lunar Purpurite':'Mycophos Sclerotium',
+    predecessor:m.previousMission,timerConflict:true
+  };
   if(i63?.boon)return {bronze:m.objectives[0].raw.BronzeScore,silver:m.silver,gold:m.gold,boon:i63.boon,chain:null,wikiRevision:i63.revision,targetName:i63.target,predecessor:m.previousMission};
   const basic=basicScoreRows[m?.id];
   if(basic){
@@ -7154,6 +7163,7 @@ function mount(document,g,craft,fisher){
       const box=text(parent,'div','');text(box,'h4','Mission-specific score planning (community observations)');
       if(model.targetName)text(box,'p','Community-reported gathering target: '+model.targetName+'. Prior mission #'+model.predecessor+'; confirm availability in game.');
       if(model.target)text(box,'p','Community-reported gathering target: '+model.target.name+' (item '+model.target.item+').'+(model.predecessor===null?' No predecessor is recorded; confirm mission availability in game.':' Prior mission #'+model.predecessor+'; confirm its completion and current mission availability in game.')+' No special duty action is modeled.');
+      if(model.timerConflict)text(box,'p','Timer evidence conflicts: the pinned catalog and mission objective report 180 seconds, while the community patch history reports 600. Use the actual game timer; the score table is a community observation, not a verified current conversion.');
       const observations=[];
       if(model.boon)observations.push(model.boon+' points per boon');
       if(model.chain)observations.push('fresh chain totals of '+model.chain.slice(1).join(', ')+' for 1–8 successes');
@@ -7183,7 +7193,7 @@ function mount(document,g,craft,fisher){
     function chainObservationCalculator(parent,m){
       const box=text(parent,'details','');text(box,'summary','Observe actual chain / boon scoring');
       const source=chainI63Model(m),boonsOnly=objectiveKind(m.objectives[0],m.job)==='boons';
-      if(source)text(box,'p','Community mission revision '+source.revision+'. '+(source.conflict?'Reported score table withheld: page timer and patch history disagree. ':source.boon?'Reported boon conversion available separately. ':'Numerical score table not established. ')+(source.duty?'Pinned duty action #'+source.duty+'; source count '+source.charges+'. Confirm live availability and effects.':''));
+      if(source)text(box,'p','Community mission revision '+source.revision+'. '+(source.conflict?'Timer evidence conflicts; reported score conversions are shown separately and must be checked against live mission chat. ':source.boon?'Reported boon conversion available separately. ':'Numerical score table not established. ')+(source.duty?'Pinned duty action #'+source.duty+'; source count '+source.charges+'. Confirm live availability and effects.':''));
       text(box,'p','Record one actual gather, not an entire node. For mixed scoring, success with a boon is a combined event. Confirm matching conditions. Entries reset on mission or character change.');
       const num=(where,label,max)=>{const l=text(where,'label',label),e=document.createElement('input');e.type='number';e.min=0;e.max=max;e.step=1;l.append(e);return e;};
       const tick=(where,label)=>{const l=text(where,'label',label),e=document.createElement('input');e.type='checkbox';l.append(e);return e;};

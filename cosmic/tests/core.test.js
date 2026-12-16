@@ -175,7 +175,7 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
     const by=validate(gd).byId,m=by.get(887),n=by.get(929);
     eq(G.observedScoreModel(m),{bronze:2050,silver:2350,gold:2850,boon:200,chain:[0,50,100,150,300,500,700,900,1100],wikiRevision:1056518});
     eq(G.observedScoreModel(n).wikiRevision,1056539);
-    eq(gd.missions.filter(x=>G.observedScoreModel(x)).map(x=>x.id).sort((a,b)=>a-b),[370,371,372,377,378,379,386,394,396,415,416,417,422,423,424,430,431,439,441,887,888,892,893,900,904,905,912,915,929,930,934,935,942,946,947,954,957]);
+    eq(gd.missions.filter(x=>G.observedScoreModel(x)).map(x=>x.id).sort((a,b)=>a-b),[370,371,372,377,378,379,386,394,396,401,415,416,417,422,423,424,430,431,439,441,446,887,888,892,893,900,904,905,912,915,929,930,934,935,942,946,947,954,957]);
     for(const x of [by.get(361),by.get(453),{...m,id:929},{...m,gold:2800},{...m,objectives:[{...m.objectives[0],raw:{...m.objectives[0].raw,BronzeScore:2049}}]}]){
       eq(G.observedScoreModel(x),null);rejects(()=>G.observedScorePlan(x,0,0));
     }
@@ -1220,10 +1220,21 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
     const gm=JSON.parse(gatherSource).missions,by=id=>gm.find(m=>m.id===id);
     const ids=[385,401,446,915,957,1267,1271,1275,1276,1295,1299,1303,1304,1597,1601,1605,1606,1615,1625,1629,1633,1634,1643];
     eq(gm.filter(m=>A.chainI63Model(m)).map(m=>m.id).sort((a,b)=>a-b),ids);
-    eq(ids.filter(id=>A.observedScoreModel(by(id))),[915,957]);
+    eq(ids.filter(id=>A.observedScoreModel(by(id))),[401,446,915,957]);
     eq(A.chainI63Model({...by(915),timeLimitSec:599}),null);
     eq(A.chainI63Model(by(401)).conflict,true);eq(A.chainI63Model(by(1615)).duty,42060);
     eq(A.observedScorePlan(by(915),4200).boonsOnly,2);
+    for(const [id,rev,name,prev] of [[401,1007061,'Lunar Purpurite',402],[446,1007055,'Mycophos Sclerotium',447]]){
+      const x=by(id),model=A.observedScoreModel(x);
+      eq(model,{bronze:5800,silver:7000,gold:7950,boon:200,chain:[0,50,100,150,300,500,700,900,1100],wikiRevision:rev,targetName:name,predecessor:prev,timerConflict:true});
+      eq(A.observedScorePlan(x,7650,4),{gap:300,boonsOnly:2,chainPoints:300,gapAfterChain:0});
+      eq(A.marginalChainPlan(x,7650,3,1),{gap:300,active:3,additional:1,points:150,remaining:150});
+      eq(A.observedScoreModel({...x,timeLimitSec:600}),null);
+      eq(A.observedScoreModel({...x,previousMission:0}),null);
+      eq(A.observedScoreModel({...x,gold:7949}),null);
+      eq(A.chainEventObservation(x,{before:7650,after:7800,active:3,next:4,success:true,boon:false,isolated:true,modified:false}).conflict,false);
+      eq(A.chainEventObservation(x,{before:7650,after:7801,active:3,next:4,success:true,boon:false,isolated:true,modified:false}).conflict,true);
+    }
     const m=by(1276),v={before:100,after:350,active:3,next:4,success:true,boon:true,isolated:true,modified:false},live={score:2500,seconds:30,active:3,medal:'gold'};
     let x=A.chainObservationComparison(m,[v],live);eq([x.gap,x.events[0].event,x.events[0].delta,x.next[0].remaining],[350,'combined',250,100]);
     eq(A.chainObservationComparison(m,[v],{...live,active:4}).next,[null]);

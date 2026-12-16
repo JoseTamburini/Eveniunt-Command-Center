@@ -1441,7 +1441,12 @@ test('I63 isolated chain and boon observations, conflict and mission reset at 36
     await page.getByText('Observe actual chain / boon scoring',{exact:true}).click();
     assert.equal(await page.getByLabel('Observation current displayed score',{exact:true}).inputValue(),'');
     assert.equal(await page.getByLabel('Use observation A',{exact:true}).isChecked(),false);
-    assert.equal(await page.getByText('Reported score table withheld:',{exact:false}).count(),1);
+    assert.equal(await page.getByText('Timer evidence conflicts: the pinned catalog',{exact:false}).count(),1);
+    assert.equal(await page.getByText('Timer evidence conflicts; reported score conversions',{exact:false}).count(),1);
+    await page.getByLabel('Current displayed mission score',{exact:true}).fill('7650');
+    await page.getByLabel('Fresh chain successes to compare (0–8)',{exact:true}).fill('4');
+    assert.match(await page.getByText('Gap to source Gold threshold:',{exact:false}).textContent(),/300 points.*2 additional boons.*300 points; remaining gap 0/);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=360));
     assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
   }finally{await ctx.close();}
 });
