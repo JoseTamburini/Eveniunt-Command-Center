@@ -1578,6 +1578,26 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
     for(const bad of [{confirmed:false},{held:''},{held:-1},{held:1.5},{produced:-1},{score:-1}])rejects(()=>A.reductionReportedPlan(by(909),{...b,...bad}));
     rejects(()=>A.reductionReportedPlan(by(918),b));
   });
+  check('I81 Red Alert exact mission, variant and destination',()=>{
+    const M={exports:{}};new Function('module',gatherCode)(M);const A=M.exports,gd=JSON.parse(gatherSource),fd=JSON.parse(fisherSource);
+    const expected=[[536,"Astromagnetic Storm",2,12.2,20.1],[537,"Astromagnetic Storm",1,19.7,16.6],[538,"Meteor Showers",1,17.1,25.7],[539,"Meteor Showers",2,31.3,4.4],[540,"Sporing Mist",2,23.5,17.3],[541,"Sporing Mist",1,34.6,23.5],[542,"Astromagnetic Storm",2,12.2,20.1],[543,"Astromagnetic Storm",1,19.7,16.6],[544,"Sporing Mist",2,23.5,17.3],[1031,"Thunderstorms",2,9.2,11.2],[1032,"Annealing Winds",1,26.3,7.4],[1033,"Glass Rain",2,24.6,31.4],[1034,"Thunderstorms",2,24.9,17.3],[1035,"Annealing Winds",1,11.2,6.2],[1036,"Annealing Winds",2,21.7,28.3],[1037,"Annealing Winds",1,26.3,7.4],[1038,"Annealing Winds",2,29.6,22.2],[1039,"Glass Rain",1,32.5,34.2],[1364,"Bubble Bloom",1,14.1,39],[1365,"Gale-force Winds",2,8.2,12.3],[1366,"Bubble Bloom",1,10.1,24.6],[1367,"Gale-force Winds",2,19,20.5],[1368,"Bubble Bloom",1,14.1,39],[1369,"Gale-force Winds",1,24.1,20.2],[1694,"Auroral Flare",2,27.4,21.6],[1695,"Floracane",1,14.1,30],[1696,"Auroral Flare",1,20.7,28.5],[1697,"Floracane",2,14.4,25.9],[1698,"Auroral Flare",1,8.3,27.2],[1699,"Floracane",1,16.7,11.3]];
+    eq(gd.missions.filter(m=>A.redAlertDeliveryModel(m,fd)).map(m=>m.id),expected.map(x=>x[0]));
+    for(const [id,w,v,x,y] of expected){
+      const m=gd.missions.find(m=>m.id===id),n=A.redAlertDeliveryModel(m,fd);
+      eq([n.weather,n.variant,n.x,n.y],[w,v,x,y]);
+      eq(A.redAlertNavigation(m,fd,w,v).applicable,true);
+      eq(A.redAlertNavigation(m,fd,w,3-v).applicable,false);
+      eq(A.redAlertNavigation(m,fd,'wrong',v).applicable,false);
+      eq(A.redAlertNavigation(m,fd,null,null).applicable,false);
+      for(const bad of [{name:'wrong'},{planet:'wrong'},{job:'wrong'},{special:false},{timeLimitSec:1},{objectives:m.objectives.slice(0,1)},{objectives:[m.objectives[0],{...m.objectives[1],raw:{...m.objectives[1].raw,MapMarker:-1}}]}])eq(A.redAlertDeliveryModel({...m,...bad},fd),null);
+      if(m.job==='FSH')eq(A.redAlertDeliveryModel(m,{...fd,source:{...fd.source,commit:'wrong'}}),null);
+    }
+    const get=id=>A.redAlertDeliveryModel(gd.missions.find(m=>m.id===id),fd);
+    eq([get(536).transport.y,get(536).transport.alternate],[21.4,'21.8, 21.3']);
+    eq([get(1699).transport.x,get(1699).transport.y],[27,28.5]);
+    eq([get(1037).alternate,get(1038).alternate,get(1039).alternate],['26.4, 7.5','29.6, 22.1','32.5, 34.1']);
+    eq(get(542).alternate,null);eq(get(542).cast,'15.8, 19.3');
+  });
   return {passed,buildCharacters:built.length};
 }
 if(typeof module!=='undefined')module.exports=run;

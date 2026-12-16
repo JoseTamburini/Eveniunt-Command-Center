@@ -3806,7 +3806,9 @@
         "landDeliveryModel"
       ],
       "quantityCalculator": true,
-      "conditionalAids": [],
+      "conditionalAids": [
+        "redAlertNavigation"
+      ],
       "counted": true,
       "issues": [
         "route duration and completion not empirically verified"
@@ -3833,7 +3835,9 @@
         "landDeliveryModel"
       ],
       "quantityCalculator": true,
-      "conditionalAids": [],
+      "conditionalAids": [
+        "redAlertNavigation"
+      ],
       "counted": true,
       "issues": [
         "route duration and completion not empirically verified"
@@ -3860,7 +3864,9 @@
         "landDeliveryModel"
       ],
       "quantityCalculator": true,
-      "conditionalAids": [],
+      "conditionalAids": [
+        "redAlertNavigation"
+      ],
       "counted": true,
       "issues": [
         "route duration and completion not empirically verified"
@@ -3887,7 +3893,9 @@
         "landDeliveryModel"
       ],
       "quantityCalculator": true,
-      "conditionalAids": [],
+      "conditionalAids": [
+        "redAlertNavigation"
+      ],
       "counted": true,
       "issues": [
         "route duration and completion not empirically verified"
@@ -3914,7 +3922,9 @@
         "landDeliveryModel"
       ],
       "quantityCalculator": true,
-      "conditionalAids": [],
+      "conditionalAids": [
+        "redAlertNavigation"
+      ],
       "counted": true,
       "issues": [
         "route duration and completion not empirically verified"
@@ -3941,7 +3951,9 @@
         "landDeliveryModel"
       ],
       "quantityCalculator": true,
-      "conditionalAids": [],
+      "conditionalAids": [
+        "redAlertNavigation"
+      ],
       "counted": true,
       "issues": [
         "route duration and completion not empirically verified"
@@ -3968,7 +3980,9 @@
         "fishSequenceModel"
       ],
       "quantityCalculator": false,
-      "conditionalAids": [],
+      "conditionalAids": [
+        "redAlertNavigation"
+      ],
       "counted": true,
       "issues": [
         "route duration and completion not empirically verified"
@@ -3995,7 +4009,9 @@
         "fishSequenceModel"
       ],
       "quantityCalculator": false,
-      "conditionalAids": [],
+      "conditionalAids": [
+        "redAlertNavigation"
+      ],
       "counted": true,
       "issues": [
         "route duration and completion not empirically verified"
@@ -4022,7 +4038,9 @@
         "fishSequenceModel"
       ],
       "quantityCalculator": false,
-      "conditionalAids": [],
+      "conditionalAids": [
+        "redAlertNavigation"
+      ],
       "counted": true,
       "issues": [
         "route duration and completion not empirically verified"
@@ -7006,7 +7024,9 @@
         "landDeliveryModel"
       ],
       "quantityCalculator": true,
-      "conditionalAids": [],
+      "conditionalAids": [
+        "redAlertNavigation"
+      ],
       "counted": true,
       "issues": [
         "route duration and completion not empirically verified"
@@ -7033,7 +7053,9 @@
         "landDeliveryModel"
       ],
       "quantityCalculator": true,
-      "conditionalAids": [],
+      "conditionalAids": [
+        "redAlertNavigation"
+      ],
       "counted": true,
       "issues": [
         "route duration and completion not empirically verified"
@@ -7060,7 +7082,9 @@
         "landDeliveryModel"
       ],
       "quantityCalculator": true,
-      "conditionalAids": [],
+      "conditionalAids": [
+        "redAlertNavigation"
+      ],
       "counted": true,
       "issues": [
         "route duration and completion not empirically verified"
@@ -7087,7 +7111,9 @@
         "landDeliveryModel"
       ],
       "quantityCalculator": true,
-      "conditionalAids": [],
+      "conditionalAids": [
+        "redAlertNavigation"
+      ],
       "counted": true,
       "issues": [
         "route duration and completion not empirically verified"
@@ -7114,7 +7140,9 @@
         "landDeliveryModel"
       ],
       "quantityCalculator": true,
-      "conditionalAids": [],
+      "conditionalAids": [
+        "redAlertNavigation"
+      ],
       "counted": true,
       "issues": [
         "route duration and completion not empirically verified"
@@ -7141,7 +7169,9 @@
         "landDeliveryModel"
       ],
       "quantityCalculator": true,
-      "conditionalAids": [],
+      "conditionalAids": [
+        "redAlertNavigation"
+      ],
       "counted": true,
       "issues": [
         "route duration and completion not empirically verified"
@@ -7168,7 +7198,9 @@
         "fishSequenceModel"
       ],
       "quantityCalculator": false,
-      "conditionalAids": [],
+      "conditionalAids": [
+        "redAlertNavigation"
+      ],
       "counted": true,
       "issues": [
         "route duration and completion not empirically verified"
@@ -7195,7 +7227,9 @@
         "fishSequenceModel"
       ],
       "quantityCalculator": false,
-      "conditionalAids": [],
+      "conditionalAids": [
+        "redAlertNavigation"
+      ],
       "counted": true,
       "issues": [
         "route duration and completion not empirically verified"
@@ -7222,7 +7256,9 @@
         "fishSequenceModel"
       ],
       "quantityCalculator": false,
-      "conditionalAids": [],
+      "conditionalAids": [
+        "redAlertNavigation"
+      ],
       "counted": true,
       "issues": [
         "route duration and completion not empirically verified"
@@ -9256,7 +9292,9 @@
         "landDeliveryModel"
       ],
       "quantityCalculator": true,
-      "conditionalAids": [],
+      "conditionalAids": [
+        "redAlertNavigation"
+      ],
       "counted": true,
       "issues": [
         "route duration and completion not empirically verified"
@@ -9283,7 +9321,9 @@
         "landDeliveryModel"
       ],
       "quantityCalculator": true,
-      "conditionalAids": [],
+      "conditionalAids": [
+        "redAlertNavigation"
+      ],
       "counted": true,
       "issues": [
         "route duration and completion not empirically verified"
@@ -9310,7 +9350,9 @@
         "landDeliveryModel"
       ],
       "quantityCalculator": true,
-      "conditionalAids": [],
+      "conditionalAids": [
+        "redAlertNavigation"
+      ],
       "counted": true,
       "issues": [
         "route duration and completion not empirically verified"
@@ -9337,7 +9379,9 @@
         "landDeliveryModel"
       ],
       "quantityCalculator": true,
-      "conditionalAids": [],
+      "conditionalAids": [
+        "redAlertNavigation"
+      ],
       "counted": true,
       "issues": [
         "route duration and completion not empirically verified"
@@ -9364,7 +9408,9 @@
         "fishSequenceModel"
       ],
       "quantityCalculator": false,
-      "conditionalAids": [],
+      "conditionalAids": [
+        "redAlertNavigation"
+      ],
       "counted": true,
       "issues": [
         "route duration and completion not empirically verified"
@@ -9391,7 +9437,9 @@
         "fishSequenceModel"
       ],
       "quantityCalculator": false,
-      "conditionalAids": [],
+      "conditionalAids": [
+        "redAlertNavigation"
+      ],
       "counted": true,
       "issues": [
         "route duration and completion not empirically verified"
@@ -11546,7 +11594,9 @@
         "landDeliveryModel"
       ],
       "quantityCalculator": true,
-      "conditionalAids": [],
+      "conditionalAids": [
+        "redAlertNavigation"
+      ],
       "counted": true,
       "issues": [
         "route duration and completion not empirically verified"
@@ -11573,7 +11623,9 @@
         "landDeliveryModel"
       ],
       "quantityCalculator": true,
-      "conditionalAids": [],
+      "conditionalAids": [
+        "redAlertNavigation"
+      ],
       "counted": true,
       "issues": [
         "route duration and completion not empirically verified"
@@ -11600,7 +11652,9 @@
         "landDeliveryModel"
       ],
       "quantityCalculator": true,
-      "conditionalAids": [],
+      "conditionalAids": [
+        "redAlertNavigation"
+      ],
       "counted": true,
       "issues": [
         "route duration and completion not empirically verified"
@@ -11627,7 +11681,9 @@
         "landDeliveryModel"
       ],
       "quantityCalculator": true,
-      "conditionalAids": [],
+      "conditionalAids": [
+        "redAlertNavigation"
+      ],
       "counted": true,
       "issues": [
         "route duration and completion not empirically verified"
@@ -11654,7 +11710,9 @@
         "fishSequenceModel"
       ],
       "quantityCalculator": false,
-      "conditionalAids": [],
+      "conditionalAids": [
+        "redAlertNavigation"
+      ],
       "counted": true,
       "issues": [
         "route duration and completion not empirically verified"
@@ -11681,7 +11739,9 @@
         "fishSequenceModel"
       ],
       "quantityCalculator": false,
-      "conditionalAids": [],
+      "conditionalAids": [
+        "redAlertNavigation"
+      ],
       "counted": true,
       "issues": [
         "route duration and completion not empirically verified"

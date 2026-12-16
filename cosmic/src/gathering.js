@@ -6878,6 +6878,51 @@ function landDeliveryProgress(m,collected,seconds,travel,delivered){
   const gap=Math.max(0,r.quantity-collected);if(delivered&&gap)throw Error('Confirm required items before delivery');
   return {gap,seconds,travelBudget:Math.max(0,seconds-travel),deliveryPending:!delivered,phase:delivered?'confirmed':seconds===0?'expired':gap===0?'deliver':seconds<=travel?'travel reserve reached':'gather'};
 }
+// I81: exact Red Alert collection points, distinct from gathering/cast locations.
+const redAlertRows={"536":["Insulating Material","MIN","sinus-ardorum","Astromagnetic Storm",2,12.2,20.1],"537":["Fallen Drone Salvage","MIN","sinus-ardorum","Astromagnetic Storm",1,19.7,16.6],"538":["Rare Siderite Extraction","MIN","sinus-ardorum","Meteor Showers",1,17.1,25.7],"539":["Medicinal Sclerotia","BTN","sinus-ardorum","Meteor Showers",2,31.3,4.4],"540":["Sporing Mist Analysis","BTN","sinus-ardorum","Sporing Mist",2,23.5,17.3],"541":["Mutated Spongoi","BTN","sinus-ardorum","Sporing Mist",1,34.6,23.5],"542":["Edible Fish","FSH","sinus-ardorum","Astromagnetic Storm",2,12.2,20.1],"543":["Sunken Drone Salvage","FSH","sinus-ardorum","Astromagnetic Storm",1,19.7,16.6],"544":["Mutated Fish","FSH","sinus-ardorum","Sporing Mist",2,23.5,17.3],"1031":["Lightning Rod Materials","MIN","phaenna","Thunderstorms",2,9.2,11.2],"1032":["Rare Glass Resources","MIN","phaenna","Annealing Winds",1,26.3,7.4],"1033":["Metallic Materials","MIN","phaenna","Glass Rain",2,24.6,31.4],"1034":["Supply Route Clearing","BTN","phaenna","Thunderstorms",2,24.9,17.3],"1035":["Glass Flora Samples","BTN","phaenna","Annealing Winds",1,11.2,6.2],"1036":["Mutated Flora","BTN","phaenna","Annealing Winds",2,21.7,28.3],"1037":["Soup Broth Ingredients","FSH","phaenna","Annealing Winds",1,26.3,7.4],"1038":["Oil-extractable Aquatic Life","FSH","phaenna","Annealing Winds",2,29.6,22.2],"1039":["Elemental-esque Specimen Acquisition","FSH","phaenna","Glass Rain",1,32.5,34.2],"1364":["Gilded Coral Rush","MIN","oizys","Bubble Bloom",1,14.1,39],"1365":["Long-lost Carrot Mining","MIN","oizys","Gale-force Winds",2,8.2,12.3],"1366":["Hydrophytic Flora Harvest","BTN","oizys","Bubble Bloom",1,10.1,24.6],"1367":["Medicinal Flora Harvest","BTN","oizys","Gale-force Winds",2,19,20.5],"1368":["Iron Coral Collection","FSH","oizys","Bubble Bloom",1,14.1,39],"1369":["Sunken Relic Salvage","FSH","oizys","Gale-force Winds",1,24.1,20.2],"1694":["Rare Gold Artichoke Ore","MIN","auxesia","Auroral Flare",2,27.4,21.6],"1695":["Machina Repair Plating Materials","MIN","auxesia","Floracane",1,14.1,30],"1696":["Flamethrower Alternative","BTN","auxesia","Auroral Flare",1,20.7,28.5],"1697":["Fungi Samples","BTN","auxesia","Floracane",2,14.4,25.9],"1698":["Luminescent Aquatic Flora","FSH","auxesia","Auroral Flare",1,8.3,27.2],"1699":["Incense Materials","FSH","auxesia","Floracane",1,16.7,11.3]};
+const redAlertSource='https://ffxiv.consolegameswiki.com/mediawiki/index.php?title=Red_Alert&oldid=1337691';
+const lefledaSource='https://ffxiv.consolegameswiki.com/mediawiki/index.php?title=Lefleda&oldid=1334553';
+const redAlertTransport={
+ 'sinus-ardorum':{x:21.8,y:21.4,alternate:'21.8, 21.3',source:'https://na.finalfantasyxiv.com/lodestone/topics/detail/06944d892fd98cc00b2a28ff77edbafa4f7eef54'},
+ phaenna:{x:28.3,y:12.6,source:lefledaSource},
+ oizys:{x:18.3,y:24.3,source:lefledaSource},
+ auxesia:{x:27.0,y:28.5,source:lefledaSource,corroboration:'https://www.icy-veins.com/ffxiv/auxesia (2026-06-09)'}
+};
+function redAlertDeliveryModel(m,fisher){
+ const r=redAlertRows[m?.id];if(!r||m.special!==true||m.raw?.IsSpecialQuest!=='True')return null;
+ const [name,job,planet,weather,variant,x,y]=r;
+ if(m.name!==name||m.job!==job||m.planet!==planet)return null;
+ const f=job==='FSH'?fishSequenceModel(m,fisher):null;
+ if(job==='FSH'?f?.kind!=='delivery':!landDeliveryModel(m))return null;
+ const previous=f?.location?.turn??null;
+ const alternate=previous&&previous!==x.toFixed(1)+', '+y.toFixed(1)?previous:null;
+ return {weather,variant,x,y,alternate,cast:f?.location?.cast??null,transport:{...redAlertTransport[planet]},source:redAlertSource};
+}
+function redAlertNavigation(m,fisher,activeWeather,activeVariant){
+ const v=redAlertDeliveryModel(m,fisher);if(!v)return null;
+ return {...v,applicable:activeWeather===v.weather&&activeVariant===v.variant};
+}
+function renderRedAlertNavigation(box,m,fisher){
+ const v=redAlertDeliveryModel(m,fisher);if(!v)return;
+ const panel=text(box,'div','');panel.id='red-alert-navigation';
+ text(panel,'h4','Red Alert collection point');
+ text(panel,'p','Expected alert: '+v.weather+' · variant '+v.variant+' ('+(v.variant===1?'α':'β')+'). Confirm the active mission and live marker, not weather alone.');
+ const label=text(panel,'label','Active Red Alert variant'),select=document.createElement('select');
+ select.setAttribute('aria-label','Active Red Alert variant');label.append(select);
+ for(const [value,caption] of [['','Unknown / not confirmed'],['match',v.weather+' · variant '+v.variant],['other','Different variant or alert inactive']]){
+  const option=document.createElement('option');option.value=value;option.textContent=caption;select.append(option);
+ }
+ const out=text(panel,'p','');out.setAttribute('role','status');out.id='red-alert-destination';
+ const update=()=>{
+  const nav=redAlertNavigation(m,fisher,select.value==='match'?v.weather:null,select.value==='match'?v.variant:null);
+  out.textContent=nav.applicable?'Reported collection point X'+v.x.toFixed(1)+', Y'+v.y.toFixed(1)+'. '+(v.alternate?'Earlier Fisher source reports '+v.alternate+'; confirm exact live marker. ':'')+'Not a gathering node or cast location. Once quota is met, go to the live collection point and interact; verify delivery in game.':'Confirm the matching active variant before using these collection coordinates.';
+ };
+ select.addEventListener('change',update);update();
+ const tr=v.transport;
+ text(panel,'p','During an active alert, check Lefleda at X'+tr.x.toFixed(1)+', Y'+tr.y.toFixed(1)+' for travel to the appropriate mission site. '+(tr.alternate?'Community source reports '+tr.alternate+'; use the live NPC marker. ':'')+'Travel to the site is not delivery confirmation. No estimated travel time.');
+ text(panel,'small','Collection source: '+v.source+' · Transport source: '+tr.source+(tr.corroboration?' · '+tr.corroboration:'')+'.');
+}
+
 function speedClock(sec){return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');}
 
 function fishIntuitionModel(m,fisher){
@@ -8022,6 +8067,7 @@ function mount(document,g,craft,fisher){
         text(box,'h4','Land critical delivery · manual tracker');
         text(box,'p','Gather '+deliveryRoute.quantity+' × '+deliveryRoute.name+' (#'+deliveryRoute.item+'), then deliver. Red alert only; no source Gold threshold. Select this exact item in the live node, inspect success and yield; compare the conditional item-yield calculator below if the actions are unlocked for your synced level. Stop gathering once the quota is reached.');
         text(box,'p','Follow the live turn-in marker; reserve travel time. The quantity quota alone is not delivery. No verified node coordinates, travel duration or fixed yield.');
+        renderRedAlertNavigation(box,m,fisher);
         const field=(label,max)=>{const l=text(box,'label',label),e=document.createElement('input');e.type='number';e.min=0;e.max=max;e.step=1;l.append(e);return e;};
         const count=field('Land delivery items confirmed',Number.MAX_SAFE_INTEGER),sec=field('Land delivery seconds remaining',deliveryRoute.time),travel=field('Land delivery travel reserve (seconds)',deliveryRoute.time);
         const done=document.createElement('input');done.type='checkbox';text(box,'label','Land delivery confirmed in game').append(done);
@@ -8145,6 +8191,7 @@ function mount(document,g,craft,fisher){
         if(sequence.deadline)text(box,'p','Reported Gold: finish within '+speedClock(sequence.deadline.goldElapsed)+' ('+speedClock(sequence.deadline.goldRemaining)+' remaining).');
         else if(sequence.gold!==null)text(box,'p','Gold displayed score: '+sequence.gold.toLocaleString('en-US')+'.');
         else text(box,'p','Critical mission: complete catch and delivery; no source Gold threshold.');
+        if(sequence.kind==='delivery'){renderRedAlertNavigation(box,m,fisher);text(box,'p','Earlier Fisher route observations below are historical; use the confirmed active variant and live collection marker, particularly if coordinates differ.');}
         const steps=text(box,'ol','');for(const step of sequence.steps)text(steps,'li',step);
         const field=(label,max,value)=>{const l=text(box,'label',label),e=document.createElement('input');e.type='number';e.min=0;e.max=max;e.step=1;e.value=value;l.append(e);return e;};
         const limited=sequence.kind==='limited variety';
@@ -8323,6 +8370,6 @@ function mount(document,g,craft,fisher){
     select.addEventListener('change',show);document.addEventListener('cosmic-profile-change',()=>{displayedMission=null;show();});document.addEventListener('cosmic-gather-stats',refreshSavedStats);refresh();
   }catch(e){status.textContent='Gathering inventory unavailable: '+e.message;select.disabled=true;details.replaceChildren();}
 }
-const api={reductionReportedModel,reductionReportedPlan,collectI64Model,collectI64Compare,collectI64ActionMatches,reductionDecisionModel,reductionObservation,reductionScenario,mixedLandModel,mixedObservedBatch,mixedLandDecision,validate,validateFisher,requiredSpots,scoreLadder,pace,itemPace,relations,filter,mount,objectiveKind,guidance,yieldPlans,observedScoreModel,observedScorePlan,marginalChainPlan,chainBoonDecision,chainI63Model,chainEventObservation,chainObservationComparison,chainSequenceSupported,chainSequencePlan,collectAppraisalDecision,observedCollectModel,observedCollectPlan,observedReductionModel,observedReductionPlan,reductionBatchPlan,missionProgressModel,missionProgressPlan,fishScoreModel,fishQuantityPlan,fishRangePlan,fishVarietyPlan,fishLargestPlan,fishActionModel,fishActionComparison,identicalCastStatus,fishIntuitionModel,fishIntuitionPlan,fishMasterModel,fishMasterPlan,fishMasterStages,landMasterStages,landMasterObservedPlan,fishMasterBaitModel,missionBudget,fishTargetComparison,fishPriority,fishHookDecision,landQuantityDecision,fishSpeedModel,fishMissionDecision,fishObservedCatchPlan,fishLimitedVarietyPlan,fishSequenceModel,fishSequenceProgress,fusingwayModel,fusingwayProgress,fisherLocalizedModel,fisherLocalizedProgress,fisherCatchObservation,landMasterItemObservation,landRouteModel,landRoutePlan,landDeliveryModel,landDeliveryProgress};
+const api={redAlertDeliveryModel,redAlertNavigation,reductionReportedModel,reductionReportedPlan,collectI64Model,collectI64Compare,collectI64ActionMatches,reductionDecisionModel,reductionObservation,reductionScenario,mixedLandModel,mixedObservedBatch,mixedLandDecision,validate,validateFisher,requiredSpots,scoreLadder,pace,itemPace,relations,filter,mount,objectiveKind,guidance,yieldPlans,observedScoreModel,observedScorePlan,marginalChainPlan,chainBoonDecision,chainI63Model,chainEventObservation,chainObservationComparison,chainSequenceSupported,chainSequencePlan,collectAppraisalDecision,observedCollectModel,observedCollectPlan,observedReductionModel,observedReductionPlan,reductionBatchPlan,missionProgressModel,missionProgressPlan,fishScoreModel,fishQuantityPlan,fishRangePlan,fishVarietyPlan,fishLargestPlan,fishActionModel,fishActionComparison,identicalCastStatus,fishIntuitionModel,fishIntuitionPlan,fishMasterModel,fishMasterPlan,fishMasterStages,landMasterStages,landMasterObservedPlan,fishMasterBaitModel,missionBudget,fishTargetComparison,fishPriority,fishHookDecision,landQuantityDecision,fishSpeedModel,fishMissionDecision,fishObservedCatchPlan,fishLimitedVarietyPlan,fishSequenceModel,fishSequenceProgress,fusingwayModel,fusingwayProgress,fisherLocalizedModel,fisherLocalizedProgress,fisherCatchObservation,landMasterItemObservation,landRouteModel,landRoutePlan,landDeliveryModel,landDeliveryProgress};
 if(typeof module!=='undefined')module.exports=api;else root.CosmicGathering=api;
 })(globalThis);

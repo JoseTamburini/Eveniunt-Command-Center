@@ -1737,3 +1737,21 @@ test('I80 reported reduction scenarios require confirmed exact rating at 360px',
   assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
  }finally{await ctx.close();}
 });
+
+test('I81 Red Alert variant confirmation and delivery location at 360px',{timeout:120000},async()=>{
+ const {ctx,page,errors,external}=await open(360);
+ try{
+  for(const [id,coords] of [[536,'X12.2, Y20.1'],[1037,'X26.3, Y7.4'],[1699,'X16.7, Y11.3']]){
+   await page.fill('#gather-query','mission #'+id);
+   const panel=page.locator('#red-alert-navigation'),out=panel.locator('#red-alert-destination'),choice=panel.getByLabel('Active Red Alert variant',{exact:true});
+   assert.equal(await choice.inputValue(),'');assert.match(await out.textContent(),/Confirm the matching/);
+   await choice.selectOption('other');assert.match(await out.textContent(),/Confirm the matching/);
+   await choice.selectOption('match');assert.ok((await out.textContent()).includes(coords));
+   if(id===1037)assert.match(await out.textContent(),/Earlier Fisher source reports 26.4, 7.5/);
+   if(id===1699)assert.match(await panel.textContent(),/X27.0, Y28.5/);
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=360));
+  }
+  await page.fill('#gather-query','mission #891');assert.equal(await page.locator('#red-alert-navigation').count(),0);
+  assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+ }finally{await ctx.close();}
+});
