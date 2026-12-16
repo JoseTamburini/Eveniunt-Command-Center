@@ -1455,6 +1455,9 @@ test('I64 observed collectability batches at 360px',{timeout:120000},async()=>{
     for(const label of ['only this exact batch contributed','all collectables have the entered rating','identical batch currently feasible'])await page.getByLabel('Collect observation A: '+label,{exact:true}).check();
     await page.getByLabel('Use collect observation A',{exact:true}).check();
     assert.match(await page.getByText('Observed score gap to gold:',{exact:false}).textContent(),/Historical average 10.00 points per item at rating 900.*remaining gap 20/);
+    for(const [label,value] of [['remaining integrity','3'],['maximum integrity','4'],['current collectability','700'],['Scour resulting rating (optional)','900']])await page.getByLabel('Appraisal: '+label,{exact:true}).fill(value);
+    await page.getByLabel('Collect currently available',{exact:true}).check();
+    assert.match(await page.getByText('Observed score gap to gold:',{exact:false}).textContent(),/Exact outcome matches.*Scour then Collect \(0 GP\), 2 items, 20 points, remaining gap 20/);
     await page.getByLabel('Collect observation target medal',{exact:true}).selectOption('bronze');
     assert.match(await page.getByText('Observed score gap to bronze:',{exact:false}).textContent(),/Observed score gap to bronze: 0/);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=360));

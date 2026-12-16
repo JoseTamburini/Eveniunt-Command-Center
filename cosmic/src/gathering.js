@@ -931,7 +931,9 @@ function mixedObservedBatch(m,b){
    const x=collectI64Compare(m,records,live),model=collectI64Model(m);
    if(x.conflict||x.duplicate||!x.gap||!live.seconds)return [];
    const isMixed=model.kind==='mixed';
-   const plan=isMixed?mixedLandDecision(m,node):collectAppraisalDecision(m,node);
+   const current={...node,score:live.score,seconds:live.seconds,gp:live.gp,reserve:live.reserve};
+   const plan=isMixed?mixedLandDecision(m,current):collectAppraisalDecision(m,current);
+   if(plan.conflict)return [];
    const matches=[];
    for(const opt of plan.options){
      const kind=isMixed?opt.kind:'collectable';
@@ -939,7 +941,7 @@ function mixedObservedBatch(m,b){
      if(rating===undefined)continue;
      const item=kind==='ordinary'?node.ordinaryItem:isMixed?collectItem:model.items[0];
      for(const [i,b] of x.batches.entries()){
-       if(b.key===null||!b.repeat||b.kind!==kind||b.item!==item||b.rating!==rating||b.ordinary+b.collectables!==opt.count)continue;
+       if(b.key===null||!b.repeat||b.kind!==kind||b.item!==item||b.rating!==rating||b.ordinary+b.collectables!==opt.count||opt.conditionalPoints!=null&&opt.conditionalPoints!==b.delta)continue;
        // An observation describes the result, not the chosen action's availability or cost.
        // Those are already bounded by the live plan. No chance-weighted historical prediction.
        matches.push({observation:i,name:opt.name,cost:opt.cost,count:opt.count,rating,points:b.delta,remaining:Math.max(0,x.gap-b.delta)});
