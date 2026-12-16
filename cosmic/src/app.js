@@ -114,18 +114,23 @@
   C.planets.forEach(p=>option($('planet'),p,names[p]));
   C.jobs.forEach((j,i)=>option($('job'),i,j));
   C.ranks.forEach(r=>option($('rank'),r,r));
+  function refreshTarget(preserve){
+    const t=$('target'),old=t.value,scaled=Number($('level').value)<100;
+    t.replaceChildren();
+    option(t,'auto',selected&&selected.tiers&&!scaled?'Highest listed tier':'Full quality');
+    if(selected&&selected.tiers&&!scaled){selected.tiers.forEach((q,i)=>option(t,i+1,'Tier '+(i+1)+' ('+q+')'));option(t,'full','Full quality');}
+    if(preserve&&[...t.options].some(o=>o.value===old))t.value=old;
+    $('scaled-tier-note').hidden=!(selected&&selected.tiers&&scaled);
+  }
   function select(){
-    const oldId=selected?.id, oldTarget=$('target').value;
+    const oldId=selected?.id;
     selected=rows.find(r=>String(r.id)===$('recipe').value)||null;
     loadStats();
     if(selected?.id!==oldId)$('initialQuality').value='0';
     const hq=!!selected?.ingredients?.some(i=>i.hqable);
     $('iq-label').hidden=!hq;
     $('initialQuality').disabled=!ready||pending||!hq;
-    const t=$('target');t.replaceChildren();
-    option(t,'auto',selected&&selected.tiers?'Highest listed tier':'Full quality');
-    if(selected&&selected.tiers){selected.tiers.forEach((q,i)=>option(t,i+1,'Tier '+(i+1)+' ('+q+')'));option(t,'full','Full quality');}
-    if(selected?.id===oldId && [...t.options].some(o=>o.value===oldTarget))t.value=oldTarget;
+    refreshTarget(selected?.id===oldId);
     $('summary').textContent=selected?names[selected.planet]+' · '+C.jobs[selected.job]+' · Class '+selected.rank+' · '+(selected.expert?'Expert':'Normal')+' · Recipe '+selected.id:'No matching Cosmic recipe.';
     $('solve').disabled=!ready||!selected;
     $('start-guide').disabled=!ready||!selected?.expert;
@@ -147,6 +152,15 @@
       if(o.text)text('p',o.text,details);
       if(o.items?.length)text('p',o.items.map(i=>i.quantity+' × '+i.name).join(' · '),details);
     }
+    try{
+      const materials=C.recipeMaterials(data,selected,m);
+      const block=text('section','',details);block.id='recipe-materials';
+      text('h4','Materials per synthesis',block);
+      text('p','Output: '+materials.quantity+' × '+selected.name+' (item #'+materials.output+').',block);
+      const list=text('ul','',block);
+      for(const i of materials.ingredients)text('li',i.amount+' × '+i.name.trim()+' (item #'+i.item+')'+(i.hqable?' · HQ input supported by solver':''),list);
+      text('small','Pinned recipe and item sheets; per synthesis, not total mission requirements or current inventory.',block);
+    }catch(e){text('p','Recipe materials unavailable: '+e.message,details);}
     try{
       const supply=C.normalizedSupply(m);
       if(supply.length)text('p','Initial mission supplies: '+supply.map(s=>s.count+' × '+s.name+' (item #'+s.item+')').join(' · ')+'. These are supplied at the start, not current inventory.',details);
@@ -345,6 +359,7 @@
     if(!ready||pending)return;clear();
     if(['planet','job','rank','query','mission'].includes(e.target.id))filter();
     else if(e.target.id==='recipe')select();
+    else if(e.target.id==='level')refreshTarget(true);
   });
   form.addEventListener('submit',e=>{
     e.preventDefault();if(!ready||pending||!selected)return;

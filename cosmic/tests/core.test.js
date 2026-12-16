@@ -44,6 +44,34 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
     eq(C.inventory(data,[expert,...fake.slice(1)]).length,1584);
     rejects(()=>C.inventory(data,[{...expert,rlvl:800},...fake.slice(1)]));
   });
+  check('all 1584 exact material lists and fail-closed joins',()=>{
+    const recipes=JSON.parse(missionSource).recipes, names=new Set();
+    eq(Object.keys(data.materials).length,1584);
+    for(const [id,r] of Object.entries(recipes)){
+      const m=catalog.byRecipe.get(Number(id)),row={id:+id,itemId:r.itemId,job:r.job,missionId:m.id,stellarMission:m.id,ingredients:[]};
+      const mat=C.recipeMaterials(data,row,m);
+      eq(mat.output,r.itemId);eq(mat.quantity,1);
+      eq(mat.ingredients.map(({item,amount})=>({item,amount})),r.ingredients);
+      for(const i of mat.ingredients)names.add(i.item);
+    }
+    eq(names.size,143);
+    const m=catalog.byRecipe.get(36175),row={id:36175,itemId:48283,job:0,missionId:m.id,stellarMission:m.id,ingredients:[{itemId:48287,amount:2,hqable:true}]};
+    eq(C.recipeMaterials(data,row,m).ingredients,[{item:48287,name:'Heavy-duty Pulp',amount:2,hqable:true}]);
+    rejects(()=>C.recipeMaterials(data,{...row,itemId:1},m));
+    rejects(()=>C.recipeMaterials(data,{...row,ingredients:[{itemId:48287,amount:3,hqable:true}]},m));
+    const d=catalog.byRecipe.get(36676),dual={id:36676,itemId:47221,job:3,missionId:d.id,stellarMission:d.id,ingredients:[]};
+    eq(C.recipeMaterials(data,dual,d).ingredients.map(i=>[i.item,i.amount]),[[45928,7],[48233,1]]);
+  });
+  check('synced normal crafting accepts mission minimum and withholds scaled tiers',()=>{
+    const r={id:36175,job:0,level:100,maxLevelScaling:100,expert:false,ingredients:[]};
+    const low=C.request(data,r,{...fields,level:50});
+    eq(low.stats.level,50);
+    eq(C.setTarget(low,data.cosmic[36175],{maxQuality:1360},'auto').targetQuality,1360);
+    rejects(()=>C.setTarget(low,data.cosmic[36175],{maxQuality:1360},'1'));
+    rejects(()=>C.request(data,r,{...fields,level:49}));
+    rejects(()=>C.request(data,{...r,maxLevelScaling:0},{...fields,level:50}));
+    rejects(()=>C.request(data,{...r,id:38200,expert:true},{...fields,level:90}));
+  });
   check('target and tier selection',()=>{eq(C.setTarget(req,data.cosmic[38200],{maxQuality:26300},'auto').targetQuality,22360);eq(C.setTarget(req,data.cosmic[38200],{maxQuality:26300},'1').targetQuality,13150);eq(C.setTarget(req,data.cosmic[36165],{maxQuality:2000},'auto').targetQuality,2000);rejects(()=>C.setTarget(req,data.cosmic[36165],{maxQuality:2000},'3'));});
   check('stat validation and non-Cosmic rejection',()=>{for(const cp of ['',0,2001,'1e2','12.5',' 700 ','700\n','\t700'])rejects(()=>C.request(data,row,{...fields,cp}));rejects(()=>C.request(data,{id:35829},fields));});
   check('HQ starts at entered quality; bridge bound enforced',()=>{const hq=C.request(data,{...row,ingredients:[{hqable:true}]},{...fields,initialQuality:500});eq(hq.initialQuality,500);rejects(()=>C.setTarget(hq,data.cosmic[38200],{maxQuality:100},'full'));});

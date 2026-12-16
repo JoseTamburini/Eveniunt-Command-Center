@@ -1782,3 +1782,36 @@ test('I82 indexed scoring on narrow screen, isolated components and unsupported 
     assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
   }finally{await ctx.close();}
 });
+
+test('Phase II material identity and level-synced crafting at 360px',{timeout:360000},async()=>{
+  const {ctx,page,errors,external}=await open();
+  try{
+    const count=await page.evaluate(async()=>{
+      const get=id=>document.getElementById(id).textContent;
+      const B=new Function(get('raphael-glue')+'\nreturn wasm_bindgen;')();
+      await B({module_or_path:Uint8Array.from(atob(get('raphael-wasm').trim()),c=>c.charCodeAt(0))});
+      const C=globalThis.CosmicCore,D=JSON.parse(get('cosmic-data')),index=C.catalog(D);
+      const rows=C.inventory(D,Object.keys(D.cosmic).map(id=>C.call(B,'recipe',+id,'en')));
+      let hq=0;for(const r of rows){const mat=C.recipeMaterials(D,r,index.byRecipe.get(r.id));if(mat.ingredients.some(i=>i.hqable))hq++;}
+      const row=rows.find(r=>r.id===36175),req=C.request(D,row,{level:50,craftsmanship:500,control:500,cp:300,initialQuality:0});
+      const settings=C.call(B,'settings',JSON.stringify(req));
+      return {rows:rows.length,hq,maxQuality:settings.maxQuality,target:C.setTarget(req,D.cosmic[row.id],settings,'auto').targetQuality};
+    });
+    assert.deepEqual(count,{rows:1584,hq:168,maxQuality:1360,target:1360});
+    await pick(page,36165);
+    assert.match(await page.locator('#recipe-materials').textContent(),/1 × Cosmic Container \(item #48233\)/);
+    await pick(page,36175);
+    assert.match(await page.locator('#recipe-materials').textContent(),/2 × Heavy-duty Pulp .*HQ input supported/);
+    await page.fill('#level','50');
+    assert.equal(await page.locator('#target option').count(),1);
+    assert.equal(await page.locator('#scaled-tier-note').isVisible(),true);
+    await page.fill('#level','100');
+    assert.equal(await page.locator('#target option').count(),5);
+    await pick(page,36676);
+    assert.match(await page.locator('#recipe-materials').textContent(),/7 × Raw Moonbright Tourmaline/);
+    assert.match(await page.locator('#recipe-materials').textContent(),/1 × Cosmic Container/);
+    assert.doesNotMatch(await page.locator('#recipe-materials').textContent(),/Heavy-duty Pulp/);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=360));
+    assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+  }finally{await ctx.close();}
+});

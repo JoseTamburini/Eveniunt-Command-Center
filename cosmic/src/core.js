@@ -59,6 +59,27 @@
     return rows.sort((a,b) => planets.indexOf(a.planet)-planets.indexOf(b.planet) ||
       ranks.indexOf(a.rank)-ranks.indexOf(b.rank) || a.job-b.job || a.name.localeCompare(b.name) || a.id-b.id);
   }
+  // Raphael exposes only its HQ-material subset; use the reconciled complete recipe sheet.
+  function recipeMaterials(data,row,mission){
+    const m=data.materials?.[row?.id];
+    if(!m||!mission||row.missionId!==mission.id||row.stellarMission!==mission.id||
+      !mission.recipes.includes(row.id)||m.output!==row.itemId||m.job!==row.job||m.job!==mission.job||
+      m.quantity!==1||!Array.isArray(m.ingredients)||!m.ingredients.length||!Array.isArray(row.ingredients))
+      throw Error('Exact material recipe identity unavailable.');
+    const seen=new Set();
+    for(const i of m.ingredients){
+      if(!Number.isSafeInteger(i.item)||i.item<1||seen.has(i.item)||typeof i.name!=='string'||!i.name.trim()||
+        !Number.isSafeInteger(i.amount)||i.amount<1)throw Error('Invalid material row.');
+      seen.add(i.item);
+    }
+    const hq=new Set();
+    for(const i of row.ingredients){
+      if(!i.hqable||hq.has(i.itemId)||!m.ingredients.some(x=>x.item===i.itemId&&x.amount===i.amount))
+        throw Error('Solver HQ material and pinned recipe disagree.');
+      hq.add(i.itemId);
+    }
+    return {output:m.output,quantity:m.quantity,ingredients:m.ingredients.map(i=>({...i,hqable:hq.has(i.item)}))};
+  }
   function integer(v, lo, hi, label) {
     if ((typeof v !== 'number' && typeof v !== 'string') || !String(v).length || /[^0-9]/.test(String(v)) ||
         !Number.isSafeInteger(Number(v)) || Number(v) < lo || Number(v) > hi) {
@@ -76,7 +97,10 @@
       cp: integer(fields.cp, 1, 2000, 'CP'),
       manipulation: !!fields.manipulation, heartAndSoul: !!fields.heartAndSoul, quickInnovation: !!fields.quickInnovation
     };
-    if (stats.level < row.level) throw new Error('Your level is below the recipe level.');
+    const mission=data.missions?.find(m=>m.recipes.includes(row.id));
+    if(mission&&stats.level<mission.minLevel)throw Error('Your level is below the mission minimum.');
+    if (stats.level < row.level && !(mission?.synced&&!row.expert&&row.maxLevelScaling>=stats.level))
+      throw new Error('Your level is below the recipe level.');
     if (row.reqCraftsmanship && stats.craftsmanship < row.reqCraftsmanship) throw new Error('Craftsmanship is below the recipe requirement.');
     if (row.reqControl && stats.control < row.reqControl) throw new Error('Control is below the recipe requirement.');
     const req = { recipeId: row.id, stats, food:null, potion:null,
@@ -90,6 +114,11 @@
   function setTarget(req, meta, settings, choice) {
     const max = integer(settings.maxQuality,0,65535,'Maximum quality');
     if (req.initialQuality != null && req.initialQuality > max) throw new Error('Initial quality exceeds recipe maximum.');
+    // Static tier values are level-100 source values, not verified scaled thresholds.
+    if(req.stats.level<100){
+      if(choice!=='auto'&&choice!=='full')throw Error('Scaled tier thresholds are not verified; choose full quality.');
+      return {...req,targetQuality:max};
+    }
     if (choice === 'full' || (!meta.tiers && choice === 'auto')) return {...req,targetQuality:max};
     const idx = choice === 'auto' ? 2 : integer(choice,1,3,'Target tier')-1;
     if (!Array.isArray(meta.tiers) || meta.tiers.length !== 3) throw new Error('No tier thresholds for this recipe.');
@@ -137,7 +166,7 @@
     if (!Array.isArray(cards) || !cards.length || cards.some(c => typeof c.text!=='string' || !c.text.trim() || c.text.trim().split(/\r?\n/).length>15)) throw new Error('Invalid macro cards.');
     const meta=data.cosmic[row.id];
     return {complete,normalOk,quality,progress:last.progress,maxProgress:rs.maxProgress,maxQuality:rs.maxQuality,
-      target:req.targetQuality,tier:complete&&meta.tiers?meta.tiers.filter(q=>quality>=q).length:null,
+      target:req.targetQuality,tier:complete&&meta.tiers&&req.stats.level===100?meta.tiers.filter(q=>quality>=q).length:null,
       sample,cards,actions:actions.map(i=>actionList[i].name)};
   }
   // Manual expert session; the game remains authoritative.
@@ -482,6 +511,6 @@
     return {plan,available,events,duplicate,conflict,scenarios};
   }
 
-  root.CosmicCore={craftDuty,snapshotSettings,snapshotCompare,dualSource,dualReviewRevisions,normalizedSupply,dualModel,dualReportedRoute,dualPlan,dualSynthesisCompare,planets,ranks,jobs,call,catalog,inventory,integer,request,setTarget,evaluate,guideSettings,guideState,guideOptions,guideAdvance};
+  root.CosmicCore={recipeMaterials,craftDuty,snapshotSettings,snapshotCompare,dualSource,dualReviewRevisions,normalizedSupply,dualModel,dualReportedRoute,dualPlan,dualSynthesisCompare,planets,ranks,jobs,call,catalog,inventory,integer,request,setTarget,evaluate,guideSettings,guideState,guideOptions,guideAdvance};
   if (typeof module!=='undefined' && module.exports) module.exports=root.CosmicCore;
 })(globalThis);
