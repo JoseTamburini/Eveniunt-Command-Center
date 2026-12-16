@@ -9,9 +9,9 @@
 html{scroll-padding-top:12px}
 body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 var(--f-body);font-variant-numeric:tabular-nums}
 [hidden]{display:none!important}
-a{color:var(--seal);text-underline-offset:3px}
+a{color:var(--cosmic-accent-text,var(--seal));text-underline-offset:3px}
 button,input,select,textarea{font:inherit;color:inherit;max-width:100%}
-:focus-visible{outline:3px solid var(--seal);outline-offset:3px}
+:focus-visible{outline:3px solid var(--cosmic-accent-text,var(--seal));outline-offset:3px}
 button:disabled{cursor:default;opacity:.55}
 button:not(:disabled){cursor:pointer}
 button:not(.ol-seal),input,select,textarea{border-radius:0}
@@ -23,7 +23,7 @@ header.ol-hdr{border-bottom:var(--line-dbl)}
 .cosmic-edition{font:700 11px/1.4 var(--f-kick);letter-spacing:.18em;text-transform:uppercase;color:var(--ink-2);text-align:right}
 .cosmic-nav{display:flex;flex-wrap:wrap;gap:24px;align-items:center;margin-left:auto}
 .cosmic-nav a{font-weight:700;min-height:44px;display:flex;align-items:center;text-decoration:none;border-bottom:3px solid var(--rule);padding:5px 0}
-.cosmic-nav a:hover,.cosmic-nav a:focus-visible{border-color:var(--seal);color:var(--seal)}
+.cosmic-nav a:hover,.cosmic-nav a:focus-visible{border-color:var(--cosmic-accent-text,var(--seal));color:var(--cosmic-accent-text,var(--seal))}
 main{max-width:var(--content);margin:auto;padding:var(--s4) var(--gut) var(--s6);display:grid;gap:var(--s6);min-width:0}
 main>*{min-width:0}
 .cosmic-band{--lb-a:var(--seal);--lb-b:var(--seal);--lb-c:var(--ochre);min-height:152px;align-items:center}
@@ -49,7 +49,8 @@ main>*{min-width:0}
 #profiles details:last-of-type{border-bottom:0}
 details[open]{padding-bottom:12px!important}
 summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:700;list-style-position:inside}
-summary:hover{color:var(--seal)}
+summary:hover{color:var(--cosmic-accent-text,var(--seal))}
+.cosmic-chapter .ol-num{color:var(--cosmic-accent-text,var(--seal))}
 details>p{color:var(--ink-2);font-size:14px}
 #craft{margin:0;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start;gap:16px 24px}
 #craft>section{min-width:0}
@@ -78,7 +79,7 @@ textarea{font:400 14px/1.5 var(--f-data);border:1px solid var(--rule);padding:12
 button:not(.ol-seal){background:transparent;border:2px solid var(--ink);min-height:44px;padding:7px 12px;font-weight:700;margin:3px 6px 3px 0;white-space:normal}
 button:not(.ol-seal):hover:not(:disabled){background:var(--hi)}
 button.ol-btn-q:not(.ol-seal){border:0;text-decoration:underline 2px var(--seal);padding:5px 0}
-#profile-create,#profile-craft-save,#relic-save{border-color:var(--seal);color:var(--seal)}
+#profile-create,#profile-craft-save,#relic-save{border-color:var(--cosmic-accent-text,var(--seal));color:var(--cosmic-accent-text,var(--seal))}
 #status,#profile-status,#craft-save-feedback{border-left:3px solid var(--seal);padding:6px 10px;background:var(--hi);font-weight:700;overflow-wrap:anywhere;margin:8px 0}
 #status:empty,#profile-status:empty,#craft-save-feedback:empty{display:none}
 #summary{font:600 20px/1.3 var(--f-serif);margin:12px 0 0}
@@ -471,7 +472,7 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 </pre></details></footer>
 </main>
-<dialog id="cosmic-settings" aria-labelledby="settings-title"><div class="settings-head"><h2 id="settings-title">Settings</h2><button id="settings-close" type="button" autofocus>Close</button></div><div class="settings-body"><section aria-labelledby="appearance-title"><h3 id="appearance-title">Appearance</h3><p>Matches the Eveniunt theme library. Hosted pages share appearance preferences; this offline file uses its own appearance storage.</p><div id="appearance-controls"></div><details><summary>Theme import, export and reset</summary><label>Appearance JSON<textarea id="appearance-transfer" rows="5" spellcheck="false"></textarea></label><label>Target for an Atelier single-theme import<select id="appearance-import-side"><option value="shared">Shared</option><option value="light">Light</option><option value="dark">Dark</option></select></label><button id="appearance-export" type="button">Prepare export</button><button id="appearance-download" type="button">Download appearance</button><button id="appearance-import" type="button">Import appearance</button><button id="appearance-reset" type="button">Reset appearance</button></details><p id="appearance-status" role="status"></p></section><section aria-labelledby="characters-title"><h3 id="characters-title">Characters</h3><label>Character label (create or rename)<input id="profile-name" maxlength="80"></label><div class="profile-actions"><button id="profile-create" type="button">Create character</button><button id="profile-rename" type="button">Rename active character</button></div><p>Manage the active character selected on the workbook.</p></section><section aria-labelledby="stats-title"><h3 id="stats-title">Job statistics</h3><details><summary>Save effective gathering stats</summary><label>Gathering job<select id="profile-gather-job"></select></label><div class="grid">
+<dialog id="cosmic-settings" aria-labelledby="settings-title"><div class="settings-head"><h2 id="settings-title">Settings</h2><button id="settings-close" type="button" autofocus>Close</button></div><div class="settings-body"><section aria-labelledby="appearance-title"><h3 id="appearance-title">Appearance</h3><p>Matches the Eveniunt theme library. Hosted pages share appearance preferences; this offline file uses its own appearance storage.</p><div id="appearance-controls"></div><details><summary>Theme import, export and reset</summary><label>Appearance JSON<textarea id="appearance-transfer" rows="5" spellcheck="false"></textarea></label><label>Side for an Atelier single-theme import or export<select id="appearance-import-side"><option value="shared">Shared</option><option value="light">Light</option><option value="dark">Dark</option></select></label><button id="appearance-export" type="button">Prepare export</button><button id="appearance-download" type="button">Download appearance</button><button id="appearance-atelier-export" type="button">Prepare Atelier theme export</button><button id="appearance-import" type="button">Import appearance</button><button id="appearance-reset" type="button">Reset appearance</button></details><p id="appearance-status" role="status"></p></section><section aria-labelledby="characters-title"><h3 id="characters-title">Characters</h3><label>Character label (create or rename)<input id="profile-name" maxlength="80"></label><div class="profile-actions"><button id="profile-create" type="button">Create character</button><button id="profile-rename" type="button">Rename active character</button></div><p>Manage the active character selected on the workbook.</p></section><section aria-labelledby="stats-title"><h3 id="stats-title">Job statistics</h3><details><summary>Save effective gathering stats</summary><label>Gathering job<select id="profile-gather-job"></select></label><div class="grid">
 <label>Gatherer level<input id="profile-level" type="number" min="1" max="100" step="1"></label><label>Gathering<input id="profile-gathering" type="number" min="1" max="99999" step="1"></label><label>Perception<input id="profile-perception" type="number" min="1" max="99999" step="1"></label><label>Maximum GP<input id="profile-gp" type="number" min="0" max="99999" step="1"></label></div><button id="profile-gather-save" type="button">Save gathering stats</button><p>Maximum GP is not live available GP. No recommended thresholds are inferred.</p></details>
 <p>Crafter statistics can be saved from the crafting workbook.</p></section><section aria-labelledby="backup-title"><h3 id="backup-title">Backups and recovery</h3><details><summary>Backup and restore Cosmic data</summary><p>Export before replacing records. Import replaces the entire Cosmic save only after confirmation. No automatic merge. Keep a separate backup, especially when moving the offline HTML to another location or browser.</p><label>Cosmic backup JSON<textarea id="profile-transfer" rows="5" spellcheck="false"></textarea></label><button id="profile-export" type="button">Prepare export</button><button id="profile-download" type="button">Download JSON backup</button><label>Load backup file for validation<input id="profile-file" type="file" accept=".json,application/json"></label><button id="profile-import" type="button">Validate and import</button></details><button id="profile-reload" class="ol-btn-q" type="button">Reload saved data</button><p id="settings-profile-status" role="status"></p></section><section aria-labelledby="info-title"><h3 id="info-title">Application information</h3><p>Eveniunt Cosmic Exploration Companion · Development version 2.0. Manual assistance only; no game access. See the workbook footer for existing sources and notices.</p></section></div></dialog>
 <script id="cosmic-data" type="application/json">{{DATA}}</script>
@@ -519,8 +520,34 @@ function normalize(raw){
  if(['system','on','off'].includes(l.motion))look.motion=l.motion;
  return {theme:modes.includes(v.theme)?v.theme:'system',look};
 }
-function read(){try{const v=JSON.parse(localStorage.getItem(KEY)||'null');return object(v)?v:{}}catch{return null}}
-function adopt(v){const n=normalize(v);S.theme=n.theme;S.look=n.look;applyLook();}
+function read(){let raw;try{raw=localStorage.getItem(KEY);}catch{return null;}try{const v=JSON.parse(raw||'null');return object(v)?v:{};}catch{return {};}}
+function backupCorruptAppearance(){
+ const raw=localStorage.getItem(KEY);if(raw===null)return false;
+ try{if(object(JSON.parse(raw)))return false;}catch{}
+ // Preserve malformed bytes before replacing them; denied storage must not erase them.
+ const prefix=KEY+'-corrupt-'+Date.now();let k=prefix,i=0;while(localStorage.getItem(k)!==null)k=prefix+'-'+(++i);
+ localStorage.setItem(k,raw);return true;
+}
+function ratio(a,b){const x=lum(hexRgb(a)),y=lum(hexRgb(b));return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);}
+function readableColor(base,surfaces){
+ const score=c=>Math.min(...surfaces.map(b=>ratio(c,b)));
+ if(score(base)>=4.5)return base;
+ let best=base,step=Infinity;
+ for(const target of ['#000000','#ffffff']){
+  for(let i=1;i<=100;i++){
+   const c=mix(hexRgb(base),hexRgb(target),i/100);
+   if(score(c)>=4.5){if(i<step){best=c;step=i;}break;}
+   if(step===Infinity&&score(c)>score(best))best=c;
+  }
+ }
+ return best;
+}
+function applyAccessibleLook(){
+ applyLook();const st=document.documentElement.style,get=k=>st.getPropertyValue(k),surfaces=['--paper','--slip'].map(get);
+ for(const key of ['--ink-2','--ink-3'])st.setProperty(key,readableColor(get(key),surfaces));
+ st.setProperty('--cosmic-accent-text',readableColor(get('--seal'),surfaces));
+}
+function adopt(v){const n=normalize(v);S.theme=n.theme;S.look=n.look;applyAccessibleLook();}
 function message(t){$('appearance-status').textContent=t;}
 let volatile=false;
 function save(mutator){
@@ -530,9 +557,10 @@ function save(mutator){
  adopt(clean);
  try{
   if(old===null)throw Error('Cannot read existing preferences safely');
+  const recovered=backupCorruptAppearance();
   const previous=object(old.look)?old.look:{},look={...previous,...clean.look};
   for(const k of sides)look[k]={...(object(previous[k])?previous[k]:{}),...clean.look[k]};
-  localStorage.setItem(KEY,JSON.stringify({...old,theme:clean.theme,look}));volatile=false;message('Appearance saved.');
+  localStorage.setItem(KEY,JSON.stringify({...old,theme:clean.theme,look}));volatile=false;message(recovered?'Appearance saved. Malformed previous preferences backed up in browser storage.':'Appearance saved.');
  }catch{volatile=true;message('Appearance applied for this session; browser storage could not be written.');}
  return true;
 }
@@ -566,6 +594,7 @@ function sideEditor(parent,key,mode){
 }
 function render(focusId){
  const panel=$('appearance-controls');panel.replaceChildren();
+ const hint=document.createElement('p');hint.textContent='Shared overrides must work in both modes. For mode-specific colors, use separate appearance. Import a complete Atelier theme to change background and foreground together.';panel.append(hint);
  select(panel,'Appearance mode','look-mode',modes.map(v=>[v,v[0].toUpperCase()+v.slice(1)]),S.theme,(n,v)=>n.theme=v);
  const sep=document.createElement('input');sep.id='look-separate';sep.type='checkbox';sep.checked=S.look.separate;field(panel,'Separate light and dark appearance',sep);
  sep.addEventListener('change',()=>{save(n=>{n.look.separate=sep.checked;});render(sep.id);});
@@ -576,6 +605,7 @@ function render(focusId){
  if(focusId&&$(focusId))$(focusId).focus({preventScroll:true});
 }
 function exportValue(){return JSON.stringify({eveniuntAppearance:1,theme:S.theme,look:S.look},null,2);}
+function exportAtelier(key){const mode=key==='dark'||(key==='shared'&&isDark())?'dark':'light',side=S.look[key],c=resolved(side,mode);return JSON.stringify({atelierTheme:1,base:side.theme,accent:c[2],background:c[0],foreground:c[1]},null,2);}
 function importValue(raw,key){
  let v;try{v=JSON.parse(raw);}catch{throw Error('Invalid JSON.');}
  if(!object(v))throw Error('Invalid appearance object.');
@@ -598,12 +628,13 @@ trigger.addEventListener('click',()=>{render();dialog.showModal();close.focus();
 close.addEventListener('click',()=>dialog.close());
 dialog.addEventListener('close',()=>trigger.focus({preventScroll:true}));
 $('appearance-export').onclick=()=>{$('appearance-transfer').value=exportValue();message('Appearance JSON prepared.');};
+$('appearance-atelier-export').onclick=()=>{$('appearance-transfer').value=exportAtelier($('appearance-import-side').value);message('Atelier-compatible theme JSON prepared.');};
 $('appearance-download').onclick=()=>{const u=URL.createObjectURL(new Blob([exportValue()],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='eveniunt-appearance.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);message('Appearance downloaded.');};
 $('appearance-import').onclick=()=>{try{const n=importValue($('appearance-transfer').value,$('appearance-import-side').value);if(save(v=>{v.theme=n.theme;v.look=n.look;}))render();}catch(e){message('Import refused: '+e.message);}};
 $('appearance-reset').onclick=()=>{if(confirm('Reset appearance preferences? Character records are not affected.')){save(n=>{n.theme='system';n.look=defaultLook();});render();}};
 const status=$('profile-status');const mirror=()=>{$('settings-profile-status').textContent=status.textContent;};mirror();new MutationObserver(mirror).observe(status,{childList:true,characterData:true,subtree:true});
 adopt(read());render();
-function systemChange(){applyLook();if(dialog.open)render(document.activeElement?.id);}
+function systemChange(){applyAccessibleLook();if(dialog.open)render(document.activeElement?.id);}
 if(darkMq.addEventListener)darkMq.addEventListener('change',systemChange);else darkMq.addListener(systemChange);
 window.addEventListener('storage',e=>{if(e.key===KEY||e.key===null){const v=read();if(v!==null){volatile=false;adopt(v);if(dialog.open)render(document.activeElement?.id);}}});
 })();

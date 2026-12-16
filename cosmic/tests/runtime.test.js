@@ -1910,3 +1910,34 @@ test('Hosted appearance preserves unrelated settings and handles corrupt prefere
   assert.equal(await page.evaluate(()=>localStorage.getItem('eveniunt-cosmic-appearance-v1')),null);
  }finally{await ctx.close();}
 });
+
+test('V2 reciprocal Atelier interchange, all preset accents, readable text and malformed recovery',{timeout:120000},async()=>{
+ const {ctx,page,errors,external}=await open(360);
+ try{
+  await settingsOpen(page);
+  const ids=await page.locator('#look-theme-shared option').evaluateAll(os=>os.map(o=>o.value));
+  const accents=await page.locator('#look-accent-shared option').evaluateAll(os=>os.map(o=>o.value).filter(v=>v!=='custom'));
+  const ratio=()=>page.evaluate(()=>{const st=document.documentElement.style,get=k=>st.getPropertyValue(k),lum=h=>{const c=h.slice(1).match(/../g).map(x=>parseInt(x,16)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2];},r=(a,b)=>(Math.max(lum(a),lum(b))+.05)/(Math.min(lum(a),lum(b))+.05);return Math.min(...['--ink-2','--ink-3','--cosmic-accent-text'].flatMap(k=>['--paper','--slip'].map(b=>r(get(k),get(b)))));});
+  for(const mode of ['light','dark']){
+   await page.selectOption('#look-mode',mode);
+   for(const id of ids){
+    await page.selectOption('#look-theme-shared',id);
+    for(const ac of accents){await page.selectOption('#look-accent-shared',ac);assert.ok(await ratio()>=4.5,mode+' '+id+' '+ac);}
+   }
+  }
+  await page.getByText('Theme import, export and reset',{exact:true}).click();
+  await page.click('#appearance-atelier-export');
+  const exported=JSON.parse(await page.inputValue('#appearance-transfer'));
+  assert.deepEqual(Object.keys(exported),['atelierTheme','base','accent','background','foreground']);
+  assert.equal(exported.atelierTheme,1);
+  await page.selectOption('#appearance-import-side','shared');
+  await page.click('#appearance-import');assert.match(await page.locator('#appearance-status').textContent(),/saved/);
+  await page.click('#appearance-atelier-export');assert.deepEqual(JSON.parse(await page.inputValue('#appearance-transfer')),exported);
+  await page.keyboard.press('Escape');await page.evaluate(()=>localStorage.setItem('eveniunt-cosmic-appearance-v1','{malformed'));
+  await page.reload();await settingsOpen(page);await page.selectOption('#look-mode','dark');
+  assert.match(await page.locator('#appearance-status').textContent(),/backed up/);
+  assert.equal(await page.evaluate(()=>Object.keys(localStorage).some(k=>k.startsWith('eveniunt-cosmic-appearance-v1-corrupt-')&&localStorage.getItem(k)==='{malformed')),true);
+  await page.reload();await settingsOpen(page);assert.equal(await page.inputValue('#look-mode'),'dark');
+  assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+ }finally{await ctx.close();}
+});
