@@ -8052,7 +8052,7 @@ function mount(document,g,craft,fisher){
       if(m&&displayedMission===m.id)return;
       displayedMission=m?.id??null;details.replaceChildren();if(!m)return;
       text(details,'h3',m.name+' · Mission #'+m.id);
-      root.cosmicProfiles?.completion(details,m.id);
+      root.cosmicProfiles?.completion(details,m.id,m.job);
       const statsNote=text(details,'p','');statsNote.id='gather-saved-stats';refreshSavedStats();
       text(details,'p',labels[planets.indexOf(m.planet)]+' · '+m.job+' · Source level group '+m.levelGroup+(m.special?' · Special mission':'')+(m.craftJob?' · Also requires '+m.craftJob:''));
       text(details,'p','Source time limit: '+(m.timeLimitSec?m.timeLimitSec+' seconds':'0 (not specified)')+' · Silver score: '+(m.silver||'0 (not specified)')+' · Gold score: '+(m.gold||'0 (not specified)'));

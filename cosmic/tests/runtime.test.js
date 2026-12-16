@@ -2057,3 +2057,20 @@ test('V2 typed identities and complete catalog, supported stat gates, unknown un
   assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
  }finally{await ctx.close();}
 });
+
+ test('V2 last observed availability is separate from completion and isolated by character and job', {timeout:120000},async()=>{
+ const {ctx,page,errors,external}=await open(360);
+ try{
+  await page.click('#settings-open');await page.fill('#profile-name','First observation');await page.click('#profile-create');await page.waitForFunction(()=>document.getElementById('profile-select').value==='c1');await page.click('#settings-close');
+  await page.fill('#query','mission #1');const craft=page.locator('select[aria-label="Availability observation CRP #1"]');await craft.selectOption('available');await page.waitForFunction(()=>cosmicProfiles.active()?.availability['CRP:1']?.status==='available');
+  assert.equal(await page.locator('select[aria-label="Mission completion #1"]').inputValue(),'unrecorded');
+  await page.selectOption('#craft-record-filter','available');assert.equal(await page.locator('#mission option[value="1"]').count(),1);assert.equal(await page.locator('#mission option').count(),2);
+  await page.fill('#gather-query','mission #361');const gather=page.locator('select[aria-label="Availability observation MIN #361"]');await gather.selectOption('missing-action');await page.waitForFunction(()=>cosmicProfiles.active()?.availability['MIN:361']?.status==='missing-action');
+  await page.selectOption('#gather-record-filter','missing-action');assert.equal(await page.locator('#gather-mission option').count(),1);assert.equal(await page.inputValue('#gather-mission'),'361');
+  await page.click('#settings-open');await page.fill('#profile-name','Second observation');await page.click('#profile-create');await page.waitForFunction(()=>document.getElementById('profile-select').value==='c2');await page.click('#settings-close');
+  assert.equal(await page.locator('#mission option[value="1"]').count(),0);assert.equal(await page.locator('#gather-mission option').count(),0);
+  await page.selectOption('#profile-select','c1');await page.waitForFunction(()=>cosmicProfiles.active()?.id==='c1');assert.equal(await page.locator('#mission option[value="1"]').count(),1);
+  await page.selectOption('#craft-record-filter','');await craft.selectOption('unknown');await page.waitForFunction(()=>!cosmicProfiles.active()?.availability['CRP:1']);await page.selectOption('#craft-record-filter','available');assert.equal(await page.locator('#mission option[value="1"]').count(),0);
+  assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+ }finally{await ctx.close();}
+});

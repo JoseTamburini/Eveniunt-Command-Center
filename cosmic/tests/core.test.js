@@ -620,7 +620,7 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
   check('Cosmic save exact identities and unsupported medals',()=>{
     eq(index.size,1699);eq(P.medals(index.get(496)),['bronze','silver','gold']);eq(P.medals(index.get(536)),[]);
     rejects(()=>P.validate({...P.empty(),app:'eveniunt-completionist-tracker'},index));
-    rejects(()=>P.validate({...P.empty(),version:3},index));
+    rejects(()=>P.validate({...P.empty(),version:4},index));
     rejects(()=>P.catalog([data.missions[0]],[{...data.missions[0],name:'different'}]));
   });
   check('Cosmic profiles isolate jobs and exact completion; round trip',()=>{
@@ -632,7 +632,7 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
     db.create('Two');eq(db.active().missions,{});eq(db.active().stats,{});db.record(496,'silver');db.switch(one);
     eq(db.active().missions,{'496':{medal:'gold'},'536':{medal:null}});eq(db.active().stats.CRP,c);
     const reopened=P.store(storage,index);eq(reopened.read(),db.read());const backup=db.export();
-    rejects(()=>db.import(JSON.stringify({...db.read(),version:3})));eq(db.export(),backup);
+    rejects(()=>db.import(JSON.stringify({...db.read(),version:4})));eq(db.export(),backup);
     rejects(()=>db.import(backup.replace('"relic": {}','"relic": {"points":1}')));eq(db.export(),backup);
     db.record(496,'unrecorded');eq(db.active().missions,{'536':{medal:null}});rejects(()=>reopened.record(1,'gold'));db.import(backup);eq(db.active().missions['496'],{medal:'gold'});
   });
@@ -668,8 +668,8 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
     eq(P.stages[19].requirements,[9500,9500,9500,9500,5600,2700,1600]);
     let raw=null;const storage={getItem:()=>raw,setItem:(k,v)=>{raw=v;}};
     const db=P.store(storage,index);db.create('One');const id=db.active().id;
-    db.record(496,'gold');const legacy={...db.read(),version:1};raw=JSON.stringify(legacy);
-    const migrated=P.store(storage,index);eq(migrated.read().version,2);eq(migrated.active().missions,{'496':{medal:'gold'}});
+    db.record(496,'gold');const legacy={...db.read(),version:1,characters:db.read().characters.map(({availability,...p})=>p)};raw=JSON.stringify(legacy);
+    const migrated=P.store(storage,index);eq(migrated.read().version,3);eq(migrated.active().missions,{'496':{medal:'gold'}});
     const v={stage:1,data:[250,null,0,null,null,null,null]};migrated.saveRelic('CRP',v);
     eq(P.relicProgress(v).remaining,[250,null,null,null,null,null,null]);
     rejects(()=>migrated.saveRelic('invalid',v));rejects(()=>migrated.saveRelic('MIN',{...v,stage:20}));rejects(()=>migrated.saveRelic('MIN',{...v,data:[1]}));
@@ -681,6 +681,22 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
     eq(P.store(storage,index).read(),migrated.read());const backup=migrated.export();migrated.clearRelic('CRP');eq(migrated.active().relic.CRP,undefined);migrated.import(backup);eq(migrated.active().relic.CRP,v);
     rejects(()=>db.export());rejects(()=>db.rename('Stale'));eq(P.store(storage,index).active().name,'Renamed');
     rejects(()=>P.decode(JSON.stringify({...migrated.read(),version:1}),index));
+  });
+  check('Availability observations migrate v2 and isolate exact character and job identities',()=>{
+    let raw=null;const storage={getItem:()=>raw,setItem:(k,v)=>{raw=v;}};
+    const db=P.store(storage,index);db.create('One');const id=db.active().id;
+    db.record(496,'gold');db.saveRelic('MIN',{stage:1,data:Array(7).fill(null)});
+    const old=db.read();raw=JSON.stringify({...old,version:2,characters:old.characters.map(({availability,...p})=>p)});
+    const next=P.store(storage,index);eq(next.read().version,3);eq(next.active().availability,{});eq(next.active().missions,old.characters[0].missions);eq(next.active().relic,old.characters[0].relic);
+    const jobs=index.get(496).jobs;eq(jobs.length,2);
+    next.observe(496,jobs[0],'available',123);next.observe(496,jobs[1],'missing-action',456);
+    rejects(()=>next.observe(496,[...P.craftJobs,...P.gatherJobs].find(j=>!jobs.includes(j)),'available',123));
+    rejects(()=>next.observe(496,jobs[0],'fabricated',123));
+    next.create('Two');eq(next.active().availability,{});next.switch(id);
+    eq(next.active().availability,{[jobs[0]+':496']:{status:'available',observedAt:123},[jobs[1]+':496']:{status:'missing-action',observedAt:456}});
+    const backup=next.export();next.observe(496,jobs[0],'unknown',789);eq(next.active().availability[jobs[0]+':496'],undefined);eq(next.active().missions['496'],{medal:'gold'});
+    next.import(backup);eq(P.store(storage,index).active().availability,next.active().availability);
+    rejects(()=>db.export());
   });
   check('All twenty relic stages and bonus boundaries',()=>{
     const expected=[[null,null,null,null,null,null,null],[200,null,null,null,null,null,null],[500,null,null,null,null,null,null],[700,300,null,null,null,null,null],[1000,800,null,null,null,null,null],[1300,1200,500,null,null,null,null],[1700,1700,1100,null,null,null,null],[2200,2300,1700,700,null,null,null],[2800,2900,2300,1500,null,null,null],[3000,3000,3000,2000,null,null,null],[3450,3400,3250,2250,100,null,null],[3900,3800,3650,2650,400,null,null],[4300,4300,4150,3200,900,null,null],[4700,4700,4700,4000,1500,null,null],[5500,5500,5500,4300,1800,null,null],[6300,6300,6300,5500,2550,600,null],[7100,7100,7100,7100,3150,1600,null],[7900,7900,7900,7900,3950,1900,null],[8700,8700,8700,8700,4750,2300,600],[9500,9500,9500,9500,5600,2700,1600]];
@@ -987,9 +1003,9 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
     storage.denyWrite(false);eq(db.export(),before);
     storage.denyRead(true);rejects(()=>db.export());rejects(()=>db.import(backup));const unreadable=P.store(storage,index);eq(unreadable.blocked(),true);rejects(()=>unreadable.import(backup));
     storage.denyRead(false);eq(db.export(),before);
-    for(const invalid of ['{',JSON.stringify({...P.empty(),version:3}),JSON.stringify({...P.empty(),app:'eveniunt-completionist-tracker'})]){rejects(()=>db.import(invalid));eq(db.export(),before);}
-    const legacy=JSON.parse(backup);legacy.version=1;for(const ch of legacy.characters)ch.relic={};
-    const migrated=P.store(makeStorage(),index);migrated.import(JSON.stringify(legacy));eq(migrated.read().version,2);
+    for(const invalid of ['{',JSON.stringify({...P.empty(),version:4}),JSON.stringify({...P.empty(),app:'eveniunt-completionist-tracker'})]){rejects(()=>db.import(invalid));eq(db.export(),before);}
+    const legacy=JSON.parse(backup);legacy.version=1;for(const ch of legacy.characters){ch.relic={};delete ch.availability;}
+    const migrated=P.store(makeStorage(),index);migrated.import(JSON.stringify(legacy));eq(migrated.read().version,3);
     for(const x of expect){migrated.switch(x.id);eq(migrated.active().stats,x.stats);eq(migrated.active().relic,{});}
   });
   check('Fusingway disputed-pool count-only guidance',()=>{

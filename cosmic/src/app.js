@@ -144,7 +144,7 @@
     if(!selected)return;
     const m=missionIndex.byId.get(selected.missionId);
     text('h3',m.name+' · Mission #'+m.id,details);
-    profiles?.completion(details,m.id);
+    profiles?.completion(details,m.id,C.jobs[selected.job]);
     text('p',globalThis.CosmicSearch.eligibilityNote(globalThis.CosmicSearch.eligibility(profiles?.active(),m,C.jobs[selected.job],selected)),details);
     text('p','Minimum mission level: '+m.minLevel+' · '+(m.synced?'Level synced':'Not level synced')+
       ' · '+(m.timeLimitSec?m.timeLimitSec+' seconds (source time limit)':'No nonzero time limit in source'),details);
