@@ -2074,3 +2074,44 @@ test('V2 typed identities and complete catalog, supported stat gates, unknown un
   assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
  }finally{await ctx.close();}
 });
+
+test('V2 full-catalog search rendering and actual touch scrolling at 360px', {timeout:120000},async()=>{
+ const {ctx,page,errors,external}=await open(360);
+ try{
+  const cdp=await ctx.newCDPSession(page);
+  for(const [id,expected] of [['mission',1240],['gather-mission',475]]){
+   const search=page.locator('input[data-search-for="'+id+'"]');
+   const list=page.locator('#'+await search.getAttribute('aria-controls'));
+   const initial=await page.inputValue('#'+id);
+   await search.fill(' ');
+   const native=await page.locator('#'+id+' option').evaluateAll(os=>os.filter(o=>!o.disabled&&!o.parentElement?.disabled).map(o=>({value:o.value,text:o.textContent})));
+   assert.equal(native.filter(o=>o.value).length,expected);
+   assert.deepEqual(await list.locator('[role=option]').allTextContents(),native.map(o=>o.text));
+   const ms=await search.evaluate(el=>{
+    const start=performance.now();el.dispatchEvent(new Event('input',{bubbles:true}));return performance.now()-start;
+   });
+   assert.ok(ms<5000,id+' full-list synchronous rendering took '+ms+'ms');
+   await list.scrollIntoViewIfNeeded();
+   const box=await list.boundingBox();assert.ok(box&&box.height>=160);
+   const x=Math.round(box.x+box.width/2),y=Math.round(box.y+box.height-25);
+   assert.ok(x>0&&x<360&&y<800&&y-150>0);
+   assert.ok(await list.evaluate(e=>e.scrollHeight>e.clientHeight&&e.scrollTop===0));
+   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+   for(let i=1;i<=10;i++){
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:y-15*i}]});
+    await new Promise(resolve=>setTimeout(resolve,20));
+   }
+   await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+   await list.evaluate(e=>new Promise((resolve,reject)=>{
+    const until=performance.now()+3000;
+    function check(){if(e.scrollTop>20)resolve();else if(performance.now()>until)reject(Error('Touch gesture did not scroll the results'));else requestAnimationFrame(check);}
+    check();
+   }));
+   const scroll=await list.evaluate(e=>e.scrollTop);
+   assert.equal(await page.inputValue('#'+id),initial,'Touch scrolling must not select a mission');
+   console.log(JSON.stringify({selector:id,choices:native.length,renderMs:ms,touchScrollPx:scroll}));
+   await search.press('Escape');assert.equal(await search.getAttribute('aria-expanded'),'false');
+  }
+  assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+ }finally{await ctx.close();}
+});
