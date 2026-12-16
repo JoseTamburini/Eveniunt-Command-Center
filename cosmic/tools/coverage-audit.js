@@ -15,6 +15,7 @@ function audit(G,C,gd,fd,db){
     const qty=!isFish&&m.objectives.some((o,i)=>qtyKinds.includes(kinds[i])&&o.items.some(x=>x.quantity>0));
     if(!isFish&&dual?.points)models.push('dualModel.points');
     const aids=['chainI63Model','collectI64Model','mixedLandModel','fusingwayModel','fisherLocalizedModel'].filter(k=>G[k](m,fd));
+    if(G.reductionReportedModel(m))aids.push('reductionReportedPlan');
     if(G.fisherLocalizedModel(m,fd)?.evaluated)aids.push('fisherCatchObservation');
     if(G.landMasterStages(m,0)?.evaluationObjectives)aids.push('landMasterItemObservation');
     if(dual)aids.push('dualModel');

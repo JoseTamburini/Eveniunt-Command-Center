@@ -1711,3 +1711,29 @@ test('I79 Fisher and ecological Master manual item attribution',{timeout:120000}
   assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
  }finally{await ctx.close();}
 });
+
+test('I80 reported reduction scenarios require confirmed exact rating at 360px',{timeout:120000},async()=>{
+ const {ctx,page,errors,external}=await open(360);
+ try{
+  await page.fill('#gather-query','mission #891');
+  await page.getByText('Compare Stellar Reduction plans',{exact:true}).click();
+  await page.getByText('Reported 1000-rating reduction scenarios',{exact:true}).click();
+  await page.getByLabel('Reduction: required outputs already produced',{exact:true}).fill('0');
+  await page.getByLabel('Reported reduction: unreduced rating-1000 inputs held',{exact:true}).fill('12');
+  const out=page.locator('#reduction-reported-output');
+  assert.match(await out.textContent(),/Confirm the exact input/);
+  await page.getByLabel('Confirm all held inputs are Phainosilicate at rating 1000',{exact:true}).check();
+  assert.match(await out.textContent(),/target: 45;.*4 double bonuses needed.*0 double bonuses needed.*Quota only/);
+  await page.fill('#gather-query','mission #921');
+  await page.getByText('Compare Stellar Reduction plans',{exact:true}).click();
+  await page.getByText('Reported 1000-rating reduction scenarios',{exact:true}).click();
+  await page.getByLabel('Reduction: required outputs already produced',{exact:true}).fill('0');
+  await page.getByLabel('Reduction: current score',{exact:true}).fill('0');
+  await page.getByLabel('Reported reduction: unreduced rating-1000 inputs held',{exact:true}).fill('10');
+  await page.getByLabel('Confirm all held inputs are Pyrophainite at rating 1000',{exact:true}).check();
+  assert.match(await out.textContent(),/target: 50;.*5 double bonuses needed.*3 double bonuses needed.*Conditional on reported 50/);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=360));
+  await page.fill('#gather-query','mission #918');assert.equal(await out.count(),0);
+  assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+ }finally{await ctx.close();}
+});

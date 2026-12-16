@@ -1563,6 +1563,21 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
     }
     rejects(()=>G.landMasterItemObservation(by(1619),{todo:1762,item:52057}));
   });
+  check('I80 exact Phaenna historical reduction scenarios',()=>{
+    const M={exports:{}};new Function('module',gatherCode)(M);const A=M.exports,gd=JSON.parse(gatherSource),by=id=>gd.missions.find(m=>m.id===id);
+    const ids=[891,909,920,921,933,951,962,963];
+    eq(gd.missions.filter(m=>A.reductionReportedModel(m)).map(m=>m.id).sort((a,b)=>a-b),ids);
+    for(const id of ids){const m=by(id),v=A.reductionReportedModel(m);eq([v.rating,v.normal,v.double],[1000,[2,4],8]);eq(A.reductionReportedModel({...m,timeLimitSec:999}),null);}
+    eq(A.reductionReportedModel(by(918)),null);eq(A.reductionReportedModel(by(960)),null);
+    const b={held:12,produced:0,score:0,confirmed:true};
+    const speed=A.reductionReportedPlan(by(891),b);eq([speed.target,speed.scoreGap,speed.scenarios.map(x=>x.doubleNeeded)],[45,null,[4,0]]);
+    const timed=A.reductionReportedPlan(by(921),{...b,held:10});eq([timed.target,timed.quantityGap,timed.scoreGap,timed.scenarios.map(x=>x.doubleNeeded)],[50,30,2500,[5,3]]);
+    eq(A.reductionReportedPlan(by(909),{...b,held:3}).scenarios.map(x=>x.doubleNeeded),[null,null]);
+    eq(A.reductionReportedPlan(by(909),{...b,held:0,produced:32,score:1600}).scenarios.map(x=>x.doubleNeeded),[0,0]);
+    eq(A.reductionReportedPlan(by(909),{...b,produced:25,score:1250}).target,7);
+    for(const bad of [{confirmed:false},{held:''},{held:-1},{held:1.5},{produced:-1},{score:-1}])rejects(()=>A.reductionReportedPlan(by(909),{...b,...bad}));
+    rejects(()=>A.reductionReportedPlan(by(918),b));
+  });
   return {passed,buildCharacters:built.length};
 }
 if(typeof module!=='undefined')module.exports=run;

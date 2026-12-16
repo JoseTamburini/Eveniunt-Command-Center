@@ -2536,6 +2536,25 @@ function mixedLandDecision(m,l){
    const o=m.objectives[0],i=o.items[0],e=r.evidence,prior=observedReductionModel(m);
    return {kind:objectiveKind(o,m.job),required:i.quantity,item:i.item,output:r.output,predecessor:m.previousMission,time:m.timeLimitSec,action:o.raw.TemporaryAction,uses:o.raw.TemporaryActionCount,silver:m.silver,gold:m.gold,revision:e?.[0]??null,input:e?.[1]??null,silverSeconds:e?.[2]??null,goldSeconds:e?.[3]??null,points:prior?.points??null};
  }
+// Patch 7.31 historical reports, not a verified distribution or universal reduction law.
+const reductionReportedInputs={891:'Phainosilicate',909:'Phaenna Diatomite',920:'Pyrophainite',921:'Pyrophainite',933:'Helixfruit',951:'Blue Phainospongos',962:'Scorched Ventweed',963:'Scorched Ventweed'};
+function reductionReportedModel(m){
+  if(!Object.hasOwn(reductionReportedInputs,m?.id))return null;
+  const v=reductionDecisionModel(m);if(!v||m.planet!=='phaenna'||(v.kind==='timed reduction'&&v.points!==50))return null;
+  return {input:reductionReportedInputs[m.id],output:v.output,item:v.item,rating:1000,normal:[2,4],double:8,patch:'7.31',source:'https://jp.finalfantasyxiv.com/lodestone/character/34803420/blog/5657733',required:v.required,points:v.points,kind:v.kind};
+}
+function reductionReportedPlan(m,b){
+  const v=reductionReportedModel(m);if(!v||!b||b.confirmed!==true)throw Error('Confirm exact input and rating 1000');
+  const held=observedWhole(b.held,9999),produced=observedWhole(b.produced,99999),score=v.kind==='timed reduction'?observedWhole(b.score,1e9):null;
+  const quantityGap=Math.max(0,v.required-produced),scoreGap=score===null?null:Math.max(0,m.gold-score);
+  const target=Math.max(quantityGap,scoreGap===null?0:Math.ceil(scoreGap/v.points));
+  // Arithmetic on explicit historical scenarios only. No probabilities, bounds or future timing.
+  const scenarios=v.normal.map(normal=>{
+    const without=held*normal,allDouble=held*v.double;
+    return {normal,without,allDouble,doubleNeeded:target>allDouble?null:Math.max(0,Math.ceil((target-without)/(v.double-normal)))};
+  });
+  return {held,quantityGap,scoreGap,target,scenarios};
+}
  // Descriptive observation, not a transferable yield law.
  function reductionObservation(m,b){
    const model=reductionDecisionModel(m);if(!model||!b||typeof b.isolated!=='boolean')throw Error('Invalid reduction observation');
@@ -7625,6 +7644,21 @@ function mount(document,g,craft,fisher){
       const batch=[['inputs','collected inputs',9999],['rating','single collectability rating',1000],['outputs','required outputs',99999],['gather','gathering seconds',model.time],['reduce','reduction seconds excluding travel overlap',model.time],['travel','travel seconds excluding other counted time',model.time]];
       const current=fields(box,'Reduction: ',[['seconds','seconds remaining',model.time],['reserveTime','completion / subsequent time reserve',model.time],['score','current score',1e9],['produced','required outputs already produced',99999],['gp','current GP',99999],['reserve','GP reserve',99999],['remaining','available integrity across planned nodes',9999]]);
       const raw=f=>Object.fromEntries(Object.entries(f).map(([k,e])=>[k,e.type==='checkbox'?e.checked:e.value]));
+      const reported=reductionReportedModel(m);
+      if(reported){
+        const history=text(box,'details','');text(history,'summary','Reported 1000-rating reduction scenarios');
+        text(history,'p','Patch 7.31 player reports for this Phaenna mission: normal outcomes of 2–4 required outputs, or 8 on a double bonus, at rating 1000. These are historical examples, not verified minimum/maximum yields. Other outcomes and rates are unverified. No bonus probability or medal guarantee.');
+        text(history,'small','Source: Lirere Lire, Lodestone blog 5657733; exact mission and input names cross-checked against the mission catalog and community wiki. Current patch not independently verified.');
+        const held=fields(history,'Reported reduction: ',[['held','unreduced rating-1000 inputs held',9999]]).held;
+        const confirmed=tick(history,'Confirm all held inputs are '+reported.input+' at rating 1000');
+        const out=text(history,'p','Confirm the exact input, rating and current totals.');out.id='reduction-reported-output';out.setAttribute('role','status');
+        const update=()=>{try{
+          const v=reductionReportedPlan(m,{held:held.value,produced:current.produced.value,score:current.score.value,confirmed:confirmed.checked});
+          out.textContent='Additional '+reported.output+' target: '+v.target+'; '+v.scenarios.map(x=>'If non-double inputs yield '+x.normal+': '+x.without+' without doubles; '+(x.doubleNeeded===null?'not enough even with all 8-output results':x.doubleNeeded+' double bonuses needed')).join('; ')+'. Scenario arithmetic only. '+(reported.kind==='speed reduction'?'Quota only; separately check the live remaining timer and reduction duration.':'Conditional on reported 50 points per output; confirm live score.');
+        }catch{out.textContent='Confirm the exact input, rating and current totals.';}};
+        for(const e of [held,confirmed,current.produced,current.score])e.addEventListener('input',update);
+      }
+
       for(const label of ['A','B']){
         const plan=text(box,'details','');text(plan,'summary','Hypothetical plan '+label);text(plan,'p','Enter assumed output, time and costs for a single-rating batch. Include already held inputs if reducing only; confirm actions and planned node integrity. No GP regeneration or proc assumed.');
         const f=fields(plan,'Plan '+label+': ',[...batch,['cost','total GP cost',99999],['integrity','integrity needed',9999]]);
@@ -8289,6 +8323,6 @@ function mount(document,g,craft,fisher){
     select.addEventListener('change',show);document.addEventListener('cosmic-profile-change',()=>{displayedMission=null;show();});document.addEventListener('cosmic-gather-stats',refreshSavedStats);refresh();
   }catch(e){status.textContent='Gathering inventory unavailable: '+e.message;select.disabled=true;details.replaceChildren();}
 }
-const api={collectI64Model,collectI64Compare,collectI64ActionMatches,reductionDecisionModel,reductionObservation,reductionScenario,mixedLandModel,mixedObservedBatch,mixedLandDecision,validate,validateFisher,requiredSpots,scoreLadder,pace,itemPace,relations,filter,mount,objectiveKind,guidance,yieldPlans,observedScoreModel,observedScorePlan,marginalChainPlan,chainBoonDecision,chainI63Model,chainEventObservation,chainObservationComparison,chainSequenceSupported,chainSequencePlan,collectAppraisalDecision,observedCollectModel,observedCollectPlan,observedReductionModel,observedReductionPlan,reductionBatchPlan,missionProgressModel,missionProgressPlan,fishScoreModel,fishQuantityPlan,fishRangePlan,fishVarietyPlan,fishLargestPlan,fishActionModel,fishActionComparison,identicalCastStatus,fishIntuitionModel,fishIntuitionPlan,fishMasterModel,fishMasterPlan,fishMasterStages,landMasterStages,landMasterObservedPlan,fishMasterBaitModel,missionBudget,fishTargetComparison,fishPriority,fishHookDecision,landQuantityDecision,fishSpeedModel,fishMissionDecision,fishObservedCatchPlan,fishLimitedVarietyPlan,fishSequenceModel,fishSequenceProgress,fusingwayModel,fusingwayProgress,fisherLocalizedModel,fisherLocalizedProgress,fisherCatchObservation,landMasterItemObservation,landRouteModel,landRoutePlan,landDeliveryModel,landDeliveryProgress};
+const api={reductionReportedModel,reductionReportedPlan,collectI64Model,collectI64Compare,collectI64ActionMatches,reductionDecisionModel,reductionObservation,reductionScenario,mixedLandModel,mixedObservedBatch,mixedLandDecision,validate,validateFisher,requiredSpots,scoreLadder,pace,itemPace,relations,filter,mount,objectiveKind,guidance,yieldPlans,observedScoreModel,observedScorePlan,marginalChainPlan,chainBoonDecision,chainI63Model,chainEventObservation,chainObservationComparison,chainSequenceSupported,chainSequencePlan,collectAppraisalDecision,observedCollectModel,observedCollectPlan,observedReductionModel,observedReductionPlan,reductionBatchPlan,missionProgressModel,missionProgressPlan,fishScoreModel,fishQuantityPlan,fishRangePlan,fishVarietyPlan,fishLargestPlan,fishActionModel,fishActionComparison,identicalCastStatus,fishIntuitionModel,fishIntuitionPlan,fishMasterModel,fishMasterPlan,fishMasterStages,landMasterStages,landMasterObservedPlan,fishMasterBaitModel,missionBudget,fishTargetComparison,fishPriority,fishHookDecision,landQuantityDecision,fishSpeedModel,fishMissionDecision,fishObservedCatchPlan,fishLimitedVarietyPlan,fishSequenceModel,fishSequenceProgress,fusingwayModel,fusingwayProgress,fisherLocalizedModel,fisherLocalizedProgress,fisherCatchObservation,landMasterItemObservation,landRouteModel,landRoutePlan,landDeliveryModel,landDeliveryProgress};
 if(typeof module!=='undefined')module.exports=api;else root.CosmicGathering=api;
 })(globalThis);

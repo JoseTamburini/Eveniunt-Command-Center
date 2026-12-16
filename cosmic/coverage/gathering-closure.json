@@ -4261,7 +4261,9 @@
         "reductionDecisionModel"
       ],
       "quantityCalculator": false,
-      "conditionalAids": [],
+      "conditionalAids": [
+        "reductionReportedPlan"
+      ],
       "counted": true,
       "issues": [
         "reduction outcome by input rating and timing not empirically established for every mission"
@@ -4661,7 +4663,9 @@
         "reductionDecisionModel"
       ],
       "quantityCalculator": false,
-      "conditionalAids": [],
+      "conditionalAids": [
+        "reductionReportedPlan"
+      ],
       "counted": true,
       "issues": [
         "reduction outcome by input rating and timing not empirically established for every mission"
@@ -4930,7 +4934,9 @@
         "reductionDecisionModel"
       ],
       "quantityCalculator": false,
-      "conditionalAids": [],
+      "conditionalAids": [
+        "reductionReportedPlan"
+      ],
       "counted": true,
       "issues": [
         "reduction outcome by input rating and timing not empirically established for every mission"
@@ -4956,7 +4962,9 @@
         "reductionDecisionModel"
       ],
       "quantityCalculator": false,
-      "conditionalAids": [],
+      "conditionalAids": [
+        "reductionReportedPlan"
+      ],
       "counted": true,
       "issues": [
         "reduction outcome by input rating and timing not empirically established for every mission"
@@ -5235,7 +5243,9 @@
         "reductionDecisionModel"
       ],
       "quantityCalculator": false,
-      "conditionalAids": [],
+      "conditionalAids": [
+        "reductionReportedPlan"
+      ],
       "counted": true,
       "issues": [
         "reduction outcome by input rating and timing not empirically established for every mission"
@@ -5635,7 +5645,9 @@
         "reductionDecisionModel"
       ],
       "quantityCalculator": false,
-      "conditionalAids": [],
+      "conditionalAids": [
+        "reductionReportedPlan"
+      ],
       "counted": true,
       "issues": [
         "reduction outcome by input rating and timing not empirically established for every mission"
@@ -5904,7 +5916,9 @@
         "reductionDecisionModel"
       ],
       "quantityCalculator": false,
-      "conditionalAids": [],
+      "conditionalAids": [
+        "reductionReportedPlan"
+      ],
       "counted": true,
       "issues": [
         "reduction outcome by input rating and timing not empirically established for every mission"
@@ -5930,7 +5944,9 @@
         "reductionDecisionModel"
       ],
       "quantityCalculator": false,
-      "conditionalAids": [],
+      "conditionalAids": [
+        "reductionReportedPlan"
+      ],
       "counted": true,
       "issues": [
         "reduction outcome by input rating and timing not empirically established for every mission"
