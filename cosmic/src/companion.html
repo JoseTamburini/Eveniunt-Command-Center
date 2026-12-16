@@ -499,7 +499,7 @@ const attached=new WeakMap();let seq=0;
 function match(o,q){
  const raw=q.trim().toLowerCase(),id=/^(?:(mission|recipe|item|fish|location)\s+)?#?(\d+)$/.exec(raw);
  if(id){
-  if(!id[1])return o.value===id[2]||Object.values(o.dataset||{}).some(v=>String(v).split(/\s+/).includes(id[2]));
+  if(!id[1])return (raw.startsWith('#')?o.value===id[2]:String(o.value).includes(id[2]))||['searchMission','searchRecipe','searchItem','searchFish','searchLocation'].some(k=>String(o.dataset?.[k]||'').split(/\s+/).includes(id[2]));
   const key='search'+id[1][0].toUpperCase()+id[1].slice(1);
   return String(o.dataset?.[key]||'').split(/\s+/).includes(id[2]);
  }
@@ -554,7 +554,7 @@ function install(s){
  input.placeholder='Type to filter…';input.autocomplete='off';input.setAttribute('aria-label','Filter '+name+' choices');input.setAttribute('aria-description',name);input.setAttribute('role','combobox');input.setAttribute('aria-autocomplete','list');input.setAttribute('aria-expanded','false');
  list.id='cosmic-search-list-'+n;list.className='cosmic-search-results';list.setAttribute('role','listbox');list.setAttribute('aria-label',name+' matching choices');list.hidden=true;input.setAttribute('aria-controls',list.id);
  status.className='cosmic-search-status';status.setAttribute('role','status');status.hidden=true;w.append(input,list,status);
- if(label){if(!s.id)s.id='cosmic-choice-'+n;if(!label.htmlFor)label.htmlFor=s.id;}
+ if(label){if(!s.id)s.id='cosmic-choice-'+n;if(!label.htmlFor)label.htmlFor=s.id;if(!s.hasAttribute('aria-label')&&!s.hasAttribute('aria-labelledby'))s.setAttribute('aria-label',name);}
  s.after(w);
  let matches=[],active=-1;
  function close(){list.hidden=status.hidden=true;input.setAttribute('aria-expanded','false');input.removeAttribute('aria-activedescendant');active=-1;input.value='';list.replaceChildren();}
