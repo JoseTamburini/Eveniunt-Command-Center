@@ -113,3 +113,12 @@ latest commit. Then a draft pull request, the independent-review decision, and t
   related to this change; if it fails again in a later job, re-run once and report it, do not edit it.
 - B1e adds the game-order unit tests but does not add them to `npm run test:unit`: they fail on today's code on purpose.
   B1g adds them to `package.json` together with the fix.
+
+## 10. Finding from the full check run after B1g (2026-12-16)
+
+- `npm run check` (243 pass, 1 skipped, 8 fail) failed only in checks C30, C31, C32, C34, C35, C37, C38 and C40. Cause: after
+  the fix a checked Tracker state always holds `gameOrder` (false by default), so when the main Settings rewrites the shared
+  save the Tracker's part gains that default key; those checks say "the whole stored record is as before plus the new name".
+  A missing key and a `false` one are the same for the player, so B1h changes the checks' comparison, not the code.
+- The full check run takes about 40 minutes on this machine (not 10). It rewrites tracked pictures under
+  `tracker/command-center/evidence/` and creates untracked ones under `docs/lists-redesign/build/`; neither is committed.
