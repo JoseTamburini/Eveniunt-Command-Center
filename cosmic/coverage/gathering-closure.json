@@ -4737,7 +4737,8 @@
       "counted": false,
       "issues": [
         "item-specific rating-to-score conversion; record isolated catches or collections with exact rating and score delta",
-        "separate ordinary quantity and collectability score conversions; isolate each exact item"
+        "separate ordinary quantity and collectability score conversions; isolate each exact item",
+        "player-reported 10 per ordinary item and 100 at exactly 1000 collectability; live item/mode confirmation, lower ratings, current-patch score verification and Gold route feasibility still outstanding"
       ],
       "empiricalGold": "not established by this audit"
     },
@@ -5686,7 +5687,8 @@
       "counted": false,
       "issues": [
         "item-specific rating-to-score conversion; record isolated catches or collections with exact rating and score delta",
-        "separate ordinary quantity and collectability score conversions; isolate each exact item"
+        "separate ordinary quantity and collectability score conversions; isolate each exact item",
+        "player-reported 10 per ordinary item and 100 at exactly 1000 collectability; live item/mode confirmation, lower ratings, current-patch score verification and Gold route feasibility still outstanding"
       ],
       "empiricalGold": "not established by this audit"
     },

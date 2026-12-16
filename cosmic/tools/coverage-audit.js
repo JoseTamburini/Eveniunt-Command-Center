@@ -28,6 +28,7 @@ function audit(G,C,gd,fd,db){
     }
     if(G.chainSequenceSupported(m))issues.push('conditional open-node sequence from isolated matching observations; exact conversion, action/timing feasibility and empirical Gold still unverified');
     if([401,446].includes(m.id))issues.push('timer conflict: pinned 180 seconds, community patch history 600; confirm current timer and reported score table in game');
+    if([922,964].includes(m.id)&&G.mixedLandModel(m)?.reportedCollect)issues.push('player-reported 10 per ordinary item and 100 at exactly 1000 collectability; live item/mode confirmation, lower ratings, current-patch score verification and Gold route feasibility still outstanding');
     if(m.id===397)issues.push('exact collectability table withheld; do not transfer another mission table');
     if(m.id===464)issues.push('Gold time threshold conflict: wiki main table 26:50 remaining versus history 25:50; confirm live target; three Prismatic Fish and Cosmolarva corroborated');
     if(m.id===993)issues.push('bait conflict: sheet Ch. Worm versus pinned supply chain and wiki Freshwater Arthrolure; confirm actual bait and collectability points');

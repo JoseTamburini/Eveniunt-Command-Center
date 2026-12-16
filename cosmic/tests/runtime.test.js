@@ -1611,3 +1611,25 @@ test('I67 actual normal Material Miracle and expert Steady Hand continuation bou
     assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
   }finally{await ctx.close();}
 });
+
+
+test('I73 reported Resonance Damping scores distinguish 999 from 1000',{timeout:120000},async()=>{
+  const {ctx,page,errors,external}=await open(360);
+  try{
+    for(const [id,item] of [[922,'Glass Jasper'],[964,'Ventweed']]){
+      await page.fill('#gather-query','mission #'+id);
+      await page.getByText('Compare ordinary gathering and collectability',{exact:true}).click();
+      for(const [label,value] of [['displayed score','0'],['seconds remaining','60'],['GP','400'],['GP reserve','100'],['exact collectable item name',item],['collectable remaining integrity','3'],['collectable maximum integrity','4'],['current collectability','999'],['Scour resulting rating (optional; only if usable)','1000']])await page.getByLabel('Mixed: '+label,{exact:true}).fill(value);
+      await page.getByLabel('Compare available collectable node; Collect currently usable',{exact:true}).check();
+      const output=page.getByText('Mixed score gap:',{exact:false});
+      assert.match(await output.textContent(),/Collect now \(0 GP\): 3 collectables at 999; score unknown/);
+      assert.match(await output.textContent(),/Scour then Collect \(0 GP\): 2 collectables at 1000; conditional points 200/);
+      assert.match(await output.textContent(),/18 collectables at exactly 1000/);
+      await page.getByLabel('Mixed: Scour points per collect at resulting rating (optional)',{exact:true}).fill('99');
+      assert.match(await output.textContent(),/Conflicting reported points/);
+      assert.doesNotMatch(await output.textContent(),/18 collectables at exactly 1000/);
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=360));
+    }
+    assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+  }finally{await ctx.close();}
+});

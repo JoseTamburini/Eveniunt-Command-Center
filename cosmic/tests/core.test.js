@@ -1453,6 +1453,36 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
     const noduty=cmp({mmSeconds:0},{duty:{action:null,charges:0}});
     eq(noduty.observedCharges,null);rejects(()=>cmp({mmSeconds:0,observedCharges:0},{duty:{action:null,charges:0}}));
   });
+  check('I73 Resonance Damping exact 1000 rating and ordinary score evidence',()=>{
+    const M={exports:{}};new Function('module',gatherCode)(M);const A=M.exports,gd=JSON.parse(gatherSource),by=id=>gd.missions.find(m=>m.id===id);
+    for(const [id,ordinary,collectable] of [[922,'Volcanic Glass','Glass Jasper'],[964,'Ventweed Root','Ventweed']]){
+      const m=by(id),model=A.mixedLandModel(m);
+      eq([model.ordinaryItem,model.ordinaryPoints,model.reportedCollect.item,model.reportedCollect.rating,model.reportedCollect.points],[ordinary,10,collectable,1000,100]);
+      eq(A.mixedLandModel({...m,gold:1751}),null);
+      const l={score:0,seconds:60,gp:600,reserve:100,ordinary:true,ordinaryItem:ordinary,ordinaryIntegrity:3,ordinaryMaximum:4,baseYield:2,chance:80,ordinaryPoints:'',bountiful:true,bonus:3,nodeYield:true,vision:true,ordinaryRestore:true,ordinaryWise:true,collect:true,collectItem:collectable,collectIntegrity:3,collectMaximum:4,rating:999,currentPoints:'',scour:1000,scourPoints:'',scrutiny:1000,scrutinyPoints:'',meticulous:999,meticulousPoints:'',collectRestore:true,collectWise:true,duty:true,dutyBrazen:1000,dutyPoints:''};
+      const plan=x=>A.mixedLandDecision(m,{...l,...x}),opt=(p,n)=>p.options.find(a=>a.name===n);
+      const v=plan({});
+      eq(v.reportedGold,{onlyOrdinary:175,onlyMaxRating:18,mixedMaxRating:17,mixedOrdinary:5});
+      eq([opt(v,'Ordinary gathering').conditionalPoints,opt(v,'Ordinary gathering').expectedPoints],[60,48]);
+      eq(opt(v,'Collect now').conditionalPoints,null);eq(opt(v,'Scour then Collect').conditionalPoints,200);
+      eq(opt(v,'Scrutiny + Scour then Collect').conditionalPoints,200);
+      eq(opt(plan({collectItem:''}),'Scour then Collect').conditionalPoints,null);
+      eq(opt(plan({collectItem:ordinary}),'Scour then Collect').conditionalPoints,null);
+      eq(opt(plan({ordinaryItem:collectable}),'Ordinary gathering').conditionalPoints,null);
+      const bad=plan({scourPoints:90});eq(bad.conflict,true);eq(bad.reportedGold,null);
+      eq(opt(bad,'Scour then Collect').conditionalPoints,null);eq(opt(bad,'Scrutiny + Scour then Collect').conditionalPoints,null);
+      eq(plan({ordinaryPoints:11}).reportedGold,null);
+      const max=plan({rating:1000,meticulous:1000});eq(opt(max,'Collect now').conditionalPoints,300);
+      eq(opt(plan({gp:100}),'Scrutiny + Scour then Collect'),undefined);
+      eq(plan({seconds:0}).reportedGold,null);eq(plan({seconds:0}).options,[]);
+      eq(plan({score:1750}).options,[]);eq(plan({score:1749}).reportedGold,{onlyOrdinary:1,onlyMaxRating:1,mixedMaxRating:0,mixedOrdinary:1});
+      const obs={kind:'collectable',item:collectable,before:0,after:100,ordinary:0,collectables:1,rating:1000,integrity:1,gp:0,isolated:true,sameRating:true,modified:false,repeat:true};
+      const live={medal:'gold',score:100,seconds:60,gp:600,reserve:100};
+      eq(A.collectI64Compare(m,[obs],live).conflict,false);eq(A.collectI64Compare(m,[{...obs,after:99}],live).conflict,true);
+      eq(A.collectI64Compare(m,[{...obs,rating:999,after:99}],live).conflict,false);
+    }
+    eq(A.mixedLandModel(by(917)).reportedCollect,undefined);eq(A.mixedLandModel(by(959)).reportedCollect,undefined);
+  });
   return {passed,buildCharacters:built.length};
 }
 if(typeof module!=='undefined')module.exports=run;

@@ -902,10 +902,18 @@ function collectAppraisalDecision(m,live){
 // I60: partial observations and conditional mixed-objective comparisons.
 // Listed community targets are not proof of ordinary/collectable mode or node membership.
 const mixedRows={"389":{"identity":["sinus-ardorum","MIN","EX: Southwestern Survey",5,5223,600,null,1160,1680,"0",[[0,81,111,"Gather items and achieve the target score within the time limit.\nNumber of items and collectability will be scored.",1,990,0,0,41307,2,10,[]]]],"revision":1007198,"items":["Lunar Durium Ore","Lunar Durium Sand"],"ordinaryPoints":10},"392":{"identity":["sinus-ardorum","MIN","EX+: Supplemental Processing Materials",6,5230,300,null,1310,1680,"0",[[0,84,111,"Gather items and achieve the target score within the time limit.\nNumber of items and collectability will be scored.",1,990,0,0,41307,2,4,[]]]],"revision":1004809,"items":["Lunar Cobalt Ore","Lunar Hardsilver Sand"],"ordinaryPoints":null},"404":{"identity":["sinus-ardorum","MIN","EX+: Folkloric Materials II",6,5223,300,403,1330,1730,"0",[[0,96,111,"Gather items and achieve the target score within the time limit.\nNumber of items and collectability will be scored.",1,1010,0,0,41307,2,10,[]]]],"revision":1004812,"items":["Lunar Durium Ore","Lunar Durium Sand"],"ordinaryPoints":null},"434":{"identity":["sinus-ardorum","BTN","EX: Southwestern Survey",5,5233,600,null,1160,1680,"0",[[0,126,111,"Gather items and achieve the target score within the time limit.\nNumber of items and collectability will be scored.",1,990,0,0,41307,2,21,[]]]],"revision":1007197,"items":["Blue Fungus","Green Fungus"],"ordinaryPoints":10},"437":{"identity":["sinus-ardorum","BTN","EX+: Supplemental Processing Materials",6,5220,300,null,1310,1680,"0",[[0,129,111,"Gather items and achieve the target score within the time limit.\nNumber of items and collectability will be scored.",1,990,0,0,41307,2,15,[]]]],"revision":1004815,"items":["Coraleaf","Moonblue Mushroom Spores"],"ordinaryPoints":null},"449":{"identity":["sinus-ardorum","BTN","EX+: Folkloric Materials II",6,5233,300,448,1330,1730,"0",[[0,141,111,"Gather items and achieve the target score within the time limit.\nNumber of items and collectability will be scored.",1,1010,0,0,41307,2,21,[]]]],"revision":1004818,"items":["Yellow Fungus","Green Fungus"],"ordinaryPoints":null},"917":{"identity":["phaenna","MIN","EX: Capsule Chasm Survey",5,5317,600,null,1130,1370,"0",[[0,621,111,"Gather items and achieve the target score within the time limit.\nNumber of items and collectability will be scored.",1,990,0,0,41307,2,59,[]]]],"revision":1025134,"items":["Milky Vitrilith","Ironquartz"],"ordinaryPoints":null},"922":{"identity":["phaenna","MIN","EX+: Resonance Damping Materials",6,5308,300,921,1400,1750,"0",[[0,626,111,"Gather items and achieve the target score within the time limit.\nNumber of items and collectability will be scored.",1,1000,0,0,41307,2,60,[]]]],"revision":1053823,"items":["Volcanic Glass","Glass Jasper"],"ordinaryPoints":null},"959":{"identity":["phaenna","BTN","EX: Capsule Chasm Survey",5,5307,600,null,1130,1370,"0",[[0,663,111,"Gather items and achieve the target score within the time limit.\nNumber of items and collectability will be scored.",1,990,0,0,41307,2,70,[]]]],"revision":1025178,"items":["Amberina Cupflower","Cupflower Bulb"],"ordinaryPoints":null},"964":{"identity":["phaenna","BTN","EX+: Resonance Damping Materials",6,5308,300,963,1400,1750,"0",[[0,668,111,"Gather items and achieve the target score within the time limit.\nNumber of items and collectability will be scored.",1,1000,0,0,41307,2,71,[]]]],"revision":1053816,"items":["Ventweed Root","Ventweed"],"ordinaryPoints":null},"1280":{"identity":["oizys","MIN","Mineral Gravitational Stabilizers",4,5422,600,null,1130,1370,"0",[[0,1129,111,"Gather items and achieve the target score within the time limit.\nNumber of items and collectability will be scored.",1,990,0,0,41307,2,121,[]]]],"revision":1196800,"items":["Anchore","Oizys Alumen"],"ordinaryPoints":null},"1291":{"identity":["oizys","MIN","EX+: Voyager Excavation Research",6,5413,300,1290,1400,1750,"0",[[0,1140,111,"Gather items and achieve the target score within the time limit.\nNumber of items and collectability will be scored.",1,1000,0,0,41307,2,125,[]]]],"revision":1202333,"items":["Unruined Relic","Reliqued Earring"],"ordinaryPoints":null},"1308":{"identity":["oizys","BTN","Fibrous Gravitational Stabilizers",4,5409,600,null,1130,1370,"0",[[0,1157,111,"Gather items and achieve the target score within the time limit.\nNumber of items and collectability will be scored.",1,990,0,0,41307,2,132,[]]]],"revision":1197804,"items":["Crooked Cedar Leaf","Crooked Cedar Vine"],"ordinaryPoints":null},"1319":{"identity":["oizys","BTN","EX+: Ruin Sample Procurement",6,5413,300,1318,1400,1750,"0",[[0,1168,111,"Gather items and achieve the target score within the time limit.\nNumber of items and collectability will be scored.",1,1000,0,0,41307,2,138,[]]]],"revision":1202334,"items":["Ghost Terrestrianemone Tentacle","Ghost Terrestrianemone Sand"],"ordinaryPoints":null},"1610":{"identity":["auxesia","MIN","Conductive Ore Procurement",4,5556,600,null,1130,1370,"0",[[0,1753,111,"Gather items and achieve the target score within the time limit.\nNumber of items and collectability will be scored.",1,990,0,0,41307,2,153,[]]]],"revision":1334757,"items":["Blue Onionroot Ore","Tricolored Onionroot Ore"],"ordinaryPoints":null},"1638":{"identity":["auxesia","BTN","Conductive Fiber Procurement",4,5560,600,null,1130,1370,"0",[[0,1787,111,"Gather items and achieve the target score within the time limit.\nNumber of items and collectability will be scored.",1,990,0,0,41307,2,166,[]]]],"revision":1334773,"items":[],"ordinaryPoints":null}};
+// I73: player-authored report explicitly covers both Resonance Damping missions
+// (共振抑制部材の調達, silver 1400, gold 1750, 5 minutes).
+// Roles inferred from the mission targets and collectable-only Geothermal Survey.
+// Live item and mode must match before applying the reported rate.
+const resonanceReport={922:{ordinary:'Volcanic Glass',collectable:'Glass Jasper'},964:{ordinary:'Ventweed Root',collectable:'Ventweed'}};
+const resonanceSource='https://jp.finalfantasyxiv.com/lodestone/character/34803420/blog/5657733';
 function mixedLandModel(m){
   const r=mixedRows[m?.id];
   if(!r||!['MIN','BTN'].includes(m.job)||m.objectives?.length!==1||objectiveKind(m.objectives[0],m.job)!=='quantity and collectability'||m.objectives[0].items.length||!integer(m.gold)||!m.gold)return null;
   try{if(JSON.stringify(fishSequenceSignature(m))!==JSON.stringify(r.identity))return null;}catch{return null;}
+  const report=resonanceReport[m.id];
+  if(report)return {revision:r.revision,items:[...r.items],ordinaryPoints:10,ordinaryItem:report.ordinary,reportedCollect:{item:report.collectable,rating:1000,points:100,source:resonanceSource,roleSource:'https://ffxiv.consolegameswiki.com/wiki/EX%2B:_Geothermal_Survey_('+(m.job==='MIN'?'Miner':'Botanist')+')'}};
   return {revision:r.revision,items:[...r.items],ordinaryPoints:r.ordinaryPoints,ordinaryItem:r.ordinaryPoints===null?null:r.items[0]};
 }
 // The observed batch is descriptive. Only isolate a rate for one item type,
@@ -932,7 +940,7 @@ function mixedObservedBatch(m,b){
    }
    if(!mixedI64Ids.includes(m?.id))return null;
    const v=mixedLandModel(m);
-   return v?{revision:v.revision,items:[...v.items],kind:'mixed',ordinaryPoints:v.ordinaryPoints,ordinaryItem:v.ordinaryItem}:null;
+   return v?{revision:v.revision,items:[...v.items],kind:'mixed',ordinaryPoints:v.ordinaryPoints,ordinaryItem:v.ordinaryItem,...(v.reportedCollect?{reportedCollect:v.reportedCollect}:{})}:null;
  }
  // A historical batch never establishes a new score tier. Repeat only its exact
  // composition as a conditional scenario, not an inferred per-item conversion.
@@ -951,7 +959,8 @@ function mixedObservedBatch(m,b){
      const item=typeof v.item==='string'?v.item.trim():'';
      const delta=after-before, count=ordinary+collectables;
      const attributable=v.isolated&&!v.modified&&v.kind!=='mixed'&&model.items.includes(item)&&(v.kind==='ordinary'||v.sameRating&&rating!==null);
-     const sourceConflict=attributable&&item===model.ordinaryItem&&model.ordinaryPoints!==null&&(v.kind!=='ordinary'||delta!==ordinary*model.ordinaryPoints);
+     const reported=model.reportedCollect;
+     const sourceConflict=attributable&&(item===model.ordinaryItem&&model.ordinaryPoints!==null&&(v.kind!=='ordinary'||delta!==ordinary*model.ordinaryPoints)||!!reported&&item===reported.item&&(v.kind!=='collectable'||rating===reported.rating&&delta!==collectables*reported.points));
      const key=attributable?JSON.stringify([v.kind,item,rating,ordinary,collectables]):null;
      return {kind:v.kind,item,before,after,delta,ordinary,collectables,rating,integrity,cost,average:attributable?delta/count:null,sourceConflict,key,repeat:v.repeat};
    });
@@ -971,6 +980,7 @@ function mixedObservedBatch(m,b){
    if(x.conflict||x.duplicate||!x.gap||!live.seconds)return [];
    const isMixed=model.kind==='mixed';
    const current={...node,score:live.score,seconds:live.seconds,gp:live.gp,reserve:live.reserve};
+   if(isMixed&&model.reportedCollect&&node.collectItem!==undefined&&node.collectItem!==collectItem)return [];
    const plan=isMixed?mixedLandDecision(m,current):collectAppraisalDecision(m,current);
    if(plan.conflict)return [];
    const matches=[];
@@ -997,8 +1007,12 @@ function mixedLandDecision(m,l){
   const optional=(v,max)=>v==null||v===''?null:observedWhole(v,max);
   const ordinaryInput=optional(l.ordinaryPoints,1e6);
   const known=model.ordinaryPoints!==null&&l.ordinaryItem===model.ordinaryItem?model.ordinaryPoints:null;
-  const conflict=known!==null&&ordinaryInput!==null&&known!==ordinaryInput;
+  let conflict=known!==null&&ordinaryInput!==null&&known!==ordinaryInput;
   const ordinaryPoints=conflict?null:known??ordinaryInput;
+  const report=model.reportedCollect;
+  let collectConflict=false;
+  const useReport=!!report&&l.collect&&l.collectItem===report.item;
+  const reportedRate=(rating,rate)=>useReport&&rating===report.rating?(collectConflict?null:report.points):rate;
   const add=(name,kind,cost,count,rating,rate,chance,integrity)=>{
     if(cost>spendable||count<1)return;
     const full=rate===null?null:count*rate;
@@ -1027,7 +1041,7 @@ function mixedLandDecision(m,l){
   if(l.collect){
     const max=observedWhole(l.collectMaximum,99),n=observedWhole(l.collectIntegrity,max),rating=observedWhole(l.rating,1000);
     if(!max)throw Error('Enter maximum collect integrity');
-    const now=optional(l.currentPoints,1e6);
+    const enteredNow=optional(l.currentPoints,1e6);
     const previews=[['Scour',0,l.scour,l.scourPoints],['Scrutiny + Scour',200,l.scrutiny,l.scrutinyPoints],['Meticulous',0,l.meticulous,l.meticulousPoints],['Stellar Standard + Brazen',0,l.dutyBrazen,l.dutyPoints]];
     for(const [name,cost,value,points] of previews){
       const v=optional(value,1000),p=optional(points,1e6);
@@ -1035,6 +1049,11 @@ function mixedLandDecision(m,l){
       if(name.startsWith('Stellar')&&v!==null&&!l.duty)throw Error('Confirm live duty availability');
     }
     if(l.duty&&m.objectives[0].raw.TemporaryAction!==41307)throw Error('No matching duty action');
+    if(useReport){
+      collectConflict=[[rating,enteredNow],...previews.map(([, ,v,p])=>[optional(v,1000),optional(p,1e6)])].some(([v,p])=>v===report.rating&&p!==null&&p!==report.points);
+      conflict=conflict||collectConflict;
+    }
+    const now=reportedRate(rating,enteredNow);
     if(gap&&seconds&&n){
       const emit=(name,cost,count,v,p,attempts)=>add(name,'collectable',cost,count,v,p,null,attempts);
       emit('Collect now',0,n,rating,now,n);
@@ -1043,14 +1062,16 @@ function mixedLandDecision(m,l){
         if(l.collectWise)emit('Wise to the World then Collect',0,n+1,rating,now,n+1);
       }
       if(n>=2&&rating<1000)for(const [name,cost,value,points] of previews){
-        const v=optional(value,1000),p=optional(points,1e6);
+        const v=optional(value,1000),p=reportedRate(v,optional(points,1e6));
         if(v===null)continue;
         emit(name+' then Collect'+(name==='Meticulous'?': integrity spent':''),cost,n-1,v,p,n);
         if(name==='Meticulous')emit(name+' then Collect: integrity preserved',cost,n,v,p,n);
       }
     }
   }
-  return {gap,spendable,ordinaryPoints,conflict,mandatoryQuantity:null,options};
+  // Arithmetic alternatives only, not a proof of time/GP/node feasibility.
+  const reportedGold=report&&!conflict&&seconds?{onlyOrdinary:Math.ceil(gap/model.ordinaryPoints),onlyMaxRating:Math.ceil(gap/report.points),mixedMaxRating:Math.floor(gap/report.points),mixedOrdinary:Math.ceil((gap%report.points)/model.ordinaryPoints)}:null;
+  return {gap,spendable,ordinaryPoints,conflict,mandatoryQuantity:null,options,...(report?{reportedGold}: {})};
 }
 
 
@@ -7388,6 +7409,7 @@ function mount(document,g,craft,fisher){
       text(box,'p','Compare alternative nodes separately; do not add their scores or assume both targets share a node. Enter the actual ordinary item name and current yield excluding random boon. Ordinary totals assume all attempts succeed; the expected value uses the entered gathering chance, not a guarantee. Collect scenarios assume successful Collect, unchanged rating, sufficient time and no extra procs or GP regeneration. All entered point rates are hypotheses for the same item and exact rating, not validated bands.');
       if(model.items.length)text(box,'p','Community-listed targets: '+model.items.join(' / ')+'. Confirm which is ordinary and which is collectable in game.');
       if(model.ordinaryPoints!==null)text(box,'p','Reported ordinary item: '+model.ordinaryItem+' = '+model.ordinaryPoints+' points per item. Applied only for this exact name; conflicting entered points suppress conversion. Collectability table incomplete.');
+      if(model.reportedCollect)text(box,'p','Community gameplay report: 100 points at exactly 1000 collectability for both Resonance Damping missions. Confirm actual item and mode; '+model.reportedCollect.item+' is inferred from the paired targets and Geothermal Survey. Lower ratings remain unknown. Source: '+model.reportedCollect.source);
       else text(box,'p','No individual numerical scoring table established here. Leave score conversions blank if unknown.');
       text(box,'small','Community mission evidence: wiki revision '+model.revision+'; item IDs/node membership not independently verified. Official level-100 action costs and effects: Lodestone Miner and Botanist job guides.');
       const f={};
@@ -7400,6 +7422,7 @@ function mount(document,g,craft,fisher){
       tick('bountiful','Bountiful II available, not already applied');num('bonus','Bountiful II added items (1–3)',3);
       tick('nodeYield','Node-wide Yield / Harvest II available, not already applied');tick('vision','Vision / Mastery II available, not already applied');tick('ordinaryRestore','Ordinary restoration available');tick('ordinaryWise','Ordinary Wise to the World currently lit');
       tick('collect','Compare available collectable node; Collect currently usable');
+      if(model.reportedCollect){const l=text(box,'label','Mixed: exact collectable item name'),e=document.createElement('input');e.type='text';l.append(e);f.collectItem=e;}
       num('collectIntegrity','collectable remaining integrity',99);num('collectMaximum','collectable maximum integrity',99);num('rating','current collectability',1000);num('currentPoints','current rating points per collect (optional)',1e6);
       tick('collectRestore','Collectable restoration available');tick('collectWise','Collectable Wise to the World currently lit');
       for(const [k,name] of [['scour','Scour'],['scrutiny','Scrutiny + Scour'],['meticulous','Meticulous'],['dutyBrazen','Stellar Standard + Brazen']]){
@@ -7409,7 +7432,7 @@ function mount(document,g,craft,fisher){
       const out=text(box,'p','Enter current values.');out.setAttribute('role','status');
       const update=()=>{try{
         const v=mixedLandDecision(m,Object.fromEntries(Object.entries(f).map(([k,e])=>[k,e.type==='checkbox'?e.checked:e.value])));
-        out.textContent='Mixed score gap: '+v.gap+'; spendable GP: '+v.spendable+'. No separate mandatory item count in this source objective. '+(v.conflict?'Conflicting ordinary points; conversion unknown. ':'')+(v.options.length?v.options.map(a=>a.name+' ('+a.cost+' GP): '+a.count+' '+(a.kind==='ordinary'?'ordinary items if all succeed':'collectables at '+a.rating)+'; '+(a.conditionalPoints===null?'score unknown':'conditional points '+a.conditionalPoints+'; remaining gap '+a.conditionalGap)+(a.expectedPoints===null?'':'; chance-weighted points '+a.expectedPoints.toFixed(2))).join('; '):'No eligible scenario.')+' Recheck live eligibility before acting.';
+        out.textContent='Mixed score gap: '+v.gap+'; spendable GP: '+v.spendable+'. No separate mandatory item count in this source objective. '+(v.conflict?'Conflicting reported points; affected conversion unknown. ':'')+(v.options.length?v.options.map(a=>a.name+' ('+a.cost+' GP): '+a.count+' '+(a.kind==='ordinary'?'ordinary items if all succeed':'collectables at '+a.rating)+'; '+(a.conditionalPoints===null?'score unknown':'conditional points '+a.conditionalPoints+'; remaining gap '+a.conditionalGap)+(a.expectedPoints===null?'':'; chance-weighted points '+a.expectedPoints.toFixed(2))).join('; '):'No eligible scenario.')+(v.reportedGold?' Reported score arithmetic (not a feasible route): '+v.reportedGold.onlyOrdinary+' ordinary items, or '+v.reportedGold.onlyMaxRating+' collectables at exactly 1000, or '+v.reportedGold.mixedMaxRating+' at 1000 plus '+v.reportedGold.mixedOrdinary+' ordinary items.':'')+' Recheck live eligibility before acting.';
       }catch(e){out.textContent='Enter valid current node values; leave unknown point rates and unavailable previews blank. '+e.message;}};
       for(const e of Object.values(f))e.addEventListener('input',update);
       const obs=text(box,'details','');text(obs,'summary','Inspect an observed score batch');
