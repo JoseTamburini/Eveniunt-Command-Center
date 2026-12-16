@@ -1598,6 +1598,32 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
     eq([get(1037).alternate,get(1038).alternate,get(1039).alternate],['26.4, 7.5','29.6, 22.1','32.5, 34.1']);
     eq(get(542).alternate,null);eq(get(542).cast,'15.8, 19.3');
   });
+  check('I82 indexed chain and boon tables remain separate from revision-pinned models',()=>{
+    const M={exports:{}};new Function('module',gatherCode)(M);const A=M.exports,gd=JSON.parse(gatherSource);
+    const chain=[385,1267,1295,1597,1615,1625,1643],boon=[1271,1275,1299,1303,1601,1605,1629,1633],ids=[...chain,...boon,1634].sort((a,b)=>a-b);
+    eq(gd.missions.filter(A.indexedScoreModel).map(m=>m.id).sort((a,b)=>a-b),ids);
+    for(const id of ids){
+      const m=gd.missions.find(x=>x.id===id),o=m.objectives[0],v=A.indexedScoreModel(m);
+      eq([v.bronze,v.silver,v.gold],[o.raw.BronzeScore,m.silver,m.gold]);eq(v.combined,id===1634);eq(A.observedScoreModel(m),null);
+      eq(v.source.startsWith('https://ff14.huijiwiki.com/wiki/'),true);
+      if(v.chain){eq(v.incremental,[0,50,50,50,150,200,200,200,200]);eq(v.chain,[0,50,100,150,300,500,700,900,1100]);
+        for(let i=0;i<=8;i++)for(let j=0;j<=8-i;j++)eq(A.indexedScorePlan(m,v.chain[i],'gold',i,j).points,v.chain[i+j]-v.chain[i]);
+        rejects(()=>A.indexedScorePlan(m,299,'gold',4,1));rejects(()=>A.indexedScorePlan(m,300,'gold',4,5));rejects(()=>A.indexedScorePlan(m,0,'gold',0));
+        v.chain[1]=999;eq(A.indexedScoreModel(m).chain[1],50);
+      }else{eq(v.incremental,null);rejects(()=>A.indexedScorePlan(m,0,'gold',0,1));}
+      if(v.boon){eq(v.boon,200);eq(['bronze','silver','gold'].map(k=>A.indexedScorePlan(m,0,k).boonsOnly),id===1634?[11,12,15]:[7,8,10]);}
+      else eq(A.indexedScorePlan(m,0,'gold').boonsOnly,null);
+      for(const bad of [{name:m.name+' '},{job:m.job==='MIN'?'BTN':'MIN'},{timeLimitSec:599},{gold:m.gold+1},{objectives:[{...o,raw:{...o.raw,BronzeScore:1}}]}]){
+        eq(A.indexedScoreModel({...m,...bad}),null);rejects(()=>A.indexedScorePlan({...m,...bad},0,'gold'));
+      }
+      for(const bad of ['',-1,1.5,'1e2'])rejects(()=>A.indexedScorePlan(m,bad,'gold'));
+      rejects(()=>A.indexedScorePlan(m,0,'platinum'));
+    }
+    const m=gd.missions.find(x=>x.id===1634);eq(A.indexedScorePlan(m,300,'gold',4,2),{gap:2550,boonsOnly:13,points:400,remaining:2150});
+    eq(A.indexedScorePlan(m,3000,'gold'),{gap:0,boonsOnly:0,points:null,remaining:null});
+    eq(A.indexedScoreModel(gd.missions.find(x=>x.id===1276)),null);
+    const trailing=gd.missions.find(x=>x.id===1625);eq(trailing.name.endsWith(' '),true);eq(A.indexedScoreModel({...trailing,name:trailing.name.trim()}),null);
+  });
   return {passed,buildCharacters:built.length};
 }
 if(typeof module!=='undefined')module.exports=run;

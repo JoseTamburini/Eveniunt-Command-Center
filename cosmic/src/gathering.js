@@ -668,6 +668,36 @@ function chainI63Model(m){
   try{if(!row||JSON.stringify(fishSequenceSignature(m))!==JSON.stringify(row.identity))return null;}catch{return null;}
   return {kind:objectiveKind(m.objectives[0],m.job),revision:row.revision,conflict:!!row.conflict,boon:row.boon??null,target:row.target??null,duty:m.objectives[0].raw.TemporaryAction,charges:m.objectives[0].raw.TemporaryActionCount};
 }
+// I82: indexed Chinese community tables, not revision-pinned or empirically verified.
+const indexedScoreTitles={"385":"连续采集月铬铁矿","1267":"连续采集俄匊斯玛瑙","1271":"调查耐重力资源的分布","1275":"调查以太波形样本的分布","1295":"连续采集拼接草","1299":"调查先驱者研究样本的分布","1303":"调查几何植物样本的分布","1597":"连续采集树泥岩","1601":"调查残存魔法痕迹的分布（采矿工）","1605":"调查都市以太网的分布（采矿工）","1615":"【高难】连续采集俄匊斯系样本","1625":"连续采集萌动山毛榉原木","1629":"调查残存魔法痕迹的分布（园艺工）","1633":"调查都市以太网的分布（园艺工）","1634":"奥克塞西亚环境下的连续采集效果（园艺工）","1643":"【高难】连续采集矿质化原木"};
+function indexedScoreModel(m){
+  const title=Object.hasOwn(indexedScoreTitles,m?.id)?indexedScoreTitles[m.id]:null;
+  const known=title?chainI63Model(m):null;
+  if(!known||m.timeLimitSec!==600)return null;
+  const chain=known.kind!=='boons',boon=known.kind!=='chains';
+  return {bronze:m.objectives[0].raw.BronzeScore,silver:m.silver,gold:m.gold,
+    chain:chain?[0,50,100,150,300,500,700,900,1100]:null,
+    incremental:chain?[0,50,50,50,150,200,200,200,200]:null,
+    boon:boon?200:null,combined:chain&&boon,
+    source:'https://ff14.huijiwiki.com/wiki/'+encodeURIComponent('任务:'+title),
+    sourceStatus:'indexed community table; direct revision unavailable; not verified in game',duty:known.duty};
+}
+function indexedScorePlan(m,score,medal,active,additional){
+  const model=indexedScoreModel(m);
+  if(!model||!['bronze','silver','gold'].includes(medal))throw Error('No matching score scenario or medal');
+  score=observedWhole(score);
+  const gap=Math.max(0,model[medal]-score);
+  let points=null,remaining=null;
+  if(active!==undefined||additional!==undefined){
+    if(!model.chain)throw Error('No chain table for this mission');
+    active=observedWhole(active,8);additional=observedWhole(additional,8-active);
+    if(score<model.chain[active])throw Error('Displayed score does not include the entered active chain');
+    points=model.chain[active+additional]-model.chain[active];
+    remaining=Math.max(0,gap-points);
+  }
+  // Separate scenarios: no assumption of simultaneous additivity.
+  return {gap,boonsOnly:model.boon?Math.ceil(gap/model.boon):null,points,remaining};
+}
 function observedScoreModel(m){
   const i63=chainI63Model(m);
   // The two Air Filter III pages agree with the pinned 180-second field and
@@ -7591,6 +7621,36 @@ function mount(document,g,craft,fisher){
         target.addEventListener('change',update);
       }
     }
+    function indexedScoreCalculator(parent,m,model){
+      const box=text(parent,'div','');text(box,'h4','Conditional score planning (indexed community table)');
+      text(box,'p','Mission-specific Chinese FFXIV community wiki table. Exact revision unavailable; not verified in game. Confirm the displayed score against actual mission chat. No predicted medal, reset, GP or time feasibility.');
+      if(model.chain){
+        text(box,'p','Chain indices 0–8: incremental points '+model.incremental.join(', ')+'; cumulative points '+model.chain.join(', ')+'. Do not extrapolate beyond eight.');
+        text(box,'p','Use the current displayed score and the actual active chain already scored, or zero only when a fresh chain is confirmed. The calculation does not infer reset behavior.');
+      }
+      if(model.boon)text(box,'p','Reported 200 points per actual Gatherer’s Boon event, not per gathered item or additional yield.');
+      if(model.combined)text(box,'p','Chain and boon scenarios are separate: simultaneous additivity is not established.');
+      if(model.duty)text(box,'p','Duty action effects are not modeled. Recheck the live score after using one.');
+      const label=text(box,'label','Indexed score medal'),medal=document.createElement('select');
+      for(const k of ['bronze','silver','gold']){const o=document.createElement('option');o.value=k;o.textContent=k+' ('+model[k]+')';medal.append(o);}
+      medal.value='gold';label.append(medal);
+      const num=(label,max)=>{const l=text(box,'label',label),e=document.createElement('input');e.type='number';e.min=0;e.max=max;e.step='1';l.append(e);return e;};
+      const score=num('Indexed current displayed score',Number.MAX_SAFE_INTEGER);
+      const active=model.chain?num('Indexed active chain already scored',8):null,more=model.chain?num('Indexed additional consecutive successes',8):null;
+      const out=text(box,'p','Enter current score to compare separate conditional scenarios.');out.setAttribute('role','status');
+      const update=()=>{try{
+        const v=indexedScorePlan(m,score.value,medal.value);
+        let line='Indexed score gap: '+v.gap+' points.'+(v.boonsOnly===null?'':' Boon-only scenario: '+v.boonsOnly+' additional boon events.');
+        if(model.chain){
+          if(active.value!==''&&more.value!==''){try{const c=indexedScorePlan(m,score.value,medal.value,active.value,more.value);line+=' Chain-only scenario: '+c.points+' additional points; remaining '+c.remaining+'.';}catch{line+=' Enter a consistent active chain and additional successes totaling at most eight.';}}
+          else line+=' Enter both chain lengths for the separate chain scenario.';
+        }
+        out.textContent=line;
+      }catch{out.textContent='Enter a nonnegative whole current score.';}};
+      for(const e of [score,active,more].filter(Boolean))e.addEventListener('input',update);
+      medal.addEventListener('change',update);
+      const link=document.createElement('a');link.href=model.source;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Chinese community source (indexed; revision unpinned)';box.append(link);
+    }
     function observedCalculator(parent,m,model){
       const box=text(parent,'div','');text(box,'h4','Mission-specific score planning (community observations)');
       if(model.targetName)text(box,'p','Community-reported gathering target: '+model.targetName+'. Prior mission #'+model.predecessor+'; confirm availability in game.');
@@ -8231,6 +8291,7 @@ function mount(document,g,craft,fisher){
       }else text(details,'p','Source score ladder: no Silver or Gold thresholds in the source data; objective Bronze values '+ladder.bronze.map(b=>'#'+(b.slot+1)+': '+b.score).join(', ')+'.');
       const observed=observedScoreModel(m);
       if(observed)observedCalculator(details,m,observed);
+      const indexed=indexedScoreModel(m);if(indexed)indexedScoreCalculator(details,m,indexed);
       if(['MIN','BTN'].includes(m.job)&&m.gold>0&&m.objectives.length===1&&['chains','boons','chains and boons','chains or boons'].includes(objectiveKind(m.objectives[0],m.job))){chainBoonCalculator(details,m);chainObservationCalculator(details,m);}
       const collect=observedCollectModel(m),reduction=observedReductionModel(m);
       if(collect)otherScoreCalculator(details,m,collect,false);
@@ -8370,6 +8431,6 @@ function mount(document,g,craft,fisher){
     select.addEventListener('change',show);document.addEventListener('cosmic-profile-change',()=>{displayedMission=null;show();});document.addEventListener('cosmic-gather-stats',refreshSavedStats);refresh();
   }catch(e){status.textContent='Gathering inventory unavailable: '+e.message;select.disabled=true;details.replaceChildren();}
 }
-const api={redAlertDeliveryModel,redAlertNavigation,reductionReportedModel,reductionReportedPlan,collectI64Model,collectI64Compare,collectI64ActionMatches,reductionDecisionModel,reductionObservation,reductionScenario,mixedLandModel,mixedObservedBatch,mixedLandDecision,validate,validateFisher,requiredSpots,scoreLadder,pace,itemPace,relations,filter,mount,objectiveKind,guidance,yieldPlans,observedScoreModel,observedScorePlan,marginalChainPlan,chainBoonDecision,chainI63Model,chainEventObservation,chainObservationComparison,chainSequenceSupported,chainSequencePlan,collectAppraisalDecision,observedCollectModel,observedCollectPlan,observedReductionModel,observedReductionPlan,reductionBatchPlan,missionProgressModel,missionProgressPlan,fishScoreModel,fishQuantityPlan,fishRangePlan,fishVarietyPlan,fishLargestPlan,fishActionModel,fishActionComparison,identicalCastStatus,fishIntuitionModel,fishIntuitionPlan,fishMasterModel,fishMasterPlan,fishMasterStages,landMasterStages,landMasterObservedPlan,fishMasterBaitModel,missionBudget,fishTargetComparison,fishPriority,fishHookDecision,landQuantityDecision,fishSpeedModel,fishMissionDecision,fishObservedCatchPlan,fishLimitedVarietyPlan,fishSequenceModel,fishSequenceProgress,fusingwayModel,fusingwayProgress,fisherLocalizedModel,fisherLocalizedProgress,fisherCatchObservation,landMasterItemObservation,landRouteModel,landRoutePlan,landDeliveryModel,landDeliveryProgress};
+const api={redAlertDeliveryModel,redAlertNavigation,reductionReportedModel,reductionReportedPlan,collectI64Model,collectI64Compare,collectI64ActionMatches,reductionDecisionModel,reductionObservation,reductionScenario,mixedLandModel,mixedObservedBatch,mixedLandDecision,validate,validateFisher,requiredSpots,scoreLadder,pace,itemPace,relations,filter,mount,objectiveKind,guidance,yieldPlans,indexedScoreModel,indexedScorePlan,observedScoreModel,observedScorePlan,marginalChainPlan,chainBoonDecision,chainI63Model,chainEventObservation,chainObservationComparison,chainSequenceSupported,chainSequencePlan,collectAppraisalDecision,observedCollectModel,observedCollectPlan,observedReductionModel,observedReductionPlan,reductionBatchPlan,missionProgressModel,missionProgressPlan,fishScoreModel,fishQuantityPlan,fishRangePlan,fishVarietyPlan,fishLargestPlan,fishActionModel,fishActionComparison,identicalCastStatus,fishIntuitionModel,fishIntuitionPlan,fishMasterModel,fishMasterPlan,fishMasterStages,landMasterStages,landMasterObservedPlan,fishMasterBaitModel,missionBudget,fishTargetComparison,fishPriority,fishHookDecision,landQuantityDecision,fishSpeedModel,fishMissionDecision,fishObservedCatchPlan,fishLimitedVarietyPlan,fishSequenceModel,fishSequenceProgress,fusingwayModel,fusingwayProgress,fisherLocalizedModel,fisherLocalizedProgress,fisherCatchObservation,landMasterItemObservation,landRouteModel,landRoutePlan,landDeliveryModel,landDeliveryProgress};
 if(typeof module!=='undefined')module.exports=api;else root.CosmicGathering=api;
 })(globalThis);

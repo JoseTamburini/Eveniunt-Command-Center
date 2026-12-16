@@ -600,11 +600,13 @@
       "quantityCalculator": false,
       "conditionalAids": [
         "chainI63Model",
-        "chainSequencePlan"
+        "chainSequencePlan",
+        "indexedScorePlan"
       ],
       "counted": false,
       "issues": [
         "mission-specific chain/boon point conversion; verify isolated score deltas by chain length and boon status",
+        "indexed mission-specific Chinese community score table; separate conditional arithmetic, direct source revision and actual event validation outstanding",
         "conditional open-node sequence from isolated matching observations; exact conversion, action/timing feasibility and empirical Gold still unverified"
       ],
       "empiricalGold": "not established by this audit"
@@ -7346,11 +7348,13 @@
       "quantityCalculator": false,
       "conditionalAids": [
         "chainI63Model",
-        "chainSequencePlan"
+        "chainSequencePlan",
+        "indexedScorePlan"
       ],
       "counted": false,
       "issues": [
         "mission-specific chain/boon point conversion; verify isolated score deltas by chain length and boon status",
+        "indexed mission-specific Chinese community score table; separate conditional arithmetic, direct source revision and actual event validation outstanding",
         "conditional open-node sequence from isolated matching observations; exact conversion, action/timing feasibility and empirical Gold still unverified"
       ],
       "empiricalGold": "not established by this audit"
@@ -7436,11 +7440,13 @@
       "quantityCalculator": false,
       "conditionalAids": [
         "chainI63Model",
-        "chainSequencePlan"
+        "chainSequencePlan",
+        "indexedScorePlan"
       ],
       "counted": false,
       "issues": [
         "mission-specific chain/boon point conversion; verify isolated score deltas by chain length and boon status",
+        "indexed mission-specific Chinese community score table; separate conditional arithmetic, direct source revision and actual event validation outstanding",
         "conditional open-node sequence from isolated matching observations; exact conversion, action/timing feasibility and empirical Gold still unverified"
       ],
       "empiricalGold": "not established by this audit"
@@ -7526,11 +7532,13 @@
       "quantityCalculator": false,
       "conditionalAids": [
         "chainI63Model",
-        "chainSequencePlan"
+        "chainSequencePlan",
+        "indexedScorePlan"
       ],
       "counted": false,
       "issues": [
         "mission-specific chain/boon point conversion; verify isolated score deltas by chain length and boon status",
+        "indexed mission-specific Chinese community score table; separate conditional arithmetic, direct source revision and actual event validation outstanding",
         "conditional open-node sequence from isolated matching observations; exact conversion, action/timing feasibility and empirical Gold still unverified"
       ],
       "empiricalGold": "not established by this audit"
@@ -8025,11 +8033,13 @@
       "quantityCalculator": false,
       "conditionalAids": [
         "chainI63Model",
-        "chainSequencePlan"
+        "chainSequencePlan",
+        "indexedScorePlan"
       ],
       "counted": false,
       "issues": [
         "mission-specific chain/boon point conversion; verify isolated score deltas by chain length and boon status",
+        "indexed mission-specific Chinese community score table; separate conditional arithmetic, direct source revision and actual event validation outstanding",
         "conditional open-node sequence from isolated matching observations; exact conversion, action/timing feasibility and empirical Gold still unverified"
       ],
       "empiricalGold": "not established by this audit"
@@ -8115,11 +8125,13 @@
       "quantityCalculator": false,
       "conditionalAids": [
         "chainI63Model",
-        "chainSequencePlan"
+        "chainSequencePlan",
+        "indexedScorePlan"
       ],
       "counted": false,
       "issues": [
         "mission-specific chain/boon point conversion; verify isolated score deltas by chain length and boon status",
+        "indexed mission-specific Chinese community score table; separate conditional arithmetic, direct source revision and actual event validation outstanding",
         "conditional open-node sequence from isolated matching observations; exact conversion, action/timing feasibility and empirical Gold still unverified"
       ],
       "empiricalGold": "not established by this audit"
@@ -8205,11 +8217,13 @@
       "quantityCalculator": false,
       "conditionalAids": [
         "chainI63Model",
-        "chainSequencePlan"
+        "chainSequencePlan",
+        "indexedScorePlan"
       ],
       "counted": false,
       "issues": [
         "mission-specific chain/boon point conversion; verify isolated score deltas by chain length and boon status",
+        "indexed mission-specific Chinese community score table; separate conditional arithmetic, direct source revision and actual event validation outstanding",
         "conditional open-node sequence from isolated matching observations; exact conversion, action/timing feasibility and empirical Gold still unverified"
       ],
       "empiricalGold": "not established by this audit"
@@ -9527,11 +9541,13 @@
       "quantityCalculator": false,
       "conditionalAids": [
         "chainI63Model",
-        "chainSequencePlan"
+        "chainSequencePlan",
+        "indexedScorePlan"
       ],
       "counted": false,
       "issues": [
         "mission-specific chain/boon point conversion; verify isolated score deltas by chain length and boon status",
+        "indexed mission-specific Chinese community score table; separate conditional arithmetic, direct source revision and actual event validation outstanding",
         "conditional open-node sequence from isolated matching observations; exact conversion, action/timing feasibility and empirical Gold still unverified"
       ],
       "empiricalGold": "not established by this audit"
@@ -9617,11 +9633,13 @@
       "quantityCalculator": false,
       "conditionalAids": [
         "chainI63Model",
-        "chainSequencePlan"
+        "chainSequencePlan",
+        "indexedScorePlan"
       ],
       "counted": false,
       "issues": [
         "mission-specific chain/boon point conversion; verify isolated score deltas by chain length and boon status",
+        "indexed mission-specific Chinese community score table; separate conditional arithmetic, direct source revision and actual event validation outstanding",
         "conditional open-node sequence from isolated matching observations; exact conversion, action/timing feasibility and empirical Gold still unverified"
       ],
       "empiricalGold": "not established by this audit"
@@ -9707,11 +9725,13 @@
       "quantityCalculator": false,
       "conditionalAids": [
         "chainI63Model",
-        "chainSequencePlan"
+        "chainSequencePlan",
+        "indexedScorePlan"
       ],
       "counted": false,
       "issues": [
         "mission-specific chain/boon point conversion; verify isolated score deltas by chain length and boon status",
+        "indexed mission-specific Chinese community score table; separate conditional arithmetic, direct source revision and actual event validation outstanding",
         "conditional open-node sequence from isolated matching observations; exact conversion, action/timing feasibility and empirical Gold still unverified"
       ],
       "empiricalGold": "not established by this audit"
@@ -9968,11 +9988,13 @@
       "quantityCalculator": false,
       "conditionalAids": [
         "chainI63Model",
-        "chainSequencePlan"
+        "chainSequencePlan",
+        "indexedScorePlan"
       ],
       "counted": false,
       "issues": [
         "mission-specific chain/boon point conversion; verify isolated score deltas by chain length and boon status",
+        "indexed mission-specific Chinese community score table; separate conditional arithmetic, direct source revision and actual event validation outstanding",
         "conditional open-node sequence from isolated matching observations; exact conversion, action/timing feasibility and empirical Gold still unverified"
       ],
       "empiricalGold": "not established by this audit"
@@ -10260,11 +10282,13 @@
       "quantityCalculator": false,
       "conditionalAids": [
         "chainI63Model",
-        "chainSequencePlan"
+        "chainSequencePlan",
+        "indexedScorePlan"
       ],
       "counted": false,
       "issues": [
         "mission-specific chain/boon point conversion; verify isolated score deltas by chain length and boon status",
+        "indexed mission-specific Chinese community score table; separate conditional arithmetic, direct source revision and actual event validation outstanding",
         "conditional open-node sequence from isolated matching observations; exact conversion, action/timing feasibility and empirical Gold still unverified"
       ],
       "empiricalGold": "not established by this audit"
@@ -10350,11 +10374,13 @@
       "quantityCalculator": false,
       "conditionalAids": [
         "chainI63Model",
-        "chainSequencePlan"
+        "chainSequencePlan",
+        "indexedScorePlan"
       ],
       "counted": false,
       "issues": [
         "mission-specific chain/boon point conversion; verify isolated score deltas by chain length and boon status",
+        "indexed mission-specific Chinese community score table; separate conditional arithmetic, direct source revision and actual event validation outstanding",
         "conditional open-node sequence from isolated matching observations; exact conversion, action/timing feasibility and empirical Gold still unverified"
       ],
       "empiricalGold": "not established by this audit"
@@ -10440,11 +10466,13 @@
       "quantityCalculator": false,
       "conditionalAids": [
         "chainI63Model",
-        "chainSequencePlan"
+        "chainSequencePlan",
+        "indexedScorePlan"
       ],
       "counted": false,
       "issues": [
         "mission-specific chain/boon point conversion; verify isolated score deltas by chain length and boon status",
+        "indexed mission-specific Chinese community score table; separate conditional arithmetic, direct source revision and actual event validation outstanding",
         "conditional open-node sequence from isolated matching observations; exact conversion, action/timing feasibility and empirical Gold still unverified"
       ],
       "empiricalGold": "not established by this audit"
@@ -10467,11 +10495,13 @@
       "quantityCalculator": false,
       "conditionalAids": [
         "chainI63Model",
-        "chainSequencePlan"
+        "chainSequencePlan",
+        "indexedScorePlan"
       ],
       "counted": false,
       "issues": [
         "mission-specific chain/boon point conversion; verify isolated score deltas by chain length and boon status",
+        "indexed mission-specific Chinese community score table; separate conditional arithmetic, direct source revision and actual event validation outstanding",
         "conditional open-node sequence from isolated matching observations; exact conversion, action/timing feasibility and empirical Gold still unverified"
       ],
       "empiricalGold": "not established by this audit"
@@ -10701,11 +10731,13 @@
       "quantityCalculator": false,
       "conditionalAids": [
         "chainI63Model",
-        "chainSequencePlan"
+        "chainSequencePlan",
+        "indexedScorePlan"
       ],
       "counted": false,
       "issues": [
         "mission-specific chain/boon point conversion; verify isolated score deltas by chain length and boon status",
+        "indexed mission-specific Chinese community score table; separate conditional arithmetic, direct source revision and actual event validation outstanding",
         "conditional open-node sequence from isolated matching observations; exact conversion, action/timing feasibility and empirical Gold still unverified"
       ],
       "empiricalGold": "not established by this audit"

@@ -1761,3 +1761,24 @@ test('I81 Red Alert variant confirmation and delivery location at 360px',{timeou
   assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
  }finally{await ctx.close();}
 });
+
+test('I82 indexed scoring on narrow screen, isolated components and unsupported mission',{timeout:120000},async()=>{
+  const {ctx,page,errors,external}=await open(360);
+  try{
+    await page.fill('#gather-query','mission #385');
+    const score=page.getByLabel('Indexed current displayed score',{exact:true}),active=page.getByLabel('Indexed active chain already scored',{exact:true}),more=page.getByLabel('Indexed additional consecutive successes',{exact:true});
+    await score.fill('300');await active.fill('4');await more.fill('2');
+    assert.match(await page.getByText('Indexed score gap:',{exact:false}).textContent(),/2650 points.*400 additional points; remaining 2250/);
+    await more.fill('5');assert.match(await page.getByText('Indexed score gap:',{exact:false}).textContent(),/totaling at most eight/);
+    await page.fill('#gather-query','mission #1271');await score.fill('0');
+    assert.match(await page.getByText('Indexed score gap:',{exact:false}).textContent(),/2000 points.*10 additional boon events/);
+    await page.getByLabel('Indexed score medal',{exact:true}).selectOption('bronze');assert.match(await page.getByText('Indexed score gap:',{exact:false}).textContent(),/1400 points.*7 additional boon events/);
+    assert.equal(await active.count(),0);
+    await page.fill('#gather-query','mission #1634');await score.fill('300');await active.fill('4');await more.fill('2');
+    assert.match(await page.getByText('Indexed score gap:',{exact:false}).textContent(),/2550 points.*13 additional boon events.*400 additional points; remaining 2150/);
+    assert.equal(await page.getByText('Chain and boon scenarios are separate:',{exact:false}).count(),1);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=360));
+    await page.fill('#gather-query','mission #1276');assert.equal(await score.count(),0);
+    assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+  }finally{await ctx.close();}
+});

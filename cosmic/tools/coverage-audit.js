@@ -23,6 +23,7 @@ function audit(G,C,gd,fd,db){
     const historical=C.dualReportedRoute(m,cm.get(m.id));
     if(historical)aids.push('dualReportedRoute');
     if(G.chainSequenceSupported(m))aids.push('chainSequencePlan');
+    if(G.indexedScoreModel(m))aids.push('indexedScorePlan');
     const counted=qty||models.length>0;
     const issues=[];
     if(!counted){
@@ -32,6 +33,7 @@ function audit(G,C,gd,fd,db){
       if(dual&&!dual.points)issues.push('NQ/HQ score conversion; record isolated exact-recipe synthesis outcomes');
       if(!aids.length)issues.push('mission-specific actionable model missing');
     }
+    if(G.indexedScoreModel(m))issues.push('indexed mission-specific Chinese community score table; separate conditional arithmetic, direct source revision and actual event validation outstanding');
     if(historical)issues.push('Historical player report (7.21) names this mission and three HQ crafts as a completion route; current-patch medal, isolated HQ/NQ score, mixed-quality and time feasibility still unverified');
     if(G.chainSequenceSupported(m))issues.push('conditional open-node sequence from isolated matching observations; exact conversion, action/timing feasibility and empirical Gold still unverified');
     if([401,446].includes(m.id))issues.push('timer conflict: pinned 180 seconds, community patch history 600; confirm current timer and reported score table in game');
