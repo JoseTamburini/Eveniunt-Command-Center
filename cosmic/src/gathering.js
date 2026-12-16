@@ -7633,7 +7633,7 @@ function mount(document,g,craft,fisher){
       if(model.duty)text(box,'p','Duty action effects are not modeled. Recheck the live score after using one.');
       const label=text(box,'label','Indexed score medal'),medal=document.createElement('select');
       for(const k of ['bronze','silver','gold']){const o=document.createElement('option');o.value=k;o.textContent=k+' ('+model[k]+')';medal.append(o);}
-      medal.value='gold';label.append(medal);
+      medal.value='gold';medal.setAttribute('aria-label','Indexed score medal');label.append(medal);
       const num=(label,max)=>{const l=text(box,'label',label),e=document.createElement('input');e.type='number';e.min=0;e.max=max;e.step='1';l.append(e);return e;};
       const score=num('Indexed current displayed score',Number.MAX_SAFE_INTEGER);
       const active=model.chain?num('Indexed active chain already scored',8):null,more=model.chain?num('Indexed additional consecutive successes',8):null;
