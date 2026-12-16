@@ -1537,6 +1537,32 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
     eq(G.fisherLocalizedModel(by(993),fd).evaluated.map(x=>x.id),[47612,47613]);for(const id of [464,1003])eq(G.fisherLocalizedModel(by(id),fd).evaluated,undefined);
     for(const [id,todo,group,items] of [[1621,1768,1198,[52057,52059]],[1649,1802,1213,[52079,52081]]]){const v=G.landMasterStages(by(id),0);eq(v.evaluationObjectives.map(o=>[o.todo,o.group,o.items.map(x=>x.id)]),[0,1,2].map(i=>[todo+i,group,items]));}
   });
+  check('I79 explicit isolated Fisher and Master item observations',()=>{
+    const M={exports:{}};new Function('module',gatherCode)(M);const G=M.exports,gd=JSON.parse(gatherSource),fd=JSON.parse(fisherSource),by=id=>gd.missions.find(m=>m.id===id);
+    const f={item:'47612',rating:'880',before:'100',after:'200',isolation:'isolated',bait:'Manual bait',bite:'strong',hookset:'Precise Hookset',actionState:'Patience active',repeat:'no',seconds:'10',gp:''};
+    const observe=o=>G.fisherCatchObservation(by(993),fd,o);
+    for(const item of [47612,47613]){const v=observe({...f,item});eq([v.attributedSpecies.id,v.rating,v.speciesDelta,v.gp,v.group],[item,880,100,null,901]);eq(v.actionState,'Patience active');eq(v.repeat,'no');}
+    for(const isolation of ['compound','uncertain']){const v=observe({...f,isolation});eq([v.attributedSpecies,v.speciesDelta,v.delta],[null,null,100]);}
+    eq(observe({...f,before:200,after:200,gp:'0'}).speciesDelta,0);
+    for(const b of [{item:''},{item:47655},{rating:0},{rating:1.2},{after:99},{isolation:''},{bait:''},{bite:''},{hookset:''},{actionState:''},{repeat:''},{seconds:1801},{gp:-1}])rejects(()=>observe({...f,...b}));
+    for(const id of [464,1003])rejects(()=>G.fisherCatchObservation(by(id),fd,f));
+    rejects(()=>G.fisherCatchObservation({...by(993),gold:1},fd,f));
+    rejects(()=>G.fisherCatchObservation(by(993),{...fd,source:{...fd.source,commit:'wrong'}},f));
+    for(const [id,todo,group,ordinary,collectable] of [[1621,1768,1198,52057,52059],[1649,1802,1213,52079,52081]]){
+      const m=by(id),o={todo,item:ordinary,mode:'quantity',amount:4,before:0,after:100,isolation:'isolated'},go=v=>G.landMasterItemObservation(m,v);
+      eq([go(o).attributedTarget.id,go(o).group,go(o).amount,go(o).itemDelta],[ordinary,group,4,100]);
+      for(const [stage,before,after] of [[0,2498,2499],[1,2500,2501],[2,6250,6251]]){
+        const v=go({...o,todo:todo+stage,item:collectable,mode:'collectability',amount:999,before,after});eq([v.todo,v.endingTodo,v.attributedTarget.id,v.itemDelta],[todo+stage,todo+stage,collectable,1]);
+      }
+      for(const [before,after,start,end] of [[2499,2500,0,1],[6249,6250,1,2],[0,6250,0,2]]){
+        const v=go({...o,todo:todo+start,before,after});eq([v.crossedMilestone,v.endingTodo,v.attributedTarget,v.itemDelta],[true,todo+end,null,null]);
+      }
+      for(const isolation of ['compound','uncertain'])eq(go({...o,isolation}).itemDelta,null);
+      for(const b of [{todo:''},{todo:todo+1},{item:''},{item:collectable},{mode:'collectability'},{amount:0},{after:-1},{isolation:''}])rejects(()=>go({...o,...b}));
+      rejects(()=>G.landMasterItemObservation({...m,gold:1},o));
+    }
+    rejects(()=>G.landMasterItemObservation(by(1619),{todo:1762,item:52057}));
+  });
   return {passed,buildCharacters:built.length};
 }
 if(typeof module!=='undefined')module.exports=run;
@@ -1555,5 +1581,8 @@ if(typeof require!=='undefined'&&require.main===module){
   if(require('node:crypto').createHash('sha1').update('blob '+gb.length+'\0').update(gb).digest('hex')!==B.GATHER_BLOB)throw Error('Unpinned gathering source');
   const fisherSource=read('data/fisher.json'),fb=Buffer.from(fisherSource);
   if(require('node:crypto').createHash('sha1').update('blob '+fb.length+'\0').update(fb).digest('hex')!==B.FISHER_BLOB)throw Error('Unpinned fisher source');
-  console.log(run(C,B,engine.exports,upstream,read('src/companion.html'),read('src/core.js'),read('src/app.js'),missionSource,gatherSource,read('src/gathering.js'),fisherSource,read('src/profiles.js')));
+  const result=run(C,B,engine.exports,upstream,read('src/companion.html'),read('src/core.js'),read('src/app.js'),missionSource,gatherSource,read('src/gathering.js'),fisherSource,read('src/profiles.js'));
+  const auditFixtureGroups=require('./evaluation-audit.test')(require('../tools/evaluation-audit'));
+  if(auditFixtureGroups!==8)throw Error('Unexpected source-audit fixture count');
+  console.log({...result,passed:result.passed+1,auditFixtureGroups});
 }

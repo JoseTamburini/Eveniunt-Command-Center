@@ -6745,6 +6745,32 @@ function fisherLocalizedProgress(m,fisher,value,seconds){
  const n=observedWhole(value),remaining=observedWhole(seconds,v.time);
  return v.id===464?{gap:Math.max(0,3-n),seconds:remaining,mainGoldMargin:remaining-1610,historyGoldMargin:remaining-1550,silverMargin:remaining-1560}:{goldGap:Math.max(0,v.gold-n),silverGap:Math.max(0,v.silver-n),seconds:remaining};
 }
+// Manual evidence only. No transfer of an observed delta to another catch or rating.
+function observationText(v,label,optional=false){
+  if(typeof v!=='string'||(!optional&&!v.trim())||v.length>300)throw Error('Enter '+label);
+  return v.trim();
+}
+function observationIsolation(v){
+  if(!['isolated','compound','uncertain'].includes(v))throw Error('Confirm event isolation');
+  return v;
+}
+function observationScores(o){
+  const before=observedWhole(o.before),after=observedWhole(o.after);
+  if(after<before)throw Error('Score decreased; start a new observation');
+  return {before,after,delta:after-before};
+}
+function optionalObservationNumber(v){return v===''||v===undefined||v===null?null:observedWhole(v);}
+function fisherCatchObservation(m,fisher,o){
+  const model=fisherLocalizedModel(m,fisher);
+  if(model?.id!==993||!o)throw Error('No matching Fisher observation');
+  const selected=model.evaluated.find(x=>x.id===observedWhole(o.item));
+  if(!selected)throw Error('Confirm exact observed species');
+  const rating=observedWhole(o.rating);if(!rating)throw Error('Enter positive collectability');
+  const scores=observationScores(o),isolation=observationIsolation(o.isolation);
+  const bite=o.bite,repeat=o.repeat;
+  if(!['weak','strong','heavy','unknown'].includes(bite)||!['yes','no','unknown'].includes(repeat))throw Error('Confirm bite and repeat-catch status');
+  return {mission:m.id,job:m.job,group:model.evaluationRef,selectedSpecies:{...selected},attributedSpecies:isolation==='isolated'?{...selected}:null,rating,...scores,isolation,bait:observationText(o.bait,'observed bait'),bite,hookset:observationText(o.hookset,'hookset'),actionState:observationText(o.actionState,'action state'),repeat,seconds:observedWhole(o.seconds,model.time),gp:optionalObservationNumber(o.gp),speciesDelta:isolation==='isolated'?scores.delta:null};
+}
 function fishSequenceProgress(m,fisher,observed,seconds,delivered=false){
   const v=fishSequenceModel(m,fisher);if(!v||typeof delivered!=='boolean'||(v.kind!=='delivery'&&delivered))throw Error('Invalid mission progress');
   const remaining=observedWhole(seconds,v.time);
@@ -7129,6 +7155,21 @@ function landMasterObservedPlan(m,before,score){
   const gap=now.stages[now.next-1].gap;
   return {next:now.next,gap,gain,repeats:Math.ceil(gap/gain)};
 }
+// Objective 3 denotes the stage after both displayed milestones; live availability remains manual.
+function landMasterItemObservation(m,o){
+  const model=landMasterStages(m,0);
+  if(!model?.evaluationObjectives||!o)throw Error('No matching Master item observation');
+  const scores=observationScores(o),start=landMasterStages(m,scores.before),end=landMasterStages(m,scores.after);
+  const objective=model.evaluationObjectives[(start.next??3)-1],endObjective=model.evaluationObjectives[(end.next??3)-1];
+  if(observedWhole(o.todo)!==objective.todo)throw Error('Starting objective disagrees with displayed score stage');
+  const target=objective.items.find(x=>x.id===observedWhole(o.item));
+  if(!target)throw Error('Confirm exact target for starting objective');
+  const mode=target.collectable?'collectability':'quantity';
+  if(o.mode!==mode)throw Error('Observed quantity or collectability does not match target role');
+  const amount=observedWhole(o.amount);if(!amount)throw Error('Enter positive observed quantity or rating');
+  const isolation=observationIsolation(o.isolation),crossedMilestone=objective.todo!==endObjective.todo,attributed=isolation==='isolated'&&!crossedMilestone;
+  return {mission:m.id,job:m.job,todo:objective.todo,group:objective.group,endingTodo:endObjective.todo,selectedTarget:{...target},attributedTarget:attributed?{...target}:null,mode,amount,...scores,isolation,crossedMilestone,itemDelta:attributed?scores.delta:null};
+}
 function fishMasterStages(m,fisher,score){
   const model=fishMasterModel(m,fisher), row=masterStageRows[m?.id];
   if(!model||!row)return null;
@@ -7415,6 +7456,41 @@ function mount(document,g,craft,fisher){
     const {byId}=validate(g,craft),rows=[...byId.values()];
     let F=null,fisherError=null;try{F=fisher?validateFisher(fisher,g,craft):null;}catch(e){fisherError=e.message;}
     planets.forEach((p,i)=>add($('gather-planet'),p,labels[i]));jobs.forEach((j,i)=>add($('gather-job'),j,['Miner','Botanist','Fisher'][i]));
+    // All choices start unconfirmed; text is written through textContent, never interpreted as markup.
+    function itemObservationPanel(parent,m,kind,model){
+      const box=text(parent,'div','');box.id=kind==='fish'?'fisher-catch-observation':'land-master-item-observation';
+      text(box,'h5',kind==='fish'?'Record one observed collectable catch':'Record one stage-specific item observation');
+      text(box,'p','Read both scores in game. Select the exact observed item and confirm the event. Compound, uncertain or milestone-crossing events cannot establish an isolated item score. No future score prediction or automatic game input.');
+      const fields={};
+      const field=(key,label,choices=null,numeric=false)=>{
+        const l=text(box,'label',label),e=document.createElement(choices?'select':'input');l.append(e);
+        if(choices){add(e,'','Confirm manually');for(const [v,n] of choices)add(e,v,n);}
+        else if(numeric){e.type='number';e.min=0;e.step=1;e.max=Number.MAX_SAFE_INTEGER;}
+        else{e.type='text';e.maxLength=300;}
+        fields[key]=e;return e;
+      };
+      if(kind==='land')field('todo','Starting live objective',model.evaluationObjectives.map((o,i)=>[o.todo,'Objective '+(i+1)+' (todo #'+o.todo+')']));
+      const targets=kind==='fish'?model.evaluated:model.evaluationObjectives[0].items;
+      field('item','Exact observed item',targets.map(x=>[x.id,x.name+' (#'+x.id+')']));
+      if(kind==='fish')field('rating','Catch collectability rating',null,true);
+      else{field('mode','Observed result type',[['quantity','Ordinary item quantity'],['collectability','Collectability rating']]);field('amount','Observed quantity or rating',null,true);}
+      field('before','Displayed score before event',null,true);field('after','Displayed score after event',null,true);
+      field('isolation','Event isolation',[['isolated','One isolated item event'],['compound','Compound event'],['uncertain','Uncertain event']]);
+      if(kind==='fish'){
+        field('bait','Live bait name');field('bite','Observed bite strength',[['weak','Weak (!)'],['strong','Strong (!!)'],['heavy','Heavy (!!!)'],['unknown','Unknown']]);field('hookset','Hook / hookset used (or unknown)');field('actionState','Relevant action state (or none / unknown)');field('repeat','Repeat catch',[['yes','Yes'],['no','No'],['unknown','Unknown']]);field('seconds','Seconds remaining',null,true);field('gp','Available GP (optional)',null,true);
+      }
+      const out=text(box,'p','Enter the observed values.');out.setAttribute('role','status');
+      const record=document.createElement('textarea');record.readOnly=true;record.rows=5;record.style.maxWidth='100%';record.style.width='100%';record.style.boxSizing='border-box';record.setAttribute('aria-label','Copyable manual observation record');box.append(record);
+      text(box,'small','Copy the record manually if you want to retain it. This panel does not save observations or infer score tables.');
+      const update=()=>{try{
+        const input=Object.fromEntries(Object.entries(fields).map(([k,e])=>[k,e.value]));
+        const v=kind==='fish'?fisherCatchObservation(m,fisher,input):landMasterItemObservation(m,input);
+        const target=kind==='fish'?v.attributedSpecies:v.attributedTarget;
+        out.textContent='Displayed gain: '+v.delta+' points. '+(target?'Isolated observation: '+target.name+' only.':'Isolated attribution withheld'+(v.crossedMilestone?' (milestone crossed).':'.'))+' No future score or rating conversion inferred.';
+        record.value=JSON.stringify(v,null,2);
+      }catch(e){out.textContent=e.message;record.value='';}};
+      for(const e of Object.values(fields)){e.addEventListener('input',update);e.addEventListener('change',update);}
+    }
     function budgetPanel(parent,m){
       const initial=missionBudget(m,0,0);if(!initial.actions.length)return;
       const box=text(parent,'div','');text(box,'h4','GP and stat decisions for this mission');
@@ -8021,6 +8097,7 @@ function mount(document,g,craft,fisher){
           }catch{out.textContent='Enter observed whole values and valid seconds.';}};
           n.addEventListener('input',calc);sec.addEventListener('input',calc);calc();
         }
+        if(localized.evaluated)itemObservationPanel(details,m,'fish',localized);
         text(box,'small','Historical community reports: '+localized.sources.join(' · '));
       }
       const sequence=F?fishSequenceModel(m,fisher):null;
@@ -8129,6 +8206,7 @@ function mount(document,g,craft,fisher){
           estimate.textContent=p.next===null?'Both objectives reached; no repeat estimate needed.':'Observed gain: '+p.gain+' points. At the same gain, '+p.repeats+' more comparable batches to objective '+p.next+'. Stop and re-measure when the stage changes.';
         }catch{estimate.textContent='Enter valid increasing whole scores from the same objective stage.';}};
         prior.addEventListener('input',updateEstimate);score.addEventListener('input',updateEstimate);
+        if(landMaster.evaluationObjectives)itemObservationPanel(details,m,'land',landMaster);
         text(box,'small','Sources: Patch 7.51; pinned WKSMissionToDo and WKSMissionToDoRecover.csv (44948e4c); ff14.huijiwiki.com mission table #'+m.id+'; community action pages Greater Reach and Collector’s Stellar Standard. Checked 2026-12-14. Community data interpretation, not in-game validation.');
       }
       const master=F?fishMasterModel(m,fisher):null;
@@ -8211,6 +8289,6 @@ function mount(document,g,craft,fisher){
     select.addEventListener('change',show);document.addEventListener('cosmic-profile-change',()=>{displayedMission=null;show();});document.addEventListener('cosmic-gather-stats',refreshSavedStats);refresh();
   }catch(e){status.textContent='Gathering inventory unavailable: '+e.message;select.disabled=true;details.replaceChildren();}
 }
-const api={collectI64Model,collectI64Compare,collectI64ActionMatches,reductionDecisionModel,reductionObservation,reductionScenario,mixedLandModel,mixedObservedBatch,mixedLandDecision,validate,validateFisher,requiredSpots,scoreLadder,pace,itemPace,relations,filter,mount,objectiveKind,guidance,yieldPlans,observedScoreModel,observedScorePlan,marginalChainPlan,chainBoonDecision,chainI63Model,chainEventObservation,chainObservationComparison,chainSequenceSupported,chainSequencePlan,collectAppraisalDecision,observedCollectModel,observedCollectPlan,observedReductionModel,observedReductionPlan,reductionBatchPlan,missionProgressModel,missionProgressPlan,fishScoreModel,fishQuantityPlan,fishRangePlan,fishVarietyPlan,fishLargestPlan,fishActionModel,fishActionComparison,identicalCastStatus,fishIntuitionModel,fishIntuitionPlan,fishMasterModel,fishMasterPlan,fishMasterStages,landMasterStages,landMasterObservedPlan,fishMasterBaitModel,missionBudget,fishTargetComparison,fishPriority,fishHookDecision,landQuantityDecision,fishSpeedModel,fishMissionDecision,fishObservedCatchPlan,fishLimitedVarietyPlan,fishSequenceModel,fishSequenceProgress,fusingwayModel,fusingwayProgress,fisherLocalizedModel,fisherLocalizedProgress,landRouteModel,landRoutePlan,landDeliveryModel,landDeliveryProgress};
+const api={collectI64Model,collectI64Compare,collectI64ActionMatches,reductionDecisionModel,reductionObservation,reductionScenario,mixedLandModel,mixedObservedBatch,mixedLandDecision,validate,validateFisher,requiredSpots,scoreLadder,pace,itemPace,relations,filter,mount,objectiveKind,guidance,yieldPlans,observedScoreModel,observedScorePlan,marginalChainPlan,chainBoonDecision,chainI63Model,chainEventObservation,chainObservationComparison,chainSequenceSupported,chainSequencePlan,collectAppraisalDecision,observedCollectModel,observedCollectPlan,observedReductionModel,observedReductionPlan,reductionBatchPlan,missionProgressModel,missionProgressPlan,fishScoreModel,fishQuantityPlan,fishRangePlan,fishVarietyPlan,fishLargestPlan,fishActionModel,fishActionComparison,identicalCastStatus,fishIntuitionModel,fishIntuitionPlan,fishMasterModel,fishMasterPlan,fishMasterStages,landMasterStages,landMasterObservedPlan,fishMasterBaitModel,missionBudget,fishTargetComparison,fishPriority,fishHookDecision,landQuantityDecision,fishSpeedModel,fishMissionDecision,fishObservedCatchPlan,fishLimitedVarietyPlan,fishSequenceModel,fishSequenceProgress,fusingwayModel,fusingwayProgress,fisherLocalizedModel,fisherLocalizedProgress,fisherCatchObservation,landMasterItemObservation,landRouteModel,landRoutePlan,landDeliveryModel,landDeliveryProgress};
 if(typeof module!=='undefined')module.exports=api;else root.CosmicGathering=api;
 })(globalThis);

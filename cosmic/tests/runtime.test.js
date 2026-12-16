@@ -1675,3 +1675,39 @@ test('I77 Auxesia mixed targets and wrong-role conversion withheld',{timeout:120
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=360));assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
   }finally{await ctx.close();}
 });
+
+test('I79 Fisher and ecological Master manual item attribution',{timeout:120000},async()=>{
+ const {ctx,page,errors,external}=await open(360);
+ try{
+  await page.fill('#gather-query','mission #993');
+  const fish=page.locator('#fisher-catch-observation');
+  const record=box=>box.getByLabel('Copyable manual observation record');
+  const fill=async(box,values)=>{for(const [label,value] of values)await box.getByLabel(label,{exact:true}).fill(String(value));};
+  const select=async(box,values)=>{for(const [label,value] of values)await box.getByLabel(label,{exact:true}).selectOption(String(value));};
+  assert.equal(await fish.getByLabel('Exact observed item',{exact:true}).inputValue(),'');
+  await fill(fish,[['Catch collectability rating',900],['Displayed score before event',100],['Displayed score after event',800],['Live bait name','Observed bait'],['Hook / hookset used (or unknown)','Hook'],['Relevant action state (or none / unknown)','None'],['Seconds remaining',60]]);
+  await select(fish,[['Observed bite strength','strong'],['Repeat catch','no'],['Event isolation','isolated']]);
+  assert.equal(await record(fish).inputValue(),'');
+  await select(fish,[['Exact observed item',47612]]);
+  let v=JSON.parse(await record(fish).inputValue());assert.equal(v.attributedSpecies.id,47612);assert.equal(v.speciesDelta,700);
+  await select(fish,[['Event isolation','compound']]);v=JSON.parse(await record(fish).inputValue());assert.equal(v.attributedSpecies,null);assert.equal(v.speciesDelta,null);
+  for(const id of [464,1003]){await page.fill('#gather-query','mission #'+id);assert.equal(await fish.count(),0);}
+  for(const [id,todo,ordinary,collectable] of [[1621,1768,52057,52059],[1649,1802,52079,52081]]){
+    await page.fill('#gather-query','mission #'+id);
+    const land=page.locator('#land-master-item-observation');
+    assert.equal(await land.getByLabel('Starting live objective',{exact:true}).inputValue(),'');
+    await select(land,[['Exact observed item',ordinary],['Observed result type','quantity'],['Event isolation','isolated']]);
+    await fill(land,[['Observed quantity or rating',2],['Displayed score before event',2499],['Displayed score after event',2500]]);
+    assert.equal(await record(land).inputValue(),'');
+    await select(land,[['Starting live objective',todo]]);
+    v=JSON.parse(await record(land).inputValue());assert.equal(v.crossedMilestone,true);assert.equal(v.attributedTarget,null);
+    await fill(land,[['Displayed score before event',2500],['Displayed score after event',2600]]);
+    assert.equal(await record(land).inputValue(),'');
+    await select(land,[['Starting live objective',todo+1],['Exact observed item',collectable],['Observed result type','collectability']]);
+    await fill(land,[['Observed quantity or rating',999]]);
+    v=JSON.parse(await record(land).inputValue());assert.equal(v.attributedTarget.id,collectable);assert.equal(v.itemDelta,100);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=360));
+  }
+  assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+ }finally{await ctx.close();}
+});

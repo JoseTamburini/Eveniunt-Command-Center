@@ -15,6 +15,8 @@ function audit(G,C,gd,fd,db){
     const qty=!isFish&&m.objectives.some((o,i)=>qtyKinds.includes(kinds[i])&&o.items.some(x=>x.quantity>0));
     if(!isFish&&dual?.points)models.push('dualModel.points');
     const aids=['chainI63Model','collectI64Model','mixedLandModel','fusingwayModel','fisherLocalizedModel'].filter(k=>G[k](m,fd));
+    if(G.fisherLocalizedModel(m,fd)?.evaluated)aids.push('fisherCatchObservation');
+    if(G.landMasterStages(m,0)?.evaluationObjectives)aids.push('landMasterItemObservation');
     if(dual)aids.push('dualModel');
     const historical=C.dualReportedRoute(m,cm.get(m.id));
     if(historical)aids.push('dualReportedRoute');
@@ -37,6 +39,8 @@ function audit(G,C,gd,fd,db){
     if(m.id===993)issues.push('bait conflict: sheet Ch. Worm versus pinned supply chain and wiki Freshwater Arthrolure; confirm actual bait and collectability points');
     if(m.id===1003)issues.push('fish pool conflict: source spot lists Garnet Seahorse versus wiki Specious Shark; wiki revision 1053848 reports Silver 45s and Gold 90s remaining; conditional deadline arithmetic only, confirm actual eligible catch pool and live medal timer');
     if(G.fisherLocalizedModel(m,fd))issues.push(m.id===464?'historical Double Hook/Surface Slap route and competing deadline margins; live timer and target yield unresolved':m.id===993?'localized reports provide historical species score examples and strong-bite strategy; exact rating conversion, live bait and Gold feasibility unresolved':'localized report supports candidate Garnet Seahorse/Vent Impesctor multihook route; live pool, yield and bite windows unresolved');
+    if(G.fisherLocalizedModel(m,fd)?.evaluated)issues.push('manual exact-species isolated catch observation; bait, repeat-catch effects and numerical rating conversion remain unverified');
+    if(G.landMasterStages(m,0)?.evaluationObjectives)issues.push('manual starting-objective and exact-item observation; cross-milestone and compound attribution withheld; stage-specific scoring and recovery remain unverified');
     if(kinds.some(k=>k.includes('reduction')))issues.push('reduction outcome by input rating and timing not empirically established for every mission');
     if(kinds.includes('delivery')||kinds.some(k=>k.includes('deliver')))issues.push('route duration and completion not empirically verified');
     return {id:m.id,planet:m.planet,job:m.job,name:m.name,kinds,bronze:m.objectives.map(o=>o.raw.BronzeScore),silver:m.silver,gold:m.gold,seconds:m.timeLimitSec,models,quantityCalculator:qty,conditionalAids:aids,counted,issues,...(G.mixedLandModel(m)?.targets?{evaluationTargets:G.mixedLandModel(m).targets}:G.collectI64Model(m)?.targets?{evaluationTargets:G.collectI64Model(m).targets}:{}),...(dual?{evaluatedRecipeOutput:{recipe:dual.recipe,item:dual.output,group:dual.evaluationRef}}:{}),...(G.fisherLocalizedModel(m,fd)?.evaluated?{evaluatedFish:G.fisherLocalizedModel(m,fd).evaluated}:{}),...(G.landMasterStages(m,0)?.evaluationObjectives?{evaluationObjectives:G.landMasterStages(m,0).evaluationObjectives}:{}),empiricalGold:'not established by this audit'};

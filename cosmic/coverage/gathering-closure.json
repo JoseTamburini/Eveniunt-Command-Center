@@ -6640,13 +6640,15 @@
       "models": [],
       "quantityCalculator": false,
       "conditionalAids": [
-        "fisherLocalizedModel"
+        "fisherLocalizedModel",
+        "fisherCatchObservation"
       ],
       "counted": false,
       "issues": [
         "item-specific rating-to-score conversion; record isolated catches or collections with exact rating and score delta",
         "bait conflict: sheet Ch. Worm versus pinned supply chain and wiki Freshwater Arthrolure; confirm actual bait and collectability points",
-        "localized reports provide historical species score examples and strong-bite strategy; exact rating conversion, live bait and Gold feasibility unresolved"
+        "localized reports provide historical species score examples and strong-bite strategy; exact rating conversion, live bait and Gold feasibility unresolved",
+        "manual exact-species isolated catch observation; bait, repeat-catch effects and numerical rating conversion remain unverified"
       ],
       "evaluatedFish": [
         {
@@ -10054,9 +10056,13 @@
         "landMasterStages"
       ],
       "quantityCalculator": false,
-      "conditionalAids": [],
+      "conditionalAids": [
+        "landMasterItemObservation"
+      ],
       "counted": true,
-      "issues": [],
+      "issues": [
+        "manual starting-objective and exact-item observation; cross-milestone and compound attribution withheld; stage-specific scoring and recovery remain unverified"
+      ],
       "evaluationObjectives": [
         {
           "todo": 1768,
@@ -10783,9 +10789,13 @@
         "landMasterStages"
       ],
       "quantityCalculator": false,
-      "conditionalAids": [],
+      "conditionalAids": [
+        "landMasterItemObservation"
+      ],
       "counted": true,
-      "issues": [],
+      "issues": [
+        "manual starting-objective and exact-item observation; cross-milestone and compound attribution withheld; stage-specific scoring and recovery remain unverified"
+      ],
       "evaluationObjectives": [
         {
           "todo": 1802,
