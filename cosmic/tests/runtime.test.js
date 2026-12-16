@@ -1658,3 +1658,18 @@ test('I76 localized Fisher reports preserve unresolved conflicts',{timeout:12000
   assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
  }finally{await ctx.close();}
 });
+
+
+test('I77 Auxesia mixed targets and wrong-role conversion withheld',{timeout:120000},async()=>{
+  const {ctx,page,errors,external}=await open(360);
+  try{
+    await page.fill('#gather-query','mission #1638');
+    await page.getByText('Compare ordinary gathering and collectability',{exact:true}).click();
+    assert.match(await page.getByText('Evaluated targets:',{exact:false}).textContent(),/Copycube Stalk \(item 52073\).*Rainbow Copycube Flowers \(item 52080\)/);
+    for(const [label,value] of [['displayed score','0'],['seconds remaining','60'],['GP','0'],['GP reserve','0'],['exact ordinary item name','Rainbow Copycube Flowers'],['ordinary remaining attempts','2'],['ordinary maximum attempts','2'],['ordinary yield per success','2'],['ordinary gathering chance (%)','100'],['ordinary points per item (optional)','10']])await page.getByLabel('Mixed: '+label,{exact:true}).fill(value);
+    await page.getByLabel('Compare available ordinary node',{exact:true}).check();
+    const out=page.getByText('Mixed score gap:',{exact:false});assert.match(await out.textContent(),/mismatched node score withheld/);assert.match(await out.textContent(),/score unknown/);
+    await page.getByLabel('Mixed: exact ordinary item name',{exact:true}).fill('Copycube Stalk');assert.match(await out.textContent(),/conditional points 40/);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=360));assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+  }finally{await ctx.close();}
+});

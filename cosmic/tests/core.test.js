@@ -1126,7 +1126,7 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
     const m=by(389);
     eq(A.mixedLandModel(m).ordinaryPoints,10);
     eq(A.mixedLandModel({...m,objectives:[{...m.objectives[0],items:[{quantity:25}]}]}),null);
-    const l={score:100,seconds:60,gp:600,reserve:100,ordinary:true,ordinaryItem:'Lunar Durium Ore',ordinaryIntegrity:3,ordinaryMaximum:4,baseYield:2,chance:80,ordinaryPoints:'',bountiful:true,bonus:3,nodeYield:true,vision:true,ordinaryRestore:true,ordinaryWise:true,collect:true,collectIntegrity:3,collectMaximum:4,rating:700,currentPoints:40,scour:900,scourPoints:50,scrutiny:1000,scrutinyPoints:100,meticulous:850,meticulousPoints:45,collectRestore:true,collectWise:true,duty:true,dutyBrazen:1000,dutyPoints:100};
+    const l={score:100,seconds:60,gp:600,reserve:100,ordinary:true,ordinaryItem:'Lunar Durium Ore',ordinaryIntegrity:3,ordinaryMaximum:4,baseYield:2,chance:80,ordinaryPoints:'',bountiful:true,bonus:3,nodeYield:true,vision:true,ordinaryRestore:true,ordinaryWise:true,collect:true,collectItem:'Lunar Durium Sand',collectIntegrity:3,collectMaximum:4,rating:700,currentPoints:40,scour:900,scourPoints:50,scrutiny:1000,scrutinyPoints:100,meticulous:850,meticulousPoints:45,collectRestore:true,collectWise:true,duty:true,dutyBrazen:1000,dutyPoints:100};
     const v=A.mixedLandDecision(m,l),find=name=>v.options.find(o=>o.name===name);
     eq([find('Ordinary gathering').conditionalPoints,find('Ordinary gathering').expectedPoints],[60,48]);
     eq(find('Bountiful Yield II').conditionalPoints,150);
@@ -1149,13 +1149,16 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
     rejects(()=>A.mixedLandDecision(m,{...l,collectMaximum:2}));
     rejects(()=>A.mixedLandDecision(m,{...l,scour:699}));
     rejects(()=>A.mixedLandDecision(by(1621),l));
-    const b={before:100,after:160,ordinary:6,collectables:0,rating:'',integrity:3,gp:0,isolated:true};
+    const b={before:100,after:160,ordinary:6,collectables:0,rating:'',integrity:3,gp:0,isolated:true,item:'Lunar Durium Ore'};
     eq(A.mixedObservedBatch(m,b).rate,10);
     eq(A.mixedObservedBatch(m,{...b,collectables:1,rating:900}).rate,null);
-    eq(A.mixedObservedBatch(m,{...b,ordinary:0,collectables:2,rating:900}).rate,30);
+    eq(A.mixedObservedBatch(m,{...b,ordinary:0,collectables:2,rating:900,item:'Lunar Durium Sand'}).rate,30);
     eq(A.mixedObservedBatch(m,{...b,ordinary:0,collectables:2}).rate,null);
     eq(A.mixedObservedBatch(m,{...b,isolated:false}).rate,null);
     rejects(()=>A.mixedObservedBatch(m,{...b,after:99}));
+    eq(A.mixedLandDecision(m,{...l,ordinaryItem:'Lunar Durium Sand',ordinaryPoints:100,collectItem:'Lunar Durium Ore'}).options.every(o=>o.conditionalPoints===null),true);
+    eq(A.mixedObservedBatch(m,{...b,item:'Lunar Durium Sand'}).rate,null);
+    eq(A.mixedObservedBatch(m,{...b,item:''}).rate,null);
   });
 
   check('I61 reduction deadlines, quantity, hypothetical and observed economics',()=>{
@@ -1511,6 +1514,15 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
     for(const [n,t] of [['',1],[1,''],[-1,2],[2,1801],[1.5,2]])rejects(()=>G.fisherLocalizedProgress(by(993),f,n,t));
     rejects(()=>G.fisherLocalizedProgress(by(1003),f,21,90));
     eq(G.fishMissionDecision(by(993),f),null);eq(G.fishSequenceModel(by(1003),f),null);
+  });
+  check('I77 pinned mixed target roles, missing Auxesia identities and exact references',()=>{
+    const M={exports:{}};new Function('module',gatherCode)(M);const A=M.exports,gd=JSON.parse(gatherSource),by=id=>gd.missions.find(m=>m.id===id);
+    const expected=[[389,378,48663,48664],[392,380,48644,48647],[404,404,48663,48666],[434,395,48710,48711],[437,397,48681,48685],[449,418,48717,48713],[917,502,47369,47374],[922,505,47370,47375],[959,525,47400,47405],[964,528,47401,47406],[1280,912,50369,50377],[1291,914,50375,50378],[1308,924,50428,50400],[1319,926,50398,50401],[1610,1193,52051,52058],[1638,1208,52073,52080]];
+    for(const [id,ref,o,c] of expected){const m=by(id),v=A.mixedLandModel(m);eq([v.targets.ordinary.id,v.targets.collectable.id],[o,c]);eq(v.targets.ordinary.collectable,false);eq(v.targets.collectable.collectable,true);eq(v.items,[v.targets.ordinary.name,v.targets.collectable.name]);eq(A.mixedLandModel({...m,objectives:[{...m.objectives[0],raw:{...m.objectives[0].raw,Unknown10:ref+1}}]}),null);eq(A.mixedLandModel({...m,objectives:[{...m.objectives[0],raw:{...m.objectives[0].raw,Unknown10:0}}]}),null);}
+    const m=by(1638),v=A.mixedLandModel(m);eq(v.items,['Copycube Stalk','Rainbow Copycube Flowers']);eq(v.ordinaryPoints,null);eq(v.reportedCollect,undefined);
+    const l={score:0,seconds:60,gp:0,reserve:0,ordinary:true,ordinaryItem:'Copycube Stalk',ordinaryIntegrity:2,ordinaryMaximum:2,baseYield:2,chance:100,ordinaryPoints:10,bountiful:false,nodeYield:false,vision:false,ordinaryRestore:false,ordinaryWise:false,collect:true,collectItem:'Rainbow Copycube Flowers',collectIntegrity:2,collectMaximum:2,rating:1000,currentPoints:50,collectRestore:false,collectWise:false,duty:false};
+    eq(A.mixedLandDecision(m,l).options.map(o=>o.conditionalPoints),[40,100]);eq(A.mixedLandDecision(m,{...l,ordinaryItem:'Rainbow Copycube Flowers',collectItem:'Copycube Stalk'}).options.map(o=>o.conditionalPoints),[null,null]);eq(A.mixedLandDecision(m,{...l,ordinaryPoints:'',currentPoints:''}).options.map(o=>o.conditionalPoints),[null,null]);
+    eq(A.mixedLandModel(by(404)).targets.collectable.id===A.mixedLandModel(by(389)).targets.collectable.id,false);
   });
   return {passed,buildCharacters:built.length};
 }

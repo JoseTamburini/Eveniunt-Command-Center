@@ -690,6 +690,18 @@
         "item-specific rating-to-score conversion; record isolated catches or collections with exact rating and score delta",
         "separate ordinary quantity and collectability score conversions; isolate each exact item"
       ],
+      "evaluationTargets": {
+        "ordinary": {
+          "id": 48663,
+          "name": "Lunar Durium Ore",
+          "collectable": false
+        },
+        "collectable": {
+          "id": 48664,
+          "name": "Lunar Durium Sand",
+          "collectable": true
+        }
+      },
       "empiricalGold": "not established by this audit"
     },
     {
@@ -767,6 +779,18 @@
         "item-specific rating-to-score conversion; record isolated catches or collections with exact rating and score delta",
         "separate ordinary quantity and collectability score conversions; isolate each exact item"
       ],
+      "evaluationTargets": {
+        "ordinary": {
+          "id": 48644,
+          "name": "Lunar Cobalt Ore",
+          "collectable": false
+        },
+        "collectable": {
+          "id": 48647,
+          "name": "Lunar Hardsilver Sand",
+          "collectable": true
+        }
+      },
       "empiricalGold": "not established by this audit"
     },
     {
@@ -1053,6 +1077,18 @@
         "item-specific rating-to-score conversion; record isolated catches or collections with exact rating and score delta",
         "separate ordinary quantity and collectability score conversions; isolate each exact item"
       ],
+      "evaluationTargets": {
+        "ordinary": {
+          "id": 48663,
+          "name": "Lunar Durium Ore",
+          "collectable": false
+        },
+        "collectable": {
+          "id": 48666,
+          "name": "Lunar Durium Sand",
+          "collectable": true
+        }
+      },
       "empiricalGold": "not established by this audit"
     },
     {
@@ -1726,6 +1762,18 @@
         "item-specific rating-to-score conversion; record isolated catches or collections with exact rating and score delta",
         "separate ordinary quantity and collectability score conversions; isolate each exact item"
       ],
+      "evaluationTargets": {
+        "ordinary": {
+          "id": 48710,
+          "name": "Blue Fungus",
+          "collectable": false
+        },
+        "collectable": {
+          "id": 48711,
+          "name": "Green Fungus",
+          "collectable": true
+        }
+      },
       "empiricalGold": "not established by this audit"
     },
     {
@@ -1803,6 +1851,18 @@
         "item-specific rating-to-score conversion; record isolated catches or collections with exact rating and score delta",
         "separate ordinary quantity and collectability score conversions; isolate each exact item"
       ],
+      "evaluationTargets": {
+        "ordinary": {
+          "id": 48681,
+          "name": "Coraleaf",
+          "collectable": false
+        },
+        "collectable": {
+          "id": 48685,
+          "name": "Moonblue Mushroom Spores",
+          "collectable": true
+        }
+      },
       "empiricalGold": "not established by this audit"
     },
     {
@@ -2086,6 +2146,18 @@
         "item-specific rating-to-score conversion; record isolated catches or collections with exact rating and score delta",
         "separate ordinary quantity and collectability score conversions; isolate each exact item"
       ],
+      "evaluationTargets": {
+        "ordinary": {
+          "id": 48717,
+          "name": "Yellow Fungus",
+          "collectable": false
+        },
+        "collectable": {
+          "id": 48713,
+          "name": "Green Fungus",
+          "collectable": true
+        }
+      },
       "empiricalGold": "not established by this audit"
     },
     {
@@ -4635,6 +4707,18 @@
         "item-specific rating-to-score conversion; record isolated catches or collections with exact rating and score delta",
         "separate ordinary quantity and collectability score conversions; isolate each exact item"
       ],
+      "evaluationTargets": {
+        "ordinary": {
+          "id": 47369,
+          "name": "Milky Vitrilith",
+          "collectable": false
+        },
+        "collectable": {
+          "id": 47374,
+          "name": "Ironquartz",
+          "collectable": true
+        }
+      },
       "empiricalGold": "not established by this audit"
     },
     {
@@ -4762,6 +4846,18 @@
         "separate ordinary quantity and collectability score conversions; isolate each exact item",
         "player-reported 10 per ordinary item and 100 at exactly 1000 collectability; live item/mode confirmation, lower ratings, current-patch score verification and Gold route feasibility still outstanding"
       ],
+      "evaluationTargets": {
+        "ordinary": {
+          "id": 47370,
+          "name": "Volcanic Glass",
+          "collectable": false
+        },
+        "collectable": {
+          "id": 47375,
+          "name": "Glass Jasper",
+          "collectable": true
+        }
+      },
       "empiricalGold": "not established by this audit"
     },
     {
@@ -5585,6 +5681,18 @@
         "item-specific rating-to-score conversion; record isolated catches or collections with exact rating and score delta",
         "separate ordinary quantity and collectability score conversions; isolate each exact item"
       ],
+      "evaluationTargets": {
+        "ordinary": {
+          "id": 47400,
+          "name": "Amberina Cupflower",
+          "collectable": false
+        },
+        "collectable": {
+          "id": 47405,
+          "name": "Cupflower Bulb",
+          "collectable": true
+        }
+      },
       "empiricalGold": "not established by this audit"
     },
     {
@@ -5712,6 +5820,18 @@
         "separate ordinary quantity and collectability score conversions; isolate each exact item",
         "player-reported 10 per ordinary item and 100 at exactly 1000 collectability; live item/mode confirmation, lower ratings, current-patch score verification and Gold route feasibility still outstanding"
       ],
+      "evaluationTargets": {
+        "ordinary": {
+          "id": 47401,
+          "name": "Ventweed Root",
+          "collectable": false
+        },
+        "collectable": {
+          "id": 47406,
+          "name": "Ventweed",
+          "collectable": true
+        }
+      },
       "empiricalGold": "not established by this audit"
     },
     {
@@ -7323,6 +7443,18 @@
       ],
       "counted": true,
       "issues": [],
+      "evaluationTargets": {
+        "ordinary": {
+          "id": 50369,
+          "name": "Anchore",
+          "collectable": false
+        },
+        "collectable": {
+          "id": 50377,
+          "name": "Oizys Alumen",
+          "collectable": true
+        }
+      },
       "empiricalGold": "not established by this audit"
     },
     {
@@ -7582,6 +7714,18 @@
       ],
       "counted": true,
       "issues": [],
+      "evaluationTargets": {
+        "ordinary": {
+          "id": 50375,
+          "name": "Unruined Relic",
+          "collectable": false
+        },
+        "collectable": {
+          "id": 50378,
+          "name": "Reliqued Earring",
+          "collectable": true
+        }
+      },
       "empiricalGold": "not established by this audit"
     },
     {
@@ -7971,6 +8115,18 @@
       ],
       "counted": true,
       "issues": [],
+      "evaluationTargets": {
+        "ordinary": {
+          "id": 50428,
+          "name": "Crooked Cedar Leaf",
+          "collectable": false
+        },
+        "collectable": {
+          "id": 50400,
+          "name": "Crooked Cedar Vine",
+          "collectable": true
+        }
+      },
       "empiricalGold": "not established by this audit"
     },
     {
@@ -8230,6 +8386,18 @@
       ],
       "counted": true,
       "issues": [],
+      "evaluationTargets": {
+        "ordinary": {
+          "id": 50398,
+          "name": "Ghost Terrestrianemone Tentacle",
+          "collectable": false
+        },
+        "collectable": {
+          "id": 50401,
+          "name": "Ghost Terrestrianemone Sand",
+          "collectable": true
+        }
+      },
       "empiricalGold": "not established by this audit"
     },
     {
@@ -9430,6 +9598,18 @@
       ],
       "counted": true,
       "issues": [],
+      "evaluationTargets": {
+        "ordinary": {
+          "id": 52051,
+          "name": "Blue Onionroot Ore",
+          "collectable": false
+        },
+        "collectable": {
+          "id": 52058,
+          "name": "Tricolored Onionroot Ore",
+          "collectable": true
+        }
+      },
       "empiricalGold": "not established by this audit"
     },
     {
@@ -10090,6 +10270,18 @@
       ],
       "counted": true,
       "issues": [],
+      "evaluationTargets": {
+        "ordinary": {
+          "id": 52073,
+          "name": "Copycube Stalk",
+          "collectable": false
+        },
+        "collectable": {
+          "id": 52080,
+          "name": "Rainbow Copycube Flowers",
+          "collectable": true
+        }
+      },
       "empiricalGold": "not established by this audit"
     },
     {
