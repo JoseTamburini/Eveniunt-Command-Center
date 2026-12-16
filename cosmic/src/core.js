@@ -231,10 +231,29 @@
     if(s.manip&&!st.manipulation)throw Error('Manipulation is active but not enabled in the selected stats.');
     const summarize=n=>({progress:Math.min(n.progress,st.maxProgress),quality:Math.min(n.quality,st.maxQuality),
       cp:n.cp,durability:n.durability,outcome:n.done===2?'craft failure':n.done===1?(n.quality>=target?'completed at target':'completed below target'):'continues'});
+    // A proposal is deliberately incomplete: condition and duty durations must
+    // be observed again, even when the action is modeled as not taking a step.
+    const proposal=n=>n.done||n.step>=9999?null:{
+      step:n.step+1,progress:n.progress,quality:Math.min(n.quality,st.maxQuality),
+      durability:n.durability,cp:n.cp,iq:n.iq,combo:n.combo,tp:n.tp?'active':n.usedTP?'spent':'unused',
+      inno:n.inno,vene:n.vene,gs:n.gs,wn:n.wn,manip:n.manip,mume:n.mume,fa:n.fa,exped:n.exped,
+      condition:'',mmSeconds:st.duty.action==='MaterialMiracle'?'':0,
+      ssh:st.duty.action==='StellarSteadyHand'?'':0,confirm:false};
     const options=engine.legalActions(s,st).map(a=>{
-      const rate=engine.successRate(a,s),success=summarize(engine.apply(a,s,st,true)),
-        failure=rate===100?null:summarize(engine.apply(a,s,st,false));
-      return {key:a.key,name:a.name,rate,cp:engine.cpCost(a,s),durability:engine.durCost(a,s),success,failure};
+      const rate=engine.successRate(a,s),yes=engine.apply(a,s,st,true),
+        no=rate===100?null:engine.apply(a,s,st,false);
+      const success=summarize(yes),failure=no?summarize(no):null;
+      const tags=[];
+      if(rate===100&&success.outcome==='completed at target')tags.push('Target finish');
+      if([success,failure].some(o=>o?.outcome==='craft failure'))tags.push('Failure risk');
+      if([success,failure].some(o=>o?.outcome==='completed below target'))tags.push('Below-target finish');
+      if(success.progress>s.progress)tags.push('Progress');
+      if(success.quality>s.quality)tags.push('Quality');
+      if(success.cp>s.cp)tags.push('CP recovery');
+      if(success.durability>s.durability)tags.push('Durability recovery');
+      if(['inno','vene','gs','wn','manip','mume','fa','exped','tp'].some(k=>yes[k]>s[k]))tags.push('Buff setup');
+      return {key:a.key,name:a.name,rate,cp:engine.cpCost(a,s),durability:engine.durCost(a,s),success,failure,tags,
+        proposedSuccess:proposal(yes),proposedFailure:no?proposal(no):null};
     });
     const finish=options.filter(o=>o.rate===100&&o.success.outcome==='completed at target');
     return {options,finish:finish.map(o=>o.key),mmSeconds,ssh,remainingProgress:st.maxProgress-s.progress,

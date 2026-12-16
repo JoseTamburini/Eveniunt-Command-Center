@@ -1316,10 +1316,20 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
     const x=C.snapshotCompare(CS,st,v,1800);
     eq(x.options.find(o=>o.key==='BasicTouch').cp,9);
     eq(x.options.find(o=>o.key==='BasicTouch').success.cp,741);
+    const p=x.options.find(o=>o.key==='BasicTouch').proposedSuccess;
+    eq([p.step,p.cp,p.iq,p.combo,p.condition,p.mmSeconds,p.confirm],[3,741,1,1,'','',false]);
+    rejects(()=>C.snapshotCompare(CS,st,p,1800));
+    const next=C.snapshotCompare(CS,st,{...p,confirm:true,condition:0,mmSeconds:0},1800);
+    eq(next.condition,'Normal');
+    const rapid=x.options.find(o=>o.key==='RapidSynthesis');
+    eq(rapid.proposedFailure.progress,v.progress);eq(rapid.proposedFailure.confirm,false);
+    eq(rapid.proposedFailure.mmSeconds,'');eq(rapid.proposedFailure.condition,'');
+    eq(x.options.find(o=>o.key==='BasicTouch').proposedFailure,null);
+    eq(x.options.find(o=>o.key==='BasicTouch').tags.includes('Quality'),true);
     eq(x.options.some(o=>o.key==='MaterialMiracle'||o.key==='StellarSteadyHand'),false);
     eq(C.snapshotCompare(CS,st,{...v,condition:4},1800).options.find(o=>o.key==='RapidSynthesis').rate,75);
-    const fail=C.snapshotCompare(CS,st,{...v,condition:4,durability:1},1800).options.find(o=>o.key==='RapidSynthesis');eq(fail.failure.outcome,'craft failure');
-    const win=C.snapshotCompare(CS,st,{...v,condition:0,progress:999,quality:1800,durability:1},1800);eq(win.finish.includes('BasicSynthesis'),true);
+    const fail=C.snapshotCompare(CS,st,{...v,condition:4,durability:1},1800).options.find(o=>o.key==='RapidSynthesis');eq(fail.failure.outcome,'craft failure');eq(fail.proposedFailure,null);eq(fail.tags.includes('Failure risk'),true);
+    const win=C.snapshotCompare(CS,st,{...v,condition:0,progress:999,quality:1800,durability:1},1800);eq(win.finish.includes('BasicSynthesis'),true);eq(win.options.find(o=>o.key==='BasicSynthesis').proposedSuccess,null);
     for(const bad of [{confirm:false},{mmSeconds:46},{mmSeconds:0},{ssh:1},{progress:1000},{quality:2001},{cp:751},{durability:0},{step:1},{iq:11},{combo:4},{tp:''},{inno:7}]){
       try{C.snapshotCompare(CS,st,{...v,...bad},1800);}catch{continue;}throw Error('Accepted invalid snapshot '+JSON.stringify(bad));
     }

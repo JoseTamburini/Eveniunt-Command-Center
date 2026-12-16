@@ -1518,6 +1518,16 @@ test('I66 observed Material Miracle live comparison without simulating activatio
     await page.selectOption('#snapshot-choice','BasicTouch');
     assert.match(await page.locator('#snapshot-preview').textContent(),/CP cost 9/);
     assert.equal((await page.locator('#snapshot-choice option').allTextContents()).some(s=>s.includes('Material Miracle')),false);
+    await page.click('#snapshot-propose-success');
+    assert.equal(await page.inputValue('#snapshot-step'),'3');
+    assert.equal(await page.inputValue('#snapshot-cp'),'591');
+    assert.equal(await page.inputValue('#snapshot-condition'),'');
+    assert.equal(await page.inputValue('#snapshot-mmSeconds'),'');
+    assert.match(await page.locator('#snapshot-reconciliation').textContent(),/Unconfirmed modeled state/);
+    assert.equal(await page.locator('#snapshot-output').textContent(),'');
+    await page.selectOption('#snapshot-condition','0');await page.fill('#snapshot-mmSeconds','0');
+    await page.check('#snapshot-confirm');
+    assert.match(await page.locator('#snapshot-output').textContent(),/Observed Normal/);
     await page.fill('#snapshot-cp','599');assert.equal(await page.locator('#snapshot-output').textContent(),'');
     assert.equal(await page.locator('#snapshot-confirm').isChecked(),false);
     await pick(page,36165);assert.equal(await page.locator('#guide-session').textContent(),'');

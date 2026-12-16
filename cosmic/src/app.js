@@ -255,15 +255,17 @@
     const box=$('guide-session');
     text('h2','Live crafting comparison',box);
     text('p','Mission #'+st.duty.mission+' · Recipe #'+st.duty.recipe+' · '+(st.expert?'Expert':'Normal')+' · Quality target '+target,box);
-    text('p','Enter actual current state. Compare one ordinary action at the observed condition; no next-condition, duty activation or complete rotation prediction. Specialist and unlisted active effects must be absent. Re-enter state after any action or effect change.',box);
+    text('p','Enter actual current state. Compare one ordinary action at the observed condition; no next-condition, duty activation or complete rotation prediction. Specialist and unlisted active effects must be absent. After an actual action, optionally load a modeled proposal, correct it against the game and explicitly confirm again. No timer or next condition is predicted.',box);
     if(st.duty.action==='MaterialMiracle')text('p','Material Miracle: '+st.duty.charges+' source-listed uses. Observe remaining charges and timer in game. The tooltip describes a 45-second effect with Good, Sturdy, Centered, Pliant, Primed or Malleable conditions. No probability distribution or activation model is assumed.',box);
     const inputs={},field=(parent,key,label,lo,hi,val='')=>{
       const l=text('label',label,parent),e=text('input','',l);e.id='snapshot-'+key;e.type='number';e.min=lo;e.max=hi;e.step=1;e.value=val;inputs[key]=e;return e;
     },selectField=(parent,key,label,options)=>{
       const l=text('label',label,parent),e=text('select','',l);e.id='snapshot-'+key;option(e,'','Choose');for(const [v,n] of options)option(e,v,n);inputs[key]=e;return e;
     };
+    const notice=text('p','Enter the observed state below.',box);notice.id='snapshot-reconciliation';notice.setAttribute('role','status');
+    const reset=text('button','Reset live comparison',box);reset.type='button';reset.onclick=()=>showSnapshot(st,target);
     const gauges=text('fieldset','',box);text('legend','Observed gauges',gauges);
-    for(const [key,label,lo,hi] of [['step','Displayed step',1,9999],['progress','Current progress',0,st.maxProgress-1],['quality','Current quality',0,st.maxQuality],['durability','Current durability',1,st.maxDurability],['cp','Current CP',0,st.maxCp],['iq','Inner Quiet',0,10]])field(gauges,key,label,lo,hi);
+    for(const [key,label,lo,hi] of [['step','Displayed step',1,9999],['progress','Current progress (of '+st.maxProgress+')',0,st.maxProgress-1],['quality','Current quality (of '+st.maxQuality+')',0,st.maxQuality],['durability','Current durability (of '+st.maxDurability+')',1,st.maxDurability],['cp','Current CP (of '+st.maxCp+')',0,st.maxCp],['iq','Inner Quiet',0,10]])field(gauges,key,label,lo,hi);
     selectField(gauges,'condition','Observed condition',E.COND_NAMES.map((name,i)=>[i,name]).filter(([i])=>i===0||(st.condFlag&(1<<i))||(st.duty.action==='MaterialMiracle'&&E.MM_CONDS.includes(i))));
     field(gauges,'mmSeconds','Material Miracle seconds remaining (0 if inactive)',0,45,0).disabled=st.duty.action!=='MaterialMiracle';
     field(gauges,'ssh','Stellar Steady Hand steps remaining (0 if inactive)',0,5,0).disabled=st.duty.action!=='StellarSteadyHand';
@@ -279,14 +281,33 @@
         const fields=Object.fromEntries(Object.entries(inputs).map(([k,e])=>[k,e.value]));fields.confirm=true;
         const v=C.snapshotCompare(E,st,fields,target);
         text('p','Remaining progress '+v.remainingProgress+' · Remaining target quality '+v.remainingQuality+' · Observed '+v.condition+'. '+(v.finish.length?'At least one modeled guaranteed-rate action finishes at target now.':'No modeled guaranteed-rate action finishes at target now; compare immediate outcomes.'),out);
-        const choose=selectField(out,'choice','Compare ordinary action',v.options.map(o=>[o.key,(v.finish.includes(o.key)?'Finishes at target: ':'')+o.name]));delete inputs.choice;
+        const list=text('p','Immediate modeled outcomes only; categories are not a long-term ranking.',out);
+        if(v.finish.length)text('p','Target finishes: '+v.options.filter(o=>v.finish.includes(o.key)).map(o=>o.name).join(', '),out);
+        const choose=selectField(out,'choice','Compare ordinary action',v.options.map(o=>[o.key,(v.finish.includes(o.key)?'Finishes at target: ':o.tags.includes('Failure risk')?'Failure risk: ':o.tags.includes('Below-target finish')?'Below-target finish: ':'')+o.name]));delete inputs.choice;
         const detail=text('p','Choose an action.',out);detail.id='snapshot-preview';
+        const actions=text('div','',out);
         const describe=o=>'progress '+o.progress+', quality '+o.quality+', CP '+o.cp+', durability '+o.durability+'; '+o.outcome;
-        choose.onchange=()=>{const o=v.options.find(x=>x.key===choose.value);detail.textContent=o?'Modeled action success rate '+o.rate+'%; CP cost '+o.cp+'; durability cost '+o.durability+'. On success: '+describe(o.success)+'. '+(o.failure?'On failure: '+describe(o.failure)+'. ':'')+'Check the live state before acting.':'Choose an action.';};
+        choose.onchange=()=>{
+          actions.replaceChildren();
+          const o=v.options.find(x=>x.key===choose.value);
+          detail.textContent=o?'Modeled action success rate '+o.rate+'%; CP cost '+o.cp+'; durability cost '+o.durability+'. On success: '+describe(o.success)+'. '+(o.failure?'On failure: '+describe(o.failure)+'. ':'')+' '+o.tags.join(' · ')+'. Check the live state before acting.':'Choose an action.';
+          if(!o)return;
+          for(const [name,p] of [['success',o.proposedSuccess],['failure',o.proposedFailure]]){
+            if(!p)continue;
+            const b=text('button','Actual '+name+' — load proposed state',actions);b.type='button';b.id='snapshot-propose-'+name;
+            b.onclick=()=>{
+              if(!confirm.checked)return;
+              for(const [k,value] of Object.entries(p))if(inputs[k])inputs[k].value=String(value);
+              confirm.checked=false;out.replaceChildren();
+              notice.textContent='Unconfirmed modeled state after '+o.name+' ('+name+'). Check and correct every gauge and buff; enter the next observed condition and applicable duty duration. Then confirm.';
+              inputs.condition.focus();
+            };
+          }
+        };
       }catch(e){text('p',e.message,out);}
     }
     for(const e of Object.values(inputs))e.addEventListener('input',()=>{confirm.checked=false;out.replaceChildren();});
-    confirm.onchange=compare;
+    confirm.onchange=()=>{compare();if(confirm.checked&&out.querySelector('#snapshot-choice'))notice.textContent='Confirmed live inputs; reconfirm after any action or effect change.';};
   }
   $('craft-clear-filters').onclick=()=>{
     if(!ready||pending)return;
