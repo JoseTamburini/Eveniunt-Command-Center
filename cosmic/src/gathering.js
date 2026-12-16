@@ -7463,7 +7463,7 @@ function mount(document,g,craft,fisher){
       text(box,'p','Read both scores in game. Select the exact observed item and confirm the event. Compound, uncertain or milestone-crossing events cannot establish an isolated item score. No future score prediction or automatic game input.');
       const fields={};
       const field=(key,label,choices=null,numeric=false)=>{
-        const l=text(box,'label',label),e=document.createElement(choices?'select':'input');l.append(e);
+        const l=text(box,'label',label),e=document.createElement(choices?'select':'input');l.append(e);e.setAttribute('aria-label',label);
         if(choices){add(e,'','Confirm manually');for(const [v,n] of choices)add(e,v,n);}
         else if(numeric){e.type='number';e.min=0;e.step=1;e.max=Number.MAX_SAFE_INTEGER;}
         else{e.type='text';e.maxLength=300;}
