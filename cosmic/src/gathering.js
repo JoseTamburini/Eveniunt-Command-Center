@@ -8436,7 +8436,7 @@ function mount(document,g,craft,fisher){
       // refresh retains the selection; show() retains its live inputs when unchanged.
       refresh();
     });
-    function refreshSavedStats(){const note=$('gather-saved-stats'),m=byId.get(Number(select.value));if(!note||!m)return;const s=root.cosmicProfiles?.gatherStats(m.job);note.textContent=s?'Saved effective '+m.job+' stats: level '+s.level+' · Gathering '+s.gathering+' · Perception '+s.perception+' · Maximum GP '+s.gp+'. Enter live available GP separately.':'';}
+    function refreshSavedStats(){const note=$('gather-saved-stats'),m=byId.get(Number(select.value));if(!note||!m)return;const s=root.cosmicProfiles?.gatherStats(m.job);note.textContent=s?'Saved effective '+m.job+' stats: level '+s.level+' · Gathering '+s.gathering+' · Perception '+s.perception+' · Maximum GP '+s.gp+'. Enter live available GP separately.':root.cosmicProfiles?.active()?'No saved effective '+m.job+' stats. Verify manual inputs in game; enter live available GP separately.':'Guest mode: verify all manual gathering inputs in game.';}
     select.addEventListener('change',show);document.addEventListener('cosmic-profile-change',()=>{displayedMission=null;refresh();});document.addEventListener('cosmic-profile-record',()=>{if($('gather-record-filter').value)refresh();});document.addEventListener('cosmic-gather-stats',()=>{refreshSavedStats();if($('gather-record-filter').value)refresh();});refresh();
   }catch(e){status.textContent='Gathering inventory unavailable: '+e.message;select.disabled=true;details.replaceChildren();}
 }

@@ -587,7 +587,7 @@ test('Cosmic character save, exact mission and switching at 360px',{timeout:1200
     await settingsOpen(page);await page.locator('summary').filter({hasText:'Save effective gathering stats'}).click();
     await page.selectOption('#profile-gather-job','MIN');
     for(const [k,v] of Object.entries({level:100,gathering:4900,perception:4800,gp:900}))await page.fill('#profile-'+k,String(v));
-    await page.click('#profile-gather-save');await saved(page,'Gathering stats saved for MIN.');await settingsClose(page);
+    await page.click('#profile-gather-save');await saved(page,'Gathering stats saved for MIN. Previous calculations and live attempts reset.');await settingsClose(page);
     await page.fill('#gather-query','361');await page.locator('#gather-details select[aria-label="Mission completion #361"]').selectOption('silver');await saved(page,'Mission #361 record saved.');
     await page.getByLabel('Available mission GP').fill('500');
     await page.locator('summary').filter({hasText:'Cosmic relic progress'}).click();
@@ -2136,7 +2136,7 @@ test('V2 centralized effective stats, bulk editing, and selected-character copy'
   await page.click('#settings-close');await page.fill('#query','mission #1');
   assert.equal(await page.inputValue('#cp'),'620');
   await page.fill('#query','');await page.fill('#gather-query','mission #361');
-  assert.match(await page.locator('#gather-saved-stats').textContent(),/^$/);
+  assert.match(await page.locator('#gather-saved-stats').textContent(),/No saved effective MIN stats/);
   await page.click('#settings-open');await page.selectOption('#central-job','CRP');await page.fill('#central-cp','660');await page.click('#central-save');
   await page.waitForFunction(()=>cosmicProfiles.active()?.stats.CRP?.cp===660);await page.click('#settings-close');
   await page.fill('#query','mission #1');assert.equal(await page.inputValue('#cp'),'660');
