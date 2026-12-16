@@ -306,8 +306,12 @@
         };
       }catch(e){text('p',e.message,out);}
     }
-    for(const e of Object.values(inputs))e.addEventListener('input',()=>{confirm.checked=false;out.replaceChildren();});
-    confirm.onchange=()=>{compare();if(confirm.checked&&out.querySelector('#snapshot-choice'))notice.textContent='Confirmed live inputs; reconfirm after any action or effect change.';};
+    for(const e of Object.values(inputs))e.addEventListener('input',()=>{confirm.checked=false;out.replaceChildren();
+      if(!notice.textContent.startsWith('Unconfirmed modeled state'))notice.textContent='Unconfirmed live inputs. Verify all values before comparing.';
+    });
+    confirm.onchange=()=>{compare();if(confirm.checked&&out.querySelector('#snapshot-choice'))notice.textContent='Confirmed live inputs; reconfirm after any action or effect change.';
+      else if(!notice.textContent.startsWith('Unconfirmed modeled state'))notice.textContent='Unconfirmed live inputs. Verify all values before comparing.';
+    };
   }
   $('craft-clear-filters').onclick=()=>{
     if(!ready||pending)return;

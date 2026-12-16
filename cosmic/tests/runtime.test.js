@@ -1530,8 +1530,50 @@ test('I66 observed Material Miracle live comparison without simulating activatio
     assert.match(await page.locator('#snapshot-output').textContent(),/Observed Normal/);
     await page.fill('#snapshot-cp','599');assert.equal(await page.locator('#snapshot-output').textContent(),'');
     assert.equal(await page.locator('#snapshot-confirm').isChecked(),false);
+    assert.match(await page.locator('#snapshot-reconciliation').textContent(),/Unconfirmed live inputs/);
     await pick(page,36165);assert.equal(await page.locator('#guide-session').textContent(),'');
     assert.equal(await page.locator('#start-snapshot').isDisabled(),true);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=360));
+    assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+  }finally{await ctx.close();}
+});
+
+
+test('I67 actual normal Material Miracle and expert Steady Hand continuation boundaries at 360px',{timeout:120000},async()=>{
+  const {ctx,page,errors,external}=await open(360);
+  try{
+    const ids=await page.evaluate(async()=>{
+      const get=id=>document.getElementById(id).textContent;
+      const B=new Function(get('raphael-glue')+'\nreturn wasm_bindgen;')();
+      await B({module_or_path:Uint8Array.from(atob(get('raphael-wasm').trim()),c=>c.charCodeAt(0))});
+      const C=globalThis.CosmicCore,D=JSON.parse(get('cosmic-data'));
+      const rows=C.inventory(D,Object.keys(D.cosmic).map(id=>C.call(B,'recipe',Number(id),'en')));
+      return [rows.find(r=>!r.expert&&r.mm>0)?.id,rows.find(r=>r.expert&&r.ssh>0)?.id];
+    });
+    assert.ok(ids.every(Number.isInteger));
+    for(const [id,mm] of [[ids[0],true],[ids[1],false]]){
+      await pick(page,id);await stats(page);await page.click('#start-snapshot');
+      await page.waitForSelector('#snapshot-confirm',{timeout:60000});
+      for(const [key,value] of Object.entries({step:2,progress:0,quality:0,durability:10,cp:500,iq:0}))await page.fill('#snapshot-'+key,String(value));
+      await page.selectOption('#snapshot-condition',mm?'6':'0');
+      await page.selectOption('#snapshot-combo','0');await page.selectOption('#snapshot-tp','unused');
+      await page.fill(mm?'#snapshot-mmSeconds':'#snapshot-ssh',mm?'20':'3');
+      await page.check('#snapshot-confirm');
+      await page.selectOption('#snapshot-choice','Observe');
+      await page.click('#snapshot-propose-success');
+      assert.equal(await page.inputValue('#snapshot-condition'),'');
+      assert.equal(await page.inputValue(mm?'#snapshot-mmSeconds':'#snapshot-ssh'),'');
+      assert.equal(await page.locator('#snapshot-confirm').isChecked(),false);
+      await page.check('#snapshot-confirm');
+      assert.equal(await page.locator('#snapshot-choice').count(),0);
+      await page.selectOption('#snapshot-condition','0');
+      await page.fill(mm?'#snapshot-mmSeconds':'#snapshot-ssh','0');
+      await page.uncheck('#snapshot-confirm');await page.check('#snapshot-confirm');
+      assert.match(await page.locator('#snapshot-output').textContent(),/Observed Normal/);
+      await page.getByRole('button',{name:'Reset live comparison'}).click();
+      assert.equal(await page.inputValue('#snapshot-step'),'');
+      assert.equal(await page.locator('#snapshot-confirm').isChecked(),false);
+    }
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=360));
     assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
   }finally{await ctx.close();}
