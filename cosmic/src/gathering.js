@@ -6902,7 +6902,7 @@ function redAlertNavigation(m,fisher,activeWeather,activeVariant){
  const v=redAlertDeliveryModel(m,fisher);if(!v)return null;
  return {...v,applicable:activeWeather===v.weather&&activeVariant===v.variant};
 }
-function renderRedAlertNavigation(box,m,fisher){
+function renderRedAlertNavigation(document,text,box,m,fisher){
  const v=redAlertDeliveryModel(m,fisher);if(!v)return;
  const panel=text(box,'div','');panel.id='red-alert-navigation';
  text(panel,'h4','Red Alert collection point');
@@ -8067,7 +8067,7 @@ function mount(document,g,craft,fisher){
         text(box,'h4','Land critical delivery · manual tracker');
         text(box,'p','Gather '+deliveryRoute.quantity+' × '+deliveryRoute.name+' (#'+deliveryRoute.item+'), then deliver. Red alert only; no source Gold threshold. Select this exact item in the live node, inspect success and yield; compare the conditional item-yield calculator below if the actions are unlocked for your synced level. Stop gathering once the quota is reached.');
         text(box,'p','Follow the live turn-in marker; reserve travel time. The quantity quota alone is not delivery. No verified node coordinates, travel duration or fixed yield.');
-        renderRedAlertNavigation(box,m,fisher);
+        renderRedAlertNavigation(document,text,box,m,fisher);
         const field=(label,max)=>{const l=text(box,'label',label),e=document.createElement('input');e.type='number';e.min=0;e.max=max;e.step=1;l.append(e);return e;};
         const count=field('Land delivery items confirmed',Number.MAX_SAFE_INTEGER),sec=field('Land delivery seconds remaining',deliveryRoute.time),travel=field('Land delivery travel reserve (seconds)',deliveryRoute.time);
         const done=document.createElement('input');done.type='checkbox';text(box,'label','Land delivery confirmed in game').append(done);
@@ -8191,7 +8191,7 @@ function mount(document,g,craft,fisher){
         if(sequence.deadline)text(box,'p','Reported Gold: finish within '+speedClock(sequence.deadline.goldElapsed)+' ('+speedClock(sequence.deadline.goldRemaining)+' remaining).');
         else if(sequence.gold!==null)text(box,'p','Gold displayed score: '+sequence.gold.toLocaleString('en-US')+'.');
         else text(box,'p','Critical mission: complete catch and delivery; no source Gold threshold.');
-        if(sequence.kind==='delivery'){renderRedAlertNavigation(box,m,fisher);text(box,'p','Earlier Fisher route observations below are historical; use the confirmed active variant and live collection marker, particularly if coordinates differ.');}
+        if(sequence.kind==='delivery'){renderRedAlertNavigation(document,text,box,m,fisher);text(box,'p','Earlier Fisher route observations below are historical; use the confirmed active variant and live collection marker, particularly if coordinates differ.');}
         const steps=text(box,'ol','');for(const step of sequence.steps)text(steps,'li',step);
         const field=(label,max,value)=>{const l=text(box,'label',label),e=document.createElement('input');e.type='number';e.min=0;e.max=max;e.step=1;e.value=value;l.append(e);return e;};
         const limited=sequence.kind==='limited variety';
