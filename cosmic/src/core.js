@@ -415,6 +415,14 @@
       supplies,thresholds:{bronze:900,silver:1800,gold:2700},seconds:1200,
       points:revision?{nq:300,hq:900,revision}:null};
   }
+  // Individually named historical 7.21 completion route, not isolated scoring.
+  function dualReportedRoute(m,c) {
+    const model=dualModel(m,c);
+    if(!model||![497,498,499,500,501,502,503,504,506,507].includes(model.id))return null;
+    return {id:model.id,recipe:model.recipe,output:model.output,hqCrafts:3,
+      materials:model.ingredients.map(i=>({item:i.item,name:i.name,count:i.count*3,supplied:i.supplied})),
+      source:'https://jp.finalfantasyxiv.com/lodestone/character/34803420/blog/5654139',recordedPatch:'7.21'};
+  }
   function dualPlan(model,fields) {
     if(!model||!Array.isArray(model.ingredients)||!model.ingredients.length)throw Error('Dual recipe unavailable.');
     const stock=fields.stock;
@@ -472,6 +480,6 @@
     return {plan,available,events,duplicate,conflict,scenarios};
   }
 
-  root.CosmicCore={craftDuty,snapshotSettings,snapshotCompare,dualSource,dualReviewRevisions,normalizedSupply,dualModel,dualPlan,dualSynthesisCompare,planets,ranks,jobs,call,catalog,inventory,integer,request,setTarget,evaluate,guideSettings,guideState,guideOptions,guideAdvance};
+  root.CosmicCore={craftDuty,snapshotSettings,snapshotCompare,dualSource,dualReviewRevisions,normalizedSupply,dualModel,dualReportedRoute,dualPlan,dualSynthesisCompare,planets,ranks,jobs,call,catalog,inventory,integer,request,setTarget,evaluate,guideSettings,guideState,guideOptions,guideAdvance};
   if (typeof module!=='undefined' && module.exports) module.exports=root.CosmicCore;
 })(globalThis);

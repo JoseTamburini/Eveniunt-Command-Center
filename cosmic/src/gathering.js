@@ -7606,6 +7606,8 @@ function mount(document,g,craft,fisher){
           text(box,'h4','Gather and craft · resource planner');
           text(box,'p','Gather '+model.ingredients.filter(i=>!i.supplied).map(i=>i.count+' × '+i.name+' (#'+i.item+')').join(' · ')+' per craft as '+model.gatherJob+'. Switch to '+model.craftJob+' for recipe #'+model.recipe+'. Each completed craft produces '+model.outputQuantity+' item (output #'+model.output+').');
           text(box,'p','Initial mission supplies: '+model.supplies.map(i=>i.count+' × '+i.name+' (#'+i.item+')').join(' · ')+'. Check your actual remaining quantities; the supply allotment is not your live inventory.');
+          const historical=C.dualReportedRoute(m,linked);
+          if(historical)text(box,'p','Historical fresh-start route (player report, patch '+historical.recordedPatch+'): make '+historical.hqCrafts+' HQ items using '+historical.materials.map(i=>i.count+' × '+i.name).join(' and ')+'. Reported completion route, not a current-patch score conversion or remaining-craft estimate. Confirm the live medal, timer and recipe; NQ and mixed-quality scoring remain unknown. Source: '+historical.source);
           const go=text(box,'button','Open crafting recipe #'+model.recipe);go.type='button';go.id='dual-open-crafting';
           const nav=text(box,'p','');nav.setAttribute('role','status');
           go.onclick=()=>{nav.textContent=root.cosmicOpenCraft?.(m.id,model.recipe,model.output)?'':'Solver unavailable or busy. Finish or cancel the current solve, then try again.';};

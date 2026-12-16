@@ -16,6 +16,8 @@ function audit(G,C,gd,fd,db){
     if(!isFish&&dual?.points)models.push('dualModel.points');
     const aids=['chainI63Model','collectI64Model','mixedLandModel','fusingwayModel'].filter(k=>G[k](m,fd));
     if(dual)aids.push('dualModel');
+    const historical=C.dualReportedRoute(m,cm.get(m.id));
+    if(historical)aids.push('dualReportedRoute');
     if(G.chainSequenceSupported(m))aids.push('chainSequencePlan');
     const counted=qty||models.length>0;
     const issues=[];
@@ -26,6 +28,7 @@ function audit(G,C,gd,fd,db){
       if(dual&&!dual.points)issues.push('NQ/HQ score conversion; record isolated exact-recipe synthesis outcomes');
       if(!aids.length)issues.push('mission-specific actionable model missing');
     }
+    if(historical)issues.push('Historical player report (7.21) names this mission and three HQ crafts as a completion route; current-patch medal, isolated HQ/NQ score, mixed-quality and time feasibility still unverified');
     if(G.chainSequenceSupported(m))issues.push('conditional open-node sequence from isolated matching observations; exact conversion, action/timing feasibility and empirical Gold still unverified');
     if([401,446].includes(m.id))issues.push('timer conflict: pinned 180 seconds, community patch history 600; confirm current timer and reported score table in game');
     if([922,964].includes(m.id)&&G.mixedLandModel(m)?.reportedCollect)issues.push('player-reported 10 per ordinary item and 100 at exactly 1000 collectability; live item/mode confirmation, lower ratings, current-patch score verification and Gold route feasibility still outstanding');

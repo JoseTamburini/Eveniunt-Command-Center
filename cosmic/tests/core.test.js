@@ -1483,6 +1483,20 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
     }
     eq(A.mixedLandModel(by(917)).reportedCollect,undefined);eq(A.mixedLandModel(by(959)).reportedCollect,undefined);
   });
+  check('I75 individually named historical dual-job HQ route without inferred points',()=>{
+    const gm=JSON.parse(gatherSource).missions,expected=[497,498,499,500,501,502,503,504,506,507];
+    eq(gm.filter(m=>C.dualReportedRoute(m,catalog.byId.get(m.id))).map(m=>m.id),expected);
+    for(const id of expected){
+      const m=gm.find(x=>x.id===id),c=catalog.byId.get(id),route=C.dualReportedRoute(m,c),model=C.dualModel(m,c);
+      eq([route.id,route.recipe,route.output,route.hqCrafts,route.recordedPatch],[id,model.recipe,model.output,3,'7.21']);
+      eq(route.materials.map(x=>[x.item,x.count,x.supplied]),[[model.ingredients[0].item,27,false],[48233,3,true]]);
+      eq(model.points,null);
+      eq(C.dualPlan(model,{stock:{[model.ingredients[0].item]:27,48233:3},score:0,seconds:1200,desired:3,medal:'gold'}).scoreForQuality,null);
+      eq(C.dualReportedRoute({...m,name:m.name+'!'},c),null);
+      eq(C.dualReportedRoute(m,{...c,recipes:[0]}),null);
+      eq(C.dualReportedRoute({...m,gold:2699},c),null);
+    }
+  });
   return {passed,buildCharacters:built.length};
 }
 if(typeof module!=='undefined')module.exports=run;
