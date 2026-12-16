@@ -1258,6 +1258,15 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
     eq(A.collectI64Compare(by(373),[v,{...v,rating:1000,after:40}],live).conflict,false);
     eq(A.collectI64Compare(by(389),[{...v,kind:'ordinary',item:'Lunar Durium Ore',ordinary:2,collectables:0,rating:null,after:31}],live).conflict,true);
     eq(A.collectI64Compare(by(389),[{...v,kind:'mixed',ordinary:2}],live).batches[0].average,null);
+    eq(A.collectI64Compare(by(373),[v,{...v,collectables:1,after:21}],live).conflict,true);
+    eq(A.collectI64Compare(by(373),[v,{...v,collectables:1,after:20}],live).conflict,false);
+    eq(A.collectI64Compare(by(389),[{...v,item:'Lunar Durium Ore'}],live).conflict,true);
+    const node={score:100,seconds:30,gp:300,reserve:100,integrity:3,maximum:4,rating:700,collect:true,restore:false,wise:false,scour:900,brazenLow:800,brazenHigh:1000,meticulous:900,scrutinyScour:1000,priming:false,duty:false};
+    const matches=A.collectI64ActionMatches(by(373),[v],live,node);
+    eq(matches.map(a=>[a.name,a.points,a.remaining]),[['Scour then Collect',20,20],['Meticulous then Collect: integrity spent',20,20]]);
+    eq(A.collectI64ActionMatches(by(373),[v],live,{...node,integrity:1}),[]);
+    eq(A.collectI64ActionMatches(by(373),[v,{...v,after:31}],live,node),[]);
+
     for(const q of [{...v,rating:1001},{...v,after:9},{...v,integrity:1},{...v,collectables:0},{...v,ordinary:1}])rejects(()=>A.collectI64Compare(by(373),[q],live));
   });
   return {passed,buildCharacters:built.length};

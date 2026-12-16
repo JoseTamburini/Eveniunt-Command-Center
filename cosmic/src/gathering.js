@@ -912,15 +912,40 @@ function mixedObservedBatch(m,b){
      const item=typeof v.item==='string'?v.item.trim():'';
      const delta=after-before, count=ordinary+collectables;
      const attributable=v.isolated&&!v.modified&&v.kind!=='mixed'&&model.items.includes(item)&&(v.kind==='ordinary'||v.sameRating&&rating!==null);
-     const sourceConflict=attributable&&v.kind==='ordinary'&&item===model.ordinaryItem&&model.ordinaryPoints!==null&&delta!==ordinary*model.ordinaryPoints;
+     const sourceConflict=attributable&&item===model.ordinaryItem&&model.ordinaryPoints!==null&&(v.kind!=='ordinary'||delta!==ordinary*model.ordinaryPoints);
      const key=attributable?JSON.stringify([v.kind,item,rating,ordinary,collectables]):null;
      return {kind:v.kind,item,before,after,delta,ordinary,collectables,rating,integrity,cost,average:attributable?delta/count:null,sourceConflict,key,repeat:v.repeat};
    });
    const [a,b]=batches;
    const duplicate=!!(a&&b&&a.key!==null&&a.key===b.key&&a.before===b.before&&a.after===b.after);
-   const conflict=batches.some(x=>x.sourceConflict)||!!(a&&b&&a.key!==null&&a.key===b.key&&a.delta!==b.delta);
+   const comparable=!!(a&&b&&a.key!==null&&b.key!==null&&a.kind===b.kind&&a.item===b.item&&a.rating===b.rating);
+   const conflict=batches.some(x=>x.sourceConflict)||!!(comparable&&a.delta*(b.ordinary+b.collectables)!==b.delta*(a.ordinary+a.collectables));
    const next=batches.map(x=>!conflict&&!duplicate&&gap&&seconds&&x.key!==null&&x.repeat&&x.cost<=spendable?{points:x.delta,remaining:Math.max(0,gap-x.delta)}:null);
    return {gap,spendable,batches,duplicate,conflict,next};
+ }
+
+
+ // Match an existing live-node option only to an identical observed outcome.
+ // No use of a batch mean as a numerical conversion for a different count.
+ function collectI64ActionMatches(m,records,live,node,collectItem){
+   const x=collectI64Compare(m,records,live),model=collectI64Model(m);
+   if(x.conflict||x.duplicate||!x.gap||!live.seconds)return [];
+   const isMixed=model.kind==='mixed';
+   const plan=isMixed?mixedLandDecision(m,node):collectAppraisalDecision(m,node);
+   const matches=[];
+   for(const opt of plan.options){
+     const kind=isMixed?opt.kind:'collectable';
+     const rating=kind==='ordinary'?null:isMixed?opt.rating:opt.low===opt.high?opt.low:undefined;
+     if(rating===undefined)continue;
+     const item=kind==='ordinary'?node.ordinaryItem:isMixed?collectItem:model.items[0];
+     for(const [i,b] of x.batches.entries()){
+       if(b.key===null||!b.repeat||b.kind!==kind||b.item!==item||b.rating!==rating||b.ordinary+b.collectables!==opt.count)continue;
+       // An observation describes the result, not the chosen action's availability or cost.
+       // Those are already bounded by the live plan. No chance-weighted historical prediction.
+       matches.push({observation:i,name:opt.name,cost:opt.cost,count:opt.count,rating,points:b.delta,remaining:Math.max(0,x.gap-b.delta)});
+     }
+   }
+   return matches;
  }
 
 function mixedLandDecision(m,l){
@@ -7252,6 +7277,7 @@ function mount(document,g,craft,fisher){
       const field=(where,label,kind,max)=>{const l=text(where,'label',label),e=document.createElement('input');e.type=kind;if(kind==='number'){e.min=0;e.max=max;e.step=1;}l.append(e);return e;};
       const selectField=(where,label,values,initial)=>{const l=text(where,'label',label),e=document.createElement('select');e.setAttribute('aria-label',label);l.append(e);for(const value of values){const o=text(e,'option',value);o.value=value;}e.value=initial;return e;};
       const medal=selectField(box,'Collect observation target medal',['bronze','silver','gold'],'gold'),records=[];
+      const collectItem=model.kind==='mixed'?selectField(box,'Collect observation live collectable item',['',...model.items],''):null;
       for(const letter of ['A','B']){
         const pane=text(box,'details','');text(pane,'summary','Score observation '+letter);
         const name=k=>'Collect observation '+letter+': '+k;
@@ -7266,10 +7292,17 @@ function mount(document,g,craft,fisher){
       const out=text(box,'p','Enter live totals above and a complete observation.');out.setAttribute('role','status');
       const calc=()=>{try{
         const selected=records.filter(x=>x.use.checked);
-        const x=collectI64Compare(m,selected.map(({v})=>Object.fromEntries(Object.entries(v).map(([k,e])=>[k,e.type==='checkbox'?e.checked:e.value]))),{medal:medal.value,score:f.score.value,seconds:f.seconds.value,gp:f.gp.value,reserve:f.reserve.value});
+        const obs=selected.map(({v})=>Object.fromEntries(Object.entries(v).map(([k,e])=>[k,e.type==='checkbox'?e.checked:e.value])));
+        const live={medal:medal.value,score:f.score.value,seconds:f.seconds.value,gp:f.gp.value,reserve:f.reserve.value};
+        const x=collectI64Compare(m,obs,live);
         out.textContent='Observed score gap to '+medal.value+': '+x.gap+'. '+x.batches.map((b,i)=>selected[i].letter+': actual '+b.delta+' points for '+(b.ordinary+b.collectables)+' items; '+b.integrity+' integrity, '+b.cost+' GP. '+(b.average===null?'Individual score not attributable. ':'Historical average '+b.average.toFixed(2)+' points per item'+(b.rating===null?'':' at rating '+b.rating)+'. ')+(x.next[i]?'If the identical batch repeats, remaining gap '+x.next[i].remaining+'. ':'No repeat scenario. ')).join(' ')+(x.conflict?'Conflicting score evidence; projections withheld. ':'')+(x.duplicate?'Duplicate observations; projections withheld. ':'')+'No interpolation, future availability or medal guarantee.';
+        try{
+          const node=Object.fromEntries(Object.entries(f).map(([k,e])=>[k,e.type==='checkbox'?e.checked:e.value]));
+          const matches=collectI64ActionMatches(m,obs,live,node,collectItem?.value);
+          if(matches.length)out.textContent+=' Exact outcome matches (only if the whole observed batch repeats, not a forecast): '+matches.map(a=>a.name+' ('+a.cost+' GP), '+a.count+' items, '+a.points+' points, remaining gap '+a.remaining).join('; ')+'.';
+        }catch{/* Node inputs can remain incomplete while using historical observations. */}
       }catch(e){out.textContent='Enter complete valid live totals and observation: '+e.message;}};
-      for(const e of [medal,f.score,f.seconds,f.gp,f.reserve,...records.flatMap(x=>[x.use,...Object.values(x.v)])])e.addEventListener('input',calc);
+      for(const e of [medal,collectItem,...Object.values(f),...records.flatMap(x=>[x.use,...Object.values(x.v)])])if(e?.addEventListener)e.addEventListener('input',calc);
     }
 
     function collectAppraisalCalculator(parent,m){
@@ -7810,6 +7843,6 @@ function mount(document,g,craft,fisher){
     select.addEventListener('change',show);document.addEventListener('cosmic-profile-change',()=>{displayedMission=null;show();});document.addEventListener('cosmic-gather-stats',refreshSavedStats);refresh();
   }catch(e){status.textContent='Gathering inventory unavailable: '+e.message;select.disabled=true;details.replaceChildren();}
 }
-const api={collectI64Model,collectI64Compare,reductionDecisionModel,reductionObservation,reductionScenario,mixedLandModel,mixedObservedBatch,mixedLandDecision,validate,validateFisher,requiredSpots,scoreLadder,pace,itemPace,relations,filter,mount,objectiveKind,guidance,yieldPlans,observedScoreModel,observedScorePlan,marginalChainPlan,chainBoonDecision,chainI63Model,chainEventObservation,chainObservationComparison,collectAppraisalDecision,observedCollectModel,observedCollectPlan,observedReductionModel,observedReductionPlan,reductionBatchPlan,missionProgressModel,missionProgressPlan,fishScoreModel,fishQuantityPlan,fishRangePlan,fishVarietyPlan,fishLargestPlan,fishActionModel,fishActionComparison,identicalCastStatus,fishIntuitionModel,fishIntuitionPlan,fishMasterModel,fishMasterPlan,fishMasterStages,landMasterStages,landMasterObservedPlan,fishMasterBaitModel,missionBudget,fishTargetComparison,fishPriority,fishHookDecision,landQuantityDecision,fishSpeedModel,fishMissionDecision,fishObservedCatchPlan,fishLimitedVarietyPlan,fishSequenceModel,fishSequenceProgress,fusingwayModel,fusingwayProgress,landRouteModel,landRoutePlan,landDeliveryModel,landDeliveryProgress};
+const api={collectI64Model,collectI64Compare,collectI64ActionMatches,reductionDecisionModel,reductionObservation,reductionScenario,mixedLandModel,mixedObservedBatch,mixedLandDecision,validate,validateFisher,requiredSpots,scoreLadder,pace,itemPace,relations,filter,mount,objectiveKind,guidance,yieldPlans,observedScoreModel,observedScorePlan,marginalChainPlan,chainBoonDecision,chainI63Model,chainEventObservation,chainObservationComparison,collectAppraisalDecision,observedCollectModel,observedCollectPlan,observedReductionModel,observedReductionPlan,reductionBatchPlan,missionProgressModel,missionProgressPlan,fishScoreModel,fishQuantityPlan,fishRangePlan,fishVarietyPlan,fishLargestPlan,fishActionModel,fishActionComparison,identicalCastStatus,fishIntuitionModel,fishIntuitionPlan,fishMasterModel,fishMasterPlan,fishMasterStages,landMasterStages,landMasterObservedPlan,fishMasterBaitModel,missionBudget,fishTargetComparison,fishPriority,fishHookDecision,landQuantityDecision,fishSpeedModel,fishMissionDecision,fishObservedCatchPlan,fishLimitedVarietyPlan,fishSequenceModel,fishSequenceProgress,fusingwayModel,fusingwayProgress,landRouteModel,landRoutePlan,landDeliveryModel,landDeliveryProgress};
 if(typeof module!=='undefined')module.exports=api;else root.CosmicGathering=api;
 })(globalThis);
