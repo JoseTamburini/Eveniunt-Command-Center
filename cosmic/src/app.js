@@ -100,7 +100,7 @@
         else if(d.kind==='guide'&&d.seq===seq){lock(false);showGuide(d.st,d.target);}
         else if(d.kind==='snapshot'&&d.seq===seq){lock(false);showSnapshot(d.st,d.target);}
         else if(d.kind==='error'&&(d.seq===seq||d.seq===undefined)){
-          fail(d.message);
+          if(ready&&result.childElementCount){$('guide-session').replaceChildren();status.textContent=d.message;lock(false);}else fail(d.message);
           if(!ready){stopWorker();$('retry').hidden=false;}
         }
       };
@@ -250,7 +250,7 @@
   }
 
   function showSnapshot(st,target){
-    clear();status.textContent='Live crafting comparison ready.';
+    $('guide-session').replaceChildren();status.textContent='Live crafting comparison ready.';
     const E=new Function($('engine').textContent+'\nreturn globalThis.CS;')();
     const box=$('guide-session');
     text('h2','Live crafting comparison',box);
@@ -303,12 +303,12 @@
   });
   form.addEventListener('submit',e=>{
     e.preventDefault();if(!ready||pending||!selected)return;
-    clear();
+    const kind=e.submitter?.id==='start-guide'?'guide':e.submitter?.id==='start-snapshot'?'snapshot':'solve';
+    if(kind==='snapshot'){$('guide-session').replaceChildren();status.textContent='';}else clear();
     const fields={};
     for(const id of ['level','craftsmanship','control','cp','initialQuality','target'])fields[id]=$(id).value;
     for(const id of ['manipulation','heartAndSoul','quickInnovation','adversarial','cosmicTool'])fields[id]=$(id).checked;
     try{C.request(data,selected,fields);}catch(err){fail(err.message);return;}
-    const kind=e.submitter?.id==='start-guide'?'guide':e.submitter?.id==='start-snapshot'?'snapshot':'solve';
     lock(true);status.textContent=(kind==='guide'?'Preparing manual guide for ':kind==='snapshot'?'Preparing live comparison for ':'Solving ')+selected.name+'…';
     try{worker.postMessage({kind,seq:++seq,id:selected.id,fields});}catch(err){fail(err.message);}
   });

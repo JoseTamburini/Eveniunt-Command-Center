@@ -117,6 +117,9 @@ test('actual offline UI, invalid stats, cancellation and fresh results at 360px'
     await pick(page,38200);await stats(page);await page.click('#solve');
     await page.waitForSelector('#result .card',{timeout:300000});
     assert.match(await page.locator('#result').textContent(),/Expert model: \d+ \/ 3000/);
+    const retainedMacro=await page.locator('#result textarea').first().inputValue();
+    await page.click('#start-snapshot');await page.waitForSelector('#snapshot-confirm',{timeout:60000});
+    assert.equal(await page.locator('#result textarea').first().inputValue(),retainedMacro);
     await page.click('#start-guide');
     await page.waitForSelector('#guide-condition',{timeout:60000});
     assert.equal(await page.locator('#result .card').count(),0);
