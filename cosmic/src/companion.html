@@ -163,7 +163,7 @@ body{padding-bottom:66px}
 
 .cosmic-search{display:block;min-width:0;margin-top:6px}
 .cosmic-search input{width:100%;min-width:0}
-.cosmic-search-results{max-height:260px;overflow:auto;border:var(--line-2);background:var(--paper);color:var(--ink);font-weight:400;overscroll-behavior:contain}
+.cosmic-search-results{touch-action:pan-y;max-height:260px;overflow:auto;border:var(--line-2);background:var(--paper);color:var(--ink);font-weight:400;overscroll-behavior:contain}
 .cosmic-search-results [role=option]{padding:8px 10px;min-height:44px;cursor:pointer;overflow-wrap:anywhere}
 .cosmic-search-results [aria-selected=true]{outline:2px solid var(--cosmic-accent-text,var(--seal));outline-offset:-2px;background:var(--slip)}
 .cosmic-search-status{display:block;color:var(--ink-2);font-size:.85em;font-weight:400}
@@ -179,7 +179,7 @@ body{padding-bottom:66px}
 <label>Crafter<select id="job"><option value="">All crafting jobs</option></select></label>
 <label>Class<select id="rank"><option value="">All classes</option></select></label>
 <label style="grid-column:1/-1">Find by mission or recipe name, recipe ID, or exact mission ID (e.g. mission 1)<input id="query" type="search"></label></div><div class="cosmic-shortcuts"><button id="craft-clear-filters" class="ol-btn-q" type="button">Clear crafting filters</button></div>
-<label>Character mission filter<select id="craft-record-filter"><option value="">All missions</option><option value="completed">Completed</option><option value="gold">Gold recorded</option><option value="unrecorded">Not recorded complete</option><option value="low-level">Below source minimum level</option><option value="unknown">Unknown eligibility</option></select></label><small>Completion uses the active character’s records. Level checks are not unlock or medal predictions.</small><label>Crafting mission<select id="mission"><option value="">All matching missions</option></select></label><small id="mission-count"></small>
+<label>Character mission filter<select id="craft-record-filter"><option value="">All missions</option><option value="completed">Completed</option><option value="gold">Gold recorded</option><option value="unrecorded">Not recorded complete</option><option value="available">Available (verified)</option><option value="low-level">Insufficient level</option><option value="missing-action">Missing required action</option><option value="stats-met">Supported stat requirements met</option><option value="stats-low">Below supported stat requirement</option><option value="unknown">Unknown eligibility</option></select></label><small>Completion uses the active character’s records. Recipe gates do not prove unlocks or medals.</small><p id="craft-filter-note" role="status"></p><label>Crafting mission<select id="mission"><option value="">All matching missions</option></select></label><small id="mission-count"></small>
 <label>Recipe<select id="recipe"></select></label><small id="count"></small><p id="summary"></p>
 <div id="mission-details"></div>
 <label>Quality target<select id="target"></select></label><p id="scaled-tier-note" hidden>Below level 100, the solver uses scaled recipe gauges. Exact scaled tier thresholds are not verified, so only full quality is offered. Check the live crafting gauges.</p>
@@ -201,7 +201,7 @@ body{padding-bottom:66px}
 <section aria-labelledby="gather-title"><div class="ol-chap cosmic-chapter"><span class="ol-num" aria-hidden="true">IV</span><div><h2 id="gather-title">Gathering &amp; fishing</h2><p class="ol-sub">Mission objectives, field notes and timing</p></div><span class="ol-sum">3 gathering jobs</span></div><div class="cosmic-gather-grid"><div class="cosmic-ledger"><div class="grid"><label>Planet<select id="gather-planet"><option value="">All planets</option></select></label>
 <label>Gatherer<select id="gather-job"><option value="">All gathering jobs</option></select></label>
 <label>Find by name or exact mission ID<input id="gather-query" type="search"></label></div><div class="cosmic-shortcuts"><button id="gather-clear-filters" class="ol-btn-q" type="button">Clear gathering filters</button></div>
-<label>Character mission filter<select id="gather-record-filter"><option value="">All missions</option><option value="completed">Completed</option><option value="gold">Gold recorded</option><option value="unrecorded">Not recorded complete</option><option value="unknown">Unknown eligibility</option></select></label><small>Completion uses the active character’s records. Gathering eligibility remains unknown here.</small><label>Gathering mission<select id="gather-mission"></select></label><p id="gather-count" role="status"></p><small>Source-backed inventory with conditional manual guidance, not guaranteed medals. Shared missions also appear in crafting.</small></div><div id="gather-details"></div></div></section>
+<label>Character mission filter<select id="gather-record-filter"><option value="">All missions</option><option value="completed">Completed</option><option value="gold">Gold recorded</option><option value="unrecorded">Not recorded complete</option><option value="available">Available (verified)</option><option value="low-level">Insufficient level</option><option value="missing-action">Missing required action</option><option value="stats-met">Supported stat requirements met</option><option value="stats-low">Below supported stat requirement</option><option value="unknown">Unknown eligibility</option></select></label><small>Completion uses the active character’s records. Gathering level/stat gates are not established.</small><p id="gather-filter-note" role="status"></p><label>Gathering mission<select id="gather-mission"></select></label><small>Location and fish-pool search uses pinned source associations, not verified live access or catch availability.</small><p id="gather-count" role="status"></p><small>Source-backed inventory with conditional manual guidance, not guaranteed medals. Shared missions also appear in crafting.</small></div><div id="gather-details"></div></div></section>
 <footer><details><summary>Coverage, sources &amp; limitations</summary><p>Offline development companion. Mission and recipe catalogs are source-backed. Mission-specific stat thresholds, strategies and bite windows are incomplete; no medal guarantee. All research and completion records are manual. No network sync or game automation.</p></details>Fonts from the pinned Atelier build under the SIL Open Font License. Powered by Raphael (KonaeAkira/raphael-rs, Apache-2.0) and the Eveniunt simulator. Game data © SQUARE ENIX. Data and solver reused from the pinned Atelier build. No game automation or network service.<details id="cosmic-licenses"><summary>Software and font licenses</summary><p>Eveniunt implementation and live guide: Apache License 2.0. Raphael by KonaeAkira and contributors, pinned commit 723b17ea7d1a719bba212944ebd357fe36b4ac08; the pinned Atelier WebAssembly includes raphael-sim, raphael-solver and raphael-data. Cosmic adapts the interface and uses the pinned engine unchanged. Historical upstream notice: Eveniunt Network Command Center, Copyright 2026 SplitzHappen. See repository NOTICE for upstream attribution. The original notice identifies wasm-bindgen-rayon for the multi-core build only; this standalone reuses the pinned single-file Atelier solver, not the hosted multi-core build. This is an unofficial, non-commercial fan project, not endorsed by Square Enix. © SQUARE ENIX. FINAL FANTASY is a registered trademark of Square Enix Holdings Co., Ltd. The software licenses do not license Square Enix materials or third-party community evidence. Distribution rights for extracted game data and community-derived evidence, and the full transitive Wasm notice inventory, remain under review.</p><h3>Apache License 2.0</h3><pre style="white-space:pre-wrap;overflow-wrap:anywhere">                                 Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
@@ -497,28 +497,61 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 const primary=new Set(['mission','recipe','gather-mission','profile-select','relic-stage']);
 const attached=new WeakMap();let seq=0;
 function match(o,q){
- const raw=q.trim().toLowerCase(),id=/^(?:(?:mission|recipe|item|fish|location)\s+)?#?(\d+)$/.exec(raw);
- if(id)return o.value===id[1];
- const hay=(o.textContent+' '+o.value).toLowerCase();
+ const raw=q.trim().toLowerCase(),id=/^(?:(mission|recipe|item|fish|location)\s+)?#?(\d+)$/.exec(raw);
+ if(id){
+  if(!id[1])return o.value===id[2]||Object.values(o.dataset||{}).some(v=>String(v).split(/\s+/).includes(id[2]));
+  const key='search'+id[1][0].toUpperCase()+id[1].slice(1);
+  return String(o.dataset?.[key]||'').split(/\s+/).includes(id[2]);
+ }
+ const hay=(o.textContent+' '+o.value+' '+(o.dataset?.searchText||'')).toLowerCase();
  return raw.split(/\s+/).filter(Boolean).every(v=>hay.includes(v));
 }
-function recordMatches(mode,profile,m,job){
+// A pinned recipe's mandatory stat/level gates are not mission unlocks.
+// Gathering's normalized inventory does not establish minimum levels or stat gates.
+function eligibility(profile,m,job,recipe){
+ const stats=profile?.stats?.[job];
+ const low=!!stats&&((Number.isInteger(m.minLevel)&&stats.level<m.minLevel)||
+  (!!recipe&&Number.isInteger(recipe.level)&&stats.level<recipe.level&&!(m.synced&&!recipe.expert&&recipe.maxLevelScaling>=stats.level)));
+ const supported=!!stats&&!!recipe&&Number.isInteger(m.minLevel)&&Number.isInteger(recipe.level)&&
+  Number.isFinite(recipe.reqCraftsmanship??0)&&Number.isFinite(recipe.reqControl??0);
+ const met=supported&&!low&&stats.craftsmanship>=(recipe.reqCraftsmanship||0)&&stats.control>=(recipe.reqControl||0);
+ const deficient=supported&&!low&&!met;
+ return {low,met,deficient,available:false,missingAction:false,unknown:!low&&!deficient};
+}
+function recordMatches(mode,profile,m,job,recipe){
  if(!mode)return true;
- const rec=profile?.missions?.[m.id],stats=profile?.stats?.[job],low=!!stats&&Number.isInteger(m.minLevel)&&stats.level<m.minLevel;
+ const rec=profile?.missions?.[m.id],e=eligibility(profile,m,job,recipe);
  if(mode==='completed')return !!rec;
  if(mode==='gold')return rec?.medal==='gold';
  if(mode==='unrecorded')return !!profile&&!rec;
- if(mode==='low-level')return low;
- if(mode==='unknown')return !low;
+ if(mode==='low-level')return e.low;
+ if(mode==='stats-met')return e.met;
+ if(mode==='stats-low')return e.deficient;
+ if(mode==='available')return e.available;
+ if(mode==='missing-action')return e.missingAction;
+ if(mode==='unknown')return e.unknown;
  return false;
 }
-globalThis.CosmicSearch={recordMatches,match};
+function eligibilityNote(e){return e.low?'Below a known minimum level.':e.deficient?'Below a pinned recipe stat requirement.':e.met?'Pinned recipe level and stat gates met; live mission availability and action requirements remain unknown.':'Eligibility unknown: saved stats or verified requirements are incomplete.';}
+function filterNote(mode){return mode==='available'?'No current unlock/availability observations are recorded; prior completion and sufficient stats do not prove availability.':mode==='missing-action'?'No mandatory character action requirement is established by the pinned mission sources; optional strategy actions are not prerequisites.':mode==='stats-met'||mode==='stats-low'?'Only explicit pinned recipe gates are evaluated; no gathering stat gates or live unlocks are inferred.':'';}
+globalThis.CosmicSearch={recordMatches,match,eligibility,eligibilityNote,filterNote};
 function install(s){
- if(attached.has(s)||s.multiple||(!primary.has(s.id)&&s.options.length<8))return;
+ if(attached.has(s)||s.multiple)return;
  const label=s.closest('label'),name=s.getAttribute('aria-label')||Array.from(label?.childNodes||[]).filter(n=>n.nodeType===3).map(n=>n.textContent.trim()).filter(Boolean).join(' ')||s.id||'choices';
+ const semantic=/\b(fish|item|material|location|recipe|mission|character)\b/i.test(name)&&!/completion|filter|medal|outcome|variant/i.test(name);
+ if(!primary.has(s.id)&&!semantic&&s.options.length<8)return;
+ // Dynamic item/fish selectors use source item values, not display positions.
+ function identity(o){
+  if(!/^\d+$/.test(o.value))return;
+  if(s.id==='mission'||s.id==='gather-mission')o.dataset.searchMission=o.value;
+  else if(s.id==='recipe')o.dataset.searchRecipe=o.value;
+  else if(/\bfish\b/i.test(name)&&semantic){o.dataset.searchFish=o.value;o.dataset.searchItem=o.value;}
+  else if(/\bitem\b/i.test(name)&&semantic)o.dataset.searchItem=o.value;
+ }
+ for(const o of s.options)identity(o);
  const n=++seq,w=document.createElement('span'),input=document.createElement('input'),list=document.createElement('div'),status=document.createElement('span');
  w.className='cosmic-search';input.type='search';input.dataset.searchFor=s.id||name;
- input.placeholder='Type to filter…';input.autocomplete='off';input.setAttribute('aria-label','Filter choices');input.setAttribute('aria-description',name);input.setAttribute('role','combobox');input.setAttribute('aria-autocomplete','list');input.setAttribute('aria-expanded','false');
+ input.placeholder='Type to filter…';input.autocomplete='off';input.setAttribute('aria-label','Filter '+name+' choices');input.setAttribute('aria-description',name);input.setAttribute('role','combobox');input.setAttribute('aria-autocomplete','list');input.setAttribute('aria-expanded','false');
  list.id='cosmic-search-list-'+n;list.className='cosmic-search-results';list.setAttribute('role','listbox');list.setAttribute('aria-label',name+' matching choices');list.hidden=true;input.setAttribute('aria-controls',list.id);
  status.className='cosmic-search-status';status.setAttribute('role','status');status.hidden=true;w.append(input,list,status);
  if(label){if(!s.id)s.id='cosmic-choice-'+n;if(!label.htmlFor)label.htmlFor=s.id;}
@@ -538,7 +571,7 @@ function install(s){
  }
  function render(){
   if(s.disabled){close();return;}
-  matches=Array.from(s.options).filter(o=>!o.disabled&&!o.parentElement?.disabled&&match(o,input.value));
+  matches=Array.from(s.options).filter(o=>{identity(o);return !o.disabled&&!o.parentElement?.disabled&&match(o,input.value);});
   list.replaceChildren();const fragment=document.createDocumentFragment();
   for(let i=0;i<matches.length;i++){const node=document.createElement('div');node.id=list.id+'-'+i;node.setAttribute('role','option');node.setAttribute('aria-selected','false');node.textContent=matches[i].textContent;
    node.addEventListener('pointerdown',e=>e.preventDefault());node.addEventListener('click',()=>choose(i));fragment.append(node);}

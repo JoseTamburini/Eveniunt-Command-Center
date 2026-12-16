@@ -116,7 +116,7 @@
       mine.postMessage({kind:'init',data,bytes},[bytes.buffer]);
     }catch(e){stopWorker();fail('Unable to start solver: '+e.message);$('retry').hidden=false;}
   }
-  function option(el,value,label){const o=document.createElement('option');o.value=value;o.textContent=label;el.append(o);}
+  function option(el,value,label,search={}){const o=document.createElement('option');o.value=value;o.textContent=label;Object.assign(o.dataset,search);el.append(o);}
   const names={'sinus-ardorum':'Sinus Ardorum',phaenna:'Phaenna',oizys:'Oizys',auxesia:'Auxesia'};
   C.planets.forEach(p=>option($('planet'),p,names[p]));
   C.jobs.forEach((j,i)=>option($('job'),i,j));
@@ -145,6 +145,7 @@
     const m=missionIndex.byId.get(selected.missionId);
     text('h3',m.name+' · Mission #'+m.id,details);
     profiles?.completion(details,m.id);
+    text('p',globalThis.CosmicSearch.eligibilityNote(globalThis.CosmicSearch.eligibility(profiles?.active(),m,C.jobs[selected.job],selected)),details);
     text('p','Minimum mission level: '+m.minLevel+' · '+(m.synced?'Level synced':'Not level synced')+
       ' · '+(m.timeLimitSec?m.timeLimitSec+' seconds (source time limit)':'No nonzero time limit in source'),details);
     text('p','Source score requirements: Silver '+(m.silver||'not listed (0)')+' · Gold '+(m.gold||'not listed (0)')+
@@ -181,20 +182,27 @@
   function filter(){
     const p=$('planet').value,j=$('job').value,r=$('rank').value,q=$('query').value.trim().toLowerCase();
     const previous=$('recipe').value, el=$('recipe');el.replaceChildren();
-    const exactMission=/^mission\s+#?(\d+)$/.exec(q),exactRecipe=/^recipe\s+#?(\d+)$/.exec(q),terms=q.split(/\s+/).filter(Boolean),profile=profiles?.active(),recordMode=$('craft-record-filter').value;
+    const profile=profiles?.active(),recordMode=$('craft-record-filter').value;
+    $('craft-filter-note').textContent=globalThis.CosmicSearch.filterNote(recordMode);
+    function searchRow(x,m){
+      const materials=data.materials[x.id];
+      return {value:String(x.id),textContent:x.name+' '+m.name+' '+C.jobs[x.job]+' '+names[x.planet],
+       dataset:{searchMission:String(m.id),searchRecipe:String(x.id),searchItem:[materials?.output,...(materials?.ingredients||[]).map(i=>i.item)].filter(Boolean).join(' '),
+       searchText:(materials?.ingredients||[]).map(i=>i.name).join(' ')}};
+    }
     const matches=rows.filter(x=>{
       const m=missionIndex.byId.get(x.missionId);
       return (!p||x.planet===p)&&(j===''||String(x.job)===j)&&(!r||x.rank===r)&&
-        globalThis.CosmicSearch.recordMatches(recordMode,profile,m,C.jobs[x.job])&&(!q||(exactMission?String(m.id)===exactMission[1]:exactRecipe?String(x.id)===exactRecipe[1]:terms.every(term=>(x.name+' '+x.id+' '+m.name).toLowerCase().includes(term))));
+        globalThis.CosmicSearch.recordMatches(recordMode,profile,m,C.jobs[x.job],x)&&(!q||globalThis.CosmicSearch.match(searchRow(x,m),q));
     });
     const mission=$('mission'), oldMission=mission.value;
     const found=new Map(matches.map(x=>[x.missionId,missionIndex.byId.get(x.missionId)]));
     mission.replaceChildren();option(mission,'','All matching missions');
-    for(const m of found.values())option(mission,m.id,m.name+' · '+C.jobs[m.job]+' · '+names[m.planet]+' '+m.rank+' · Mission #'+m.id);
+    for(const m of found.values())option(mission,m.id,m.name+' · '+C.jobs[m.job]+' · '+names[m.planet]+' '+m.rank+' · Mission #'+m.id,{searchMission:String(m.id)});
     if(found.has(Number(oldMission)))mission.value=oldMission;
     $('mission-count').textContent=found.size+' matching crafting missions';
     const list=matches.filter(x=>!mission.value||String(x.missionId)===mission.value);
-    for(const x of list)option(el,x.id,x.name+' · '+C.jobs[x.job]+' · '+names[x.planet]+' '+x.rank+' · #'+x.id);
+    for(const x of list)option(el,x.id,x.name+' · '+C.jobs[x.job]+' · '+names[x.planet]+' '+x.rank+' · #'+x.id,searchRow(x,missionIndex.byId.get(x.missionId)).dataset);
     if(list.some(x=>String(x.id)===previous))el.value=previous;
     $('count').textContent=list.length+' matching recipes';
     select();

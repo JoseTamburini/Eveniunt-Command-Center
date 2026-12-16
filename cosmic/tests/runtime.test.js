@@ -2034,3 +2034,23 @@ test('V2 active-character completion filters preserve exact mission identity', {
   assert.deepEqual(errors,[]);
  }finally{await ctx.close();}
 });
+
+test('V2 typed identities and complete catalog, supported stat gates, unknown unlocks', {timeout:120000},async()=>{
+ const {ctx,page,errors,external}=await open(360);
+ try{
+  const counts=await page.evaluate(()=>{const c=[...document.querySelectorAll('#mission option')].map(o=>o.value).filter(Boolean),g=[...document.querySelectorAll('#gather-mission option')].map(o=>o.value);return [c.length,g.length,new Set([...c,...g]).size];});
+  assert.deepEqual(counts,[1240,475,1699]);
+  await page.fill('#query','item #48258');assert.equal(await page.locator('#recipe option[value="36165"]').count(),1);
+  await page.fill('#query','recipe #36165');assert.equal(await page.locator('#recipe').inputValue(),'36165');
+  await page.fill('#gather-query','location #5220');assert.equal(await page.locator('#gather-mission option[value="361"]').count(),1);
+  await page.fill('#gather-query','mission #361');
+  const search=page.locator('input[data-search-for="gather-mission"]');
+  await search.fill('location #5220');const list=page.locator('#'+await search.getAttribute('aria-controls'));assert.equal(await list.locator('[role=option]').count(),1);
+  await list.locator('[role=option]').click();assert.equal(await page.inputValue('#gather-mission'),'361');
+  const probe=await page.evaluate(()=>{const S=CosmicSearch,p={stats:{CRP:{level:100,craftsmanship:100,control:200}},missions:{}},m={id:1,minLevel:10,synced:false},r={level:100,reqCraftsmanship:100,reqControl:200};return [S.recordMatches('stats-met',p,m,'CRP',r),S.recordMatches('available',p,m,'CRP',r),S.recordMatches('unknown',p,m,'CRP',r),S.recordMatches('stats-low',p,m,'CRP',{...r,reqControl:201}),S.recordMatches('missing-action',p,m,'CRP',r),S.recordMatches('unknown',p,{id:2},'MIN')];});
+  assert.deepEqual(probe,[true,false,true,true,false,true]);
+  await page.selectOption('#craft-record-filter','available');assert.match(await page.locator('#craft-filter-note').textContent(),/do not prove availability/);
+  await page.selectOption('#gather-record-filter','missing-action');assert.match(await page.locator('#gather-filter-note').textContent(),/not prerequisites/);
+  assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+ }finally{await ctx.close();}
+});
