@@ -175,12 +175,12 @@ function mount(document,craft,gather){
   option(sel,'unrecorded','Not recorded');option(sel,'complete','Completed (medal not recorded)');for(const medal of medals(m))option(sel,medal,'Completed · '+medal);
   const note=document.createElement('small');box.append(note);
   function refresh(){const p=db.active(),v=p?.missions[id];sel.value=v?(v.medal??'complete'):'unrecorded';sel.disabled=!p;note.textContent=!p?'Select a character to record completion.':medals(m).length?'Record only your actual in-game result. Not a predicted medal.':'Completion only: medal or progression mechanics not established. No relic rewards inferred.';}
-  sel.onchange=async()=>{const v=sel.value;if(await attempt(()=>db.record(id,v==='complete'?null:v),'Mission #'+id+' record saved.')){for(const update of panels){if(update.box.isConnected)update.refresh();else panels.delete(update);}}else refresh();};
+  sel.onchange=async()=>{const v=sel.value;if(await attempt(()=>db.record(id,v==='complete'?null:v),'Mission #'+id+' record saved.')){for(const update of panels){if(update.box.isConnected)update.refresh();else panels.delete(update);}document.dispatchEvent(new Event('cosmic-profile-record'));}else refresh();};
   for(const update of panels)if(!update.box.isConnected)panels.delete(update);
   panels.add({box,refresh});refresh();
  }
  draw();if(db.blocked())say('Local Cosmic storage could not be read. Existing data was not overwritten. Import a valid backup explicitly or reload.');
- return {active:db.active,completion,saveCraft(job,s){return attempt(()=>db.saveStats(job,s),'Crafter stats saved for '+job+'.');},gatherStats(job){return db.active()?.stats[job]||null;}};
+ return {active:db.active,completion,async saveCraft(job,s){const ok=await attempt(()=>db.saveStats(job,s),'Crafter stats saved for '+job+'.');if(ok)document.dispatchEvent(new Event('cosmic-profile-record'));return ok;},gatherStats(job){return db.active()?.stats[job]||null;}};
 }
 root.CosmicProfiles={KEY,TAG,empty,catalog,validate,decode,store,statsOK,medals,craftJobs,gatherJobs,stages,tiers,relicProgress,tierBonus,mount};
 if(typeof module!=='undefined')module.exports=root.CosmicProfiles;

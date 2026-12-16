@@ -7540,7 +7540,7 @@ function relations(m,rows){
 }
 function filter(rows,p='',j='',q=''){
   q=q.trim().toLowerCase();const id=/^(?:mission\s+#?)?(\d+)$/.exec(q);
-  return rows.filter(m=>(!p||m.planet===p)&&(!j||m.job===j)&&(!q||(id?String(m.id)===id[1]:m.name.toLowerCase().includes(q))));
+  return rows.filter(m=>(!p||m.planet===p)&&(!j||m.job===j)&&(!q||(id?String(m.id)===id[1]:q.split(/\s+/).every(term=>m.name.toLowerCase().includes(term)))));
 }
 function mount(document,g,craft,fisher){
   const $=id=>document.getElementById(id),text=(parent,tag,value)=>{const e=document.createElement(tag);e.textContent=value;parent.append(e);return e;};
@@ -8406,7 +8406,7 @@ function mount(document,g,craft,fisher){
       if(m.job==='FSH'&&!F&&fisherError)text(details,'p','Fishing spot data unavailable: '+fisherError);
       text(details,'small','Action costs/effects: official level-100 job guides, checked 2026-12-14. Mission labels and advice are inferred; coordinates, unlocks, general Gold scoring formulas, stats and bite windows remain unknown. Mission-specific community score observations are conditional, not live validation. On gathering mission completion, the official 7.3 notes describe refunding GP spent and resetting GP-item recast. No in-mission GP refund is assumed.');
     }
-    function refresh(){const prior=select.value,found=filter(rows,$('gather-planet').value,$('gather-job').value,$('gather-query').value);
+    function refresh(){const prior=select.value,profile=root.cosmicProfiles?.active(),mode=$('gather-record-filter').value,found=filter(rows,$('gather-planet').value,$('gather-job').value,$('gather-query').value).filter(m=>root.CosmicSearch.recordMatches(mode,profile,m,m.job));
       select.replaceChildren();for(const m of found)add(select,m.id,m.name+' · '+m.job+' · '+labels[planets.indexOf(m.planet)]+' · #'+m.id);
       if(found.some(m=>String(m.id)===prior))select.value=prior;
       status.textContent=found.length+' matching gathering missions';select.disabled=!found.length;show();
@@ -8415,20 +8415,20 @@ function mount(document,g,craft,fisher){
       const m=byId.get(id);if(!m?.craftJob)return false;
       // Avoid replacing an unchanged mission's manual calculator state.
       if(Number(select.value)!==id){
-        $('gather-planet').value=m.planet;$('gather-job').value=m.job;$('gather-query').value='mission #'+id;
+        $('gather-planet').value=m.planet;$('gather-job').value=m.job;$('gather-query').value='mission #'+id;$('gather-record-filter').value='';
         refresh();select.value=String(id);show();
       }
       if(Number(select.value)!==id)return false;
       select.focus();return true;
     };
-    for(const id of ['gather-planet','gather-job','gather-query'])$(id).addEventListener('input',refresh);
+    for(const id of ['gather-planet','gather-job','gather-query','gather-record-filter'])$(id).addEventListener('input',refresh);
     $('gather-clear-filters').addEventListener('click',()=>{
-      for(const id of ['gather-planet','gather-job','gather-query'])$(id).value='';
+      for(const id of ['gather-planet','gather-job','gather-query','gather-record-filter'])$(id).value='';
       // refresh retains the selection; show() retains its live inputs when unchanged.
       refresh();
     });
     function refreshSavedStats(){const note=$('gather-saved-stats'),m=byId.get(Number(select.value));if(!note||!m)return;const s=root.cosmicProfiles?.gatherStats(m.job);note.textContent=s?'Saved effective '+m.job+' stats: level '+s.level+' · Gathering '+s.gathering+' · Perception '+s.perception+' · Maximum GP '+s.gp+'. Enter live available GP separately.':'';}
-    select.addEventListener('change',show);document.addEventListener('cosmic-profile-change',()=>{displayedMission=null;show();});document.addEventListener('cosmic-gather-stats',refreshSavedStats);refresh();
+    select.addEventListener('change',show);document.addEventListener('cosmic-profile-change',()=>{displayedMission=null;refresh();});document.addEventListener('cosmic-profile-record',()=>{if($('gather-record-filter').value)refresh();});document.addEventListener('cosmic-gather-stats',refreshSavedStats);refresh();
   }catch(e){status.textContent='Gathering inventory unavailable: '+e.message;select.disabled=true;details.replaceChildren();}
 }
 const api={redAlertDeliveryModel,redAlertNavigation,reductionReportedModel,reductionReportedPlan,collectI64Model,collectI64Compare,collectI64ActionMatches,reductionDecisionModel,reductionObservation,reductionScenario,mixedLandModel,mixedObservedBatch,mixedLandDecision,validate,validateFisher,requiredSpots,scoreLadder,pace,itemPace,relations,filter,mount,objectiveKind,guidance,yieldPlans,indexedScoreModel,indexedScorePlan,observedScoreModel,observedScorePlan,marginalChainPlan,chainBoonDecision,chainI63Model,chainEventObservation,chainObservationComparison,chainSequenceSupported,chainSequencePlan,collectAppraisalDecision,observedCollectModel,observedCollectPlan,observedReductionModel,observedReductionPlan,reductionBatchPlan,missionProgressModel,missionProgressPlan,fishScoreModel,fishQuantityPlan,fishRangePlan,fishVarietyPlan,fishLargestPlan,fishActionModel,fishActionComparison,identicalCastStatus,fishIntuitionModel,fishIntuitionPlan,fishMasterModel,fishMasterPlan,fishMasterStages,landMasterStages,landMasterObservedPlan,fishMasterBaitModel,missionBudget,fishTargetComparison,fishPriority,fishHookDecision,landQuantityDecision,fishSpeedModel,fishMissionDecision,fishObservedCatchPlan,fishLimitedVarietyPlan,fishSequenceModel,fishSequenceProgress,fusingwayModel,fusingwayProgress,fisherLocalizedModel,fisherLocalizedProgress,fisherCatchObservation,landMasterItemObservation,landRouteModel,landRoutePlan,landDeliveryModel,landDeliveryProgress};

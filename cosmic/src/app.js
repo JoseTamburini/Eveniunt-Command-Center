@@ -61,7 +61,7 @@
   document.addEventListener('cosmic-profile-change',()=>{
     ++seq;clear();loadedJob=null;$('initialQuality').value='0';$('target').value='auto';$('adversarial').checked=false;
     for(const k of statKeys)$(k).value=$(k).defaultValue;for(const k of flagKeys)$(k).checked=$(k).defaultChecked;
-    if(pending){boot();return;}if(ready)select();
+    if(pending){boot();return;}if(ready)filter();
   });
   function updateModeAvailability(){
     const unavailable=pending||!ready,level100=Number($('level').value)===100;
@@ -181,11 +181,11 @@
   function filter(){
     const p=$('planet').value,j=$('job').value,r=$('rank').value,q=$('query').value.trim().toLowerCase();
     const previous=$('recipe').value, el=$('recipe');el.replaceChildren();
-    const exactMission=/^mission\s+#?(\d+)$/.exec(q);
+    const exactMission=/^mission\s+#?(\d+)$/.exec(q),exactRecipe=/^recipe\s+#?(\d+)$/.exec(q),terms=q.split(/\s+/).filter(Boolean),profile=profiles?.active(),recordMode=$('craft-record-filter').value;
     const matches=rows.filter(x=>{
       const m=missionIndex.byId.get(x.missionId);
       return (!p||x.planet===p)&&(j===''||String(x.job)===j)&&(!r||x.rank===r)&&
-        (!q||(exactMission?String(m.id)===exactMission[1]:(x.name+' '+x.id+' '+m.name).toLowerCase().includes(q)));
+        globalThis.CosmicSearch.recordMatches(recordMode,profile,m,C.jobs[x.job])&&(!q||(exactMission?String(m.id)===exactMission[1]:exactRecipe?String(x.id)===exactRecipe[1]:terms.every(term=>(x.name+' '+x.id+' '+m.name).toLowerCase().includes(term))));
     });
     const mission=$('mission'), oldMission=mission.value;
     const found=new Map(matches.map(x=>[x.missionId,missionIndex.byId.get(x.missionId)]));
@@ -207,7 +207,7 @@
     if(!target||target.itemId!==outputItem||target.stellarMission!==missionId||!missionIndex.byId.get(missionId)?.recipes.includes(recipeId))return false;
     const prior=selected?.id;
     $('planet').value=target.planet;$('job').value=String(target.job);$('rank').value=target.rank;
-    $('query').value='mission #'+missionId;$('mission').value='';filter();
+    $('query').value='mission #'+missionId;$('mission').value='';$('craft-record-filter').value='';filter();
     $('mission').value=String(missionId);filter();$('recipe').value=String(recipeId);select();
     if(selected?.id!==recipeId)return false;
     if(prior!==recipeId)clear();
@@ -357,7 +357,7 @@
   $('craft-clear-filters').onclick=()=>{
     if(!ready||pending)return;
     const prior=selected?.id;
-    for(const id of ['planet','job','rank','query','mission'])$(id).value='';
+    for(const id of ['planet','job','rank','query','mission','craft-record-filter'])$(id).value='';
     filter();
     // Broadening the search should not discard an unchanged recipe's rotation.
     if(selected?.id!==prior)clear();
@@ -365,7 +365,7 @@
   form.addEventListener('input',e=>{
     if(!ready||pending)return;
     const id=e.target.id,prior=selected?.id;
-    if(['planet','job','rank','query','mission'].includes(id)){
+    if(['planet','job','rank','query','mission','craft-record-filter'].includes(id)){
       filter();if(selected?.id!==prior)clear();
     }else if(id==='recipe'){
       select();if(selected?.id!==prior)clear();
@@ -375,6 +375,7 @@
     }
     // Unrelated controls (including manual completion) cannot invalidate a rotation.
   });
+  document.addEventListener('cosmic-profile-record',()=>{if(!ready||pending||!$('craft-record-filter').value)return;const prior=selected?.id;filter();if(selected?.id!==prior)clear();});
   form.addEventListener('submit',e=>{
     e.preventDefault();if(!ready||pending||!selected)return;
     const kind=e.submitter?.id==='start-guide'?'guide':e.submitter?.id==='start-snapshot'?'snapshot':'solve';

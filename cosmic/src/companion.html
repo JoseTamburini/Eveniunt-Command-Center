@@ -160,6 +160,13 @@ body{padding-bottom:66px}
 .profile-toolbar{grid-template-columns:minmax(0,1fr)}
 #cosmic-settings textarea,#result .card textarea{font-size:var(--code-size,14px)}
 @media(max-width:480px){.settings-body,.settings-head{padding:10px}.settings-body fieldset{padding:8px}.settings-body .grid{grid-template-columns:minmax(0,1fr)}}
+
+.cosmic-search{display:block;min-width:0;margin-top:6px}
+.cosmic-search input{width:100%;min-width:0}
+.cosmic-search-results{max-height:260px;overflow:auto;border:var(--line-2);background:var(--paper);color:var(--ink);font-weight:400;overscroll-behavior:contain}
+.cosmic-search-results [role=option]{padding:8px 10px;min-height:44px;cursor:pointer;overflow-wrap:anywhere}
+.cosmic-search-results [aria-selected=true]{outline:2px solid var(--cosmic-accent-text,var(--seal));outline-offset:-2px;background:var(--slip)}
+.cosmic-search-status{display:block;color:var(--ink-2);font-size:.85em;font-weight:400}
 </style></head><body class="ol-page"><header class="ol-hdr"><div class="ol-hdr-in cosmic-mast"><div class="ol-mark" aria-label="Eveniunt Cosmic"><span class="ol-mk-top">Eveniunt</span><span class="ol-mk-word">Cosmic</span><span class="ol-mk-gauge" aria-hidden="true"><i></i><i></i><i></i></span></div><nav class="cosmic-nav" aria-label="Companion sections"><a href="#profiles">Character &amp; relics</a><a href="#craft">Crafting</a><a href="#gather-title">Gathering &amp; fishing</a></nav><span class="cosmic-edition">Field workbook<br>Standalone edition</span></div></header><button id="settings-open" type="button" aria-haspopup="dialog">Settings</button><main>
 <div class="ol-slab cosmic-band"><div class="ol-sl-id"><span class="ol-kick">Cosmic Exploration · Four destinations</span><h1>Stellar mission workbook</h1><span class="ol-sl-sub">Plan the craft. Read the terrain. Record your research.</span></div><div class="ol-numeral">1,699<small>Unique mission records</small></div><div class="cosmic-counters"><div class="cosmic-counter"><span>Crafting</span><b>1,240</b></div><div class="cosmic-counter"><span>Gathering</span><b>475</b></div><div class="cosmic-counter"><span>Shared missions</span><b>16</b></div><div class="cosmic-counter"><span>Jobs</span><b>11</b></div></div></div>
 <section id="profiles"><div class="ol-chap cosmic-chapter"><span class="ol-num" aria-hidden="true">I</span><div><h2>Expedition records</h2><p class="ol-sub">Your character, tools and research</p></div><span class="ol-sum">11 jobs</span></div><div class="cosmic-ledger"><div class="profile-toolbar">
@@ -172,7 +179,7 @@ body{padding-bottom:66px}
 <label>Crafter<select id="job"><option value="">All crafting jobs</option></select></label>
 <label>Class<select id="rank"><option value="">All classes</option></select></label>
 <label style="grid-column:1/-1">Find by mission or recipe name, recipe ID, or exact mission ID (e.g. mission 1)<input id="query" type="search"></label></div><div class="cosmic-shortcuts"><button id="craft-clear-filters" class="ol-btn-q" type="button">Clear crafting filters</button></div>
-<label>Crafting mission<select id="mission"><option value="">All matching missions</option></select></label><small id="mission-count"></small>
+<label>Character mission filter<select id="craft-record-filter"><option value="">All missions</option><option value="completed">Completed</option><option value="gold">Gold recorded</option><option value="unrecorded">Not recorded complete</option><option value="low-level">Below source minimum level</option><option value="unknown">Unknown eligibility</option></select></label><small>Completion uses the active character’s records. Level checks are not unlock or medal predictions.</small><label>Crafting mission<select id="mission"><option value="">All matching missions</option></select></label><small id="mission-count"></small>
 <label>Recipe<select id="recipe"></select></label><small id="count"></small><p id="summary"></p>
 <div id="mission-details"></div>
 <label>Quality target<select id="target"></select></label><p id="scaled-tier-note" hidden>Below level 100, the solver uses scaled recipe gauges. Exact scaled tier thresholds are not verified, so only full quality is offered. Check the live crafting gauges.</p>
@@ -194,7 +201,7 @@ body{padding-bottom:66px}
 <section aria-labelledby="gather-title"><div class="ol-chap cosmic-chapter"><span class="ol-num" aria-hidden="true">IV</span><div><h2 id="gather-title">Gathering &amp; fishing</h2><p class="ol-sub">Mission objectives, field notes and timing</p></div><span class="ol-sum">3 gathering jobs</span></div><div class="cosmic-gather-grid"><div class="cosmic-ledger"><div class="grid"><label>Planet<select id="gather-planet"><option value="">All planets</option></select></label>
 <label>Gatherer<select id="gather-job"><option value="">All gathering jobs</option></select></label>
 <label>Find by name or exact mission ID<input id="gather-query" type="search"></label></div><div class="cosmic-shortcuts"><button id="gather-clear-filters" class="ol-btn-q" type="button">Clear gathering filters</button></div>
-<label>Gathering mission<select id="gather-mission"></select></label><p id="gather-count" role="status"></p><small>Source-backed inventory with conditional manual guidance, not guaranteed medals. Shared missions also appear in crafting.</small></div><div id="gather-details"></div></div></section>
+<label>Character mission filter<select id="gather-record-filter"><option value="">All missions</option><option value="completed">Completed</option><option value="gold">Gold recorded</option><option value="unrecorded">Not recorded complete</option><option value="unknown">Unknown eligibility</option></select></label><small>Completion uses the active character’s records. Gathering eligibility remains unknown here.</small><label>Gathering mission<select id="gather-mission"></select></label><p id="gather-count" role="status"></p><small>Source-backed inventory with conditional manual guidance, not guaranteed medals. Shared missions also appear in crafting.</small></div><div id="gather-details"></div></div></section>
 <footer><details><summary>Coverage, sources &amp; limitations</summary><p>Offline development companion. Mission and recipe catalogs are source-backed. Mission-specific stat thresholds, strategies and bite windows are incomplete; no medal guarantee. All research and completion records are manual. No network sync or game automation.</p></details>Fonts from the pinned Atelier build under the SIL Open Font License. Powered by Raphael (KonaeAkira/raphael-rs, Apache-2.0) and the Eveniunt simulator. Game data © SQUARE ENIX. Data and solver reused from the pinned Atelier build. No game automation or network service.<details id="cosmic-licenses"><summary>Software and font licenses</summary><p>Eveniunt implementation and live guide: Apache License 2.0. Raphael by KonaeAkira and contributors, pinned commit 723b17ea7d1a719bba212944ebd357fe36b4ac08; the pinned Atelier WebAssembly includes raphael-sim, raphael-solver and raphael-data. Cosmic adapts the interface and uses the pinned engine unchanged. Historical upstream notice: Eveniunt Network Command Center, Copyright 2026 SplitzHappen. See repository NOTICE for upstream attribution. The original notice identifies wasm-bindgen-rayon for the multi-core build only; this standalone reuses the pinned single-file Atelier solver, not the hosted multi-core build. This is an unofficial, non-commercial fan project, not endorsed by Square Enix. © SQUARE ENIX. FINAL FANTASY is a registered trademark of Square Enix Holdings Co., Ltd. The software licenses do not license Square Enix materials or third-party community evidence. Distribution rights for extracted game data and community-derived evidence, and the full transitive Wasm notice inventory, remain under review.</p><h3>Apache License 2.0</h3><pre style="white-space:pre-wrap;overflow-wrap:anywhere">                                 Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
@@ -485,6 +492,82 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <script id="gather-core">{{GATHER}}</script>
 <script id="cosmic-profiles">{{PROFILES}}</script>
 <script>globalThis.cosmicProfiles=CosmicProfiles.mount(document,JSON.parse(document.getElementById('cosmic-data').textContent).missions,JSON.parse(document.getElementById('gather-data').textContent).missions);</script>
+<script id="cosmic-search">(function(){
+'use strict';
+const primary=new Set(['mission','recipe','gather-mission','profile-select','relic-stage']);
+const attached=new WeakMap();let seq=0;
+function match(o,q){
+ const raw=q.trim().toLowerCase(),id=/^(?:(?:mission|recipe|item|fish|location)\s+)?#?(\d+)$/.exec(raw);
+ if(id)return o.value===id[1];
+ const hay=(o.textContent+' '+o.value).toLowerCase();
+ return raw.split(/\s+/).filter(Boolean).every(v=>hay.includes(v));
+}
+function recordMatches(mode,profile,m,job){
+ if(!mode)return true;
+ const rec=profile?.missions?.[m.id],stats=profile?.stats?.[job],low=!!stats&&Number.isInteger(m.minLevel)&&stats.level<m.minLevel;
+ if(mode==='completed')return !!rec;
+ if(mode==='gold')return rec?.medal==='gold';
+ if(mode==='unrecorded')return !!profile&&!rec;
+ if(mode==='low-level')return low;
+ if(mode==='unknown')return !low;
+ return false;
+}
+globalThis.CosmicSearch={recordMatches,match};
+function install(s){
+ if(attached.has(s)||s.multiple||(!primary.has(s.id)&&s.options.length<8))return;
+ const label=s.closest('label'),name=s.getAttribute('aria-label')||Array.from(label?.childNodes||[]).filter(n=>n.nodeType===3).map(n=>n.textContent.trim()).filter(Boolean).join(' ')||s.id||'choices';
+ const n=++seq,w=document.createElement('span'),input=document.createElement('input'),list=document.createElement('div'),status=document.createElement('span');
+ w.className='cosmic-search';input.type='search';input.dataset.searchFor=s.id||name;
+ input.placeholder='Type to filter…';input.autocomplete='off';input.setAttribute('aria-label','Filter choices');input.setAttribute('aria-description',name);input.setAttribute('role','combobox');input.setAttribute('aria-autocomplete','list');input.setAttribute('aria-expanded','false');
+ list.id='cosmic-search-list-'+n;list.className='cosmic-search-results';list.setAttribute('role','listbox');list.setAttribute('aria-label',name+' matching choices');list.hidden=true;input.setAttribute('aria-controls',list.id);
+ status.className='cosmic-search-status';status.setAttribute('role','status');status.hidden=true;w.append(input,list,status);
+ if(label){if(!s.id)s.id='cosmic-choice-'+n;if(!label.htmlFor)label.htmlFor=s.id;}
+ s.after(w);
+ let matches=[],active=-1;
+ function close(){list.hidden=status.hidden=true;input.setAttribute('aria-expanded','false');input.removeAttribute('aria-activedescendant');active=-1;input.value='';list.replaceChildren();}
+ function activate(i){
+  if(!matches.length)return;active=Math.max(0,Math.min(matches.length-1,i));
+  for(const node of list.querySelectorAll('[aria-selected=true]'))node.setAttribute('aria-selected','false');
+  const el=list.children[active];el.setAttribute('aria-selected','true');input.setAttribute('aria-activedescendant',el.id);el.scrollIntoView({block:'nearest',inline:'nearest'});
+ }
+ function choose(i){
+  const o=matches[i];if(s.disabled||!o||o.disabled||o.parentElement?.disabled||!Array.from(s.options).includes(o))return;
+  const changed=s.value!==o.value;s.value=o.value;close();
+  if(changed){s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}));}
+  if(input.isConnected&&!input.disabled)input.focus({preventScroll:true});
+ }
+ function render(){
+  if(s.disabled){close();return;}
+  matches=Array.from(s.options).filter(o=>!o.disabled&&!o.parentElement?.disabled&&match(o,input.value));
+  list.replaceChildren();const fragment=document.createDocumentFragment();
+  for(let i=0;i<matches.length;i++){const node=document.createElement('div');node.id=list.id+'-'+i;node.setAttribute('role','option');node.setAttribute('aria-selected','false');node.textContent=matches[i].textContent;
+   node.addEventListener('pointerdown',e=>e.preventDefault());node.addEventListener('click',()=>choose(i));fragment.append(node);}
+  list.append(fragment);list.hidden=!matches.length;status.hidden=false;status.textContent=matches.length?matches.length+' matching choices':'No matching choices';input.setAttribute('aria-expanded',String(!!matches.length));
+  active=-1;input.removeAttribute('aria-activedescendant');
+ }
+ function sync(){input.disabled=s.disabled;if(input.disabled)close();else if(!status.hidden)render();}
+ input.addEventListener('input',e=>{e.stopPropagation();render();});
+ input.addEventListener('keydown',e=>{
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();e.stopPropagation();if(status.hidden)render();activate(active<0?(e.key==='ArrowDown'?0:matches.length-1):active+(e.key==='ArrowDown'?1:-1));}
+  else if(e.key==='Enter'){e.preventDefault();e.stopPropagation();if(active>=0)choose(active);else if(matches.length===1&&!status.hidden)choose(0);else if(status.hidden)render();}
+  else if(e.key==='Escape'&&!status.hidden){e.preventDefault();e.stopPropagation();close();}
+ });
+ input.addEventListener('change',e=>e.stopPropagation());
+ w.addEventListener('focusout',()=>queueMicrotask(()=>{if(!w.contains(document.activeElement))close();}));
+ s.addEventListener('change',close);
+ attached.set(s,sync);sync();
+}
+function update(s){if(!s||!s.isConnected)return;install(s);attached.get(s)?.();}
+for(const s of document.querySelectorAll('select'))update(s);
+new MutationObserver(records=>{
+ const pending=new Set();
+ for(const m of records){
+  const target=m.target.nodeType===1?m.target:m.target.parentElement,owner=target?.closest('select');if(owner)pending.add(owner);
+  for(const node of m.addedNodes||[]){if(node.nodeType!==1)continue;if(node.matches('select'))pending.add(node);for(const s of node.querySelectorAll('select'))pending.add(s);}
+ }
+ for(const s of pending)update(s);
+}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['disabled']});
+})();</script>
 <script>{{APP}}</script>
 <script>CosmicGathering.mount(document,JSON.parse(document.getElementById('gather-data').textContent),JSON.parse(document.getElementById('cosmic-data').textContent).missions,JSON.parse(document.getElementById('fisher-data').textContent));</script>
 <script id="cosmic-appearance">

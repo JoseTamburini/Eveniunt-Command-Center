@@ -1985,3 +1985,52 @@ test('V2 custom boundary colors, major-screen controls and keyboard containment'
   assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
  }finally{await ctx.close();}
 });
+
+test('V2 direct selector search, exact IDs, multi-term and no-result feedback', {timeout:120000},async()=>{
+ const {ctx,page,errors,external}=await open();
+ try{
+  const search=page.locator('input[data-search-for="mission"]');
+  await search.fill('mission #1');
+  const list=page.locator('#'+await search.getAttribute('aria-controls'));
+  assert.equal(await list.locator('[role=option]').count(),1);
+  await search.press('ArrowDown');await search.press('Enter');
+  assert.equal(await page.locator('#mission').inputValue(),'1');
+  await search.fill('FIBERBOARD multi-purpose');
+  assert.ok(await list.locator('[role=option]').count()>0);
+  await search.fill('no-such-cosmic-choice-xyz');
+  assert.equal(await search.getAttribute('aria-expanded'),'false');
+  assert.equal(await search.locator('..').locator('[role=status]').textContent(),'No matching choices');
+  assert.equal(await page.locator('#mission').inputValue(),'1');
+  await search.press('Escape');
+  assert.equal(await search.inputValue(),'');
+  const gather=page.locator('input[data-search-for="gather-mission"]');
+  await gather.fill('mission #361');await gather.press('Enter');
+  assert.equal(await page.locator('#gather-mission').inputValue(),'361');
+  const recipe=page.locator('input[data-search-for="recipe"]');
+  const id=await page.locator('#recipe').inputValue();
+  await recipe.fill('recipe #'+id);await recipe.press('Enter');
+  assert.equal(await page.locator('#recipe').inputValue(),id);
+  assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+ }finally{await ctx.close();}
+});
+test('V2 active-character completion filters preserve exact mission identity', {timeout:120000},async()=>{
+ const {ctx,page,errors}=await open();
+ try{
+  await page.click('#settings-open');await page.fill('#profile-name','Search tester');await page.click('#profile-create');
+  await page.waitForFunction(()=>document.getElementById('profile-select').value==='c1');
+  await page.click('#settings-close');
+  await page.fill('#query','mission #1');
+  await page.selectOption('select[aria-label="Mission completion #1"]','gold');
+  await page.waitForFunction(()=>document.getElementById('profile-count').textContent.startsWith('1 /'));
+  await page.selectOption('#craft-record-filter','gold');
+  assert.equal(await page.locator('#mission option').count(),2);
+  assert.equal(await page.locator('#mission option').nth(1).getAttribute('value'),'1');
+  await page.fill('#query','');
+  assert.equal(await page.locator('#mission option').count(),2);
+  await page.selectOption('#craft-record-filter','unrecorded');
+  assert.equal(await page.locator('#mission option[value="1"]').count(),0);
+  await page.selectOption('#craft-record-filter','');
+  assert.equal(await page.locator('#mission option').count(),1241);
+  assert.deepEqual(errors,[]);
+ }finally{await ctx.close();}
+});
