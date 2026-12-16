@@ -7555,6 +7555,35 @@ function mount(document,g,craft,fisher){
             out.textContent=(v.expired?'No time remaining. ':'')+'Material capacity: '+v.maxCrafts+' additional crafts ('+v.outputItems+' output items). Limiting: '+limiting+'. '+(v.withinStock?'Entered materials cover the desired crafts.':'Still needed: '+missing+'.')+' Score gap: '+v.gap+'. '+(v.scoreForQuality?['nq','hq'].map(q=>{const a=v.scoreForQuality[q];const need=a.additional.filter(i=>i.count>0).map(i=>i.count+' × '+v.ingredients.find(x=>x.item===i.item).name).join(' · ');return q.toUpperCase()+': '+a.crafts+' additional crafts at '+a.points+' reported points per craft; '+(a.withinStock?'within entered material capacity':'needs '+need);}).join('. ')+'.':'No verified NQ/HQ score conversion for this mission.')+' Resource arithmetic only; check live time and crafting outcomes.';
           }catch{out.textContent='Enter valid whole-number balances, score, desired crafts and remaining seconds.';}};
           for(const e of [...inputs.values(),desired,score,seconds,medal])e.addEventListener('input',calc);calc();
+          const live=()=>({stock:Object.fromEntries([...inputs].map(([id,e])=>[id,e.value])),desired:desired.value,score:score.value,seconds:seconds.value,medal:medal.value});
+          const obsBox=text(box,'section','');obsBox.id='dual-synthesis-observations';
+          text(obsBox,'h4','Observed synthesis · compare NQ and HQ');
+          text(obsBox,'p','Record one attempt per row for recipe #'+model.recipe+', result #'+model.output+', mission #'+model.id+'. Update live score, time and remaining ingredient balances above yourself. No automatic score or ingredient subtraction.');
+          const obsField=(parent,name,min,max,value='')=>{const l=text(parent,'label',name),e=document.createElement('input');e.type='number';e.min=min;e.max=max;e.step=1;e.value=value;l.append(e);return e;};
+          const flag=(parent,name)=>{const l=text(parent,'label',name),e=document.createElement('input');e.type='checkbox';l.prepend(e);return e;};
+          const reserve=obsField(obsBox,'Synthesis time reserve (seconds)',0,model.seconds,'0');
+          const observations=['A','B'].map(letter=>{
+            const row=text(obsBox,'fieldset','');row.style.minWidth='0';text(row,'legend','Synthesis '+letter);
+            const l=text(row,'label','Synthesis '+letter+' outcome'),outcome=document.createElement('select');l.append(outcome);
+            outcome.setAttribute('aria-label','Synthesis '+letter+' outcome');
+            for(const [key,name] of [['','Not recorded'],['nq','Normal quality'],['hq','High quality'],['failed','Failed synthesis']])add(outcome,key,name);
+            const before=obsField(row,'Synthesis '+letter+' score before',0,999999999),after=obsField(row,'Synthesis '+letter+' score after',0,999999999),duration=obsField(row,'Synthesis '+letter+' elapsed seconds',1,model.seconds);
+            const isolated=flag(row,'Synthesis '+letter+': exact recipe, one attempt, no other scoring events');
+            const repeat=flag(row,'Synthesis '+letter+': same outcome and duration feasible again');
+            return {outcome,before,after,duration,isolated,repeat};
+          });
+          const result=text(obsBox,'p','');result.id='dual-synthesis-output';result.setAttribute('role','status');
+          const compare=()=>{try{
+            const rows=observations.filter(o=>o.outcome.value).map(o=>({mission:model.id,recipe:model.recipe,output:model.output,outcome:o.outcome.value,before:o.before.value,after:o.after.value,seconds:o.duration.value,isolated:o.isolated.checked,repeat:o.repeat.checked}));
+            const v=C.dualSynthesisCompare(model,live(),rows,reserve.value);
+            const history=v.events.map(e=>e.outcome.toUpperCase()+': '+e.delta+' observed points in '+e.seconds+'s'+(e.isolated?'':' (other events not excluded; descriptive only)')+(e.outcome==='failed'?' (failure; do not infer ingredient consumption or repeat score)':'')).join('. ');
+            const cases=v.scenarios.map(s=>s.outcome.toUpperCase()+': '+s.crafts+' additional crafts, '+s.totalSeconds+'s at the observed duration, '+(s.withinStock?'within materials':'missing '+s.missing.filter(x=>x.count).map(x=>x.count+' × '+model.ingredients.find(i=>i.item===x.item).name).join(' · '))+', '+(s.withinTime?'within entered time after reserve':'exceeds entered time after reserve')).join('. ');
+            result.textContent=(history?history+'. ':'No synthesis observations recorded. ')+(v.conflict?'Conflicting score observations or published conversion; observed projections withheld. ':v.duplicate?'Duplicate observations; projections withheld. ':v.plan.gap===0?'Selected medal already reached. ':v.plan.expired?'No time remaining. ':cases?'Conditional repeated outcomes: '+cases+'. ':'No comparable positive repeated outcome confirmed. ')+'No predicted HQ probability, macro guarantee, or gathering duration; check actual time and materials.';
+          }catch{result.textContent='Enter valid live balances and complete each selected observation, or choose Not recorded.';}};
+          for(const e of [...inputs.values(),desired,score,seconds,medal,reserve,...observations.flatMap(o=>Object.values(o))])e.addEventListener('input',compare);
+          compare();
+          text(obsBox,'small','Individual community mission page revision '+C.dualReviewRevisions[model.id]+': '+(model.points?'published NQ/HQ point values.':'HQ described as higher scoring; exact conversion not established.')+' Observations stay in this mission view only.');
+
           text(box,'small','Exact mission-to-recipe and supply joins: pinned game data, '+C.dualSource.commit+'. '+(model.points?'Community mission-specific score table, wiki revision '+model.points.revision+'. ':'Medal conversion withheld. ')+'Recipe ingredients identify targets; land node membership, timing and actual outcomes are not independently validated.');
         }else text(details,'p','Exact dual-job resource model unavailable; use the live mission and recipe requirements.');
       }

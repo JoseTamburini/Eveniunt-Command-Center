@@ -1276,6 +1276,31 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
 
     for(const q of [{...v,rating:1001},{...v,after:9},{...v,integrity:1},{...v,collectables:0},{...v,ordinary:1}])rejects(()=>A.collectI64Compare(by(373),[q],live));
   });
+  check('I65 exact dual synthesis observations and bounded scenarios',()=>{
+    const all=gd.missions.filter(m=>m.craftJob).map(m=>C.dualModel(m,catalog.byId.get(m.id)));
+    eq(all.map(m=>m.id),Array.from({length:16},(_,i)=>496+i));
+    eq(Object.keys(C.dualReviewRevisions).map(Number),all.map(m=>m.id));
+    eq(all.filter(m=>m.points).map(m=>m.id),[496,505,508,509]);
+    const m=all[1],fields={stock:{48641:18,48233:3},desired:3,score:900,seconds:150,medal:'gold'};
+    const nq={mission:497,recipe:36673,output:47096,outcome:'nq',before:0,after:300,seconds:20,isolated:true,repeat:true};
+    const hq={...nq,outcome:'hq',before:300,after:1200,seconds:60};
+    const v=C.dualSynthesisCompare(m,fields,[nq,hq],30);
+    eq(v.events.map(x=>x.delta),[300,900]);
+    eq(v.scenarios.map(x=>[x.crafts,x.totalSeconds,x.withinStock,x.withinTime,x.possibleCrafts]),[[6,120,false,true,2],[2,120,true,true,2]]);
+    eq(v.scenarios[0].missing,[{item:48641,count:36},{item:48233,count:3}]);
+    eq(C.dualSynthesisCompare(m,fields,[nq,{...nq,before:300,after:700}]).conflict,true);
+    eq(C.dualSynthesisCompare(m,fields,[nq,nq]).scenarios,[]);
+    eq(C.dualSynthesisCompare(m,fields,[{...hq,isolated:false}]).scenarios,[]);
+    eq(C.dualSynthesisCompare(m,fields,[{...hq,repeat:false}]).scenarios,[]);
+    eq(C.dualSynthesisCompare(m,fields,[{...hq,outcome:'failed'}]).scenarios,[]);
+    eq(C.dualSynthesisCompare(m,fields,[{...nq,after:0}]).scenarios,[]);
+    eq(C.dualSynthesisCompare(m,{...fields,seconds:0},[hq]).scenarios,[]);
+    eq(C.dualSynthesisCompare(m,{...fields,score:2700},[hq]).scenarios,[]);
+    eq(C.dualSynthesisCompare(m,fields,[hq],150).scenarios[0].withinTime,false);
+    const known=all[0],kf={...fields,stock:{48648:27,48233:3}};
+    eq(C.dualSynthesisCompare(known,kf,[{...nq,mission:496,recipe:36669,output:46858,after:301}]).conflict,true);
+    for(const bad of [{...nq,recipe:0},{...nq,mission:496},{...nq,output:1},{...nq,before:400},{...nq,seconds:0},{...nq,isolated:'true'}])rejects(()=>C.dualSynthesisCompare(m,fields,[bad]));
+  });
   return {passed,buildCharacters:built.length};
 }
 if(typeof module!=='undefined')module.exports=run;

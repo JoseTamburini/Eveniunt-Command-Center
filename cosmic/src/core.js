@@ -235,6 +235,8 @@
     [510,36676,'FSH','GSM',456,376,5211,45928,'Raw Moonbright Tourmaline',7,47221,null,'EX+: Crystallic Gems'],
     [511,36684,'FSH','CUL',457,377,5210,45934,'Hollow Eel',1,47717,null,'EX+: Eel Rations']
   ];
+  // I65 individual community revisions; missing score conversions remain unknown.
+  const dualReviewRevisions=Object.freeze({496:1004480,497:1004479,498:1004478,499:1004604,500:1004606,501:1004607,502:1004484,503:1004477,504:1004476,505:1004616,506:1004617,507:1004618,508:1004502,509:1004501,510:1199542,511:1020317});
   function dualModel(m,c) {
     const row=dualRows.find(r=>r[0]===m?.id);
     if(!row||!c)return null;
@@ -283,6 +285,37 @@
       outputItems:maxCrafts*model.outputQuantity,scoreForQuality};
   }
 
-  root.CosmicCore={dualSource,normalizedSupply,dualModel,dualPlan,planets,ranks,jobs,call,catalog,inventory,integer,request,setTarget,evaluate,guideSettings,guideState,guideOptions,guideAdvance};
+  // Historical observations are not global score data.
+  function dualSynthesisCompare(model,fields,observations,reserve=0) {
+    const plan=dualPlan(model,fields);
+    if(model.outputQuantity!==1||!Array.isArray(observations)||observations.length>2)throw Error('Invalid synthesis observations.');
+    const hold=integer(reserve,0,model.seconds,'Time reserve'),available=Math.max(0,plan.remaining-hold);
+    const events=observations.map(o=>{
+      if(o.mission!==model.id||o.recipe!==model.recipe||o.output!==model.output||
+         !['nq','hq','failed'].includes(o.outcome)||typeof o.isolated!=='boolean'||typeof o.repeat!=='boolean')throw Error('Confirm exact synthesis identity and outcome.');
+      const before=integer(o.before,0,999999999,'Before score'),after=integer(o.after,before,999999999,'After score'),
+        seconds=integer(o.seconds,1,model.seconds,'Observed seconds');
+      return {outcome:o.outcome,before,after,delta:after-before,seconds,isolated:o.isolated,repeat:o.repeat};
+    });
+    const duplicate=events.length===2&&['outcome','before','after','seconds'].every(k=>events[0][k]===events[1][k]);
+    const isolated=events.filter(e=>e.isolated);
+    const conflict=isolated.some((e,i)=>e.outcome!=='failed'&&(
+      (model.points&&e.delta!==model.points[e.outcome])||
+      isolated.slice(i+1).some(other=>other.outcome===e.outcome&&other.delta!==e.delta)));
+    const scenarios=[];
+    if(!duplicate&&!conflict&&!plan.expired&&plan.gap>0){
+      for(const e of isolated){
+        if(!e.repeat||e.outcome==='failed'||e.delta<=0)continue;
+        const crafts=Math.ceil(plan.gap/e.delta),timeCapacity=Math.floor(available/e.seconds);
+        scenarios.push({outcome:e.outcome,points:e.delta,secondsPerCraft:e.seconds,crafts,
+          totalSeconds:crafts*e.seconds,timeCapacity,withinStock:crafts<=plan.maxCrafts,withinTime:crafts<=timeCapacity,
+          possibleCrafts:Math.min(plan.maxCrafts,timeCapacity),
+          missing:plan.ingredients.map(i=>({item:i.item,count:Math.max(0,crafts*i.count-i.held)}))});
+      }
+    }
+    return {plan,available,events,duplicate,conflict,scenarios};
+  }
+
+  root.CosmicCore={dualSource,dualReviewRevisions,normalizedSupply,dualModel,dualPlan,dualSynthesisCompare,planets,ranks,jobs,call,catalog,inventory,integer,request,setTarget,evaluate,guideSettings,guideState,guideOptions,guideAdvance};
   if (typeof module!=='undefined' && module.exports) module.exports=root.CosmicCore;
 })(globalThis);

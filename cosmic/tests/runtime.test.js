@@ -1469,3 +1469,34 @@ test('I64 observed collectability batches at 360px',{timeout:120000},async()=>{
     assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
   }finally{await ctx.close();}
 });
+
+test('I65 dual synthesis observations share live resource state at 360px',{timeout:120000},async()=>{
+  const {ctx,page,errors,external}=await open(360);
+  try{
+    await page.fill('#gather-query','mission #497');
+    await page.getByLabel('Dual: remaining Lunar Chromite Ore',{exact:true}).fill('18');
+    await page.getByLabel('Dual: remaining Cosmic Container',{exact:true}).fill('3');
+    await page.getByLabel('Dual: current displayed score',{exact:true}).fill('900');
+    await page.getByLabel('Dual: seconds remaining',{exact:true}).fill('150');
+    await page.getByLabel('Synthesis time reserve (seconds)',{exact:true}).fill('30');
+    const input=async(letter,outcome,before,after,elapsed)=>{
+      await page.getByLabel('Synthesis '+letter+' outcome',{exact:true}).selectOption(outcome);
+      await page.getByLabel('Synthesis '+letter+' score before',{exact:true}).fill(String(before));
+      await page.getByLabel('Synthesis '+letter+' score after',{exact:true}).fill(String(after));
+      await page.getByLabel('Synthesis '+letter+' elapsed seconds',{exact:true}).fill(String(elapsed));
+      await page.getByLabel('Synthesis '+letter+': exact recipe, one attempt, no other scoring events',{exact:true}).check();
+      await page.getByLabel('Synthesis '+letter+': same outcome and duration feasible again',{exact:true}).check();
+    };
+    await input('A','nq',0,300,20);await input('B','hq',300,1200,60);
+    const out=page.locator('#dual-synthesis-output');
+    assert.match(await out.textContent(),/NQ: 6 additional crafts, 120s.*HQ: 2 additional crafts, 120s, within materials, within entered time/);
+    await page.click('#dual-open-crafting');await page.click('#dual-open-gathering');
+    assert.equal(await page.getByLabel('Synthesis B score after',{exact:true}).inputValue(),'1200');
+    await page.getByLabel('Synthesis B outcome',{exact:true}).selectOption('nq');
+    assert.match(await out.textContent(),/Conflicting score observations/);
+    await page.fill('#gather-query','mission #498');
+    assert.equal(await page.getByLabel('Synthesis A outcome',{exact:true}).inputValue(),'');
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=360));
+    assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+  }finally{await ctx.close();}
+});
