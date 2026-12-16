@@ -1398,6 +1398,29 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
     const capped=C.snapshotCompare(exhaustedEngine,st,{...v,cp:750},1800).options[0].reservation;
     eq([capped.tested,capped.limited,capped.progress,capped.target],[600,true,null,null]);
   });
+  check('I70 explicit alternative MM scenario and optional observed duty charges',()=>{
+    const st={maxProgress:1000,maxQuality:2000,maxDurability:60,maxCp:750,baseProgress:100,baseQuality:100,level:100,
+      startQuality:0,manipulation:true,expert:false,condFlag:15,condModel:'teamcraft',specialist:false,mmCharges:0,sshCharges:0,
+      duty:{action:'MaterialMiracle',charges:4},disabled:{MaterialMiracle:true,StellarSteadyHand:true,TrainedEye:true}};
+    const v={confirm:true,step:2,progress:880,quality:1700,durability:30,cp:27,iq:0,condition:0,mmSeconds:20,ssh:0,combo:0,tp:'unused',inno:0,vene:0,gs:0,wn:0,manip:0,mume:0,fa:0,exped:0};
+    const cmp=(f={},s={})=>C.snapshotCompare(CS,{...st,...s},{...v,...f},1900);
+    const pick=x=>x.options.find(o=>o.key==='BasicTouch');
+    const base=pick(cmp()),x=cmp({scenarioCondition:6,observedCharges:0}),o=pick(x);
+    eq(x.observedCharges,0);eq(cmp().observedCharges,null);eq(cmp({observedCharges:4}).observedCharges,4);
+    eq(o.success,base.success);eq(o.reservation,base.reservation);eq(o.reservation.target,null);
+    eq(o.alternateReservation.scenario,'Pliant');
+    eq(o.alternateReservation.target.actions.map(a=>a.condition),['Pliant','Pliant']);
+    eq(o.alternateReservation.target.cp,0);eq(o.alternateReservation.target.shortfall,0);
+    eq(o.alternateReservation.tested<=600,true);eq(o.proposedSuccess.observedCharges,'');
+    eq(o.proposedSuccess.scenarioCondition,0);eq(o.proposedSuccess.confirm,false);
+    eq(pick(cmp({scenarioCondition:0})).alternateReservation,null);
+    eq(cmp({scenarioCondition:6}).options.find(a=>a.key==='RapidSynthesis').alternateReservation,null);
+    for(const f of [{observedCharges:5},{observedCharges:-1},{observedCharges:1.5},{scenarioCondition:2},{scenarioCondition:6,mmSeconds:0}])rejects(()=>cmp(f));
+    const ssh=cmp({mmSeconds:0,ssh:3,observedCharges:1},{duty:{action:'StellarSteadyHand',charges:2}});
+    eq(ssh.observedCharges,1);eq(pick(ssh).reservation,null);
+    const noduty=cmp({mmSeconds:0},{duty:{action:null,charges:0}});
+    eq(noduty.observedCharges,null);rejects(()=>cmp({mmSeconds:0,observedCharges:0},{duty:{action:null,charges:0}}));
+  });
   return {passed,buildCharacters:built.length};
 }
 if(typeof module!=='undefined')module.exports=run;

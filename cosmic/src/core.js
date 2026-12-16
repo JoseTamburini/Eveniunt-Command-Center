@@ -217,6 +217,14 @@
       ssh=integer(fields.ssh,0,5,'Observed Stellar Steady Hand steps');
     if(mmSeconds&&st.duty.action!=='MaterialMiracle')throw Error('Material Miracle does not match this source mission.');
     if(ssh&&st.duty.action!=='StellarSteadyHand')throw Error('Stellar Steady Hand does not match this source mission.');
+    // An optional charge count is an observation, not a simulator input.
+    const observedCharges=fields.observedCharges===undefined||fields.observedCharges===''?null:
+      integer(fields.observedCharges,0,st.duty.charges,'Observed remaining duty charges');
+    if(observedCharges!==null&&!st.duty.action)throw Error('No duty action for this recipe.');
+    const scenarioCondition=fields.scenarioCondition===undefined?0:
+      integer(fields.scenarioCondition,0,engine.COND_NAMES.length-1,'Hypothetical continuation condition');
+    if(scenarioCondition!==0&&(!mmSeconds||!engine.MM_CONDS.includes(scenarioCondition)))
+      throw Error('Choose Normal or a favorable Material Miracle scenario while the effect is observed active.');
     if(condition!==0&&!(st.condFlag&(1<<condition))&&!(mmSeconds&&engine.MM_CONDS.includes(condition)))
       throw Error('Observed condition not supported by this recipe or confirmed Material Miracle.');
     if(!['unused','active','spent'].includes(fields.tp))throw Error('Choose the live Trained Perfection state.');
@@ -238,7 +246,7 @@
       durability:n.durability,cp:n.cp,iq:n.iq,combo:n.combo,tp:n.tp?'active':n.usedTP?'spent':'unused',
       inno:n.inno,vene:n.vene,gs:n.gs,wn:n.wn,manip:n.manip,mume:n.mume,fa:n.fa,exped:n.exped,
       condition:'',mmSeconds:st.duty.action==='MaterialMiracle'?'':0,
-      ssh:st.duty.action==='StellarSteadyHand'?'':0,confirm:false};
+      ssh:st.duty.action==='StellarSteadyHand'?'':0,observedCharges:'',scenarioCondition:0,confirm:false};
     // Bounded two-action finish scenarios. No transition probabilities or timer
     // advancement; the second condition is a hypothetical observed input.
     // Active Steady Hand is excluded from lookahead because its duration must
@@ -269,12 +277,12 @@
     // hypothetical Normal; off-step actions retain the scenario condition.
     // Neither reachability nor real-time expiry is predicted.
     // Keep complete witnesses, not lower-bound or optimality claims.
-    function reservation(a,rate,yes){
+    function reservation(a,rate,yes,scenario=0){
       if(rate!==100||yes.done||yes.step>=9999||ssh)return null;
       const nextCond=(action,state)=>{
         if(!action.step)return state.cond;
         const forced=engine.COND_MODELS[st.condModel||'teamcraft'].forced(state.cond);
-        return forced>=0?forced:0;
+        return forced>=0?forced:scenario;
       };
       const limit=600,initial={...yes,cond:nextCond(a,s)};
       let tested=0,limited=false,progress=null,targetFinish=null;
@@ -302,7 +310,7 @@
         }
       }
       visit(initial,[]);
-      return {assumption:'Engine-forced conditions where modeled; otherwise hypothetical Normal; off-step actions retain condition',
+      return {scenario:engine.COND_NAMES[scenario],assumption:'Engine-forced conditions where modeled; otherwise repeated hypothetical '+engine.COND_NAMES[scenario]+'; off-step actions retain condition',
         horizon:2,limit,tested,limited,progress,target:targetFinish,
         startingCp:yes.cp,startingDurability:yes.durability};
     }
@@ -320,10 +328,10 @@
       if(success.durability>s.durability)tags.push('Durability recovery');
       if(['inno','vene','gs','wn','manip','mume','fa','exped','tp'].some(k=>yes[k]>s[k]))tags.push('Buff setup');
       return {key:a.key,name:a.name,rate,cp:engine.cpCost(a,s),durability:engine.durCost(a,s),success,failure,tags,
-        proposedSuccess:proposal(yes),proposedFailure:no?proposal(no):null,finishAfter:followups(a,rate,yes),reservation:reservation(a,rate,yes)};
+        proposedSuccess:proposal(yes),proposedFailure:no?proposal(no):null,finishAfter:followups(a,rate,yes),reservation:reservation(a,rate,yes),alternateReservation:scenarioCondition?reservation(a,rate,yes,scenarioCondition):null};
     });
     const finish=options.filter(o=>o.rate===100&&o.success.outcome==='completed at target');
-    return {options,finish:finish.map(o=>o.key),conditionalFinish:options.filter(o=>o.finishAfter.length).map(o=>o.key),mmSeconds,ssh,remainingProgress:st.maxProgress-s.progress,
+    return {options,finish:finish.map(o=>o.key),conditionalFinish:options.filter(o=>o.finishAfter.length).map(o=>o.key),mmSeconds,ssh,observedCharges,remainingProgress:st.maxProgress-s.progress,
       remainingQuality:Math.max(0,target-s.quality),condition:engine.COND_NAMES[condition]};
   }
 

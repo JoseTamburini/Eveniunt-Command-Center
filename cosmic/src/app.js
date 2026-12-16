@@ -269,6 +269,16 @@
     selectField(gauges,'condition','Observed condition',E.COND_NAMES.map((name,i)=>[i,name]).filter(([i])=>i===0||(st.condFlag&(1<<i))||(st.duty.action==='MaterialMiracle'&&E.MM_CONDS.includes(i))));
     field(gauges,'mmSeconds','Material Miracle seconds remaining (0 if inactive)',0,45,0).disabled=st.duty.action!=='MaterialMiracle';
     field(gauges,'ssh','Stellar Steady Hand steps remaining (0 if inactive)',0,5,0).disabled=st.duty.action!=='StellarSteadyHand';
+    if(st.duty.action){
+      field(gauges,'observedCharges','Observed remaining duty charges (blank if unknown)',0,st.duty.charges);
+      text('p','Enter the displayed charge count only if known. No automatic deduction or synthesis reset is assumed.',gauges);
+    }
+    if(st.duty.action==='MaterialMiracle'){
+      const scenario=selectField(gauges,'scenarioCondition','Optional hypothetical continuation (not the observed condition)',[[0,'Normal baseline only'],...E.MM_CONDS.map(i=>[i,E.COND_NAMES[i]])]);
+      scenario.value='0';
+      text('p','Compare Normal with one selected favorable scenario while Material Miracle is active. The selected condition is repeated after steps unless the engine models a forced condition; neither scenario predicts what the game will do.',gauges);
+      inputs.mmSeconds.addEventListener('input',()=>{if(Number(inputs.mmSeconds.value)<=0)scenario.value='0';});
+    }
     const buffs=text('fieldset','',box);text('legend','Active buffs and action combo (enter 0 for inactive)',buffs);
     for(const [key,label,max] of [['inno','Innovation',6],['vene','Veneration',6],['gs','Great Strides',5],['wn','Waste Not',10],['manip','Manipulation',10],['mume','Muscle Memory',7],['fa','Final Appraisal',7],['exped','Expedience',1]])field(buffs,key,label,0,max,0);
     selectField(buffs,'combo','Current action combo',[[0,'None'],[1,'Basic Touch'],[2,'Standard Touch after Basic Touch'],[3,'Observe']]);
@@ -281,12 +291,14 @@
         const fields=Object.fromEntries(Object.entries(inputs).map(([k,e])=>[k,e.value]));fields.confirm=true;
         const v=C.snapshotCompare(E,st,fields,target);
         text('p','Remaining progress '+v.remainingProgress+' · Remaining target quality '+v.remainingQuality+' · Observed '+v.condition+'. '+(v.finish.length?'At least one modeled guaranteed-rate action finishes at target now.':'No modeled guaranteed-rate action finishes at target now; compare immediate outcomes.'),out);
+        if(st.duty.action)text('p','Observed remaining duty charges: '+(v.observedCharges===null?'unknown':v.observedCharges)+' / '+st.duty.charges+' source-listed. Re-observe after use or reset; no activation inferred.',out);
         text('p','Immediate modeled outcomes; categories are not a long-term ranking. '+(v.ssh?'Two-action scenarios withheld while Steady Hand is active; observe the effect again.':'Conditional two-action finishes: '+v.conditionalFinish.length+' first-action options. These are examples under hypothetical next observations, not predictions of condition reachability, timer, probability or full-craft reliability.'),out);
         if(v.finish.length)text('p','Target finishes: '+v.options.filter(o=>v.finish.includes(o.key)).map(o=>o.name).join(', '),out);
         const choose=selectField(out,'choice','Compare ordinary action',v.options.map(o=>[o.key,(v.finish.includes(o.key)?'Finishes at target: ':o.tags.includes('Failure risk')?'Failure risk: ':o.tags.includes('Below-target finish')?'Below-target finish: ':o.finishAfter.length?'Conditional finish: ':'')+o.name]));delete inputs.choice;
         const detail=text('p','Choose an action.',out);detail.id='snapshot-preview';
         const scenario=text('p','',out);scenario.id='snapshot-finish-scenarios';
         const reserve=text('p','',out);reserve.id='snapshot-reservation';
+        const alternate=text('p','',out);alternate.id='snapshot-alternate-reservation';
         const actions=text('div','',out);
         const describe=o=>'progress '+o.progress+', quality '+o.quality+', CP '+o.cp+', durability '+o.durability+'; '+o.outcome;
         choose.onchange=()=>{
@@ -297,6 +309,8 @@
           const r=o?.reservation;
           const describePath=w=>w.actions.map(a=>a.name+' ['+a.condition+': CP '+a.cp+', durability '+a.durability+']').join(' → ')+'; final quality '+w.quality;
           reserve.textContent=r?'Resource scenario after this action (CP '+r.startingCp+', durability '+r.startingDurability+'): at most '+r.horizon+' further deterministic-rate actions. Engine-modeled forced conditions; otherwise hypothetical Normal after a step. Off-step actions retain the scenario condition. '+(v.mmSeconds?'Normal may not be reachable while Material Miracle remains active; its expiry is not modeled. ':'')+''+(r.target?'Target finish example: '+describePath(r.target)+'. ':r.progress?'Progress-only finish example (below target by '+r.progress.shortfall+'; not a target recommendation): '+describePath(r.progress)+'. ':'No progress finish found within this search. ')+(r.target?'':'No target finish found within this search. ')+(r.limited?'Search transition cap reached. ':'')+'Not a minimum resource requirement, prediction or proof of infeasibility. Reconfirm actual conditions, effects and resources after every action.':o?'Resource scenario withheld for risky, terminal, step-limit or active Steady Hand states.':'';
+          const ar=o?.alternateReservation;
+          alternate.textContent=ar?'Alternative '+ar.scenario+' scenario: '+(ar.target?'Target finish example: '+describePath(ar.target)+'. ':ar.progress?'Progress-only finish example (below target by '+ar.progress.shortfall+'): '+describePath(ar.progress)+'. ':'No progress finish found within this search. ')+(ar.target?'':'No target finish found within this search. ')+(ar.limited?'Search transition cap reached. ':'')+'Repeated hypothetical condition with engine-forced exceptions; not a prediction or proof of infeasibility. Reconfirm in game.':'';
           if(!o)return;
           for(const [name,p] of [['success',o.proposedSuccess],['failure',o.proposedFailure]]){
             if(!p)continue;
