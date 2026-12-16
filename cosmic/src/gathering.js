@@ -661,7 +661,16 @@ const basicScoreRows={
     "revision": 1007049
   }
 };
+// I63: individually reconciled community sources; no cross-mission extrapolation.
+const chainI63Rows={"385":{"identity":["sinus-ardorum","MIN","Lunar Chromite Ore",4,5220,600,null,2350,2950,"0",[[0,77,106,"Achieve the target score within the time limit.\nSuccessful chains will be scored.",3,1750,0,0,0,0,3,[]]]],"revision":1004629},"401":{"identity":["sinus-ardorum","MIN","EX+: Fine-grade Air Filter Materials III",6,5234,180,402,7000,7950,"0",[[0,93,108,"Achieve the target score within the time limit.\nChains and instances of Gatherer's Boon will be scored.",5,5800,0,0,0,0,11,[]]]],"revision":1007061,"conflict":true},"446":{"identity":["sinus-ardorum","BTN","EX+: Fine-grade Air Filter Materials III",6,5236,180,447,7000,7950,"0",[[0,138,108,"Achieve the target score within the time limit.\nChains and instances of Gatherer's Boon will be scored.",5,5800,0,0,0,0,22,[]]]],"revision":1007055,"conflict":true},"915":{"identity":["phaenna","MIN","EX: Glass-fusing Materials",5,5306,600,898,4000,4600,"0",[[0,619,107,"Achieve the target score within the time limit.\nInstances of Gatherer's Boon will be scored.",4,2800,0,0,0,0,58,[]]]],"revision":1025140,"target":"Tinquartz","boon":200},"957":{"identity":["phaenna","BTN","EX: Phaenna Glass",5,5306,600,940,4000,4600,"0",[[0,661,107,"Achieve the target score within the time limit.\nInstances of Gatherer's Boon will be scored.",4,2800,0,0,0,0,69,[]]]],"revision":1025185,"target":"Carnival Grass","boon":200},"1267":{"identity":["oizys","MIN","Oizys Agate Rush",1,5408,600,null,750,850,"0",[[0,1116,106,"Achieve the target score within the time limit.\nSuccessful chains will be scored.",3,650,0,0,0,0,113,[]]]],"revision":1197522},"1271":{"identity":["oizys","MIN","Antigravity Distribution Survey",2,5408,600,null,1600,2000,"0",[[0,1120,107,"Achieve the target score within the time limit.\nInstances of Gatherer's Boon will be scored.",4,1400,0,0,0,0,115,[]]]],"revision":1197535},"1275":{"identity":["oizys","MIN","Aetheric Distribution Survey",3,5419,600,null,1600,2000,"0",[[0,1124,107,"Achieve the target score within the time limit.\nInstances of Gatherer's Boon will be scored.",4,1400,0,0,0,0,117,[]]]],"revision":1197540},"1276":{"identity":["oizys","MIN","Oizys Mining Analysis",3,5419,600,null,2350,2850,"0",[[0,1125,108,"Achieve the target score within the time limit.\nChains and instances of Gatherer's Boon will be scored.",5,2050,0,0,0,0,117,[]]]],"revision":1197542},"1295":{"identity":["oizys","BTN","Regolush Grass Harvest",1,5409,600,null,750,850,"0",[[0,1144,106,"Achieve the target score within the time limit.\nSuccessful chains will be scored.",3,650,0,0,0,0,126,[]]]],"revision":1197817},"1299":{"identity":["oizys","BTN","Voyager Distribution Survey",2,5418,600,null,1600,2000,"0",[[0,1148,107,"Achieve the target score within the time limit.\nInstances of Gatherer's Boon will be scored.",4,1400,0,0,0,0,128,[]]]],"revision":1197813},"1303":{"identity":["oizys","BTN","Geometric Flora Distribution Survey",3,5409,600,null,1600,2000,"0",[[0,1152,107,"Achieve the target score within the time limit.\nInstances of Gatherer's Boon will be scored.",4,1400,0,0,0,0,130,[]]]],"revision":1197806},"1304":{"identity":["oizys","BTN","Oizys Harvesting Analysis",3,5409,600,null,2350,2850,"0",[[0,1153,108,"Achieve the target score within the time limit.\nChains and instances of Gatherer's Boon will be scored.",5,2050,0,0,0,0,130,[]]]],"revision":1197805},"1597":{"identity":["auxesia","MIN","Treestone Rush",1,5554,600,null,750,850,"0",[[0,1740,106,"Achieve the target score within the time limit.\nSuccessful chains will be scored.",3,650,0,0,0,0,147,[]]]],"revision":1334814},"1601":{"identity":["auxesia","MIN","Arcane Remnant Distribution Survey",2,5564,600,null,1600,2000,"0",[[0,1744,107,"Achieve the target score within the time limit.\nInstances of Gatherer's Boon will be scored.",4,1400,0,0,0,0,149,[]]]],"revision":1334810},"1605":{"identity":["auxesia","MIN","Urban Aethernet Distribution Survey",3,5557,600,null,1600,2000,"0",[[0,1748,107,"Achieve the target score within the time limit.\nInstances of Gatherer's Boon will be scored.",4,1400,0,0,0,0,151,[]]]],"revision":1334765},"1606":{"identity":["auxesia","MIN","Auxesia Mining Analysis",3,5557,600,null,2350,2850,"0",[[0,1749,108,"Achieve the target score within the time limit.\nChains and instances of Gatherer's Boon will be scored.",5,2050,0,0,0,0,151,[]]]],"revision":1334766},"1615":{"identity":["auxesia","MIN","EX: Collection of Oizys-strain Samples",5,5555,600,null,4200,4800,"0",[[0,1758,106,"Achieve the target score within the time limit.\nSuccessful chains will be scored.",3,3400,0,0,42060,0,157,[]]]],"revision":1334806},"1625":{"identity":["auxesia","BTN","New Growth Beech Log ",1,5554,600,null,750,850,"0",[[0,1774,106,"Achieve the target score within the time limit.\nSuccessful chains will be scored.",3,650,0,0,0,0,160,[]]]],"revision":1334821},"1629":{"identity":["auxesia","BTN","Arcane Remnant Distribution Survey",2,5564,600,null,1600,2000,"0",[[0,1778,107,"Achieve the target score within the time limit.\nInstances of Gatherer's Boon will be scored.",4,1400,0,0,0,0,162,[]]]],"revision":1334817},"1633":{"identity":["auxesia","BTN","Urban Aethernet Distribution Survey",3,5566,600,null,1600,2000,"0",[[0,1782,107,"Achieve the target score within the time limit.\nInstances of Gatherer's Boon will be scored.",4,1400,0,0,0,0,164,[]]]],"revision":1334781},"1634":{"identity":["auxesia","BTN","Auxesia Harvesting Analysis",3,5566,600,null,2350,2850,"0",[[0,1783,108,"Achieve the target score within the time limit.\nChains and instances of Gatherer's Boon will be scored.",5,2050,0,0,0,0,164,[]]]],"revision":1334782},"1643":{"identity":["auxesia","BTN","EX: Mineralized Log Collection",5,5555,600,null,4200,4800,"0",[[0,1792,106,"Achieve the target score within the time limit.\nSuccessful chains will be scored.",3,3400,0,0,42060,0,170,[]]]],"revision":1334807}};
+function chainI63Model(m){
+  const row=chainI63Rows[m?.id];
+  try{if(!row||JSON.stringify(fishSequenceSignature(m))!==JSON.stringify(row.identity))return null;}catch{return null;}
+  return {kind:objectiveKind(m.objectives[0],m.job),revision:row.revision,conflict:!!row.conflict,boon:row.boon??null,target:row.target??null,duty:m.objectives[0].raw.TemporaryAction,charges:m.objectives[0].raw.TemporaryActionCount};
+}
 function observedScoreModel(m){
+  const i63=chainI63Model(m);
+  if(i63?.boon)return {bronze:m.objectives[0].raw.BronzeScore,silver:m.silver,gold:m.gold,boon:i63.boon,chain:null,wikiRevision:i63.revision,targetName:i63.target,predecessor:m.previousMission};
   const basic=basicScoreRows[m?.id];
   if(basic){
     try{if(JSON.stringify(fishSequenceSignature(m))!==JSON.stringify(basic.identity))return null;}catch{return null;}
@@ -730,6 +739,39 @@ function chainBoonDecision(m,live){
     }
   }
   return {kind,gap,spendable,options};
+}
+
+function chainEventObservation(m,v){
+  const kind=m?.objectives?.length===1?objectiveKind(m.objectives[0],m.job):'unknown';
+  if(!['MIN','BTN'].includes(m?.job)||!['chains','boons','chains and boons','chains or boons'].includes(kind)||!integer(m.gold)||!m.gold)throw Error('No single chain/boon objective');
+  if(!v||typeof v!=='object'||Array.isArray(v))throw Error('Invalid observation');
+  const keys=['before','after','active','next','success','boon','isolated','modified'];
+  if(Object.keys(v).length!==keys.length||keys.some(k=>!Object.hasOwn(v,k)))throw Error('Missing observation field');
+  for(const k of keys.slice(4))if(typeof v[k]!=='boolean')throw Error('Confirm event conditions');
+  const before=observedWhole(v.before),after=observedWhole(v.after),active=observedWhole(v.active,99),next=observedWhole(v.next,99),chain=kind!=='boons',boons=kind!=='chains';
+  if(after<before||(!v.success&&(next!==0||v.boon))||(chain&&v.success&&next!==active+1)||(!chain&&(active!==0||next!==0)))throw Error('Inconsistent score or chain transition');
+  const delta=after-before,event=!v.success?'break':chain&&boons&&v.boon?'combined':chain?'chain':v.boon?'boon':'ordinary';
+  const comparable=v.isolated&&!v.modified&&v.success;
+  const key=comparable?JSON.stringify([kind,event,chain?active:null,chain?next:null,v.boon]):null;
+  const model=observedScoreModel(m);let reported=null;
+  if(comparable&&event==='boon'&&model?.boon)reported=model.boon;
+  if(comparable&&event==='chain'&&model?.chain&&next<model.chain.length)reported=model.chain[next]-model.chain[active];
+  return {delta,event,key,reported,conflict:reported!==null&&reported!==delta,break:!v.success,identity:JSON.stringify([before,after,active,next,...keys.slice(4).map(k=>v[k])])};
+}
+function chainObservationComparison(m,observations,live){
+  if(!Array.isArray(observations)||observations.length<1||observations.length>2)throw Error('Enter one or two observations');
+  if(!live||!['bronze','silver','gold'].includes(live.medal))throw Error('Select medal');
+  const events=observations.map(v=>chainEventObservation(m,v));
+  const score=observedWhole(live.score),seconds=observedWhole(live.seconds,m.timeLimitSec),active=observedWhole(live.active,99);
+  const target=live.medal==='bronze'?m.objectives[0].raw.BronzeScore:m[live.medal];
+  if(!integer(target)||!target)throw Error('No medal threshold');
+  const duplicate=events.length===2&&events[0].identity===events[1].identity;
+  const conflict=events.some(e=>e.conflict)||(events.length===2&&events[0].key!==null&&events[0].key===events[1].key&&events[0].delta!==events[1].delta);
+  const gap=Math.max(0,target-score);
+  const next=events.map((e,i)=>!conflict&&!duplicate&&seconds>0&&gap>0&&e.key!==null&&
+    (objectiveKind(m.objectives[0],m.job)==='boons'||observedWhole(observations[i].active,99)===active)?
+    {points:e.delta,remaining:Math.max(0,gap-e.delta)}:null);
+  return {target,gap,events,duplicate,conflict,next};
 }
 // I59: individually documented tables; exact source mission signatures.
 const collectI59Rows={"894":{"identity":["phaenna","MIN","Fine-grade Processing Materials",3,5305,600,null,120,140,"0",[[0,598,109,"Gather collectables and achieve the target score within the time limit.\nCollectability will be scored.",1,100,0,0,0,0,53,[]]]],"item":"Soda Vitrilith","wikiRevision":1056524,"tiers":[[150,299,1,1],[300,899,10,10],[900,1000,30,40]]},"899":{"identity":["phaenna","MIN","Copper Vitrilith Selection",4,5303,600,null,600,700,"0",[[0,603,109,"Gather collectables and achieve the target score within the time limit.\nCollectability will be scored.",1,500,0,0,41307,2,54,[]]]],"item":"Copper Vitrilith","wikiRevision":1025126,"tiers":[[350,699,10,10],[700,899,30,30],[900,1000,70,100]]},"936":{"identity":["phaenna","BTN","Fine-grade Processing Materials",3,5319,600,null,120,140,"0",[[0,640,109,"Gather collectables and achieve the target score within the time limit.\nCollectability will be scored.",1,100,0,0,0,0,64,[]]]],"item":"Myrrhine Leaf","wikiRevision":1056545,"tiers":[[150,299,1,1],[300,899,10,10],[900,1000,30,40]]},"941":{"identity":["phaenna","BTN","Rare Flora Selection",4,5303,600,null,600,700,"0",[[0,645,109,"Gather collectables and achieve the target score within the time limit.\nCollectability will be scored.",1,500,0,0,41307,2,65,[]]]],"item":"Display Acanecia","wikiRevision":1025170,"tiers":[[350,699,10,10],[700,899,30,30],[900,1000,70,100]]}};
@@ -7041,6 +7083,7 @@ function mount(document,g,craft,fisher){
     }
     function observedCalculator(parent,m,model){
       const box=text(parent,'div','');text(box,'h4','Mission-specific score planning (community observations)');
+      if(model.targetName)text(box,'p','Community-reported gathering target: '+model.targetName+'. Prior mission #'+model.predecessor+'; confirm availability in game.');
       if(model.target)text(box,'p','Community-reported gathering target: '+model.target.name+' (item '+model.target.item+').'+(model.predecessor===null?' No predecessor is recorded; confirm mission availability in game.':' Prior mission #'+model.predecessor+'; confirm its completion and current mission availability in game.')+' No special duty action is modeled.');
       const observations=[];
       if(model.boon)observations.push(model.boon+' points per boon');
@@ -7066,6 +7109,33 @@ function mount(document,g,craft,fisher){
         for(const e of [score,active,more])e.addEventListener('input',update);
       }
       text(box,'small','Community evidence: Final Fantasy XIV Online Wiki, '+m.name+' ('+(m.job==='MIN'?'Miner':'Botanist')+'), revision '+model.wikiRevision+'. Official action effects: level-100 job guides; scoring display: patch 7.3 notes.');
+    }
+
+    function chainObservationCalculator(parent,m){
+      const box=text(parent,'details','');text(box,'summary','Observe actual chain / boon scoring');
+      const source=chainI63Model(m),boonsOnly=objectiveKind(m.objectives[0],m.job)==='boons';
+      if(source)text(box,'p','Community mission revision '+source.revision+'. '+(source.conflict?'Reported score table withheld: page timer and patch history disagree. ':source.boon?'Reported boon conversion available separately. ':'Numerical score table not established. ')+(source.duty?'Pinned duty action #'+source.duty+'; source count '+source.charges+'. Confirm live availability and effects.':''));
+      text(box,'p','Record one actual gather, not an entire node. For mixed scoring, success with a boon is a combined event. Confirm matching conditions. Entries reset on mission or character change.');
+      const num=(where,label,max)=>{const l=text(where,'label',label),e=document.createElement('input');e.type='number';e.min=0;e.max=max;e.step=1;l.append(e);return e;};
+      const tick=(where,label)=>{const l=text(where,'label',label),e=document.createElement('input');e.type='checkbox';l.append(e);return e;};
+      const ml=text(box,'label','Observation target medal'),medal=document.createElement('select');ml.append(medal);
+      for(const name of ['bronze','silver','gold']){const o=text(medal,'option',name);o.value=name;}medal.value='gold';
+      const score=num(box,'Observation current displayed score',Number.MAX_SAFE_INTEGER),seconds=num(box,'Observation seconds remaining',m.timeLimitSec),active=boonsOnly?null:num(box,'Observation current active chain',99);
+      const records=[];
+      for(const label of ['A','B']){
+        const pane=text(box,'details','');text(pane,'summary','Observed gather '+label);
+        const fields={before:num(pane,label+': score before',Number.MAX_SAFE_INTEGER),after:num(pane,label+': score after',Number.MAX_SAFE_INTEGER)};
+        if(!boonsOnly){fields.active=num(pane,label+': chain before',99);fields.next=num(pane,label+': chain after',99);}
+        Object.assign(fields,{success:tick(pane,label+': gathering succeeded'),boon:tick(pane,label+': boon occurred'),isolated:tick(pane,label+': confirmed only this gather affected score and conditions match'),modified:tick(pane,label+': duty effect or other modifier applied')});
+        records.push({label,fields,include:tick(pane,'Use observation '+label)});
+      }
+      const out=text(box,'p','Enter live totals and at least one observation.');out.setAttribute('role','status');
+      const update=()=>{try{
+        const selected=records.filter(r=>r.include.checked);
+        const v=chainObservationComparison(m,selected.map(r=>({active:0,next:0,...Object.fromEntries(Object.entries(r.fields).map(([k,e])=>[k,e.type==='checkbox'?e.checked:e.value]))})),{score:score.value,seconds:seconds.value,active:active?.value??0,medal:medal.value});
+        out.textContent='Gap to '+medal.value+': '+v.gap+'. '+v.events.map((e,i)=>'Observation '+selected[i].label+': '+e.delta+' points ('+e.event+'); '+(e.event==='combined'?'individual contributions unidentified. ':'')+(e.break?'Read current score; do not subtract prior points. ':'')+(e.key===null?'No comparable isolated success. ':v.next[i]?'If next gather repeats this exact event and conditions, remaining gap '+v.next[i].remaining+'. ':'No next-event scenario. ')).join(' ')+(v.conflict?'Conflicting score observations; projections withheld. ':'')+(v.duplicate?'Duplicate entries; projections withheld. ':'')+'No probability, complete score table or Gold guarantee.';
+      }catch(e){out.textContent=e.message;}};
+      for(const e of [score,seconds,active,medal,...records.flatMap(r=>[r.include,...Object.values(r.fields)])].filter(Boolean))e.addEventListener('input',update);
     }
     function chainBoonCalculator(parent,m){
       const box=text(parent,'details','');text(box,'summary','Compare live chain / boon actions');
@@ -7531,7 +7601,7 @@ function mount(document,g,craft,fisher){
       }else text(details,'p','Source score ladder: no Silver or Gold thresholds in the source data; objective Bronze values '+ladder.bronze.map(b=>'#'+(b.slot+1)+': '+b.score).join(', ')+'.');
       const observed=observedScoreModel(m);
       if(observed)observedCalculator(details,m,observed);
-      if(['MIN','BTN'].includes(m.job)&&m.gold>0&&m.objectives.length===1&&['chains','boons','chains and boons','chains or boons'].includes(objectiveKind(m.objectives[0],m.job)))chainBoonCalculator(details,m);
+      if(['MIN','BTN'].includes(m.job)&&m.gold>0&&m.objectives.length===1&&['chains','boons','chains and boons','chains or boons'].includes(objectiveKind(m.objectives[0],m.job))){chainBoonCalculator(details,m);chainObservationCalculator(details,m);}
       const collect=observedCollectModel(m),reduction=observedReductionModel(m);
       if(collect)otherScoreCalculator(details,m,collect,false);
       if(['MIN','BTN'].includes(m.job)&&m.gold>0&&m.objectives.length===1&&objectiveKind(m.objectives[0],m.job)==='collectability')collectAppraisalCalculator(details,m);
@@ -7668,6 +7738,6 @@ function mount(document,g,craft,fisher){
     select.addEventListener('change',show);document.addEventListener('cosmic-profile-change',()=>{displayedMission=null;show();});document.addEventListener('cosmic-gather-stats',refreshSavedStats);refresh();
   }catch(e){status.textContent='Gathering inventory unavailable: '+e.message;select.disabled=true;details.replaceChildren();}
 }
-const api={reductionDecisionModel,reductionObservation,reductionScenario,mixedLandModel,mixedObservedBatch,mixedLandDecision,validate,validateFisher,requiredSpots,scoreLadder,pace,itemPace,relations,filter,mount,objectiveKind,guidance,yieldPlans,observedScoreModel,observedScorePlan,marginalChainPlan,chainBoonDecision,collectAppraisalDecision,observedCollectModel,observedCollectPlan,observedReductionModel,observedReductionPlan,reductionBatchPlan,missionProgressModel,missionProgressPlan,fishScoreModel,fishQuantityPlan,fishRangePlan,fishVarietyPlan,fishLargestPlan,fishActionModel,fishActionComparison,identicalCastStatus,fishIntuitionModel,fishIntuitionPlan,fishMasterModel,fishMasterPlan,fishMasterStages,landMasterStages,landMasterObservedPlan,fishMasterBaitModel,missionBudget,fishTargetComparison,fishPriority,fishHookDecision,landQuantityDecision,fishSpeedModel,fishMissionDecision,fishObservedCatchPlan,fishLimitedVarietyPlan,fishSequenceModel,fishSequenceProgress,fusingwayModel,fusingwayProgress,landRouteModel,landRoutePlan,landDeliveryModel,landDeliveryProgress};
+const api={reductionDecisionModel,reductionObservation,reductionScenario,mixedLandModel,mixedObservedBatch,mixedLandDecision,validate,validateFisher,requiredSpots,scoreLadder,pace,itemPace,relations,filter,mount,objectiveKind,guidance,yieldPlans,observedScoreModel,observedScorePlan,marginalChainPlan,chainBoonDecision,chainI63Model,chainEventObservation,chainObservationComparison,collectAppraisalDecision,observedCollectModel,observedCollectPlan,observedReductionModel,observedReductionPlan,reductionBatchPlan,missionProgressModel,missionProgressPlan,fishScoreModel,fishQuantityPlan,fishRangePlan,fishVarietyPlan,fishLargestPlan,fishActionModel,fishActionComparison,identicalCastStatus,fishIntuitionModel,fishIntuitionPlan,fishMasterModel,fishMasterPlan,fishMasterStages,landMasterStages,landMasterObservedPlan,fishMasterBaitModel,missionBudget,fishTargetComparison,fishPriority,fishHookDecision,landQuantityDecision,fishSpeedModel,fishMissionDecision,fishObservedCatchPlan,fishLimitedVarietyPlan,fishSequenceModel,fishSequenceProgress,fusingwayModel,fusingwayProgress,landRouteModel,landRoutePlan,landDeliveryModel,landDeliveryProgress};
 if(typeof module!=='undefined')module.exports=api;else root.CosmicGathering=api;
 })(globalThis);

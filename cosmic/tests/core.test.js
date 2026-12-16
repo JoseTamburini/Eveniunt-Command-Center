@@ -175,7 +175,7 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
     const by=validate(gd).byId,m=by.get(887),n=by.get(929);
     eq(G.observedScoreModel(m),{bronze:2050,silver:2350,gold:2850,boon:200,chain:[0,50,100,150,300,500,700,900,1100],wikiRevision:1056518});
     eq(G.observedScoreModel(n).wikiRevision,1056539);
-    eq(gd.missions.filter(x=>G.observedScoreModel(x)).map(x=>x.id).sort((a,b)=>a-b),[370,371,372,377,378,379,386,394,396,415,416,417,422,423,424,430,431,439,441,887,888,892,893,900,904,905,912,929,930,934,935,942,946,947,954]);
+    eq(gd.missions.filter(x=>G.observedScoreModel(x)).map(x=>x.id).sort((a,b)=>a-b),[370,371,372,377,378,379,386,394,396,415,416,417,422,423,424,430,431,439,441,887,888,892,893,900,904,905,912,915,929,930,934,935,942,946,947,954,957]);
     for(const x of [by.get(361),by.get(453),{...m,id:929},{...m,gold:2800},{...m,objectives:[{...m.objectives[0],raw:{...m.objectives[0].raw,BronzeScore:2049}}]}]){
       eq(G.observedScoreModel(x),null);rejects(()=>G.observedScorePlan(x,0,0));
     }
@@ -1213,6 +1213,32 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
     eq(C.dualPlan({...model,outputQuantity:2},input).outputItems,6);
     eq(C.dualPlan(dual[1],{...input,stock:{48641:27,48233:3}}).scoreForQuality,null);
     for(const bad of [{stock:{48648:27}},{stock:{48648:27,48233:3,1:1}},{stock:{48648:-1,48233:3}},{stock:{48648:27,48233:''}},{score:1.5},{desired:0},{seconds:1201},{medal:'unknown'}])rejects(()=>C.dualPlan(model,{...input,...bad}));
+  });
+
+  check('I63 exact and conditional chain / boon observation',()=>{
+    const G={exports:{}};new Function('module',gatherCode)(G);const A=G.exports;
+    const gm=JSON.parse(gatherSource).missions,by=id=>gm.find(m=>m.id===id);
+    const ids=[385,401,446,915,957,1267,1271,1275,1276,1295,1299,1303,1304,1597,1601,1605,1606,1615,1625,1629,1633,1634,1643];
+    eq(gm.filter(m=>A.chainI63Model(m)).map(m=>m.id).sort((a,b)=>a-b),ids);
+    eq(ids.filter(id=>A.observedScoreModel(by(id))),[915,957]);
+    eq(A.chainI63Model({...by(915),timeLimitSec:599}),null);
+    eq(A.chainI63Model(by(401)).conflict,true);eq(A.chainI63Model(by(1615)).duty,42060);
+    eq(A.observedScorePlan(by(915),4200).boonsOnly,2);
+    const m=by(1276),v={before:100,after:350,active:3,next:4,success:true,boon:true,isolated:true,modified:false},live={score:2500,seconds:30,active:3,medal:'gold'};
+    let x=A.chainObservationComparison(m,[v],live);eq([x.gap,x.events[0].event,x.events[0].delta,x.next[0].remaining],[350,'combined',250,100]);
+    eq(A.chainObservationComparison(m,[v],{...live,active:4}).next,[null]);
+    eq(A.chainObservationComparison(m,[v],{...live,seconds:0}).next,[null]);
+    eq(A.chainObservationComparison(m,[v],{...live,medal:'silver'}).gap,0);
+    eq(A.chainObservationComparison(m,[v,{...v,after:351}],live).conflict,true);
+    eq(A.chainObservationComparison(m,[v,{...v,before:'100'}],live).duplicate,true);
+    eq(A.chainObservationComparison(m,[v,{...v,after:351}],live).next,[null,null]);
+    eq(A.chainEventObservation(m,{...v,modified:true}).key,null);
+    eq(A.chainEventObservation(m,{...v,isolated:false}).key,null);
+    eq(A.chainEventObservation(m,{...v,after:100,success:false,boon:false,next:0}).delta,0);
+    rejects(()=>A.chainEventObservation(m,{...v,after:99}));rejects(()=>A.chainEventObservation(m,{...v,next:5}));rejects(()=>A.chainEventObservation(m,{...v,success:false}));rejects(()=>A.chainEventObservation(m,{...v,before:''}));
+    eq(A.chainEventObservation(by(915),{...v,active:0,next:0,after:300}).conflict,false);
+    eq(A.chainEventObservation(by(915),{...v,active:0,next:0}).conflict,true);
+    rejects(()=>A.chainEventObservation(by(1620),v));rejects(()=>A.chainObservationComparison(m,[v],{...live,medal:'invalid'}));
   });
   return {passed,buildCharacters:built.length};
 }
