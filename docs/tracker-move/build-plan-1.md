@@ -94,3 +94,13 @@ latest commit. Then a draft pull request, the independent-review decision, and t
   uses `HOSTED`. Question 13 is therefore not needed.
 - (c) The built files that embed `model.js` and `merge.js`: `tracker/site/index.html`, `tracker/dist/eveniunt-tracker.html`,
   `tracker/command-center/site/core/model.js` and `merge.js`. All four must be rebuilt in the fix (B1g).
+
+## 8. Finding while writing B1d (2026-12-16)
+
+- The base build loses the focus of a level field that is being typed in when another window's save arrives (probe: field
+  focused with "9" typed, a tick made in a second window, one second later the focus is gone, at 1440 and at 360). The
+  spec's TR-D3 asks that the field keeps focus and text. Today's code cannot pass that, so it is not part of B1d (which
+  must pass on the base) and not part of this pull request, whose only visible change is the game order.
+- It stays a requirement of the look build (pull request 2): the test is written there, seen failing first, and the
+  refresh code that causes it is changed there.
+- Live ticks (the dailies page) are kept in the device's storage (`eveniunt-tracker-dailies`), not in the save; B1d tests exactly that.
