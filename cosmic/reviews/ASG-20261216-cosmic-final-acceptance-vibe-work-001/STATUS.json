@@ -1,0 +1,31 @@
+{
+  "assignment_id": "ASG-20261216-cosmic-final-acceptance-vibe-work-001",
+  "candidate": "e2eee2adea524c6e811b9a8ff924e72a0bab9b2a",
+  "reviewer": "ChatGPT (GPT-6.2), developer-side routing refusal; not Vibe Work GLM 5.3",
+  "work_class": "READ_ONLY implementation",
+  "completion": "REFUSED",
+  "verdict": "PARTIAL",
+  "test_summary": {
+    "independent_tests_executed": 0,
+    "developer_ci_metadata": {
+      "dedicated": {
+        "run": 49727030506,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      "general": {
+        "run": 49727039256,
+        "status": "in_progress",
+        "conclusion": null
+      }
+    },
+    "substantive_review_executed": false
+  },
+  "limitations": [
+    "Required independent reviewer identity unavailable in this session",
+    "No implementation acceptance, archive validation, or independent tests",
+    "No substantive independent review pass consumed"
+  ],
+  "report_path": "cosmic/reviews/ASG-20261216-cosmic-final-acceptance-vibe-work-001/REPORT.md",
+  "push_confirmation": "pending"
+}
