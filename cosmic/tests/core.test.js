@@ -1497,6 +1497,21 @@ function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gather
       eq(C.dualReportedRoute({...m,gold:2699},c),null);
     }
   });
+  check('I76 localized Fisher evidence remains conditional and identity gated',()=>{
+    const a={exports:{}};new Function('module',gatherCode)(a);const G=a.exports,d=JSON.parse(gatherSource),f=JSON.parse(fisherSource),by=id=>d.missions.find(x=>x.id===id);
+    eq(d.missions.filter(m=>G.fisherLocalizedModel(m,f)).map(m=>m.id),[464,993,1003]);
+    for(const [id,spot] of [[464,10056],[993,10137],[1003,10149]]){
+      const m=by(id);eq(G.fisherLocalizedModel(m,f).spot,spot);
+      for(const bad of [{...m,name:m.name+'!'}, {...m,job:'MIN'}, {...m,gold:m.gold-1},{...m,raw:{...m.raw,WKSMissionSupplyItem:'0'}}])eq(G.fisherLocalizedModel(bad,f),null);
+      eq(G.fisherLocalizedModel(m,{...f,source:{...f.source,commit:'wrong'}}),null);
+      eq(G.fisherLocalizedModel(m,{...f,spots:f.spots.filter(s=>s.id!==spot)}),null);
+    }
+    for(const [n,t,gap] of [[2,1610,1],[3,1610,0],[3,1609,0],[3,1550,0],[3,1549,0],[3,0,0]])eq(G.fisherLocalizedProgress(by(464),f,n,t),{gap,seconds:t,mainGoldMargin:t-1610,historyGoldMargin:t-1550,silverMargin:t-1560});
+    for(const [n,t] of [[0,1800],[799,20],[800,10],[3199,1],[3200,0],[3201,0]])eq(G.fisherLocalizedProgress(by(993),f,n,t),{goldGap:Math.max(0,3200-n),silverGap:Math.max(0,800-n),seconds:t});
+    for(const [n,t] of [['',1],[1,''],[-1,2],[2,1801],[1.5,2]])rejects(()=>G.fisherLocalizedProgress(by(993),f,n,t));
+    rejects(()=>G.fisherLocalizedProgress(by(1003),f,21,90));
+    eq(G.fishMissionDecision(by(993),f),null);eq(G.fishSequenceModel(by(1003),f),null);
+  });
   return {passed,buildCharacters:built.length};
 }
 if(typeof module!=='undefined')module.exports=run;

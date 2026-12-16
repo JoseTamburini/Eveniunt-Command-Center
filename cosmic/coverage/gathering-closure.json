@@ -9,7 +9,7 @@
       "landCounted": 82,
       "fish": 52,
       "fishCounted": 51,
-      "broader": 159
+      "broader": 160
     },
     "phaenna": {
       "land": 90,
@@ -18,7 +18,7 @@
       "landCounted": 86,
       "fish": 45,
       "fishCounted": 43,
-      "broader": 134
+      "broader": 135
     },
     "oizys": {
       "land": 60,
@@ -2428,11 +2428,13 @@
       "seconds": 1800,
       "models": [],
       "quantityCalculator": false,
-      "conditionalAids": [],
+      "conditionalAids": [
+        "fisherLocalizedModel"
+      ],
       "counted": false,
       "issues": [
-        "mission-specific actionable model missing",
-        "Gold time threshold conflict: wiki main table 26:50 remaining versus history 25:50; confirm live target; three Prismatic Fish and Cosmolarva corroborated"
+        "Gold time threshold conflict: wiki main table 26:50 remaining versus history 25:50; confirm live target; three Prismatic Fish and Cosmolarva corroborated",
+        "historical Double Hook/Surface Slap route and competing deadline margins; live timer and target yield unresolved"
       ],
       "empiricalGold": "not established by this audit"
     },
@@ -6374,12 +6376,14 @@
       "seconds": 1800,
       "models": [],
       "quantityCalculator": false,
-      "conditionalAids": [],
+      "conditionalAids": [
+        "fisherLocalizedModel"
+      ],
       "counted": false,
       "issues": [
         "item-specific rating-to-score conversion; record isolated catches or collections with exact rating and score delta",
-        "mission-specific actionable model missing",
-        "bait conflict: sheet Ch. Worm versus pinned supply chain and wiki Freshwater Arthrolure; confirm actual bait and collectability points"
+        "bait conflict: sheet Ch. Worm versus pinned supply chain and wiki Freshwater Arthrolure; confirm actual bait and collectability points",
+        "localized reports provide historical species score examples and strong-bite strategy; exact rating conversion, live bait and Gold feasibility unresolved"
       ],
       "empiricalGold": "not established by this audit"
     },
@@ -6609,11 +6613,13 @@
       "models": [],
       "quantityCalculator": false,
       "conditionalAids": [
-        "fusingwayModel"
+        "fusingwayModel",
+        "fisherLocalizedModel"
       ],
       "counted": false,
       "issues": [
-        "fish pool conflict: source spot lists Garnet Seahorse versus wiki Specious Shark; wiki revision 1053848 reports Silver 45s and Gold 90s remaining; conditional deadline arithmetic only, confirm actual eligible catch pool and live medal timer"
+        "fish pool conflict: source spot lists Garnet Seahorse versus wiki Specious Shark; wiki revision 1053848 reports Silver 45s and Gold 90s remaining; conditional deadline arithmetic only, confirm actual eligible catch pool and live medal timer",
+        "localized report supports candidate Garnet Seahorse/Vent Impesctor multihook route; live pool, yield and bite windows unresolved"
       ],
       "empiricalGold": "not established by this audit"
     },

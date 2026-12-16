@@ -6507,6 +6507,224 @@ function fusingwayProgress(m,fisher,catches,seconds){
   const gap=Math.max(0,model.quantity-observedWhole(catches)),remaining=observedWhole(seconds,model.time);
   return {gap,seconds:remaining,goldMargin:remaining-model.reportedDeadline.goldRemaining,silverMargin:remaining-model.reportedDeadline.silverRemaining};
 }
+// Historical localized observations; not counted as exact scoring or current-patch validation.
+const localizedFisherRows={
+  "464": {
+    "identity": [
+      "sinus-ardorum",
+      "FSH",
+      "Hollow Harbor Water Inspection",
+      3,
+      5210,
+      1800,
+      null,
+      15600,
+      16100,
+      "18",
+      [
+        [
+          0,
+          21,
+          114,
+          "Catch specified fish as quickly as possible.\nMore time remaining will earn a higher score.",
+          8,
+          0,
+          0,
+          0,
+          0,
+          0,
+          27,
+          [
+            [
+              0,
+              95,
+              45743,
+              3
+            ]
+          ]
+        ]
+      ]
+    ],
+    "spot": 10056,
+    "pool": [
+      [
+        45739,
+        "Moonrock Candy"
+      ],
+      [
+        45740,
+        "Moongill"
+      ],
+      [
+        45741,
+        "Crowntail Betta"
+      ],
+      [
+        45742,
+        "Speckled Pike"
+      ],
+      [
+        45743,
+        "Prismatic Fish"
+      ]
+    ],
+    "title": "Hollow Harbor: conflicting deadlines and historical route",
+    "steps": [
+      "Confirm Cosmolarva and three Prismatic Fish. A May 2025 Chinese report describes Double Hook and Surface Slap before the 7.3 timer change. Check live target identity, GP and eligibility; no verified fixed yield.",
+      "Wiki main table reports Silver 26:00 and Gold 26:50 remaining; patch history reports Gold 25:50, even shorter than the reported Silver cutoff. Raw thresholds agree with the main table if expressed in tenths of seconds. Neither deadline is independently validated."
+    ],
+    "sources": [
+      "https://ffxiv.consolegameswiki.com/mediawiki/index.php?title=Hollow_Harbor_Water_Inspection&oldid=1056303",
+      "https://www.mtgames.jp/ff14/cosmic/e/WKS-0464.html",
+      "https://ff14.17173.com/content/05032025/093355170.shtml"
+    ]
+  },
+  "993": {
+    "identity": [
+      "phaenna",
+      "FSH",
+      "EX: Capsule Pools Distribution Survey",
+      5,
+      5294,
+      1800,
+      null,
+      800,
+      3200,
+      "498",
+      [
+        [
+          0,
+          697,
+          122,
+          "Catch collectables and achieve the target score within the time limit.\nCollectability will be scored.",
+          1,
+          400,
+          0,
+          0,
+          41278,
+          0,
+          80,
+          []
+        ]
+      ]
+    ],
+    "spot": 10137,
+    "pool": [
+      [
+        47609,
+        "Glass Guppish"
+      ],
+      [
+        47610,
+        "Nyctichthys"
+      ],
+      [
+        47611,
+        "Five-star Bijou"
+      ],
+      [
+        47612,
+        "Capsule Castoff"
+      ],
+      [
+        47613,
+        "Capsule Amber"
+      ]
+    ],
+    "title": "Capsule Pools: historical collectable score examples",
+    "steps": [
+      "Enable Collect. Pinned supply and wiki support Freshwater Arthrolure; earlier spreadsheet lists Ch. Worm. Verify supplied bait before casting.",
+      "Japanese reports describe strong (!!) bites around 20 s for Capsule Castoff and 24–25 s for Capsule Amber; approximate historical observations, not verified Chum windows or exclusive cutoffs.",
+      "Reported large Castoff scores 800–1150 and large Amber scores 1000–1312; Beautiful Hookset examples 1600 and 2000–2624 respectively, and one 2750 Amber with Big Game Fishing. These are examples, not guaranteed bounds or an exact rating conversion.",
+      "Build Angler's Art with large catches; after confirming a target, consider Identical Cast, Prize Catch and Big Game Fishing if eligible and affordable. Alternatively Patience II and Ambitious Lure with the correct hookset under Patience. Confirm live duty action, GP, stacks and score; a low-scoring pair may require another catch."
+    ],
+    "sources": [
+      "https://jp.finalfantasyxiv.com/lodestone/character/48955123/blog/5601104/",
+      "https://www.yoidore-rakugaki.blog/2025/09/ff14_6.html",
+      "https://jp.finalfantasyxiv.com/lodestone/character/28679781/blog/5589153",
+      "https://ffxiv.consolegameswiki.com/mediawiki/index.php?title=EX:_Capsule_Pools_Distribution_Survey&oldid=1025224"
+    ]
+  },
+  "1003": {
+    "identity": [
+      "phaenna",
+      "FSH",
+      "EX+: Fusingway Flow Distribution Survey",
+      6,
+      5296,
+      360,
+      1002,
+      450,
+      900,
+      "508",
+      [
+        [
+          0,
+          707,
+          115,
+          "Catch fish as quickly as possible.\nMore time remaining will earn a higher score.",
+          8,
+          0,
+          0,
+          21,
+          0,
+          0,
+          82,
+          []
+        ]
+      ]
+    ],
+    "spot": 10149,
+    "pool": [
+      [
+        47650,
+        "Shearclaw"
+      ],
+      [
+        47651,
+        "Bellows Crab"
+      ],
+      [
+        47652,
+        "Crimplouse"
+      ],
+      [
+        47653,
+        "Pipetongue"
+      ],
+      [
+        47654,
+        "Garnet Seahorse"
+      ],
+      [
+        47655,
+        "Vent Impesctor"
+      ]
+    ],
+    "title": "Fusingway: historical candidate multihook route",
+    "steps": [
+      "Japanese mission report describes all catches contributing to the quota: weak bite around/below 25 s (candidate Garnet Seahorse) yielding 3/5 and heavy (!!!) bite around/above 25 s (candidate Vent Impesctor) yielding 4/7 on Double/Triple Hook. Localized names are interpreted against candidate spot; current pool assignment and bite windows remain disputed.",
+      "If verified live, one Triple Hook of each yields 12 fish, leaving 9 of a fresh 21-fish quota. Two Triple Hooks cost 1400 GP gross; check GP recovery and eligibility. Do not assume both are available, that the bite identifies the species, or discard other eligible catches. Retain separate conditional timer aid."
+    ],
+    "sources": [
+      "https://jp.finalfantasyxiv.com/lodestone/character/48955123/blog/5601104/",
+      "https://ffxiv.consolegameswiki.com/mediawiki/index.php?title=EX%2B:_Fusingway_Flow_Distribution_Survey&oldid=1053848"
+    ]
+  }
+};
+function fisherLocalizedModel(m,fisher){
+ const r=localizedFisherRows[m?.id];if(!r||!Array.isArray(m.objectives))return null;
+ try{if(JSON.stringify(fishSequenceSignature(m))!==JSON.stringify(r.identity))return null;}catch{return null;}
+ if(fisher?.source?.commit!==sourceCommit||fisher.source.sheets?.FishingSpot!==fisherSheet||fisher.source.sheets?.Item!==itemSheet||!Array.isArray(fisher.spots))return null;
+ const spots=fisher.spots.filter(s=>s.id===r.spot);
+ if(spots.length!==1||spots[0].placeNameId!==m.placeNameId||JSON.stringify(spots[0].fish)!==JSON.stringify(r.pool.map(p=>p[0]))||r.pool.some(([id,n])=>fisher.names?.[id]!==n))return null;
+ return {id:m.id,title:r.title,spot:r.spot,steps:[...r.steps],sources:[...r.sources],time:m.timeLimitSec,gold:m.gold,silver:m.silver};
+}
+function fisherLocalizedProgress(m,fisher,value,seconds){
+ const v=fisherLocalizedModel(m,fisher);if(!v||v.id===1003)throw Error('Unsupported localized progress');
+ const n=observedWhole(value),remaining=observedWhole(seconds,v.time);
+ return v.id===464?{gap:Math.max(0,3-n),seconds:remaining,mainGoldMargin:remaining-1610,historyGoldMargin:remaining-1550,silverMargin:remaining-1560}:{goldGap:Math.max(0,v.gold-n),silverGap:Math.max(0,v.silver-n),seconds:remaining};
+}
 function fishSequenceProgress(m,fisher,observed,seconds,delivered=false){
   const v=fishSequenceModel(m,fisher);if(!v||typeof delivered!=='boolean'||(v.kind!=='delivery'&&delivered))throw Error('Invalid mission progress');
   const remaining=observedWhole(seconds,v.time);
@@ -7760,6 +7978,22 @@ function mount(document,g,craft,fisher){
         n.addEventListener('input',calc);sec.addEventListener('input',calc);calc();
         text(box,'small','Pinned mission #1003, objective #707, supply chain 508 / 1106 / 47699; prior source reconciliation retained. Partial count and reported deadline aid, not an exact fishing-pool model. Community source: https://ffxiv.consolegameswiki.com/mediawiki/index.php?title=EX%2B:_Fusingway_Flow_Distribution_Survey&oldid=1053848');
       }
+      const localized=F?fisherLocalizedModel(m,fisher):null;
+      if(localized){
+        const box=text(details,'div','');box.id='fisher-localized-report';
+        text(box,'h4',localized.title);
+        for(const step of localized.steps)text(box,'p',step);
+        if(m.id!==1003){
+          const field=(label,max)=>{const l=text(box,'label',label),e=document.createElement('input');e.type='number';e.min=0;e.max=max;e.step=1;l.append(e);return e;};
+          const n=field(m.id===464?'Reported route: confirmed Prismatic Fish':'Reported route: displayed score',Number.MAX_SAFE_INTEGER),sec=field('Reported route: seconds remaining',localized.time);
+          const out=text(box,'p','');out.setAttribute('role','status');
+          const calc=()=>{try{const v=fisherLocalizedProgress(m,fisher,n.value,sec.value);
+            out.textContent=m.id===464?'Catch gap: '+v.gap+'. Competing reported Gold margins: '+v.mainGoldMargin+' s (main table), '+v.historyGoldMargin+' s (history); Silver margin: '+v.silverMargin+' s. '+(v.gap?'Quota not met. ':'')+(v.seconds===0?'No time remaining. ':'')+'Verify live medal; no prediction.':'Displayed Gold gap: '+v.goldGap+'; Silver gap: '+v.silverGap+'; seconds remaining: '+v.seconds+'. '+(v.seconds===0?'No time remaining. ':'')+'Historical score examples are not predictions.';
+          }catch{out.textContent='Enter observed whole values and valid seconds.';}};
+          n.addEventListener('input',calc);sec.addEventListener('input',calc);calc();
+        }
+        text(box,'small','Historical community reports: '+localized.sources.join(' · '));
+      }
       const sequence=F?fishSequenceModel(m,fisher):null;
       if(sequence){
         const box=text(details,'div','');box.id='fisher-sequence-strategy';
@@ -7947,6 +8181,6 @@ function mount(document,g,craft,fisher){
     select.addEventListener('change',show);document.addEventListener('cosmic-profile-change',()=>{displayedMission=null;show();});document.addEventListener('cosmic-gather-stats',refreshSavedStats);refresh();
   }catch(e){status.textContent='Gathering inventory unavailable: '+e.message;select.disabled=true;details.replaceChildren();}
 }
-const api={collectI64Model,collectI64Compare,collectI64ActionMatches,reductionDecisionModel,reductionObservation,reductionScenario,mixedLandModel,mixedObservedBatch,mixedLandDecision,validate,validateFisher,requiredSpots,scoreLadder,pace,itemPace,relations,filter,mount,objectiveKind,guidance,yieldPlans,observedScoreModel,observedScorePlan,marginalChainPlan,chainBoonDecision,chainI63Model,chainEventObservation,chainObservationComparison,chainSequenceSupported,chainSequencePlan,collectAppraisalDecision,observedCollectModel,observedCollectPlan,observedReductionModel,observedReductionPlan,reductionBatchPlan,missionProgressModel,missionProgressPlan,fishScoreModel,fishQuantityPlan,fishRangePlan,fishVarietyPlan,fishLargestPlan,fishActionModel,fishActionComparison,identicalCastStatus,fishIntuitionModel,fishIntuitionPlan,fishMasterModel,fishMasterPlan,fishMasterStages,landMasterStages,landMasterObservedPlan,fishMasterBaitModel,missionBudget,fishTargetComparison,fishPriority,fishHookDecision,landQuantityDecision,fishSpeedModel,fishMissionDecision,fishObservedCatchPlan,fishLimitedVarietyPlan,fishSequenceModel,fishSequenceProgress,fusingwayModel,fusingwayProgress,landRouteModel,landRoutePlan,landDeliveryModel,landDeliveryProgress};
+const api={collectI64Model,collectI64Compare,collectI64ActionMatches,reductionDecisionModel,reductionObservation,reductionScenario,mixedLandModel,mixedObservedBatch,mixedLandDecision,validate,validateFisher,requiredSpots,scoreLadder,pace,itemPace,relations,filter,mount,objectiveKind,guidance,yieldPlans,observedScoreModel,observedScorePlan,marginalChainPlan,chainBoonDecision,chainI63Model,chainEventObservation,chainObservationComparison,chainSequenceSupported,chainSequencePlan,collectAppraisalDecision,observedCollectModel,observedCollectPlan,observedReductionModel,observedReductionPlan,reductionBatchPlan,missionProgressModel,missionProgressPlan,fishScoreModel,fishQuantityPlan,fishRangePlan,fishVarietyPlan,fishLargestPlan,fishActionModel,fishActionComparison,identicalCastStatus,fishIntuitionModel,fishIntuitionPlan,fishMasterModel,fishMasterPlan,fishMasterStages,landMasterStages,landMasterObservedPlan,fishMasterBaitModel,missionBudget,fishTargetComparison,fishPriority,fishHookDecision,landQuantityDecision,fishSpeedModel,fishMissionDecision,fishObservedCatchPlan,fishLimitedVarietyPlan,fishSequenceModel,fishSequenceProgress,fusingwayModel,fusingwayProgress,fisherLocalizedModel,fisherLocalizedProgress,landRouteModel,landRoutePlan,landDeliveryModel,landDeliveryProgress};
 if(typeof module!=='undefined')module.exports=api;else root.CosmicGathering=api;
 })(globalThis);

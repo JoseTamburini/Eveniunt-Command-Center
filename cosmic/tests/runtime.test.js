@@ -1635,3 +1635,26 @@ test('I73 reported Resonance Damping scores distinguish 999 from 1000',{timeout:
     assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
   }finally{await ctx.close();}
 });
+
+test('I76 localized Fisher reports preserve unresolved conflicts',{timeout:120000},async()=>{
+ const {ctx,page,errors,external}=await open(360);
+ try{
+  await page.fill('#gather-query','mission #464');
+  let box=page.locator('#fisher-localized-report');
+  assert.ok((await box.textContent()).includes('26:50'));
+  await box.getByLabel('Reported route: confirmed Prismatic Fish',{exact:true}).fill('3');
+  await box.getByLabel('Reported route: seconds remaining',{exact:true}).fill('1609');
+  assert.ok((await box.getByRole('status').textContent()).includes('-1 s (main table), 59 s (history)'));
+  await page.fill('#gather-query','mission #993');
+  box=page.locator('#fisher-localized-report');
+  assert.ok((await box.textContent()).includes('Ch. Worm'));
+  await box.getByLabel('Reported route: displayed score',{exact:true}).fill('3199');
+  await box.getByLabel('Reported route: seconds remaining',{exact:true}).fill('1');
+  assert.ok((await box.getByRole('status').textContent()).includes('Displayed Gold gap: 1'));
+  await page.fill('#gather-query','mission #1003');
+  assert.ok((await page.locator('#fisher-localized-report').textContent()).includes('current pool assignment'));
+  assert.equal(await page.locator('#fisher-conditional-fusingway').count(),1);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=360));
+  assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+ }finally{await ctx.close();}
+});
