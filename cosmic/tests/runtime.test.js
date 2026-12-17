@@ -2238,3 +2238,12 @@ test('V2 confirmed Atelier import retains original bytes while write lock is del
   assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
  }finally{await ctx.close();}
 });
+
+
+test('V2 patch provenance is visible offline and does not claim gameplay verification', {timeout:120000},async()=>{
+ const {ctx,page,errors,external}=await open(360);
+ try{
+  const note=page.locator('#patch-source-status');await note.locator('..').locator('summary').click();
+  assert.equal(await note.isVisible(),true);assert.match(await note.textContent(),/Data source 7\.57h1; reviewed against 7\.58h1/);assert.match(await note.textContent(),/92 of 94 selected sheets unchanged/);assert.match(await note.textContent(),/not current gameplay validation/);assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+ }finally{await ctx.close();}
+});

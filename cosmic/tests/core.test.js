@@ -1,11 +1,11 @@
 'use strict';
 // Portable assertions; run from the checkout with node cosmic/tests/core.test.js.
-function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gatherCode,fisherSource,profiles){
+function run(C,B,CS,upstream,template,core,app,missionSource,gatherSource,gatherCode,fisherSource,profiles,patchNote){
   let passed=0;
   function check(name,fn){try{fn();passed++;}catch(e){throw new Error(name+': '+e.message);}}
   function eq(a,b){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error(JSON.stringify(a)+' != '+JSON.stringify(b));}
   function rejects(fn){let threw=false;try{fn();}catch{threw=true;}eq(threw,true);}
-  const built=B.build(upstream,template,core,app,missionSource,gatherSource,gatherCode,fisherSource,profiles);
+  const built=B.build(upstream,template,core,app,missionSource,gatherSource,gatherCode,fisherSource,profiles,patchNote);
   const appearance=B.extract(built,'cosmic-appearance');
   check('authoritative appearance extraction and syntax',()=>{new Function(appearance);const source=B.extract(upstream,'app');const a=source.indexOf('  var THEMES = ['),b=source.indexOf('  S.look = (function',a);eq(appearance.includes(source.slice(a,b)),true);const t=new Function(source.slice(a,b)+';return THEMES;')();eq(t.length,21);eq(new Set(t.map(x=>x[0])).size,21);});
   const data=JSON.parse(B.extract(built,'cosmic-data'));
@@ -1734,8 +1734,9 @@ if(typeof require!=='undefined'&&require.main===module){
   if(require('node:crypto').createHash('sha1').update('blob '+gb.length+'\0').update(gb).digest('hex')!==B.GATHER_BLOB)throw Error('Unpinned gathering source');
   const fisherSource=read('data/fisher.json'),fb=Buffer.from(fisherSource);
   if(require('node:crypto').createHash('sha1').update('blob '+fb.length+'\0').update(fb).digest('hex')!==B.FISHER_BLOB)throw Error('Unpinned fisher source');
-  const result=run(C,B,engine.exports,upstream,read('src/companion.html'),read('src/core.js'),read('src/app.js'),missionSource,gatherSource,read('src/gathering.js'),fisherSource,read('src/profiles.js'));
+  const patch=require('./patch-reconciliation.test')(require('../tools/patch-reconciliation'),require('../data/patch-reconciliation.json'),JSON.parse(missionSource),JSON.parse(gatherSource),JSON.parse(fisherSource));
+  const result=run(C,B,engine.exports,upstream,read('src/companion.html'),read('src/core.js'),read('src/app.js'),missionSource,gatherSource,read('src/gathering.js'),fisherSource,read('src/profiles.js'),patch.note);
   const auditFixtureGroups=require('./evaluation-audit.test')(require('../tools/evaluation-audit'));
   if(auditFixtureGroups!==8)throw Error('Unexpected source-audit fixture count');
-  console.log({...result,passed:result.passed+1,auditFixtureGroups});
+  console.log({...result,passed:result.passed+2,auditFixtureGroups,patchSheets:patch.sheets});
 }
