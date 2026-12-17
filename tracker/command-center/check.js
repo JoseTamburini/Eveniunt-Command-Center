@@ -1069,7 +1069,9 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         return sort({ chars: d.chars, modules: d.modules });
       });
       const sorted = (v) => JSON.parse(JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.keys(x).sort().reduce((o, kk) => { o[kk] = x[kk]; return o; }, {}) : x)));
-      const same = (a, b) => JSON.stringify(sorted(a)) === JSON.stringify(sorted(b));
+      // a Tracker section that has no gameOrder (a save made before the setting existed) equals one that holds false
+      const noDefault = (r) => { const c = JSON.parse(JSON.stringify(r)); const s = c && c.modules && c.modules.tracker && c.modules.tracker.settings; if (s && s.gameOrder === false) delete s.gameOrder; return c; };
+      const same = (a, b) => JSON.stringify(sorted(noDefault(a))) === JSON.stringify(sorted(noDefault(b)));
       // the expected record: a stored one with these characters' names changed
       const named = (rec, names) => { const r = JSON.parse(JSON.stringify(rec)); for (const c of r.chars) if (names[c.id]) c.name = names[c.id]; return r; };
       const until = (page, fn, arg) => page.waitForFunction(async ({ src, arg }) => { try { const d = CC.checkDoc((await CC.read()).raw); return (new Function('d', 'arg', 'return (' + src + ')(d, arg)'))(d, arg); } catch (e) { return false; } }, { src: fn.toString(), arg }, { timeout: 15000 }).then(() => page.waitForTimeout(400));

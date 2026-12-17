@@ -2182,3 +2182,25 @@ test('V2 manual search, context, explicit Atelier import and Lodestone reference
   assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
  }finally{await ctx.close();}
 });
+
+test('V2 Atelier file reads cannot replace newer pasted or selected backup', {timeout:120000},async()=>{
+ const {ctx,page,errors,external}=await open(360);
+ try{
+  await page.click('#settings-open');await page.locator('#atelier-import-section summary').click();
+  const result=await page.evaluate(async()=>{
+   const input=document.getElementById('atelier-file'),textarea=document.getElementById('atelier-backup'),validate=document.getElementById('atelier-validate'),source=document.getElementById('atelier-source');
+   const make=(id,name)=>JSON.stringify({app:'eveniunt-command-center',kind:'backup',v:1,save:{chars:[{id,name}],modules:{atelier:{v:1,chars:{[id]:{stats:{j0:{level:100,craftsmanship:5000,control:4800,cp:570,manipulation:true,heartAndSoul:false,quickInnovation:false}},food:null,potion:null,cosmicTool:false}}}}}});
+   const start=()=>{let resolve;const f={size:100,text:()=>new Promise(r=>{resolve=r;})};Object.defineProperty(input,'files',{configurable:true,value:[f]});const done=input.onchange();delete input.files;return {resolve,done};};
+   const stale=make('c1','Old'),fresh=make('c2','New');
+   const first=start();textarea.value=fresh;textarea.dispatchEvent(new Event('input',{bubbles:true}));validate.click();first.resolve(stale);await first.done;
+   const paste=[textarea.value===fresh,[...source.options].map(o=>o.value)];
+   const second=start(),third=start();third.resolve(fresh);await third.done;second.resolve(stale);await second.done;
+   const file=[textarea.value===fresh,[...source.options].map(o=>o.value)];
+   const fourth=start();textarea.value=fresh;validate.click();fourth.resolve(stale);await fourth.done;
+   const explicit=[textarea.value===fresh,[...source.options].map(o=>o.value)];
+   return {paste,file,explicit};
+  });
+  assert.deepEqual(result,{paste:[true,['','c2']],file:[true,['','c2']],explicit:[true,['','c2']]});
+  assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+ }finally{await ctx.close();}
+});

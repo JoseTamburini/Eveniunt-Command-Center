@@ -393,7 +393,7 @@ test('red team: a crafted backup cannot reach Object.prototype or smuggle markup
   assert.strictEqual(st.chars[0].lodestone, null);
   assert.deepStrictEqual(st.vals.c1, { 'levels:2': 90 });
   assert.deepStrictEqual(st.avail, { 'mounts:3': 'x' });
-  assert.deepStrictEqual(st.settings, { countLimited: false, countGone: false, countUnknown: false, links: true, gold: true });
+  assert.deepStrictEqual(st.settings, { countLimited: false, countGone: false, countUnknown: false, links: true, gold: true, gameOrder: false });
 });
 
 test('red team: a backup file cannot plant cloud-sync bookkeeping (file id, merge base) or refresh lists', () => {

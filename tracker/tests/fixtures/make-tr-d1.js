@@ -1,0 +1,25 @@
+'use strict';
+// One-off generator: writes the TR-D1 fixture from today's code. Run: node tracker/tests/fixtures/make-tr-d1.js
+const path = require('path');
+const fs = require('fs');
+const CORE = path.join(__dirname, '..', '..', 'src', 'core');
+const DATA = path.join(__dirname, '..', '..', 'data', 'tracker-data.json');
+const OUT = path.join(__dirname, 'tr-d1-backup.json');
+for (const f of ['save', 'model', 'codec', 'merge', 'ffxivcollect', 'cloud', 'links', 'storage']) require(path.join(CORE, f + '.js'));
+const ET = globalThis.ET;
+const idx = ET.indexData(JSON.parse(fs.readFileSync(DATA, 'utf8')));
+const keysOf = (sid) => ET.sectionKeys(idx.sections.find((s) => s.id === sid));
+const mounts = keysOf('mounts'), minions = keysOf('minions'), levels = keysOf('levels');
+const st = ET.newState(['Tamsin Reed', 'Joss Marlowe']);
+ET.setTick(st, 'c1', mounts[0], true);
+ET.setTick(st, 'c1', mounts[1], true);
+ET.setTick(st, 'c2', mounts[1], true);
+ET.setTick(st, 'c2', minions[0], true);
+ET.setExcluded(st, 'c2', mounts[2], true);
+ET.setValue(st, 'c1', levels[0], 100, idx.byKey.get(levels[0]).e);
+ET.setValue(st, 'c2', levels[1], 71, idx.byKey.get(levels[1]).e);
+ET.setAvailability(st, mounts[3], 'ok');
+ET.setAvailability(st, mounts[4], 'x');
+st.settings = { countLimited: true, countGone: true, countUnknown: true, links: false, gold: false };
+fs.writeFileSync(OUT, ET.exportFile(st) + '\n');
+console.log('wrote ' + path.basename(OUT));

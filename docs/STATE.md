@@ -1,9 +1,29 @@
 # Where the Command Center stands
 
-Last updated: 2026-12-10.
+Last updated: 2026-12-16.
 
 ## Recently shipped
 
+- **Tracker move, part 1 of 4: safety tests and the "Keep the game's order" fix** (owner's `ship` 2026-12-16; pull
+  request 26; the merge commit is recorded with part 2). The Tracker's move into look B is split into four pull
+  requests (decision of 2026-12-15); the approved mock-ups and the spec are on the branch of pull request 23 (documents
+  only, not merged). This part changes one thing a player sees: the setting "Keep the game's order" (Settings, Counting)
+  no longer switches itself off at the next start, because the saved setting `gameOrder` is now kept when a save is
+  checked (`tracker/src/core/model.js`) and merged between devices (`tracker/src/core/merge.js`); the Tracker single
+  file, the Tracker site and the Command Center site were rebuilt; `save.js` and the Atelier are unchanged. A new Tracker
+  state lists `gameOrder: false`, and the first write by the main Settings adds that default key to a stored Tracker
+  section (nothing is dropped; an older tab that saves afterwards drops only that switch, test TR-G4). New tests: a
+  save written by the old build loads with every field equal (TR-D1), view-only actions never write the save (TR-D2),
+  real taps and keys are saved at 360 and 1440 px (TR-D3), the game-order setting is kept, merged and survives a reload
+  and another window's save (TR-G1 to TR-G4, seen failing on the old code first). Eight Command Center checks (C30,
+  C31, C32, C34, C35, C37, C38, C40) now treat a missing and a `false` `gameOrder` as equal. Built by Mistral Vibe from
+  briefs in `docs/tracker-move/vibe-jobs/` (jobs B1a to B1i); verified by the orchestrator. Full `npm run check` 251 of
+  251 (C26b not run: push service unreachable from the session); unit and browser tests pass; build stable. Reviewed
+  once by a Claude reviewer agent (same family, not independent): no blocking or serious finding, its two minor notes
+  fixed. Not tested: Firefox, Safari, a real phone, a real two-device sync. Found, not fixed here: a level field being
+  typed in loses its focus when another window's save arrives; the owner chose to fix it in part 2. Next: part 2, the new
+  look (spec items T3 to T5) in `docs/tracker-move-spec.md` on the branch of pull request 23; then settings move (part 3)
+  and evidence and clean-up (part 4); the shared header's "Lists" link size is fixed separately, afterwards.
 - **The Atelier moved into look B, with usability fixes A1 to A7** (shipped 2026-12-10, owner's `ship`; pull request 19,
   squash merge `883243c` at head `e51c2a3`, every check green there; the website published from `883243c`, and the live
   `/atelier/` page is byte for byte the merged build). Built from 2026-12-06 to the approved mock-ups and the owner's
