@@ -533,13 +533,28 @@
     if (!st) { st = document.createElement('style'); st.id = 'solo-style'; document.head.appendChild(st); }
     st.textContent = on ? 'body.solo .lr > .c:not(:nth-child(' + (i + 2) + ')){display:none}' : '';
   }
-  if (SOLO_MQ) { var soloChange = function () { if (ST) render(); }; if (SOLO_MQ.addEventListener) SOLO_MQ.addEventListener('change', soloChange); else if (SOLO_MQ.addListener) SOLO_MQ.addListener(soloChange); }
+  if (SOLO_MQ) { var soloChange = function () { if (ST) keepTyping(render); }; if (SOLO_MQ.addEventListener) SOLO_MQ.addEventListener('change', soloChange); else if (SOLO_MQ.addListener) SOLO_MQ.addListener(soloChange); }
   function colWidth() {
     var page = $('#page'), w = page ? page.clientWidth : window.innerWidth, n = soloOn() ? 1 : ST.chars.length;
     var nameCol = w < 520 ? 120 : w < 860 ? 170 : 260;
     return Math.max(26, Math.min(96, Math.floor((w - nameCol) / n)));
   }
   function cw() { return colWidth(); }
+  // A redraw nobody asked for (another window saved, a cloud sync finished, the screen changed size) must not take the
+  // cursor out of the level field or the find box being typed in: note which one it is and its text, redraw, put both back.
+  // (A number field cannot take a cursor position, so for it the cursor goes to the end of the text.)
+  function keepTyping(redraw) {
+    var a = document.activeElement, page = $('#page'), keep = null;
+    if (a && page && page.contains(a) && (a.id === 'find' || (a.classList && a.classList.contains('lvl')))) keep = { id: a.id, k: a.dataset.k, c: a.dataset.c, v: a.value };
+    redraw();
+    if (!keep) return;
+    var n = keep.id ? $('#find') : $('.lvl[data-k="' + CSS.escape(keep.k) + '"][data-c="' + keep.c + '"]', $('#page'));
+    if (!n) return;
+    n.focus({ preventScroll: true }); n.value = keep.v;
+    var t = n.type; if (t === 'number') n.type = 'text';
+    try { n.setSelectionRange(keep.v.length, keep.v.length); } catch (e) {}
+    if (t === 'number') n.type = t;
+  }
   function renderHome() {
     var allIds = IDX.sections.map(function (s) { return s.id; }), tAll = tallyOf(allIds);
     var cells = function (t) { return ST.chars.map(function (c) { var d = t.done[c.id], n = t.totals[c.id], full = n && d === n; return '<span class="c' + (full ? ' full' : '') + '" title="' + esc(c.name) + ': ' + d + ' of ' + n + '">' + pctTxt(d, n) + '<span class="meter"><i style="width:' + ET.percent(d, n) + '%"></i></span></span>'; }).join(''); };
@@ -792,7 +807,7 @@
     if (e.key === 'Escape' && document.body.classList.contains('drawer')) document.body.classList.remove('drawer');
   });
   var resizeTimer = null;
-  window.addEventListener('resize', function () { clearTimeout(resizeTimer); resizeTimer = setTimeout(function () { var l = $('#ledger'); if (l) { l.style.setProperty('--cw', cw() + 'px'); if (UI.view === 'sec') renderLedger(); } }, 200); });
+  window.addEventListener('resize', function () { clearTimeout(resizeTimer); resizeTimer = setTimeout(function () { var l = $('#ledger'); if (l) { l.style.setProperty('--cw', cw() + 'px'); if (UI.view === 'sec') keepTyping(renderLedger); } }, 200); });
   function route() {
     var m = location.hash.match(/^#\/s\/(.+)$/);
     if (m && SEC.has(m[1])) setView('sec', m[1], false);
@@ -1175,7 +1190,7 @@
   function syncCloud(interactive, retried) {
     if (CLOUD.busy || CLOUD.asking) return Promise.resolve();
     if (!HOSTED) return Promise.resolve();
-    var synced = function (msg) { ET.migrateAliases(IDX, ST); ST.sync.backupAt = Date.now(); ET.saveState(ST, true); render(); CLOUD.last = 'Synced at ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ' by itself.'; setSyncState('Synced ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), 'Signed in on this device: cloud sync runs by itself.'); if (msg) toast(msg); };
+    var synced = function (msg) { ET.migrateAliases(IDX, ST); ST.sync.backupAt = Date.now(); ET.saveState(ST, true); keepTyping(render); CLOUD.last = 'Synced at ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ' by itself.'; setSyncState('Synced ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), 'Signed in on this device: cloud sync runs by itself.'); if (msg) toast(msg); };
     var failed = function (err, tok) {
       ET.saveState(ST); // a finished step may already have combined copies here: keep it
       if (err && err.code === 401 && !retried) { CLOUD.busy = false; return ET.cloudToken(CLOUD.cfg, null, true).then(function () { return syncCloud(interactive, true); }, function (e) { return failed(e); }); }
@@ -1244,7 +1259,7 @@
   function checkOtherTab() {
     if (!ST || ET.hasPendingSave()) return;
     ET.loadState(true).then(function (st) {
-      if (st && st.updated > ST.updated && !ET.hasPendingSave()) { ET.acceptLoaded(); ST = st; ET.migrateAliases(IDX, ST); render(); toast('Updated with changes made in another window'); }
+      if (st && st.updated > ST.updated && !ET.hasPendingSave()) { ET.acceptLoaded(); ST = st; ET.migrateAliases(IDX, ST); keepTyping(render); toast('Updated with changes made in another window'); }
     });
   }
   ET.onOtherTabSave = function () { checkOtherTab(); };
@@ -1253,7 +1268,7 @@
   ET.onSaveMerged = function (merged, snap) {
     if (!ST) return;
     ST = ET.applyMerge(ST, ET.threeWay(ET.portable(snap), ET.portable(ST), ET.portable(merged)), {});
-    ET.migrateAliases(IDX, ST); render(); toast('Combined with changes made in another window');
+    ET.migrateAliases(IDX, ST); keepTyping(render); toast('Combined with changes made in another window');
   };
 
   // ── saving problems are shown, never silent ──
