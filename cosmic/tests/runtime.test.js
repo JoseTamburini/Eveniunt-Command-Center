@@ -2204,3 +2204,37 @@ test('V2 Atelier file reads cannot replace newer pasted or selected backup', {ti
   assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
  }finally{await ctx.close();}
 });
+
+test('V2 confirmed Atelier import retains original bytes while write lock is delayed', {timeout:120000},async()=>{
+ const {ctx,page,errors,external}=await open(360);
+ try{
+  page.on('dialog',d=>d.accept());
+  await page.click('#settings-open');await page.fill('#profile-name','Confirmed target');await page.click('#profile-create');
+  await page.waitForFunction(()=>cosmicProfiles.active()?.id==='c1');
+  await page.locator('#atelier-import-section summary').click();
+  const result=await page.evaluate(async()=>{
+   const $=id=>document.getElementById(id), textarea=$('atelier-backup'), source=$('atelier-source');
+   const make=cp=>JSON.stringify({app:'eveniunt-command-center',kind:'backup',v:1,save:{chars:[{id:'c2',name:'Source'}],modules:{atelier:{v:1,chars:{c2:{stats:{j0:{level:100,craftsmanship:5000,control:4800,cp,manipulation:true,heartAndSoul:false,quickInnovation:false}},food:null,potion:null,cosmicTool:false}}}}}});
+   const select=raw=>{textarea.value=raw;textarea.dispatchEvent(new Event('input',{bubbles:true}));$('atelier-validate').click();source.value='c2';source.dispatchEvent(new Event('change',{bubbles:true}));$('atelier-jobs').querySelector('input[value="CRP"]').checked=true;};
+   const original=Object.getOwnPropertyDescriptor(navigator,'locks'),oldConfirm=window.confirm;
+   let release,requested=0,confirmed='';
+   Object.defineProperty(navigator,'locks',{configurable:true,value:{request(key,options,callback){requested++;return new Promise((resolve,reject)=>{release=()=>{try{resolve(callback({name:key}));}catch(e){reject(e);}};});}}});
+   window.confirm=message=>{confirmed=message;return true;};
+   const before=make(570),replacement=make(690);
+   try{
+    select(before);
+    const pending=$('atelier-apply').onclick();
+    if(!release||requested!==1)throw Error('Confirmed import did not enter delayed lock');
+    select(replacement);
+    const notYetSaved=cosmicProfiles.active().stats.CRP===undefined;
+    release();await pending;
+    return {requested,confirmed,notYetSaved,cp:cosmicProfiles.active().stats.CRP?.cp,active:cosmicProfiles.active().id,raw:textarea.value,expected:replacement};
+   }finally{
+    window.confirm=oldConfirm;if(original)Object.defineProperty(navigator,'locks',original);else delete navigator.locks;
+   }
+  });
+  assert.equal(result.requested,1);assert.match(result.confirmed,/Source \(c2\).*Confirmed target \(c1\)/);
+  assert.equal(result.notYetSaved,true);assert.equal(result.cp,570);assert.equal(result.active,'c1');assert.equal(result.raw,result.expected);
+  assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+ }finally{await ctx.close();}
+});
