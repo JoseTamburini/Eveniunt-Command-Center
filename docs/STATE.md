@@ -29,6 +29,10 @@ Last updated: 2026-12-17.
   (30 small jobs, the level-field focus fix first). Owner's decision 2026-12-17: two pull requests; 2a = the focus fix
   and the navigation (jobs 1 to 8, this branch, draft pull request 27), 2b = the screens and windows (jobs 9 to 30), on a
   new branch after 2a ships. The post-merge `Checks` run on `main` (`7790d55`) finished green.
+  Progress on 2a (each job rehearsed in a scratch copy, run by Mistral Vibe, then checked here): B2-01 and B2-02, the focus
+  fix (tests first, seen failing; a level field or the find box keeps its cursor and text when another window saves, a cloud
+  sync finishes or the screen changes size; commit `323ccc6`); B2-03, one breakpoint at 700/701 and the side menu as the rail
+  from 701 px (commit `68efb73`). B2-04, the bottom bar and the Index sheet, is written and not yet run. Next: B2-05 to B2-08.
 - **The Atelier moved into look B, with usability fixes A1 to A7** (shipped 2026-12-10, owner's `ship`; pull request 19,
   squash merge `883243c` at head `e51c2a3`, every check green there; the website published from `883243c`, and the live
   `/atelier/` page is byte for byte the merged build). Built from 2026-12-06 to the approved mock-ups and the owner's
