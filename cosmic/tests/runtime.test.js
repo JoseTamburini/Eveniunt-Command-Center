@@ -2159,8 +2159,26 @@ test('V2 legacy overflow archive and restore preserves identity and records', {t
   await page.click('#profile-archive');await page.waitForFunction(()=>cosmicProfiles.active()?.id==='c1');
   await page.selectOption('#profile-archived','c8');await page.click('#profile-restore');await page.waitForFunction(()=>cosmicProfiles.active()?.id==='c8');
   const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem(CosmicProfiles.KEY)));
-  assert.equal(saved.version,4);assert.deepEqual(saved.characters,legacy.characters);assert.deepEqual(saved.archived,['c9']);
+  assert.equal(saved.version,5);assert.deepEqual(saved.characters,legacy.characters.map(p=>({...p,contexts:{},lodestone:null})));assert.deepEqual(saved.archived,['c9']);
   assert.equal(await page.locator('#profile-select option[value="c9"]').count(),0);
+  assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+ }finally{await ctx.close();}
+});
+
+test('V2 manual search, context, explicit Atelier import and Lodestone reference', {timeout:120000},async()=>{
+ const {ctx,page,errors,external}=await open(360);
+ try{
+  page.on('dialog',d=>d.accept());
+  await page.click('#settings-open');await page.fill('#profile-name','Cosmic target');await page.click('#profile-create');await page.waitForFunction(()=>cosmicProfiles.active()?.id==='c1');
+  await page.locator('#stat-context summary').click();await page.fill('#context-equipped-cp','580');await page.fill('#context-food','Observed food');await page.selectOption('#context-basis','buffed');await page.click('#context-save');
+  await page.waitForFunction(()=>cosmicProfiles.active()?.contexts.CRP?.equipped.cp===580);assert.deepEqual(await page.evaluate(()=>cosmicProfiles.active().stats),{});
+  await page.locator('summary').filter({hasText:'Optional Lodestone identity reference'}).click();await page.fill('#profile-lodestone','12345678');await page.click('#profile-lodestone-save');await page.waitForFunction(()=>cosmicProfiles.active()?.lodestone==='12345678');assert.match(await page.locator('#profile-lodestone-link').getAttribute('href'),/\/12345678\/$/);
+  await page.locator('#atelier-import-section summary').click();
+  const backup={app:'eveniunt-command-center',kind:'backup',v:1,save:{chars:[{id:'c2',name:'Atelier source'}],modules:{atelier:{v:1,chars:{c2:{stats:{j0:{level:100,craftsmanship:5000,control:4800,cp:570,manipulation:true,heartAndSoul:false,quickInnovation:false}},food:{id:42,hq:true},potion:null,cosmicTool:true}}}}}};
+  await page.fill('#atelier-backup',JSON.stringify(backup));await page.click('#atelier-validate');await page.selectOption('#atelier-source','c2');await page.check('#atelier-jobs input[value="CRP"]');await page.click('#atelier-apply');
+  await page.waitForFunction(()=>cosmicProfiles.active()?.stats.CRP?.cp===570);assert.equal(await page.evaluate(()=>cosmicProfiles.active().stats.CRP.cosmicTool),false);assert.equal(await page.evaluate(()=>cosmicProfiles.active().lodestone),'12345678');
+  await page.locator('#manual-section summary').click();await page.fill('#manual-query','backup migration');assert.equal(await page.locator('[data-manual-topic]:visible').count(),1);await page.fill('#manual-query','unfindableqzx');assert.equal(await page.locator('[data-manual-topic]:visible').count(),0);assert.match(await page.locator('#manual-result').textContent(),/No manual topics/);await page.fill('#manual-query','');assert.equal(await page.locator('[data-manual-topic]:visible').count(),11);
+  await page.click('#settings-close');await page.fill('#query','mission #1');assert.equal(await page.inputValue('#cp'),'570');
   assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
  }finally{await ctx.close();}
 });

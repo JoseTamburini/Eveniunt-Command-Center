@@ -1,4 +1,4 @@
-/* Isolated Cosmic save, version 4; versions 1–3 remain readable. Archived records remain intact. */
+/* Isolated Cosmic save, version 5; versions 1–4 remain readable. Archived records remain intact. */
 (function(root){
 'use strict';
 const KEY='eveniunt-cosmic-companion:save:v1',TAG='eveniunt-cosmic-companion',LIMIT=2000000;
@@ -8,13 +8,41 @@ const obj=o=>o!==null&&typeof o==='object'&&!Array.isArray(o)&&Object.getPrototy
 const shape=(o,ks)=>obj(o)&&Object.keys(o).length===ks.length&&ks.every(k=>own(o,k));
 const whole=(n,min,max)=>Number.isSafeInteger(n)&&n>=min&&n<=max;
 const nameOK=n=>typeof n==='string'&&n===n.trim()&&n.length>=1&&n.length<=80&&!/[\u0000-\u001f\u007f]/.test(n);
-const clone=o=>JSON.parse(JSON.stringify(o)),empty=()=>({app:TAG,version:4,active:null,characters:[],archived:[]});
+const clone=o=>JSON.parse(JSON.stringify(o)),empty=()=>({app:TAG,version:5,active:null,characters:[],archived:[]});
 const ACTIVE_LIMIT=8, RECORD_LIMIT=50;
 const roster=s=>s.characters.filter(p=>!s.archived.includes(p.id));
 const fields={level:[1,100],craftsmanship:[1,9999],control:[1,9999],cp:[1,2000],gathering:[1,99999],perception:[1,99999],gp:[0,99999]};
 const flags=['manipulation','heartAndSoul','quickInnovation','cosmicTool'];
 function keys(job){if(craftJobs.includes(job))return ['level','craftsmanship','control','cp',...flags];if(gatherJobs.includes(job))return ['level','gathering','perception','gp'];fail('Unknown job.');}
 function statsOK(job,s){const ks=keys(job);return shape(s,ks)&&ks.every(k=>own(fields,k)?whole(s[k],...fields[k]):typeof s[k]==='boolean');}
+const numberKeys=job=>keys(job).filter(k=>own(fields,k));
+const contextText=['equipment','tool','food','medicine','temporary','source'];
+const validText=x=>typeof x==='string'&&x.length<=160&&!/[\u0000-\u001f\u007f]/.test(x);
+const lodestoneOK=x=>x===null||typeof x==='string'&&/^[0-9]{3,12}$/.test(x);
+function emptyContext(job){const row=()=>Object.fromEntries(numberKeys(job).map(k=>[k,null]));return {permanent:row(),equipped:row(),equipment:'',tool:'',food:'',medicine:'',temporary:'',source:'',specialist:'unknown',basis:'unknown'};}
+function contextOK(job,v){const ks=numberKeys(job),validRow=x=>shape(x,ks)&&ks.every(k=>x[k]===null||whole(x[k],...fields[k]));return shape(v,['permanent','equipped',...contextText,'specialist','basis'])&&validRow(v.permanent)&&validRow(v.equipped)&&contextText.every(k=>validText(v[k]))&&['unknown','yes','no'].includes(v.specialist)&&(craftJobs.includes(job)||v.specialist==='unknown')&&['unknown','unbuffed','buffed'].includes(v.basis);}
+function atelierCandidates(raw){
+ if(typeof raw!=='string'||raw.length>12000000)fail('Command Center backup is too large or invalid.');
+ const doc=JSON.parse(raw),save=doc?.save,sec=save?.modules?.atelier;
+ if(!obj(doc)||doc.app!=='eveniunt-command-center'||doc.kind!=='backup'||doc.v!==1||!obj(save)||!Array.isArray(save.chars)||save.chars.length>8||!obj(sec)||sec.v!==1||!obj(sec.chars))fail('Choose a supported Command Center JSON backup containing assigned Atelier profiles.');
+ const seen=new Set(),out=[];
+ for(const ch of save.chars){
+  if(!obj(ch)||!/^c[1-8]$/.test(ch.id)||seen.has(ch.id)||!nameOK(ch.name))fail('Invalid or duplicate Command Center character identity.');
+  seen.add(ch.id);const profile=own(sec.chars,ch.id)?sec.chars[ch.id]:null;
+  if(!obj(profile)||!obj(profile.stats))continue;
+  const item=x=>x===null?'':obj(x)&&whole(x.id,1,Number.MAX_SAFE_INTEGER)&&typeof x.hq==='boolean'?'Atelier configured item #'+x.id+(x.hq?' HQ':' NQ'):null;
+  const food=item(profile.food),medicine=item(profile.potion);
+  if(food===null||medicine===null||typeof profile.cosmicTool!=='boolean')fail('Unsupported Atelier consumable or tool configuration.');
+  const rows={},invalid=[];
+  for(const [i,job] of craftJobs.entries()){
+   const key='j'+i;if(!own(profile.stats,key))continue;const st=profile.stats[key];
+   if(!obj(st)||!shape(st,keys(job).filter(k=>k!=='cosmicTool'))){invalid.push(job);continue;}
+   const row={...st,cosmicTool:false};if(!statsOK(job,row)){invalid.push(job);continue;}rows[job]=row;
+  }
+  out.push({id:ch.id,name:ch.name,rows,invalid,food,medicine,toolFlag:profile.cosmicTool});
+ }
+ return out;
+}
 function catalog(craft,gather){
  const map=new Map();
  for(const rows of [craft,gather]){
@@ -55,10 +83,10 @@ function tierBonus(relic,tier,excludeJob){
  return count>=5?150:count>=3?100:count>=1?50:0;
 }
 function validate(s,index){
- if(!obj(s)||!shape(s,['app','version','active','characters',...(s.version===4?['archived']:[])])||s.app!==TAG||![1,2,3,4].includes(s.version)||!Array.isArray(s.characters)||s.characters.length>RECORD_LIMIT)fail('Unsupported or invalid Cosmic save.');
+ if(!obj(s)||!shape(s,['app','version','active','characters',...(s.version>=4?['archived']:[])])||s.app!==TAG||![1,2,3,4,5].includes(s.version)||!Array.isArray(s.characters)||s.characters.length>RECORD_LIMIT)fail('Unsupported or invalid Cosmic save.');
  const ids=new Set(),names=new Set();
  for(const p of s.characters){
-  if(!shape(p,['id','name','stats','missions','relic',...(s.version>=3?['availability']:[])])||typeof p.id!=='string'||!/^c[1-9][0-9]{0,8}$/.test(p.id)||ids.has(p.id)||!nameOK(p.name)||names.has(p.name.toLowerCase())||!obj(p.stats)||!obj(p.missions)||!obj(p.relic)||(s.version===1?Object.keys(p.relic).length!==0:Object.entries(p.relic).some(([job,v])=>![...craftJobs,...gatherJobs].includes(job)||!relicOK(v))))fail('Invalid character record or unsupported relic data.');
+  if(!shape(p,['id','name','stats','missions','relic',...(s.version>=3?['availability']:[]),...(s.version>=5?['contexts','lodestone']:[])])||typeof p.id!=='string'||!/^c[1-9][0-9]{0,8}$/.test(p.id)||ids.has(p.id)||!nameOK(p.name)||names.has(p.name.toLowerCase())||!obj(p.stats)||!obj(p.missions)||!obj(p.relic)||(s.version===1?Object.keys(p.relic).length!==0:Object.entries(p.relic).some(([job,v])=>![...craftJobs,...gatherJobs].includes(job)||!relicOK(v))))fail('Invalid character record or unsupported relic data.');
   if(s.version>=3){
    if(!obj(p.availability))fail('Invalid availability observations.');
    for(const [key,v] of Object.entries(p.availability)){
@@ -66,6 +94,7 @@ function validate(s,index){
     if(!match||!index.get(Number(match[2]))?.jobs.includes(match[1])||!shape(v,['status','observedAt'])||!['available','unavailable','missing-action'].includes(v.status)||!whole(v.observedAt,0,8640000000000000))fail('Invalid mission availability observation.');
    }
   }
+  if(s.version>=5&&(!obj(p.contexts)||!lodestoneOK(p.lodestone)||Object.entries(p.contexts).some(([job,v])=>![...craftJobs,...gatherJobs].includes(job)||!contextOK(job,v))))fail('Invalid statistics context or Lodestone identity.');
   ids.add(p.id);names.add(p.name.toLowerCase());
   for(const [job,st] of Object.entries(p.stats))if(!statsOK(job,st))fail('Invalid saved job stats.');
   for(const [id,record] of Object.entries(p.missions)){
@@ -73,16 +102,16 @@ function validate(s,index){
    if(!m||String(m.id)!==id||!shape(record,['medal'])||(record.medal!==null&&!medals(m).includes(record.medal)))fail('Invalid mission record or unsupported medal.');
   }
  }
- if(s.version===4){
+ if(s.version>=4){
   if(!Array.isArray(s.archived)||new Set(s.archived).size!==s.archived.length||s.archived.some(id=>!ids.has(id)))fail('Invalid archived character identities.');
   const activeRoster=roster(s);
   if(activeRoster.length>ACTIVE_LIMIT||(activeRoster.length?!activeRoster.some(p=>p.id===s.active):s.active!==null))fail('Invalid active character roster.');
-  return s;
+  return s.version===5?s:{...s,version:5,characters:s.characters.map(p=>({...p,contexts:{},lodestone:null}))};
  }
  if(s.characters.length?!ids.has(s.active):s.active!==null)fail('Invalid active character.');
  // Preserve the previously selected character, then keep the first remaining records in original order.
  const keep=new Set([s.active,...s.characters.filter(p=>p.id!==s.active).map(p=>p.id)].slice(0,ACTIVE_LIMIT));
- return {...s,version:4,characters:s.characters.map(p=>s.version===3?p:{...p,availability:{}}),archived:s.characters.filter(p=>!keep.has(p.id)).map(p=>p.id)};
+ return {...s,version:5,characters:s.characters.map(p=>({...p,availability:s.version===3?p.availability:{},contexts:{},lodestone:null})),archived:s.characters.filter(p=>!keep.has(p.id)).map(p=>p.id)};
 }
 function decode(raw,index){if(typeof raw!=='string'||raw.length>LIMIT)fail('Cosmic save is too large or invalid.');return validate(JSON.parse(raw),index);}
 function store(storage,index){
@@ -98,7 +127,7 @@ function store(storage,index){
  function edit(fn){const next=clone(state);fn(next);commit(next);}
  function profile(s){const p=s.characters.find(x=>x.id===s.active);if(!p)fail('Create or select a character first.');return p;}
  return {read:()=>clone(state),blocked:()=>blocked,active:()=>state.active===null?null:clone(profile(state)),
- create(name){edit(s=>{if(roster(s).length>=ACTIVE_LIMIT)fail('Eight active characters already. Archive one before creating another.');if(s.characters.length>=RECORD_LIMIT)fail('The 50-record compatibility limit is reached. Export a backup; no record was removed.');if(!nameOK(name))fail('Enter a character label (1–80 characters).');let n=1;while(s.characters.some(p=>p.id==='c'+n))n++;s.active='c'+n;s.characters.push({id:s.active,name,stats:{},missions:{},relic:{},availability:{}});});},
+ create(name){edit(s=>{if(roster(s).length>=ACTIVE_LIMIT)fail('Eight active characters already. Archive one before creating another.');if(s.characters.length>=RECORD_LIMIT)fail('The 50-record compatibility limit is reached. Export a backup; no record was removed.');if(!nameOK(name))fail('Enter a character label (1–80 characters).');let n=1;while(s.characters.some(p=>p.id==='c'+n))n++;s.active='c'+n;s.characters.push({id:s.active,name,stats:{},missions:{},relic:{},availability:{},contexts:{},lodestone:null});});},
  switch(id){edit(s=>{if(!roster(s).some(p=>p.id===id))fail('Choose an active character.');s.active=id;});},
  archive(id){edit(s=>{if(!roster(s).some(p=>p.id===id))fail('Choose an active character to archive.');s.archived.push(id);if(s.active===id)s.active=roster(s)[0]?.id??null;});},
  restore(id){edit(s=>{if(!s.archived.includes(id))fail('Choose an archived character.');if(roster(s).length>=ACTIVE_LIMIT)fail('Eight active characters already. Archive one before restoring.');s.archived=s.archived.filter(x=>x!==id);s.active=id;});},
@@ -116,6 +145,19 @@ function store(storage,index){
   if(!source||source.id===target.id)fail('Choose a different source character.');
   if(!Array.isArray(jobs)||!jobs.length||new Set(jobs).size!==jobs.length||!jobs.every(j=>own(source.stats,j)&&statsOK(j,source.stats[j])))fail('Every selected job must have valid saved stats on the source character.');
   for(const j of jobs)target.stats[j]=clone(source.stats[j]);
+ });},
+ saveContext(job,value){edit(s=>{if(!contextOK(job,value))fail('Invalid statistics context.');profile(s).contexts[job]=clone(value);});},
+ saveLodestone(id){edit(s=>{if(!lodestoneOK(id))fail('Enter a Lodestone character ID (3–12 digits), or leave it blank.');profile(s).lodestone=id;});},
+ importAtelier(raw,sourceId,jobs){edit(s=>{
+  const source=atelierCandidates(raw).find(p=>p.id===sourceId);
+  if(!source||!Array.isArray(jobs)||!jobs.length||new Set(jobs).size!==jobs.length||!jobs.every(job=>own(source.rows,job)))fail('Choose an explicit Atelier source and valid saved crafting jobs.');
+  const target=profile(s);
+  for(const job of jobs){
+   const st=source.rows[job];target.stats[job]=clone(st);
+   const context=target.contexts[job]||emptyContext(job);
+   context.equipped=Object.fromEntries(numberKeys(job).map(key=>[key,st[key]]));context.basis='unbuffed';context.food=source.food;context.medicine=source.medicine;
+   context.source='Atelier backup '+source.id+' / '+source.name+' (unbuffed; tool bonus unverified)';target.contexts[job]=context;
+  }
  });},
  record(id,medal){edit(s=>{if(!index.has(id))fail('Unknown mission.');const p=profile(s);if(medal==='unrecorded')delete p.missions[id];else p.missions[id]={medal};});},
  observe(id,job,status,observedAt){edit(s=>{if(!index.get(id)?.jobs.includes(job))fail('Unknown mission/job identity.');const p=profile(s),key=job+':'+id;if(status==='unknown')delete p.availability[key];else p.availability[key]={status,observedAt};});},
@@ -157,6 +199,48 @@ function mount(document,craft,gather){
   centralEditor();copyEditor();
  }
  centralJob.onchange=centralEditor;copySource.onchange=copyEditor;
+ const contextJob=$('context-job'),contextFields=$('context-fields'),contextNote=$('context-note');
+ for(const j of allJobs)option(contextJob,j,j);
+ function contextEditor(){
+  const j=contextJob.value,p=db.active(),v=p?.contexts[j]||emptyContext(j);contextFields.replaceChildren();
+  for(const group of ['permanent','equipped']){
+   const fs=document.createElement('fieldset'),legend=document.createElement('legend');legend.textContent=group==='permanent'?'Observed permanent values (without equipment or temporary bonuses, if known)':'Observed equipped values (without consumables or temporary bonuses)';fs.append(legend);
+   for(const key of numberKeys(j)){const label=document.createElement('label'),el=document.createElement('input');label.textContent=centralLabels[key];el.id='context-'+group+'-'+key;el.type='number';el.min=fields[key][0];el.max=fields[key][1];el.step='1';el.value=v[group][key]??'';el.disabled=!p;label.append(el);fs.append(label);}contextFields.append(fs);
+  }
+  for(const key of contextText){const el=$('context-'+key);el.value=v[key];el.disabled=!p;}
+  $('context-specialist').value=v.specialist;$('context-specialist').disabled=!p||!craftJobs.includes(j);
+  $('context-basis').value=v.basis;$('context-basis').disabled=!p;$('context-save').disabled=!p;
+  contextNote.textContent=p?(p.contexts[j]?'Context recorded. Verify the separately saved effective stats against the current equipment and buffs.':'No context recorded; effective manual values still govern.'):'Select an active character first.';
+ }
+ contextJob.onchange=contextEditor;
+ $('context-save').onclick=async()=>{try{
+  const job=contextJob.value,v=emptyContext(job);
+  for(const group of ['permanent','equipped'])for(const key of numberKeys(job)){const raw=$('context-'+group+'-'+key).value;if(raw!==''&&!/^[0-9]+$/.test(raw))fail('Use whole observed values or leave unknown blank.');v[group][key]=raw===''?null:Number(raw);}
+  for(const key of contextText)v[key]=$('context-'+key).value.trim();
+  v.specialist=$('context-specialist').value;v.basis=$('context-basis').value;
+  await attempt(()=>db.saveContext(job,v),'Statistics context saved. Previous calculations and live attempts reset; verify effective totals separately.',true);
+ }catch(e){say('Not saved: '+e.message);}};
+ const atelierText=$('atelier-backup'),atelierSource=$('atelier-source'),atelierJobs=$('atelier-jobs'),atelierNote=$('atelier-note');
+ let importedRaw=null,candidates=[];
+ function atelierDraw(){
+  const source=candidates.find(x=>x.id===atelierSource.value),target=db.active();atelierJobs.replaceChildren();
+  for(const job of craftJobs){const label=document.createElement('label'),el=document.createElement('input');el.type='checkbox';el.value=job;el.disabled=!source||!own(source.rows,job);label.append(el,' '+job+(el.disabled?' (not available)':''));atelierJobs.append(label);}
+  $('atelier-apply').disabled=!source||!target||!Object.keys(source.rows).length;
+  atelierNote.textContent=source?'Source '+source.name+' ('+source.id+'); target '+(target?.name||'none')+'. Unbuffed equipped values only. Configured food: '+(source.food||'none')+'; medicine: '+(source.medicine||'none')+'. No bonuses added. Cosmic tool flag is not job-specific; import sets it false, verify in game.'+(source.invalid.length?' Invalid/out-of-range rows omitted: '+source.invalid.join(', ')+'.':''):'Choose a source character with saved Atelier statistics.';
+ }
+ function invalidateAtelier(){importedRaw=null;candidates=[];atelierSource.replaceChildren();option(atelierSource,'','Choose source character');atelierDraw();}
+ atelierText.oninput=invalidateAtelier;
+ $('atelier-validate').onclick=()=>{try{invalidateAtelier();const raw=atelierText.value;candidates=atelierCandidates(raw);importedRaw=raw;for(const x of candidates)option(atelierSource,x.id,x.name+' ('+x.id+')');atelierDraw();if(!candidates.length)atelierNote.textContent='No assigned Atelier profiles in this backup. Unassigned stats are not attributed automatically.';}catch(e){atelierNote.textContent='Import refused: '+e.message;}};
+ let atelierFileSeq=0;
+ $('atelier-file').onchange=async()=>{const f=$('atelier-file').files[0],seq=++atelierFileSeq;if(!f)return;invalidateAtelier();atelierText.value='';try{if(f.size>48000000)fail('Backup file is too large.');const value=await f.text();if(seq!==atelierFileSeq)return;atelierText.value=value;$('atelier-validate').click();}catch(e){if(seq===atelierFileSeq)atelierNote.textContent='Import refused: '+e.message;}finally{if(seq===atelierFileSeq)$('atelier-file').value='';}};
+ atelierSource.onchange=atelierDraw;
+ $('atelier-apply').onclick=async()=>{try{const source=candidates.find(x=>x.id===atelierSource.value),jobs=selectedJobs('atelier-jobs'),target=db.active();if(!source||!target||!jobs.length||importedRaw!==atelierText.value)fail('Validate a backup and choose source and jobs first.');
+  if(!root.confirm('Copy unbuffed '+jobs.join(', ')+' stats from Atelier '+source.name+' ('+source.id+') to Cosmic '+target.name+' ('+target.id+')? This replaces selected effective totals and their configured consumable references. No shared save is changed; verify action flags and cosmic tool in game.'))return;
+  await attempt(()=>db.importAtelier(importedRaw,source.id,jobs),'Atelier unbuffed stats copied. No bonuses added; verify in-game values. Previous calculations and live attempts reset.',true);
+ }catch(e){say('Not saved: '+e.message);}};
+ function lodestoneDraw(){const id=db.active()?.lodestone||'';$('profile-lodestone').value=id;$('profile-lodestone').disabled=!db.active();$('profile-lodestone-save').disabled=!db.active();const link=$('profile-lodestone-link');link.hidden=!id;if(id)link.href='https://na.finalfantasyxiv.com/lodestone/character/'+id+'/';else link.removeAttribute('href');}
+ $('profile-lodestone-save').onclick=async()=>{const value=$('profile-lodestone').value.trim();if(await attempt(()=>db.saveLodestone(value||null),'Lodestone reference saved. No statistics fetched.'))lodestoneDraw();};
+ invalidateAtelier();
  function selectedJobs(id){return [...$(id).querySelectorAll('input:checked')].map(el=>el.value);}
  $('central-save').onclick=async()=>{try{
   const j=centralJob.value,st={},jobs=selectedJobs('central-targets');
@@ -178,7 +262,7 @@ function mount(document,craft,gather){
   $('profile-create').disabled=activeRoster.length>=ACTIVE_LIMIT||s.characters.length>=RECORD_LIMIT;
   $('profile-archive').disabled=!s.active;archivePicker.disabled=!s.archived.length;
   $('profile-restore').disabled=!archivePicker.value||activeRoster.length>=ACTIVE_LIMIT;
-  drawCount();gatherEditor();relicEditor();centralDraw();$('profile-rename').disabled=!s.active;
+  drawCount();gatherEditor();relicEditor();centralDraw();contextEditor();atelierDraw();lodestoneDraw();$('profile-rename').disabled=!s.active;
  }
  archivePicker.onchange=()=>{$('profile-restore').disabled=!archivePicker.value||roster(db.read()).length>=ACTIVE_LIMIT;};
  $('profile-archive').onclick=async()=>{const p=db.active();if(p&&root.confirm('Archive '+p.name+'? All saved records are kept; the active character may change and live attempts reset.'))await attempt(()=>db.archive(p.id),'Character archived. All saved records preserved.',true);};
@@ -266,8 +350,8 @@ function mount(document,craft,gather){
   panels.add({box,refresh});refresh();
  }
  draw();if(db.blocked())say('Local Cosmic storage could not be read. Existing data was not overwritten. Import a valid backup explicitly or reload.');
- return {active:db.active,completion,async saveCraft(job,s){const ok=await attempt(()=>db.saveStats(job,s),'Crafter stats saved for '+job+'.');if(ok){centralDraw();document.dispatchEvent(new Event('cosmic-profile-record'));}return ok;},gatherStats(job){return db.active()?.stats[job]||null;}};
+ return {active:db.active,completion,async saveCraft(job,s){const ok=await attempt(()=>db.saveStats(job,s),'Crafter stats saved for '+job+'.',true);return ok;},gatherStats(job){return db.active()?.stats[job]||null;}};
 }
-root.CosmicProfiles={KEY,TAG,ACTIVE_LIMIT,roster,empty,catalog,validate,decode,store,statsOK,medals,craftJobs,gatherJobs,stages,tiers,relicProgress,tierBonus,mount};
+root.CosmicProfiles={KEY,TAG,ACTIVE_LIMIT,roster,empty,emptyContext,contextOK,atelierCandidates,catalog,validate,decode,store,statsOK,medals,craftJobs,gatherJobs,stages,tiers,relicProgress,tierBonus,mount};
 if(typeof module!=='undefined')module.exports=root.CosmicProfiles;
 })(globalThis);
