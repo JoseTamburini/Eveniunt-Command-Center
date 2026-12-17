@@ -26,8 +26,9 @@ Last updated: 2026-12-17.
   look (spec items T3 to T5) in `docs/tracker-move-spec.md` on the branch of pull request 23; then settings move (part 3)
   and evidence and clean-up (part 4); the shared header's "Lists" link size is fixed separately, afterwards.
   **Part 2 started 2026-12-17** on branch `claude/tracker-build-2`: the plan is `docs/tracker-move/build-plan-2.md`
-  (30 small jobs, the level-field focus fix first; waiting for the owner to read it and decide whether to split part 2
-  into more than one pull request). The post-merge `Checks` run on `main` was still in progress when part 2 began.
+  (30 small jobs, the level-field focus fix first). Owner's decision 2026-12-17: two pull requests; 2a = the focus fix
+  and the navigation (jobs 1 to 8, this branch, draft pull request 27), 2b = the screens and windows (jobs 9 to 30), on a
+  new branch after 2a ships. The post-merge `Checks` run on `main` (`7790d55`) finished green.
 - **The Atelier moved into look B, with usability fixes A1 to A7** (shipped 2026-12-10, owner's `ship`; pull request 19,
   squash merge `883243c` at head `e51c2a3`, every check green there; the website published from `883243c`, and the live
   `/atelier/` page is byte for byte the merged build). Built from 2026-12-06 to the approved mock-ups and the owner's

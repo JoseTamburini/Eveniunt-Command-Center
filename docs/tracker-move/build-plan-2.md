@@ -7,8 +7,7 @@ Written 2026-12-17. A plan only: this document changes no module source, test, b
 
 - **Part 1 is shipped and live.** Pull request 26 was squash-merged as `7790d55` on 2026-12-16. The website published
   from it, and the live Tracker page is byte for byte the built `tracker/site/index.html` (hash compared 2026-12-17). The
-  post-merge `Checks` run on `main` was still in progress when this was written; its result is recorded in
-  `docs/STATE.md` when read. One unrelated note: an automatic scheduled redeploy of the older commit failed at the
+  post-merge `Checks` run on `main` finished green (read 2026-12-17 01:49 UTC; every step passed). One unrelated note: an automatic scheduled redeploy of the older commit failed at the
   Pages service step at 00:21 UTC; the deploy of `7790d55` at 00:34 UTC succeeded.
 - **Part 2 is this plan:** spec items T3 (navigation), T4 (the list screens) and T5 (windows and the empty page) of
   `docs/tracker-move-spec.md`, plus the level-field focus fix the owner chose to do here (section 4). The spec and the
@@ -36,7 +35,9 @@ between the navigation and the list screens. The first stage (the focus fix) is 
   What happens: the fault is fixed on the website first, at the smallest possible risk. Cost: one more cycle, as in B.
   Risk left: the second pull request is still very large. Confidence: sure about the first half, fairly sure about the
   second.
-- **Recommendation: B.** It isolates the part that is mostly wiring (menus, sheets, routing, Live still reachable) from the
+- **Owner's decision (2026-12-17): B, two pull requests.** This branch and draft pull request 27 are **2a** (jobs 1 to
+  8). **2b** (jobs 9 to 30) starts on a new branch from `main` after 2a ships.
+- **Recommendation (given before the decision): B.** It isolates the part that is mostly wiring (menus, sheets, routing, Live still reachable) from the
   part that is mostly redrawing (rows, strip, figures that must update in place), so each review has one kind of risk.
   Checkpoints with pictures for you stay in every option (section 11).
 
