@@ -176,8 +176,8 @@
       var key = 'Live/' + f.t, views = f.views.filter(function (v) { return LIVE_NAME[v]; });
       if (az()) views.sort(function (a, b) { return COLL.compare(LIVE_NAME[a], LIVE_NAME[b]); });
       var open = UI.open[key] || views.indexOf(UI.view) >= 0;
-      return '<details class="nav-folder" data-key="' + esc(key) + '"' + (open ? ' open' : '') + '><summary><span class="nm">' + esc(f.t) + '</span><span class="pc"></span></summary>' +
-        views.map(function (v) { return '<button type="button" class="nav-link' + (UI.view === v ? ' on' : '') + '" data-live-view="' + v + '"><span class="nm">' + esc(LIVE_NAME[v]) + '</span></button>'; }).join('') + '</details>';
+      return '<details class="nav-folder" data-key="' + esc(key) + '"' + (open ? ' open' : '') + '><summary class="ol-ix"><span class="nm ol-name">' + esc(f.t) + '</span></summary>' +
+        views.map(function (v) { return '<button type="button" class="nav-link ol-ix' + (UI.view === v ? ' on ol-on' : '') + '" data-live-view="' + v + '"><span class="nm ol-name">' + esc(LIVE_NAME[v]) + '</span></button>'; }).join('') + '</details>';
     }).join('') + '</div>';
     MENUS.forEach(function (m) {
       var all = []; m.folders.forEach(function (f) { all = all.concat(f.secs); });
@@ -189,9 +189,9 @@
         var open = single || UI.open[key] || f.secs.indexOf(UI.sec) >= 0;
         var links = orderedSecs(f.secs).map(function (id) {
           var t = combined(tallyOf([id]));
-          return '<button type="button" class="nav-link' + (UI.view === 'sec' && UI.sec === id ? ' on' : '') + (t.n && t.d === t.n ? ' full' : '') + '" data-act="sec" data-id="' + id + '"><span class="nm">' + esc(navTitle(id)) + '</span><span class="pc">' + pctTxt(t.d, t.n) + '</span></button>';
+          return '<button type="button" class="nav-link ol-ix' + (UI.view === 'sec' && UI.sec === id ? ' on ol-on' : '') + (t.n && t.d === t.n ? ' full' : '') + '" data-act="sec" data-id="' + id + '"><span class="nm ol-name">' + esc(navTitle(id)) + '</span><span class="ol-lead"></span><span class="pc ol-val">' + pctTxt(t.d, t.n) + '</span></button>';
         }).join('');
-        h += single ? links : '<details class="nav-folder" data-key="' + esc(key) + '"' + (open ? ' open' : '') + '><summary class="' + (ft.n && ft.d === ft.n ? 'full' : '') + '"><span class="nm">' + esc(f.t) + '</span><span class="pc">' + pctTxt(ft.d, ft.n) + '</span></summary>' + links + '</details>';
+        h += single ? links : '<details class="nav-folder" data-key="' + esc(key) + '"' + (open ? ' open' : '') + '><summary class="ol-ix' + (ft.n && ft.d === ft.n ? ' full' : '') + '"><span class="nm ol-name">' + esc(f.t) + '</span><span class="ol-lead"></span><span class="pc ol-val">' + pctTxt(ft.d, ft.n) + '</span></summary>' + links + '</details>';
       });
       h += '</div>';
     });
