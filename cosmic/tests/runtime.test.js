@@ -2143,3 +2143,24 @@ test('V2 centralized effective stats, bulk editing, and selected-character copy'
   assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
  }finally{await ctx.close();}
 });
+
+test('V2 legacy overflow archive and restore preserves identity and records', {timeout:120000},async()=>{
+ const {ctx,page,errors,external}=await open(360);
+ try{
+  page.on('dialog',d=>d.accept());
+  const legacy={app:'eveniunt-cosmic-companion',version:3,active:'c9',characters:Array.from({length:9},(_,i)=>({id:'c'+(i+1),name:'Legacy '+(i+1),stats:{MIN:{level:100,gathering:5000+i,perception:4800,gp:900}},missions:{'496':{medal:'gold'}},relic:{MIN:{stage:i,data:Array(7).fill(null)}},availability:{}}))};
+  await page.evaluate(raw=>localStorage.setItem(CosmicProfiles.KEY,raw),JSON.stringify(legacy));await page.reload();
+  await page.waitForFunction(()=>cosmicProfiles.active()?.id==='c9');
+  await page.click('#settings-open');
+  assert.match(await page.locator('#profile-roster-count').textContent(),/8 \/ 8 active · 1 archived/);
+  assert.equal(await page.locator('#profile-create').isDisabled(),true);
+  assert.equal(await page.locator('#profile-select option[value="c8"]').count(),0);
+  await page.selectOption('#profile-archived','c8');assert.equal(await page.locator('#profile-restore').isDisabled(),true);
+  await page.click('#profile-archive');await page.waitForFunction(()=>cosmicProfiles.active()?.id==='c1');
+  await page.selectOption('#profile-archived','c8');await page.click('#profile-restore');await page.waitForFunction(()=>cosmicProfiles.active()?.id==='c8');
+  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem(CosmicProfiles.KEY)));
+  assert.equal(saved.version,4);assert.deepEqual(saved.characters,legacy.characters);assert.deepEqual(saved.archived,['c9']);
+  assert.equal(await page.locator('#profile-select option[value="c9"]').count(),0);
+  assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+ }finally{await ctx.close();}
+});
