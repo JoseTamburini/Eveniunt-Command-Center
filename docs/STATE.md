@@ -32,7 +32,7 @@ Last updated: 2026-12-17.
   Progress on 2a (each job rehearsed in a scratch copy, run by Mistral Vibe, then checked here): B2-01 and B2-02, the focus
   fix (tests first, seen failing; a level field or the find box keeps its cursor and text when another window saves, a cloud
   sync finishes or the screen changes size; commit `323ccc6`); B2-03, one breakpoint at 700/701 and the side menu as the rail
-  from 701 px (commit `68efb73`). B2-04, the bottom bar and the Index sheet up to 700 px, with the header's Index button and the old slide-in menu removed (commit `626520d`); B2-05, the status line, is written and not yet run. Next: B2-06 to B2-08.
+  from 701 px (commit `68efb73`). B2-04, the bottom bar and the Index sheet up to 700 px, with the header's Index button and the old slide-in menu removed (commit `626520d`); B2-05, the status line (commit `f009f39`); B2-06, tick columns never under 36 px, is written and not yet run. Next: B2-07 and B2-08.
 - **The Atelier moved into look B, with usability fixes A1 to A7** (shipped 2026-12-10, owner's `ship`; pull request 19,
   squash merge `883243c` at head `e51c2a3`, every check green there; the website published from `883243c`, and the live
   `/atelier/` page is byte for byte the merged build). Built from 2026-12-06 to the approved mock-ups and the owner's
