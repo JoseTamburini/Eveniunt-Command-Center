@@ -45,7 +45,7 @@
   function toast(msg) { var t = $('#toast'); t.textContent = msg; t.classList.remove('hidden'); clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.add('hidden'); }, 2600); }
   function toastAction(msg, label, fn) {
     var t = $('#toast');
-    t.innerHTML = '<span>' + esc(msg) + '</span><button type="button" class="toast-btn">' + esc(label) + '</button>';
+    t.innerHTML = '<span>' + esc(msg) + '</span><button type="button" class="toast-btn ol-btn-q">' + esc(label) + '</button>';
     t.classList.remove('hidden'); clearTimeout(toastTimer);
     t.querySelector('button').onclick = function () { t.classList.add('hidden'); fn(); };
     toastTimer = setTimeout(function () { t.classList.add('hidden'); }, 8000);

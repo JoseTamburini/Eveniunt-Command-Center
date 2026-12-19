@@ -634,7 +634,6 @@ textarea.inp { font: 400 12px var(--f-data); }
 .er .pill { margin-left: 0; }
 .gh .c0 .t { flex: 0 1 auto; min-width: 8ch; }
 .gh .c0 .k { flex: 1 1 0; min-width: 0; }
-.toast { font: 600 14px var(--f-body); border-radius: 8px; }
 .ov-table .lh .c .pc { display: none; }
 select.inp, input.inp, textarea.inp, .field select { font-family: var(--f-body); font-size: 14px; font-weight: 400; }
 .foot { font: 400 12px/1.5 var(--f-body); color: var(--ink-3); }
@@ -643,8 +642,12 @@ select.inp, input.inp, textarea.inp, .field select { font-family: var(--f-body);
 .tk { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
 
 /* links: the Undo button in messages and the links block in an entry's details */
-.toast { display: flex; align-items: center; gap: 12px; max-width: min(92vw, 640px); }
-.toast-btn { flex: none; background: transparent; color: inherit; border: 1px solid currentColor; border-radius: 6px; padding: 3px 10px; font: 700 13px var(--f-body); cursor: pointer; }
+/* the status line (D9, S1, S2): one slim line, an accent edge, a text link for what it offers; never the shape of a button */
+.toast { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 16px; box-sizing: border-box; width: min(720px, calc(100vw - 24px)); max-width: none; min-height: 40px; padding: 9px 16px; background: var(--slab); color: var(--on-slab); border: 0; border-left: 4px solid var(--seal); border-radius: 0; box-shadow: none; font: 14px/1.35 var(--f-body); }
+.toast > span { min-width: 0; overflow-wrap: anywhere; }
+.toast .toast-btn { flex: none; min-height: 36px; padding: 0; border: 0; border-radius: 0; background: none; color: var(--on-slab); font: 700 14px/1.4 var(--f-body); text-decoration: underline 2px var(--seal); text-underline-offset: 3px; cursor: pointer; }
+.toast .toast-btn:focus-visible { outline: 3px solid var(--on-slab); outline-offset: 2px; }
+@media (max-width: 700px) { .toast .toast-btn { min-height: 40px; } }
 .det .links { display: grid; gap: 3px; }
 
 /* expansion heading above a list's groups */
@@ -817,7 +820,7 @@ body.solo .lr > .c { min-height: 44px; }
   <nav class="side tr-rail" id="side" aria-label="Menu"></nav>
   <main class="page" id="page" tabindex="-1"></main>
 </div>
-<p class="foot">Game data © SQUARE ENIX CO., LTD. from xivapi/ffxiv-datamining · Patch labels: FFXIV Teamcraft (MIT) · How to get it and time-limited marks: FFXIV Collect (community data) · Extra lists, desktop-app import map and checked links: FFXIV 100% Completion Checklist / FFXIV Completionist team · Fonts under the SIL Open Font License · Fan-made, not affiliated with Square Enix · Build c83d59367f3a</p>
+<p class="foot">Game data © SQUARE ENIX CO., LTD. from xivapi/ffxiv-datamining · Patch labels: FFXIV Teamcraft (MIT) · How to get it and time-limited marks: FFXIV Collect (community data) · Extra lists, desktop-app import map and checked links: FFXIV 100% Completion Checklist / FFXIV Completionist team · Fonts under the SIL Open Font License · Fan-made, not affiliated with Square Enix · Build 6b2ae0458c53</p>
 <dialog id="dlg"></dialog>
 <nav class="tr-bottombar" id="bottombar" aria-label="Tracker views"><button type="button" data-bar="home"><svg class="tr-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span>Overview</span></button><button type="button" data-bar="index"><svg class="tr-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h3M4 12h3M4 18h3M10 6h10M10 12h10M10 18h10"/></svg><span>Index</span></button><button type="button" data-bar="live"><svg class="tr-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 3"/></svg><span>Live</span></button><button type="button" data-bar="search"><svg class="tr-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg><span>Search</span></button></nav>
 <div class="tr-scrim" id="tr-scrim" hidden></div>
@@ -3591,7 +3594,7 @@ body.solo .lr > .c { min-height: 44px; }
   function toast(msg) { var t = $('#toast'); t.textContent = msg; t.classList.remove('hidden'); clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.add('hidden'); }, 2600); }
   function toastAction(msg, label, fn) {
     var t = $('#toast');
-    t.innerHTML = '<span>' + esc(msg) + '</span><button type="button" class="toast-btn">' + esc(label) + '</button>';
+    t.innerHTML = '<span>' + esc(msg) + '</span><button type="button" class="toast-btn ol-btn-q">' + esc(label) + '</button>';
     t.classList.remove('hidden'); clearTimeout(toastTimer);
     t.querySelector('button').onclick = function () { t.classList.add('hidden'); fn(); };
     toastTimer = setTimeout(function () { t.classList.add('hidden'); }, 8000);
