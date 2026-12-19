@@ -1,0 +1,122 @@
+name: Cosmic Companion development tests
+on:
+  push:
+    branches: [cosmic-companion-dev]
+    paths:
+      - 'cosmic/**'
+      - '.github/workflows/cosmic-companion.yml'
+permissions:
+  contents: read
+concurrency:
+  group: cosmic-companion-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  cosmic:
+    if: github.ref == 'refs/heads/cosmic-companion-dev'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4, verified run 49399290868
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /cosmic/
+            /tracker/command-center/site/index.html
+            /tracker/command-center/site/icons/
+            /tracker/src/core/save.js
+            /package.json
+            /package-lock.json
+            /crafting/data/cosmic-db.json
+            /crafting/atelier/dist/eveniunt-atelier.html
+            /crafting/atelier/tests/fixtures/raphael-cli.json
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4, verified run 49399290868
+        with:
+          node-version: 22
+      - name: Record candidate
+        run: |
+          mkdir -p cosmic/evidence
+          printf '%s\n' "$GITHUB_SHA" > cosmic/evidence/commit.txt
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          node --version | tee cosmic/evidence/node.txt
+      - name: Build standalone companion
+        run: |
+          node cosmic/build.js 2>&1 | tee cosmic/evidence/build.txt
+          sha256sum cosmic/dist/eveniunt-cosmic.html | tee cosmic/evidence/sha256.txt
+      - name: Portable assertions
+        run: node cosmic/tests/core.test.js 2>&1 | tee cosmic/evidence/portable.txt
+      - name: Install pinned browser tools
+        run: |
+          npm ci --ignore-scripts
+          npx --no-install playwright install --with-deps chromium
+      - name: Browser and Wasm acceptance
+        run: node --test cosmic/tests/runtime.test.js 2>&1 | tee cosmic/evidence/browser.tap
+      - name: Publish tested development HTML
+        if: success()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4, verified run 49399290868
+        with:
+          name: cosmic-companion-${{ github.sha }}
+          path: cosmic/dist/eveniunt-cosmic.html
+          if-no-files-found: error
+          retention-days: 14
+      - name: Publish test evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4, verified run 49399290868
+        with:
+          name: cosmic-evidence-${{ github.sha }}
+          path: cosmic/evidence/
+          if-no-files-found: warn
+          retention-days: 14
+  verify-archives:
+    needs: cosmic
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    steps:
+      - name: Verify both uploaded archives on a fresh runner
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os, re, subprocess, zipfile
+          from pathlib import Path
+          
+          def require(ok, message):
+              if not ok:
+                  raise ValueError(message)
+          
+          sha = os.environ["GITHUB_SHA"]
+          api = "repos/" + os.environ["GITHUB_REPOSITORY"] + "/actions/"
+          run = os.environ["GITHUB_RUN_ID"]
+          rows = json.loads(subprocess.check_output(["gh", "api", api + "runs/" + run + "/artifacts"]))["artifacts"]
+          for kind in ("companion", "evidence"):
+              name = "cosmic-" + kind + "-" + sha
+              matches = [r for r in rows if r["name"] == name and not r["expired"]]
+              require(len(matches) == 1, "Missing or ambiguous artifact " + name)
+              row = matches[0]
+              require(str(row["workflow_run"]["id"]) == run and row["workflow_run"]["head_sha"] == sha, "Wrong run or commit")
+              path = Path(kind + ".zip")
+              with path.open("wb") as out:
+                  subprocess.run(["gh", "api", api + "artifacts/" + str(row["id"]) + "/zip"], stdout=out, check=True)
+              digest = "sha256:" + hashlib.sha256(path.read_bytes()).hexdigest()
+              require(digest == row["digest"], "Archive digest mismatch")
+              with zipfile.ZipFile(path) as z:
+                  require(len(z.namelist()) == len(set(z.namelist())) and z.testzip() is None, "Duplicate or damaged member")
+                  if kind == "companion":
+                      require(z.namelist() == ["eveniunt-cosmic.html"], "Unexpected application contents")
+                      html = z.read("eveniunt-cosmic.html")
+                  else:
+                      require(z.read("commit.txt").decode().strip() == sha, "Wrong evidence commit")
+                      require(z.read("sha256.txt").decode().split() == [hashlib.sha256(html).hexdigest(), "cosmic/dist/eveniunt-cosmic.html"], "HTML digest mismatch")
+                      require(("(" + str(len(html)) + " bytes)") in z.read("build.txt").decode(), "Build size mismatch")
+                      tap = z.read("browser.tap").decode()
+                      counts = {k:int(v) for k,v in re.findall(r"^# (tests|pass|fail|cancelled|skipped|todo) (\d+)$", tap, re.M)}
+                      require(counts["tests"] == counts["pass"] > 0 and all(counts[k] == 0 for k in ("fail","cancelled","skipped","todo")), "Incomplete browser suite")
+                      print("Browser", counts, "Portable", z.read("portable.txt").decode()[:300])
+                  print(name, row["id"], digest, "CRC verified")
+          print("HTML", len(html), hashlib.sha256(html).hexdigest(), "commit", sha)
+          PY
