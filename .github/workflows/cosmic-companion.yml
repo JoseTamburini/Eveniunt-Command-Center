@@ -25,6 +25,9 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /cosmic/
+            /tracker/command-center/site/index.html
+            /tracker/command-center/site/icons/
+            /tracker/src/core/save.js
             /package.json
             /package-lock.json
             /crafting/data/cosmic-db.json
