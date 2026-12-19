@@ -10,7 +10,7 @@ function stage(root){
     if(!html.includes(key))throw Error('Expected one staging anchor: '+key);
     return html.replace(key,()=>key+addition);
   };
-  const nav=insert(read(home),'<h2>Cosmic Exploration</h2>','<p><a class="btn sm" href="cosmic/companion/">Open Cosmic Companion</a></p>');
+  if(!read(home).includes('href="cosmic/companion/"'))throw Error('Companion navigation missing from the built Command Center');
   fs.mkdirSync(out,{recursive:true});
   let html=read(path.join(__dirname,'../dist/eveniunt-cosmic.html'));
   html=insert(html,'<head>','<link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#243b42">');
@@ -50,7 +50,6 @@ self.onfetch=e=>{
   if(url.href===self.registration.scope)url.pathname+='index.html';
   if(e.request.method==='GET'&&urls.includes(url.href))e.respondWith(caches.open(cacheName).then(c=>c.match(url.href)).then(hit=>hit||fetch(e.request)));
 };`);
-  fs.writeFileSync(home,nav);
 }
 module.exports=stage;
 if(require.main===module)stage(path.resolve('_site'));
