@@ -944,7 +944,9 @@ test('land reduction and critical delivery have separate manual completion state
     assert.match(await deliveryStatus.textContent(),/deliver now/);
     await page.getByLabel('Land delivery confirmed in game',{exact:true}).check();
     assert.match(await deliveryStatus.textContent(),/Delivery entered as confirmed/);
-    await page.fill('#gather-query','mission #1698');assert.equal(await delivery.count(),0);assert.equal(await page.locator('#fisher-sequence-strategy').count(),1);
+    await page.fill('#gather-query','mission #1698');
+    assert.match(await page.locator('#gather-details').textContent(),/Auxesian Core \(#52233\).*!! tug.*Powerful Hookset/);
+    assert.equal(await delivery.count(),0);assert.equal(await page.locator('#fisher-sequence-strategy').count(),1);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=360));
     assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
   }finally{await ctx.close();}
@@ -2245,5 +2247,19 @@ test('V2 patch provenance is visible offline and does not claim gameplay verific
  try{
   const note=page.locator('#patch-source-status');await note.locator('..').locator('summary').click();
   assert.equal(await note.isVisible(),true);assert.match(await note.textContent(),/Data source 7\.57h1; reviewed against 7\.58h1/);assert.match(await note.textContent(),/92 of 94 selected sheets unchanged/);assert.match(await note.textContent(),/not current gameplay validation/);assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+ }finally{await ctx.close();}
+});
+
+test('Relic tool guidance follows job without changing the crafting option',async()=>{
+ const {ctx,page,errors,external}=await open();
+ try{
+  const before=await page.isChecked('#cosmicTool');
+  for(const [job,expected] of [['FSH','half GP'],['MIN','Intuition'],['BTN','Intuition'],['CUL','×1.75'],['CRP','×1.75']]){
+   await page.locator('#relic-job').evaluate((el,j)=>{el.value=j;el.dispatchEvent(new Event('change'));},job);
+   const note=await page.textContent('#relic-effect');
+   assert.ok(note.startsWith(job+' · ')&&note.includes(expected));
+   assert.equal(await page.isChecked('#cosmicTool'),before);
+  }
+  assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
  }finally{await ctx.close();}
 });

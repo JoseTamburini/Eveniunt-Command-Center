@@ -6,9 +6,9 @@ Reviewed English data: [7.57h1 baseline](https://github.com/xivapi/ffxiv-datamin
 |---|---|---|
 | Mission, recipe, gathering, fishing, WKS relic source sheets | Verified | Selected blob identities unchanged; no empirical formula conclusion. |
 | Item and action deltas | Verified (comparison scope) | Changed rows assessed; existing embedded catalog identity overlap checked during build. |
-| Gathering yield, scoring, bite windows, collectability, relic and specialist effects | Conditional / requires player observation | Existing bounded models and observed inputs retained; new empirical pass pending. |
-| Solver/dependency currency | Unverified | Existing pinned Raphael/Atelier preserved pending separate dependency compatibility adjudication. |
-| Lodestone effective stats | Unverified | Identity-only reference; manual effective values remain authoritative. |
+| Gathering yield, scoring, bite windows, collectability, relic and specialist effects | Conditional / requires player observation | Existing bounded models and observed inputs retained; see field evidence below. |
+| Solver/dependency currency | Verified for tested paths | Retain embedded solver. See comparison below. |
+| Lodestone effective stats | Unverified for automatic import | Identity-only reference; manual effective values remain authoritative. |
 
 ## Repeatable maintenance
 
@@ -17,4 +17,14 @@ Reviewed English data: [7.57h1 baseline](https://github.com/xivapi/ffxiv-datamin
 3. Compare changed rows in their own ID namespaces; assess additions/deletions and impact on exact mission/recipe/item/fish/action joins, relic effects and solver assumptions. Do not use name-only joins or silently replace source pins. If the comparison is truncated, obtain full source files and compute exact diffs.
 4. Update the manifest, revision-bound dispositions and validation only with evidence. Rebuild source data if required, run dedicated and general CI, verify archives and actual gameplay where evidence is missing. Never change production baseline or published site as part of this development review.
 
-M4 is not complete: one bounded empirical research pass and targeted follow-up, actual dependency assessment, remaining data updates where warranted and Lodestone feasibility adjudication remain. This first implementation makes patch provenance visible offline and checks drift reproducibly.
+## Field evidence review, 2026-12-18
+
+Verified means corroborated within the stated source or test scope. Conditional advice depends on the specified context. Conflicting observations remain separate. Unverified values stay unset. Requires player observation means the client must supply the missing state. On each patch, recheck exact IDs, effects and conditions before changing flags or rates.
+
+- **Verified, research only.** [Official 7.51 notes](https://na.finalfantasyxiv.com/lodestone/topics/detail/f2e3faea7dd6fecf3f1b66a2a4c30892684d2938) distinguish research acquisition from equipment. **Conditional** [i720 tool descriptions](https://ffxiv.consolegameswiki.com/wiki/Cosmic_Tools_(IL_720)) support start-to-finish reward eligibility and the three job effects shown in the relic editor. No extrapolation to every version, additive probability or assumed GP refund.
+- **Conditional, Auxesia #1698.** [Auxesian Core](https://ffxiv.gamerescape.com/wiki/Auxesian_Core) matches item 52233, mission, coordinates and bait 52253 by name. Reported !! and Powerful Hookset supplement the existing route. No unique identification, yield or bite-time claim. Perchsplorer names span multiple IDs. Conflicting sound reports remain excluded. Normal and Chum timings require separate observed casts by spot, bait and mooch state.
+- **Conditional, all four destinations.** [Gathering guide](https://www.icy-veins.com/ffxiv/cosmic-exploration) distinguishes scoring by collectability from reduction output. Aiming for 1000 on reduction does not establish a guaranteed yield. Retain exact mission tables, separate speed and count objectives, and observed quantities, chains, boon and score deltas. Requires player observation for unmeasured drops and proc rates.
+- **Conditional, crafting.** [Expert guide](https://thiria.com/expert/guide/) supports recipe-specific condition sets. Keep recipe/action joins, current condition, observed charges and specialist availability separate. No deterministic Material Miracle schedule. Enter effective totals once after gear, food and medicine changes. Lodestone links identify a profile only. No verified offline source for simultaneous job-specific buffs, action availability and current resources. No scraping or inferred totals.
+- **Verified, source comparison.** [Raphael pin to v0.29.3](https://github.com/KonaeAkira/raphael-rs/compare/723b17ea7d1a719bba212944ebd357fe36b4ac08...9311b0d262259bd8db727fbec2dfd08ff453b87b) adds one commit, seven files (localization, GUI manifest and lockfile), no solver or simulator source change. Preserve the tested Atelier blob. This does not certify a rebuilt bridge or every transitive dependency.
+
+For new observations preserve patch, destination, mission, exact item, active tool and buffs, action sequence, before/after resources, score and sample size. Reconcile disagreement before promoting guidance. Rerun identity negatives, browser/Wasm and combined regression, then verify both archives against the candidate.

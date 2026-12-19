@@ -295,6 +295,12 @@ function mount(document,craft,gather){
  for(const j of [...craftJobs,...gatherJobs])option(relicJob,j,j);
  option(relicStage,'','Not recorded');for(const [i,s] of stages.entries())option(relicStage,String(i),s.name+' · i'+s.il+' · '+s.tier);
  function relicEditor(){
+  const job=relicJob.value;
+  $('relic-effect').textContent=job+' · '+(job==='FSH'
+   ? 'Powerful Hookset and Precision Hookset can cost half GP. Budget the full cost until the saving occurs.'
+   : gatherJobs.includes(job)
+    ? "The tool lists a 20% increase in the chance of Collector’s Intuition for collectables. Do not add this to boon chance."
+    : 'Good condition gives ×1.75 quality. Check the Cosmic tool option in Crafting only if the equipped tool has this effect. It affects manual models and expert replay, not Raphael solving.');
   const p=db.active(),r=p?.relic[relicJob.value];
   relicStage.value=r?String(r.stage):'';
   for(let i=0;i<7;i++)$('relic-data-'+i).value=r?.data[i]??'';
