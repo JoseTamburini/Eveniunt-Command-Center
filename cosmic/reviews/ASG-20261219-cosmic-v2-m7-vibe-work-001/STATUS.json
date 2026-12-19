@@ -1,0 +1,45 @@
+{
+  "assignment": "ASG-20261219-cosmic-v2-m7-vibe-work-001",
+  "reviewer": "Vibe Work powered by GLM 5.3",
+  "work_class": "READ_ONLY",
+  "candidate": "fc2858d1dc5649a49919a42f3de021805bf76be9",
+  "candidate_tree": "d02321b2a62a53bf2e212f5fac8aa97f4d4631fa",
+  "main_baseline": "7790d5505e95f8aa860a7b6ef819f4324974d3a9",
+  "benchmark_control": "25733442ec05be6b395c98c1f308cb7e2a579e4b",
+  "assignment_head_before_push": "9850fec6f3b1031d7fc5d94a89f5412dd7142fdf",
+  "verdict": "PARTIAL",
+  "verdict_basis": "All independently executable checks passed (24/24 gathering benchmarks, 8/8 audit fixtures, 18/18 save-model probes, staging tool, data and identity verification); both exact-candidate CI runs confirmed green on fc2858d; no material defect found; browser/Wasm suite, full build, portable suite and archive downloads not executable in this environment.",
+  "tests_run_independently": {
+    "gathering_benchmark_cases": "24/24 reproduced in Node, budget cross-check passed on every row",
+    "checkBudgets_assertions": "passed",
+    "evaluation_audit_fixture_groups": "8/8 passed",
+    "save_model_probes": "18/18 passed (limits, migration v1/v3/v4, stale writes, storage denial, backup round trips, stats, contexts, lodestone)",
+    "stage_site_tool": "passed with synthetic inputs (manifest, sw scope, determinism, standalone immutability, link guard)",
+    "data_verification": "475 missions, planet bounds exact, provenance pinned",
+    "blob_integrity": "38 files fetched, 27 blob SHA-1s verified, 0 mismatches",
+    "syntax_checks": "20/20 files pass"
+  },
+  "tests_not_executed": [
+    "npm ci --ignore-scripts and pinned Playwright Chromium install (sandbox forbids package installation)",
+    "node cosmic/build.js (pinned 9,134,805-byte atelier HTML and 2,859,653-byte cosmic-db.json not transferable through available GitHub tooling)",
+    "node cosmic/tests/core.test.js full portable suite (same missing pinned inputs)",
+    "node --test cosmic/tests/runtime.test.js (no browser; includes 6 crafting benchmark cases and M6 hosted test)",
+    "artifact ZIP downloads and independent re-hashing for runs 50502927204 and 50502929525 (authenticated-only endpoints)",
+    "live Pages hosting, physical devices, Safari, live gameplay, C26b real push"
+  ],
+  "ci_inspection": {
+    "run_50502927204": "Cosmic Companion development tests #131; jobs cosmic (155830046959) and verify-archives (155831208162) both success on fc2858d",
+    "run_50502929525": "Checks #569; job checks (155830054346) success on fc2858d, one Node.js 20 deprecation warning",
+    "claims_consistency": "117 portable groups and 68 browser tests match the pinned source structure; verify-archives gate rejects skipped tests and digest mismatches"
+  },
+  "material_findings": 0,
+  "minor_observations": 3,
+  "result_commit": "self-referential: this commit on cosmic-review/ASG-20261219-cosmic-v2-m7-vibe-work-001, parent 9850fec6f3b1031d7fc5d94a89f5412dd7142fdf, exactly two changed paths (REPORT.md, STATUS.json); commit link in the PR #25 evidence comment",
+  "result_commit_parent": null,
+  "changed_paths": [
+    "cosmic/reviews/ASG-20261219-cosmic-v2-m7-vibe-work-001/REPORT.md",
+    "cosmic/reviews/ASG-20261219-cosmic-v2-m7-vibe-work-001/STATUS.json"
+  ],
+  "publication_state": "published",
+  "pr_comment_url": "to be published on PR #25 after this commit; link included in the PR evidence comment"
+}
