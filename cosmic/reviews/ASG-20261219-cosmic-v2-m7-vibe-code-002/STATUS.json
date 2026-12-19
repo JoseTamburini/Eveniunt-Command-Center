@@ -1,0 +1,256 @@
+{
+  "assignment": "ASG-20261219-cosmic-v2-m7-vibe-code-002",
+  "reviewer": "Vibe Code",
+  "actual_model": "mistral-5-0-flash",
+  "glm_5_3": "not available within existing session access; no model switch, other agent, paid add-on, or added paid usage",
+  "work_class": "READ_ONLY",
+  "evidence_cutoff": "2026-12-19T19:45:01.167Z",
+  "candidate": "5a21070d4766a6676d82588266f6b6f5271eac6c",
+  "candidate_tree": "3d1fc7a9255c73fd649dcbb8e9861d9ddde41080",
+  "candidate_parent": "fc2858d1dc5649a49919a42f3de021805bf76be9",
+  "main_baseline": "7790d5505e95f8aa860a7b6ef819f4324974d3a9",
+  "original_review": {
+    "assignment": "ASG-20261219-cosmic-v2-m7-vibe-work-001",
+    "report_and_status_commit": "ea4bce1cc79923d81ecc73d921e3d1edc2fe556e",
+    "pr_comment_id": 7871720249,
+    "scope": "read before testing and reused; entire M1-M6 review not reopened"
+  },
+  "assignment_head_before_push": "79288dcc74085ff999e0b8a07d99d604b71380d4",
+  "environment": {
+    "os": "Debian GNU/Linux 13 (trixie)",
+    "node": "v22.24.0",
+    "npm": "10.9.9",
+    "playwright": "1.63.0",
+    "chromium": "153.0.8010.12",
+    "checkout": "isolated disposable candidate and parent worktrees"
+  },
+  "verdict": "PARTIAL",
+  "verdict_basis": "All focused candidate checks passed on valid reruns after environment prerequisites; initial environment failures are recorded. Both current ZIPs and the parent evidence ZIP were independently verified; no material defect found. General run 50527856263 remained in_progress with Command Center checks unfinished and logs unavailable at the cutoff. Local C16 passed but does not replace final general CI. C26b real push was not run. No shipment approval.",
+  "identity_verified": {
+    "pr": "25 open draft; cosmic-companion-dev head equals candidate; main base equals main_baseline",
+    "main_baseline_ancestor_exit": 0,
+    "evidence_branch_remote_head_before_publication": "79288dcc74085ff999e0b8a07d99d604b71380d4",
+    "changed_source_and_test_paths": [
+      "cosmic/src/profiles.js",
+      "cosmic/tools/stage-site.js",
+      "cosmic/tests/hosted.js"
+    ],
+    "delta": "entire diff read; 28 insertions, 3 deletions; no other source/test path",
+    "inputs": [
+      {
+        "path": "crafting/atelier/dist/eveniunt-atelier.html",
+        "bytes": 9134805,
+        "git_blob": "06352a753d686ae60076ee05d68dfe3a3fafc543",
+        "sha256": "ebd995d15e6bf506ea2cc7359834f9086a5f83729cbb308fcaefe69061b11050"
+      },
+      {
+        "path": "crafting/data/cosmic-db.json",
+        "bytes": 2859653,
+        "git_blob": "a5d7945311e9bb843674d9218fbd9c275f9a4f78",
+        "sha256": "db6c9ff88c7eba66bdff188d1a829b5be1eeb223eb460a9f6d8063cc60be2309"
+      }
+    ]
+  },
+  "tests_run_independently": {
+    "npm_ci": {
+      "command": "npm ci --ignore-scripts",
+      "exit": 0,
+      "result": "2 packages from lockfile; 0 vulnerabilities"
+    },
+    "playwright_install": {
+      "command": "npx --no-install playwright install chromium",
+      "exit": 0
+    },
+    "runtime_prerequisites": {
+      "commands": [
+        "sudo apt-get update",
+        "sudo /usr/bin/node node_modules/playwright/cli.js install-deps chromium"
+      ],
+      "exits": [0, 0],
+      "scope": "environment only; no repository dependency change"
+    },
+    "build": {
+      "command": "node cosmic/build.js",
+      "exit": 0,
+      "bytes": 10041353,
+      "sha256": "dffb3172d18cad4b976239c50a272a8942d907cf490efeec22e29046838f0472"
+    },
+    "portable": {
+      "command": "node cosmic/tests/core.test.js",
+      "exit": 0,
+      "passed": 117,
+      "buildCharacters": 10039462,
+      "auditFixtureGroups": 8,
+      "patchSheets": 94,
+      "failures": 0,
+      "skips": 0
+    },
+    "browser_wasm_initial": {
+      "command": "node --test cosmic/tests/runtime.test.js",
+      "exit": 1,
+      "tests": 68,
+      "pass": 0,
+      "fail": 68,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "classification": "environment setup failure only: Chromium shared libraries including libglib-2.0.so.0 were missing; every entry failed in the launch hook"
+    },
+    "browser_wasm_rerun": {
+      "command": "node --test cosmic/tests/runtime.test.js",
+      "exit": 0,
+      "tests": 68,
+      "pass": 68,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "duration_ms": 158636.677657
+    },
+    "c16_initial": {
+      "command": "CHECK_ONLY=C16 npm run check",
+      "exit": 2,
+      "classification": "environment failure: port 3030 already in use; no C16 result"
+    },
+    "c16_retry": {
+      "command": "PORT=18418 CHECK_ONLY=C16 npm run check",
+      "exit": 0,
+      "passed": 1,
+      "total": 1,
+      "copied_files": 1327,
+      "worker_files": 80,
+      "worker_files_missing": 0,
+      "local_links": 20,
+      "broken_links": 0,
+      "browser_errors": 0
+    },
+    "independent_browser_probes": {
+      "parent_exit": 0,
+      "candidate_exit": 0,
+      "denied_exit": 0,
+      "project_subpath": "/Eveniunt-Command-Center/",
+      "online_worker_control_before_offline": true,
+      "synthetic_profiles_only": true,
+      "added_hosted_assertions_called": false
+    },
+    "independent_backup_probe": {
+      "exit": 0,
+      "existing_bytes_unchanged_after_malformed": true,
+      "existing_bytes_unchanged_after_schema_error": true,
+      "valid_backup_restored_after_failures": true,
+      "valid_backup_restored_into_fresh_store": true
+    }
+  },
+  "fix_probe_results": {
+    "parent_offline_download": "TypeError: Failed to fetch; standalone absent from Cache Storage; workbook opened",
+    "candidate_offline_download": {
+      "ok": true,
+      "status": 200,
+      "bytes": 10041353,
+      "sha256": "dffb3172d18cad4b976239c50a272a8942d907cf490efeec22e29046838f0472",
+      "equals_standalone_local_build": true
+    },
+    "parent_malformed_message": "Unexpected end of JSON input",
+    "candidate_malformed_message": "The backup is not valid JSON. Choose the original backup file or paste its complete contents.",
+    "schema_error_message": "Unsupported or invalid Cosmic save.",
+    "schema_error_distinct": true,
+    "optional_cache_denial": {
+      "method": "Chromium service-worker Cache.add injected QuotaExceededError for only eveniunt-cosmic.html",
+      "index_cached": true,
+      "download_cached": false,
+      "workbook_reopened_offline": true,
+      "workbook_status": "1584 Cosmic recipes loaded from the pinned solver.",
+      "offline_download_available": false,
+      "real_hardware_quota_tested": false
+    },
+    "valid_backup_restored": {
+      "character": "Synthetic A",
+      "craftsmanship": 500,
+      "mission_1_medal": "gold",
+      "availability": "available"
+    }
+  },
+  "data_counts": {
+    "crafting_missions": 1240,
+    "recipes_cosmic_db": 1584,
+    "recipes_atelier_data": 1584,
+    "gathering_missions": 475,
+    "distinct_mission_ids": 1699,
+    "craft_ids_unique": 1240,
+    "gather_ids_unique": 475,
+    "patch_sheets": 94
+  },
+  "benchmark_comparison": {
+    "crafting_outputs": "6/6 local equals parent and current CI after excluding only timing fields",
+    "gathering_outputs": "24/24 local equals parent and current CI after excluding only timing fields",
+    "timing_fields_excluded": ["solveMs", "duration_ms", "renderMs"],
+    "parent_run": 50502927204,
+    "parent_evidence_artifact": 17315671782,
+    "modeled_hits": "recipe 38200: 731/3000 at 750 CP and 1429/3000 at 770 CP; synthetic seeded model, not live reliability",
+    "macro_replay": "all six repeatReused=true; identical cached actions; refined replay completed without quality/sample regression",
+    "measured_performance": "local solveMs 96.8-13423.1 ms; browser duration 158636.677657 ms; one machine only, no cross-machine or live inference"
+  },
+  "artifact_hashes": {
+    "app_17325128778_zip": "962a37b4142a861194916c174403fea2c6f0be04ed11cab5a9525b59b46712eb",
+    "evidence_17324754937_zip": "c71b19fad3ef0d922c8c00cc2d9e534f97d5759d50a98973212b3bf39fb72887",
+    "parent_evidence_17315671782_zip": "def8de7f55b469c835ddfb5e81161d718c7008598d0f1a7b25ff62a1350e3b9f",
+    "html": "dffb3172d18cad4b976239c50a272a8942d907cf490efeec22e29046838f0472",
+    "html_bytes": 10041353,
+    "html_equals_local_build_byte_for_byte": true,
+    "metadata_digests_match": true,
+    "crc": "all members passed",
+    "duplicate_names": 0,
+    "download_method": "authenticated GitHub artifact endpoints; read in memory without automatic extraction"
+  },
+  "ci_inspection": {
+    "run_50527851295": {
+      "head_sha": "5a21070d4766a6676d82588266f6b6f5271eac6c",
+      "status": "completed",
+      "conclusion": "success",
+      "cosmic_job": 155907431723,
+      "verify_archives_job": 155908507072,
+      "authenticated_logs_read": true,
+      "result": "117 portable groups; 68/68 browser; zero fail/cancelled/skipped/todo; archive verification passed"
+    },
+    "run_50527856263": {
+      "head_sha": "5a21070d4766a6676d82588266f6b6f5271eac6c",
+      "status": "in_progress",
+      "conclusion": null,
+      "job": 155907446897,
+      "successful_steps": [
+        "setup/checkout/setup-node",
+        "Install the check tools",
+        "Built copies are up to date",
+        "Unit tests",
+        "Tuning document",
+        "Browser tests (Tracker, Atelier, Cosmic guides)"
+      ],
+      "current_step": "Command Center checks",
+      "final_logs_available": false,
+      "log_attempt": "gh run view --job 155907446897 --log returned that logs are available when the job completes"
+    },
+    "c16": "source inspected at check.js L567-L637; separate local C16 passed 1/1; no final CI-C16 claim while general run is pending",
+    "c26b": "source-inspected explicit skip at check.js L1056; real browser push service unavailable; not run"
+  },
+  "material_findings": [],
+  "resolved_previous_observations": [
+    "offline standalone download missing: reproduced on parent and verified fixed on candidate",
+    "raw malformed-JSON parser message: reproduced on parent and verified replaced on candidate without hiding schema errors"
+  ],
+  "outstanding_limitations": [
+    "general run 50527856263 final status, Command Center result and logs were pending at the evidence cutoff",
+    "C26b real push delivery not run",
+    "real hardware quota pressure, live Pages, Safari/Firefox, physical devices and live gameplay reliability not tested",
+    "benchmark hits are modeled, replay is macro evidence, and timings are local-machine measurements only",
+    "previous M1-M6 scope reused rather than reopened",
+    "council was same-model structured self-review; assignment prohibited other agents, so no cross-model check occurred"
+  ],
+  "changed_paths": [
+    "cosmic/reviews/ASG-20261219-cosmic-v2-m7-vibe-code-002/REPORT.md",
+    "cosmic/reviews/ASG-20261219-cosmic-v2-m7-vibe-code-002/STATUS.json"
+  ],
+  "result_commit": "self-referential; immutable SHA recorded in the single PR #25 evidence comment after guarded push",
+  "result_commit_parent": "79288dcc74085ff999e0b8a07d99d604b71380d4",
+  "publication_state": "published by one guarded non-force commit; remote SHA, parent, unchanged ASSIGNMENT.md and exact two-path diff verified after push and recorded in the PR evidence comment",
+  "pr_comment_url": "single substantive comment posted after this commit; see PR #25 timeline"
+}
