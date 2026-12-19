@@ -1,0 +1,22 @@
+# ASG-20261219-cosmic-v2-m7-vibe-work-001
+
+## Scope and authority
+
+The owner’s Version 2.0 authorization of 16 December and session continuation of 19 December reserve independent acceptance for Vibe Work using GLM 5.3. One independent review only. No implementation or further delegation. If model, tools or access are unavailable, report the limitation and publish the partial evidence when possible.
+
+Repository JoseTamburini/Eveniunt-Command-Center, draft PR #25, branch cosmic-companion-dev, candidate fc2858d1dc5649a49919a42f3de021805bf76be9, tree d02321b2a62a53bf2e212f5fac8aa97f4d4631fa. Main baseline 7790d5505e95f8aa860a7b6ef819f4324974d3a9. Inspect the pinned commit, not the mutable tip. Confirm identity, tree and ancestry before any evidence writes. Read AGENTS.md, CLAUDE.md, docs/STATE.md, cosmic/README.md, cosmic/V2-CHECKPOINT.md and cosmic/REVIEW-ACCEPTANCE.md. The older release checklist applies to functionality, not to its historical candidate or authorization. No Continuity, Codex, gameplay interaction, production changes, workflow dispatch, deployment, merge, force push or new branches by the reviewer.
+
+Work class READ_ONLY implementation. The only writes are REPORT.md and STATUS.json in cosmic/reviews/ASG-20261219-cosmic-v2-m7-vibe-work-001/ on cosmic-review/ASG-20261219-cosmic-v2-m7-vibe-work-001 and one substantive evidence comment on PR #25. Do not change ASSIGNMENT.md. The owner relays the pinned launcher. This document alone does not launch review.
+
+## Evidence to reproduce
+
+1. Compare the candidate with the original 2.0 baseline e2eee2adea524c6e811b9a8ff924e72a0bab9b2a. Establish the actual coverage of all six implementation milestones. Reconcile the improvements backlog and historical review findings. Distinguish unreachable UI, unsupported observations, unavailable game data, and demonstrated errors. Check exact IDs and provenance for all four destinations, including 475 gathering missions and the crafting catalog.
+2. Run npm ci --ignore-scripts, install the pinned Playwright Chromium, node cosmic/build.js, node cosmic/tests/core.test.js and node --test cosmic/tests/runtime.test.js. Independently inspect the workflows and results 50502927204 and 50502929525, not only status badges. Download both candidate archives. Check GitHub digests, ZIP CRC, candidate, byte length, HTML SHA-256, test counts and missing checks. Do not count skipped tests as passes.
+3. Exercise theme parity, keyboard/search behavior, internal manual, all character limits and archived profiles, saved effective stats, job changes, switching while pending, old-save migration, stale writes, storage denial and backup round trips. Confirm the separate standalone file works without network and does not mutate shared data.
+4. Independently reproduce six crafting cases and 24 gathering cases against control 25733442ec05be6b395c98c1f308cb7e2a579e4b. Vary CP, stats, target, tool, GP reserve, item gap and condition. Check legal rotations, card limits, time, replay, seeded estimates and recommendation ranking, including missing inputs. Identify any benchmark that measures input sensitivity alone. Do not infer live success from simulation.
+5. Stage a local copy only under the repository subpath. Verify homepage and return links, legacy guides, manifest and service-worker scope, offline reload/update behavior, desktop and mobile layouts, shared character IDs and Lodestone references, conflict/backup behavior and preservation of unrelated save modules. Try simultaneous tabs, removed or reused roster slots, incompatible saves, conflicting Lodestone IDs and migrated saves. Identify any platform or live-host checks that remain unexecuted.
+6. Report each material finding with severity, reproduction, expected and observed behavior, exact immutable file and line links and recommended disposition. State PASS, FAIL or PARTIAL, tests actually run, hashes, coverage, residual risks and limitations. No owner shipping decision.
+
+## Completion
+
+Use a guarded update against the assignment branch head. Verify the resulting remote commit, parent and exact two changed paths. STATUS.json must include assignment ID, candidate, test outcomes, verdict, limitations and publication state. Link both results at the immutable commit in the PR comment and summarize findings and disposition. Re-read the comment. Return result commit, paths, comment URL and push confirmation. If any publication fails, report the precise failed operation and available evidence, never a fictitious pass. Stop after this one review.
