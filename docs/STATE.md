@@ -1,11 +1,12 @@
 # Where the Command Center stands
 
-Last updated: 2026-12-16.
+Last updated: 2026-12-17.
 
 ## Recently shipped
 
 - **Tracker move, part 1 of 4: safety tests and the "Keep the game's order" fix** (owner's `ship` 2026-12-16; pull
-  request 26; the merge commit is recorded with part 2). The Tracker's move into look B is split into four pull
+  request 26, squash merge `7790d55`; the website published from it and the live Tracker page is byte for byte the
+  built `tracker/site/index.html`, read 2026-12-17). The Tracker's move into look B is split into four pull
   requests (decision of 2026-12-15); the approved mock-ups and the spec are on the branch of pull request 23 (documents
   only, not merged). This part changes one thing a player sees: the setting "Keep the game's order" (Settings, Counting)
   no longer switches itself off at the next start, because the saved setting `gameOrder` is now kept when a save is
@@ -24,6 +25,14 @@ Last updated: 2026-12-16.
   typed in loses its focus when another window's save arrives; the owner chose to fix it in part 2. Next: part 2, the new
   look (spec items T3 to T5) in `docs/tracker-move-spec.md` on the branch of pull request 23; then settings move (part 3)
   and evidence and clean-up (part 4); the shared header's "Lists" link size is fixed separately, afterwards.
+  **Part 2 started 2026-12-17** on branch `claude/tracker-build-2`: the plan is `docs/tracker-move/build-plan-2.md`
+  (30 small jobs, the level-field focus fix first). Owner's decision 2026-12-17: two pull requests; 2a = the focus fix
+  and the navigation (jobs 1 to 8, this branch, draft pull request 27), 2b = the screens and windows (jobs 9 to 30), on a
+  new branch after 2a ships. The post-merge `Checks` run on `main` (`7790d55`) finished green.
+  Progress on 2a (each job rehearsed in a scratch copy, run by Mistral Vibe, then checked here): B2-01 and B2-02, the focus
+  fix (tests first, seen failing; a level field or the find box keeps its cursor and text when another window saves, a cloud
+  sync finishes or the screen changes size; commit `323ccc6`); B2-03, one breakpoint at 700/701 and the side menu as the rail
+  from 701 px (commit `68efb73`). B2-04, the bottom bar and the Index sheet up to 700 px, with the header's Index button and the old slide-in menu removed (commit `626520d`); B2-05, the status line, is written and not yet run. Next: B2-06 to B2-08.
 - **The Atelier moved into look B, with usability fixes A1 to A7** (shipped 2026-12-10, owner's `ship`; pull request 19,
   squash merge `883243c` at head `e51c2a3`, every check green there; the website published from `883243c`, and the live
   `/atelier/` page is byte for byte the merged build). Built from 2026-12-06 to the approved mock-ups and the owner's

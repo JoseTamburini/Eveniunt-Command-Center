@@ -45,7 +45,7 @@
   function toast(msg) { var t = $('#toast'); t.textContent = msg; t.classList.remove('hidden'); clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.add('hidden'); }, 2600); }
   function toastAction(msg, label, fn) {
     var t = $('#toast');
-    t.innerHTML = '<span>' + esc(msg) + '</span><button type="button" class="toast-btn">' + esc(label) + '</button>';
+    t.innerHTML = '<span>' + esc(msg) + '</span><button type="button" class="toast-btn ol-btn-q">' + esc(label) + '</button>';
     t.classList.remove('hidden'); clearTimeout(toastTimer);
     t.querySelector('button').onclick = function () { t.classList.add('hidden'); fn(); };
     toastTimer = setTimeout(function () { t.classList.add('hidden'); }, 8000);
@@ -170,15 +170,19 @@
   function pctTxt(d, n) { return n ? ET.percent(d, n).toFixed(1).replace(/\.0$/, '') + '%' : '–'; }
 
   // ── sidebar ──
-  function renderSide() {
-    var h = '<button type="button" class="home' + (UI.view === 'home' ? ' on' : '') + '" data-act="home">Overview</button>';
+  function liveMenuHtml() {
+    var h = '';
     h += '<div class="nav-menu nav-live"><h3>Live</h3>' + orderedFolders(LIVE_FOLDERS).map(function (f) {
       var key = 'Live/' + f.t, views = f.views.filter(function (v) { return LIVE_NAME[v]; });
       if (az()) views.sort(function (a, b) { return COLL.compare(LIVE_NAME[a], LIVE_NAME[b]); });
       var open = UI.open[key] || views.indexOf(UI.view) >= 0;
-      return '<details class="nav-folder" data-key="' + esc(key) + '"' + (open ? ' open' : '') + '><summary><span class="nm">' + esc(f.t) + '</span><span class="pc"></span></summary>' +
-        views.map(function (v) { return '<button type="button" class="nav-link' + (UI.view === v ? ' on' : '') + '" data-live-view="' + v + '"><span class="nm">' + esc(LIVE_NAME[v]) + '</span></button>'; }).join('') + '</details>';
+      return '<details class="nav-folder" data-key="' + esc(key) + '"' + (open ? ' open' : '') + '><summary class="ol-ix"><span class="nm ol-name">' + esc(f.t) + '</span></summary>' +
+        views.map(function (v) { return '<button type="button" class="nav-link ol-ix' + (UI.view === v ? ' on ol-on' : '') + '" data-live-view="' + v + '"><span class="nm ol-name">' + esc(LIVE_NAME[v]) + '</span></button>'; }).join('') + '</details>';
     }).join('') + '</div>';
+    return h;
+  }
+  function menusHtml() {
+    var h = '';
     MENUS.forEach(function (m) {
       var all = []; m.folders.forEach(function (f) { all = all.concat(f.secs); });
       var mt = combined(tallyOf(all));
@@ -189,13 +193,39 @@
         var open = single || UI.open[key] || f.secs.indexOf(UI.sec) >= 0;
         var links = orderedSecs(f.secs).map(function (id) {
           var t = combined(tallyOf([id]));
-          return '<button type="button" class="nav-link' + (UI.view === 'sec' && UI.sec === id ? ' on' : '') + (t.n && t.d === t.n ? ' full' : '') + '" data-act="sec" data-id="' + id + '"><span class="nm">' + esc(navTitle(id)) + '</span><span class="pc">' + pctTxt(t.d, t.n) + '</span></button>';
+          return '<button type="button" class="nav-link ol-ix' + (UI.view === 'sec' && UI.sec === id ? ' on ol-on' : '') + (t.n && t.d === t.n ? ' full' : '') + '" data-act="sec" data-id="' + id + '"><span class="nm ol-name">' + esc(navTitle(id)) + '</span><span class="ol-lead"></span><span class="pc ol-val">' + pctTxt(t.d, t.n) + '</span></button>';
         }).join('');
-        h += single ? links : '<details class="nav-folder" data-key="' + esc(key) + '"' + (open ? ' open' : '') + '><summary class="' + (ft.n && ft.d === ft.n ? 'full' : '') + '"><span class="nm">' + esc(f.t) + '</span><span class="pc">' + pctTxt(ft.d, ft.n) + '</span></summary>' + links + '</details>';
+        h += single ? links : '<details class="nav-folder" data-key="' + esc(key) + '"' + (open ? ' open' : '') + '><summary class="ol-ix' + (ft.n && ft.d === ft.n ? ' full' : '') + '"><span class="nm ol-name">' + esc(f.t) + '</span><span class="ol-lead"></span><span class="pc ol-val">' + pctTxt(ft.d, ft.n) + '</span></summary>' + links + '</details>';
       });
       h += '</div>';
     });
-    $('#side').innerHTML = h;
+    return h;
+  }
+  function renderSide() {
+    var home = '<button type="button" class="home' + (UI.view === 'home' ? ' on' : '') + '" data-act="home">Overview</button>';
+    $('#side').innerHTML = home + liveMenuHtml() + menusHtml();
+    renderSheet(); renderBar();
+  }
+  // The phone's bottom bar opens the Index or the Live views in a sheet. Which sheet is open is kept in memory only.
+  var SHEET = null;
+  function renderSheet() {
+    var sh = $('#tr-sheet'), sc = $('#tr-scrim');
+    if (!sh || !sc) return;
+    sh.hidden = sc.hidden = !SHEET;
+    if (!SHEET) return;
+    $('#tr-ix-t').textContent = SHEET === 'live' ? 'Live' : 'Index';
+    var body = $('#tr-sheet-body'), top = body.scrollTop;
+    body.innerHTML = SHEET === 'live' ? liveMenuHtml() : menusHtml();
+    body.scrollTop = top;
+  }
+  function renderBar() {
+    var cur = SHEET || (UI.view === 'home' ? 'home' : UI.view === 'sec' ? 'index' : isLive(UI.view) ? 'live' : UI.view === 'search' ? 'search' : '');
+    Array.prototype.forEach.call(document.querySelectorAll('#bottombar [data-bar]'), function (b) { if (b.dataset.bar === cur) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  }
+  function openSheet(which) { SHEET = which; renderSheet(); renderBar(); var c = $('#tr-sheet .tr-close'); if (c) c.focus({ preventScroll: true }); }
+  function closeSheet(back) {
+    var was = SHEET; SHEET = null; renderSheet(); renderBar();
+    if (back && was) { var b = $('#bottombar [data-bar="' + was + '"]'); if (b) b.focus({ preventScroll: true }); }
   }
   var sideQueued = false;
   function queueSide() { if (sideQueued) return; sideQueued = true; requestAnimationFrame(function () { sideQueued = false; renderSide(); }); }
@@ -493,7 +523,7 @@
 
   // ── pages ──
   function setView(view, sec, push) {
-    UI.view = view; UI.sec = sec || UI.sec; document.body.classList.remove('drawer'); OPEN.clear(); OPENG.clear(); XFOLD.clear(); UI.find = '';
+    UI.view = view; UI.sec = sec || UI.sec; closeSheet(false); OPEN.clear(); OPENG.clear(); XFOLD.clear(); UI.find = '';
     persist(); render();
     var h = view === 'sec' ? '#/s/' + sec : view === 'search' ? '#/find' : isLive(view) ? '#/live/' + view : '#/';
     if (push !== false && location.hash !== h) history.pushState(null, '', h);
@@ -533,13 +563,28 @@
     if (!st) { st = document.createElement('style'); st.id = 'solo-style'; document.head.appendChild(st); }
     st.textContent = on ? 'body.solo .lr > .c:not(:nth-child(' + (i + 2) + ')){display:none}' : '';
   }
-  if (SOLO_MQ) { var soloChange = function () { if (ST) render(); }; if (SOLO_MQ.addEventListener) SOLO_MQ.addEventListener('change', soloChange); else if (SOLO_MQ.addListener) SOLO_MQ.addListener(soloChange); }
+  if (SOLO_MQ) { var soloChange = function () { if (ST) { closeSheet(false); keepTyping(render); } }; if (SOLO_MQ.addEventListener) SOLO_MQ.addEventListener('change', soloChange); else if (SOLO_MQ.addListener) SOLO_MQ.addListener(soloChange); }
   function colWidth() {
     var page = $('#page'), w = page ? page.clientWidth : window.innerWidth, n = soloOn() ? 1 : ST.chars.length;
     var nameCol = w < 520 ? 120 : w < 860 ? 170 : 260;
     return Math.max(26, Math.min(96, Math.floor((w - nameCol) / n)));
   }
   function cw() { return colWidth(); }
+  // A redraw nobody asked for (another window saved, a cloud sync finished, the screen changed size) must not take the
+  // cursor out of the level field or the find box being typed in: note which one it is and its text, redraw, put both back.
+  // (A number field cannot take a cursor position, so for it the cursor goes to the end of the text.)
+  function keepTyping(redraw) {
+    var a = document.activeElement, page = $('#page'), keep = null;
+    if (a && page && page.contains(a) && (a.id === 'find' || (a.classList && a.classList.contains('lvl')))) keep = { id: a.id, k: a.dataset.k, c: a.dataset.c, v: a.value };
+    redraw();
+    if (!keep) return;
+    var n = keep.id ? $('#find') : $('.lvl[data-k="' + CSS.escape(keep.k) + '"][data-c="' + keep.c + '"]', $('#page'));
+    if (!n) return;
+    n.focus({ preventScroll: true }); n.value = keep.v;
+    var t = n.type; if (t === 'number') n.type = 'text';
+    try { n.setSelectionRange(keep.v.length, keep.v.length); } catch (e) {}
+    if (t === 'number') n.type = t;
+  }
   function renderHome() {
     var allIds = IDX.sections.map(function (s) { return s.id; }), tAll = tallyOf(allIds);
     var cells = function (t) { return ST.chars.map(function (c) { var d = t.done[c.id], n = t.totals[c.id], full = n && d === n; return '<span class="c' + (full ? ' full' : '') + '" title="' + esc(c.name) + ': ' + d + ' of ' + n + '">' + pctTxt(d, n) + '<span class="meter"><i style="width:' + ET.percent(d, n) + '%"></i></span></span>'; }).join(''); };
@@ -721,9 +766,17 @@
       if (act === 'weather') { e.preventDefault(); setView('weather'); return; }
       if (act === 'sec') { setView('sec', a.dataset.id); return; }
       if (act === 'settings') { openSettings(); return; }
-      if (act === 'drawer') { document.body.classList.toggle('drawer'); return; }
     }
-    if (document.body.classList.contains('drawer') && !e.target.closest('.side') && !e.target.closest('.menu-btn')) document.body.classList.remove('drawer');
+    var bb = e.target.closest('[data-bar]');
+    if (bb) {
+      var w = bb.dataset.bar;
+      if (w === 'home') setView('home');
+      else if (w === 'search') { closeSheet(false); window.scrollTo(0, 0); var qi = $('#q'); if (qi) qi.focus(); }
+      else if (SHEET === w) closeSheet(true);
+      else openSheet(w);
+      return;
+    }
+    if (SHEET && (e.target.id === 'tr-scrim' || e.target.closest('.tr-close'))) { closeSheet(true); return; }
     var tk = e.target.closest('.tk');
     if (tk) { if (Date.now() - longPressAt < 700) return; boxAction(tk, 'left'); return; }
     var xa = e.target.closest('[data-xauto]');
@@ -789,10 +842,19 @@
     if (e.key === 'Enter' && e.target.matches && e.target.matches('.fr[data-act]')) { e.target.click(); return; }
     // entry names (details), group headers (open/close) and group counts (tick/clear) are spans: Enter and Space act like a click
     if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[data-open], [data-fold], [data-gc], [data-xfold]')) { e.preventDefault(); e.target.click(); return; }
-    if (e.key === 'Escape' && document.body.classList.contains('drawer')) document.body.classList.remove('drawer');
+    if (SHEET && e.key === 'Escape') { closeSheet(true); return; }
+    if (SHEET && e.key === 'Tab') {
+      var items = Array.prototype.filter.call(document.querySelectorAll('#tr-sheet button, #tr-sheet summary'), function (n) { return n.offsetParent !== null; });
+      if (items.length) {
+        var first = items[0], last = items[items.length - 1], at = document.activeElement;
+        if (!$('#tr-sheet').contains(at)) { e.preventDefault(); first.focus(); }
+        else if (e.shiftKey && at === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && at === last) { e.preventDefault(); first.focus(); }
+      }
+    }
   });
   var resizeTimer = null;
-  window.addEventListener('resize', function () { clearTimeout(resizeTimer); resizeTimer = setTimeout(function () { var l = $('#ledger'); if (l) { l.style.setProperty('--cw', cw() + 'px'); if (UI.view === 'sec') renderLedger(); } }, 200); });
+  window.addEventListener('resize', function () { clearTimeout(resizeTimer); resizeTimer = setTimeout(function () { var l = $('#ledger'); if (l) { l.style.setProperty('--cw', cw() + 'px'); if (UI.view === 'sec') keepTyping(renderLedger); } }, 200); });
   function route() {
     var m = location.hash.match(/^#\/s\/(.+)$/);
     if (m && SEC.has(m[1])) setView('sec', m[1], false);
@@ -1175,7 +1237,7 @@
   function syncCloud(interactive, retried) {
     if (CLOUD.busy || CLOUD.asking) return Promise.resolve();
     if (!HOSTED) return Promise.resolve();
-    var synced = function (msg) { ET.migrateAliases(IDX, ST); ST.sync.backupAt = Date.now(); ET.saveState(ST, true); render(); CLOUD.last = 'Synced at ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ' by itself.'; setSyncState('Synced ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), 'Signed in on this device: cloud sync runs by itself.'); if (msg) toast(msg); };
+    var synced = function (msg) { ET.migrateAliases(IDX, ST); ST.sync.backupAt = Date.now(); ET.saveState(ST, true); keepTyping(render); CLOUD.last = 'Synced at ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ' by itself.'; setSyncState('Synced ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), 'Signed in on this device: cloud sync runs by itself.'); if (msg) toast(msg); };
     var failed = function (err, tok) {
       ET.saveState(ST); // a finished step may already have combined copies here: keep it
       if (err && err.code === 401 && !retried) { CLOUD.busy = false; return ET.cloudToken(CLOUD.cfg, null, true).then(function () { return syncCloud(interactive, true); }, function (e) { return failed(e); }); }
@@ -1244,7 +1306,7 @@
   function checkOtherTab() {
     if (!ST || ET.hasPendingSave()) return;
     ET.loadState(true).then(function (st) {
-      if (st && st.updated > ST.updated && !ET.hasPendingSave()) { ET.acceptLoaded(); ST = st; ET.migrateAliases(IDX, ST); render(); toast('Updated with changes made in another window'); }
+      if (st && st.updated > ST.updated && !ET.hasPendingSave()) { ET.acceptLoaded(); ST = st; ET.migrateAliases(IDX, ST); keepTyping(render); toast('Updated with changes made in another window'); }
     });
   }
   ET.onOtherTabSave = function () { checkOtherTab(); };
@@ -1253,7 +1315,7 @@
   ET.onSaveMerged = function (merged, snap) {
     if (!ST) return;
     ST = ET.applyMerge(ST, ET.threeWay(ET.portable(snap), ET.portable(ST), ET.portable(merged)), {});
-    ET.migrateAliases(IDX, ST); render(); toast('Combined with changes made in another window');
+    ET.migrateAliases(IDX, ST); keepTyping(render); toast('Combined with changes made in another window');
   };
 
   // ── saving problems are shown, never silent ──
