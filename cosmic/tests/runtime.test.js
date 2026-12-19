@@ -2290,3 +2290,5 @@ test('M5 fixed character benchmarks across four destinations and three recipe cl
     assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
   }finally{await ctx.close();}
 });
+
+test('M6 hosted roster, guarded transfer, recovery and offline launch',{timeout:90000},()=>require('./hosted')(browser));

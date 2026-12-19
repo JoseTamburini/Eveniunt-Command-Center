@@ -149,7 +149,10 @@
     const original={value:baseline,actions,baseline};
     if(!row.expert||req.adversarial||!baseline.complete||baseline.normalOk||actions.length>60)return original;
     const input=JSON.stringify(req);
-    let best=baseline.quality, rotation=null;
+    // Rank with a disjoint pilot sample. Confirm the winner on the original 3,000 seeds.
+    const pilot=a=>evaluate(bridge,engine,data,row,req,a,tool,256,21000).sample;
+    const first=pilot(actions),seen=new Set([actions.join(',')]);
+    let best=first.hits, rotation=null;
     for(let i=0;i<actions.length;i++)for(let j=Math.max(0,i-4);j<=Math.min(actions.length-1,i+4);j++){
       if(actions[i]===actions[j])continue;
       const trial=actions.slice();
@@ -159,19 +162,23 @@
       catch{continue;} // The bridge can reject an illegal ordering.
       const steps=sim.steps,last=steps?.at(-1);
       if(!last||steps.length!==trial.length||steps.some(s=>s.error)||last.progress<baseline.maxProgress||
-         !Number.isInteger(last.cp)||last.cp<0||last.quality<=best)continue;
-      best=last.quality;rotation=trial;
+         !Number.isInteger(last.cp)||last.cp<0||last.quality<baseline.quality)continue;
+      const key=trial.join(',');
+      if(seen.has(key)||seen.size>48)continue;
+      seen.add(key);
+      const sample=pilot(trial);
+      if(sample.finished>=first.finished&&sample.hits>best){best=sample.hits;rotation=trial;}
     }
     if(!rotation)return original;
     const value=evaluate(bridge,engine,data,row,req,rotation,tool);
     const duration=v=>v.cards.reduce((n,c)=>n+c.duration,0);
-    if(!value.complete||value.quality<=baseline.quality||value.sample.hits<baseline.sample.hits||
+    if(!value.complete||value.quality<baseline.quality||value.sample.hits<=baseline.sample.hits||
        value.sample.finished<baseline.sample.finished||value.cards.length>baseline.cards.length||
        !(duration(value)<=duration(baseline)))return original;
     value.refinement={from:baseline.quality,hits:baseline.sample.hits};
     return {value,actions:rotation,baseline};
   }
-  function evaluate(bridge, engine, data, row, req, actions, cosmicTool) {
+  function evaluate(bridge, engine, data, row, req, actions, cosmicTool, trials=3000, seed=9000) {
     if (!Array.isArray(actions) || !actions.length || actions.some(a => !Number.isInteger(a) || a < 0)) throw new Error('Solver returned no valid rotation.');
     const actionList = call(bridge,'actions','en');
     if (actions.some(i => !actionList[i])) throw new Error('Solver returned an unknown action.');
@@ -195,10 +202,10 @@
         sshCharges:req.sshCharges,mmCharges:0,mmSteps:15,startQuality:rs.initialQuality,disabled:null};
       const map = {MasterMend:'MastersMend',WasteNot2:'WasteNotII'};
       let hits=0, finished=0;
-      for (let i=0;i<3000;i++) {
+      for (let i=0;i<trials;i++) {
         let s=engine.initialState(gst);
         s.mmCharges=0;
-        const rnd=engine.mulberry32(9000+i);
+        const rnd=engine.mulberry32(seed+i);
         for (const idx of actions) {
           if (s.done) break;
           const key=actionList[idx].key, a=engine.A[map[key]||key];
@@ -207,7 +214,7 @@
         }
         if (s.done===1) { finished++; if (s.quality>=req.targetQuality) hits++; }
       }
-      sample={n:3000,hits,finished};
+      sample={n:trials,hits,finished};
     }
     const cards=call(bridge,'macros','{}',Uint32Array.from(actions),'en');
     if (!Array.isArray(cards) || !cards.length || cards.some(c => typeof c.text!=='string' || !c.text.trim() || c.text.trim().split(/\r?\n/).length>15)) throw new Error('Invalid macro cards.');

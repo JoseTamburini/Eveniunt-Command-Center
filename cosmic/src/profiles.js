@@ -127,7 +127,7 @@ function store(storage,index){
  function edit(fn){const next=clone(state);fn(next);commit(next);}
  function profile(s){const p=s.characters.find(x=>x.id===s.active);if(!p)fail('Create or select a character first.');return p;}
  return {read:()=>clone(state),blocked:()=>blocked,active:()=>state.active===null?null:clone(profile(state)),
- create(name){edit(s=>{if(roster(s).length>=ACTIVE_LIMIT)fail('Eight active characters already. Archive one before creating another.');if(s.characters.length>=RECORD_LIMIT)fail('The 50-record compatibility limit is reached. Export a backup; no record was removed.');if(!nameOK(name))fail('Enter a character label (1–80 characters).');let n=1;while(s.characters.some(p=>p.id==='c'+n))n++;s.active='c'+n;s.characters.push({id:s.active,name,stats:{},missions:{},relic:{},availability:{},contexts:{},lodestone:null});});},
+ create(name,lodestone=null){edit(s=>{if(roster(s).length>=ACTIVE_LIMIT)fail('Eight active characters already. Archive one before creating another.');if(s.characters.length>=RECORD_LIMIT)fail('The 50-record compatibility limit is reached. Export a backup; no record was removed.');if(!nameOK(name))fail('Enter a character label (1–80 characters).');let n=1;while(s.characters.some(p=>p.id==='c'+n))n++;s.active='c'+n;s.characters.push({id:s.active,name,stats:{},missions:{},relic:{},availability:{},contexts:{},lodestone});});},
  switch(id){edit(s=>{if(!roster(s).some(p=>p.id===id))fail('Choose an active character.');s.active=id;});},
  archive(id){edit(s=>{if(!roster(s).some(p=>p.id===id))fail('Choose an active character to archive.');s.archived.push(id);if(s.active===id)s.active=roster(s)[0]?.id??null;});},
  restore(id){edit(s=>{if(!s.archived.includes(id))fail('Choose an archived character.');if(roster(s).length>=ACTIVE_LIMIT)fail('Eight active characters already. Archive one before restoring.');s.archived=s.archived.filter(x=>x!==id);s.active=id;});},
@@ -359,7 +359,11 @@ function mount(document,craft,gather){
   panels.add({box,refresh});refresh();
  }
  draw();if(db.blocked())say('Local Cosmic storage could not be read. Existing data was not overwritten. Import a valid backup explicitly or reload.');
- return {active:db.active,completion,async saveCraft(job,s){const ok=await attempt(()=>db.saveStats(job,s),'Crafter stats saved for '+job+'.',true);return ok;},gatherStats(job){return db.active()?.stats[job]||null;}};
+ return {active:db.active,completion,
+  snapshot:db.export,
+  createShared:c=>attempt(()=>db.create(c.name,c.lodestone),'Command Center character copied.',true),
+  restoreShared:(before,next)=>attempt(()=>{if(db.export()!==before)fail('Local data changed.');db.import(next);},'Shared character restored.',true),
+  async saveCraft(job,s){const ok=await attempt(()=>db.saveStats(job,s),'Crafter stats saved for '+job+'.',true);return ok;},gatherStats(job){return db.active()?.stats[job]||null;}};
 }
 root.CosmicProfiles={KEY,TAG,ACTIVE_LIMIT,roster,empty,emptyContext,contextOK,atelierCandidates,catalog,validate,decode,store,statsOK,medals,craftJobs,gatherJobs,stages,tiers,relicProgress,tierBonus,mount};
 if(typeof module!=='undefined')module.exports=root.CosmicProfiles;
