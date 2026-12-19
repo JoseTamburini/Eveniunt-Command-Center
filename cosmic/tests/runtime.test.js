@@ -2263,3 +2263,28 @@ test('Relic tool guidance follows job without changing the crafting option',asyn
   assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
  }finally{await ctx.close();}
 });
+
+test('M5 fixed character benchmarks across four destinations and three recipe classes',{timeout:900000},async()=>{
+  const bench=require('./character-benchmarks');
+  const gathered=bench.gather(require('../src/gathering'),require('../data/gathering.json').missions,require('../data/fisher.json'));
+  assert.equal(gathered.length,24);
+  for(const r of gathered){
+    if(r.id===468){
+      assert.deepEqual([r.ordinary.fewest,r.ordinary.most,r.large.fewest,r.large.most],[12,113,3,3]);
+    }else{
+      assert.ok(r.cost+100<=r.gp);
+      if(r.job==='FSH'){
+        assert.equal(r.action,r.gp===500?'Double Hook':'Triple Hook');
+        assert.equal(r.gainOverUnbuffed,(r.id===1328?500:50)*(r.gp===500?1:2));
+      }else assert.equal(r.remaining,r.gp===500?1:0);
+    }
+    console.log('M5 gather',JSON.stringify(r));
+  }
+  const {ctx,page,errors,external}=await open();
+  try{
+    const results=await page.evaluate(bench.craft);
+    assert.equal(results.length,6);
+    for(const r of results)console.log('M5 craft',JSON.stringify(r));
+    assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+  }finally{await ctx.close();}
+});
