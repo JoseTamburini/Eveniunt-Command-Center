@@ -113,7 +113,12 @@ function validate(s,index){
  const keep=new Set([s.active,...s.characters.filter(p=>p.id!==s.active).map(p=>p.id)].slice(0,ACTIVE_LIMIT));
  return {...s,version:5,characters:s.characters.map(p=>({...p,availability:s.version===3?p.availability:{},contexts:{},lodestone:null})),archived:s.characters.filter(p=>!keep.has(p.id)).map(p=>p.id)};
 }
-function decode(raw,index){if(typeof raw!=='string'||raw.length>LIMIT)fail('Cosmic save is too large or invalid.');return validate(JSON.parse(raw),index);}
+function decode(raw,index){
+ if(typeof raw!=='string'||raw.length>LIMIT)fail('Cosmic save is too large or invalid.');
+ let parsed;
+ try{parsed=JSON.parse(raw);}catch{fail('The backup is not valid JSON. Choose the original backup file or paste its complete contents.');}
+ return validate(parsed,index);
+}
 function store(storage,index){
  let raw=null,state=empty(),blocked=false;
  try{raw=storage.getItem(KEY);if(raw!==null)state=decode(raw,index);}catch{blocked=true;}

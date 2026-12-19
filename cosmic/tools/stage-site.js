@@ -34,12 +34,17 @@ function stage(root){
     return {src,sizes:n+'x'+n,type:'image/png'};
   });
   write('manifest.webmanifest',JSON.stringify({name:'Eveniunt Cosmic Companion',short_name:'Cosmic',scope:'./',start_url:'./',display:'standalone',icons,theme_color:'#243b42',background_color:'#fffaf1'}));
-  const files=['index.html','save.js','shared.js','manifest.webmanifest',...icons.map(i=>i.src)];
+  const files=['index.html','eveniunt-cosmic.html','save.js','shared.js','manifest.webmanifest',...icons.map(i=>i.src)];
   const hash=crypto.createHash('sha256');
   for(const file of files)hash.update(fs.readFileSync(path.join(out,file)));
   write('sw.js',`const cacheName='eveniunt-cosmic-'+${JSON.stringify(hash.digest('hex'))};
 const urls=${JSON.stringify(files)}.map(f=>new URL(f,self.registration.scope).href);
-self.oninstall=e=>e.waitUntil(caches.open(cacheName).then(c=>c.addAll(urls)));
+// Keep the workbook usable even if there is no room for a second HTML file.
+self.oninstall=e=>e.waitUntil(caches.open(cacheName).then(async c=>{
+  const download=urls.find(u=>u.endsWith('/eveniunt-cosmic.html'));
+  await c.addAll(urls.filter(u=>u!==download));
+  try{await c.add(download);}catch{ /* The download can still use the network. */ }
+}));
 self.onactivate=e=>e.waitUntil((async()=>{
   for(const key of await caches.keys())if(key.startsWith('eveniunt-cosmic-')&&key!==cacheName)await caches.delete(key);
   await self.clients.claim();
