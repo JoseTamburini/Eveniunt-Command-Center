@@ -7397,6 +7397,23 @@ function fishHookDecision(m,fisher,score,item,large,gp,reserve){
 }
 // Compare single-item source quantity against one live node, without estimating medals.
 // Bountiful uses are capped by need and attempts. No combination of actions is assumed.
+// Compare prefixes of successful attempts. Never stack buffs or spend the reserve.
+function bestSpend(options){
+  return options.filter(o=>o.affordable!==false).sort((a,b)=>
+    a.remaining-b.remaining || a.cost-b.cost || (a.attempts||0)-(b.attempts||0))[0];
+}
+function landBudget(m,slot,item,collected,base,gp,attempts,bonus,reserve){
+  gp=observedWhole(gp,99999);
+  reserve=observedWhole(reserve,99999);
+  const budget=Math.max(0,gp-reserve);
+  const plan=landQuantityDecision(m,slot,item,collected,base,budget,attempts,bonus);
+  const choices=[];
+  for(let n=1;n<=Number(attempts);n++){
+    const prefix=landQuantityDecision(m,slot,item,collected,base,budget,n,bonus);
+    for(const o of prefix.options)choices.push({...o,attempts:n});
+  }
+  return {...plan,best:plan.gap&&gp>=reserve?bestSpend(choices):null};
+}
 function landQuantityDecision(m,slot,item,collected,base,gp,attempts,bonus){
   if(!m||!['MIN','BTN'].includes(m.job))throw Error('Not a land gathering mission');
   slot=observedWhole(slot);item=observedWhole(item);
@@ -7603,9 +7620,11 @@ function mount(document,g,craft,fisher){
       text(box,'p','Enter current GP, remaining attempts and your known Bountiful II extra yield per successful attempt. Assumes every attempt succeeds, no active buffs, regeneration, boon, extra attempts, stacking or other bonuses. Does not predict score.');
       const input=(label,min,max)=>{const l=text(box,'label',label),e=document.createElement('input');e.type='number';e.min=min;e.max=max;e.step='1';l.append(e);return e;};
       const gp=input('Current GP',0,99999),attempts=input('Remaining attempts',1,99),bonus=input('Bountiful II extra yield',1,3);
+      const keep=input('Reserve for this node comparison (GP)',0,99999);keep.value='0';
+      const spendable=()=>Math.max(0,observedWhole(gp.value,99999)-observedWhole(keep.value,99999));
       const out=text(box,'p','Enter all three values.');out.setAttribute('role','status');
-      const calc=()=>{try{const v=yieldPlans(gp.value,attempts.value,bonus.value);out.textContent=(job==='MIN'?'Bountiful Yield II':'Bountiful Harvest II')+': '+v.single.extra+' extra items for '+v.single.cost+' GP ('+v.single.uses+' uses). '+(job==='MIN'?"King's Yield II":"Blessed Harvest II")+': '+(v.node?v.node.extra+' extra items for 500 GP.':'not affordable.');}catch{out.textContent='Enter valid whole numbers in all three fields.';}};
-      for(const e of [gp,attempts,bonus])e.addEventListener('input',calc);
+      const calc=()=>{try{const v=yieldPlans(spendable(),attempts.value,bonus.value);out.textContent=(job==='MIN'?'Bountiful Yield II':'Bountiful Harvest II')+': '+v.single.extra+' extra items for '+v.single.cost+' GP ('+v.single.uses+' uses). '+(job==='MIN'?"King's Yield II":"Blessed Harvest II")+': '+(v.node?v.node.extra+' extra items for 500 GP.':'not affordable.');}catch{out.textContent='Enter valid whole numbers in all three fields.';}};
+      for(const e of [gp,keep,attempts,bonus])e.addEventListener('input',calc);
       const items=o?.items.filter(i=>i.quantity>0)||[];
       if(items.length){
         const label=text(box,'label','Objective item to plan'),target=document.createElement('select');label.append(target);
@@ -7613,11 +7632,12 @@ function mount(document,g,craft,fisher){
         const collected=input('Objective item already gathered',0,Number.MAX_SAFE_INTEGER),base=input('Unbuffed items per successful attempt',1,999);
         const result=text(box,'p','Enter the live item total and unbuffed yield to compare one node.');result.setAttribute('role','status');
         const update=()=>{try{
-          const v=landQuantityDecision(m,o.slot,target.value,collected.value,base.value,gp.value,attempts.value,bonus.value);
+          const v=landBudget(m,o.slot,target.value,collected.value,base.value,gp.value,attempts.value,bonus.value,keep.value);
+          const pick=v.best;
           const reaches=v.options.filter(x=>x.remaining===0).sort((a,b)=>a.cost-b.cost);
-          result.textContent='Source item gap: '+v.gap+'. '+(v.gap===0?'Item quantity reached; confirm the other objectives and score.':reaches.length?'Lowest GP among these separate successful-node scenarios: '+reaches[0].name+' ('+reaches[0].cost+' GP). ':'None of these separate scenarios fills the item gap. ')+v.options.map(x=>x.name+': '+x.quantity+' items from this node, '+x.cost+' GP, '+x.remaining+' still needed').join('; ')+'. Assumes successful attempts, stable unbuffed yield, no other buffs or regeneration; not Gold scoring.';
+          result.textContent=(pick?'Smallest gap, then lowest GP: '+pick.name+' ('+pick.cost+' GP'+(pick.name.startsWith('Bountiful')?', '+pick.cost/100+' uses':'')+'), '+pick.attempts+' successful attempts, '+pick.remaining+' still needed. ':v.gap?'Current GP is below reserve. ':'')+'Source item gap: '+v.gap+'. '+(v.gap===0?'Item quantity reached; confirm the other objectives and score.':reaches.length?'Lowest GP among these separate successful-node scenarios: '+reaches[0].name+' ('+reaches[0].cost+' GP). ':'None of these separate scenarios fills the item gap. ')+v.options.map(x=>x.name+': '+x.quantity+' items from this node, '+x.cost+' GP, '+x.remaining+' still needed').join('; ')+'. Assumes successful attempts, stable unbuffed yield, no other buffs or regeneration; not Gold scoring.';
         }catch{result.textContent='Enter valid live quantities and the yield inputs above.';}};
-        for(const e of [gp,attempts,bonus,collected,base])e.addEventListener('input',update);
+        for(const e of [gp,keep,attempts,bonus,collected,base])e.addEventListener('input',update);
         target.addEventListener('change',update);
       }
     }
@@ -7985,7 +8005,8 @@ function mount(document,g,craft,fisher){
           const decision=text(box,'p','Enter displayed score and available mission GP above for a one-cast comparison.');decision.setAttribute('role','status');
           const update=()=>{try{
             const v=fishHookDecision(m,fisher,score.value,s.value,large.checked,budget.gp.value,budget.reserve.value);
-            decision.textContent=v.gap===0?'Gold score threshold reached; confirm mission state before spending GP.':v.options.map(a=>a.name+' ('+a.cost+' GP, '+(a.affordable?'within reserve':'short '+a.shortfall+' GP including reserve')+'): '+a.count+' reported fish, '+a.remaining+' score remaining, '+a.saves+' extra useful points vs single').join('; ')+'. Missing or subminimum multihook counts are not usable observations. Conditional on a successful catch of this exact fish and selected points for each fish; no Patience compatibility, Identical Cast chaining or catch-size guarantee.';
+            const pick=bestSpend(v.options);
+            decision.textContent=v.gap===0?'Gold score threshold reached; confirm mission state before spending GP.':(pick?'Smallest gap within reserve, then lowest GP: '+pick.name+' ('+pick.cost+' GP). ':'Current GP is below reserve. ')+v.options.map(a=>a.name+' ('+a.cost+' GP, '+(a.affordable?'within reserve':'short '+a.shortfall+' GP including reserve')+'): '+a.count+' reported fish, '+a.remaining+' score remaining, '+a.saves+' extra useful points vs single').join('; ')+'. Missing or subminimum multihook counts are not usable observations. Conditional on a successful catch of this exact fish and selected points for each fish; no Patience compatibility, Identical Cast chaining or catch-size guarantee.';
           }catch{decision.textContent='Enter valid score, available GP and reserve for the one-cast comparison.';}};
           for(const e of [score,budget.gp,budget.reserve])e.addEventListener('input',update);
           s.addEventListener('change',update);large.addEventListener('change',update);
@@ -8440,6 +8461,6 @@ function mount(document,g,craft,fisher){
     select.addEventListener('change',show);document.addEventListener('cosmic-profile-change',()=>{displayedMission=null;refresh();});document.addEventListener('cosmic-profile-record',()=>{if($('gather-record-filter').value)refresh();});document.addEventListener('cosmic-gather-stats',()=>{refreshSavedStats();if($('gather-record-filter').value)refresh();});refresh();
   }catch(e){status.textContent='Gathering inventory unavailable: '+e.message;select.disabled=true;details.replaceChildren();}
 }
-const api={redAlertDeliveryModel,redAlertNavigation,reductionReportedModel,reductionReportedPlan,collectI64Model,collectI64Compare,collectI64ActionMatches,reductionDecisionModel,reductionObservation,reductionScenario,mixedLandModel,mixedObservedBatch,mixedLandDecision,validate,validateFisher,requiredSpots,scoreLadder,pace,itemPace,relations,filter,mount,objectiveKind,guidance,yieldPlans,indexedScoreModel,indexedScorePlan,observedScoreModel,observedScorePlan,marginalChainPlan,chainBoonDecision,chainI63Model,chainEventObservation,chainObservationComparison,chainSequenceSupported,chainSequencePlan,collectAppraisalDecision,observedCollectModel,observedCollectPlan,observedReductionModel,observedReductionPlan,reductionBatchPlan,missionProgressModel,missionProgressPlan,fishScoreModel,fishQuantityPlan,fishRangePlan,fishVarietyPlan,fishLargestPlan,fishActionModel,fishActionComparison,identicalCastStatus,fishIntuitionModel,fishIntuitionPlan,fishMasterModel,fishMasterPlan,fishMasterStages,landMasterStages,landMasterObservedPlan,fishMasterBaitModel,missionBudget,fishTargetComparison,fishPriority,fishHookDecision,landQuantityDecision,fishSpeedModel,fishMissionDecision,fishObservedCatchPlan,fishLimitedVarietyPlan,fishSequenceModel,fishSequenceProgress,fusingwayModel,fusingwayProgress,fisherLocalizedModel,fisherLocalizedProgress,fisherCatchObservation,landMasterItemObservation,landRouteModel,landRoutePlan,landDeliveryModel,landDeliveryProgress};
+const api={redAlertDeliveryModel,redAlertNavigation,reductionReportedModel,reductionReportedPlan,collectI64Model,collectI64Compare,collectI64ActionMatches,reductionDecisionModel,reductionObservation,reductionScenario,mixedLandModel,mixedObservedBatch,mixedLandDecision,validate,validateFisher,requiredSpots,scoreLadder,pace,itemPace,relations,filter,mount,objectiveKind,guidance,yieldPlans,indexedScoreModel,indexedScorePlan,observedScoreModel,observedScorePlan,marginalChainPlan,chainBoonDecision,chainI63Model,chainEventObservation,chainObservationComparison,chainSequenceSupported,chainSequencePlan,collectAppraisalDecision,observedCollectModel,observedCollectPlan,observedReductionModel,observedReductionPlan,reductionBatchPlan,missionProgressModel,missionProgressPlan,fishScoreModel,fishQuantityPlan,fishRangePlan,fishVarietyPlan,fishLargestPlan,fishActionModel,fishActionComparison,identicalCastStatus,fishIntuitionModel,fishIntuitionPlan,fishMasterModel,fishMasterPlan,fishMasterStages,landMasterStages,landMasterObservedPlan,fishMasterBaitModel,missionBudget,fishTargetComparison,fishPriority,fishHookDecision,landQuantityDecision,landBudget,bestSpend,fishSpeedModel,fishMissionDecision,fishObservedCatchPlan,fishLimitedVarietyPlan,fishSequenceModel,fishSequenceProgress,fusingwayModel,fusingwayProgress,fisherLocalizedModel,fisherLocalizedProgress,fisherCatchObservation,landMasterItemObservation,landRouteModel,landRoutePlan,landDeliveryModel,landDeliveryProgress};
 if(typeof module!=='undefined')module.exports=api;else root.CosmicGathering=api;
 })(globalThis);

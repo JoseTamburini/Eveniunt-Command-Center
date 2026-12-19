@@ -11,6 +11,7 @@
   function workerMain() {
     const C=globalThis.CosmicCore;
     let data, bridge;
+    const solve=C.rotationCache();
     self.onmessage=async ({data:d})=>{
       try {
         if(d.kind==='init'){
@@ -37,8 +38,8 @@
             const st=C.guideSettings(data,row,finalReq,settings,d.fields.cosmicTool);
             self.postMessage({kind:'guide',seq:d.seq,st,target:finalReq.targetQuality});return;
           }
-          const solved=C.call(bridge,'solve',JSON.stringify(finalReq),()=>{},()=>{});
-          const evaluated=C.evaluate(bridge,globalThis.CS,data,row,finalReq,solved.actions,d.fields.cosmicTool);
+          const solved=solve(bridge,finalReq,d.fields.cosmicTool);
+          const {value:evaluated}=C.refine(bridge,globalThis.CS,data,row,finalReq,solved.actions,d.fields.cosmicTool);
           self.postMessage({kind:'result',seq:d.seq,value:evaluated});
         }
       } catch(e){self.postMessage({kind:'error',seq:d.seq,message:String(e.message||e)});}
@@ -230,6 +231,7 @@
     if(v.progress>v.maxProgress||v.quality>v.maxQuality)
       text('small','Modeled gains may exceed the gauge caps; displayed progress and quality are capped.',result);
     if(v.tier!==null)text('p','Recipe quality tier '+v.tier+' of 3 (not a mission medal prediction).',result);
+    if(v.refinement)text('p','Reordered expert actions. Original Normal quality '+v.refinement.from+' and '+v.refinement.hits+' modeled target hits in 3,000 trials. The comparison uses the same seeds.',result);
     if(v.sample)text('p','Expert model: '+v.sample.hits+' / '+v.sample.n+' reached target; '+v.sample.finished+' completed. Model estimates are not in-game guarantees. Start the separate manual expert guide for condition-based decisions.',result);
     if(!v.complete||!v.normalOk||(v.sample&&v.sample.hits!==v.sample.n))text('p','Do not treat this macro as reliable. Verify conditions and requirements in game.',result);
     for(const [i,card] of v.cards.entries()){

@@ -124,6 +124,53 @@
     if (!Array.isArray(meta.tiers) || meta.tiers.length !== 3) throw new Error('No tier thresholds for this recipe.');
     return {...req,targetQuality:integer(meta.tiers[idx],0,max,'Target quality')};
   }
+  // Each worker has one immutable solver and recipe dataset. Reuse only successful
+  // rotations for identical effective inputs. Replay every result, including hits.
+  function rotationCache(){
+    const recent=new Map();
+    return (bridge,req,tool)=>{
+      const input=JSON.stringify(req),key=JSON.stringify([input,!!tool]);
+      if(recent.has(key)){
+        const actions=recent.get(key);
+        recent.delete(key);recent.set(key,actions);
+        return {actions:actions.slice(),reused:true};
+      }
+      const {actions}=call(bridge,'solve',input,()=>{},()=>{});
+      if(Array.isArray(actions)&&actions.length&&actions.every(i=>Number.isInteger(i)&&i>=0)){
+        recent.set(key,actions.slice());
+        if(recent.size>12)recent.delete(recent.keys().next().value);
+      }
+      return {actions,reused:false};
+    };
+  }
+  // Only explore a missed expert target. Keep the same actions and macro duration.
+  function refine(bridge,engine,data,row,req,actions,tool){
+    const baseline=evaluate(bridge,engine,data,row,req,actions,tool);
+    const original={value:baseline,actions,baseline};
+    if(!row.expert||req.adversarial||!baseline.complete||baseline.normalOk||actions.length>60)return original;
+    const input=JSON.stringify(req);
+    let best=baseline.quality, rotation=null;
+    for(let i=0;i<actions.length;i++)for(let j=Math.max(0,i-4);j<=Math.min(actions.length-1,i+4);j++){
+      if(actions[i]===actions[j])continue;
+      const trial=actions.slice();
+      trial.splice(j,0,trial.splice(i,1)[0]);
+      let sim;
+      try{sim=call(bridge,'simulate',input,Uint32Array.from(trial));}
+      catch{continue;} // The bridge can reject an illegal ordering.
+      const steps=sim.steps,last=steps?.at(-1);
+      if(!last||steps.length!==trial.length||steps.some(s=>s.error)||last.progress<baseline.maxProgress||
+         !Number.isInteger(last.cp)||last.cp<0||last.quality<=best)continue;
+      best=last.quality;rotation=trial;
+    }
+    if(!rotation)return original;
+    const value=evaluate(bridge,engine,data,row,req,rotation,tool);
+    const duration=v=>v.cards.reduce((n,c)=>n+c.duration,0);
+    if(!value.complete||value.quality<=baseline.quality||value.sample.hits<baseline.sample.hits||
+       value.sample.finished<baseline.sample.finished||value.cards.length>baseline.cards.length||
+       !(duration(value)<=duration(baseline)))return original;
+    value.refinement={from:baseline.quality,hits:baseline.sample.hits};
+    return {value,actions:rotation,baseline};
+  }
   function evaluate(bridge, engine, data, row, req, actions, cosmicTool) {
     if (!Array.isArray(actions) || !actions.length || actions.some(a => !Number.isInteger(a) || a < 0)) throw new Error('Solver returned no valid rotation.');
     const actionList = call(bridge,'actions','en');
@@ -511,6 +558,6 @@
     return {plan,available,events,duplicate,conflict,scenarios};
   }
 
-  root.CosmicCore={recipeMaterials,craftDuty,snapshotSettings,snapshotCompare,dualSource,dualReviewRevisions,normalizedSupply,dualModel,dualReportedRoute,dualPlan,dualSynthesisCompare,planets,ranks,jobs,call,catalog,inventory,integer,request,setTarget,evaluate,guideSettings,guideState,guideOptions,guideAdvance};
+  root.CosmicCore={refine,rotationCache,recipeMaterials,craftDuty,snapshotSettings,snapshotCompare,dualSource,dualReviewRevisions,normalizedSupply,dualModel,dualReportedRoute,dualPlan,dualSynthesisCompare,planets,ranks,jobs,call,catalog,inventory,integer,request,setTarget,evaluate,guideSettings,guideState,guideOptions,guideAdvance};
   if (typeof module!=='undefined' && module.exports) module.exports=root.CosmicCore;
 })(globalThis);

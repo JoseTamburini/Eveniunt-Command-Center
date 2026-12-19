@@ -170,6 +170,8 @@ test('offline gathering catalog filters and objective details at 360px',{timeout
     await page.getByLabel('Current GP').fill('500');await page.getByLabel('Remaining attempts').fill('4');await page.getByLabel('Bountiful II extra yield').fill('3');
     assert.match(await page.locator('#gather-details').textContent(),/12 extra items for 400 GP/);
     assert.match(await page.locator('#gather-details').textContent(),/8 extra items for 500 GP/);
+    await page.getByLabel('Reserve for this node comparison (GP)').fill('200');
+    assert.match(await page.locator('#gather-details').textContent(),/9 extra items for 300 GP/);
     await page.getByLabel('Bountiful II extra yield').fill('4');
     assert.match(await page.locator('#gather-details').textContent(),/Enter valid whole numbers/);
     await page.fill('#gather-query','887');
