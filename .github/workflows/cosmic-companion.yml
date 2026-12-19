@@ -1,7 +1,7 @@
 name: Cosmic Companion development tests
 on:
   push:
-    branches: [cosmic-companion-dev]
+    branches: [cosmic-companion-dev, cosmic-companion-v3-dev]
     paths:
       - 'cosmic/**'
       - '.github/workflows/cosmic-companion.yml'
@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   cosmic:
-    if: github.ref == 'refs/heads/cosmic-companion-dev'
+    if: github.ref == 'refs/heads/cosmic-companion-dev' || github.ref == 'refs/heads/cosmic-companion-v3-dev'
     runs-on: ubuntu-latest
     timeout-minutes: 35
     defaults:
@@ -54,6 +54,9 @@ jobs:
           npx --no-install playwright install --with-deps chromium
       - name: Browser and Wasm acceptance
         run: node --test cosmic/tests/runtime.test.js 2>&1 | tee cosmic/evidence/browser.tap
+      - name: V3 offline prototype scenarios
+        if: github.ref == 'refs/heads/cosmic-companion-v3-dev'
+        run: node cosmic/prototype/test.cjs 2>&1 | tee cosmic/evidence/prototype.txt
       - name: Publish tested development HTML
         if: success()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4, verified run 49399290868
