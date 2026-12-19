@@ -567,7 +567,7 @@
   function colWidth() {
     var page = $('#page'), w = page ? page.clientWidth : window.innerWidth, n = soloOn() ? 1 : ST.chars.length;
     var nameCol = w < 520 ? 120 : w < 860 ? 170 : 260;
-    return Math.max(26, Math.min(96, Math.floor((w - nameCol) / n)));
+    return Math.max(36, Math.min(96, Math.floor((w - nameCol) / n))); // never under 36 px (the smallest tap); the name column takes the rest
   }
   function cw() { return colWidth(); }
   // A redraw nobody asked for (another window saved, a cloud sync finished, the screen changed size) must not take the
