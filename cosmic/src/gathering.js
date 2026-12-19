@@ -8270,7 +8270,7 @@ function mount(document,g,craft,fisher){
           out.textContent=(selected.length?'Missing species: '+(v.missing.map(p=>p.name).join(', ')||'none')+'. Variety gap: ':sequence.targets.length||sequence.kind==='quantity'?'Target catch gap: ':'Displayed score gap: ')+v.gap+'. '+(Object.hasOwn(v,'goldTimeRemaining')?(v.goldTimeRemaining<0?'Reported Gold time cutoff has passed.':'Seconds until reported Gold cutoff: '+v.goldTimeRemaining+'.'):sequence.kind==='delivery'?(v.deliveryPending?'Delivery still pending.':'Delivery entered as confirmed; verify in-game completion.'):'Seconds remaining: '+v.seconds+'.');
         }catch{out.textContent=limited?'Enter observed score and remaining counts for both baits.':'Enter valid observations; confirm the catch quota before delivery.';}};
         for(const [,e] of selected)e.addEventListener('change',calc);for(const e of [n,sec,delivery,limitedScore,...limitedBait])if(e)e.addEventListener('input',calc);calc();
-        text(box,'small','Community observations and conditional manual advice, not a tested Gold route. Sources accessed 2026-12-15: '+sequence.sources.join(' · ')+' · Pinned supply chain: WKSMissionSupplyItem → WKSItemInfo → Item.');
+        text(box,'small','Community observations and conditional manual advice, not a tested Gold route. '+(m.id===1698?'Route reviewed 2026-12-15. Auxesian Core record checked 2026-12-18: ':'Sources accessed 2026-12-15: ')+sequence.sources.join(' · ')+' · Pinned supply chain: WKSMissionSupplyItem → WKSItemInfo → Item.');
       }
       for(const o of m.objectives){
         text(details,'h4','Objective '+(o.slot+1)+' · Source #'+o.todo);
