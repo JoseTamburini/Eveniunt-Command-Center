@@ -34,9 +34,9 @@ function gather(G,missions,fisher){
 // Executed inside the built offline page. No Node dependencies in this function.
 async function craft(){
   const get=id=>document.getElementById(id).textContent;
-  const B=new Function(get('raphael-glue')+'\\nreturn wasm_bindgen;')();
+  const B=new Function(get('raphael-glue')+'\nreturn wasm_bindgen;')();
   await B({module_or_path:Uint8Array.from(atob(get('raphael-wasm').trim()),c=>c.charCodeAt(0))});
-  const E=new Function(get('engine')+'\\nreturn globalThis.CS;')();
+  const E=new Function(get('engine')+'\nreturn globalThis.CS;')();
   const C=globalThis.CosmicCore,D=JSON.parse(get('cosmic-data'));
   const rows=C.inventory(D,Object.keys(D.cosmic).map(id=>C.call(B,'recipe',Number(id),'en')));
   const results=[];
