@@ -1,0 +1,41 @@
+# Tracker move, part 2a: independent review, adjudication
+
+The independent review was cross-family (OpenAI Codex) and its results were posted on pull request 27. Each finding is
+recorded here with the orchestrator's check and the owner's ruling. Branch `claude/tracker-build-2`.
+
+## Round 1 (2026-12-21; reviewed head `bb829b5`, base `7790d55`)
+
+**Verdict: hold 2a for targeted fixes.** No core or shared-save change and no save write from ordinary navigation was
+found. The reviewer loaded both committed single-file builds in Chromium and compared them. It names what it could not
+check: browsers other than Chromium, a real phone, assistive technology.
+
+**How each finding was checked here.** The orchestrator reproduced S1, S2, S4, O4 and O8 on the built file before ruling
+(S1: after the resize the cursor is on the page body and the field is hidden; S4: the selection went from characters 1 to 3
+to 5 to 5; S2: Undo is still clickable above the open sheet and is 34 px wide; O4: 79 px high and Undo 34 px wide with long
+names at 320 px; O8: machine paths in six result files and a model name in the plan). O2, S3, O5, O6 and O7 are accepted
+on the reviewer's evidence; each gets a test that is seen failing first.
+
+| Finding | What it is | Ruling | Fix |
+| --- | --- | --- | --- |
+| S1 | Typing in the second character's level field at 701 px, then narrowing to 700 px, loses the cursor (the page shows one character on a phone) and a half-typed number is saved by the redraw. | **Accepted.** Pre-existing, in scope of the focus fix. | B2-F1: the redraw shows the character being typed in, and a redraw never saves by itself. |
+| S2 | While the new Index sheet is open the status line's Undo, the bottom bar and the page stay reachable. | **Accepted.** The sheet claims to be a modal. | B2-F1: the page, bar, footer and status line are inert while it is open. |
+| S3 | Tab inside the sheet stops on controls inside closed folders; another window's save drops the focus to the page. | **Accepted.** | B2-F1: Tab visits only shown controls; focus returns to the same control after a redraw. |
+| S4 | A selection in the find box collapses to the end after a resize that changes only the height. | **Accepted.** New regression from the focus helper. | B2-F1: the selection and its direction are kept. |
+| O1 | Typing in the header search box after a pause loses the next characters (debounce). | **Not part of 2a.** Pre-existing; tracked separately. | Later job (header search). |
+| O2 | The sheet reopens scrolled where it was, with Close out of view. | **Accepted.** | B2-F1: the sheet opens at its top. |
+| O3 | With eight characters at 701 to 720 px the name column is 109 to 120 px (173 to 176 px before 2a). | **Accepted as a fix; owner chose to try a narrower rail.** The 36 px ticks stay. | B2-F3: rail 200 px from 701 to 860 px; the name column keeps at least 170 px of the page. Fallback if it looks cramped: record the exception. |
+| O4 | With a long name the status line is two lines; Undo is 34 px wide. | **Accepted; owner ruled: allow up to two lines.** An explicit exception to the spec's "one line" (D9). | B2-F3: Undo at least 40 x 40 px on a phone; the check allows two lines. |
+| O5 | The navigation save test never taps the bottom bar's Search button. | **Accepted.** | B2-F2: the Search button is tapped in the guarded sequence; seen failing on a copy where it writes the save. |
+| O6 | The find-box focus test still passes when filtering is switched off. | **Accepted.** | B2-F2: matching and non-matching words are asserted; seen failing on a copy with filtering off. |
+| O7 | C245 misses hidden later Index lines, later percents, a dead Search button and later narrow ticks. | **Accepted.** Also: do not claim every result was independently seen failing. | B2-F2: all lines, all percents, every row of ticks, the Search button, the sheet's lines, a long name at 320 px, and five more broken-copy cases (59 results). |
+| O8 | Machine paths in the result files B2-01, B2-02, B2-04, B2-05, B2-06, B2-07 and a model name in the plan. | **Accepted.** | Done by the orchestrator (commit `78811a1`): paths replaced by `<repository-root>` and `<home>`, "the planner agent". |
+
+**Deferred to 2b (reviewer agrees):** the character strip and its checks, list and toolbar presentation, level-row sizing
+(the 26 x 30 px fields), the search page, opened rows and windows.
+
+**Owner's rulings (2026-12-21).** Fix everything the review asked for (S1 to S4, O2 to O8), then a short second Codex
+round on the fixes only. Allow the status line up to two lines with Undo at least 40 x 40 px. Try the narrower rail first.
+Jobs may be bigger than before: three jobs (B2-F1 focus and sheet, B2-F2 tests and check, B2-F3 layout) instead of eight.
+
+**Honest note on coverage.** C245 now has 59 results. Ten of them are broken-copy cases (a copy with one rule broken must
+fail); the rest are plain measurements. Not every result has been seen failing on a broken copy.
