@@ -16,16 +16,16 @@ for(const [width,height] of [[1366,768],[360,800],[390,844],[1920,1080]]){
  await p.selectOption('#fromJob','FSH');p.once('dialog',d=>d.accept());await click('Copy to other two gatherers');assert.equal(await p.inputValue('#MIN3'),'920');assert.equal(await p.inputValue('#BTN1'),'4800');await click('Save job stats');assert.match(await body(),/Saved Demo A/);await p.getByText(/Resume Bulk/).click();await p.waitForSelector('#gp');assert.equal(await p.inputValue('#gp'),'920');await go('Home');await go('Characters');assert.equal(await p.inputValue('#FSH3'),'920');await shot('Stats');
  await p.selectOption('#world','0');await p.selectOption('#world','1');await go('Home');
  let start=Date.now();await go('Fishing');await fill('q','Bulk Provision');await p.click('.result');await p.waitForSelector('#advice');let ms=Date.now()-start;
- assert.match(await body(),/The Lehr · Cosmobait Ball/);assert.match(await body(),/within your GP/);await fill('gp',150);assert.match(await body(),/250 more/);await check();assert.match(await body(),/9 - 16 s/);assert.equal(await p.locator('.ledger tbody tr').count(),3); console.log(width,ms,'ms',await p.evaluate(()=>[scrollY,document.querySelector('#advice').getBoundingClientRect().bottom]));
- await fill('biteTime',10);assert.equal(await p.locator('.matched').count(),3);await p.locator('.scrollbox').scrollIntoViewIfNeeded();await shot('Fishing');
+ assert.match(await body(),/The Lehr · Cosmobait Ball/);assert.match(await p.innerText('#gpHint'),/Triple Hook/);await fill('gp',400);assert.match(await p.innerText('#gpHint'),/Double Hook/);await fill('gp',150);assert.match(await p.innerText('#gpHint'),/250 more/);assert.match(await body(),/250 more/);await check();assert.match(await body(),/9 - 16 s/);assert.equal(await p.locator('.ledger tbody tr').count(),3); console.log(width,ms,'ms',await p.evaluate(()=>[scrollY,document.querySelector('#advice').getBoundingClientRect().bottom]));
+ await p.click('#cast');assert.match(await p.innerText('#clock'),/Cast in/);await p.evaluate(()=>{castStart=performance.now()-10000;tickCast();clearInterval(castTicker)});assert.equal(await p.locator('.matched').count(),3);await p.locator('.scrollbox').scrollIntoViewIfNeeded();await shot('Fishing');
 
  const first=()=>p.locator('tbody tr:first-child td:first-child').innerText()
  assert.match(await first(),/Eelsplorer/)
- await fill('biteTime',16);assert.equal(await p.locator('.matched').count(),2)
+ await p.evaluate(()=>{castStart=performance.now()-16000;tickCast()});assert.equal(await p.locator('.matched').count(),2)
  const sort=p.locator('[data-col=normal]');await sort.press('Enter');assert.match(await first(),/Macrobrachium/)
  await sort.press('Space');assert.match(await first(),/Lehr Salamander/)
  await p.selectOption('#filter','Gold targets only');assert.equal(await p.locator('tbody tr').count(),1)
- await fill('n2',3);await fill('largeN2',2);assert.match(await body(),/Gold reached/);await click('Show all targets');await fill('largeN2',1);assert.match(await body(),/300 points to Gold/);await p.selectOption('#filter','Gold targets only');await fill('score',1500);assert.match(await body(),/Gold reached/);assert(await p.isVisible('#empty'))
+ await click('Track progress · optional');await p.click('#counters .counter:last-child .pair:last-child button:last-child');assert.equal(await p.inputValue('#n2'),'1');await fill('n2',3);await fill('largeN2',2);assert.match(await body(),/Gold reached/);await click('Show all targets');await fill('largeN2',1);assert.match(await body(),/300 points to Gold/);await p.selectOption('#filter','Gold targets only');await click('Score & resources');await fill('score',1500);assert.match(await body(),/Gold reached/);assert(await p.isVisible('#empty'))
  await click('Show all targets');await fill('score',0);await sort.press('Enter');assert.match(await first(),/Eelsplorer/)
  await go('Mining');await fill('q','884');await p.click('.result');await fill('n1',5);assert.equal(await p.locator('tr.Completed').count(),1)
  await p.selectOption('#filter','Remaining targets only');assert.equal(await p.locator('tbody tr').count(),2)
@@ -47,7 +47,7 @@ await go('Settings');await p.evaluate(()=>{s.mode='System';save()});await p.emul
  page=j;s.world=w;location.replace(url(j));draw();run.q=''
  for(const m of items){
  pick(m[2]);let n=document.querySelectorAll('tbody tr').length
- if(!n||!$('#walk li')||!$('#advice').textContent||document.documentElement.scrollWidth>innerWidth)throw Error('Bad mission '+m[2])
+ if($('.scrollbox').scrollWidth>$('.scrollbox').clientWidth+1||!n||!$('#walk li')||!$('#advice').textContent||document.documentElement.scrollWidth>innerWidth)throw Error('Bad mission '+m[2])
  counts[j]=(counts[j]||0)+1
  if(j===5)rows+=n
  for(let [name] of records[m[2]].items)if(![...document.querySelectorAll('tbody td:first-child b')].some(e=>e.textContent===name))throw Error('Missing '+name)
@@ -57,11 +57,13 @@ await go('Settings');await p.evaluate(()=>{s.mode='System';save()});await p.emul
  select(1,5,997)
  for(let i=0;i<2;i++){sortBy('window');if(!document.querySelector('tbody tr:last-child td:nth-child(2)').textContent.includes('Unknown'))throw Error('missing time')}
  select(0,5,463);current().n0=3;refresh();if(!$('#advice').textContent.includes('1 / 4'))throw Error('distinct quota')
+ select(0,5,460);current().n0=1;current().n1=1;refresh();if(!$('#quick').textContent.includes('Minimum met'))throw Error('variety beyond minimum')
+ select(0,5,453);current().n2=1;refresh();if(!$('#gpHint').textContent.includes('Identical Cast'))throw Error('remaining GP')
  select(0,5,484);if(!$('#walk').textContent.includes('Moongate Cod'))throw Error('mooch')
- select(2,4,1295);if(!$('#walk').textContent.includes('chain'))throw Error('chain')
+ $('#mooch').value='Moonbeam';$('#mooch').dispatchEvent(new Event('change'));if(!$('#quick li').textContent.includes('Moongate Cod'))throw Error('mooch stage');select(2,4,1295);if(!$('#walk').textContent.includes('chain'))throw Error('chain')
  select(0,3,363);if(!$('#walk').textContent.includes('8 min 22'))throw Error('timer')
- select(1,4,926);current().n1=5;current().chance0=100;current().chance2=9;sortBy('chance')
- if(!$('tbody tr').textContent.includes('Cupflower Leaf'))throw Error('numeric sort')
+ select(1,4,926);current().n1=5;refresh()
+ if(document.querySelector('tbody input')||document.querySelector('[data-col=condition]'))throw Error('table clutter')
  const ctx=document.createElement('canvas').getContext('2d',{willReadFrequently:true});const channels=str=>{ctx.fillStyle=str;ctx.fillRect(0,0,1,1);return [...ctx.getImageData(0,0,1,1).data].slice(0,3)};const lum=str=>channels(str).map(x=>x/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((s,x,i)=>s+x*[.2126,.7152,.0722][i],0)
  for(let i=0;i<21;i++)for(let side of ['Light','Dark']){
  preview=i;mode=side;paint()
@@ -75,7 +77,7 @@ await go('Settings');await p.evaluate(()=>{s.mode='System';save()});await p.emul
  assert.deepEqual(coverage,{counts:{3:16,4:16,5:157},rows:738});console.log(coverage);await p.reload()
  
 }
-await go('Help');await p.fill('main input','GP');await check();await p.close();
+await go('Readme');assert.match(await body(),/Playing with a controller/);await go('Help');await p.fill('main input','GP');await check();await p.close();
 }
 }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})
