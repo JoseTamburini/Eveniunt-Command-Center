@@ -9,7 +9,7 @@ Your branch is up to date with 'origin/claude/tracker-build-2'.
 Already up to date.
 BASE_OK
 ```
-0b: ran `npm ci` -> exit 0; ran `npx playwright install chromium` -> exit 0 (last lines: `Chrome Headless Shell 153.0.8010.12 (playwright chromium-headless-shell v1243) downloaded to /home/appuser/.cache/ms-playwright/chromium_headless_shell-1243`); `git status --porcelain` clean, no `package-lock.json` to restore.
+0b: ran `npm ci` -> exit 0; ran `npx playwright install chromium` -> exit 0 (last lines: `Chrome Headless Shell 153.0.8010.12 (playwright chromium-headless-shell v1243) downloaded to <home>/.cache/ms-playwright/chromium_headless_shell-1243`); `git status --porcelain` clean, no `package-lock.json` to restore.
 0c: ran `node -e "require('playwright').chromium.launch().then(b=>b.close()).then(()=>console.log('BROWSER_OK'))"` -> first attempt failed with `error while loading shared libraries: libglib-2.0.so.0: cannot open shared object file: No such file or directory`; ran `npx playwright install --with-deps chromium` -> exit 0; ran the node command again -> `BROWSER_OK`.
 1: ran `git status --porcelain` -> (no output)
 2: ran the patch of section 9A -> `PATCHED`

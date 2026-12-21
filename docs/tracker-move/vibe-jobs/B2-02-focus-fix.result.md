@@ -20,7 +20,7 @@ npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
 npm notice To update run: npm install -g npm@12.2.3
 npm notice
 then `npx playwright install chromium` -> exit 0
-Chrome Headless Shell 153.0.8010.12 (playwright chromium-headless-shell v1243) downloaded to /home/appuser/.cache/ms-playwright/chromium_headless_shell-1243
+Chrome Headless Shell 153.0.8010.12 (playwright chromium-headless-shell v1243) downloaded to <home>/.cache/ms-playwright/chromium_headless_shell-1243
 `git status --porcelain` -> no output (`package-lock.json` not listed)
 
 0c: ran `node -e "require('playwright').chromium.launch().then(b=>b.close()).then(()=>console.log('BROWSER_OK'))"` -> first attempt failed:
@@ -49,7 +49,7 @@ patch exit 0
 exit 1
 dist/eveniunt-atelier.html 8.71 MB, fonts 5 families, 121 unique icons, build e1d91d8dec6a
 site/ build ae09d480e2e7 15.0 MB, 12 files
-DIFFERENT: /workspace/github__JoseTamburini__Eveniunt-Command-Center/tracker/dist/eveniunt-tracker.html, /workspace/github__JoseTamburini__Eveniunt-Command-Center/tracker/site/sw.js, /workspace/github
+DIFFERENT: <repository-root>/tracker/dist/eveniunt-tracker.html, <repository-root>/tracker/site/sw.js, <repository-root>
 
 5: ran `npm run build > build2.log 2>&1; echo "exit $?"` -> exit 0
 then `rm build1.log build2.log` and `git status --porcelain | sort` ->

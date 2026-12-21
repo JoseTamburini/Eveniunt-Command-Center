@@ -37,7 +37,7 @@ PATCHED
  M tracker/src/app/ui.js
 ?? tracker/tests/tracker-columns.test.js
 6: ran `npm run build` -> `exit 1` and last line:
-DIFFERENT: /workspace/github__JoseTamburini__Eveniunt-Command-Center/tracker/dist/eveniunt-tracker.html, /workspace/github__JoseTamburini__Eveniunt-Command-Center/tracker/site/sw.js, /workspace/github__JoseTamburini__Eveniunt-Command-Center/tracker/site/index.html
+DIFFERENT: <repository-root>/tracker/dist/eveniunt-tracker.html, <repository-root>/tracker/site/sw.js, <repository-root>/tracker/site/index.html
 then `npm run build` again -> `exit 0`. Then `rm build1.log build2.log`.
 7: ran `cd tracker && node tests/tracker-columns.test.js > cols-run.log 2>&1; cd ..` then the grep ->
 ok 1 - columns at 701: every tick column is at least 36 px with 1, 2 a

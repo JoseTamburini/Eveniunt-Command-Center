@@ -14,7 +14,7 @@ tracker/tests/tracker-safety-focus.test.js
 BASE_OK
 ```
 
-0b: ran `npm ci` -> `added 2 packages, and audited 3 packages in 1s` / `found 0 vulnerabilities` (exit code 0). `ls node_modules/playwright/package.json` -> `node_modules/playwright/package.json`. Then `npx playwright install chromium` -> exit code 0, `Chrome Headless Shell 153.0.8010.12 (playwright chromium-headless-shell v1243) downloaded to /home/appuser/.cache/ms-playwright/chromium_headless_shell-1243`. `git status --porcelain` printed nothing, so `package-lock.json` was not touched.
+0b: ran `npm ci` -> `added 2 packages, and audited 3 packages in 1s` / `found 0 vulnerabilities` (exit code 0). `ls node_modules/playwright/package.json` -> `node_modules/playwright/package.json`. Then `npx playwright install chromium` -> exit code 0, `Chrome Headless Shell 153.0.8010.12 (playwright chromium-headless-shell v1243) downloaded to <home>/.cache/ms-playwright/chromium_headless_shell-1243`. `git status --porcelain` printed nothing, so `package-lock.json` was not touched.
 
 0c: ran `node -e "require('playwright').chromium.launch().then(b=>b.close()).then(()=>console.log('BROWSER_OK'))"` -> the first attempt failed with `error while loading shared libraries: libglib-2.0.so.0: cannot open shared object file: No such file or directory`; after `npx playwright install --with-deps chromium` (exit code 0) the same command printed:
 ```

@@ -54,7 +54,7 @@ PATCHED
 6: ran `npm run build > build1.log 2>&1; echo "exit $?"; tail -1 build1.log | cut -c1-250` ->
 ```
 exit 1
-DIFFERENT: /workspace/github__JoseTamburini__Eveniunt-Command-Center/tracker/dist/eveniunt-tracker.html, /workspace/github__JoseTamburini__Eveniunt-Command-Center/tracker/site/sw.js, /workspace/github__JoseTamburini__Eveniunt-Command-Center/tracker/s
+DIFFERENT: <repository-root>/tracker/dist/eveniunt-tracker.html, <repository-root>/tracker/site/sw.js, <repository-root>/tracker/s
 ```
 (the truncated line names `tracker/site/index.html` as its third file). Then `npm run build > build2.log 2>&1; echo "exit $?"` ->
 ```

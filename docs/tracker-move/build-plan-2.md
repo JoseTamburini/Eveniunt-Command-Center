@@ -211,7 +211,7 @@ private paths, keys or tokens in the diff. Then a draft pull request, your indep
 
 - Vibe builds; you paste the standard prompt and tell me "`<job>` is done". I verify each result before writing the next:
   head commit subject, only allowed paths changed, code byte-identical to the job, acceptance commands re-run by me,
-  screenshots looked at. A job that fails twice goes to the Opus planner. Claude reviewers are read-only and same-family.
+  screenshots looked at. A job that fails twice goes to the planner agent. Claude reviewers are read-only and same-family.
 - **You are asked:** now (section 2, and any objection to section 7); at **checkpoint 1** after job 8 (rail at 1440 and
   720 px, bottom bar and Index sheet at 360, status line); at **checkpoint 2** after job 13 (band and strip, two and eight
   characters); at **checkpoint 3** after job 22 (the four screens beside the approved pictures, one long list, one

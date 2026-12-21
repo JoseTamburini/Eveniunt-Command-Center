@@ -20,7 +20,7 @@ Your branch is ahead of 'origin/claude/tracker-build-2' by 1 commit.
 Already up to date.
 BASE_OK
 ```
-0b: ran `npm ci` -> `exit 0` (last lines: npm notices about a new major version of npm; no error). Then `npx playwright install chromium` -> `exit 0` (`Chrome Headless Shell 153.0.8010.12 ... downloaded to /home/appuser/.cache/ms-playwright/chromium_headless_shell-1243`). `git status --porcelain` after it: no output, so `package-lock.json` was not touched and no `git checkout package-lock.json` was needed.
+0b: ran `npm ci` -> `exit 0` (last lines: npm notices about a new major version of npm; no error). Then `npx playwright install chromium` -> `exit 0` (`Chrome Headless Shell 153.0.8010.12 ... downloaded to <home>/.cache/ms-playwright/chromium_headless_shell-1243`). `git status --porcelain` after it: no output, so `package-lock.json` was not touched and no `git checkout package-lock.json` was needed.
 0c: ran `node -e "require('playwright').chromium.launch().then(b=>b.close()).then(()=>console.log('BROWSER_OK'))"` -> failed with `error while loading shared libraries: libglib-2.0.so.0: cannot open shared object file: No such file or directory`. Ran `npx playwright install --with-deps chromium` -> exit 0 (about 3 minutes, ended with `Setting up xvfb ... Processing triggers for libc-bin ...`), then the node command again ->
 ```
 BROWSER_OK
@@ -50,7 +50,7 @@ PATCHED
 6: ran `npm run build > build1.log 2>&1; echo "exit $?"; tail -1 build1.log | cut -c1-250` ->
 ```
 exit 1
-DIFFERENT: /workspace/github__JoseTamburini__Eveniunt-Command-Center/tracker/dist/eveniunt-tracker.html, /workspace/github__JoseTamburini__Eveniunt-Command-Center/tracker/site/sw.js, /workspace/github__JoseTamburini__Eveniunt-Command-Center/tracker/s
+DIFFERENT: <repository-root>/tracker/dist/eveniunt-tracker.html, <repository-root>/tracker/site/sw.js, <repository-root>/tracker/s
 ```
 Then `npm run build > build2.log 2>&1; echo "exit $?"` -> `exit 0`. Deleted both logs.
 7: ran `cd tracker && node tests/tracker-status.test.js > status-run.log 2>&1; cd ..` then the same grep ->
