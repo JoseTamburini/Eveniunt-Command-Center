@@ -214,17 +214,30 @@
     sh.hidden = sc.hidden = !SHEET;
     if (!SHEET) return;
     $('#tr-ix-t').textContent = SHEET === 'live' ? 'Live' : 'Index';
-    var body = $('#tr-sheet-body'), top = body.scrollTop;
+    var body = $('#tr-sheet-body'), top = sh.scrollTop, a = document.activeElement, at = -1;
+    var shown = function () { return Array.prototype.filter.call(sh.querySelectorAll('button, summary'), sheetShown); };
+    if (a && body.contains(a)) at = shown().indexOf(a);
     body.innerHTML = SHEET === 'live' ? liveMenuHtml() : menusHtml();
-    body.scrollTop = top;
+    sh.scrollTop = top;
+    if (at >= 0) { var again = shown()[at]; if (again) again.focus({ preventScroll: true }); }
+  }
+  // a control the player can reach: drawn, and not inside a folder that is closed (a closed folder's own title counts)
+  function sheetShown(n) {
+    if (n.offsetParent === null) return false;
+    var d = (n.tagName === 'SUMMARY' ? n.parentNode.parentNode : n.parentNode);
+    return !(d && d.closest && d.closest('details:not([open])'));
+  }
+  // while the sheet is open the page, the bottom bar and the status line cannot be reached
+  function setBehind(on) {
+    ['header', '.shell', '.foot', '#bottombar', '#toast'].forEach(function (q) { var n = document.querySelector(q); if (n) n.inert = on; });
   }
   function renderBar() {
     var cur = SHEET || (UI.view === 'home' ? 'home' : UI.view === 'sec' ? 'index' : isLive(UI.view) ? 'live' : UI.view === 'search' ? 'search' : '');
     Array.prototype.forEach.call(document.querySelectorAll('#bottombar [data-bar]'), function (b) { if (b.dataset.bar === cur) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   }
-  function openSheet(which) { SHEET = which; renderSheet(); renderBar(); var c = $('#tr-sheet .tr-close'); if (c) c.focus({ preventScroll: true }); }
+  function openSheet(which) { SHEET = which; $('#tr-sheet').scrollTop = 0; renderSheet(); renderBar(); setBehind(true); $('#tr-sheet').scrollTop = 0; var c = $('#tr-sheet .tr-close'); if (c) c.focus({ preventScroll: true }); }
   function closeSheet(back) {
-    var was = SHEET; SHEET = null; renderSheet(); renderBar();
+    var was = SHEET; SHEET = null; setBehind(false); renderSheet(); renderBar();
     if (back && was) { var b = $('#bottombar [data-bar="' + was + '"]'); if (b) b.focus({ preventScroll: true }); }
   }
   var sideQueued = false;
@@ -575,16 +588,23 @@
   // (A number field cannot take a cursor position, so for it the cursor goes to the end of the text.)
   function keepTyping(redraw) {
     var a = document.activeElement, page = $('#page'), keep = null;
-    if (a && page && page.contains(a) && (a.id === 'find' || (a.classList && a.classList.contains('lvl')))) keep = { id: a.id, k: a.dataset.k, c: a.dataset.c, v: a.value };
-    redraw();
+    if (a && page && page.contains(a) && (a.id === 'find' || (a.classList && a.classList.contains('lvl')))) {
+      keep = { id: a.id, k: a.dataset.k, c: a.dataset.c, v: a.value, s: null, e: null, d: 'none' };
+      if (a.id === 'find') { keep.s = a.selectionStart; keep.e = a.selectionEnd; keep.d = a.selectionDirection; }
+      // on a phone the page shows one character; if the field being typed in is another character's, show that one
+      if (keep.c && SOLO_MQ && SOLO_MQ.matches && ST.chars.some(function (c) { return c.id === keep.c; })) UI.solo = keep.c;
+    }
+    REDRAWING = true;
+    try { redraw(); } finally { REDRAWING = false; }
     if (!keep) return;
     var n = keep.id ? $('#find') : $('.lvl[data-k="' + CSS.escape(keep.k) + '"][data-c="' + keep.c + '"]', $('#page'));
     if (!n) return;
     n.focus({ preventScroll: true }); n.value = keep.v;
     var t = n.type; if (t === 'number') n.type = 'text';
-    try { n.setSelectionRange(keep.v.length, keep.v.length); } catch (e) {}
+    try { if (keep.s === null) n.setSelectionRange(keep.v.length, keep.v.length); else n.setSelectionRange(keep.s, keep.e, keep.d); } catch (e) {}
     if (t === 'number') n.type = t;
   }
+  var REDRAWING = false; // while true, a field the redraw removes must not save what was typed so far
   function renderHome() {
     var allIds = IDX.sections.map(function (s) { return s.id; }), tAll = tallyOf(allIds);
     var cells = function (t) { return ST.chars.map(function (c) { var d = t.done[c.id], n = t.totals[c.id], full = n && d === n; return '<span class="c' + (full ? ' full' : '') + '" title="' + esc(c.name) + ': ' + d + ' of ' + n + '">' + pctTxt(d, n) + '<span class="meter"><i style="width:' + ET.percent(d, n) + '%"></i></span></span>'; }).join(''); };
@@ -828,6 +848,7 @@
   });
   document.addEventListener('change', function (e) {
     if (e.target.classList.contains('lvl')) {
+      if (REDRAWING || !e.target.isConnected) return; // a redraw took the field away: keep typing in the new one, save on Tab
       var lk = e.target.dataset.k, lc = e.target.dataset.c;
       ET.setValue(ST, lc, lk, e.target.value, IDX.byKey.get(lk).e);
       var lAdded = followLinks(lc, ST.ticks[lc][lk] ? [lk] : [], { levels: [lk] });
@@ -844,7 +865,7 @@
     if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[data-open], [data-fold], [data-gc], [data-xfold]')) { e.preventDefault(); e.target.click(); return; }
     if (SHEET && e.key === 'Escape') { closeSheet(true); return; }
     if (SHEET && e.key === 'Tab') {
-      var items = Array.prototype.filter.call(document.querySelectorAll('#tr-sheet button, #tr-sheet summary'), function (n) { return n.offsetParent !== null; });
+      var items = Array.prototype.filter.call(document.querySelectorAll('#tr-sheet button, #tr-sheet summary'), sheetShown);
       if (items.length) {
         var first = items[0], last = items[items.length - 1], at = document.activeElement;
         if (!$('#tr-sheet').contains(at)) { e.preventDefault(); first.focus(); }
