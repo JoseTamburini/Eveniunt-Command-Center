@@ -43,3 +43,21 @@ Jobs may be bigger than before: three jobs (B2-F1 focus and sheet, B2-F2 tests a
 
 **Honest note on coverage.** C245 now has 59 results. Ten of them are broken-copy cases (a copy with one rule broken must
 fail); the rest are plain measurements. Not every result has been seen failing on a broken copy.
+
+## Round 2 (2026-12-22; reviewed head `178664b`, round 1 head `bb829b5`; fixes only)
+
+**Verdict: hold 2a (fail).** Each behaviour finding was reproduced by the orchestrator on the built file before this was
+written. GitHub `Checks` passed on `af0ccdb` (same code) although the blocking fault is present: no test or check covers it.
+
+| Finding | Checked here | Proposed ruling |
+| --- | --- | --- |
+| Blocking: a level typed before a redraw is shown after Tab but not saved, and is gone after reload. | Reproduced: resize to 700, height-only resize, and another window's save. The round 1 build and `main` (the live site) save it. Introduced by B2-F1 (a redraw no longer saves, and the browser raises no change event for a value put back by script). | Accept; must be fixed before any `ship`. |
+| Serious: after another window's save the sheet's focus can move to a different control. | Reproduced: from Gold Saucer to Adventurer Plate. | Accept. |
+| Ordinary: the redraw stores a new one-character choice on the device. | Reproduced. | Accept. |
+| Ordinary: a click on the visible Undo goes through to the sheet under it. | Reproduced: a folder opens. New with the inert status line of B2-F1. | Accept. |
+| Ordinary: C245 cannot see a missing line or percent, and its text overstates what was seen failing. | By reading the code. | Accept. |
+| Ordinary: machine paths in the B2-F1 result file. | Confirmed. | Accept. |
+
+Findings S4, O2, O3, O4, O5 and O6 are reported fixed; S1, S3, O7 and O8 partly fixed. The owner has not yet ruled on
+this round.
+
