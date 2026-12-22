@@ -58,6 +58,7 @@ written. GitHub `Checks` passed on `af0ccdb` (same code) although the blocking f
 | Ordinary: C245 cannot see a missing line or percent, and its text overstates what was seen failing. | By reading the code. | Accept. |
 | Ordinary: machine paths in the B2-F1 result file. | Confirmed. | Accept. |
 
-Findings S4, O2, O3, O4, O5 and O6 are reported fixed; S1, S3, O7 and O8 partly fixed. The owner has not yet ruled on
-this round.
+Findings S4, O2, O3, O4, O5 and O6 are reported fixed; S1, S3, O7 and O8 partly fixed. **Owner's ruling (2026-12-22):** fix all six, then a third short review
+of those changes. Fixes: job B2-F5 (`vibe-jobs/B2-F5-review2.md`); the machine paths are already replaced. One visible
+change follows from the Undo finding: while the sheet is open it is drawn over the status line.
 

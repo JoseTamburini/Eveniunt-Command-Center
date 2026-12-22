@@ -35,7 +35,7 @@ PATCHED
 ?? tracker/tests/tracker-sheet-focus.test.js
 6: ran `npm run build > build1.log 2>&1; echo "exit $?"; tail -1 build1.log | cut -c1-250` -> 
 exit 1
-DIFFERENT: /workspace/github__JoseTamburini__Eveniunt-Command-Center/tracker/dist/eveniunt-tracker.html, /workspace/github__JoseTamburini__Eveniunt-Command-Center/tracker/site/sw.js, /workspace/github__JoseTamburini__Eveniunt-Command-Center/tracker/s
+DIFFERENT: <repository-root>/tracker/dist/eveniunt-tracker.html, <repository-root>/tracker/site/sw.js, <repository-root>/tracker/s
 then `npm run build > build2.log 2>&1; echo "exit $?"` -> 
 exit 0
 7: ran the new test file again -> 

@@ -30,7 +30,7 @@ BASE_OK
 0b: ran `npm ci` -> `exit 0`; `ls node_modules/playwright/package.json` -> `node_modules/playwright/package.json`; ran `npx playwright install chromium` -> `exit 0`. `git status --porcelain` printed nothing, so `package-lock.json` was not listed and no restore was needed.
 ```
 exit 0
-Chrome Headless Shell 153.0.8010.12 (playwright chromium-headless-shell v1243) downloaded to /home/appuser/.cache/ms-playwright/chromium_headless_shell-1243
+Chrome Headless Shell 153.0.8010.12 (playwright chromium-headless-shell v1243) downloaded to <home>/.cache/ms-playwright/chromium_headless_shell-1243
 ```
 
 0c: first run of `node -e "require('playwright').chromium.launch()..."` failed with `error while loading shared libraries: libglib-2.0.so.0: cannot open shared object file: No such file or directory`. Ran `npx playwright install --with-deps chromium` -> `exit 0` (waited about three minutes, not interrupted). Second run of the node command ->

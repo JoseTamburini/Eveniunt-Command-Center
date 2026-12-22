@@ -15,7 +15,7 @@ Your branch is up to date with 'origin/claude/tracker-build-1'.
 Already up to date.
 BASE_OK
 ```
-0b: ran `npm ci` -> `EXIT 0`, and `ls node_modules/playwright/package.json` -> `node_modules/playwright/package.json`. Then `npx playwright install chromium` -> `EXIT 0`, `Chrome Headless Shell 153.0.8010.12 (playwright chromium-headless-shell v1243) downloaded to /home/appuser/.cache/ms-playwright/chromium_headless_shell-1243`. `git status --porcelain` listed no file, so `package-lock.json` was not touched.
+0b: ran `npm ci` -> `EXIT 0`, and `ls node_modules/playwright/package.json` -> `node_modules/playwright/package.json`. Then `npx playwright install chromium` -> `EXIT 0`, `Chrome Headless Shell 153.0.8010.12 (playwright chromium-headless-shell v1243) downloaded to <home>/.cache/ms-playwright/chromium_headless_shell-1243`. `git status --porcelain` listed no file, so `package-lock.json` was not touched.
 0c: ran `node -e "require('playwright').chromium.launch().then(b=>b.close()).then(()=>console.log('BROWSER_OK'))"` -> first attempt failed with `error while loading shared libraries: libglib-2.0.so.0: cannot open shared object file`. Then `npx playwright install --with-deps chromium` -> `EXIT 0`, last lines:
 ```
 Setting up xvfb (2:21.1.16-1.3+deb13u4) ...
