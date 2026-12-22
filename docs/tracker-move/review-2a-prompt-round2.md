@@ -1,17 +1,17 @@
 # Outside review of part 2a, round 2 (the fixes only): prompt for Codex
 
-Prepared 2026-12-22. **Do not send yet:** job B2-F4 changes the code; the head commit below is re-pinned after it. Review a fixed commit, not the moving branch tip.
+Prepared 2026-12-22. Review a fixed commit, not the moving branch tip.
 
 ## What to review
 
 Repository `JoseTamburini/Eveniunt-Command-Center`, draft pull request 27, branch `claude/tracker-build-2`.
-Head to review: `1a385e7796ac69045301a7119597cd0b1cbacc0e`. Round 1 reviewed `bb829b565094837888cf3de15d56405bb6cbe156`;
+Head to review: `178664b17597b28e7d72c81d3a9efd2e29b1d707`. Round 1 reviewed `bb829b565094837888cf3de15d56405bb6cbe156`;
 review only what changed between the two (later commits on the branch change documents only).
 
 Read first: `CLAUDE.md` and `docs/tracker-move/review-2a-adjudication.md` (your round 1 findings and the rulings).
 
 Fix commits: `78811a1` (O8, machine paths and a model name in documents), `f7fe35b` (S1, S2, S3, S4, O2),
-`d2c9c67` (O5, O6, O7: tests and check C245), `9b4ad1d` (O3, O4: layout).
+`d2c9c67` (O5, O6, O7: tests and check C245), `9b4ad1d` (O3, O4: layout), `0d27af0` (O3 reversed by the owner: full-width rail).
 
 ## What to check
 
