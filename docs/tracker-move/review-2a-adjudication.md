@@ -30,7 +30,9 @@ on the reviewer's evidence; each gets a test that is seen failing first.
 | O7 | C245 misses hidden later Index lines, later percents, a dead Search button and later narrow ticks. | **Accepted.** Also: do not claim every result was independently seen failing. | B2-F2: all lines, all percents, every row of ticks, the Search button, the sheet's lines, a long name at 320 px, and five more broken-copy cases (59 results). |
 | O8 | Machine paths in the result files B2-01, B2-02, B2-04, B2-05, B2-06, B2-07 and a model name in the plan. | **Accepted.** | Done by the orchestrator (commit `78811a1`): paths replaced by `<repository-root>` and `<home>`, "the planner agent". |
 
-**Measured after B2-F3 (2026-12-22).** Ruling O3 says the name column keeps at least 170 px. It does from 714 px wide. At 701 to 713 px with eight characters it is 157 to 169 px, because the 36 px tick floor applies first (before the fix: 109 to 118 px). The new test asks for 150 px or more. Phone widths are unchanged. The owner has not yet approved the look.
+**Measured after B2-F3 (2026-12-22).** Ruling O3 says the name column keeps at least 170 px. It does from 714 px wide. At 701 to 713 px with eight characters it is 157 to 169 px, because the 36 px tick floor applies first (before the fix: 109 to 118 px). The new test asks for 150 px or more. Phone widths are unchanged.
+
+**Owner's decision on O3 (2026-12-22).** After seeing both looks, the owner chose to restore the full-width rail. This replaces the O3 ruling in the table: the narrow name column with eight characters (109 to 123 px from 701 to 768 px) is an accepted exception, with a floor of 100 px in check C245 and in `tracker-review-layout`. The O4 fix stays. Job B2-F4.
 
 **Deferred to 2b (reviewer agrees):** the character strip and its checks, list and toolbar presentation, level-row sizing
 (the 26 x 30 px fields), the search page, opened rows and windows.

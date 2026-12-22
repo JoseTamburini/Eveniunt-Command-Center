@@ -1,6 +1,6 @@
 # Outside review of part 2a, round 2 (the fixes only): prompt for Codex
 
-Prepared 2026-12-22. Review a fixed commit, not the moving branch tip.
+Prepared 2026-12-22. **Do not send yet:** job B2-F4 changes the code; the head commit below is re-pinned after it. Review a fixed commit, not the moving branch tip.
 
 ## What to review
 
@@ -27,8 +27,8 @@ Fix commits: `78811a1` (O8, machine paths and a model name in documents), `f7fe3
 
 - O1 (header search drops typed text after a pause) is not part of 2a.
 - The status line may wrap to two lines (owner's ruling); Undo must be at least 40 x 40 px on a phone.
-- With eight characters the name column is 157 to 169 px at 701 to 713 px wide, and 170 px or more from 714 px.
-- A few rail labels wrap onto two lines from 701 to 860 px.
+- O3: the owner tried a narrower rail and chose the full-width one (job B2-F4). With eight characters the name column is
+  109 to 123 px from 701 to 768 px wide: an accepted exception, never under 100 px.
 - "the model ran the cases asked for, within the time limit" (Lists model test) depends on machine speed, and "hosted
   site: cloud sync signs in once (gate 1E)" is flaky. Neither may be edited.
 
