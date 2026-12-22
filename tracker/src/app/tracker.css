@@ -154,8 +154,8 @@ textarea.inp { font: 400 12px var(--f-data); }
 .tr-bottombar button { display: flex; align-items: center; justify-content: center; gap: 6px; height: 40px; background: none; border: 0; border-bottom: 3px solid transparent; border-radius: 0; color: var(--ink); font: 700 13px/1 var(--f-body); cursor: pointer; }
 .tr-bottombar button[aria-current] { border-bottom-color: var(--seal); }
 .tr-ic { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: square; flex: none; }
-.tr-scrim { position: fixed; inset: 0; z-index: 38; background: color-mix(in srgb, var(--ink) 45%, transparent); }
-.tr-sheet { position: fixed; z-index: 39; left: 0; right: 0; bottom: 0; box-sizing: border-box; max-height: 85vh; overflow: auto; padding: 12px 12px calc(12px + env(safe-area-inset-bottom, 0px)); background: var(--paper); color: var(--ink); border-top: 2px solid var(--ink); }
+.tr-scrim { position: fixed; inset: 0; z-index: 61; background: color-mix(in srgb, var(--ink) 45%, transparent); }
+.tr-sheet { position: fixed; z-index: 62; left: 0; right: 0; bottom: 0; box-sizing: border-box; max-height: 85vh; overflow: auto; padding: 12px 12px calc(12px + env(safe-area-inset-bottom, 0px)); background: var(--paper); color: var(--ink); border-top: 2px solid var(--ink); }
 .tr-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
 .tr-sheet-t { margin: 0; font: 600 24px/1.2 var(--f-serif); }
 .tr-sheet-head .tr-close { flex: none; min-width: 96px; min-height: 40px; padding: 0 20px; }

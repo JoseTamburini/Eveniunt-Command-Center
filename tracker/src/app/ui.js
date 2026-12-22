@@ -214,12 +214,20 @@
     sh.hidden = sc.hidden = !SHEET;
     if (!SHEET) return;
     $('#tr-ix-t').textContent = SHEET === 'live' ? 'Live' : 'Index';
-    var body = $('#tr-sheet-body'), top = sh.scrollTop, a = document.activeElement, at = -1;
-    var shown = function () { return Array.prototype.filter.call(sh.querySelectorAll('button, summary'), sheetShown); };
-    if (a && body.contains(a)) at = shown().indexOf(a);
+    var body = $('#tr-sheet-body'), top = sh.scrollTop, a = document.activeElement;
+    var keep = a && body.contains(a) ? sheetId(a) : '';
     body.innerHTML = SHEET === 'live' ? liveMenuHtml() : menusHtml();
     sh.scrollTop = top;
-    if (at >= 0) { var again = shown()[at]; if (again) again.focus({ preventScroll: true }); }
+    if (keep) {
+      var again = Array.prototype.filter.call(body.querySelectorAll('button, summary'), function (n) { return sheetId(n) === keep && sheetShown(n); })[0] || $('#tr-sheet .tr-close');
+      again.focus({ preventScroll: true });
+    }
+  }
+  // which control this is, wherever a redraw puts it
+  function sheetId(n) {
+    if (n.tagName === 'SUMMARY') return 'folder:' + n.parentNode.dataset.key;
+    if (n.dataset.liveView) return 'live:' + n.dataset.liveView;
+    return 'act:' + n.dataset.act + ':' + (n.dataset.id || '');
   }
   // a control the player can reach: drawn, and not inside a folder that is closed (a closed folder's own title counts)
   function sheetShown(n) {
@@ -536,7 +544,7 @@
 
   // ── pages ──
   function setView(view, sec, push) {
-    UI.view = view; UI.sec = sec || UI.sec; closeSheet(false); OPEN.clear(); OPENG.clear(); XFOLD.clear(); UI.find = '';
+    SOLO_TEMP = null; UI.view = view; UI.sec = sec || UI.sec; closeSheet(false); OPEN.clear(); OPENG.clear(); XFOLD.clear(); UI.find = '';
     persist(); render();
     var h = view === 'sec' ? '#/s/' + sec : view === 'search' ? '#/find' : isLive(view) ? '#/live/' + view : '#/';
     if (push !== false && location.hash !== h) history.pushState(null, '', h);
@@ -558,7 +566,8 @@
   // Wider screens are unchanged.
   var SOLO_MQ = window.matchMedia ? window.matchMedia('(max-width: 700px)') : null;
   function soloOn() { return !!(SOLO_MQ && SOLO_MQ.matches && ST && ST.chars.length > 1); }
-  function soloId() { return ST.chars.some(function (c) { return c.id === UI.solo; }) ? UI.solo : ST.chars[0].id; }
+  var SOLO_TEMP = null; // shown only because its field was being typed in when the screen changed; never stored
+  function soloId() { var has = function (id) { return ST.chars.some(function (c) { return c.id === id; }); }; return has(SOLO_TEMP) ? SOLO_TEMP : has(UI.solo) ? UI.solo : ST.chars[0].id; }
   function applySolo() {
     var on = soloOn(), bar = $('#charbar');
     document.body.classList.toggle('solo', on);
@@ -566,8 +575,8 @@
       bar = document.createElement('nav'); bar.id = 'charbar'; bar.className = 'charbar'; bar.setAttribute('aria-label', 'Character');
       $('#page').parentNode.insertBefore(bar, $('#page'));
       bar.addEventListener('click', function (e) {
-        var b = e.target.closest && e.target.closest('button[data-solo]'); if (!b || b.dataset.solo === soloId()) return;
-        UI.solo = b.dataset.solo; persist(); var y = window.scrollY; render(); window.scrollTo(0, y);
+        var b = e.target.closest && e.target.closest('button[data-solo]'); if (!b || (!SOLO_TEMP && b.dataset.solo === soloId())) return;
+        SOLO_TEMP = null; UI.solo = b.dataset.solo; persist(); var y = window.scrollY; render(); window.scrollTo(0, y);
       });
     }
     var id = soloId(), i = ST.chars.findIndex(function (c) { return c.id === id; });
@@ -589,19 +598,22 @@
   function keepTyping(redraw) {
     var a = document.activeElement, page = $('#page'), keep = null;
     if (a && page && page.contains(a) && (a.id === 'find' || (a.classList && a.classList.contains('lvl')))) {
-      keep = { id: a.id, k: a.dataset.k, c: a.dataset.c, v: a.value, s: null, e: null, d: 'none' };
+      keep = { id: a.id, k: a.dataset.k, c: a.dataset.c, v: a.value, typed: !!a.dataset.typed, s: null, e: null, d: 'none' };
       if (a.id === 'find') { keep.s = a.selectionStart; keep.e = a.selectionEnd; keep.d = a.selectionDirection; }
       // on a phone the page shows one character; if the field being typed in is another character's, show that one
-      if (keep.c && SOLO_MQ && SOLO_MQ.matches && ST.chars.some(function (c) { return c.id === keep.c; })) UI.solo = keep.c;
+      if (keep.c && SOLO_MQ && SOLO_MQ.matches && ST.chars.some(function (c) { return c.id === keep.c; })) SOLO_TEMP = keep.c;
     }
     REDRAWING = true;
     try { redraw(); } finally { REDRAWING = false; }
     if (!keep) return;
     var n = keep.id ? $('#find') : $('.lvl[data-k="' + CSS.escape(keep.k) + '"][data-c="' + keep.c + '"]', $('#page'));
     if (!n) return;
-    n.focus({ preventScroll: true }); n.value = keep.v;
-    var t = n.type; if (t === 'number') n.type = 'text';
-    try { if (keep.s === null) n.setSelectionRange(keep.v.length, keep.v.length); else n.setSelectionRange(keep.s, keep.e, keep.d); } catch (e) {}
+    n.focus({ preventScroll: true });
+    // a level nobody typed keeps what the redraw drew: that is the saved value, which may be newer than the old one
+    if (keep.id || keep.typed) n.value = keep.v;
+    if (keep.typed) n.dataset.typed = '1';
+    var t = n.type, v = n.value; if (t === 'number') n.type = 'text';
+    try { if (keep.s === null) n.setSelectionRange(v.length, v.length); else n.setSelectionRange(keep.s, keep.e, keep.d); } catch (e) {}
     if (t === 'number') n.type = t;
   }
   var REDRAWING = false; // while true, a field the redraw removes must not save what was typed so far
@@ -843,20 +855,35 @@
   document.addEventListener('toggle', function (e) { if (e.target.classList && e.target.classList.contains('nav-folder')) { UI.open[e.target.dataset.key] = e.target.open; persist(); } }, true);
   var findTimer = null;
   document.addEventListener('input', function (e) {
+    if (e.target.classList && e.target.classList.contains('lvl')) e.target.dataset.typed = '1';
     if (e.target.id === 'find') { clearTimeout(findTimer); findTimer = setTimeout(function () { UI.find = e.target.value; renderLedger(); }, 160); }
     if (e.target.id === 'q') { clearTimeout(findTimer); findTimer = setTimeout(function () { UI.q = e.target.value.trim(); if (UI.q.length >= 2) setView('search', null, false); else if (UI.view === 'search') setView('home', null, false); }, 220); }
   });
   document.addEventListener('change', function (e) {
     if (e.target.classList.contains('lvl')) {
       if (REDRAWING || !e.target.isConnected) return; // a redraw took the field away: keep typing in the new one, save on Tab
-      var lk = e.target.dataset.k, lc = e.target.dataset.c;
-      ET.setValue(ST, lc, lk, e.target.value, IDX.byKey.get(lk).e);
-      var lAdded = followLinks(lc, ST.ticks[lc][lk] ? [lk] : [], { levels: [lk] });
-      refreshAfter([lk].concat(lAdded)); announceLinks(lc, lAdded); return;
+      commitLevel(e.target); return;
     }
     if (e.target.id === 'filter') { UI.filter = e.target.value; persist(); renderLedger(); }
     if (e.target.id === 'jump' && e.target.value !== '') { var g = $('.lgroup[data-g="' + UI.sec + '#' + e.target.value + '"]'); if (g) g.scrollIntoView({ block: 'start' }); else toast('That group is hidden by the current filter'); e.target.value = ''; }
   });
+  function commitLevel(inp) {
+    delete inp.dataset.typed;
+    var lk = inp.dataset.k, lc = inp.dataset.c;
+    ET.setValue(ST, lc, lk, inp.value, IDX.byKey.get(lk).e);
+    var lAdded = followLinks(lc, ST.ticks[lc][lk] ? [lk] : [], { levels: [lk] });
+    refreshAfter([lk].concat(lAdded)); announceLinks(lc, lAdded);
+  }
+  // A redraw puts typed text back by script, and the browser raises no "change" event for such a value. So it is saved
+  // when the field is left or on Enter. Only what the player typed is ever saved this way.
+  function commitTyped(inp) {
+    if (!inp.dataset.typed || REDRAWING || !inp.isConnected) return;
+    var v = (ST.vals[inp.dataset.c] || {})[inp.dataset.k];
+    if (inp.value === (v == null ? '' : String(v))) delete inp.dataset.typed; else commitLevel(inp);
+  }
+  // (when only the window loses focus the field stays the active one: nothing is saved then)
+  document.addEventListener('focusout', function (e) { if (e.target.classList && e.target.classList.contains('lvl') && document.activeElement !== e.target) commitTyped(e.target); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.classList && e.target.classList.contains('lvl')) commitTyped(e.target); });
   window.addEventListener('popstate', route);
   document.addEventListener('keydown', function (e) {
     if (e.target.closest && e.target.closest('[data-mklist]')) return;

@@ -12990,10 +12990,20 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         document.querySelectorAll('#side .nav-folder').forEach((d) => { d.open = true; });
         const s = document.querySelector('#side'), r = s.getBoundingClientRect(), cs = getComputedStyle(s), b = document.querySelector('#bottombar');
         const shown = (e) => !!e && e.getBoundingClientRect().width > 0 && getComputedStyle(e).display !== 'none';
-        const pc = document.querySelector('#side .nav-link .pc'), fpc = document.querySelector('#side .nav-folder > summary .pc');
-        return { pos: cs.position, disp: cs.display, left: Math.round(r.left), right: Math.round(r.right), w: innerWidth, bar: b ? getComputedStyle(b).display : 'none', menu: document.querySelectorAll('.menu-btn, [data-act="drawer"]').length, wide: document.documentElement.scrollWidth - innerWidth, lines: document.querySelectorAll('#side .nav-link.ol-ix').length, pc: shown(pc) && /^[0-9]+%$/.test(pc.textContent), fpc: shown(fpc) && /^\d+%$/.test(fpc.textContent), shownLines: [...document.querySelectorAll('#side .nav-link.ol-ix')].filter(shown).length, allPc: [...document.querySelectorAll('#side .nav-link .pc, #side .nav-folder > summary .pc')].every((e) => shown(e) && (/^[0-9]+%$/.test(e.textContent) || e.textContent.length === 1)) };
+        // every section and folder the Tracker has, each with a percent that is shown, and every menu heading
+        const pct = (e) => shown(e) && (/^[0-9]+([.][0-9])?%$/.test(e.textContent) || e.textContent.length === 1);
+        const all = window.__tracker.MENUS, missing = [];
+        all.forEach((m) => {
+          if (![...s.querySelectorAll('.nav-menu > h3')].some((h) => h.textContent.startsWith(m.t) && shown(h))) missing.push(m.t);
+          m.folders.forEach((f) => {
+            const d = s.querySelector('details[data-key="' + m.t + '/' + f.t + '"]');
+            if (!d || !shown(d.querySelector('summary')) || !pct(d.querySelector('summary .pc'))) missing.push(f.t);
+            f.secs.forEach((id) => { const b = s.querySelector('[data-act="sec"][data-id="' + id + '"]'); if (!b || !shown(b) || !pct(b.querySelector('.pc'))) missing.push(id); });
+          });
+        });
+        return { missing: missing.length, first: missing.slice(0, 3), pos: cs.position, disp: cs.display, left: Math.round(r.left), right: Math.round(r.right), w: innerWidth, bar: b ? getComputedStyle(b).display : 'none', menu: document.querySelectorAll('.menu-btn, [data-act="drawer"]').length, wide: document.documentElement.scrollWidth - innerWidth, lines: document.querySelectorAll('#side .nav-link.ol-ix').length };
       });
-      const railGood = (m) => m.pos === 'sticky' && m.disp !== 'none' && m.left >= 0 && m.right <= m.w && m.bar === 'none' && m.menu === 0 && m.wide <= 0 && m.lines > 100 && m.shownLines === m.lines && m.pc && m.fpc && m.allPc;
+      const railGood = (m) => m.pos === 'sticky' && m.disp !== 'none' && m.left >= 0 && m.right <= m.w && m.bar === 'none' && m.menu === 0 && m.wide <= 0 && m.lines > 100 && m.missing === 0;
       const barM = (page) => page.evaluate(() => {
         const b = document.querySelector('#bottombar'); if (!b) return { none: true };
         const r = b.getBoundingClientRect();
@@ -13023,7 +13033,10 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         });
       };
       const statusGood = (m, w) => m.btn === 'Undo' && m.edge === '4px' && m.radius === '0px' && m.shadow === 'none' && m.h >= 40 && m.h <= (w <= 700 ? 100 : 64) && !m.clipped && m.bw <= m.vw - 20 && m.line === 'underline' && m.border === '0px' && m.link && m.btnH >= (w <= 700 ? 40 : 36) && m.btnW >= (w <= 700 ? 40 : 0) && (w <= 700 ? m.bottom <= m.barTop + 1 : m.barTop === null);
-      const sheetLinksShown = (page) => page.evaluate(() => { document.querySelectorAll('#tr-sheet details').forEach((d) => { d.open = true; }); const all = [...document.querySelectorAll('#tr-sheet .nav-link.ol-ix')]; return all.length > 100 && all.every((e) => e.getBoundingClientRect().width > 0 && getComputedStyle(e).display !== 'none'); });
+      const sheetLinksShown = (page) => page.evaluate(() => {
+        document.querySelectorAll('#tr-sheet details').forEach((d) => { d.open = true; });
+        return window.__tracker.MENUS.every((m) => m.folders.every((f) => f.secs.every((id) => { const e = document.querySelector('#tr-sheet [data-act="sec"][data-id="' + id + '"]'); return !!e && e.getBoundingClientRect().width > 0 && getComputedStyle(e).display !== 'none' && !!e.querySelector('.pc') && e.querySelector('.pc').getBoundingClientRect().width > 0; })));
+      });
       const colsM = async (page) => {
         const ov = await page.evaluate(() => Math.min(...[...document.querySelectorAll('.ov-table .fr .c')].map((c) => c.getBoundingClientRect().width)));
         await page.evaluate(() => { window.__tracker.setView('sec', 'mounts'); window.__tracker.openAll(); });
@@ -13121,9 +13134,19 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       await broken('search', 360, 2, '[data-bar="search"] { pointer-events: none !important; }', async (p) => { await p.click('[data-bar="home"]'); await p.click('[data-bar="search"]', { force: true, noWaitAfter: true }).catch(() => {}); return p.evaluate(() => document.activeElement.id === 'q'); });
       await broken('later ticks', 701, 8, '.er + .er .tk { width: 20px !important; min-width: 0 !important; }', async (p) => colsGood(await colsM(p), 8));
       await broken('sheet links', 360, 2, '#tr-sheet .nav-link:nth-of-type(n+3) { display: none !important; }', async (p) => { await p.click('[data-bar="index"]'); await p.waitForTimeout(150); return sheetLinksShown(p); });
+      // the same with the element taken out of the page, not only hidden
+      const removed = async (name, w, pick, test) => {
+        const { ctx, page } = await openTr(w, 2, true);
+        const good = await test(page, pick); await ctx.close();
+        ck[name + ' SeenFailing'] = !good;
+      };
+      const takeOut = (page, pick) => page.evaluate((q) => { const all = document.querySelectorAll(q); all[all.length - 1].remove(); }, pick);
+      await removed('rail line removed', 1440, '#side [data-act="sec"]', async (p, q) => { await takeOut(p, q); return railGood(await railM(p)); });
+      await removed('rail percent removed', 1440, '#side [data-act="sec"] .pc', async (p, q) => { await takeOut(p, q); return railGood(await railM(p)); });
+      await removed('sheet line removed', 360, '#tr-sheet [data-act="sec"]', async (p, q) => { await p.click('[data-bar="index"]'); await p.waitForTimeout(150); await takeOut(p, q); return sheetLinksShown(p); });
       await broken('sheet', 360, 2, '#tr-scrim { pointer-events: none !important; }', async (p) => { const s = await sheetWays(p, 360); return !!(s.opens && s.button && s.escape && s.outside); });
-      record('C245', 'The Tracker in look B, navigation (hosted page, real clicks): the rail from 701 px (701, 768, 1,100, 1,440) with a percent per line; the bottom bar up to 700 px (700, 390, 360) with its four items; the Index sheet closing by button, outside tap and Escape; every Live view reachable from the rail and from the sheet; the status line (edge, text link, above the bar); no Unicode icon in them; every tick column at least 36 px with 1, 2 and 8 characters at six widths; no sideways scroll; each rule seen failing on a copy with it broken',
-        Object.values(ck).every(Boolean) && Object.keys(ck).length === 59 && errAll.length === 0, { failing: Object.keys(ck).filter((k) => !ck[k]), count: Object.keys(ck).length, errors: errAll.slice(0, 3), det });
+      record('C245', 'The Tracker in look B, navigation (hosted page, real clicks): the rail from 701 px (701, 768, 1,100, 1,440) with a percent per line; the bottom bar up to 700 px (700, 390, 360) with its four items; the Index sheet closing by button, outside tap and Escape; every Live view reachable from the rail and from the sheet; the status line (edge, text link, above the bar); no Unicode icon in them; every tick column at least 36 px with 1, 2 and 8 characters at six widths; no sideways scroll; thirteen of the results are copies with one rule broken, each seen failing; the rest are plain measurements',
+        Object.values(ck).every(Boolean) && Object.keys(ck).length === 62 && errAll.length === 0, { failing: Object.keys(ck).filter((k) => !ck[k]), count: Object.keys(ck).length, errors: errAll.slice(0, 3), det });
       void server;
     });
 
