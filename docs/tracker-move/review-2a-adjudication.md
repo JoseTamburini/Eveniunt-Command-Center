@@ -62,3 +62,17 @@ Findings S4, O2, O3, O4, O5 and O6 are reported fixed; S1, S3, O7 and O8 partly 
 of those changes. Fixes: job B2-F5 (`vibe-jobs/B2-F5-review2.md`); the machine paths are already replaced. One visible
 change follows from the Undo finding: while the sheet is open it is drawn over the status line.
 
+## Round 3 (2026-12-22; reviewed head `ef9cf0a`, round 2 head `178664b`; fixes only)
+
+**Verdict: hold 2a (fail).** All three findings were reproduced by the orchestrator on the built file.
+
+| Finding | What happens | Ruling |
+| --- | --- | --- |
+| Blocking: a level typed and then put back overwrites a newer one from another window on Tab. | 55 put back over a saved 88. The live site keeps 88. | Accept. |
+| Serious: a row that stops matching the filter while typed in loses the typing. | Reproduced; the live site keeps it. | Accept. |
+| Ordinary: the focused control of the Index sheet can be below the visible sheet after a redraw. | Reproduced. | Accept. |
+
+**Owner's ruling (2026-12-22):** keep patching the current design (nothing is saved until the field is left), and ask
+which value to keep when both sides changed the same level. A simpler design (save at the redraw) was tried in a scratch
+copy and set aside. Job B2-F6 (`vibe-jobs/B2-F6-review3.md`). The question's wording is new interface.
+
