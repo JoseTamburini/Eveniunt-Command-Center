@@ -13035,7 +13035,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         });
         m.ov = Math.round(ov); return m;
       };
-      const colsGood = (m, n, w) => m.n === n && m.ov >= 36 && m.cols >= 36 && m.tickW >= 36 && m.tickH >= 36 && m.head >= 36 && m.name >= (w <= 860 ? 150 : 100) && m.wide <= 0;
+      const colsGood = (m, n) => m.n === n && m.ov >= 36 && m.cols >= 36 && m.tickW >= 36 && m.tickH >= 36 && m.head >= 36 && m.name >= 100 && m.wide <= 0;
       const ICON = new RegExp('[' + [0x2713, 0x2714, 0x25BE, 0x2605, 0x2606, 0xD7, 0x2913, 0x2302].map((c) => String.fromCharCode(c)).join('') + ']');
       // (1) the rail, and (4) every Live view from the rail
       for (const w of [701, 768, 1100, 1440]) {
@@ -13101,7 +13101,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       // (6) the columns
       for (const w of [701, 720, 768, 900, 1024, 1100]) for (const n of [1, 2, 8]) {
         const { ctx, page, errors } = await openTr(w, n, true);
-        const m = await colsM(page); const k = 'columns ' + w + ' x' + n; ck[k] = colsGood(m, n, w); if (!ck[k]) det[k] = m;
+        const m = await colsM(page); const k = 'columns ' + w + ' x' + n; ck[k] = colsGood(m, n); if (!ck[k]) det[k] = m;
         await done(ctx, errors, k);
       }
       { const { ctx, page, errors } = await openTr(360, 8, true); const m = await colsM(page); ck['no sideways scroll 360 x8'] = m.wide <= 0; if (m.wide > 0) det['scroll 360'] = m; await done(ctx, errors, 'scroll 360'); }
@@ -13114,12 +13114,12 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       };
       await broken('rail', 1440, 2, '#side { position: fixed !important; transform: translateX(-120%) !important; }', async (p) => railGood(await railM(p)));
       await broken('bar', 360, 2, '#bottombar { display: none !important; }', async (p) => barGood(await barM(p)));
-      await broken('columns', 701, 8, '.lr { grid-template-columns: minmax(0, 1fr) repeat(var(--n), 30px) !important; }', async (p) => colsGood(await colsM(p), 8, 701));
+      await broken('columns', 701, 8, '.lr { grid-template-columns: minmax(0, 1fr) repeat(var(--n), 30px) !important; }', async (p) => colsGood(await colsM(p), 8));
       await broken('status', 1440, 2, '.toast { border-left-width: 0 !important; } .toast .toast-btn { text-decoration: none !important; }', async (p) => statusGood(await statusM(p), 1440));
       await broken('rail links', 1440, 2, '#side .nav-link:nth-of-type(n+3) { display: none !important; }', async (p) => railGood(await railM(p)));
       await broken('rail percents', 1440, 2, '#side .nav-link:nth-of-type(n+3) .pc { display: none !important; }', async (p) => railGood(await railM(p)));
       await broken('search', 360, 2, '[data-bar="search"] { pointer-events: none !important; }', async (p) => { await p.click('[data-bar="home"]'); await p.click('[data-bar="search"]', { force: true, noWaitAfter: true }).catch(() => {}); return p.evaluate(() => document.activeElement.id === 'q'); });
-      await broken('later ticks', 701, 8, '.er + .er .tk { width: 20px !important; min-width: 0 !important; }', async (p) => colsGood(await colsM(p), 8, 701));
+      await broken('later ticks', 701, 8, '.er + .er .tk { width: 20px !important; min-width: 0 !important; }', async (p) => colsGood(await colsM(p), 8));
       await broken('sheet links', 360, 2, '#tr-sheet .nav-link:nth-of-type(n+3) { display: none !important; }', async (p) => { await p.click('[data-bar="index"]'); await p.waitForTimeout(150); return sheetLinksShown(p); });
       await broken('sheet', 360, 2, '#tr-scrim { pointer-events: none !important; }', async (p) => { const s = await sheetWays(p, 360); return !!(s.opens && s.button && s.escape && s.outside); });
       record('C245', 'The Tracker in look B, navigation (hosted page, real clicks): the rail from 701 px (701, 768, 1,100, 1,440) with a percent per line; the bottom bar up to 700 px (700, 390, 360) with its four items; the Index sheet closing by button, outside tap and Escape; every Live view reachable from the rail and from the sheet; the status line (edge, text link, above the bar); no Unicode icon in them; every tick column at least 36 px with 1, 2 and 8 characters at six widths; no sideways scroll; each rule seen failing on a copy with it broken',

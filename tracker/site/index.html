@@ -599,8 +599,6 @@ textarea.inp { font: 400 12px var(--f-data); }
 .tr-sheet-head .tr-close { flex: none; min-width: 96px; min-height: 40px; padding: 0 20px; }
 .tr-sheet .tr-rail .ol-ix { min-height: 44px; }
 @media (min-width: 701px) { .tr-scrim, .tr-sheet { display: none; } }
-/* between 701 and 860 px the rail is narrower, so that with eight characters and tick columns of 36 px the name column keeps room */
-@media (min-width: 701px) and (max-width: 860px) { .shell { grid-template-columns: 200px minmax(0, 1fr); gap: 0 16px; } }
 
 /* ── phone ── */
 @media (max-width: 700px) {
@@ -822,7 +820,7 @@ body.solo .lr > .c { min-height: 44px; }
   <nav class="side tr-rail" id="side" aria-label="Menu"></nav>
   <main class="page" id="page" tabindex="-1"></main>
 </div>
-<p class="foot">Game data © SQUARE ENIX CO., LTD. from xivapi/ffxiv-datamining · Patch labels: FFXIV Teamcraft (MIT) · How to get it and time-limited marks: FFXIV Collect (community data) · Extra lists, desktop-app import map and checked links: FFXIV 100% Completion Checklist / FFXIV Completionist team · Fonts under the SIL Open Font License · Fan-made, not affiliated with Square Enix · Build a807cd008ade</p>
+<p class="foot">Game data © SQUARE ENIX CO., LTD. from xivapi/ffxiv-datamining · Patch labels: FFXIV Teamcraft (MIT) · How to get it and time-limited marks: FFXIV Collect (community data) · Extra lists, desktop-app import map and checked links: FFXIV 100% Completion Checklist / FFXIV Completionist team · Fonts under the SIL Open Font License · Fan-made, not affiliated with Square Enix · Build 4a62ae3df965</p>
 <dialog id="dlg"></dialog>
 <nav class="tr-bottombar" id="bottombar" aria-label="Tracker views"><button type="button" data-bar="home"><svg class="tr-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span>Overview</span></button><button type="button" data-bar="index"><svg class="tr-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h3M4 12h3M4 18h3M10 6h10M10 12h10M10 18h10"/></svg><span>Index</span></button><button type="button" data-bar="live"><svg class="tr-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 3"/></svg><span>Live</span></button><button type="button" data-bar="search"><svg class="tr-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg><span>Search</span></button></nav>
 <div class="tr-scrim" id="tr-scrim" hidden></div>
@@ -4320,7 +4318,7 @@ body.solo .lr > .c { min-height: 44px; }
   if (SOLO_MQ) { var soloChange = function () { if (ST) { closeSheet(false); keepTyping(render); } }; if (SOLO_MQ.addEventListener) SOLO_MQ.addEventListener('change', soloChange); else if (SOLO_MQ.addListener) SOLO_MQ.addListener(soloChange); }
   function colWidth() {
     var page = $('#page'), w = page ? page.clientWidth : window.innerWidth, n = soloOn() ? 1 : ST.chars.length;
-    var nameCol = w < 860 ? 170 : 260; // the name column keeps at least this much; the ticks share the rest
+    var nameCol = w < 520 ? 120 : w < 860 ? 170 : 260;
     return Math.max(36, Math.min(96, Math.floor((w - nameCol) / n))); // never under 36 px (the smallest tap); the name column takes the rest
   }
   function cw() { return colWidth(); }

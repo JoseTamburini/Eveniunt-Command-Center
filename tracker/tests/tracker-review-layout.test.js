@@ -1,7 +1,8 @@
 'use strict';
-// Outside review of part 2a, fixes O3 and O4: (O3) between 701 and 860 px the rail is narrower so that, with eight characters
-// and tick columns of at least 36 px, the name column keeps about 150 px or more; (O4) the status line may wrap to two lines
-// on a phone with a realistic character name, but never clips its text, never overflows, and Undo is at least 40 x 40 px.
+// Outside review of part 2a, findings O3 and O4. (O3) Owner's decision 2026-12-22: the rail keeps its full width from 701 px;
+// with eight characters and tick columns of at least 36 px the name column is narrow there (about 109 px at 701 px), accepted
+// as an exception, and never under 100 px. (O4) The status line may wrap to two lines on a phone with a realistic character
+// name, but never clips its text, never overflows, and Undo is at least 40 x 40 px.
 // Real clicks in the built single file. Run: cd tracker && node tests/tracker-review-layout.test.js
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -32,7 +33,7 @@ async function open(width, n, name) {
 }
 
 for (const width of [701, 768, 860]) {
-  test('rail at ' + width + ': narrower, and the name column keeps room with eight characters', async () => {
+  test('rail at ' + width + ': full width, and the name column keeps at least 100 px with eight characters', async () => {
     const { ctx, page, errors } = await open(width, 8, 'Character Number');
     await page.evaluate(() => { window.__tracker.setView('sec', 'mounts'); window.__tracker.openAll(); });
     await page.waitForSelector('.er .tk');
@@ -42,8 +43,8 @@ for (const width of [701, 768, 860]) {
       const clipped = [...document.querySelectorAll('#side .ol-ix')].filter((n) => n.scrollWidth > n.clientWidth + 1).length;
       return { rail: Math.round(side.width), name: Math.round(row.firstElementChild.getBoundingClientRect().width), tick: Math.min(...ticks), wide: document.documentElement.scrollWidth - window.innerWidth, clipped };
     });
-    assert.ok(m.rail >= 170 && m.rail <= 200, 'the rail is about 200 px here: ' + m.rail);
-    assert.ok(m.name >= 150, 'the name column keeps about 150 px or more: ' + m.name);
+    assert.ok(m.rail >= 224 && m.rail <= 240, 'the rail keeps its full width: ' + m.rail);
+    assert.ok(m.name >= 100, 'the name column keeps at least 100 px: ' + m.name);
     assert.ok(m.tick >= 36, 'tick boxes stay at least 36 px: ' + m.tick);
     assert.ok(m.wide <= 0, 'no sideways scroll');
     assert.equal(m.clipped, 0, 'no rail line is clipped');

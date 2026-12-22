@@ -161,8 +161,6 @@ textarea.inp { font: 400 12px var(--f-data); }
 .tr-sheet-head .tr-close { flex: none; min-width: 96px; min-height: 40px; padding: 0 20px; }
 .tr-sheet .tr-rail .ol-ix { min-height: 44px; }
 @media (min-width: 701px) { .tr-scrim, .tr-sheet { display: none; } }
-/* between 701 and 860 px the rail is narrower, so that with eight characters and tick columns of 36 px the name column keeps room */
-@media (min-width: 701px) and (max-width: 860px) { .shell { grid-template-columns: 200px minmax(0, 1fr); gap: 0 16px; } }
 
 /* ── phone ── */
 @media (max-width: 700px) {
