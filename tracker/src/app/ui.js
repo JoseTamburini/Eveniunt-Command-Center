@@ -579,7 +579,7 @@
   if (SOLO_MQ) { var soloChange = function () { if (ST) { closeSheet(false); keepTyping(render); } }; if (SOLO_MQ.addEventListener) SOLO_MQ.addEventListener('change', soloChange); else if (SOLO_MQ.addListener) SOLO_MQ.addListener(soloChange); }
   function colWidth() {
     var page = $('#page'), w = page ? page.clientWidth : window.innerWidth, n = soloOn() ? 1 : ST.chars.length;
-    var nameCol = w < 520 ? 120 : w < 860 ? 170 : 260;
+    var nameCol = w < 860 ? 170 : 260; // the name column keeps at least this much; the ticks share the rest
     return Math.max(36, Math.min(96, Math.floor((w - nameCol) / n))); // never under 36 px (the smallest tap); the name column takes the rest
   }
   function cw() { return colWidth(); }
