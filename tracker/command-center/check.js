@@ -12991,9 +12991,9 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         const s = document.querySelector('#side'), r = s.getBoundingClientRect(), cs = getComputedStyle(s), b = document.querySelector('#bottombar');
         const shown = (e) => !!e && e.getBoundingClientRect().width > 0 && getComputedStyle(e).display !== 'none';
         const pc = document.querySelector('#side .nav-link .pc'), fpc = document.querySelector('#side .nav-folder > summary .pc');
-        return { pos: cs.position, disp: cs.display, left: Math.round(r.left), right: Math.round(r.right), w: innerWidth, bar: b ? getComputedStyle(b).display : 'none', menu: document.querySelectorAll('.menu-btn, [data-act="drawer"]').length, wide: document.documentElement.scrollWidth - innerWidth, lines: document.querySelectorAll('#side .nav-link.ol-ix').length, pc: shown(pc) && /^[0-9]+%$/.test(pc.textContent), fpc: shown(fpc) && /^\d+%$/.test(fpc.textContent) };
+        return { pos: cs.position, disp: cs.display, left: Math.round(r.left), right: Math.round(r.right), w: innerWidth, bar: b ? getComputedStyle(b).display : 'none', menu: document.querySelectorAll('.menu-btn, [data-act="drawer"]').length, wide: document.documentElement.scrollWidth - innerWidth, lines: document.querySelectorAll('#side .nav-link.ol-ix').length, pc: shown(pc) && /^[0-9]+%$/.test(pc.textContent), fpc: shown(fpc) && /^\d+%$/.test(fpc.textContent), shownLines: [...document.querySelectorAll('#side .nav-link.ol-ix')].filter(shown).length, allPc: [...document.querySelectorAll('#side .nav-link .pc, #side .nav-folder > summary .pc')].every((e) => shown(e) && (/^[0-9]+%$/.test(e.textContent) || e.textContent.length === 1)) };
       });
-      const railGood = (m) => m.pos === 'sticky' && m.disp !== 'none' && m.left >= 0 && m.right <= m.w && m.bar === 'none' && m.menu === 0 && m.wide <= 0 && m.lines > 20 && m.pc && m.fpc;
+      const railGood = (m) => m.pos === 'sticky' && m.disp !== 'none' && m.left >= 0 && m.right <= m.w && m.bar === 'none' && m.menu === 0 && m.wide <= 0 && m.lines > 100 && m.shownLines === m.lines && m.pc && m.fpc && m.allPc;
       const barM = (page) => page.evaluate(() => {
         const b = document.querySelector('#bottombar'); if (!b) return { none: true };
         const r = b.getBoundingClientRect();
@@ -13019,22 +13019,23 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         await page.waitForSelector('#toast .toast-btn');
         return page.evaluate(() => {
           const t = document.querySelector('#toast'), b = t.querySelector('.toast-btn'), tr = t.getBoundingClientRect(), ts = getComputedStyle(t), bs = getComputedStyle(b), bar = document.querySelector('#bottombar');
-          return { btn: b.textContent, edge: ts.borderLeftWidth, radius: ts.borderTopLeftRadius, shadow: ts.boxShadow, h: Math.round(tr.height), bw: Math.round(tr.width), vw: innerWidth, bottom: Math.round(tr.bottom), barTop: bar && getComputedStyle(bar).display !== 'none' ? Math.round(bar.getBoundingClientRect().top) : null, line: bs.textDecorationLine, border: bs.borderTopWidth, btnH: Math.round(b.getBoundingClientRect().height), link: b.classList.contains('ol-btn-q'), text: t.textContent };
+          return { btn: b.textContent, edge: ts.borderLeftWidth, radius: ts.borderTopLeftRadius, shadow: ts.boxShadow, h: Math.round(tr.height), bw: Math.round(tr.width), vw: innerWidth, bottom: Math.round(tr.bottom), barTop: bar && getComputedStyle(bar).display !== 'none' ? Math.round(bar.getBoundingClientRect().top) : null, line: bs.textDecorationLine, border: bs.borderTopWidth, btnH: Math.round(b.getBoundingClientRect().height), btnW: Math.round(b.getBoundingClientRect().width), clipped: t.scrollWidth > t.clientWidth + 1 || t.scrollHeight > t.clientHeight + 1, link: b.classList.contains('ol-btn-q'), text: t.textContent };
         });
       };
-      const statusGood = (m, w) => m.btn === 'Undo' && m.edge === '4px' && m.radius === '0px' && m.shadow === 'none' && m.h >= 40 && m.h <= 64 && m.bw <= m.vw - 20 && m.line === 'underline' && m.border === '0px' && m.link && m.btnH >= (w <= 700 ? 40 : 36) && (w <= 700 ? m.bottom <= m.barTop + 1 : m.barTop === null);
+      const statusGood = (m, w) => m.btn === 'Undo' && m.edge === '4px' && m.radius === '0px' && m.shadow === 'none' && m.h >= 40 && m.h <= (w <= 700 ? 100 : 64) && !m.clipped && m.bw <= m.vw - 20 && m.line === 'underline' && m.border === '0px' && m.link && m.btnH >= (w <= 700 ? 40 : 36) && m.btnW >= (w <= 700 ? 40 : 0) && (w <= 700 ? m.bottom <= m.barTop + 1 : m.barTop === null);
+      const sheetLinksShown = (page) => page.evaluate(() => { document.querySelectorAll('#tr-sheet details').forEach((d) => { d.open = true; }); const all = [...document.querySelectorAll('#tr-sheet .nav-link.ol-ix')]; return all.length > 100 && all.every((e) => e.getBoundingClientRect().width > 0 && getComputedStyle(e).display !== 'none'); });
       const colsM = async (page) => {
         const ov = await page.evaluate(() => Math.min(...[...document.querySelectorAll('.ov-table .fr .c')].map((c) => c.getBoundingClientRect().width)));
         await page.evaluate(() => { window.__tracker.setView('sec', 'mounts'); window.__tracker.openAll(); });
         await page.waitForSelector('.er .tk');
         const m = await page.evaluate(() => {
           const row = document.querySelector('.er'), w = (el) => el.getBoundingClientRect().width;
-          const cols = [...row.querySelectorAll(':scope > .c')].map(w), ticks = [...row.querySelectorAll('.tk')].map((t) => t.getBoundingClientRect());
-          return { n: cols.length, cols: Math.round(Math.min(...cols)), tickW: Math.round(Math.min(...ticks.map((t) => t.width))), tickH: Math.round(Math.min(...ticks.map((t) => t.height))), head: Math.round(Math.min(...[...document.querySelectorAll('#ledger .lh > .c')].map(w))), name: Math.round(w(row.firstElementChild)), wide: document.documentElement.scrollWidth - innerWidth };
+          const cols = [...document.querySelectorAll('.er')].flatMap((r) => [...r.querySelectorAll(':scope > .c')]).map(w), ticks = [...document.querySelectorAll('.er .tk')].map((t) => t.getBoundingClientRect());
+          return { n: row.querySelectorAll(':scope > .c').length, cols: Math.round(Math.min(...cols)), tickW: Math.round(Math.min(...ticks.map((t) => t.width))), tickH: Math.round(Math.min(...ticks.map((t) => t.height))), head: Math.round(Math.min(...[...document.querySelectorAll('#ledger .lh > .c')].map(w))), name: Math.round(w(row.firstElementChild)), wide: document.documentElement.scrollWidth - innerWidth };
         });
         m.ov = Math.round(ov); return m;
       };
-      const colsGood = (m, n) => m.n === n && m.ov >= 36 && m.cols >= 36 && m.tickW >= 36 && m.tickH >= 36 && m.head >= 36 && m.name >= 100 && m.wide <= 0;
+      const colsGood = (m, n, w) => m.n === n && m.ov >= 36 && m.cols >= 36 && m.tickW >= 36 && m.tickH >= 36 && m.head >= 36 && m.name >= (w <= 860 ? 150 : 100) && m.wide <= 0;
       const ICON = new RegExp('[' + [0x2713, 0x2714, 0x25BE, 0x2605, 0x2606, 0xD7, 0x2913, 0x2302].map((c) => String.fromCharCode(c)).join('') + ']');
       // (1) the rail, and (4) every Live view from the rail
       for (const w of [701, 768, 1100, 1440]) {
@@ -13077,12 +13078,19 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
           const sh = await page.evaluate(() => document.querySelector('#tr-sheet').textContent); await page.click('#tr-sheet .tr-close');
           ck['sheet no icon'] = !ICON.test(sh);
         }
+        await page.click('[data-bar="search"]'); ck['search ' + w] = await page.evaluate(() => document.activeElement.id === 'q');
+        if (w === 360) { await page.click('[data-bar="index"]'); await page.waitForTimeout(150); ck['sheet links 360'] = await sheetLinksShown(page); await page.click('#tr-sheet .tr-close'); }
         if (w !== 700) {
           const sm = await statusM(page); const kk = 'status ' + w; ck[kk] = statusGood(sm, w); if (!ck[kk]) det[kk] = sm;
           ck['status no icon ' + w] = !ICON.test(sm.text);
           const bt = await page.evaluate(() => document.querySelector('#bottombar').textContent); ck['bar no icon ' + w] = !ICON.test(bt);
         }
         await done(ctx, errors, k);
+      }
+      { // the status line on the narrowest phone, with a long character name
+        const { ctx, page, errors } = await openTr(320, 2, true);
+        const sm = await statusM(page); ck['status long name 320'] = statusGood(sm, 320) && sm.text.includes('Character Number 1'); if (!ck['status long name 320']) det['status long name 320'] = sm;
+        await done(ctx, errors, 'status long name 320');
       }
       { // the status line on a computer
         const { ctx, page, errors } = await openTr(1440, 2);
@@ -13093,7 +13101,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       // (6) the columns
       for (const w of [701, 720, 768, 900, 1024, 1100]) for (const n of [1, 2, 8]) {
         const { ctx, page, errors } = await openTr(w, n, true);
-        const m = await colsM(page); const k = 'columns ' + w + ' x' + n; ck[k] = colsGood(m, n); if (!ck[k]) det[k] = m;
+        const m = await colsM(page); const k = 'columns ' + w + ' x' + n; ck[k] = colsGood(m, n, w); if (!ck[k]) det[k] = m;
         await done(ctx, errors, k);
       }
       { const { ctx, page, errors } = await openTr(360, 8, true); const m = await colsM(page); ck['no sideways scroll 360 x8'] = m.wide <= 0; if (m.wide > 0) det['scroll 360'] = m; await done(ctx, errors, 'scroll 360'); }
@@ -13106,11 +13114,16 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       };
       await broken('rail', 1440, 2, '#side { position: fixed !important; transform: translateX(-120%) !important; }', async (p) => railGood(await railM(p)));
       await broken('bar', 360, 2, '#bottombar { display: none !important; }', async (p) => barGood(await barM(p)));
-      await broken('columns', 701, 8, '.lr { grid-template-columns: minmax(0, 1fr) repeat(var(--n), 30px) !important; }', async (p) => colsGood(await colsM(p), 8));
+      await broken('columns', 701, 8, '.lr { grid-template-columns: minmax(0, 1fr) repeat(var(--n), 30px) !important; }', async (p) => colsGood(await colsM(p), 8, 701));
       await broken('status', 1440, 2, '.toast { border-left-width: 0 !important; } .toast .toast-btn { text-decoration: none !important; }', async (p) => statusGood(await statusM(p), 1440));
+      await broken('rail links', 1440, 2, '#side .nav-link:nth-of-type(n+3) { display: none !important; }', async (p) => railGood(await railM(p)));
+      await broken('rail percents', 1440, 2, '#side .nav-link:nth-of-type(n+3) .pc { display: none !important; }', async (p) => railGood(await railM(p)));
+      await broken('search', 360, 2, '[data-bar="search"] { pointer-events: none !important; }', async (p) => { await p.click('[data-bar="home"]'); await p.click('[data-bar="search"]', { force: true, noWaitAfter: true }).catch(() => {}); return p.evaluate(() => document.activeElement.id === 'q'); });
+      await broken('later ticks', 701, 8, '.er + .er .tk { width: 20px !important; min-width: 0 !important; }', async (p) => colsGood(await colsM(p), 8, 701));
+      await broken('sheet links', 360, 2, '#tr-sheet .nav-link:nth-of-type(n+3) { display: none !important; }', async (p) => { await p.click('[data-bar="index"]'); await p.waitForTimeout(150); return sheetLinksShown(p); });
       await broken('sheet', 360, 2, '#tr-scrim { pointer-events: none !important; }', async (p) => { const s = await sheetWays(p, 360); return !!(s.opens && s.button && s.escape && s.outside); });
       record('C245', 'The Tracker in look B, navigation (hosted page, real clicks): the rail from 701 px (701, 768, 1,100, 1,440) with a percent per line; the bottom bar up to 700 px (700, 390, 360) with its four items; the Index sheet closing by button, outside tap and Escape; every Live view reachable from the rail and from the sheet; the status line (edge, text link, above the bar); no Unicode icon in them; every tick column at least 36 px with 1, 2 and 8 characters at six widths; no sideways scroll; each rule seen failing on a copy with it broken',
-        Object.values(ck).every(Boolean) && Object.keys(ck).length === 49 && errAll.length === 0, { failing: Object.keys(ck).filter((k) => !ck[k]), count: Object.keys(ck).length, errors: errAll.slice(0, 3), det });
+        Object.values(ck).every(Boolean) && Object.keys(ck).length === 59 && errAll.length === 0, { failing: Object.keys(ck).filter((k) => !ck[k]), count: Object.keys(ck).length, errors: errAll.slice(0, 3), det });
       void server;
     });
 

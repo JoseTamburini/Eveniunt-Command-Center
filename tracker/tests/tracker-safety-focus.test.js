@@ -79,6 +79,7 @@ for (const width of [1440, 360]) {
   test('TR-D3 at ' + width + ': the find box keeps its cursor and text when another window saves', async () => {
     const { ctx, page, other, errors } = await openTwo(width);
     await show(page, 'mounts');
+    const total = await page.locator('.er').count();
     await page.click('#find');
     await page.keyboard.type('cho');
     await page.waitForTimeout(500);
@@ -91,7 +92,12 @@ for (const width of [1440, 360]) {
     await page.keyboard.type('c');
     assert.equal((await active(page)).value, 'choc', 'typing goes on in the find box');
     await page.waitForTimeout(500);
-    assert.ok(await page.locator('.er').count() > 0, 'the list is filtered by the whole text');
+    const rows = await page.locator('.er').allTextContents();
+    assert.ok(rows.length > 0 && rows.length < total, 'the list is filtered by the whole text: ' + rows.length + ' of ' + total);
+    assert.ok(rows.some((t) => t.toLowerCase().includes('choc')), 'a row with the typed text in its name is left');
+    await page.fill('#find', 'zzzqqq');
+    await page.waitForTimeout(500);
+    assert.equal(await page.locator('.er').count(), 0, 'a word that matches nothing leaves no rows');
     assert.deepEqual(errors, []);
     await ctx.close();
   });

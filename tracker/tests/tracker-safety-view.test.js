@@ -103,6 +103,11 @@ for (const width of [1440, 701, 360]) {
     await page.fill('#q', '');
     await page.waitForSelector('.ov-table');
     if (phone) {
+      // the Search button of the bottom bar
+      await page.click('[data-bar="search"]');
+      assert.equal(await page.evaluate(() => document.activeElement.id), 'q', 'the Search button puts the cursor in the search box');
+    }
+    if (phone) {
       // the sheet opened and closed three ways
       await page.click('[data-bar="index"]'); await page.click('#tr-sheet .tr-close');
       await page.click('[data-bar="index"]'); await page.keyboard.press('Escape');
