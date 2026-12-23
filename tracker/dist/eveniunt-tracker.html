@@ -820,7 +820,7 @@ body.solo .lr > .c { min-height: 44px; }
   <nav class="side tr-rail" id="side" aria-label="Menu"></nav>
   <main class="page" id="page" tabindex="-1"></main>
 </div>
-<p class="foot">Game data © SQUARE ENIX CO., LTD. from xivapi/ffxiv-datamining · Patch labels: FFXIV Teamcraft (MIT) · How to get it and time-limited marks: FFXIV Collect (community data) · Extra lists, desktop-app import map and checked links: FFXIV 100% Completion Checklist / FFXIV Completionist team · Fonts under the SIL Open Font License · Fan-made, not affiliated with Square Enix · Build 788f717c64a6</p>
+<p class="foot">Game data © SQUARE ENIX CO., LTD. from xivapi/ffxiv-datamining · Patch labels: FFXIV Teamcraft (MIT) · How to get it and time-limited marks: FFXIV Collect (community data) · Extra lists, desktop-app import map and checked links: FFXIV 100% Completion Checklist / FFXIV Completionist team · Fonts under the SIL Open Font License · Fan-made, not affiliated with Square Enix · Build d66cabda6397</p>
 <dialog id="dlg"></dialog>
 <nav class="tr-bottombar" id="bottombar" aria-label="Tracker views"><button type="button" data-bar="home"><svg class="tr-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span>Overview</span></button><button type="button" data-bar="index"><svg class="tr-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h3M4 12h3M4 18h3M10 6h10M10 12h10M10 18h10"/></svg><span>Index</span></button><button type="button" data-bar="live"><svg class="tr-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 3"/></svg><span>Live</span></button><button type="button" data-bar="search"><svg class="tr-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg><span>Search</span></button></nav>
 <div class="tr-scrim" id="tr-scrim" hidden></div>
@@ -3959,7 +3959,7 @@ body.solo .lr > .c { min-height: 44px; }
     sh.scrollTop = top;
     if (keep) {
       var again = Array.prototype.filter.call(body.querySelectorAll('button, summary'), function (n) { return sheetId(n) === keep && sheetShown(n); })[0] || $('#tr-sheet .tr-close');
-      again.focus({ preventScroll: true });
+      again.focus({ preventScroll: true }); again.scrollIntoView({ block: 'nearest' });
     }
   }
   // which control this is, wherever a redraw puts it
@@ -4337,7 +4337,7 @@ body.solo .lr > .c { min-height: 44px; }
   function keepTyping(redraw) {
     var a = document.activeElement, page = $('#page'), keep = null;
     if (a && page && page.contains(a) && (a.id === 'find' || (a.classList && a.classList.contains('lvl')))) {
-      keep = { id: a.id, k: a.dataset.k, c: a.dataset.c, v: a.value, typed: !!a.dataset.typed, s: null, e: null, d: 'none' };
+      keep = { id: a.id, k: a.dataset.k, c: a.dataset.c, v: a.value, s: null, e: null, d: 'none' };
       if (a.id === 'find') { keep.s = a.selectionStart; keep.e = a.selectionEnd; keep.d = a.selectionDirection; }
       // on a phone the page shows one character; if the field being typed in is another character's, show that one
       if (keep.c && SOLO_MQ && SOLO_MQ.matches && ST.chars.some(function (c) { return c.id === keep.c; })) SOLO_TEMP = keep.c;
@@ -4346,11 +4346,12 @@ body.solo .lr > .c { min-height: 44px; }
     try { redraw(); } finally { REDRAWING = false; }
     if (!keep) return;
     var n = keep.id ? $('#find') : $('.lvl[data-k="' + CSS.escape(keep.k) + '"][data-c="' + keep.c + '"]', $('#page'));
+    if (!keep.id && (!n || n.offsetParent === null)) { settleDraft(); return; } // the field is gone: finish the edit now
     if (!n) return;
     n.focus({ preventScroll: true });
-    // a level nobody typed keeps what the redraw drew: that is the saved value, which may be newer than the old one
-    if (keep.id || keep.typed) n.value = keep.v;
-    if (keep.typed) n.dataset.typed = '1';
+    // the find box keeps its text; a level shows the draft, or else what is saved now (a reverted draft is dropped)
+    if (keep.id) n.value = keep.v;
+    else if (draftFor(n)) { if (DRAFT.v === DRAFT.base) DRAFT = null; else n.value = DRAFT.v; }
     var t = n.type, v = n.value; if (t === 'number') n.type = 'text';
     try { if (keep.s === null) n.setSelectionRange(v.length, v.length); else n.setSelectionRange(keep.s, keep.e, keep.d); } catch (e) {}
     if (t === 'number') n.type = t;
@@ -4407,7 +4408,7 @@ body.solo .lr > .c { min-height: 44px; }
     var layered = sec.groups.some(function (g) { return g.xp; }), xp = null;
     sec.groups.forEach(function (g, gi) {
       GROUP_KEYS.set(sid + '#' + gi, g.keys);
-      var keys = orderedKeys(g.keys, sid + '#' + gi).filter(function (k) { return passes(k, q); });
+      var keys = orderedKeys(g.keys, sid + '#' + gi).filter(function (k) { return passes(k, q) || (DRAFT && DRAFT.k === k); });
       if (!keys.length) return;
       any = true;
       // a lone group named like its expansion needs no expansion heading above it
@@ -4594,35 +4595,57 @@ body.solo .lr > .c { min-height: 44px; }
   document.addEventListener('toggle', function (e) { if (e.target.classList && e.target.classList.contains('nav-folder')) { UI.open[e.target.dataset.key] = e.target.open; persist(); } }, true);
   var findTimer = null;
   document.addEventListener('input', function (e) {
-    if (e.target.classList && e.target.classList.contains('lvl')) e.target.dataset.typed = '1';
+    if (e.target.classList && e.target.classList.contains('lvl')) noteTyping(e.target);
     if (e.target.id === 'find') { clearTimeout(findTimer); findTimer = setTimeout(function () { UI.find = e.target.value; renderLedger(); }, 160); }
     if (e.target.id === 'q') { clearTimeout(findTimer); findTimer = setTimeout(function () { UI.q = e.target.value.trim(); if (UI.q.length >= 2) setView('search', null, false); else if (UI.view === 'search') setView('home', null, false); }, 220); }
   });
   document.addEventListener('change', function (e) {
     if (e.target.classList.contains('lvl')) {
-      if (REDRAWING || !e.target.isConnected) return; // a redraw took the field away: keep typing in the new one, save on Tab
-      commitLevel(e.target); return;
+      if (!REDRAWING && draftFor(e.target)) settleDraft(); // during a redraw the draft lives on into the new field
+      return;
     }
     if (e.target.id === 'filter') { UI.filter = e.target.value; persist(); renderLedger(); }
     if (e.target.id === 'jump' && e.target.value !== '') { var g = $('.lgroup[data-g="' + UI.sec + '#' + e.target.value + '"]'); if (g) g.scrollIntoView({ block: 'start' }); else toast('That group is hidden by the current filter'); e.target.value = ''; }
   });
-  function commitLevel(inp) {
-    delete inp.dataset.typed;
-    var lk = inp.dataset.k, lc = inp.dataset.c;
-    ET.setValue(ST, lc, lk, inp.value, IDX.byKey.get(lk).e);
-    var lAdded = followLinks(lc, ST.ticks[lc][lk] ? [lk] : [], { levels: [lk] });
-    refreshAfter([lk].concat(lAdded)); announceLinks(lc, lAdded);
+  // A level being typed is held here until the player leaves the field, so a redraw can replace the field any number
+  // of times. "base" is what was saved when the typing began: it tells apart "put back", "only I changed it" and
+  // "another window or device changed it too".
+  var DRAFT = null;
+  function savedText(c, k) { var v = (ST.vals[c] || {})[k]; return v == null ? '' : String(v); }
+  function draftFor(inp) { return !!DRAFT && DRAFT.k === inp.dataset.k && DRAFT.c === inp.dataset.c; }
+  function noteTyping(inp) {
+    if (!draftFor(inp)) { settleDraft(); DRAFT = { k: inp.dataset.k, c: inp.dataset.c, v: '', base: savedText(inp.dataset.c, inp.dataset.k) }; }
+    DRAFT.v = inp.value;
   }
-  // A redraw puts typed text back by script, and the browser raises no "change" event for such a value. So it is saved
-  // when the field is left or on Enter. Only what the player typed is ever saved this way.
-  function commitTyped(inp) {
-    if (!inp.dataset.typed || REDRAWING || !inp.isConnected) return;
-    var v = (ST.vals[inp.dataset.c] || {})[inp.dataset.k];
-    if (inp.value === (v == null ? '' : String(v))) delete inp.dataset.typed; else commitLevel(inp);
+  function showSaved(c, k) { $$('.lvl[data-k="' + CSS.escape(k) + '"][data-c="' + c + '"]', $('#page')).forEach(function (n) { n.value = savedText(c, k); }); }
+  function saveLevel(c, k, value) {
+    ET.setValue(ST, c, k, value, IDX.byKey.get(k).e);
+    var added = followLinks(c, ST.ticks[c][k] ? [k] : [], { levels: [k] });
+    refreshAfter([k].concat(added)); announceLinks(c, added);
   }
-  // (when only the window loses focus the field stays the active one: nothing is saved then)
-  document.addEventListener('focusout', function (e) { if (e.target.classList && e.target.classList.contains('lvl') && document.activeElement !== e.target) commitTyped(e.target); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.classList && e.target.classList.contains('lvl')) commitTyped(e.target); });
+  function settleDraft() {
+    var d = DRAFT; DRAFT = null;
+    if (!d || !ST.chars.some(function (c) { return c.id === d.c; })) return;
+    var now = savedText(d.c, d.k);
+    if (d.v === now) return;
+    if (d.v === d.base) { showSaved(d.c, d.k); return; } // typed and put back: the newer value stays
+    if (now === d.base) { saveLevel(d.c, d.k, d.v); return; }
+    showSaved(d.c, d.k); askLevel(d, now);
+  }
+  function askLevel(d, now) {
+    var word = function (v) { return esc(v === '' ? 'empty' : v); };
+    setTimeout(function () {
+      whenDialogFree(function () {
+        openDialog('<h3>Which level should be kept?</h3><p class="help">' + esc(charName(d.c)) + ', ' + esc(IDX.byKey.get(d.k).e.n) + ': another window or device saved <b>' + word(now) + '</b> while you were typing <b>' + word(d.v) + '</b>. Closing this keeps ' + word(now) + '.</p>' +
+          '<div class="row" style="margin-top:16px"><button type="button" class="btn" data-close>Keep ' + word(now) + '</button><button type="button" class="btn ghost" id="lvl-mine">Use ' + word(d.v) + '</button></div>', function () {
+          $('#lvl-mine').onclick = function () { closeDialog(); saveLevel(d.c, d.k, d.v); showSaved(d.c, d.k); };
+        });
+      });
+    }, 0);
+  }
+  // Leaving the field or pressing Enter finishes the edit (when only the window loses focus the field stays active).
+  document.addEventListener('focusout', function (e) { if (!REDRAWING && e.target.classList && e.target.classList.contains('lvl') && document.activeElement !== e.target && draftFor(e.target)) settleDraft(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.classList && e.target.classList.contains('lvl') && draftFor(e.target)) settleDraft(); });
   window.addEventListener('popstate', route);
   document.addEventListener('keydown', function (e) {
     if (e.target.closest && e.target.closest('[data-mklist]')) return;
