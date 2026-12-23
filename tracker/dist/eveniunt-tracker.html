@@ -820,7 +820,7 @@ body.solo .lr > .c { min-height: 44px; }
   <nav class="side tr-rail" id="side" aria-label="Menu"></nav>
   <main class="page" id="page" tabindex="-1"></main>
 </div>
-<p class="foot">Game data © SQUARE ENIX CO., LTD. from xivapi/ffxiv-datamining · Patch labels: FFXIV Teamcraft (MIT) · How to get it and time-limited marks: FFXIV Collect (community data) · Extra lists, desktop-app import map and checked links: FFXIV 100% Completion Checklist / FFXIV Completionist team · Fonts under the SIL Open Font License · Fan-made, not affiliated with Square Enix · Build 0275ca4d35a5</p>
+<p class="foot">Game data © SQUARE ENIX CO., LTD. from xivapi/ffxiv-datamining · Patch labels: FFXIV Teamcraft (MIT) · How to get it and time-limited marks: FFXIV Collect (community data) · Extra lists, desktop-app import map and checked links: FFXIV 100% Completion Checklist / FFXIV Completionist team · Fonts under the SIL Open Font License · Fan-made, not affiliated with Square Enix · Build fdd624c08614</p>
 <dialog id="dlg"></dialog>
 <nav class="tr-bottombar" id="bottombar" aria-label="Tracker views"><button type="button" data-bar="home"><svg class="tr-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span>Overview</span></button><button type="button" data-bar="index"><svg class="tr-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h3M4 12h3M4 18h3M10 6h10M10 12h10M10 18h10"/></svg><span>Index</span></button><button type="button" data-bar="live"><svg class="tr-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 3"/></svg><span>Live</span></button><button type="button" data-bar="search"><svg class="tr-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg><span>Search</span></button></nav>
 <div class="tr-scrim" id="tr-scrim" hidden></div>
@@ -4622,7 +4622,9 @@ body.solo .lr > .c { min-height: 44px; }
   function saveLevel(c, k, value) {
     ET.setValue(ST, c, k, value, IDX.byKey.get(k).e);
     var added = followLinks(c, ST.ticks[c][k] ? [k] : [], { levels: [k] });
-    MINE.set(c + '|' + k, { c: c, k: k, v: (ST.vals[c] || {})[k], added: added });
+    var id = c + '|' + k, before = MINE.get(id);
+    WAITING.delete(id); // a value chosen now replaces a question that has not been shown yet
+    MINE.set(id, { c: c, k: k, v: (ST.vals[c] || {})[k], added: before ? before.added.concat(added) : added });
     refreshAfter([k].concat(added)); announceLinks(c, added);
   }
   // Another window can save a level this window has not heard about yet. The combined save would then keep this
@@ -4663,7 +4665,7 @@ body.solo .lr > .c { min-height: 44px; }
   var PINNED = null;
   function unpin(k) {
     var here = document.activeElement.closest && document.activeElement.closest('.er');
-    if (PINNED !== k || UI.view !== 'sec' || (DRAFT && DRAFT.k === k) || (here && here.dataset.k === k)) return;
+    if (PINNED !== k || UI.view !== 'sec' || awaiting(k) || (DRAFT && DRAFT.k === k) || (here && here.dataset.k === k)) return;
     PINNED = null;
     if (passes(k, norm(UI.find))) return;
     if (document.activeElement === document.body || document.activeElement.classList.contains('lvl')) { keepTyping(renderLedger); return; }
@@ -4671,23 +4673,47 @@ body.solo .lr > .c { min-height: 44px; }
   }
   // The question always shows what is saved now: it is rewritten when that changes while it is open, and it closes
   // when the saved value has become the typed one.
-  var ASKING = null;
+  var ASKING = null, WAITING = new Map(); // WAITING: the question not yet answered for each field
   function askLevel(d) {
+    var id = d.c + '|' + d.k;
+    // still typing in that very field: the edit goes on, and leaving the field compares it with what is saved
+    if (DRAFT && DRAFT.c === d.c && DRAFT.k === d.k) { DRAFT.base = null; WAITING.delete(id); return; }
+    WAITING.set(id, d);
     setTimeout(function () { whenDialogFree(function () { openQuestion(d); }); }, 0);
   }
   function openQuestion(d) {
+    var id = d.c + '|' + d.k, shown = !!ASKING && ASKING.d === d && dlg.open;
+    if (WAITING.get(id) !== d) { if (shown) { ASKING = null; closeDialog(); } return; }
+    // never over a level that is being typed in: wait until that field is left
+    if (!shown && DRAFT && document.activeElement.classList.contains('lvl')) { setTimeout(function () { whenDialogFree(function () { openQuestion(d); }); }, 200); return; }
     ASKING = null;
     var now = savedText(d.c, d.k);
-    if (d.v === now || !ST.chars.some(function (c) { return c.id === d.c; })) { closeDialog(); return; }
+    if (d.v === now || !ST.chars.some(function (c) { return c.id === d.c; })) { closeDialog(); answered(d); return; }
     var word = function (v) { return esc(v === '' ? 'empty' : v); };
     openDialog('<h3>Which level should be kept?</h3><p class="help">' + esc(charName(d.c)) + ', ' + esc(IDX.byKey.get(d.k).e.n) + ': another window or device saved <b>' + word(now) + '</b> while you were typing <b>' + word(d.v) + '</b>. Closing this keeps ' + word(now) + '.</p>' +
       '<div class="row" style="margin-top:16px"><button type="button" class="btn" data-close>Keep ' + word(now) + '</button><button type="button" class="btn ghost" id="lvl-mine">Use ' + word(d.v) + '</button></div>', function () {
       ASKING = { d: d, now: now };
       $('#lvl-mine').onclick = function () {
         if (savedText(d.c, d.k) !== now) { openQuestion(d); return; }
-        ASKING = null; closeDialog(); saveLevel(d.c, d.k, d.v); showSaved(d.c, d.k);
+        ASKING = null; closeDialog(); saveLevel(d.c, d.k, d.v); showSaved(d.c, d.k); answered(d);
       };
     });
+  }
+  function awaiting(k) { var yes = false; WAITING.forEach(function (d) { if (d.k === k) yes = true; }); return yes; }
+  function answered(d) {
+    var id = d.c + '|' + d.k;
+    if (WAITING.get(id) === d) WAITING.delete(id);
+    setTimeout(function () { fitRow(d.k); }, 0);
+  }
+  // after a question the row leaves or comes back as the filter says, and the keyboard stays on something visible
+  function fitRow(k) {
+    if (UI.view !== 'sec' || awaiting(k)) return;
+    var sel = '.er[data-k="' + CSS.escape(k) + '"]';
+    if ($(sel, $('#page'))) unpin(k);
+    else if (passes(k, norm(UI.find))) keepTyping(renderLedger);
+    if (document.activeElement !== document.body) return;
+    var to = $(sel + ' [data-open]', $('#page')) || $('[data-filter].on', $('#page'));
+    if (to) to.focus({ preventScroll: true });
   }
   function reviseQuestion() { if (ASKING && dlg.open && savedText(ASKING.d.c, ASKING.d.k) !== ASKING.now) openQuestion(ASKING.d); }
   document.addEventListener('focusout', function (e) { if (!REDRAWING && PINNED && e.target.classList && e.target.classList.contains('lvl')) setTimeout(function () { unpin(PINNED); }, 0); });
@@ -4733,7 +4759,7 @@ body.solo .lr > .c { min-height: 44px; }
   // leaves a short page with the way back to the set-up, so the owner is never stuck in the window. Unreadable saved
   // data still keeps its window: the rescue download must be seen first.
   dlg.addEventListener('click', function (e) { if (e.target === dlg && (ST || !ET.loadProblem)) closeDialog(); if (e.target.closest('[data-close]')) closeDialog(); });
-  dlg.addEventListener('close', function () { if (!dlg.open) ASKING = null; });
+  dlg.addEventListener('close', function () { if (dlg.open || !ASKING) return; var d = ASKING.d; ASKING = null; answered(d); });
   dlg.addEventListener('cancel', function (e) { if (!ST && ET.loadProblem) e.preventDefault(); });
   dlg.addEventListener('close', function () { if (!ST && !ET.loadProblem) noCharsPage(); });
   function noCharsPage() {
