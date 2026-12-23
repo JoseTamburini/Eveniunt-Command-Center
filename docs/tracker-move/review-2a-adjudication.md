@@ -76,3 +76,20 @@ change follows from the Undo finding: while the sheet is open it is drawn over t
 which value to keep when both sides changed the same level. A simpler design (save at the redraw) was tried in a scratch
 copy and set aside. Job B2-F6 (`vibe-jobs/B2-F6-review3.md`). The question's wording is new interface.
 
+## Round 4 (2026-12-23; reviewed head `ac873ce`, round 3 head `ef9cf0a`; fixes only)
+
+**Verdict: hold 2a (fail).** The three round 3 findings are fixed. All four new findings were reproduced by the
+orchestrator on the built file.
+
+| Finding | What happens | On `main`? | Ruling |
+| --- | --- | --- | --- |
+| A third value saved while the question is open (rated blocking). | The question keeps the old number; choosing the typed one replaces a value never shown. | No | Accept; serious but narrow. |
+| Two windows save a level within a fraction of a second (rated blocking). | The later save wins without a question. | Yes | Accept. |
+| Ordinary: a level typed back as "055" raises a question. | As described. | No | Accept. |
+| Ordinary: a finished row stays under Missing. | As described. | No | Accept. |
+
+**Owner's ruling (2026-12-23):** fix all four. The option offered said the second finding would likely need a change to
+the shared saving code. It does not: the Tracker page looks at each save before it is written
+(`ET.saveMerge` is wrapped in `tracker/src/app/ui.js`), so `tracker/src/core/` stays unchanged. Job B2-F7
+(`vibe-jobs/B2-F7-review4.md`). The next review blocks only on faults worse than the live site; others are recorded.
+
