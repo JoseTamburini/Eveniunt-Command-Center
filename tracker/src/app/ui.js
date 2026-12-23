@@ -596,6 +596,7 @@
   // cursor out of the level field or the find box being typed in: note which one it is and its text, redraw, put both back.
   // (A number field cannot take a cursor position, so for it the cursor goes to the end of the text.)
   function keepTyping(redraw) {
+    setTimeout(reviseQuestion, 0);
     var a = document.activeElement, page = $('#page'), keep = null;
     if (a && page && page.contains(a) && (a.id === 'find' || (a.classList && a.classList.contains('lvl')))) {
       keep = { id: a.id, k: a.dataset.k, c: a.dataset.c, v: a.value, s: null, e: null, d: 'none' };
@@ -669,7 +670,7 @@
     var layered = sec.groups.some(function (g) { return g.xp; }), xp = null;
     sec.groups.forEach(function (g, gi) {
       GROUP_KEYS.set(sid + '#' + gi, g.keys);
-      var keys = orderedKeys(g.keys, sid + '#' + gi).filter(function (k) { return passes(k, q) || (DRAFT && DRAFT.k === k); });
+      var keys = orderedKeys(g.keys, sid + '#' + gi).filter(function (k) { return passes(k, q) || (!!DRAFT && DRAFT.k === k && !!(PINNED = k)); });
       if (!keys.length) return;
       any = true;
       // a lone group named like its expansion needs no expansion heading above it
@@ -882,28 +883,75 @@
   function saveLevel(c, k, value) {
     ET.setValue(ST, c, k, value, IDX.byKey.get(k).e);
     var added = followLinks(c, ST.ticks[c][k] ? [k] : [], { levels: [k] });
+    MINE.set(c + '|' + k, { c: c, k: k, v: (ST.vals[c] || {})[k], added: added });
     refreshAfter([k].concat(added)); announceLinks(c, added);
   }
+  // Another window can save a level this window has not heard about yet. The combined save would then keep this
+  // window's value without a word, so each save is looked at first: where the stored value is neither what was typed
+  // here nor what was there before, the stored one is kept and the player is asked.
+  var MINE = new Map(); // levels typed here that no save has compared with the stored copy yet
+  var RACED = [];
+  var mergeSaves = ET.saveMerge;
+  var levelIn = function (copy, m) { return ((copy && copy.vals && copy.vals[m.c]) || {})[m.k]; };
+  ET.saveMerge = function (snap, storedRev, stored, knownRev, base) {
+    var res = mergeSaves(snap, storedRev, stored, knownRev, base);
+    RACED = [];
+    MINE.forEach(function (m, id) {
+      var theirs = levelIn(stored, m);
+      if (res.merged && levelIn(snap, m) === m.v && theirs !== m.v && theirs !== levelIn(base, m)) {
+        var st = res.state;
+        if (!st.vals[m.c]) st.vals[m.c] = {};
+        if (theirs == null) delete st.vals[m.c][m.k]; else st.vals[m.c][m.k] = theirs;
+        [m.k].concat(m.added).forEach(function (k) {
+          if (((stored.ticks || {})[m.c] || {})[k]) st.ticks[m.c][k] = stored.ticks[m.c][k]; else delete st.ticks[m.c][k];
+        });
+        RACED.push({ c: m.c, k: m.k, v: m.v == null ? '' : String(m.v) });
+      }
+      MINE.delete(id);
+    });
+    return res;
+  };
   function settleDraft() {
     var d = DRAFT; DRAFT = null;
     if (!d || !ST.chars.some(function (c) { return c.id === d.c; })) return;
+    var now = savedText(d.c, d.k), typed = levelText(d.v);
+    if (typed === now || typed === d.base) showSaved(d.c, d.k); // nothing new, or put back: the newer value stays
+    else if (now === d.base) saveLevel(d.c, d.k, d.v);
+    else { showSaved(d.c, d.k); askLevel({ c: d.c, k: d.k, v: typed }); }
+  }
+  function levelText(v) { var n = v === '' ? NaN : Math.max(0, Math.min(9999, Math.round(Number(v)))); return Number.isNaN(n) ? '' : String(n); }
+  // a row that was on screen only because it was being typed in leaves once the typing is finished
+  var PINNED = null;
+  function unpin(k) {
+    var here = document.activeElement.closest && document.activeElement.closest('.er');
+    if (PINNED !== k || UI.view !== 'sec' || (DRAFT && DRAFT.k === k) || (here && here.dataset.k === k)) return;
+    PINNED = null;
+    if (passes(k, norm(UI.find))) return;
+    if (document.activeElement === document.body || document.activeElement.classList.contains('lvl')) { keepTyping(renderLedger); return; }
+    $$('.er[data-k="' + CSS.escape(k) + '"]', $('#page')).forEach(function (row) { row.remove(); });
+  }
+  // The question always shows what is saved now: it is rewritten when that changes while it is open, and it closes
+  // when the saved value has become the typed one.
+  var ASKING = null;
+  function askLevel(d) {
+    setTimeout(function () { whenDialogFree(function () { openQuestion(d); }); }, 0);
+  }
+  function openQuestion(d) {
+    ASKING = null;
     var now = savedText(d.c, d.k);
-    if (d.v === now) return;
-    if (d.v === d.base) { showSaved(d.c, d.k); return; } // typed and put back: the newer value stays
-    if (now === d.base) { saveLevel(d.c, d.k, d.v); return; }
-    showSaved(d.c, d.k); askLevel(d, now);
-  }
-  function askLevel(d, now) {
+    if (d.v === now || !ST.chars.some(function (c) { return c.id === d.c; })) { closeDialog(); return; }
     var word = function (v) { return esc(v === '' ? 'empty' : v); };
-    setTimeout(function () {
-      whenDialogFree(function () {
-        openDialog('<h3>Which level should be kept?</h3><p class="help">' + esc(charName(d.c)) + ', ' + esc(IDX.byKey.get(d.k).e.n) + ': another window or device saved <b>' + word(now) + '</b> while you were typing <b>' + word(d.v) + '</b>. Closing this keeps ' + word(now) + '.</p>' +
-          '<div class="row" style="margin-top:16px"><button type="button" class="btn" data-close>Keep ' + word(now) + '</button><button type="button" class="btn ghost" id="lvl-mine">Use ' + word(d.v) + '</button></div>', function () {
-          $('#lvl-mine').onclick = function () { closeDialog(); saveLevel(d.c, d.k, d.v); showSaved(d.c, d.k); };
-        });
-      });
-    }, 0);
+    openDialog('<h3>Which level should be kept?</h3><p class="help">' + esc(charName(d.c)) + ', ' + esc(IDX.byKey.get(d.k).e.n) + ': another window or device saved <b>' + word(now) + '</b> while you were typing <b>' + word(d.v) + '</b>. Closing this keeps ' + word(now) + '.</p>' +
+      '<div class="row" style="margin-top:16px"><button type="button" class="btn" data-close>Keep ' + word(now) + '</button><button type="button" class="btn ghost" id="lvl-mine">Use ' + word(d.v) + '</button></div>', function () {
+      ASKING = { d: d, now: now };
+      $('#lvl-mine').onclick = function () {
+        if (savedText(d.c, d.k) !== now) { openQuestion(d); return; }
+        ASKING = null; closeDialog(); saveLevel(d.c, d.k, d.v); showSaved(d.c, d.k);
+      };
+    });
   }
+  function reviseQuestion() { if (ASKING && dlg.open && savedText(ASKING.d.c, ASKING.d.k) !== ASKING.now) openQuestion(ASKING.d); }
+  document.addEventListener('focusout', function (e) { if (!REDRAWING && PINNED && e.target.classList && e.target.classList.contains('lvl')) setTimeout(function () { unpin(PINNED); }, 0); });
   // Leaving the field or pressing Enter finishes the edit (when only the window loses focus the field stays active).
   document.addEventListener('focusout', function (e) { if (!REDRAWING && e.target.classList && e.target.classList.contains('lvl') && document.activeElement !== e.target && draftFor(e.target)) settleDraft(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.classList && e.target.classList.contains('lvl') && draftFor(e.target)) settleDraft(); });
@@ -946,6 +994,7 @@
   // leaves a short page with the way back to the set-up, so the owner is never stuck in the window. Unreadable saved
   // data still keeps its window: the rescue download must be seen first.
   dlg.addEventListener('click', function (e) { if (e.target === dlg && (ST || !ET.loadProblem)) closeDialog(); if (e.target.closest('[data-close]')) closeDialog(); });
+  dlg.addEventListener('close', function () { if (!dlg.open) ASKING = null; });
   dlg.addEventListener('cancel', function (e) { if (!ST && ET.loadProblem) e.preventDefault(); });
   dlg.addEventListener('close', function () { if (!ST && !ET.loadProblem) noCharsPage(); });
   function noCharsPage() {
@@ -1387,6 +1436,8 @@
     if (!ST) return;
     ST = ET.applyMerge(ST, ET.threeWay(ET.portable(snap), ET.portable(ST), ET.portable(merged)), {});
     ET.migrateAliases(IDX, ST); keepTyping(render); toast('Combined with changes made in another window');
+    var raced = RACED; RACED = [];
+    raced.forEach(askLevel);
   };
 
   // ── saving problems are shown, never silent ──
