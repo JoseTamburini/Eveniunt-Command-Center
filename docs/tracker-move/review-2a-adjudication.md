@@ -93,3 +93,18 @@ the shared saving code. It does not: the Tracker page looks at each save before 
 (`ET.saveMerge` is wrapped in `tracker/src/app/ui.js`), so `tracker/src/core/` stays unchanged. Job B2-F7
 (`vibe-jobs/B2-F7-review4.md`). The next review blocks only on faults worse than the live site; others are recorded.
 
+## Round 5 (2026-12-23; reviewed head `d2e5f2d`, round 4 head `ac873ce`; fixes only)
+
+**Verdict: hold 2a (fail) under the owner's rule** (fail only for a fault worse than the live site). The four round 4
+findings are fixed. Both new findings were reproduced by the orchestrator on the built file and do not happen on `main`.
+
+| Finding | What happens | Ruling |
+| --- | --- | --- |
+| Two values entered before a clash is noticed: ticks of the first stay although the level kept is lower. | Three achievements above the kept level. | Accept. |
+| Choosing the typed level under Missing leaves its row hidden. | The row is gone until the filter is clicked again. | Accept. |
+| Found by the orchestrator while fixing: the question can open while a level is being typed in. | The half-typed number is saved and the question offers the earlier value. The live site also loses the typing. | Fix in the same job. |
+
+**Owner's ruling (2026-12-23):** fix the two findings, keep the question, review again. The alternative put to the owner
+(save levels as the live site does and only put the cursor back, which removes the question) was not taken. Job B2-F8
+(`vibe-jobs/B2-F8-review5.md`).
+
