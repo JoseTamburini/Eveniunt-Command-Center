@@ -108,3 +108,17 @@ findings are fixed. Both new findings were reproduced by the orchestrator on the
 (save levels as the live site does and only put the cursor back, which removes the question) was not taken. Job B2-F8
 (`vibe-jobs/B2-F8-review5.md`).
 
+## Round 6 (2026-12-24; reviewed head `0636aad`, round 5 head `d2e5f2d`; fixes only)
+
+**Verdict: hold 2a (fail) under the owner's rule.** The two round 5 findings are fixed and no saved level was lost.
+Both new findings were reproduced by the orchestrator on the built file and do not happen on `main`.
+
+| Finding | What happens | Ruling |
+| --- | --- | --- |
+| Choosing the typed level under Missing leaves a completed row on screen. | It stays until the filter is clicked again. | Accept. |
+| Typing the saved value over a field still brings up the question about the earlier value. | An outdated question; keeping or closing it keeps the right value. | Accept. |
+| Later: two values that end up equal keep the ticks of the values in between. | Same on `main`. | Not changed. |
+
+**Owner's ruling (2026-12-24):** fix both and review again. Offered and not taken: ship as is and fix later (the
+orchestrator's recommendation). Job B2-F9 (`vibe-jobs/B2-F9-review6.md`).
+
