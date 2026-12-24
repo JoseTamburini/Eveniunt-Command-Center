@@ -1328,6 +1328,7 @@ function showExpert(custom){
  let a=null
  if(!v.done){
  a=custom||(v.step===0&&CS.ACTIONS.find(z=>z.key==="Reflect"&&CS.canUse(z,v,st)))||CS.recommend(v,st,{target:r.tiers?.at(-1)||st.maxQuality,timeMs:Infinity,maxRollouts:512,minRollouts:16,sshBudget:0,mmBudget:0})?.action
+ if(!custom&&a?.key==='Observe'&&v.cond===0)a=CS.policy(v,st,{target:r.tiers?.at(-1)||st.maxQuality,sshBudget:0,mmBudget:0})||a
  if(!a||!CS.canUse(a,v,st))a=CS.ACTIONS.find(z=>CS.canUse(z,v,st))
  }
  expert.action=a;expert.failure=false
