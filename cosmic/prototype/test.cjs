@@ -25,31 +25,32 @@ for(const [width,height] of [[1366,768],[360,800],[390,844],[1920,1080]]){
  await p.locator('[data-col=normal]').press('Enter');await p.locator('[data-col=normal]').press('Space')
  assert.match(await p.locator('tbody tr').first().innerText(),/Lehr Salamander/)
  await p.selectOption('#filter','Gold targets only');assert.equal(await p.locator('tbody tr').count(),1)
- await p.click('.fishmac summary');assert.match(await p.locator('pre').first().innerText(),/Cast.*wait/);await check()
+ await hit('#chum');assert.match(await p.innerText('tbody'),/5\.4.*10\.2/);await hit('#chum');await p.click('.fishmac summary');assert.match(await p.locator('pre').first().innerText(),/Cast.*wait/);await check()
  await p.selectOption('#world','0');await choose(484);assert.match(await body(),/Moongate Cod/)
- await p.selectOption('#world','1');await go('Mining');await choose(884);assert.match(await body(),/34 total/);await go('Botany');await choose(926);await check()
+ await p.selectOption('#world','1');await go('Mining');await choose(884);assert.match(await body(),/34 total/);await go('Botany');await choose(926);await choose(938);await choose(964);assert.match(await body(),/Ventweed Root/);await check()
  await go('Relic Tools');await p.selectOption('#selectFSH','5');assert.equal(await p.locator('#stagesFSH [aria-pressed=true]').count(),5);await p.reload();assert.equal(await p.inputValue('#selectFSH'),'5');await p.selectOption('#selectFSH','15');assert.equal(await p.locator('#stagesFSH [aria-pressed=true]').count(),15)
  await go('Crafting');await choose(587);await click('Generate rotation');await p.waitForSelector('pre');await shot('Craft');await check()
- assert.equal(await p.locator('.steps img').count(),14);await click('Macro style');await p.check('[data-option=intro]');await p.check('[data-option=notify]');await p.fill('[data-option=extra]','1');await p.locator('[data-option=extra]').blur();assert.match(await p.locator('pre').first().innerText(),/macrolock/);assert.equal(await p.locator('pre').count(),2)
- await go('Expert Crafting');await choose(610);await shot('Expert');await p.waitForSelector('.nextaction img');await hit('[data-condition="1"]');assert.match(await body(),/Step 2 · Good/);await click('Undo step');assert.match(await body(),/Step 1 · Normal/);await check()
+ assert.equal(await p.locator('.steps img').count(),14);await go('Settings');await p.check('[data-option=intro]');await p.check('[data-option=notify]');await p.fill('[data-option=extra]','1');await p.locator('[data-option=extra]').blur();await go('Crafting');await click('Generate rotation');assert.match(await p.locator('pre').first().innerText(),/macrolock/);assert.equal(await p.locator('pre').count(),2)
+ await choose(616);await p.selectOption('#recipe','37048');await click('Generate rotation');await p.waitForSelector('pre');await p.selectOption('#recipe','37047');await p.waitForSelector('.nextaction img');await choose(610);await shot('Expert');await p.waitForSelector('.nextaction img');assert.match(await p.innerText('.nextaction'),/Reflect/);await hit('[data-condition="1"]');assert.match(await body(),/Step 2 · Good/);await click('Undo step');assert.match(await body(),/Step 1 · Normal/);await check()
  await go('Settings');const styles=await p.locator('#styleChoice option').allTextContents();assert.equal(styles.length,21);assert.deepEqual(styles,[...styles].sort((a,b)=>a.localeCompare(b,'en')))
  await p.selectOption('#styleChoice','1');await p.selectOption('#modeChoice','Dark');await click('Cancel');assert.equal(await p.inputValue('#styleChoice'),'0');await p.selectOption('#styleChoice','2');await click('Apply');await p.reload();assert.equal(await p.inputValue('#styleChoice'),'2')
  await go('Characters');await create('Demo B');await go('Crafting');await choose(587);assert.match(await body(),/Missing BSM/);await go('Help');await check()
  if(width===360||width===1366)console.log(await p.evaluate(async()=>{
  s.id=s.profiles[0].id;let counts=[0,0,0,0,0],rows=0,macros=0
- for(let j of [3,4,5,1,2])for(let w=0;w<4;w++){
+ for(let j of [3,4,5,1])for(let w=0;w<4;w++){
  s.world=w;history.replaceState(null,'',url(j));draw()
  for(let m of items){
- pick(m[2]);counts[j-1]++
+ pick(m[2]);counts[m[8]?1:m[7]?1:j-1]++
  if(j>=3){
  if(!$('#quick li')||!$('tbody tr')||$('#guide input')||$('.scrollbox').scrollWidth>$('.scrollbox').clientWidth+1)throw Error('layout '+m[2])
- if(j===5){rows+=document.querySelectorAll('tbody tr').length;for(let pre of document.querySelectorAll('pre')){macros++;if(pre.textContent.split('\n').length>15||/wait\.0>/.test(pre.textContent))throw Error('macro '+m[2])}}
- }else if(j===1){sample();if(!$('.steps img'))throw Error('rotation '+m[2])}
+ if(j===5){$('#chum').click();if($('#chum').getAttribute('aria-pressed')!=='true')throw Error('Chum');$('#chum').click();rows+=document.querySelectorAll('tbody tr').length;for(let pre of document.querySelectorAll('pre')){macros++;if(pre.textContent.split('\n').length>15||/wait\.0>/.test(pre.textContent))throw Error('macro '+m[2])}}
+ }else if(!m[7]){sample();if(!$('.steps img'))throw Error('rotation '+m[2])}
  else if(!$('.nextaction img'))throw Error('expert '+m[2])
+ if(m[8])for(let id of m[8]){run.recipe=id;results();if(!m[7]){sample();if(!$('.steps img'))throw Error('normal '+id)}else if(!$('.nextaction img'))throw Error('expert '+id)}
  if(document.documentElement.scrollWidth>innerWidth)throw Error('overflow '+m[2])
  }
  }
- if(rows!==738||counts.join()!=='32,32,16,16,157')throw Error(counts+' '+rows)
+ if(rows!==738||counts.join()!=='32,56,18,18,157')throw Error(counts+' '+rows)
  return {counts,rows,macros}
  }))
  await check();await p.close()
