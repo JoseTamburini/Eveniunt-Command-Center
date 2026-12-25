@@ -307,8 +307,8 @@ test('phone width: no sideways scroll on the overview, a long list or settings',
   assert.ok(await sw() <= 390, 'overview ' + await sw());
   await go(page, 'quests-side-arr'); await page.waitForSelector('.er');
   assert.ok(await sw() <= 390, 'list ' + await sw());
-  await page.click('[data-act=drawer]'); await page.waitForTimeout(250);
-  assert.ok(await page.locator('.side').evaluate((e) => e.getBoundingClientRect().left >= 0));
+  await page.click('[data-bar=index]'); await page.waitForTimeout(250);
+  assert.ok(await page.locator('#tr-sheet').evaluate((e) => e.getBoundingClientRect().left >= 0 && !e.hidden));
   await page.keyboard.press('Escape'); await page.waitForTimeout(250);
   await page.click('[data-act=settings]'); await page.click('[data-tab=look]');
   assert.ok(await sw() <= 390, 'settings ' + await sw());

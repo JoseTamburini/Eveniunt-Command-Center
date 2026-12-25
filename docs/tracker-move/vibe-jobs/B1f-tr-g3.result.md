@@ -26,7 +26,7 @@ node_modules/playwright/package.json
 ran `npx playwright install chromium` ->
 ```
 |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 114.3 MiB
-Chrome Headless Shell 153.0.8010.12 (playwright chromium-headless-shell v1243) downloaded to /home/appuser/.cache/ms-playwright/chromium_headless_shell-1243
+Chrome Headless Shell 153.0.8010.12 (playwright chromium-headless-shell v1243) downloaded to <home>/.cache/ms-playwright/chromium_headless_shell-1243
 EXIT:0
 ```
 `git status --porcelain` after `npm ci`: no output (`package-lock.json` was not modified).

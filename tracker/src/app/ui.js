@@ -45,7 +45,7 @@
   function toast(msg) { var t = $('#toast'); t.textContent = msg; t.classList.remove('hidden'); clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.add('hidden'); }, 2600); }
   function toastAction(msg, label, fn) {
     var t = $('#toast');
-    t.innerHTML = '<span>' + esc(msg) + '</span><button type="button" class="toast-btn">' + esc(label) + '</button>';
+    t.innerHTML = '<span>' + esc(msg) + '</span><button type="button" class="toast-btn ol-btn-q">' + esc(label) + '</button>';
     t.classList.remove('hidden'); clearTimeout(toastTimer);
     t.querySelector('button').onclick = function () { t.classList.add('hidden'); fn(); };
     toastTimer = setTimeout(function () { t.classList.add('hidden'); }, 8000);
@@ -170,15 +170,19 @@
   function pctTxt(d, n) { return n ? ET.percent(d, n).toFixed(1).replace(/\.0$/, '') + '%' : '–'; }
 
   // ── sidebar ──
-  function renderSide() {
-    var h = '<button type="button" class="home' + (UI.view === 'home' ? ' on' : '') + '" data-act="home">Overview</button>';
+  function liveMenuHtml() {
+    var h = '';
     h += '<div class="nav-menu nav-live"><h3>Live</h3>' + orderedFolders(LIVE_FOLDERS).map(function (f) {
       var key = 'Live/' + f.t, views = f.views.filter(function (v) { return LIVE_NAME[v]; });
       if (az()) views.sort(function (a, b) { return COLL.compare(LIVE_NAME[a], LIVE_NAME[b]); });
       var open = UI.open[key] || views.indexOf(UI.view) >= 0;
-      return '<details class="nav-folder" data-key="' + esc(key) + '"' + (open ? ' open' : '') + '><summary><span class="nm">' + esc(f.t) + '</span><span class="pc"></span></summary>' +
-        views.map(function (v) { return '<button type="button" class="nav-link' + (UI.view === v ? ' on' : '') + '" data-live-view="' + v + '"><span class="nm">' + esc(LIVE_NAME[v]) + '</span></button>'; }).join('') + '</details>';
+      return '<details class="nav-folder" data-key="' + esc(key) + '"' + (open ? ' open' : '') + '><summary class="ol-ix"><span class="nm ol-name">' + esc(f.t) + '</span></summary>' +
+        views.map(function (v) { return '<button type="button" class="nav-link ol-ix' + (UI.view === v ? ' on ol-on' : '') + '" data-live-view="' + v + '"><span class="nm ol-name">' + esc(LIVE_NAME[v]) + '</span></button>'; }).join('') + '</details>';
     }).join('') + '</div>';
+    return h;
+  }
+  function menusHtml() {
+    var h = '';
     MENUS.forEach(function (m) {
       var all = []; m.folders.forEach(function (f) { all = all.concat(f.secs); });
       var mt = combined(tallyOf(all));
@@ -189,13 +193,60 @@
         var open = single || UI.open[key] || f.secs.indexOf(UI.sec) >= 0;
         var links = orderedSecs(f.secs).map(function (id) {
           var t = combined(tallyOf([id]));
-          return '<button type="button" class="nav-link' + (UI.view === 'sec' && UI.sec === id ? ' on' : '') + (t.n && t.d === t.n ? ' full' : '') + '" data-act="sec" data-id="' + id + '"><span class="nm">' + esc(navTitle(id)) + '</span><span class="pc">' + pctTxt(t.d, t.n) + '</span></button>';
+          return '<button type="button" class="nav-link ol-ix' + (UI.view === 'sec' && UI.sec === id ? ' on ol-on' : '') + (t.n && t.d === t.n ? ' full' : '') + '" data-act="sec" data-id="' + id + '"><span class="nm ol-name">' + esc(navTitle(id)) + '</span><span class="ol-lead"></span><span class="pc ol-val">' + pctTxt(t.d, t.n) + '</span></button>';
         }).join('');
-        h += single ? links : '<details class="nav-folder" data-key="' + esc(key) + '"' + (open ? ' open' : '') + '><summary class="' + (ft.n && ft.d === ft.n ? 'full' : '') + '"><span class="nm">' + esc(f.t) + '</span><span class="pc">' + pctTxt(ft.d, ft.n) + '</span></summary>' + links + '</details>';
+        h += single ? links : '<details class="nav-folder" data-key="' + esc(key) + '"' + (open ? ' open' : '') + '><summary class="ol-ix' + (ft.n && ft.d === ft.n ? ' full' : '') + '"><span class="nm ol-name">' + esc(f.t) + '</span><span class="ol-lead"></span><span class="pc ol-val">' + pctTxt(ft.d, ft.n) + '</span></summary>' + links + '</details>';
       });
       h += '</div>';
     });
-    $('#side').innerHTML = h;
+    return h;
+  }
+  function renderSide() {
+    var home = '<button type="button" class="home' + (UI.view === 'home' ? ' on' : '') + '" data-act="home">Overview</button>';
+    $('#side').innerHTML = home + liveMenuHtml() + menusHtml();
+    renderSheet(); renderBar();
+  }
+  // The phone's bottom bar opens the Index or the Live views in a sheet. Which sheet is open is kept in memory only.
+  var SHEET = null;
+  function renderSheet() {
+    var sh = $('#tr-sheet'), sc = $('#tr-scrim');
+    if (!sh || !sc) return;
+    sh.hidden = sc.hidden = !SHEET;
+    if (!SHEET) return;
+    $('#tr-ix-t').textContent = SHEET === 'live' ? 'Live' : 'Index';
+    var body = $('#tr-sheet-body'), top = sh.scrollTop, a = document.activeElement;
+    var keep = a && body.contains(a) ? sheetId(a) : '';
+    body.innerHTML = SHEET === 'live' ? liveMenuHtml() : menusHtml();
+    sh.scrollTop = top;
+    if (keep) {
+      var again = Array.prototype.filter.call(body.querySelectorAll('button, summary'), function (n) { return sheetId(n) === keep && sheetShown(n); })[0] || $('#tr-sheet .tr-close');
+      again.focus({ preventScroll: true }); again.scrollIntoView({ block: 'nearest' });
+    }
+  }
+  // which control this is, wherever a redraw puts it
+  function sheetId(n) {
+    if (n.tagName === 'SUMMARY') return 'folder:' + n.parentNode.dataset.key;
+    if (n.dataset.liveView) return 'live:' + n.dataset.liveView;
+    return 'act:' + n.dataset.act + ':' + (n.dataset.id || '');
+  }
+  // a control the player can reach: drawn, and not inside a folder that is closed (a closed folder's own title counts)
+  function sheetShown(n) {
+    if (n.offsetParent === null) return false;
+    var d = (n.tagName === 'SUMMARY' ? n.parentNode.parentNode : n.parentNode);
+    return !(d && d.closest && d.closest('details:not([open])'));
+  }
+  // while the sheet is open the page, the bottom bar and the status line cannot be reached
+  function setBehind(on) {
+    ['header', '.shell', '.foot', '#bottombar', '#toast'].forEach(function (q) { var n = document.querySelector(q); if (n) n.inert = on; });
+  }
+  function renderBar() {
+    var cur = SHEET || (UI.view === 'home' ? 'home' : UI.view === 'sec' ? 'index' : isLive(UI.view) ? 'live' : UI.view === 'search' ? 'search' : '');
+    Array.prototype.forEach.call(document.querySelectorAll('#bottombar [data-bar]'), function (b) { if (b.dataset.bar === cur) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  }
+  function openSheet(which) { SHEET = which; $('#tr-sheet').scrollTop = 0; renderSheet(); renderBar(); setBehind(true); $('#tr-sheet').scrollTop = 0; var c = $('#tr-sheet .tr-close'); if (c) c.focus({ preventScroll: true }); }
+  function closeSheet(back) {
+    var was = SHEET; SHEET = null; setBehind(false); renderSheet(); renderBar();
+    if (back && was) { var b = $('#bottombar [data-bar="' + was + '"]'); if (b) b.focus({ preventScroll: true }); }
   }
   var sideQueued = false;
   function queueSide() { if (sideQueued) return; sideQueued = true; requestAnimationFrame(function () { sideQueued = false; renderSide(); }); }
@@ -493,7 +544,7 @@
 
   // ── pages ──
   function setView(view, sec, push) {
-    UI.view = view; UI.sec = sec || UI.sec; document.body.classList.remove('drawer'); OPEN.clear(); OPENG.clear(); XFOLD.clear(); UI.find = '';
+    SOLO_TEMP = null; UI.view = view; UI.sec = sec || UI.sec; closeSheet(false); OPEN.clear(); OPENG.clear(); XFOLD.clear(); UI.find = '';
     persist(); render();
     var h = view === 'sec' ? '#/s/' + sec : view === 'search' ? '#/find' : isLive(view) ? '#/live/' + view : '#/';
     if (push !== false && location.hash !== h) history.pushState(null, '', h);
@@ -515,7 +566,8 @@
   // Wider screens are unchanged.
   var SOLO_MQ = window.matchMedia ? window.matchMedia('(max-width: 700px)') : null;
   function soloOn() { return !!(SOLO_MQ && SOLO_MQ.matches && ST && ST.chars.length > 1); }
-  function soloId() { return ST.chars.some(function (c) { return c.id === UI.solo; }) ? UI.solo : ST.chars[0].id; }
+  var SOLO_TEMP = null; // shown only because its field was being typed in when the screen changed; never stored
+  function soloId() { var has = function (id) { return ST.chars.some(function (c) { return c.id === id; }); }; return has(SOLO_TEMP) ? SOLO_TEMP : has(UI.solo) ? UI.solo : ST.chars[0].id; }
   function applySolo() {
     var on = soloOn(), bar = $('#charbar');
     document.body.classList.toggle('solo', on);
@@ -523,8 +575,8 @@
       bar = document.createElement('nav'); bar.id = 'charbar'; bar.className = 'charbar'; bar.setAttribute('aria-label', 'Character');
       $('#page').parentNode.insertBefore(bar, $('#page'));
       bar.addEventListener('click', function (e) {
-        var b = e.target.closest && e.target.closest('button[data-solo]'); if (!b || b.dataset.solo === soloId()) return;
-        UI.solo = b.dataset.solo; persist(); var y = window.scrollY; render(); window.scrollTo(0, y);
+        var b = e.target.closest && e.target.closest('button[data-solo]'); if (!b || (!SOLO_TEMP && b.dataset.solo === soloId())) return;
+        SOLO_TEMP = null; UI.solo = b.dataset.solo; persist(); var y = window.scrollY; render(); window.scrollTo(0, y);
       });
     }
     var id = soloId(), i = ST.chars.findIndex(function (c) { return c.id === id; });
@@ -533,13 +585,40 @@
     if (!st) { st = document.createElement('style'); st.id = 'solo-style'; document.head.appendChild(st); }
     st.textContent = on ? 'body.solo .lr > .c:not(:nth-child(' + (i + 2) + ')){display:none}' : '';
   }
-  if (SOLO_MQ) { var soloChange = function () { if (ST) render(); }; if (SOLO_MQ.addEventListener) SOLO_MQ.addEventListener('change', soloChange); else if (SOLO_MQ.addListener) SOLO_MQ.addListener(soloChange); }
+  if (SOLO_MQ) { var soloChange = function () { if (ST) { closeSheet(false); keepTyping(render); } }; if (SOLO_MQ.addEventListener) SOLO_MQ.addEventListener('change', soloChange); else if (SOLO_MQ.addListener) SOLO_MQ.addListener(soloChange); }
   function colWidth() {
     var page = $('#page'), w = page ? page.clientWidth : window.innerWidth, n = soloOn() ? 1 : ST.chars.length;
     var nameCol = w < 520 ? 120 : w < 860 ? 170 : 260;
-    return Math.max(26, Math.min(96, Math.floor((w - nameCol) / n)));
+    return Math.max(36, Math.min(96, Math.floor((w - nameCol) / n))); // never under 36 px (the smallest tap); the name column takes the rest
   }
   function cw() { return colWidth(); }
+  // A redraw nobody asked for (another window saved, a cloud sync finished, the screen changed size) must not take the
+  // cursor out of the level field or the find box being typed in: note which one it is and its text, redraw, put both back.
+  // (A number field cannot take a cursor position, so for it the cursor goes to the end of the text.)
+  function keepTyping(redraw) {
+    setTimeout(reviseQuestion, 0);
+    var a = document.activeElement, page = $('#page'), keep = null;
+    if (a && page && page.contains(a) && (a.id === 'find' || (a.classList && a.classList.contains('lvl')))) {
+      keep = { id: a.id, k: a.dataset.k, c: a.dataset.c, v: a.value, s: null, e: null, d: 'none' };
+      if (a.id === 'find') { keep.s = a.selectionStart; keep.e = a.selectionEnd; keep.d = a.selectionDirection; }
+      // on a phone the page shows one character; if the field being typed in is another character's, show that one
+      if (keep.c && SOLO_MQ && SOLO_MQ.matches && ST.chars.some(function (c) { return c.id === keep.c; })) SOLO_TEMP = keep.c;
+    }
+    REDRAWING = true;
+    try { redraw(); } finally { REDRAWING = false; }
+    if (!keep) return;
+    var n = keep.id ? $('#find') : $('.lvl[data-k="' + CSS.escape(keep.k) + '"][data-c="' + keep.c + '"]', $('#page'));
+    if (!keep.id && (!n || n.offsetParent === null)) { settleDraft(); return; } // the field is gone: finish the edit now
+    if (!n) return;
+    n.focus({ preventScroll: true });
+    // the find box keeps its text; a level shows the draft, or else what is saved now (a reverted draft is dropped)
+    if (keep.id) n.value = keep.v;
+    else if (draftFor(n)) { if (DRAFT.v === DRAFT.base) DRAFT.v = DRAFT.base = savedText(DRAFT.c, DRAFT.k); else n.value = DRAFT.v; }
+    var t = n.type, v = n.value; if (t === 'number') n.type = 'text';
+    try { if (keep.s === null) n.setSelectionRange(v.length, v.length); else n.setSelectionRange(keep.s, keep.e, keep.d); } catch (e) {}
+    if (t === 'number') n.type = t;
+  }
+  var REDRAWING = false; // while true, a field the redraw removes must not save what was typed so far
   function renderHome() {
     var allIds = IDX.sections.map(function (s) { return s.id; }), tAll = tallyOf(allIds);
     var cells = function (t) { return ST.chars.map(function (c) { var d = t.done[c.id], n = t.totals[c.id], full = n && d === n; return '<span class="c' + (full ? ' full' : '') + '" title="' + esc(c.name) + ': ' + d + ' of ' + n + '">' + pctTxt(d, n) + '<span class="meter"><i style="width:' + ET.percent(d, n) + '%"></i></span></span>'; }).join(''); };
@@ -591,7 +670,7 @@
     var layered = sec.groups.some(function (g) { return g.xp; }), xp = null;
     sec.groups.forEach(function (g, gi) {
       GROUP_KEYS.set(sid + '#' + gi, g.keys);
-      var keys = orderedKeys(g.keys, sid + '#' + gi).filter(function (k) { return passes(k, q); });
+      var keys = orderedKeys(g.keys, sid + '#' + gi).filter(function (k) { return passes(k, q) || (!!DRAFT && DRAFT.k === k && !!(PINNED = k)); });
       if (!keys.length) return;
       any = true;
       // a lone group named like its expansion needs no expansion heading above it
@@ -721,9 +800,17 @@
       if (act === 'weather') { e.preventDefault(); setView('weather'); return; }
       if (act === 'sec') { setView('sec', a.dataset.id); return; }
       if (act === 'settings') { openSettings(); return; }
-      if (act === 'drawer') { document.body.classList.toggle('drawer'); return; }
     }
-    if (document.body.classList.contains('drawer') && !e.target.closest('.side') && !e.target.closest('.menu-btn')) document.body.classList.remove('drawer');
+    var bb = e.target.closest('[data-bar]');
+    if (bb) {
+      var w = bb.dataset.bar;
+      if (w === 'home') setView('home');
+      else if (w === 'search') { closeSheet(false); window.scrollTo(0, 0); var qi = $('#q'); if (qi) qi.focus(); }
+      else if (SHEET === w) closeSheet(true);
+      else openSheet(w);
+      return;
+    }
+    if (SHEET && (e.target.id === 'tr-scrim' || e.target.closest('.tr-close'))) { closeSheet(true); return; }
     var tk = e.target.closest('.tk');
     if (tk) { if (Date.now() - longPressAt < 700) return; boxAction(tk, 'left'); return; }
     var xa = e.target.closest('[data-xauto]');
@@ -770,29 +857,165 @@
   document.addEventListener('toggle', function (e) { if (e.target.classList && e.target.classList.contains('nav-folder')) { UI.open[e.target.dataset.key] = e.target.open; persist(); } }, true);
   var findTimer = null;
   document.addEventListener('input', function (e) {
+    if (e.target.classList && e.target.classList.contains('lvl')) noteTyping(e.target);
     if (e.target.id === 'find') { clearTimeout(findTimer); findTimer = setTimeout(function () { UI.find = e.target.value; renderLedger(); }, 160); }
     if (e.target.id === 'q') { clearTimeout(findTimer); findTimer = setTimeout(function () { UI.q = e.target.value.trim(); if (UI.q.length >= 2) setView('search', null, false); else if (UI.view === 'search') setView('home', null, false); }, 220); }
   });
   document.addEventListener('change', function (e) {
     if (e.target.classList.contains('lvl')) {
-      var lk = e.target.dataset.k, lc = e.target.dataset.c;
-      ET.setValue(ST, lc, lk, e.target.value, IDX.byKey.get(lk).e);
-      var lAdded = followLinks(lc, ST.ticks[lc][lk] ? [lk] : [], { levels: [lk] });
-      refreshAfter([lk].concat(lAdded)); announceLinks(lc, lAdded); return;
+      if (!REDRAWING && draftFor(e.target)) settleDraft(); // during a redraw the draft lives on into the new field
+      return;
     }
     if (e.target.id === 'filter') { UI.filter = e.target.value; persist(); renderLedger(); }
     if (e.target.id === 'jump' && e.target.value !== '') { var g = $('.lgroup[data-g="' + UI.sec + '#' + e.target.value + '"]'); if (g) g.scrollIntoView({ block: 'start' }); else toast('That group is hidden by the current filter'); e.target.value = ''; }
   });
+  // A level being typed is held here until the player leaves the field, so a redraw can replace the field any number
+  // of times. "base" is what was saved when the typing began: it tells apart "put back", "only I changed it" and
+  // "another window or device changed it too".
+  var DRAFT = null;
+  function savedText(c, k) { var v = (ST.vals[c] || {})[k]; return v == null ? '' : String(v); }
+  function draftFor(inp) { return !!DRAFT && DRAFT.k === inp.dataset.k && DRAFT.c === inp.dataset.c; }
+  function noteTyping(inp) {
+    if (!draftFor(inp)) { settleDraft(); DRAFT = { k: inp.dataset.k, c: inp.dataset.c, v: '', base: savedText(inp.dataset.c, inp.dataset.k) }; }
+    DRAFT.v = inp.value;
+  }
+  function showSaved(c, k) { $$('.lvl[data-k="' + CSS.escape(k) + '"][data-c="' + c + '"]', $('#page')).forEach(function (n) { n.value = savedText(c, k); }); }
+  function saveLevel(c, k, value) {
+    ET.setValue(ST, c, k, value, IDX.byKey.get(k).e);
+    var added = followLinks(c, ST.ticks[c][k] ? [k] : [], { levels: [k] });
+    var id = c + '|' + k, before = MINE.get(id);
+    WAITING.delete(id); // a value chosen now replaces a question that has not been shown yet
+    MINE.set(id, { c: c, k: k, v: (ST.vals[c] || {})[k], added: before ? before.added.concat(added) : added });
+    refreshAfter([k].concat(added)); announceLinks(c, added);
+  }
+  // Another window can save a level this window has not heard about yet. The combined save would then keep this
+  // window's value without a word, so each save is looked at first: where the stored value is neither what was typed
+  // here nor what was there before, the stored one is kept and the player is asked.
+  var MINE = new Map(); // levels typed here that no save has compared with the stored copy yet
+  var RACED = [];
+  var mergeSaves = ET.saveMerge;
+  var levelIn = function (copy, m) { return ((copy && copy.vals && copy.vals[m.c]) || {})[m.k]; };
+  ET.saveMerge = function (snap, storedRev, stored, knownRev, base) {
+    var res = mergeSaves(snap, storedRev, stored, knownRev, base);
+    RACED = [];
+    MINE.forEach(function (m, id) {
+      var theirs = levelIn(stored, m);
+      if (res.merged && levelIn(snap, m) === m.v && theirs !== m.v && theirs !== levelIn(base, m)) {
+        var st = res.state;
+        if (!st.vals[m.c]) st.vals[m.c] = {};
+        if (theirs == null) delete st.vals[m.c][m.k]; else st.vals[m.c][m.k] = theirs;
+        [m.k].concat(m.added).forEach(function (k) {
+          if (((stored.ticks || {})[m.c] || {})[k]) st.ticks[m.c][k] = stored.ticks[m.c][k]; else delete st.ticks[m.c][k];
+        });
+        RACED.push({ c: m.c, k: m.k, v: m.v == null ? '' : String(m.v) });
+      }
+      MINE.delete(id);
+    });
+    return res;
+  };
+  function settleDraft() {
+    var d = DRAFT; DRAFT = null;
+    if (!d || !ST.chars.some(function (c) { return c.id === d.c; })) return;
+    var now = savedText(d.c, d.k), typed = levelText(d.v);
+    if (typed === now || typed === d.base) { showSaved(d.c, d.k); WAITING.delete(d.c + '|' + d.k); } // nothing new: the saved value stays, and no question about an earlier one
+    else if (now === d.base) saveLevel(d.c, d.k, d.v);
+    else { showSaved(d.c, d.k); askLevel({ c: d.c, k: d.k, v: typed }); }
+  }
+  function levelText(v) { var n = v === '' ? NaN : Math.max(0, Math.min(9999, Math.round(Number(v)))); return Number.isNaN(n) ? '' : String(n); }
+  // a row that was on screen only because it was being typed in leaves once the typing is finished
+  var PINNED = null;
+  function unpin(k) {
+    var here = document.activeElement.closest && document.activeElement.closest('.er');
+    if (PINNED !== k || UI.view !== 'sec' || awaiting(k) || (DRAFT && DRAFT.k === k) || (here && here.dataset.k === k)) return;
+    PINNED = null;
+    if (passes(k, norm(UI.find))) return;
+    if (document.activeElement === document.body || document.activeElement.classList.contains('lvl')) { keepTyping(renderLedger); return; }
+    $$('.er[data-k="' + CSS.escape(k) + '"]', $('#page')).forEach(function (row) { row.remove(); });
+  }
+  // The question always shows what is saved now: it is rewritten when that changes while it is open, and it closes
+  // when the saved value has become the typed one.
+  var ASKING = null, WAITING = new Map(); // WAITING: the question not yet answered for each field
+  function askLevel(d) {
+    var id = d.c + '|' + d.k;
+    // still typing in that very field: the edit goes on, and leaving the field compares it with what is saved
+    if (DRAFT && DRAFT.c === d.c && DRAFT.k === d.k) { DRAFT.base = null; WAITING.delete(id); return; }
+    WAITING.set(id, d);
+    setTimeout(function () { whenDialogFree(function () { openQuestion(d); }); }, 0);
+  }
+  function openQuestion(d) {
+    var id = d.c + '|' + d.k, shown = !!ASKING && ASKING.d === d && dlg.open;
+    if (WAITING.get(id) !== d) { if (shown) { ASKING = null; closeDialog(); } return; }
+    // never over a level that is being typed in: wait until that field is left
+    if (!shown && DRAFT && document.activeElement.classList.contains('lvl')) { setTimeout(function () { whenDialogFree(function () { openQuestion(d); }); }, 200); return; }
+    ASKING = null;
+    var now = savedText(d.c, d.k);
+    if (d.v === now || !ST.chars.some(function (c) { return c.id === d.c; })) { closeDialog(); answered(d); return; }
+    var word = function (v) { return esc(v === '' ? 'empty' : v); };
+    openDialog('<h3>Which level should be kept?</h3><p class="help">' + esc(charName(d.c)) + ', ' + esc(IDX.byKey.get(d.k).e.n) + ': another window or device saved <b>' + word(now) + '</b> while you were typing <b>' + word(d.v) + '</b>. Closing this keeps ' + word(now) + '.</p>' +
+      '<div class="row" style="margin-top:16px"><button type="button" class="btn" data-close>Keep ' + word(now) + '</button><button type="button" class="btn ghost" id="lvl-mine">Use ' + word(d.v) + '</button></div>', function () {
+      ASKING = { d: d, now: now };
+      $('#lvl-mine').onclick = function () {
+        if (savedText(d.c, d.k) !== now) { openQuestion(d); return; }
+        ASKING = null; closeDialog(); saveLevel(d.c, d.k, d.v); showSaved(d.c, d.k); answered(d);
+      };
+    });
+  }
+  function awaiting(k) { var yes = false; WAITING.forEach(function (d) { if (d.k === k) yes = true; }); return yes; }
+  function answered(d) {
+    var id = d.c + '|' + d.k;
+    if (WAITING.get(id) === d) WAITING.delete(id);
+    setTimeout(function () { fitRow(d.k); }, 0);
+  }
+  // after a question the row leaves or comes back as the filter says, and the keyboard stays on something visible
+  function fitRow(k) {
+    if (UI.view !== 'sec' || awaiting(k) || !SEC.get(UI.sec).groups.some(function (g) { return g.keys.indexOf(k) >= 0; })) return;
+    var sel = '.er[data-k="' + CSS.escape(k) + '"]';
+    var shown = !!$(sel, $('#page')), belongs = passes(k, norm(UI.find)) || (!!DRAFT && DRAFT.k === k);
+    if (shown !== belongs) redrawList();
+    if (document.activeElement !== document.body) return;
+    var spare = Array.prototype.slice.call($('#page').querySelectorAll('#ledger [data-open], #ledger [data-fold], [data-filter].on'));
+    var to = [$(sel + ' [data-open]', $('#page'))].concat(spare).filter(onScreen)[0];
+    if (to) to.focus({ preventScroll: true });
+  }
+  // what a control in the list stands for: its row, its group and its own data, so the same one is found after a redraw
+  function placeOf(n) {
+    var row = n.closest('.er'), group = n.closest('.lgroup');
+    var own = Array.prototype.filter.call(n.attributes, function (a) { return a.name.indexOf('data-') === 0; }).map(function (a) { return a.name + '=' + a.value; });
+    return [row ? row.dataset.k : '', group ? group.dataset.g : '', own.length ? own.join(' ') : n.textContent].join('|');
+  }
+  // the list is drawn again and the cursor stays on the control it was on, if that control is still there
+  function redrawList() {
+    var a = document.activeElement, list = $('#ledger');
+    var mark = a && list && list.contains(a) && !a.classList.contains('lvl') ? placeOf(a) : '';
+    keepTyping(renderLedger);
+    var again = mark && Array.prototype.filter.call($('#ledger').querySelectorAll(a.tagName), function (n) { return placeOf(n) === mark; })[0];
+    if (again) again.focus({ preventScroll: true });
+  }
+  function onScreen(n) { if (!n) return false; var r = n.getBoundingClientRect(); return r.height > 0 && r.top >= 0 && r.bottom <= window.innerHeight; }
+  function reviseQuestion() { if (ASKING && dlg.open && savedText(ASKING.d.c, ASKING.d.k) !== ASKING.now) openQuestion(ASKING.d); }
+  document.addEventListener('focusout', function (e) { if (!REDRAWING && PINNED && e.target.classList && e.target.classList.contains('lvl')) setTimeout(function () { unpin(PINNED); }, 0); });
+  // Leaving the field or pressing Enter finishes the edit (when only the window loses focus the field stays active).
+  document.addEventListener('focusout', function (e) { if (!REDRAWING && e.target.classList && e.target.classList.contains('lvl') && document.activeElement !== e.target && draftFor(e.target)) settleDraft(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.classList && e.target.classList.contains('lvl') && draftFor(e.target)) settleDraft(); });
   window.addEventListener('popstate', route);
   document.addEventListener('keydown', function (e) {
     if (e.target.closest && e.target.closest('[data-mklist]')) return;
     if (e.key === 'Enter' && e.target.matches && e.target.matches('.fr[data-act]')) { e.target.click(); return; }
     // entry names (details), group headers (open/close) and group counts (tick/clear) are spans: Enter and Space act like a click
     if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[data-open], [data-fold], [data-gc], [data-xfold]')) { e.preventDefault(); e.target.click(); return; }
-    if (e.key === 'Escape' && document.body.classList.contains('drawer')) document.body.classList.remove('drawer');
+    if (SHEET && e.key === 'Escape') { closeSheet(true); return; }
+    if (SHEET && e.key === 'Tab') {
+      var items = Array.prototype.filter.call(document.querySelectorAll('#tr-sheet button, #tr-sheet summary'), sheetShown);
+      if (items.length) {
+        var first = items[0], last = items[items.length - 1], at = document.activeElement;
+        if (!$('#tr-sheet').contains(at)) { e.preventDefault(); first.focus(); }
+        else if (e.shiftKey && at === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && at === last) { e.preventDefault(); first.focus(); }
+      }
+    }
   });
   var resizeTimer = null;
-  window.addEventListener('resize', function () { clearTimeout(resizeTimer); resizeTimer = setTimeout(function () { var l = $('#ledger'); if (l) { l.style.setProperty('--cw', cw() + 'px'); if (UI.view === 'sec') renderLedger(); } }, 200); });
+  window.addEventListener('resize', function () { clearTimeout(resizeTimer); resizeTimer = setTimeout(function () { var l = $('#ledger'); if (l) { l.style.setProperty('--cw', cw() + 'px'); if (UI.view === 'sec') keepTyping(renderLedger); } }, 200); });
   function route() {
     var m = location.hash.match(/^#\/s\/(.+)$/);
     if (m && SEC.has(m[1])) setView('sec', m[1], false);
@@ -813,6 +1036,7 @@
   // leaves a short page with the way back to the set-up, so the owner is never stuck in the window. Unreadable saved
   // data still keeps its window: the rescue download must be seen first.
   dlg.addEventListener('click', function (e) { if (e.target === dlg && (ST || !ET.loadProblem)) closeDialog(); if (e.target.closest('[data-close]')) closeDialog(); });
+  dlg.addEventListener('close', function () { if (dlg.open || !ASKING) return; var d = ASKING.d; ASKING = null; answered(d); });
   dlg.addEventListener('cancel', function (e) { if (!ST && ET.loadProblem) e.preventDefault(); });
   dlg.addEventListener('close', function () { if (!ST && !ET.loadProblem) noCharsPage(); });
   function noCharsPage() {
@@ -1175,7 +1399,7 @@
   function syncCloud(interactive, retried) {
     if (CLOUD.busy || CLOUD.asking) return Promise.resolve();
     if (!HOSTED) return Promise.resolve();
-    var synced = function (msg) { ET.migrateAliases(IDX, ST); ST.sync.backupAt = Date.now(); ET.saveState(ST, true); render(); CLOUD.last = 'Synced at ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ' by itself.'; setSyncState('Synced ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), 'Signed in on this device: cloud sync runs by itself.'); if (msg) toast(msg); };
+    var synced = function (msg) { ET.migrateAliases(IDX, ST); ST.sync.backupAt = Date.now(); ET.saveState(ST, true); keepTyping(render); CLOUD.last = 'Synced at ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ' by itself.'; setSyncState('Synced ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), 'Signed in on this device: cloud sync runs by itself.'); if (msg) toast(msg); };
     var failed = function (err, tok) {
       ET.saveState(ST); // a finished step may already have combined copies here: keep it
       if (err && err.code === 401 && !retried) { CLOUD.busy = false; return ET.cloudToken(CLOUD.cfg, null, true).then(function () { return syncCloud(interactive, true); }, function (e) { return failed(e); }); }
@@ -1244,7 +1468,7 @@
   function checkOtherTab() {
     if (!ST || ET.hasPendingSave()) return;
     ET.loadState(true).then(function (st) {
-      if (st && st.updated > ST.updated && !ET.hasPendingSave()) { ET.acceptLoaded(); ST = st; ET.migrateAliases(IDX, ST); render(); toast('Updated with changes made in another window'); }
+      if (st && st.updated > ST.updated && !ET.hasPendingSave()) { ET.acceptLoaded(); ST = st; ET.migrateAliases(IDX, ST); keepTyping(render); toast('Updated with changes made in another window'); }
     });
   }
   ET.onOtherTabSave = function () { checkOtherTab(); };
@@ -1253,7 +1477,9 @@
   ET.onSaveMerged = function (merged, snap) {
     if (!ST) return;
     ST = ET.applyMerge(ST, ET.threeWay(ET.portable(snap), ET.portable(ST), ET.portable(merged)), {});
-    ET.migrateAliases(IDX, ST); render(); toast('Combined with changes made in another window');
+    ET.migrateAliases(IDX, ST); keepTyping(render); toast('Combined with changes made in another window');
+    var raced = RACED; RACED = [];
+    raced.forEach(askLevel);
   };
 
   // ── saving problems are shown, never silent ──

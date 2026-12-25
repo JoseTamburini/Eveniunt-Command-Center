@@ -12962,6 +12962,194 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         Object.values(ck).every(Boolean) && Object.keys(ck).length === 60 + 4, { failing: Object.keys(ck).filter((k) => !ck[k]), det, brokenDet });
     });
 
+    // ── C245 (the Tracker move into look B, part 2a, navigation; docs/tracker-move/build-plan-2.md, jobs 3 to 8) The hosted Tracker with real clicks:
+    //    (1) from 701 px (701, 768, 1,100, 1,440) the side menu is the rail: in view, sticky, an index line per section and folder with its percent, no bottom bar, no header Index button, no sideways scroll;
+    //    (2) up to 700 px (700, 390, 360) a bottom bar of four items (Overview, Index, Live, Search), each at least 40 px high, at the bottom of the window, no side menu, no header Index button, no sideways scroll;
+    //    (3) the Index sheet opens from the bar and closes by its Close button, by a tap outside it and by Escape, and the cursor returns to the bar item;
+    //    (4) every Live view is reachable and opens from the rail (1,440) and from the bar's Live sheet (360), the same views in both;
+    //    (5) the status line (the message after an action): a 4 px accent edge, square, no shadow, one slim line, Undo a text link at least 36 px (phone: 40 px) high, above the bottom bar on a phone; no Unicode icon in the rail, the bar, the sheet or the status line;
+    //    (6) every tick column and head cell is at least 36 px wide, with 1, 2 and 8 characters, at 701, 720, 768, 900, 1,024 and 1,100 px, and the name column keeps 100 px; no sideways scroll at 360 and 701 px with 8 characters.
+    //    Seen failing on copies with one rule broken by an added style: the rail pushed out of view, the bottom bar hidden, the columns 30 px wide, the status line's edge and link removed, the outside tap made dead.
+    await guard('C245', async () => {
+      const server = await start(PORT5), ck = {}, det = {}, errAll = [];
+      const TR = ROOT5 + 'tracker/';
+      const openTr = async (w, n, long) => { // short names keep the status line on one line whatever the font; long ones are for the columns
+        const { ctx, errors } = await context({ serviceWorkers: 'block', viewport: { width: w, height: 900 } });
+        const page = await ctx.newPage();
+        await page.goto(TR);
+        await page.waitForSelector('#dlg[open]', { timeout: 30000 });
+        await page.selectOption('#nchars', String(n));
+        for (let i = 0; i < n; i++) await page.fill('[data-name="' + i + '"]', long ? 'Character Number ' + (i + 1) : ['Alba', 'Brio'][i]);
+        await page.click('#go');
+        await page.waitForSelector('.ov-table', { timeout: 30000 });
+        await page.waitForTimeout(500);
+        return { ctx, page, errors };
+      };
+      const done = async (ctx, errors, k) => { await ctx.close(); const e = real(errors); if (e.length) errAll.push(k + ': ' + e[0]); };
+      const railM = (page) => page.evaluate(() => {
+        document.querySelectorAll('#side .nav-folder').forEach((d) => { d.open = true; });
+        const s = document.querySelector('#side'), r = s.getBoundingClientRect(), cs = getComputedStyle(s), b = document.querySelector('#bottombar');
+        const shown = (e) => !!e && e.getBoundingClientRect().width > 0 && getComputedStyle(e).display !== 'none';
+        // every section and folder the Tracker has, each with a percent that is shown, and every menu heading
+        const pct = (e) => shown(e) && (/^[0-9]+([.][0-9])?%$/.test(e.textContent) || e.textContent.length === 1);
+        const all = window.__tracker.MENUS, missing = [];
+        all.forEach((m) => {
+          if (![...s.querySelectorAll('.nav-menu > h3')].some((h) => h.textContent.startsWith(m.t) && shown(h))) missing.push(m.t);
+          m.folders.forEach((f) => {
+            const d = s.querySelector('details[data-key="' + m.t + '/' + f.t + '"]');
+            if (!d || !shown(d.querySelector('summary')) || !pct(d.querySelector('summary .pc'))) missing.push(f.t);
+            f.secs.forEach((id) => { const b = s.querySelector('[data-act="sec"][data-id="' + id + '"]'); if (!b || !shown(b) || !pct(b.querySelector('.pc'))) missing.push(id); });
+          });
+        });
+        return { missing: missing.length, first: missing.slice(0, 3), pos: cs.position, disp: cs.display, left: Math.round(r.left), right: Math.round(r.right), w: innerWidth, bar: b ? getComputedStyle(b).display : 'none', menu: document.querySelectorAll('.menu-btn, [data-act="drawer"]').length, wide: document.documentElement.scrollWidth - innerWidth, lines: document.querySelectorAll('#side .nav-link.ol-ix').length };
+      });
+      const railGood = (m) => m.pos === 'sticky' && m.disp !== 'none' && m.left >= 0 && m.right <= m.w && m.bar === 'none' && m.menu === 0 && m.wide <= 0 && m.lines > 100 && m.missing === 0;
+      const barM = (page) => page.evaluate(() => {
+        const b = document.querySelector('#bottombar'); if (!b) return { none: true };
+        const r = b.getBoundingClientRect();
+        return { disp: getComputedStyle(b).display, gap: Math.round(innerHeight - r.bottom), items: [...b.querySelectorAll('[data-bar]')].map((x) => [x.dataset.bar, x.textContent.trim(), Math.round(x.getBoundingClientRect().height)]), side: getComputedStyle(document.querySelector('#side')).display, menu: document.querySelectorAll('.menu-btn, [data-act="drawer"]').length, wide: document.documentElement.scrollWidth - innerWidth };
+      });
+      const barGood = (m) => !m.none && m.disp === 'grid' && m.items.map((x) => x[0] + ':' + x[1]).join() === 'home:Overview,index:Index,live:Live,search:Search' && m.items.every((x) => x[2] >= 40) && Math.abs(m.gap) < 1 && m.side === 'none' && m.menu === 0 && m.wide <= 0;
+      const sheetWays = async (page, w) => {
+        const hidden = () => page.evaluate(() => { const s = document.querySelector('#tr-sheet'); return s.hidden || getComputedStyle(s).display === 'none'; });
+        const back = (k) => page.evaluate((k) => document.activeElement.dataset.bar === k, k);
+        const open = async (k) => { await page.click('[data-bar="' + k + '"]'); await page.waitForTimeout(150); };
+        const o = {};
+        await open('index'); o.opens = !(await hidden());
+        await page.click('#tr-sheet .tr-close'); o.button = (await hidden()) && (await back('index'));
+        await open('index'); await page.keyboard.press('Escape'); o.escape = (await hidden()) && (await back('index'));
+        await open('live'); await page.mouse.click(w / 2, 5); o.outside = (await hidden()) && (await back('live'));
+        return o;
+      };
+      const statusM = async (page) => {
+        await page.evaluate(() => { window.__tracker.ST.settings.links = false; window.__tracker.setView('sec', 'orchestrion'); });
+        await page.waitForSelector('.gh .c[data-gc="c1"]');
+        await page.locator('.gh .c[data-gc="c1"]').first().click();
+        await page.locator('.gh .c[data-gc="c1"]').first().click();
+        await page.waitForSelector('#toast .toast-btn');
+        return page.evaluate(() => {
+          const t = document.querySelector('#toast'), b = t.querySelector('.toast-btn'), tr = t.getBoundingClientRect(), ts = getComputedStyle(t), bs = getComputedStyle(b), bar = document.querySelector('#bottombar');
+          return { btn: b.textContent, edge: ts.borderLeftWidth, radius: ts.borderTopLeftRadius, shadow: ts.boxShadow, h: Math.round(tr.height), bw: Math.round(tr.width), vw: innerWidth, bottom: Math.round(tr.bottom), barTop: bar && getComputedStyle(bar).display !== 'none' ? Math.round(bar.getBoundingClientRect().top) : null, line: bs.textDecorationLine, border: bs.borderTopWidth, btnH: Math.round(b.getBoundingClientRect().height), btnW: Math.round(b.getBoundingClientRect().width), clipped: t.scrollWidth > t.clientWidth + 1 || t.scrollHeight > t.clientHeight + 1, link: b.classList.contains('ol-btn-q'), text: t.textContent };
+        });
+      };
+      const statusGood = (m, w) => m.btn === 'Undo' && m.edge === '4px' && m.radius === '0px' && m.shadow === 'none' && m.h >= 40 && m.h <= (w <= 700 ? 100 : 64) && !m.clipped && m.bw <= m.vw - 20 && m.line === 'underline' && m.border === '0px' && m.link && m.btnH >= (w <= 700 ? 40 : 36) && m.btnW >= (w <= 700 ? 40 : 0) && (w <= 700 ? m.bottom <= m.barTop + 1 : m.barTop === null);
+      const sheetLinksShown = (page) => page.evaluate(() => {
+        document.querySelectorAll('#tr-sheet details').forEach((d) => { d.open = true; });
+        return window.__tracker.MENUS.every((m) => m.folders.every((f) => f.secs.every((id) => { const e = document.querySelector('#tr-sheet [data-act="sec"][data-id="' + id + '"]'); return !!e && e.getBoundingClientRect().width > 0 && getComputedStyle(e).display !== 'none' && !!e.querySelector('.pc') && e.querySelector('.pc').getBoundingClientRect().width > 0; })));
+      });
+      const colsM = async (page) => {
+        const ov = await page.evaluate(() => Math.min(...[...document.querySelectorAll('.ov-table .fr .c')].map((c) => c.getBoundingClientRect().width)));
+        await page.evaluate(() => { window.__tracker.setView('sec', 'mounts'); window.__tracker.openAll(); });
+        await page.waitForSelector('.er .tk');
+        const m = await page.evaluate(() => {
+          const row = document.querySelector('.er'), w = (el) => el.getBoundingClientRect().width;
+          const cols = [...document.querySelectorAll('.er')].flatMap((r) => [...r.querySelectorAll(':scope > .c')]).map(w), ticks = [...document.querySelectorAll('.er .tk')].map((t) => t.getBoundingClientRect());
+          return { n: row.querySelectorAll(':scope > .c').length, cols: Math.round(Math.min(...cols)), tickW: Math.round(Math.min(...ticks.map((t) => t.width))), tickH: Math.round(Math.min(...ticks.map((t) => t.height))), head: Math.round(Math.min(...[...document.querySelectorAll('#ledger .lh > .c')].map(w))), name: Math.round(w(row.firstElementChild)), wide: document.documentElement.scrollWidth - innerWidth };
+        });
+        m.ov = Math.round(ov); return m;
+      };
+      const colsGood = (m, n) => m.n === n && m.ov >= 36 && m.cols >= 36 && m.tickW >= 36 && m.tickH >= 36 && m.head >= 36 && m.name >= 100 && m.wide <= 0;
+      const ICON = new RegExp('[' + [0x2713, 0x2714, 0x25BE, 0x2605, 0x2606, 0xD7, 0x2913, 0x2302].map((c) => String.fromCharCode(c)).join('') + ']');
+      // (1) the rail, and (4) every Live view from the rail
+      for (const w of [701, 768, 1100, 1440]) {
+        const { ctx, page, errors } = await openTr(w, 2);
+        const m = await railM(page); const k = 'rail ' + w; ck[k] = railGood(m); if (!ck[k]) det[k] = m;
+        const ic = await page.evaluate(() => document.querySelector('#side').textContent); ck['rail no icon ' + w] = !ICON.test(ic);
+        if (w === 1440) {
+          const ids = await page.evaluate(() => { document.querySelectorAll('#side .nav-live details').forEach((d) => { d.open = true; }); return [...document.querySelectorAll('#side [data-live-view]')].map((b) => b.dataset.liveView); });
+          const bad = [];
+          for (const v of ids) {
+            await page.evaluate(() => document.querySelectorAll('#side .nav-live details').forEach((d) => { d.open = true; }));
+            await page.locator('#side [data-live-view="' + v + '"]').click(); await page.waitForTimeout(120);
+            if (await page.evaluate(() => location.hash) !== '#/live/' + v) bad.push(v);
+          }
+          ck['live from the rail'] = ids.length >= 17 && bad.length === 0; if (!ck['live from the rail']) det['live from the rail'] = { n: ids.length, bad };
+          det.railLive = ids;
+        }
+        await done(ctx, errors, k);
+      }
+      // (2) the bar, (3) the sheet, (4) every Live view from the sheet, (5) the status line and its icons
+      for (const w of [700, 390, 360]) {
+        const { ctx, page, errors } = await openTr(w, 2);
+        const m = await barM(page); const k = 'bar ' + w; ck[k] = barGood(m); if (!ck[k]) det[k] = m;
+        const s = await sheetWays(page, w); ck['sheet ' + w] = !!(s.opens && s.button && s.escape && s.outside); if (!ck['sheet ' + w]) det['sheet ' + w] = s;
+        if (w === 360) {
+          const ids = [];
+          await page.click('[data-bar="live"]'); await page.waitForTimeout(150);
+          ids.push(...await page.evaluate(() => { document.querySelectorAll('#tr-sheet details').forEach((d) => { d.open = true; }); return [...document.querySelectorAll('#tr-sheet [data-live-view]')].map((b) => b.dataset.liveView); }));
+          await page.click('#tr-sheet .tr-close');
+          const bad = [];
+          for (const v of ids) {
+            await page.click('[data-bar="live"]'); await page.waitForTimeout(100);
+            await page.evaluate(() => document.querySelectorAll('#tr-sheet details').forEach((d) => { d.open = true; }));
+            await page.locator('#tr-sheet [data-live-view="' + v + '"]').click(); await page.waitForTimeout(120);
+            const st = await page.evaluate(() => ({ hash: location.hash, hidden: document.querySelector('#tr-sheet').hidden }));
+            if (st.hash !== '#/live/' + v || !st.hidden) bad.push(v);
+          }
+          ck['live from the sheet'] = ids.length >= 17 && bad.length === 0 && ids.join() === (det.railLive || []).join(); if (!ck['live from the sheet']) det['live from the sheet'] = { n: ids.length, bad, same: ids.join() === (det.railLive || []).join() };
+          await page.click('[data-bar="index"]'); await page.waitForTimeout(100);
+          const sh = await page.evaluate(() => document.querySelector('#tr-sheet').textContent); await page.click('#tr-sheet .tr-close');
+          ck['sheet no icon'] = !ICON.test(sh);
+        }
+        await page.click('[data-bar="search"]'); ck['search ' + w] = await page.evaluate(() => document.activeElement.id === 'q');
+        if (w === 360) { await page.click('[data-bar="index"]'); await page.waitForTimeout(150); ck['sheet links 360'] = await sheetLinksShown(page); await page.click('#tr-sheet .tr-close'); }
+        if (w !== 700) {
+          const sm = await statusM(page); const kk = 'status ' + w; ck[kk] = statusGood(sm, w); if (!ck[kk]) det[kk] = sm;
+          ck['status no icon ' + w] = !ICON.test(sm.text);
+          const bt = await page.evaluate(() => document.querySelector('#bottombar').textContent); ck['bar no icon ' + w] = !ICON.test(bt);
+        }
+        await done(ctx, errors, k);
+      }
+      { // the status line on the narrowest phone, with a long character name
+        const { ctx, page, errors } = await openTr(320, 2, true);
+        const sm = await statusM(page); ck['status long name 320'] = statusGood(sm, 320) && sm.text.includes('Character Number 1'); if (!ck['status long name 320']) det['status long name 320'] = sm;
+        await done(ctx, errors, 'status long name 320');
+      }
+      { // the status line on a computer
+        const { ctx, page, errors } = await openTr(1440, 2);
+        const sm = await statusM(page); ck['status 1440'] = statusGood(sm, 1440); if (!ck['status 1440']) det['status 1440'] = sm;
+        ck['status no icon 1440'] = !ICON.test(sm.text);
+        await done(ctx, errors, 'status 1440');
+      }
+      // (6) the columns
+      for (const w of [701, 720, 768, 900, 1024, 1100]) for (const n of [1, 2, 8]) {
+        const { ctx, page, errors } = await openTr(w, n, true);
+        const m = await colsM(page); const k = 'columns ' + w + ' x' + n; ck[k] = colsGood(m, n); if (!ck[k]) det[k] = m;
+        await done(ctx, errors, k);
+      }
+      { const { ctx, page, errors } = await openTr(360, 8, true); const m = await colsM(page); ck['no sideways scroll 360 x8'] = m.wide <= 0; if (m.wide > 0) det['scroll 360'] = m; await done(ctx, errors, 'scroll 360'); }
+      // seen failing: one rule broken by an added style on each copy
+      const broken = async (name, w, n, css, test) => {
+        const { ctx, page, errors } = await openTr(w, n, true);
+        await page.addStyleTag({ content: css }); await page.waitForTimeout(150);
+        const good = await test(page); await ctx.close();
+        ck[name + ' SeenFailing'] = !good;
+      };
+      await broken('rail', 1440, 2, '#side { position: fixed !important; transform: translateX(-120%) !important; }', async (p) => railGood(await railM(p)));
+      await broken('bar', 360, 2, '#bottombar { display: none !important; }', async (p) => barGood(await barM(p)));
+      await broken('columns', 701, 8, '.lr { grid-template-columns: minmax(0, 1fr) repeat(var(--n), 30px) !important; }', async (p) => colsGood(await colsM(p), 8));
+      await broken('status', 1440, 2, '.toast { border-left-width: 0 !important; } .toast .toast-btn { text-decoration: none !important; }', async (p) => statusGood(await statusM(p), 1440));
+      await broken('rail links', 1440, 2, '#side .nav-link:nth-of-type(n+3) { display: none !important; }', async (p) => railGood(await railM(p)));
+      await broken('rail percents', 1440, 2, '#side .nav-link:nth-of-type(n+3) .pc { display: none !important; }', async (p) => railGood(await railM(p)));
+      await broken('search', 360, 2, '[data-bar="search"] { pointer-events: none !important; }', async (p) => { await p.click('[data-bar="home"]'); await p.click('[data-bar="search"]', { force: true, noWaitAfter: true }).catch(() => {}); return p.evaluate(() => document.activeElement.id === 'q'); });
+      await broken('later ticks', 701, 8, '.er + .er .tk { width: 20px !important; min-width: 0 !important; }', async (p) => colsGood(await colsM(p), 8));
+      await broken('sheet links', 360, 2, '#tr-sheet .nav-link:nth-of-type(n+3) { display: none !important; }', async (p) => { await p.click('[data-bar="index"]'); await p.waitForTimeout(150); return sheetLinksShown(p); });
+      // the same with the element taken out of the page, not only hidden
+      const removed = async (name, w, pick, test) => {
+        const { ctx, page } = await openTr(w, 2, true);
+        const good = await test(page, pick); await ctx.close();
+        ck[name + ' SeenFailing'] = !good;
+      };
+      const takeOut = (page, pick) => page.evaluate((q) => { const all = document.querySelectorAll(q); all[all.length - 1].remove(); }, pick);
+      await removed('rail line removed', 1440, '#side [data-act="sec"]', async (p, q) => { await takeOut(p, q); return railGood(await railM(p)); });
+      await removed('rail percent removed', 1440, '#side [data-act="sec"] .pc', async (p, q) => { await takeOut(p, q); return railGood(await railM(p)); });
+      await removed('sheet line removed', 360, '#tr-sheet [data-act="sec"]', async (p, q) => { await p.click('[data-bar="index"]'); await p.waitForTimeout(150); await takeOut(p, q); return sheetLinksShown(p); });
+      await broken('sheet', 360, 2, '#tr-scrim { pointer-events: none !important; }', async (p) => { const s = await sheetWays(p, 360); return !!(s.opens && s.button && s.escape && s.outside); });
+      record('C245', 'The Tracker in look B, navigation (hosted page, real clicks): the rail from 701 px (701, 768, 1,100, 1,440) with a percent per line; the bottom bar up to 700 px (700, 390, 360) with its four items; the Index sheet closing by button, outside tap and Escape; every Live view reachable from the rail and from the sheet; the status line (edge, text link, above the bar); no Unicode icon in them; every tick column at least 36 px with 1, 2 and 8 characters at six widths; no sideways scroll; thirteen of the results are copies with one rule broken, each seen failing; the rest are plain measurements',
+        Object.values(ck).every(Boolean) && Object.keys(ck).length === 62 && errAll.length === 0, { failing: Object.keys(ck).filter((k) => !ck[k]), count: Object.keys(ck).length, errors: errAll.slice(0, 3), det });
+      void server;
+    });
+
   } finally {
     await browser.close(); server.close();
   }

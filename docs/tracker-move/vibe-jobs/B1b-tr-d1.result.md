@@ -17,7 +17,7 @@ ea4f282 B1b job: safety test TR-D1
 0b: ran `npm ci` -> exit 0, and `ls node_modules/playwright/package.json` -> `node_modules/playwright/package.json`; `git status --porcelain` was empty afterwards (package-lock.json unchanged). Ran `npx playwright install chromium` -> exit 0, last lines:
 ```
 |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 114.3 MiB
-Chrome Headless Shell 153.0.8010.12 (playwright chromium-headless-shell v1243) downloaded to /home/appuser/.cache/ms-playwright/chromium_headless_shell-1243
+Chrome Headless Shell 153.0.8010.12 (playwright chromium-headless-shell v1243) downloaded to <home>/.cache/ms-playwright/chromium_headless_shell-1243
 ```
 0c: first run of `node -e "require('playwright').chromium.launch().then(b=>b.close()).then(()=>console.log('BROWSER_OK'))"` failed with `error while loading shared libraries: libglib-2.0.so.0: cannot open shared object file: No such file or directory`. Ran `npx playwright install --with-deps chromium` -> exit 0, last lines:
 ```

@@ -24,7 +24,7 @@ npm notice New major version of npm available! 10.9.9 -> 12.2.3
 npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
 npm notice To update run: npm install -g npm@12.2.3
 npm notice
-0b: ran `ls node_modules/playwright/package.json` -> `node_modules/playwright/package.json`; ran `npx playwright install chromium` -> exit code 0, last line `Chrome Headless Shell 153.0.8010.12 (playwright chromium-headless-shell v1243) downloaded to /home/appuser/.cache/ms-playwright/chromium_headless_shell-1243`. `git status --porcelain` was empty afterwards (`package-lock.json` unchanged, so no `git checkout` was needed).
+0b: ran `ls node_modules/playwright/package.json` -> `node_modules/playwright/package.json`; ran `npx playwright install chromium` -> exit code 0, last line `Chrome Headless Shell 153.0.8010.12 (playwright chromium-headless-shell v1243) downloaded to <home>/.cache/ms-playwright/chromium_headless_shell-1243`. `git status --porcelain` was empty afterwards (`package-lock.json` unchanged, so no `git checkout` was needed).
 
 0c: ran `node -e "require('playwright').chromium.launch().then(b=>b.close()).then(()=>console.log('BROWSER_OK'))"` -> exit code 1, `error while loading shared libraries: libglib-2.0.so.0: cannot open shared object file: No such file or directory`. Then ran `npx playwright install --with-deps chromium` -> exit code 0, last 8 lines:
 Setting up libxmu6:amd64 (2:1.1.3-3+b4) ...
