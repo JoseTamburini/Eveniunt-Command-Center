@@ -917,7 +917,7 @@
     var d = DRAFT; DRAFT = null;
     if (!d || !ST.chars.some(function (c) { return c.id === d.c; })) return;
     var now = savedText(d.c, d.k), typed = levelText(d.v);
-    if (typed === now || typed === d.base) showSaved(d.c, d.k); // nothing new, or put back: the newer value stays
+    if (typed === now || typed === d.base) { showSaved(d.c, d.k); WAITING.delete(d.c + '|' + d.k); } // nothing new: the saved value stays, and no question about an earlier one
     else if (now === d.base) saveLevel(d.c, d.k, d.v);
     else { showSaved(d.c, d.k); askLevel({ c: d.c, k: d.k, v: typed }); }
   }
@@ -968,13 +968,23 @@
   }
   // after a question the row leaves or comes back as the filter says, and the keyboard stays on something visible
   function fitRow(k) {
-    if (UI.view !== 'sec' || awaiting(k)) return;
+    if (UI.view !== 'sec' || awaiting(k) || !SEC.get(UI.sec).groups.some(function (g) { return g.keys.indexOf(k) >= 0; })) return;
     var sel = '.er[data-k="' + CSS.escape(k) + '"]';
-    if ($(sel, $('#page'))) unpin(k);
-    else if (passes(k, norm(UI.find))) keepTyping(renderLedger);
+    var shown = !!$(sel, $('#page')), belongs = passes(k, norm(UI.find)) || (!!DRAFT && DRAFT.k === k);
+    if (shown !== belongs) redrawList();
     if (document.activeElement !== document.body) return;
     var to = $(sel + ' [data-open]', $('#page')) || $('[data-filter].on', $('#page'));
     if (to) to.focus({ preventScroll: true });
+  }
+  // the list is drawn again and the cursor stays on the control it was on, if that control is still there
+  function redrawList() {
+    var a = document.activeElement, list = $('#ledger'), mark = '';
+    if (a && list && list.contains(a) && !a.classList.contains('lvl')) {
+      ['data-open', 'data-fold', 'data-gc', 'data-xfold', 'data-k', 'data-c'].forEach(function (n) { if (a.hasAttribute(n)) mark += '[' + n + '="' + CSS.escape(a.getAttribute(n)) + '"]'; });
+    }
+    keepTyping(renderLedger);
+    var again = mark && $(mark, $('#ledger'));
+    if (again) again.focus({ preventScroll: true });
   }
   function reviseQuestion() { if (ASKING && dlg.open && savedText(ASKING.d.c, ASKING.d.k) !== ASKING.now) openQuestion(ASKING.d); }
   document.addEventListener('focusout', function (e) { if (!REDRAWING && PINNED && e.target.classList && e.target.classList.contains('lvl')) setTimeout(function () { unpin(PINNED); }, 0); });
