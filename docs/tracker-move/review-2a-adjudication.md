@@ -135,3 +135,20 @@ and do not happen on `main`.
 **Owner's ruling (2026-12-25):** fix both and review again under the same rule. Offered and not taken: hold 2a only for
 serious faults. Job B2-F10 (`vibe-jobs/B2-F10-review7.md`).
 
+## Round 8 (2026-12-25; reviewed head `96bc5db`, round 7 head `5b8d18d`; fixes only)
+
+**Verdict: pass under the owner's rule.** Both round 7 findings are fixed; nothing worse than `main` was reproduced and
+nothing was added under Later.
+
+**B2-F10 checked by the orchestrator (`e60766a`).** The job file rebuilt the committed files byte for byte; five of
+the six new tests fail on the old build and all pass after; two builds change nothing; C245, the unit tests and 136 of
+136 Tracker browser tests pass. `tracker/src/core/` is unchanged.
+
+**GitHub `Checks` on `96bc5db`: failed once.** One test, "a level entered again before the waiting question opens
+settles it" (`tracker-review5.test.js`). Cause: the test assumes typing starts within 0.2 s of clicking the field. With
+a half-second pause the question opens first; the same steps do the same on the round 6, 7 and 8 builds, so B2-F10 did
+not cause it. Nothing is lost: the question is shown and answered. The test was not edited.
+
+**Later (not blocking):** make that test independent of typing speed; decide whether a waiting question should also hold
+back while the cursor is merely resting in a level.
+
