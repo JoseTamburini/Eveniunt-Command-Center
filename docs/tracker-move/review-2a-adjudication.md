@@ -152,3 +152,9 @@ not cause it. Nothing is lost: the question is shown and answered. The test was 
 **Later (not blocking):** make that test independent of typing speed; decide whether a waiting question should also hold
 back while the cursor is merely resting in a level.
 
+**Owner's choice (2026-12-25):** make the tests independent of speed before shipping (not: ship once a run is green).
+With a quarter-second pause after each click, four tests fail, all of the same shape (go back to a field while a
+question is waiting, then type): one in `tracker-review5`, one in `tracker-review6`, two in `tracker-review7`. Job
+B2-F11 (`vibe-jobs/B2-F11-test-timing.md`) changes only those three test files. Rehearsed: all 136 browser tests pass
+with the pause, and the changed files still fail on the same older builds, on the same test numbers.
+
