@@ -66,6 +66,17 @@ async function otherSaves(other, page, k, c, value) {
 }
 
 const selectAndType = async (page, text) => { await page.keyboard.press('ControlOrMeta+a'); await page.keyboard.type(text); };
+// A waiting question is held back only while a level is being typed in. Going to a field and typing the first character
+// there is therefore done in one step inside the page: between a click and the first key there is a moment in which the
+// question may open over the field, and whether it does would depend on how fast the machine is.
+const startTyping = (page, k, c, text) => page.evaluate((a) => {
+  const n = document.querySelector('.lvl[data-k="' + a[0] + '"][data-c="' + a[1] + '"]');
+  if (document.querySelector('#dlg[open]')) throw new Error('a question is already open');
+  n.focus();
+  if (document.activeElement !== n) throw new Error('the level did not take the cursor');
+  n.value = a[2];
+  n.dispatchEvent(new Event('input', { bubbles: true }));
+}, [k, c, text]);
 
 // this window holds the cursor in a level that was saved as 55; the other window then saves 88 in the same field
 async function clash(typed) {
@@ -180,8 +191,7 @@ test('a level entered again before the waiting question opens settles it', async
   await field(x.page, x.k2, 'c1').click();
   await x.page.keyboard.type('7');
   await x.page.waitForTimeout(1500);
-  await field(x.page, x.k, 'c1').click();
-  await selectAndType(x.page, '100');
+  await startTyping(x.page, x.k, 'c1', '100');
   await x.page.keyboard.press('Tab');
   await x.page.waitForTimeout(1500);
   assert.equal(await dialogs(x.page), 0);
