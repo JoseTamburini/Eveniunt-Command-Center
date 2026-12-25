@@ -613,7 +613,7 @@
     n.focus({ preventScroll: true });
     // the find box keeps its text; a level shows the draft, or else what is saved now (a reverted draft is dropped)
     if (keep.id) n.value = keep.v;
-    else if (draftFor(n)) { if (DRAFT.v === DRAFT.base) DRAFT = null; else n.value = DRAFT.v; }
+    else if (draftFor(n)) { if (DRAFT.v === DRAFT.base) DRAFT.v = DRAFT.base = savedText(DRAFT.c, DRAFT.k); else n.value = DRAFT.v; }
     var t = n.type, v = n.value; if (t === 'number') n.type = 'text';
     try { if (keep.s === null) n.setSelectionRange(v.length, v.length); else n.setSelectionRange(keep.s, keep.e, keep.d); } catch (e) {}
     if (t === 'number') n.type = t;
@@ -973,19 +973,25 @@
     var shown = !!$(sel, $('#page')), belongs = passes(k, norm(UI.find)) || (!!DRAFT && DRAFT.k === k);
     if (shown !== belongs) redrawList();
     if (document.activeElement !== document.body) return;
-    var to = $(sel + ' [data-open]', $('#page')) || $('[data-filter].on', $('#page'));
+    var spare = Array.prototype.slice.call($('#page').querySelectorAll('#ledger [data-open], #ledger [data-fold], [data-filter].on'));
+    var to = [$(sel + ' [data-open]', $('#page'))].concat(spare).filter(onScreen)[0];
     if (to) to.focus({ preventScroll: true });
+  }
+  // what a control in the list stands for: its row, its group and its own data, so the same one is found after a redraw
+  function placeOf(n) {
+    var row = n.closest('.er'), group = n.closest('.lgroup');
+    var own = Array.prototype.filter.call(n.attributes, function (a) { return a.name.indexOf('data-') === 0; }).map(function (a) { return a.name + '=' + a.value; });
+    return [row ? row.dataset.k : '', group ? group.dataset.g : '', own.length ? own.join(' ') : n.textContent].join('|');
   }
   // the list is drawn again and the cursor stays on the control it was on, if that control is still there
   function redrawList() {
-    var a = document.activeElement, list = $('#ledger'), mark = '';
-    if (a && list && list.contains(a) && !a.classList.contains('lvl')) {
-      ['data-open', 'data-fold', 'data-gc', 'data-xfold', 'data-k', 'data-c'].forEach(function (n) { if (a.hasAttribute(n)) mark += '[' + n + '="' + CSS.escape(a.getAttribute(n)) + '"]'; });
-    }
+    var a = document.activeElement, list = $('#ledger');
+    var mark = a && list && list.contains(a) && !a.classList.contains('lvl') ? placeOf(a) : '';
     keepTyping(renderLedger);
-    var again = mark && $(mark, $('#ledger'));
+    var again = mark && Array.prototype.filter.call($('#ledger').querySelectorAll(a.tagName), function (n) { return placeOf(n) === mark; })[0];
     if (again) again.focus({ preventScroll: true });
   }
+  function onScreen(n) { if (!n) return false; var r = n.getBoundingClientRect(); return r.height > 0 && r.top >= 0 && r.bottom <= window.innerHeight; }
   function reviseQuestion() { if (ASKING && dlg.open && savedText(ASKING.d.c, ASKING.d.k) !== ASKING.now) openQuestion(ASKING.d); }
   document.addEventListener('focusout', function (e) { if (!REDRAWING && PINNED && e.target.classList && e.target.classList.contains('lvl')) setTimeout(function () { unpin(PINNED); }, 0); });
   // Leaving the field or pressing Enter finishes the edit (when only the window loses focus the field stays active).

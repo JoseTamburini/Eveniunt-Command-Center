@@ -820,7 +820,7 @@ body.solo .lr > .c { min-height: 44px; }
   <nav class="side tr-rail" id="side" aria-label="Menu"></nav>
   <main class="page" id="page" tabindex="-1"></main>
 </div>
-<p class="foot">Game data © SQUARE ENIX CO., LTD. from xivapi/ffxiv-datamining · Patch labels: FFXIV Teamcraft (MIT) · How to get it and time-limited marks: FFXIV Collect (community data) · Extra lists, desktop-app import map and checked links: FFXIV 100% Completion Checklist / FFXIV Completionist team · Fonts under the SIL Open Font License · Fan-made, not affiliated with Square Enix · Build 3fcfdab2c210</p>
+<p class="foot">Game data © SQUARE ENIX CO., LTD. from xivapi/ffxiv-datamining · Patch labels: FFXIV Teamcraft (MIT) · How to get it and time-limited marks: FFXIV Collect (community data) · Extra lists, desktop-app import map and checked links: FFXIV 100% Completion Checklist / FFXIV Completionist team · Fonts under the SIL Open Font License · Fan-made, not affiliated with Square Enix · Build bc3f62d5e58a</p>
 <dialog id="dlg"></dialog>
 <nav class="tr-bottombar" id="bottombar" aria-label="Tracker views"><button type="button" data-bar="home"><svg class="tr-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span>Overview</span></button><button type="button" data-bar="index"><svg class="tr-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h3M4 12h3M4 18h3M10 6h10M10 12h10M10 18h10"/></svg><span>Index</span></button><button type="button" data-bar="live"><svg class="tr-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 3"/></svg><span>Live</span></button><button type="button" data-bar="search"><svg class="tr-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg><span>Search</span></button></nav>
 <div class="tr-scrim" id="tr-scrim" hidden></div>
@@ -4352,7 +4352,7 @@ body.solo .lr > .c { min-height: 44px; }
     n.focus({ preventScroll: true });
     // the find box keeps its text; a level shows the draft, or else what is saved now (a reverted draft is dropped)
     if (keep.id) n.value = keep.v;
-    else if (draftFor(n)) { if (DRAFT.v === DRAFT.base) DRAFT = null; else n.value = DRAFT.v; }
+    else if (draftFor(n)) { if (DRAFT.v === DRAFT.base) DRAFT.v = DRAFT.base = savedText(DRAFT.c, DRAFT.k); else n.value = DRAFT.v; }
     var t = n.type, v = n.value; if (t === 'number') n.type = 'text';
     try { if (keep.s === null) n.setSelectionRange(v.length, v.length); else n.setSelectionRange(keep.s, keep.e, keep.d); } catch (e) {}
     if (t === 'number') n.type = t;
@@ -4712,19 +4712,25 @@ body.solo .lr > .c { min-height: 44px; }
     var shown = !!$(sel, $('#page')), belongs = passes(k, norm(UI.find)) || (!!DRAFT && DRAFT.k === k);
     if (shown !== belongs) redrawList();
     if (document.activeElement !== document.body) return;
-    var to = $(sel + ' [data-open]', $('#page')) || $('[data-filter].on', $('#page'));
+    var spare = Array.prototype.slice.call($('#page').querySelectorAll('#ledger [data-open], #ledger [data-fold], [data-filter].on'));
+    var to = [$(sel + ' [data-open]', $('#page'))].concat(spare).filter(onScreen)[0];
     if (to) to.focus({ preventScroll: true });
+  }
+  // what a control in the list stands for: its row, its group and its own data, so the same one is found after a redraw
+  function placeOf(n) {
+    var row = n.closest('.er'), group = n.closest('.lgroup');
+    var own = Array.prototype.filter.call(n.attributes, function (a) { return a.name.indexOf('data-') === 0; }).map(function (a) { return a.name + '=' + a.value; });
+    return [row ? row.dataset.k : '', group ? group.dataset.g : '', own.length ? own.join(' ') : n.textContent].join('|');
   }
   // the list is drawn again and the cursor stays on the control it was on, if that control is still there
   function redrawList() {
-    var a = document.activeElement, list = $('#ledger'), mark = '';
-    if (a && list && list.contains(a) && !a.classList.contains('lvl')) {
-      ['data-open', 'data-fold', 'data-gc', 'data-xfold', 'data-k', 'data-c'].forEach(function (n) { if (a.hasAttribute(n)) mark += '[' + n + '="' + CSS.escape(a.getAttribute(n)) + '"]'; });
-    }
+    var a = document.activeElement, list = $('#ledger');
+    var mark = a && list && list.contains(a) && !a.classList.contains('lvl') ? placeOf(a) : '';
     keepTyping(renderLedger);
-    var again = mark && $(mark, $('#ledger'));
+    var again = mark && Array.prototype.filter.call($('#ledger').querySelectorAll(a.tagName), function (n) { return placeOf(n) === mark; })[0];
     if (again) again.focus({ preventScroll: true });
   }
+  function onScreen(n) { if (!n) return false; var r = n.getBoundingClientRect(); return r.height > 0 && r.top >= 0 && r.bottom <= window.innerHeight; }
   function reviseQuestion() { if (ASKING && dlg.open && savedText(ASKING.d.c, ASKING.d.k) !== ASKING.now) openQuestion(ASKING.d); }
   document.addEventListener('focusout', function (e) { if (!REDRAWING && PINNED && e.target.classList && e.target.classList.contains('lvl')) setTimeout(function () { unpin(PINNED); }, 0); });
   // Leaving the field or pressing Enter finishes the edit (when only the window loses focus the field stays active).
