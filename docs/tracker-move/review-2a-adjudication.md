@@ -122,3 +122,16 @@ Both new findings were reproduced by the orchestrator on the built file and do n
 **Owner's ruling (2026-12-24):** fix both and review again. Offered and not taken: ship as is and fix later (the
 orchestrator's recommendation). Job B2-F9 (`vibe-jobs/B2-F9-review6.md`).
 
+## Round 7 (2026-12-25; reviewed head `5b8d18d`, round 6 head `0636aad`; fixes only)
+
+**Verdict: hold 2a (fail) under the owner's rule.** Both findings were reproduced by the orchestrator on the built file
+and do not happen on `main`.
+
+| Finding | What happens | Ruling |
+| --- | --- | --- |
+| Serious: after an answer the cursor could move to another group's count. | Enter ticked levels 1 to 4 instead of the group the player was on. Introduced by job B2-F9. | Accept. |
+| Ordinary: typed over, then redrawn before leaving the field. | The question about the earlier value still appeared; saved values were right. | Accept. |
+
+**Owner's ruling (2026-12-25):** fix both and review again under the same rule. Offered and not taken: hold 2a only for
+serious faults. Job B2-F10 (`vibe-jobs/B2-F10-review7.md`).
+
