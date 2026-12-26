@@ -375,6 +375,29 @@ Nothing waiting.
    fold each module's fixes into its look move**, so the Lists move below is a usability rebuild (the review's last
    section lists what it must answer, including collecting the owner's examples of wrong information first), and the
    Atelier move carries A1 to A7; A1 stays live until then.
+   **One look, step 7: move the Tracker into look B (started 2026-12-10, owner's order; branch `claude/tracker-look-b`,
+   draft pull request 23).** First stage only, documents only: the move spec `docs/tracker-move-spec.md` (decisions D1 to
+   D14, work items T0 to T8, ten owner questions in section 9) and the brief for the mock-up builder
+   (`docs/tracker-move/builder-brief.md`). Written by the Opus architect, reviewed once by the Opus reviewer (same
+   family, not independent; two blockers and three major issues found and fixed; the revision was not reviewed again).
+   Found while planning, not caused by this move: "Keep the game's order" is dropped on every load (`model.js` 101, its
+   own question, Q10). **Done (2026-12-15):** the mock-ups: 16 pages (`docs/tracker-move/mockups/`), 33 pictures and their
+   measures and notes (`docs/tracker-move/pictures/`). By the owner's decision of 2026-12-10 no Claude model builds;
+   Mistral Vibe running DeepSeek built them from twelve one-deliverable jobs (`docs/tracker-move/vibe-jobs/`, standard in
+   `docs/vibe-brief-standard.md`), and that builder is not wired into the tier rules, so this step runs outside them. No module code, built copy or `save.js` was touched.
+   **Owner's rulings (2026-12-10):** 1 A, 2 A for the chosen character with a character toggle at the top of the band at
+   all times (reading to confirm), 3 A, 4 A, 5 A, 6 B (Live keeps its look now and moves in a second pull request), 7 B
+   (Appearance, Cloud sync and backup move to the main Settings in this move), 8 A, 9 A, 10 B (the dropped "Keep the
+   game's order" is fixed inside this move; `save.js` still unchanged). The spec was revised to match and added questions
+   11 (the single-file Tracker) and 12 (what stays of Import and backup); the revision was not reviewed again.
+   Questions 11 A and 12 A were answered, and the all-characters strip confirmed the Q2 reading. The measurements found
+   what does not meet the rules yet (besides the phone height, now fixed): the phone first row was 334 px and is now 258 px at most (limit 273 px, fixed in two passes); the shared header's "Lists" link
+   is 32 by 39 px (the Lists mock-up has it too); the empty and setup pages draw no chapter or band (by design); the
+   phone Index sheet shows no main action. A Claude review of the finished mock-ups (same family, not independent) was
+   not run. **Approved by the owner (2026-12-15):** the mock-ups as they stand, with the phone Index sheet's Close as its
+   one main action (job T1n, done). The "Lists" link size in the shared header is to be fixed separately, in its own
+   small pull request after this move (owner, 2026-12-15). **Next:** the build, from T0 and T2b onward of the spec, in
+   its own pull requests, each with tests and checks and the owner's `ship`; nothing in the module is changed yet.
    **One look, step 6: move the Atelier into look B, with A1 to A7 (started 2026-12-06, owner's order; branch
    `claude/gracious-hopper-do20t5`).** First a spec (`docs/atelier-move-spec.md`) with the owner's questions, then
    mock-ups for the owner's approval, then the build, independent review and the Ship Request, as the Lists move did.
