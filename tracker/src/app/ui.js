@@ -697,16 +697,41 @@
     }
     ST.chars.forEach(function (c, i) {
       var d = t.done[c.id], m = t.totals[c.id], me = c.id === id, cell = who.children[i];
-      cell.querySelector('.tr-who-name').textContent = c.name;
       cell.querySelector('.tr-who-pct').textContent = figTxt(d, m);
       if (one) return;
       cell.setAttribute('aria-pressed', String(me));
       cell.setAttribute('aria-label', c.name + ', ' + pctTxt(d, m).replace('%', '') + ' percent');
       cell.classList.toggle('on', me);
     });
-    var on = who.querySelector('button.on');
-    if (on && (on.offsetLeft < who.scrollLeft || on.offsetLeft + on.offsetWidth > who.scrollLeft + who.clientWidth)) who.scrollLeft = on.offsetLeft;
+    fitNames();
   }
+  // the names in the strip. On a phone, names that would be cut to the same letters give way to the character's number
+  // (owner's choice, 2026-12-27), there and in the column head; all are measured in the heavier face of the pressed one,
+  // so that choosing a character changes no name
+  function fitNames() {
+    var who = $('#charbar'); if (!who || !ST || who.children.length !== ST.chars.length) return;
+    var cells = [].slice.call(who.children), number = {};
+    if (soloOn() && cells[0].clientWidth > 2) {
+      var face = getComputedStyle(cells[0].querySelector('.tr-who-name')), pen = document.createElement('canvas').getContext('2d');
+      pen.font = face.fontStyle + ' 600 ' + face.fontSize + ' ' + face.fontFamily;
+      var room = cells[0].clientWidth - 2, seen = Object.create(null);
+      ST.chars.forEach(function (c, i) {
+        var text = c.name;
+        if (pen.measureText(text).width > room) { while (text && pen.measureText(text + '…').width > room) text = text.slice(0, -1); }
+        text = text.trim();
+        if (seen[text] === undefined) seen[text] = i; else number[i] = number[seen[text]] = true;
+      });
+    }
+    ST.chars.forEach(function (c, i) {
+      var el = cells[i].querySelector('.tr-who-name'), want = number[i] ? String(i + 1) : c.name;
+      if (el.textContent !== want) el.textContent = want;
+    });
+    [].forEach.call(document.querySelectorAll('#page .lh .c .nm'), function (el, i) {
+      var n = i % ST.chars.length;
+      el.textContent = number[n] ? String(n + 1) : colName(ST.chars[n]);
+    });
+  }
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', fitNames);
   function renderSection(sid) {
     var sec = SEC.get(sid), raw = RAW.get(sid), mo = menuOf(sid);
     var h = BAND_HTML + (raw.note ? '<p class="tr-note">' + esc(raw.note) + '</p>' : '');
@@ -1079,7 +1104,7 @@
     }
   });
   var resizeTimer = null;
-  window.addEventListener('resize', function () { clearTimeout(resizeTimer); resizeTimer = setTimeout(function () { var l = $('#ledger'); if (l) { l.style.setProperty('--cw', cw() + 'px'); if (UI.view === 'sec') keepTyping(renderLedger); } }, 200); });
+  window.addEventListener('resize', function () { clearTimeout(resizeTimer); resizeTimer = setTimeout(function () { fitNames(); var l = $('#ledger'); if (l) { l.style.setProperty('--cw', cw() + 'px'); if (UI.view === 'sec') keepTyping(renderLedger); } }, 200); });
   function route() {
     var m = location.hash.match(/^#\/s\/(.+)$/);
     if (m && SEC.has(m[1])) setView('sec', m[1], false);

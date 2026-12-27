@@ -14,7 +14,7 @@ test.before(async () => { browser = await chromium.launch(); });
 test.after(async () => { await browser.close(); });
 
 const NAMES = ['Alba Eveniunt', 'Brio Eveniunt', 'Cara Eveniunt', 'Dain Eveniunt', 'Edda Eveniunt', 'Faye Eveniunt', 'Gale Eveniunt', 'Hale Eveniunt'];
-async function open(width, chars) {
+async function open(width, chars, names = NAMES) {
   const ctx = await browser.newContext({ viewport: { width, height: 800 } });
   const page = await ctx.newPage();
   page.setDefaultTimeout(8000);
@@ -25,7 +25,7 @@ async function open(width, chars) {
   await page.goto(URL);
   await page.waitForSelector('#dlg[open]', { timeout: 30000 });
   await page.selectOption('#nchars', String(chars));
-  for (let i = 0; i < chars; i++) await page.fill('[data-name="' + i + '"]', NAMES[i]);
+  if (names) for (let i = 0; i < chars; i++) await page.fill('[data-name="' + i + '"]', names[i]);
   await page.click('#go');
   await page.waitForSelector('.ov-table');
   await page.waitForTimeout(600);
@@ -202,6 +202,72 @@ test('with eight characters each strip figure is the figure of its column head, 
     assert.deepEqual(errors, []);
     await ctx.close();
   }
+});
+
+// Owner's choice (2026-12-27): on a computer the full names wrap onto further rows; on a phone, names that would be cut to
+// the same letters give way to the character's number (1 to 8), in the strip and in the column head.
+const names = (page) => page.locator('#charbar .tr-who-name').allTextContents();
+const headName = (page) => page.evaluate(() => [...document.querySelectorAll('#page .lh .c')].filter((c) => getComputedStyle(c).display !== 'none').map((c) => c.querySelector('.nm').textContent));
+
+test('on a computer eight characters wrap onto more rows: every full name in view, nothing to scroll', async () => {
+  for (const width of [1440, 900]) {
+    const { ctx, page, errors } = await open(width, 8);
+    await show(page, 'mounts');
+    const m = await page.evaluate(() => {
+      const s = document.querySelector('#charbar'), box = s.getBoundingClientRect();
+      const r = [...s.querySelectorAll('button')].map((b) => b.getBoundingClientRect());
+      return { inside: r.filter((x) => x.left >= box.left - 0.5 && x.right <= box.right + 0.5 && x.top >= box.top - 0.5 && x.bottom <= box.bottom + 0.5).length, rows: new Set(r.map((x) => Math.round(x.top))).size, over: s.scrollWidth - s.clientWidth, wide: document.documentElement.scrollWidth - window.innerWidth };
+    });
+    assert.equal(m.inside, 8, 'all in view at ' + width + ': ' + JSON.stringify(m));
+    assert.ok(m.over <= 0 && m.wide <= 0, 'nothing to scroll sideways: ' + JSON.stringify(m));
+    assert.ok(width === 1440 ? m.rows === 2 : m.rows >= 2, 'rows at ' + width + ': ' + m.rows);
+    assert.deepEqual(await names(page), NAMES);
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  }
+});
+
+test('on a phone eight unnamed characters show their numbers, in the strip and in the column head', async () => {
+  const { ctx, page, errors } = await open(360, 8, null);
+  await show(page, 'mounts');
+  assert.deepEqual(await names(page), ['1', '2', '3', '4', '5', '6', '7', '8']);
+  assert.deepEqual(await headName(page), ['1']);
+  await page.click('#charbar button[data-solo="c3"]');
+  await page.waitForTimeout(500);
+  assert.deepEqual(await headName(page), ['3']);
+  assert.ok((await page.locator('#charbar button[data-solo="c3"]').getAttribute('aria-label')).startsWith('Character 3, '), 'the full name is still said');
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('on a phone only the names that would look the same become numbers', async () => {
+  const list = ['Alba Eveniunt', 'Alba Otherworld'].concat(NAMES.slice(2));
+  const { ctx, page, errors } = await open(360, 8, list);
+  await show(page, 'mounts');
+  assert.deepEqual(await names(page), ['1', '2'].concat(NAMES.slice(2)));
+  assert.deepEqual(await headName(page), ['1']);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('on a phone names that can be told apart stay as they are', async () => {
+  for (const [chars, list, want] of [[8, NAMES, NAMES], [2, null, ['Character 1', 'Character 2']]]) {
+    const { ctx, page, errors } = await open(360, chars, list);
+    await show(page, 'mounts');
+    assert.deepEqual(await names(page), want);
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  }
+});
+
+test('when the screen gets wider the names come back, also on the Overview', async () => {
+  const { ctx, page, errors } = await open(360, 5, null);
+  assert.deepEqual(await names(page), ['1', '2', '3', '4', '5']);
+  await page.setViewportSize({ width: 700, height: 800 });
+  await page.waitForTimeout(700);
+  assert.deepEqual(await names(page), [1, 2, 3, 4, 5].map((n) => 'Character ' + n));
+  assert.deepEqual(errors, []);
+  await ctx.close();
 });
 
 test('with one character the strip is plain text', async () => {

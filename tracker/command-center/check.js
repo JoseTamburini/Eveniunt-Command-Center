@@ -13133,11 +13133,11 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         const heads = [...document.querySelectorAll('#lh .c')];
         const cells = [...s.querySelectorAll('button')].map((b, i) => {
           const r = b.getBoundingClientRect(), pc = b.querySelector('.tr-who-pct'), p = pc.getBoundingClientRect(), seen = !!heads[i] && getComputedStyle(heads[i]).display !== 'none';
-          return { pct: pc.textContent, head: seen ? heads[i].querySelector('.pc').textContent : null, h: Math.round(r.height), inside: r.left >= box.left - 0.5 && r.right <= box.right + 0.5, fits: p.left >= r.left - 0.5 && p.right <= r.right + 0.5 };
+          return { name: b.querySelector('.tr-who-name').textContent, pct: pc.textContent, head: seen ? heads[i].querySelector('.pc').textContent : null, h: Math.round(r.height), inside: r.left >= box.left - 0.5 && r.right <= box.right + 0.5, fits: p.left >= r.left - 0.5 && p.right <= r.right + 0.5 };
         });
         return { n: cells.length, h: Math.round(box.height), wide: document.documentElement.scrollWidth - innerWidth, cells };
       });
-      const stripGood = (m, w) => m.n === 8 && m.wide <= 0 && m.cells[0].pct !== '0%' && m.cells.filter((c) => c.head !== null).length === (w <= 700 ? 1 : 8) && m.cells.every((c) => (c.head === null || c.pct === c.head) && c.h >= (w <= 700 ? 40 : 36)) && (w > 700 || (m.h <= 44 && m.cells.every((c) => c.inside && c.fits)));
+      const stripGood = (m, w) => m.n === 8 && m.wide <= 0 && m.cells[0].pct !== '0%' && m.cells.filter((c) => c.head !== null).length === (w <= 700 ? 1 : 8) && m.cells.every((c) => (c.head === null || c.pct === c.head) && c.h >= (w <= 700 ? 40 : 36)) && m.cells.every((c) => c.inside) && (w > 700 || (m.h <= 44 && m.cells.every((c, i) => c.fits && c.name === String(i + 1))));
       for (const w of [360, 390, 1440]) {
         const { ctx, page, errors } = await stripTr(w);
         const m = await stripM(page); const k = 'strip ' + w + ' x8'; ck[k] = stripGood(m, w); if (!ck[k]) det[k] = m;
@@ -13148,12 +13148,14 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         }
         await done(ctx, errors, k);
       }
-      const stripBroken = async (name, spoil) => {
-        const { ctx, page } = await stripTr(360);
+      const stripBroken = async (name, spoil, w = 360) => {
+        const { ctx, page } = await stripTr(w);
         await spoil(page); await page.waitForTimeout(150);
-        const good = stripGood(await stripM(page), 360); await ctx.close();
+        const good = stripGood(await stripM(page), w); await ctx.close();
         ck[name + ' SeenFailing'] = !good;
       };
+      await stripBroken('strip wrap', (p) => p.addStyleTag({ content: '.tr-who { flex-wrap: nowrap !important; overflow-x: auto !important; }' }), 1440);
+      await stripBroken('strip names', (p) => p.evaluate(() => { document.querySelector('#charbar .tr-who-name').textContent = 'Char'; }));
       await stripBroken('strip height', (p) => p.addStyleTag({ content: '.tr-who { padding-bottom: 12px !important; }' }));
       await stripBroken('strip clipped', (p) => p.addStyleTag({ content: '.tr-who .tr-who-pct { font-size: 22px !important; }' }));
       await stripBroken('strip figure', (p) => p.evaluate(() => { document.querySelector('#lh .c .pc').textContent = '99%'; }));
@@ -13184,8 +13186,8 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       await removed('rail percent removed', 1440, '#side [data-act="sec"] .pc', async (p, q) => { await takeOut(p, q); return railGood(await railM(p)); });
       await removed('sheet line removed', 360, '#tr-sheet [data-act="sec"]', async (p, q) => { await p.click('[data-bar="index"]'); await p.waitForTimeout(150); await takeOut(p, q); return sheetLinksShown(p); });
       await broken('sheet', 360, 2, '#tr-scrim { pointer-events: none !important; }', async (p) => { const s = await sheetWays(p, 360); return !!(s.opens && s.button && s.escape && s.outside); });
-      record('C245', 'The Tracker in look B, navigation and character strip (hosted page, real clicks): the rail from 701 px (701, 768, 1,100, 1,440) with a percent per line; the bottom bar up to 700 px (700, 390, 360) with its four items; the Index sheet closing by button, outside tap and Escape; every Live view reachable from the rail and from the sheet; the status line (edge, text link, above the bar); no Unicode icon in them; every tick column at least 36 px with 1, 2 and 8 characters at six widths; no sideways scroll; sixteen of the results are copies with one rule broken, each seen failing; the rest are plain measurements',
-        Object.values(ck).every(Boolean) && Object.keys(ck).length === 68 && errAll.length === 0, { failing: Object.keys(ck).filter((k) => !ck[k]), count: Object.keys(ck).length, errors: errAll.slice(0, 3), det });
+      record('C245', 'The Tracker in look B, navigation and character strip (hosted page, real clicks): the rail from 701 px (701, 768, 1,100, 1,440) with a percent per line; the bottom bar up to 700 px (700, 390, 360) with its four items; the Index sheet closing by button, outside tap and Escape; every Live view reachable from the rail and from the sheet; the status line (edge, text link, above the bar); no Unicode icon in them; every tick column at least 36 px with 1, 2 and 8 characters at six widths; no sideways scroll; eighteen of the results are copies with one rule broken, each seen failing; the rest are plain measurements',
+        Object.values(ck).every(Boolean) && Object.keys(ck).length === 70 && errAll.length === 0, { failing: Object.keys(ck).filter((k) => !ck[k]), count: Object.keys(ck).length, errors: errAll.slice(0, 3), det });
       void server;
     });
 

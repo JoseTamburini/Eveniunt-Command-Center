@@ -391,7 +391,7 @@ body.solo .lr > .c { min-height: 44px; }
 }
 
 /* ---- the strip of characters on top of the band (look B); on a phone it stays at the top while the page scrolls ---- */
-.tr-who { position: relative; display: flex; gap: 8px; padding: 12px 24px 0; overflow-x: auto; overflow-y: hidden; background: var(--slab); color: var(--on-slab-2); }
+.tr-who { position: relative; display: flex; flex-wrap: wrap; gap: 4px 8px; padding: 12px 24px 0; background: var(--slab); color: var(--on-slab-2); }
 .tr-who button, .tr-who-one { flex: none; box-sizing: border-box; display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; color: var(--on-slab-2); font: 400 15px/1 var(--f-body); white-space: nowrap; cursor: pointer; }
 .tr-who-one { padding: 0; color: var(--on-slab); font-weight: 600; cursor: default; }
 .tr-who button[aria-pressed="true"] { color: var(--on-slab); font-weight: 600; border-bottom-color: var(--on-slab); }

@@ -829,7 +829,7 @@ body.solo .lr > .c { min-height: 44px; }
 }
 
 /* ---- the strip of characters on top of the band (look B); on a phone it stays at the top while the page scrolls ---- */
-.tr-who { position: relative; display: flex; gap: 8px; padding: 12px 24px 0; overflow-x: auto; overflow-y: hidden; background: var(--slab); color: var(--on-slab-2); }
+.tr-who { position: relative; display: flex; flex-wrap: wrap; gap: 4px 8px; padding: 12px 24px 0; background: var(--slab); color: var(--on-slab-2); }
 .tr-who button, .tr-who-one { flex: none; box-sizing: border-box; display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; color: var(--on-slab-2); font: 400 15px/1 var(--f-body); white-space: nowrap; cursor: pointer; }
 .tr-who-one { padding: 0; color: var(--on-slab); font-weight: 600; cursor: default; }
 .tr-who button[aria-pressed="true"] { color: var(--on-slab); font-weight: 600; border-bottom-color: var(--on-slab); }
@@ -856,7 +856,7 @@ body.solo .lr > .c { min-height: 44px; }
   <nav class="side tr-rail" id="side" aria-label="Menu"></nav>
   <main class="page" id="page" tabindex="-1"></main>
 </div>
-<p class="foot">Game data © SQUARE ENIX CO., LTD. from xivapi/ffxiv-datamining · Patch labels: FFXIV Teamcraft (MIT) · How to get it and time-limited marks: FFXIV Collect (community data) · Extra lists, desktop-app import map and checked links: FFXIV 100% Completion Checklist / FFXIV Completionist team · Fonts under the SIL Open Font License · Fan-made, not affiliated with Square Enix · Build 4b49be088415</p>
+<p class="foot">Game data © SQUARE ENIX CO., LTD. from xivapi/ffxiv-datamining · Patch labels: FFXIV Teamcraft (MIT) · How to get it and time-limited marks: FFXIV Collect (community data) · Extra lists, desktop-app import map and checked links: FFXIV 100% Completion Checklist / FFXIV Completionist team · Fonts under the SIL Open Font License · Fan-made, not affiliated with Square Enix · Build 6fede9d6c6ae</p>
 <dialog id="dlg"></dialog>
 <nav class="tr-bottombar" id="bottombar" aria-label="Tracker views"><button type="button" data-bar="home"><svg class="tr-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span>Overview</span></button><button type="button" data-bar="index"><svg class="tr-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h3M4 12h3M4 18h3M10 6h10M10 12h10M10 18h10"/></svg><span>Index</span></button><button type="button" data-bar="live"><svg class="tr-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 3"/></svg><span>Live</span></button><button type="button" data-bar="search"><svg class="tr-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg><span>Search</span></button></nav>
 <div class="tr-scrim" id="tr-scrim" hidden></div>
@@ -4472,16 +4472,41 @@ body.solo .lr > .c { min-height: 44px; }
     }
     ST.chars.forEach(function (c, i) {
       var d = t.done[c.id], m = t.totals[c.id], me = c.id === id, cell = who.children[i];
-      cell.querySelector('.tr-who-name').textContent = c.name;
       cell.querySelector('.tr-who-pct').textContent = figTxt(d, m);
       if (one) return;
       cell.setAttribute('aria-pressed', String(me));
       cell.setAttribute('aria-label', c.name + ', ' + pctTxt(d, m).replace('%', '') + ' percent');
       cell.classList.toggle('on', me);
     });
-    var on = who.querySelector('button.on');
-    if (on && (on.offsetLeft < who.scrollLeft || on.offsetLeft + on.offsetWidth > who.scrollLeft + who.clientWidth)) who.scrollLeft = on.offsetLeft;
+    fitNames();
   }
+  // the names in the strip. On a phone, names that would be cut to the same letters give way to the character's number
+  // (owner's choice, 2026-12-27), there and in the column head; all are measured in the heavier face of the pressed one,
+  // so that choosing a character changes no name
+  function fitNames() {
+    var who = $('#charbar'); if (!who || !ST || who.children.length !== ST.chars.length) return;
+    var cells = [].slice.call(who.children), number = {};
+    if (soloOn() && cells[0].clientWidth > 2) {
+      var face = getComputedStyle(cells[0].querySelector('.tr-who-name')), pen = document.createElement('canvas').getContext('2d');
+      pen.font = face.fontStyle + ' 600 ' + face.fontSize + ' ' + face.fontFamily;
+      var room = cells[0].clientWidth - 2, seen = Object.create(null);
+      ST.chars.forEach(function (c, i) {
+        var text = c.name;
+        if (pen.measureText(text).width > room) { while (text && pen.measureText(text + '…').width > room) text = text.slice(0, -1); }
+        text = text.trim();
+        if (seen[text] === undefined) seen[text] = i; else number[i] = number[seen[text]] = true;
+      });
+    }
+    ST.chars.forEach(function (c, i) {
+      var el = cells[i].querySelector('.tr-who-name'), want = number[i] ? String(i + 1) : c.name;
+      if (el.textContent !== want) el.textContent = want;
+    });
+    [].forEach.call(document.querySelectorAll('#page .lh .c .nm'), function (el, i) {
+      var n = i % ST.chars.length;
+      el.textContent = number[n] ? String(n + 1) : colName(ST.chars[n]);
+    });
+  }
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', fitNames);
   function renderSection(sid) {
     var sec = SEC.get(sid), raw = RAW.get(sid), mo = menuOf(sid);
     var h = BAND_HTML + (raw.note ? '<p class="tr-note">' + esc(raw.note) + '</p>' : '');
@@ -4854,7 +4879,7 @@ body.solo .lr > .c { min-height: 44px; }
     }
   });
   var resizeTimer = null;
-  window.addEventListener('resize', function () { clearTimeout(resizeTimer); resizeTimer = setTimeout(function () { var l = $('#ledger'); if (l) { l.style.setProperty('--cw', cw() + 'px'); if (UI.view === 'sec') keepTyping(renderLedger); } }, 200); });
+  window.addEventListener('resize', function () { clearTimeout(resizeTimer); resizeTimer = setTimeout(function () { fitNames(); var l = $('#ledger'); if (l) { l.style.setProperty('--cw', cw() + 'px'); if (UI.view === 'sec') keepTyping(renderLedger); } }, 200); });
   function route() {
     var m = location.hash.match(/^#\/s\/(.+)$/);
     if (m && SEC.has(m[1])) setView('sec', m[1], false);
