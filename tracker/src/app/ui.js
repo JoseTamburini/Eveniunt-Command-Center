@@ -529,7 +529,15 @@
     });
   }
   function headRowHtml(t) { return '<div class="lr lh" id="lh"><span class="c0">' + (UI.view === 'sec' ? esc(SEC.get(UI.sec).t) : UI.view === 'search' ? 'Matches' : 'Entry') + '</span>' + headCells(t) + '</div>'; }
-  function groupHtml(sid, gi, g, keys, label) {
+  // each group of a list is a numbered chapter (look B); the number is the group's place in the list, so a filter that
+  // hides a group does not renumber the others
+  function roman(n) {
+    var out = '';
+    [[100, 'C'], [90, 'XC'], [50, 'L'], [40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']].forEach(function (p) { while (n >= p[0]) { out += p[1]; n -= p[0]; } });
+    return out;
+  }
+  var CHEV = '<svg class="ol-chev fold" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+  function groupHtml(sid, gi, g, keys, label, no) {
     var id = sid + '#' + gi, sec = SEC.get(sid);
     // Groups start closed when a list opens (only their headers and counts show), so a long list reads as a short
     // table of contents. A list with one group, a search inside the list and the global search show rows directly.
@@ -539,7 +547,7 @@
     var mk = '', job = ['craft-carpenter', 'craft-blacksmith', 'craft-armorer', 'craft-goldsmith', 'craft-leatherworker', 'craft-weaver', 'craft-alchemist', 'craft-culinarian'].indexOf(sid);
     if (IN_CC && job >= 0 && !folded && g.keys.length && cnt.some(function (x) { return x[0] < x[1]; }))
       mk = '<div class="lr mk"><a class="mk-list" data-mklist href="' + esc(new URL('../lists/', location.href).href + '#from=' + job + '.' + g.keys[0].slice(sid.length + 1) + (ST.chars.length === 1 ? '&char=' + ST.chars[0].id : '')) + '">Make a list from what is missing</a></div>';
-    return '<div class="lgroup' + (folded ? ' folded' : '') + '" data-g="' + sid + '#' + gi + '"><div class="lr gh"><span class="c0" data-fold="' + sid + '#' + gi + '" tabindex="0" role="button" aria-expanded="' + !folded + '"><span class="fold">▾</span><span class="t">' + esc(label || g.t) + '</span>' + (g.c ? '<span class="k">' + esc(g.c) + '</span>' : '') + '</span>' +
+    return '<div class="lgroup' + (folded ? ' folded' : '') + '" data-g="' + sid + '#' + gi + '"><div class="lr gh ol-chap' + (folded ? ' ol-closed' : '') + '"><h2 class="ch-h"><span class="c0" data-fold="' + sid + '#' + gi + '" tabindex="0" role="button" aria-expanded="' + !folded + '"><span class="ol-num" aria-hidden="true">' + CHEV + roman(no || gi + 1) + '</span><span class="ch-name"><span class="t">' + esc(label || g.t) + '</span>' + (g.c ? '<span class="k">' + esc(g.c) + '</span>' : '') + '</span></span></h2>' +
       ST.chars.map(function (c, i) { var full = cnt[i][1] && cnt[i][0] === cnt[i][1]; return '<span class="c' + (full ? ' full' : '') + '" data-gc="' + c.id + '" data-gk="' + sid + '#' + gi + '" tabindex="0" role="button" title="' + esc(c.name) + ': ' + cnt[i][0] + ' of ' + cnt[i][1] + '. Click to tick or clear the whole group.">' + (cnt[i][1] ? (full ? '✓' : colWidth() < 44 ? String(cnt[i][0]) : cnt[i][0] + '/' + cnt[i][1]) : '–') + '</span>'; }).join('') + '</div>' + mk +
       (folded ? '' : keys.map(rowHtml).join('')) + '</div>';
   }
@@ -745,7 +753,7 @@
   var XFOLD = new Set(); // "sid|expansion" folded in the current visit
   function expansionHtml(sid, xp, keys) {
     var id = sid + '|' + xp, folded = XFOLD.has(id) && !UI.find, cnt = groupCounts(keys);
-    return '<div class="lr gx' + (folded ? ' folded' : '') + '"><span class="c0" data-xfold="' + esc(id) + '" tabindex="0" role="button" aria-expanded="' + !folded + '"><span class="fold">▾</span><span class="t">' + esc(xp) + '</span></span>' +
+    return '<div class="lr gx' + (folded ? ' folded' : '') + '"><span class="c0" data-xfold="' + esc(id) + '" tabindex="0" role="button" aria-expanded="' + !folded + '">' + CHEV + '<span class="t">' + esc(xp) + '</span></span>' +
       ST.chars.map(function (c, i) { var full = cnt[i][1] && cnt[i][0] === cnt[i][1]; return '<span class="c' + (full ? ' full' : '') + '" title="' + esc(c.name) + ', ' + esc(xp) + ': ' + cnt[i][0] + ' of ' + cnt[i][1] + '">' + (cnt[i][1] ? (full ? '✓' : colWidth() < 44 ? String(cnt[i][0]) : cnt[i][0] + '/' + cnt[i][1]) : '–') + '</span>'; }).join('') + '</div>';
   }
   function renderLedger() {
@@ -782,10 +790,10 @@
     SEARCH = { keys: all, note: total.toLocaleString() + ' match' + (total === 1 ? '' : 'es') + ' in ' + out.length + ' list' + (out.length === 1 ? '' : 's') + (total > 600 ? '; showing the first 60 per list' : '') + '.' };
     var h = BAND_HTML;
     h += '<div class="ledger" id="ledger" style="--n:' + ST.chars.length + ';--cw:' + cw() + 'px">' + headRowHtml(ET.tally(IDX, ST, all));
-    out.forEach(function (o) {
+    out.forEach(function (o, at) {
       var g = { t: o[0].t, c: '', keys: o[1] };
       GROUP_KEYS.set('find:' + o[0].id + '#0', o[1]);
-      h += groupHtml('find:' + o[0].id, 0, g, o[1], o[0].t);
+      h += groupHtml('find:' + o[0].id, 0, g, o[1], o[0].t, at + 1);
     });
     if (!out.length) h += '<p class="empty">No entry has that name.</p>';
     $('#page').innerHTML = h + '</div>';

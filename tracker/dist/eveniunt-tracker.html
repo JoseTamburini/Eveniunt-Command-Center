@@ -844,6 +844,39 @@ body.solo .lr > .c { min-height: 44px; }
   .tr-who.tr-many .tr-who-pct { font-size: 13px; }
 }
 
+/* ---- the groups of a list as numbered chapters (look B); expansion headings are a quiet line ---- */
+.lr.gh.ol-chap { grid-template-columns: minmax(0, 1fr) repeat(var(--n), var(--cw)); gap: 0; min-height: 64px; padding: 0; background: none; border-bottom: var(--line-2); }
+.lr.gh.ol-chap.ol-closed { min-height: 48px; }
+.gh .ch-h { min-width: 0; margin: 0; font: inherit; }
+.gh .c0 { align-items: center; gap: 12px; padding: 4px 8px; min-height: 44px; }
+.gh .c0 .ol-num { display: inline-flex; flex: none; align-items: center; gap: 4px; min-width: 56px; font: italic 400 32px/1 var(--f-serif); color: var(--seal); }
+.gh.ol-chap:not(.ol-closed) .c0 .ol-num { font-size: 40px; }
+.gh .ol-num .ol-chev { width: 16px; height: 16px; margin: 0; }
+.gh .ch-name { display: flex; flex-direction: column; min-width: 0; }
+.gh .c0 .t { flex: none; min-width: 0; max-width: 100%; overflow: hidden; overflow-wrap: anywhere; white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font: 600 22px/1.15 var(--f-serif); color: var(--ink); }
+.gh .c0 .k { flex: none; font: italic 400 13px/1.3 var(--f-serif); color: var(--ink-2); }
+.gh .c { margin: 0; min-height: 40px; font: 600 14px var(--f-data); color: var(--ink-2); border-radius: 0; }
+.gx { background: none; border-bottom: 1px solid var(--rule); }
+.gx .c0 { align-items: center; gap: 6px; padding: 8px 8px 4px; min-height: 36px; }
+.gx .c0 .ol-chev { flex: none; width: 14px; height: 14px; margin: 0; fill: none; stroke: var(--ink-2); stroke-width: 2.5; }
+.gx.folded .c0 .ol-chev { transform: rotate(-90deg); }
+.gx .c0 .t { font: 700 12px/1.3 var(--f-body); letter-spacing: .1em; color: var(--ink-2); }
+@media (max-width: 1100px) {
+  .gh .c0 { gap: 6px; padding: 4px; }
+  .gh .c0 .ol-num, .gh.ol-chap:not(.ol-closed) .c0 .ol-num { min-width: 0; font-size: 24px; }
+  .gh .c0 .t { font-size: 18px; }
+  .gh .c { font-size: 12px; }
+}
+@media (min-width: 701px) and (max-width: 1100px) {
+  /* narrow columns leave the title too little room: it takes a line of its own, the counts stay under their columns */
+  .lr.gh.ol-chap > .ch-h { grid-column: 1 / -1; }
+  .lr.gh.ol-chap > .ch-h + .c { grid-column-start: 2; }
+}
+@media (max-width: 700px) {
+  .lr.gh.ol-chap, .lr.gh.ol-chap.ol-closed { min-height: 44px; }
+  .gh .c0 .t { font-size: 17px; }
+}
+
 </style>
 </head>
 <body>
@@ -856,7 +889,7 @@ body.solo .lr > .c { min-height: 44px; }
   <nav class="side tr-rail" id="side" aria-label="Menu"></nav>
   <main class="page" id="page" tabindex="-1"></main>
 </div>
-<p class="foot">Game data © SQUARE ENIX CO., LTD. from xivapi/ffxiv-datamining · Patch labels: FFXIV Teamcraft (MIT) · How to get it and time-limited marks: FFXIV Collect (community data) · Extra lists, desktop-app import map and checked links: FFXIV 100% Completion Checklist / FFXIV Completionist team · Fonts under the SIL Open Font License · Fan-made, not affiliated with Square Enix · Build 6fede9d6c6ae</p>
+<p class="foot">Game data © SQUARE ENIX CO., LTD. from xivapi/ffxiv-datamining · Patch labels: FFXIV Teamcraft (MIT) · How to get it and time-limited marks: FFXIV Collect (community data) · Extra lists, desktop-app import map and checked links: FFXIV 100% Completion Checklist / FFXIV Completionist team · Fonts under the SIL Open Font License · Fan-made, not affiliated with Square Enix · Build ee99f928b494</p>
 <dialog id="dlg"></dialog>
 <nav class="tr-bottombar" id="bottombar" aria-label="Tracker views"><button type="button" data-bar="home"><svg class="tr-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span>Overview</span></button><button type="button" data-bar="index"><svg class="tr-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h3M4 12h3M4 18h3M10 6h10M10 12h10M10 18h10"/></svg><span>Index</span></button><button type="button" data-bar="live"><svg class="tr-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 3"/></svg><span>Live</span></button><button type="button" data-bar="search"><svg class="tr-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg><span>Search</span></button></nav>
 <div class="tr-scrim" id="tr-scrim" hidden></div>
@@ -4304,7 +4337,15 @@ body.solo .lr > .c { min-height: 44px; }
     });
   }
   function headRowHtml(t) { return '<div class="lr lh" id="lh"><span class="c0">' + (UI.view === 'sec' ? esc(SEC.get(UI.sec).t) : UI.view === 'search' ? 'Matches' : 'Entry') + '</span>' + headCells(t) + '</div>'; }
-  function groupHtml(sid, gi, g, keys, label) {
+  // each group of a list is a numbered chapter (look B); the number is the group's place in the list, so a filter that
+  // hides a group does not renumber the others
+  function roman(n) {
+    var out = '';
+    [[100, 'C'], [90, 'XC'], [50, 'L'], [40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']].forEach(function (p) { while (n >= p[0]) { out += p[1]; n -= p[0]; } });
+    return out;
+  }
+  var CHEV = '<svg class="ol-chev fold" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+  function groupHtml(sid, gi, g, keys, label, no) {
     var id = sid + '#' + gi, sec = SEC.get(sid);
     // Groups start closed when a list opens (only their headers and counts show), so a long list reads as a short
     // table of contents. A list with one group, a search inside the list and the global search show rows directly.
@@ -4314,7 +4355,7 @@ body.solo .lr > .c { min-height: 44px; }
     var mk = '', job = ['craft-carpenter', 'craft-blacksmith', 'craft-armorer', 'craft-goldsmith', 'craft-leatherworker', 'craft-weaver', 'craft-alchemist', 'craft-culinarian'].indexOf(sid);
     if (IN_CC && job >= 0 && !folded && g.keys.length && cnt.some(function (x) { return x[0] < x[1]; }))
       mk = '<div class="lr mk"><a class="mk-list" data-mklist href="' + esc(new URL('../lists/', location.href).href + '#from=' + job + '.' + g.keys[0].slice(sid.length + 1) + (ST.chars.length === 1 ? '&char=' + ST.chars[0].id : '')) + '">Make a list from what is missing</a></div>';
-    return '<div class="lgroup' + (folded ? ' folded' : '') + '" data-g="' + sid + '#' + gi + '"><div class="lr gh"><span class="c0" data-fold="' + sid + '#' + gi + '" tabindex="0" role="button" aria-expanded="' + !folded + '"><span class="fold">▾</span><span class="t">' + esc(label || g.t) + '</span>' + (g.c ? '<span class="k">' + esc(g.c) + '</span>' : '') + '</span>' +
+    return '<div class="lgroup' + (folded ? ' folded' : '') + '" data-g="' + sid + '#' + gi + '"><div class="lr gh ol-chap' + (folded ? ' ol-closed' : '') + '"><h2 class="ch-h"><span class="c0" data-fold="' + sid + '#' + gi + '" tabindex="0" role="button" aria-expanded="' + !folded + '"><span class="ol-num" aria-hidden="true">' + CHEV + roman(no || gi + 1) + '</span><span class="ch-name"><span class="t">' + esc(label || g.t) + '</span>' + (g.c ? '<span class="k">' + esc(g.c) + '</span>' : '') + '</span></span></h2>' +
       ST.chars.map(function (c, i) { var full = cnt[i][1] && cnt[i][0] === cnt[i][1]; return '<span class="c' + (full ? ' full' : '') + '" data-gc="' + c.id + '" data-gk="' + sid + '#' + gi + '" tabindex="0" role="button" title="' + esc(c.name) + ': ' + cnt[i][0] + ' of ' + cnt[i][1] + '. Click to tick or clear the whole group.">' + (cnt[i][1] ? (full ? '✓' : colWidth() < 44 ? String(cnt[i][0]) : cnt[i][0] + '/' + cnt[i][1]) : '–') + '</span>'; }).join('') + '</div>' + mk +
       (folded ? '' : keys.map(rowHtml).join('')) + '</div>';
   }
@@ -4520,7 +4561,7 @@ body.solo .lr > .c { min-height: 44px; }
   var XFOLD = new Set(); // "sid|expansion" folded in the current visit
   function expansionHtml(sid, xp, keys) {
     var id = sid + '|' + xp, folded = XFOLD.has(id) && !UI.find, cnt = groupCounts(keys);
-    return '<div class="lr gx' + (folded ? ' folded' : '') + '"><span class="c0" data-xfold="' + esc(id) + '" tabindex="0" role="button" aria-expanded="' + !folded + '"><span class="fold">▾</span><span class="t">' + esc(xp) + '</span></span>' +
+    return '<div class="lr gx' + (folded ? ' folded' : '') + '"><span class="c0" data-xfold="' + esc(id) + '" tabindex="0" role="button" aria-expanded="' + !folded + '">' + CHEV + '<span class="t">' + esc(xp) + '</span></span>' +
       ST.chars.map(function (c, i) { var full = cnt[i][1] && cnt[i][0] === cnt[i][1]; return '<span class="c' + (full ? ' full' : '') + '" title="' + esc(c.name) + ', ' + esc(xp) + ': ' + cnt[i][0] + ' of ' + cnt[i][1] + '">' + (cnt[i][1] ? (full ? '✓' : colWidth() < 44 ? String(cnt[i][0]) : cnt[i][0] + '/' + cnt[i][1]) : '–') + '</span>'; }).join('') + '</div>';
   }
   function renderLedger() {
@@ -4557,10 +4598,10 @@ body.solo .lr > .c { min-height: 44px; }
     SEARCH = { keys: all, note: total.toLocaleString() + ' match' + (total === 1 ? '' : 'es') + ' in ' + out.length + ' list' + (out.length === 1 ? '' : 's') + (total > 600 ? '; showing the first 60 per list' : '') + '.' };
     var h = BAND_HTML;
     h += '<div class="ledger" id="ledger" style="--n:' + ST.chars.length + ';--cw:' + cw() + 'px">' + headRowHtml(ET.tally(IDX, ST, all));
-    out.forEach(function (o) {
+    out.forEach(function (o, at) {
       var g = { t: o[0].t, c: '', keys: o[1] };
       GROUP_KEYS.set('find:' + o[0].id + '#0', o[1]);
-      h += groupHtml('find:' + o[0].id, 0, g, o[1], o[0].t);
+      h += groupHtml('find:' + o[0].id, 0, g, o[1], o[0].t, at + 1);
     });
     if (!out.length) h += '<p class="empty">No entry has that name.</p>';
     $('#page').innerHTML = h + '</div>';
