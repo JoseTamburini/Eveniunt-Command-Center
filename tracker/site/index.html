@@ -808,6 +808,31 @@ body.solo .lr > .c { min-height: 44px; }
 
 .lr.mk { display: block; padding: 6px 8px 6px 26px; border-bottom: 1px solid var(--rule); }
 .mk-list { font: 600 13px var(--f-body); color: var(--seal); }
+
+/* ---- the band over a list (look B) ---- */
+.ol-slab.tr-band { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "id huge ans"; align-items: center; gap: 12px 24px; margin-bottom: 12px; }
+.tr-band .ol-sl-id { grid-area: id; }
+.tr-band h1 { overflow-wrap: anywhere; }
+.tr-huge { grid-area: huge; display: grid; justify-items: end; }
+.tr-huge b { font: 900 96px/.85 var(--f-disp); color: var(--on-slab); }
+.tr-huge small { margin-top: 8px; font: 700 11px/1.3 var(--f-body); letter-spacing: .12em; text-transform: uppercase; color: var(--on-slab-2); }
+.ol-slab.tr-band .ol-sl-ans.ol-blocks { grid-area: ans; margin: 0; align-self: center; }
+.tr-note { margin: 0 0 12px; max-width: 72ch; font: 400 14px/1.45 var(--f-body); color: var(--ink-2); }
+@media (min-width: 701px) and (max-width: 1100px) {
+  .ol-slab.tr-band { grid-template-columns: minmax(0, 1fr); grid-template-areas: "id" "huge" "ans"; }
+  .tr-huge { justify-items: start; }
+  .ol-slab.tr-band .ol-sl-ans.ol-blocks { justify-self: stretch; }
+}
+@media (max-width: 700px) {
+  .ol-slab.tr-band { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "huge id" "ans ans"; gap: 4px 12px; padding: 8px; }
+  .tr-band h1 { font-size: 22px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tr-huge { justify-items: start; }
+  .tr-huge b { font-size: 52px; }
+  .tr-huge small { display: none; }
+  .ol-slab.tr-band .ol-sl-ans.ol-blocks { justify-self: stretch; }
+  .ol-slab.tr-band .ol-sl-ans.ol-blocks .ol-sb { height: 44px; padding-top: 0; padding-bottom: 0; }
+}
+
 </style>
 </head>
 <body>
@@ -820,7 +845,7 @@ body.solo .lr > .c { min-height: 44px; }
   <nav class="side tr-rail" id="side" aria-label="Menu"></nav>
   <main class="page" id="page" tabindex="-1"></main>
 </div>
-<p class="foot">Game data © SQUARE ENIX CO., LTD. from xivapi/ffxiv-datamining · Patch labels: FFXIV Teamcraft (MIT) · How to get it and time-limited marks: FFXIV Collect (community data) · Extra lists, desktop-app import map and checked links: FFXIV 100% Completion Checklist / FFXIV Completionist team · Fonts under the SIL Open Font License · Fan-made, not affiliated with Square Enix · Build bc3f62d5e58a</p>
+<p class="foot">Game data © SQUARE ENIX CO., LTD. from xivapi/ffxiv-datamining · Patch labels: FFXIV Teamcraft (MIT) · How to get it and time-limited marks: FFXIV Collect (community data) · Extra lists, desktop-app import map and checked links: FFXIV 100% Completion Checklist / FFXIV Completionist team · Fonts under the SIL Open Font License · Fan-made, not affiliated with Square Enix · Build 0892d58ae8d0</p>
 <dialog id="dlg"></dialog>
 <nav class="tr-bottombar" id="bottombar" aria-label="Tracker views"><button type="button" data-bar="home"><svg class="tr-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span>Overview</span></button><button type="button" data-bar="index"><svg class="tr-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h3M4 12h3M4 18h3M10 6h10M10 12h10M10 18h10"/></svg><span>Index</span></button><button type="button" data-bar="live"><svg class="tr-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 3"/></svg><span>Live</span></button><button type="button" data-bar="search"><svg class="tr-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg><span>Search</span></button></nav>
 <div class="tr-scrim" id="tr-scrim" hidden></div>
@@ -4386,10 +4411,25 @@ body.solo .lr > .c { min-height: 44px; }
       '<button type="button" class="opt-btn' + (UI.mode === 'na' ? ' on' : '') + '" data-mode="' + (UI.mode === 'na' ? 'tick' : 'na') + '" title="Mark entries that do not apply to one character">' + (UI.mode === 'na' ? '✓ ' : '') + 'Mark “does not apply”</button>' +
       (UI.mode === 'na' ? '<span class="mode-note">Clicking a box now marks that entry as not applying to that character. Click “Mark does not apply” again to go back to ticking.</span>' : '<span class="mode-note quiet">Click a box: done. Right-click (or press and hold): does not apply. Click a marked box again to clear it.</span>') + '</div>';
   }
+  // the band over a list: where it is, how far the chosen character is, and what the view shows
+  function fillBand() {
+    var el = $('#band');
+    if (!el) return;
+    var sec = SEC.get(UI.sec), mo = menuOf(UI.sec), t = tallyOf([UI.sec]), id = soloId();
+    var done = t.done[id], n = t.totals[id], off = t.marked + t.total - n;
+    var kick = (mo[0] ? mo[0].t : '') + (mo[1] && mo[1].t !== (mo[0] && mo[0].t) ? ' › ' + mo[1].t : '');
+    var view = UI.filter === 'missing' ? 'Showing missing entries.' : UI.filter === 'done' ? 'Showing done entries.' : 'Showing all entries.';
+    if (!UI.showX) view += ' Not counted hidden.';
+    if (UI.mode === 'na') view += ' Marking “does not apply”.';
+    if (UI.find) view += ' Finding “' + UI.find + '”.';
+    var block = function (role, num, word) { return '<span class="ol-sb ' + role + '"><b>' + num.toLocaleString() + '</b><i>' + word + '</i></span>'; };
+    el.innerHTML = '<div class="ol-sl-id"><span class="ol-kick">' + esc(kick) + '</span><h1>' + esc(sec.t) + '</h1><span class="ol-sl-sub">' + esc(view) + '</span></div>' +
+      '<div class="tr-huge"><b>' + pctTxt(done, n) + '</b><small>' + esc(charName(id)) + ', complete</small></div>' +
+      '<div class="ol-sl-ans ol-blocks">' + block('ol-r-slab', done, 'Done') + block('ol-r-out', n - done, 'Missing') + block('ol-r-locked ol-hatch', off, 'Not counted') + '</div>';
+  }
   function renderSection(sid) {
     var sec = SEC.get(sid), raw = RAW.get(sid), mo = menuOf(sid);
-    var t = tallyOf([sid]);
-    var h = '<div class="p-head"><span class="ttl"><span class="kick">' + esc((mo[0] ? mo[0].t : '') + (mo[1] && mo[1].t !== (mo[0] && mo[0].t) ? ' › ' + mo[1].t : '')) + '</span><h2>' + esc(sec.t) + '</h2>' + (raw.note ? '<p class="note">' + esc(raw.note) + '</p>' : '') + '</span><span class="tot">' + t.total.toLocaleString() + ' entries' + (t.marked ? ' · ' + t.marked.toLocaleString() + ' not counted' : '') + '</span></div>';
+    var h = '<div class="ol-slab tr-band" id="band"></div>' + (raw.note ? '<p class="tr-note">' + esc(raw.note) + '</p>' : '');
     h += toolbarHtml();
     h += '<div class="ledger" id="ledger" style="--n:' + ST.chars.length + ';--cw:' + cw() + 'px"></div>';
     $('#page').innerHTML = h;
@@ -4425,6 +4465,7 @@ body.solo .lr > .c { min-height: 44px; }
     });
     if (!any) h += '<p class="empty">Nothing to show. Clear the search, choose All, or turn on “Show not counted”.</p>';
     $('#ledger').innerHTML = h;
+    fillBand();
   }
   function renderSearch() {
     var q = norm(UI.q), out = [], total = 0, all = [];
@@ -4466,6 +4507,7 @@ body.solo .lr > .c { min-height: 44px; }
     });
     var lh = $('#lh');
     if (lh && UI.view === 'sec') lh.outerHTML = headRowHtml(tallyOf([UI.sec]));
+    if (UI.view === 'sec') fillBand();
     queueSide();
     save();
   }

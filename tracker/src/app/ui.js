@@ -647,10 +647,25 @@
       '<button type="button" class="opt-btn' + (UI.mode === 'na' ? ' on' : '') + '" data-mode="' + (UI.mode === 'na' ? 'tick' : 'na') + '" title="Mark entries that do not apply to one character">' + (UI.mode === 'na' ? '✓ ' : '') + 'Mark “does not apply”</button>' +
       (UI.mode === 'na' ? '<span class="mode-note">Clicking a box now marks that entry as not applying to that character. Click “Mark does not apply” again to go back to ticking.</span>' : '<span class="mode-note quiet">Click a box: done. Right-click (or press and hold): does not apply. Click a marked box again to clear it.</span>') + '</div>';
   }
+  // the band over a list: where it is, how far the chosen character is, and what the view shows
+  function fillBand() {
+    var el = $('#band');
+    if (!el) return;
+    var sec = SEC.get(UI.sec), mo = menuOf(UI.sec), t = tallyOf([UI.sec]), id = soloId();
+    var done = t.done[id], n = t.totals[id], off = t.marked + t.total - n;
+    var kick = (mo[0] ? mo[0].t : '') + (mo[1] && mo[1].t !== (mo[0] && mo[0].t) ? ' › ' + mo[1].t : '');
+    var view = UI.filter === 'missing' ? 'Showing missing entries.' : UI.filter === 'done' ? 'Showing done entries.' : 'Showing all entries.';
+    if (!UI.showX) view += ' Not counted hidden.';
+    if (UI.mode === 'na') view += ' Marking “does not apply”.';
+    if (UI.find) view += ' Finding “' + UI.find + '”.';
+    var block = function (role, num, word) { return '<span class="ol-sb ' + role + '"><b>' + num.toLocaleString() + '</b><i>' + word + '</i></span>'; };
+    el.innerHTML = '<div class="ol-sl-id"><span class="ol-kick">' + esc(kick) + '</span><h1>' + esc(sec.t) + '</h1><span class="ol-sl-sub">' + esc(view) + '</span></div>' +
+      '<div class="tr-huge"><b>' + pctTxt(done, n) + '</b><small>' + esc(charName(id)) + ', complete</small></div>' +
+      '<div class="ol-sl-ans ol-blocks">' + block('ol-r-slab', done, 'Done') + block('ol-r-out', n - done, 'Missing') + block('ol-r-locked ol-hatch', off, 'Not counted') + '</div>';
+  }
   function renderSection(sid) {
     var sec = SEC.get(sid), raw = RAW.get(sid), mo = menuOf(sid);
-    var t = tallyOf([sid]);
-    var h = '<div class="p-head"><span class="ttl"><span class="kick">' + esc((mo[0] ? mo[0].t : '') + (mo[1] && mo[1].t !== (mo[0] && mo[0].t) ? ' › ' + mo[1].t : '')) + '</span><h2>' + esc(sec.t) + '</h2>' + (raw.note ? '<p class="note">' + esc(raw.note) + '</p>' : '') + '</span><span class="tot">' + t.total.toLocaleString() + ' entries' + (t.marked ? ' · ' + t.marked.toLocaleString() + ' not counted' : '') + '</span></div>';
+    var h = '<div class="ol-slab tr-band" id="band"></div>' + (raw.note ? '<p class="tr-note">' + esc(raw.note) + '</p>' : '');
     h += toolbarHtml();
     h += '<div class="ledger" id="ledger" style="--n:' + ST.chars.length + ';--cw:' + cw() + 'px"></div>';
     $('#page').innerHTML = h;
@@ -686,6 +701,7 @@
     });
     if (!any) h += '<p class="empty">Nothing to show. Clear the search, choose All, or turn on “Show not counted”.</p>';
     $('#ledger').innerHTML = h;
+    fillBand();
   }
   function renderSearch() {
     var q = norm(UI.q), out = [], total = 0, all = [];
@@ -727,6 +743,7 @@
     });
     var lh = $('#lh');
     if (lh && UI.view === 'sec') lh.outerHTML = headRowHtml(tallyOf([UI.sec]));
+    if (UI.view === 'sec') fillBand();
     queueSide();
     save();
   }
