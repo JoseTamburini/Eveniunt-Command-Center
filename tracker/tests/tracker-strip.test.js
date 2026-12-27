@@ -156,7 +156,7 @@ test('on a phone all eight cells are in view, the strip stays at the top while s
   assert.equal(s.cells.length, 8);
   assert.ok(s.cells.every((c) => c.inside && !c.clipped), 'every cell in view: ' + JSON.stringify(s.cells));
   assert.ok(s.overflow <= 0 && s.wide <= 0, 'nothing to scroll sideways');
-  assert.ok(s.height <= 52, 'height ' + s.height);
+  assert.ok(s.height <= 44, 'height ' + s.height);
   assert.ok(s.cells.every((c) => c.height >= 40));
   await page.evaluate(() => window.scrollTo(0, 3000));
   await page.waitForTimeout(300);
@@ -186,6 +186,22 @@ test('a tap on a name while a level is being typed saves the level and chooses t
   assert.equal(await page.evaluate((key) => window.__tracker.ST.vals.c1[key], k), 9);
   assert.deepEqual(errors, []);
   await ctx.close();
+});
+
+test('with eight characters each strip figure is the figure of its column head, on a computer and on a phone', async () => {
+  for (const width of [1440, 360]) {
+    const { ctx, page, errors } = await open(width, 8);
+    await show(page, 'mounts');
+    await page.locator('#page .gh .c[data-gc="c1"]').first().click();
+    await page.waitForTimeout(600);
+    const s = await strip(page);
+    assert.ok(s.cells[0].pct !== '0%', 'something is ticked: ' + s.cells[0].pct);
+    const heads = width > 700 ? s.heads : [s.heads[0]];
+    assert.deepEqual(s.cells.slice(0, heads.length).map((c) => c.pct), heads, 'at ' + width);
+    if (width <= 700) assert.equal(await page.locator('#charbar .tr-who-pct').first().evaluate((e) => getComputedStyle(e).fontSize), '13px');
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  }
 });
 
 test('with one character the strip is plain text', async () => {

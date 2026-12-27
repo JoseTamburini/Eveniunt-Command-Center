@@ -252,11 +252,14 @@
   function queueSide() { if (sideQueued) return; sideQueued = true; requestAnimationFrame(function () { sideQueued = false; renderSide(); }); }
 
   // ── per-character progress (shown in the column headers) ──
+  // one figure for a character, the same in the column head and in the strip: whole numbers where the cell is narrow
+  // (a column under 44 px, or a strip of six or more on a phone)
+  function figTxt(d, n) { var narrow = soloOn() ? ST.chars.length >= 6 : colWidth() < 44; return narrow ? (n ? Math.floor(100 * d / n) + '%' : '–') : pctTxt(d, n); }
   function headCells(t) {
     return ST.chars.map(function (c) {
       var d = t.done[c.id], n = t.totals[c.id];
       var on = ST.chars.length > 1 && c.id === soloId();
-      return '<span class="c' + (on ? ' tr-colhead-on' : '') + '"' + (on ? ' aria-current="true"' : '') + ' title="' + esc(c.name) + (charStart(c) ? ' · ' + esc(charStart(c)) : '') + ': ' + d + ' of ' + n + '"><span class="nm">' + esc(colName(c)) + '</span><span class="pc' + (n && d === n ? ' full' : '') + '">' + (colWidth() < 44 ? (n ? Math.floor(100 * d / n) + '%' : '–') : pctTxt(d, n)) + '</span></span>';
+      return '<span class="c' + (on ? ' tr-colhead-on' : '') + '"' + (on ? ' aria-current="true"' : '') + ' title="' + esc(c.name) + (charStart(c) ? ' · ' + esc(charStart(c)) : '') + ': ' + d + ' of ' + n + '"><span class="nm">' + esc(colName(c)) + '</span><span class="pc' + (n && d === n ? ' full' : '') + '">' + figTxt(d, n) + '</span></span>';
     }).join('');
   }
   function colName(c) { var narrow = colWidth() < 58; return narrow ? String(ST.chars.indexOf(c) + 1) : c.name.split(/\s+/)[0]; }
@@ -695,7 +698,7 @@
     ST.chars.forEach(function (c, i) {
       var d = t.done[c.id], m = t.totals[c.id], me = c.id === id, cell = who.children[i];
       cell.querySelector('.tr-who-name').textContent = c.name;
-      cell.querySelector('.tr-who-pct').textContent = ST.chars.length >= 6 ? (m ? Math.floor(100 * d / m) + '%' : '–') : pctTxt(d, m);
+      cell.querySelector('.tr-who-pct').textContent = figTxt(d, m);
       if (one) return;
       cell.setAttribute('aria-pressed', String(me));
       cell.setAttribute('aria-label', c.name + ', ' + pctTxt(d, m).replace('%', '') + ' percent');

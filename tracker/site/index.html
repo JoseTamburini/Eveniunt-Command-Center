@@ -837,11 +837,11 @@ body.solo .lr > .c { min-height: 44px; }
 .tr-who-pct { font: 600 15px/1 var(--f-data); }
 .lh .c.tr-colhead-on { box-shadow: inset 0 -2px 0 var(--ink); }
 @media (max-width: 700px) {
-  .tr-who { position: sticky; top: 0; z-index: 30; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 0; padding: 4px 8px; overflow: hidden; }
+  .tr-who { position: sticky; top: 0; z-index: 30; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 0; padding: 0 8px 4px; overflow: hidden; }
   .tr-who button { display: grid; align-content: center; justify-items: center; gap: 2px; min-width: 0; width: 100%; padding: 0 1px; }
   .tr-who-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; line-height: 14px; }
   .tr-who-pct { line-height: 18px; }
-  .tr-who.tr-many .tr-who-pct { font-size: 11px; }
+  .tr-who.tr-many .tr-who-pct { font-size: 13px; }
 }
 
 </style>
@@ -856,7 +856,7 @@ body.solo .lr > .c { min-height: 44px; }
   <nav class="side tr-rail" id="side" aria-label="Menu"></nav>
   <main class="page" id="page" tabindex="-1"></main>
 </div>
-<p class="foot">Game data © SQUARE ENIX CO., LTD. from xivapi/ffxiv-datamining · Patch labels: FFXIV Teamcraft (MIT) · How to get it and time-limited marks: FFXIV Collect (community data) · Extra lists, desktop-app import map and checked links: FFXIV 100% Completion Checklist / FFXIV Completionist team · Fonts under the SIL Open Font License · Fan-made, not affiliated with Square Enix · Build 4dc4a304b84f</p>
+<p class="foot">Game data © SQUARE ENIX CO., LTD. from xivapi/ffxiv-datamining · Patch labels: FFXIV Teamcraft (MIT) · How to get it and time-limited marks: FFXIV Collect (community data) · Extra lists, desktop-app import map and checked links: FFXIV 100% Completion Checklist / FFXIV Completionist team · Fonts under the SIL Open Font License · Fan-made, not affiliated with Square Enix · Build 4b49be088415</p>
 <dialog id="dlg"></dialog>
 <nav class="tr-bottombar" id="bottombar" aria-label="Tracker views"><button type="button" data-bar="home"><svg class="tr-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span>Overview</span></button><button type="button" data-bar="index"><svg class="tr-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h3M4 12h3M4 18h3M10 6h10M10 12h10M10 18h10"/></svg><span>Index</span></button><button type="button" data-bar="live"><svg class="tr-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 3"/></svg><span>Live</span></button><button type="button" data-bar="search"><svg class="tr-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg><span>Search</span></button></nav>
 <div class="tr-scrim" id="tr-scrim" hidden></div>
@@ -4027,11 +4027,14 @@ body.solo .lr > .c { min-height: 44px; }
   function queueSide() { if (sideQueued) return; sideQueued = true; requestAnimationFrame(function () { sideQueued = false; renderSide(); }); }
 
   // ── per-character progress (shown in the column headers) ──
+  // one figure for a character, the same in the column head and in the strip: whole numbers where the cell is narrow
+  // (a column under 44 px, or a strip of six or more on a phone)
+  function figTxt(d, n) { var narrow = soloOn() ? ST.chars.length >= 6 : colWidth() < 44; return narrow ? (n ? Math.floor(100 * d / n) + '%' : '–') : pctTxt(d, n); }
   function headCells(t) {
     return ST.chars.map(function (c) {
       var d = t.done[c.id], n = t.totals[c.id];
       var on = ST.chars.length > 1 && c.id === soloId();
-      return '<span class="c' + (on ? ' tr-colhead-on' : '') + '"' + (on ? ' aria-current="true"' : '') + ' title="' + esc(c.name) + (charStart(c) ? ' · ' + esc(charStart(c)) : '') + ': ' + d + ' of ' + n + '"><span class="nm">' + esc(colName(c)) + '</span><span class="pc' + (n && d === n ? ' full' : '') + '">' + (colWidth() < 44 ? (n ? Math.floor(100 * d / n) + '%' : '–') : pctTxt(d, n)) + '</span></span>';
+      return '<span class="c' + (on ? ' tr-colhead-on' : '') + '"' + (on ? ' aria-current="true"' : '') + ' title="' + esc(c.name) + (charStart(c) ? ' · ' + esc(charStart(c)) : '') + ': ' + d + ' of ' + n + '"><span class="nm">' + esc(colName(c)) + '</span><span class="pc' + (n && d === n ? ' full' : '') + '">' + figTxt(d, n) + '</span></span>';
     }).join('');
   }
   function colName(c) { var narrow = colWidth() < 58; return narrow ? String(ST.chars.indexOf(c) + 1) : c.name.split(/\s+/)[0]; }
@@ -4470,7 +4473,7 @@ body.solo .lr > .c { min-height: 44px; }
     ST.chars.forEach(function (c, i) {
       var d = t.done[c.id], m = t.totals[c.id], me = c.id === id, cell = who.children[i];
       cell.querySelector('.tr-who-name').textContent = c.name;
-      cell.querySelector('.tr-who-pct').textContent = ST.chars.length >= 6 ? (m ? Math.floor(100 * d / m) + '%' : '–') : pctTxt(d, m);
+      cell.querySelector('.tr-who-pct').textContent = figTxt(d, m);
       if (one) return;
       cell.setAttribute('aria-pressed', String(me));
       cell.setAttribute('aria-label', c.name + ', ' + pctTxt(d, m).replace('%', '') + ' percent');

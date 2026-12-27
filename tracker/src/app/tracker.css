@@ -399,10 +399,10 @@ body.solo .lr > .c { min-height: 44px; }
 .tr-who-pct { font: 600 15px/1 var(--f-data); }
 .lh .c.tr-colhead-on { box-shadow: inset 0 -2px 0 var(--ink); }
 @media (max-width: 700px) {
-  .tr-who { position: sticky; top: 0; z-index: 30; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 0; padding: 4px 8px; overflow: hidden; }
+  .tr-who { position: sticky; top: 0; z-index: 30; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 0; padding: 0 8px 4px; overflow: hidden; }
   .tr-who button { display: grid; align-content: center; justify-items: center; gap: 2px; min-width: 0; width: 100%; padding: 0 1px; }
   .tr-who-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; line-height: 14px; }
   .tr-who-pct { line-height: 18px; }
-  .tr-who.tr-many .tr-who-pct { font-size: 11px; }
+  .tr-who.tr-many .tr-who-pct { font-size: 13px; }
 }
 
