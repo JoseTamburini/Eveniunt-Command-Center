@@ -28,6 +28,20 @@ for(const [width,height] of [[1366,768],[360,800],[390,844],[1920,1080]]){
  await hit('#chum');assert.match(await p.innerText('tbody'),/5\.4.*10\.2/);await hit('#chum');await p.click('.fishmac summary');assert.match(await p.locator('pre').first().innerText(),/Cast.*wait/);await check()
  await p.selectOption('#world','0');await choose(484);await shot('Chain');assert.match(await body(),/Moongate Cod/)
  await hit('#q');assert.match(await p.inputValue('#q'),/484/);await p.keyboard.type('451');assert.equal(await p.inputValue('#q'),'451');await hit('.result');assert.equal(await p.getAttribute('#chum','aria-pressed'),'true');await p.selectOption('#world','1');await go('Mining');await choose(884);assert.match(await body(),/34 total/);await go('Botany');await choose(926);await choose(938);await shot('Nodes');assert.equal(await p.locator('.gline img').count(),7);assert.match(await body(),/Hi-Cordial/);await p.evaluate(()=>scrollTo(0,9999));assert.equal(await p.locator('.mast').evaluate(el=>el.getBoundingClientRect().top),0);await choose(964);assert.match(await body(),/Ventweed Root/);await check()
+ if(width<1051){
+  await p.tap('.mobile')
+  const groups=await p.locator('nav.open').evaluate(nav=>{
+   const groups={};let section
+   for(const el of nav.children){
+    if(el.matches('strong'))section=groups[el.textContent]=[]
+    if(el.matches('a'))section.push(el.textContent.trim())
+   }
+   return groups
+  })
+  assert.deepEqual(groups.Fieldwork,['Mining','Botany','Fishing'])
+  assert.equal(groups.Manage[0],'Relic Tools')
+  await p.tap('nav.open .dismiss')
+ }
  await go('Relic Tools');await p.selectOption('#selectFSH','5');assert.equal(await p.locator('#stagesFSH [aria-pressed=true]').count(),5);await p.reload();assert.equal(await p.inputValue('#selectFSH'),'5');await p.selectOption('#planetFSH','2');await p.selectOption('#selectFSH','15');assert.equal(await p.locator('#stagesFSH [aria-pressed=true]').count(),15)
  await go('Crafting');await shot('CraftLanding');await hit('.examples button:first-child');await p.waitForSelector('.conditions');assert.match(await body(),/Phaenna Glass/);assert.doesNotMatch(await body(),/Demo stats/);await choose(587);await click('Generate rotation');await p.waitForSelector('pre');for(let part of await p.locator('pre').allTextContents()){assert.match(part,/^\/macrolock/);assert.match(part,/\/echo (Macro|Craft) finished \(\d+\/\d+\) <se\.\d+>$/);assert(part.split('\n').length<=15)}await shot('Craft');await check()
  assert.equal(await p.locator('.steps img').count(),14);await go('Settings');await p.check('[data-option=intro]');await p.check('[data-option=notify]');await p.fill('[data-option=extra]','1');await p.locator('[data-option=extra]').blur();await go('Crafting');await click('Generate rotation');assert.match(await p.locator('pre').first().innerText(),/macrolock/);assert.equal(await p.locator('pre').count(),2)
