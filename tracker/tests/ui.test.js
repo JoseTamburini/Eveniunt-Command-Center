@@ -269,11 +269,11 @@ test('transfer code round trip through the interface', async () => {
 
 // Owner's choice (2026-11-10): on a phone the eight columns overlapped; a bar of names at the top picks the one
 // character shown, with one tap, kept on the device. A wide screen keeps every column and shows no bar.
-test('phone: one character at a time, picked from the names bar at the top; the computer keeps every column', async () => {
+test('phone: one character at a time, picked from the strip at the top; the computer keeps every column', async () => {
   const { ctx, page, errors } = await open({ context: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 } });
   const shown = () => page.evaluate(() => [...document.querySelectorAll('.lr.lh')[0].querySelectorAll('.c')].filter((c) => getComputedStyle(c).display !== 'none').map((c) => c.textContent));
-  assert.deepEqual(await page.locator('#charbar button').allTextContents(), NAMES, 'every character in the bar, full names');
-  assert.equal(await page.locator('#charbar button.on').textContent(), NAMES[0]);
+  assert.deepEqual(await page.locator('#charbar .tr-who-name').allTextContents(), NAMES, 'every character in the bar, full names');
+  assert.equal(await page.locator('#charbar button.on .tr-who-name').textContent(), NAMES[0]);
   await go(page, 'minions'); await page.waitForSelector('.er');
   assert.equal((await shown()).length, 1, 'one column in the list');
   assert.match((await shown())[0], /Alba/, 'its real name, not a number');
@@ -281,7 +281,7 @@ test('phone: one character at a time, picked from the names bar at the top; the 
   assert.ok((await visibleTicks()).every((c) => c === 'c1'));
   // a tap on a name switches, with no trip to Settings
   await page.click('#charbar button:has-text("Cara Eveniunt")');
-  assert.equal(await page.locator('#charbar button.on').textContent(), 'Cara Eveniunt');
+  assert.equal(await page.locator('#charbar button.on .tr-who-name').textContent(), 'Cara Eveniunt');
   assert.ok((await visibleTicks()).every((c) => c === 'c3'));
   const k = await page.locator('.er:not(.x) .tk[data-c="c3"]:not(.on)').first().getAttribute('data-k');
   await page.locator('.er:not(.x) .tk[data-c="c3"][data-k="' + k + '"]').click();
@@ -292,10 +292,10 @@ test('phone: one character at a time, picked from the names bar at the top; the 
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth) <= 390);
   // the choice is kept on the device
   await page.reload(); await page.waitForSelector('#charbar button.on');
-  assert.equal(await page.locator('#charbar button.on').textContent(), 'Cara Eveniunt');
-  // a wide screen: no bar, every column
+  assert.equal(await page.locator('#charbar button.on .tr-who-name').textContent(), 'Cara Eveniunt');
+  // a wide screen: the strip stays, every column
   await page.setViewportSize({ width: 1440, height: 1000 }); await page.waitForTimeout(300);
-  assert.equal(await page.locator('#charbar button').count(), 0);
+  assert.equal(await page.locator('#charbar button').count(), 8);
   assert.equal(await page.evaluate(() => [...document.querySelector('.lr.lh').querySelectorAll('.c')].filter((c) => getComputedStyle(c).display !== 'none').length), 8);
   assert.deepEqual(errors, []);
   await ctx.close();

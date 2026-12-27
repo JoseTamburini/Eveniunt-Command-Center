@@ -791,11 +791,6 @@ select.inp, input.inp, textarea.inp, .field select { font-family: var(--f-body);
 .handover a.btn { text-decoration: none; }
 
 /* ── phone: one character at a time, picked from the bar at the top (owner's choice, 2026-11-10) ── */
-.charbar { display: none; }
-body.solo .charbar { display: flex; gap: 6px; overflow-x: auto; position: sticky; top: 0; z-index: 30; background: var(--paper); padding: 8px 2px; border-bottom: 1px solid var(--rule); scrollbar-width: none; -webkit-overflow-scrolling: touch; }
-body.solo .charbar::-webkit-scrollbar { display: none; }
-body.solo .charbar button { flex: 0 0 auto; min-height: 40px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--rule); background: var(--paper-2); color: var(--ink); font: 600 14px var(--f-body); cursor: pointer; white-space: nowrap; }
-body.solo .charbar button.on { background: var(--seal); border-color: var(--seal); color: var(--on-seal); }
 body.solo .lr { grid-template-columns: minmax(0, 1fr) var(--cw) !important; }
 body.solo .tk i { width: 22px; height: 22px; }
 body.solo .lr > .c { min-height: 44px; }
@@ -833,6 +828,22 @@ body.solo .lr > .c { min-height: 44px; }
   .ol-slab.tr-band .ol-sl-ans.ol-blocks .ol-sb { height: 44px; padding-top: 0; padding-bottom: 0; }
 }
 
+/* ---- the strip of characters on top of the band (look B); on a phone it stays at the top while the page scrolls ---- */
+.tr-who { position: relative; display: flex; gap: 8px; padding: 12px 24px 0; overflow-x: auto; overflow-y: hidden; background: var(--slab); color: var(--on-slab-2); }
+.tr-who button, .tr-who-one { flex: none; box-sizing: border-box; display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; color: var(--on-slab-2); font: 400 15px/1 var(--f-body); white-space: nowrap; cursor: pointer; }
+.tr-who-one { padding: 0; color: var(--on-slab); font-weight: 600; cursor: default; }
+.tr-who button[aria-pressed="true"] { color: var(--on-slab); font-weight: 600; border-bottom-color: var(--on-slab); }
+.tr-who button:focus-visible { outline: 2px solid var(--on-slab); outline-offset: -2px; }
+.tr-who-pct { font: 600 15px/1 var(--f-data); }
+.lh .c.tr-colhead-on { box-shadow: inset 0 -2px 0 var(--ink); }
+@media (max-width: 700px) {
+  .tr-who { position: sticky; top: 0; z-index: 30; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 0; padding: 4px 8px; overflow: hidden; }
+  .tr-who button { display: grid; align-content: center; justify-items: center; gap: 2px; min-width: 0; width: 100%; padding: 0 1px; }
+  .tr-who-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; line-height: 14px; }
+  .tr-who-pct { line-height: 18px; }
+  .tr-who.tr-many .tr-who-pct { font-size: 11px; }
+}
+
 </style>
 </head>
 <body>
@@ -845,7 +856,7 @@ body.solo .lr > .c { min-height: 44px; }
   <nav class="side tr-rail" id="side" aria-label="Menu"></nav>
   <main class="page" id="page" tabindex="-1"></main>
 </div>
-<p class="foot">Game data © SQUARE ENIX CO., LTD. from xivapi/ffxiv-datamining · Patch labels: FFXIV Teamcraft (MIT) · How to get it and time-limited marks: FFXIV Collect (community data) · Extra lists, desktop-app import map and checked links: FFXIV 100% Completion Checklist / FFXIV Completionist team · Fonts under the SIL Open Font License · Fan-made, not affiliated with Square Enix · Build 0892d58ae8d0</p>
+<p class="foot">Game data © SQUARE ENIX CO., LTD. from xivapi/ffxiv-datamining · Patch labels: FFXIV Teamcraft (MIT) · How to get it and time-limited marks: FFXIV Collect (community data) · Extra lists, desktop-app import map and checked links: FFXIV 100% Completion Checklist / FFXIV Completionist team · Fonts under the SIL Open Font License · Fan-made, not affiliated with Square Enix · Build 4dc4a304b84f</p>
 <dialog id="dlg"></dialog>
 <nav class="tr-bottombar" id="bottombar" aria-label="Tracker views"><button type="button" data-bar="home"><svg class="tr-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span>Overview</span></button><button type="button" data-bar="index"><svg class="tr-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h3M4 12h3M4 18h3M10 6h10M10 12h10M10 18h10"/></svg><span>Index</span></button><button type="button" data-bar="live"><svg class="tr-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 3"/></svg><span>Live</span></button><button type="button" data-bar="search"><svg class="tr-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg><span>Search</span></button></nav>
 <div class="tr-scrim" id="tr-scrim" hidden></div>
@@ -4019,7 +4030,8 @@ body.solo .lr > .c { min-height: 44px; }
   function headCells(t) {
     return ST.chars.map(function (c) {
       var d = t.done[c.id], n = t.totals[c.id];
-      return '<span class="c" title="' + esc(c.name) + (charStart(c) ? ' · ' + esc(charStart(c)) : '') + ': ' + d + ' of ' + n + '"><span class="nm">' + esc(colName(c)) + '</span><span class="pc' + (n && d === n ? ' full' : '') + '">' + (colWidth() < 44 ? (n ? Math.floor(100 * d / n) + '%' : '–') : pctTxt(d, n)) + '</span></span>';
+      var on = ST.chars.length > 1 && c.id === soloId();
+      return '<span class="c' + (on ? ' tr-colhead-on' : '') + '"' + (on ? ' aria-current="true"' : '') + ' title="' + esc(c.name) + (charStart(c) ? ' · ' + esc(charStart(c)) : '') + ': ' + d + ' of ' + n + '"><span class="nm">' + esc(colName(c)) + '</span><span class="pc' + (n && d === n ? ' full' : '') + '">' + (colWidth() < 44 ? (n ? Math.floor(100 * d / n) + '%' : '–') : pctTxt(d, n)) + '</span></span>';
     }).join('');
   }
   function colName(c) { var narrow = colWidth() < 58; return narrow ? String(ST.chars.indexOf(c) + 1) : c.name.split(/\s+/)[0]; }
@@ -4288,7 +4300,7 @@ body.solo .lr > .c { min-height: 44px; }
       return [d, n];
     });
   }
-  function headRowHtml(t) { return '<div class="lr lh" id="lh"><span class="c0">' + (UI.view === 'sec' ? esc(SEC.get(UI.sec).t) : 'Entry') + '</span>' + headCells(t) + '</div>'; }
+  function headRowHtml(t) { return '<div class="lr lh" id="lh"><span class="c0">' + (UI.view === 'sec' ? esc(SEC.get(UI.sec).t) : UI.view === 'search' ? 'Matches' : 'Entry') + '</span>' + headCells(t) + '</div>'; }
   function groupHtml(sid, gi, g, keys, label) {
     var id = sid + '#' + gi, sec = SEC.get(sid);
     // Groups start closed when a list opens (only their headers and counts show), so a long list reads as a short
@@ -4315,6 +4327,8 @@ body.solo .lr > .c { min-height: 44px; }
     $('#page').focus({ preventScroll: true }); window.scrollTo(0, 0);
   }
   function render() {
+    var held = document.activeElement && document.activeElement.closest && document.activeElement.closest('#charbar');
+    var heldId = held ? document.activeElement.dataset.solo : '';
     TALLY.clear();
     renderSide();
     if (isLive(UI.view)) LIVE_RENDER[UI.view]();
@@ -4323,32 +4337,28 @@ body.solo .lr > .c { min-height: 44px; }
     else renderHome();
     $('#page').style.setProperty('--n', ST.chars.length);
     applySolo();
+    var again = heldId && $('#charbar button[data-solo="' + heldId + '"]');
+    if (again) again.focus({ preventScroll: true });
   }
-  // ── phone: one character at a time (owner's choice, 2026-11-10) ──
-  // On a narrow screen the columns of eight characters overlapped, so there a bar of the characters' names sits at the
-  // top and the lists show the chosen character's column only; one tap switches. The choice is kept on this device.
-  // Wider screens are unchanged.
+  // ── one character at a time on a phone (owner's choice, 2026-11-10), chosen in the strip on top of the band ──
+  // On a narrow screen the columns of eight characters overlapped, so the lists show the chosen character's column only.
+  // On a wider screen every column stays and the choice says whose figures the band shows. It is kept on this device.
   var SOLO_MQ = window.matchMedia ? window.matchMedia('(max-width: 700px)') : null;
   function soloOn() { return !!(SOLO_MQ && SOLO_MQ.matches && ST && ST.chars.length > 1); }
   var SOLO_TEMP = null; // shown only because its field was being typed in when the screen changed; never stored
   function soloId() { var has = function (id) { return ST.chars.some(function (c) { return c.id === id; }); }; return has(SOLO_TEMP) ? SOLO_TEMP : has(UI.solo) ? UI.solo : ST.chars[0].id; }
   function applySolo() {
-    var on = soloOn(), bar = $('#charbar');
+    var on = soloOn();
     document.body.classList.toggle('solo', on);
-    if (!bar) {
-      bar = document.createElement('nav'); bar.id = 'charbar'; bar.className = 'charbar'; bar.setAttribute('aria-label', 'Character');
-      $('#page').parentNode.insertBefore(bar, $('#page'));
-      bar.addEventListener('click', function (e) {
-        var b = e.target.closest && e.target.closest('button[data-solo]'); if (!b || (!SOLO_TEMP && b.dataset.solo === soloId())) return;
-        SOLO_TEMP = null; UI.solo = b.dataset.solo; persist(); var y = window.scrollY; render(); window.scrollTo(0, y);
-      });
-    }
-    var id = soloId(), i = ST.chars.findIndex(function (c) { return c.id === id; });
-    bar.innerHTML = on ? ST.chars.map(function (c) { var me = c.id === id; return '<button type="button" data-solo="' + c.id + '" aria-pressed="' + me + '"' + (me ? ' class="on"' : '') + '>' + esc(c.name) + '</button>'; }).join('') : '';
+    var i = ST.chars.findIndex(function (c) { return c.id === soloId(); });
     var st = $('#solo-style');
     if (!st) { st = document.createElement('style'); st.id = 'solo-style'; document.head.appendChild(st); }
     st.textContent = on ? 'body.solo .lr > .c:not(:nth-child(' + (i + 2) + ')){display:none}' : '';
   }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('#charbar button[data-solo]'); if (!b || (!SOLO_TEMP && b.dataset.solo === soloId())) return;
+    SOLO_TEMP = null; UI.solo = b.dataset.solo; persist(); var y = window.scrollY; render(); window.scrollTo(0, y);
+  });
   if (SOLO_MQ) { var soloChange = function () { if (ST) { closeSheet(false); keepTyping(render); } }; if (SOLO_MQ.addEventListener) SOLO_MQ.addEventListener('change', soloChange); else if (SOLO_MQ.addListener) SOLO_MQ.addListener(soloChange); }
   function colWidth() {
     var page = $('#page'), w = page ? page.clientWidth : window.innerWidth, n = soloOn() ? 1 : ST.chars.length;
@@ -4386,7 +4396,7 @@ body.solo .lr > .c { min-height: 44px; }
   function renderHome() {
     var allIds = IDX.sections.map(function (s) { return s.id; }), tAll = tallyOf(allIds);
     var cells = function (t) { return ST.chars.map(function (c) { var d = t.done[c.id], n = t.totals[c.id], full = n && d === n; return '<span class="c' + (full ? ' full' : '') + '" title="' + esc(c.name) + ': ' + d + ' of ' + n + '">' + pctTxt(d, n) + '<span class="meter"><i style="width:' + ET.percent(d, n) + '%"></i></span></span>'; }).join(''); };
-    var h = '<div class="p-head"><span class="ttl"><h2>Overview</h2><p class="note">Each row is a folder of the menu; each column is a character. Click a row to open it.</p></span></div>';
+    var h = BAND_HTML;
     h += '<div class="ov-table" style="--n:' + ST.chars.length + ';--cw:' + cw() + 'px"><div class="lr lh"><span class="c0">Folder</span>' + headCells(tAll) + '</div>';
     h += '<div class="lr fr tot-row"><span class="c0">Everything</span>' + cells(tAll) + '</div>';
     // achievement points: the points of every ticked achievement, per character
@@ -4400,6 +4410,7 @@ body.solo .lr > .c { min-height: 44px; }
       });
     });
     $('#page').innerHTML = h + '</div>';
+    fillBand();
   }
   function toolbarHtml() {
     var chip = function (v, l) { return '<button type="button" data-filter="' + v + '" class="' + (UI.filter === v ? 'on' : '') + '">' + l + '</button>'; };
@@ -4411,25 +4422,66 @@ body.solo .lr > .c { min-height: 44px; }
       '<button type="button" class="opt-btn' + (UI.mode === 'na' ? ' on' : '') + '" data-mode="' + (UI.mode === 'na' ? 'tick' : 'na') + '" title="Mark entries that do not apply to one character">' + (UI.mode === 'na' ? '✓ ' : '') + 'Mark “does not apply”</button>' +
       (UI.mode === 'na' ? '<span class="mode-note">Clicking a box now marks that entry as not applying to that character. Click “Mark does not apply” again to go back to ticking.</span>' : '<span class="mode-note quiet">Click a box: done. Right-click (or press and hold): does not apply. Click a marked box again to clear it.</span>') + '</div>';
   }
-  // the band over a list: where it is, how far the chosen character is, and what the view shows
+  // the strip and the band over the Overview, a list or the search page: where this is, how far the chosen character is,
+  // every character's figure, and what the view shows
+  var BAND_HTML = '<nav id="charbar" class="tr-who" aria-label="Characters"></nav><div class="ol-slab tr-band" id="band"></div>';
+  var SEARCH = { keys: [], note: '' };
   function fillBand() {
-    var el = $('#band');
-    if (!el) return;
-    var sec = SEC.get(UI.sec), mo = menuOf(UI.sec), t = tallyOf([UI.sec]), id = soloId();
+    var el = $('#band'), who = $('#charbar');
+    if (!el || !who) return;
+    var id = soloId(), t, kick, title, view, huge = null, under = charName(id) + ', complete';
+    if (UI.view === 'sec') {
+      var sec = SEC.get(UI.sec), mo = menuOf(UI.sec);
+      t = tallyOf([UI.sec]);
+      kick = (mo[0] ? mo[0].t : '') + (mo[1] && mo[1].t !== (mo[0] && mo[0].t) ? ' › ' + mo[1].t : '');
+      title = sec.t;
+      view = UI.filter === 'missing' ? 'Showing missing entries.' : UI.filter === 'done' ? 'Showing done entries.' : 'Showing all entries.';
+      if (!UI.showX) view += ' Not counted hidden.';
+      if (UI.mode === 'na') view += ' Marking “does not apply”.';
+      if (UI.find) view += ' Finding “' + UI.find + '”.';
+    } else if (UI.view === 'search') {
+      t = ET.tally(IDX, ST, SEARCH.keys);
+      kick = 'Search everything';
+      title = '“' + UI.q + '”';
+      view = SEARCH.note;
+      huge = SEARCH.keys.length.toLocaleString();
+      under = 'matching entries';
+    } else {
+      t = tallyOf(IDX.sections.map(function (x) { return x.id; }));
+      kick = 'Tracker';
+      title = 'Overview';
+      view = 'Each row is a folder of the menu. Click a row to open it.';
+    }
     var done = t.done[id], n = t.totals[id], off = t.marked + t.total - n;
-    var kick = (mo[0] ? mo[0].t : '') + (mo[1] && mo[1].t !== (mo[0] && mo[0].t) ? ' › ' + mo[1].t : '');
-    var view = UI.filter === 'missing' ? 'Showing missing entries.' : UI.filter === 'done' ? 'Showing done entries.' : 'Showing all entries.';
-    if (!UI.showX) view += ' Not counted hidden.';
-    if (UI.mode === 'na') view += ' Marking “does not apply”.';
-    if (UI.find) view += ' Finding “' + UI.find + '”.';
     var block = function (role, num, word) { return '<span class="ol-sb ' + role + '"><b>' + num.toLocaleString() + '</b><i>' + word + '</i></span>'; };
-    el.innerHTML = '<div class="ol-sl-id"><span class="ol-kick">' + esc(kick) + '</span><h1>' + esc(sec.t) + '</h1><span class="ol-sl-sub">' + esc(view) + '</span></div>' +
-      '<div class="tr-huge"><b>' + pctTxt(done, n) + '</b><small>' + esc(charName(id)) + ', complete</small></div>' +
+    el.innerHTML = '<div class="ol-sl-id"><span class="ol-kick">' + esc(kick) + '</span><h1>' + esc(title) + '</h1><span class="ol-sl-sub">' + esc(view) + '</span></div>' +
+      '<div class="tr-huge"><b>' + (huge === null ? pctTxt(done, n) : huge) + '</b><small>' + esc(under) + '</small></div>' +
       '<div class="ol-sl-ans ol-blocks">' + block('ol-r-slab', done, 'Done') + block('ol-r-out', n - done, 'Missing') + block('ol-r-locked ol-hatch', off, 'Not counted') + '</div>';
+    var one = ST.chars.length === 1, sig = ST.chars.map(function (c) { return c.id; }).join(' ');
+    who.style.setProperty('--n', ST.chars.length);
+    who.classList.toggle('tr-many', ST.chars.length >= 6);
+    // the buttons are built once and then only filled in: leaving a level field redraws the figures between the press and
+    // the release of a tap on a name, and a button replaced in that moment would lose the tap
+    if (who.getAttribute('data-sig') !== sig) {
+      var parts = '<span class="tr-who-name"></span><span class="tr-who-pct"></span>';
+      who.innerHTML = ST.chars.map(function (c) { return one ? '<span class="tr-who-one">' + parts + '</span>' : '<button type="button" data-solo="' + c.id + '">' + parts + '</button>'; }).join('');
+      who.setAttribute('data-sig', sig);
+    }
+    ST.chars.forEach(function (c, i) {
+      var d = t.done[c.id], m = t.totals[c.id], me = c.id === id, cell = who.children[i];
+      cell.querySelector('.tr-who-name').textContent = c.name;
+      cell.querySelector('.tr-who-pct').textContent = ST.chars.length >= 6 ? (m ? Math.floor(100 * d / m) + '%' : '–') : pctTxt(d, m);
+      if (one) return;
+      cell.setAttribute('aria-pressed', String(me));
+      cell.setAttribute('aria-label', c.name + ', ' + pctTxt(d, m).replace('%', '') + ' percent');
+      cell.classList.toggle('on', me);
+    });
+    var on = who.querySelector('button.on');
+    if (on && (on.offsetLeft < who.scrollLeft || on.offsetLeft + on.offsetWidth > who.scrollLeft + who.clientWidth)) who.scrollLeft = on.offsetLeft;
   }
   function renderSection(sid) {
     var sec = SEC.get(sid), raw = RAW.get(sid), mo = menuOf(sid);
-    var h = '<div class="ol-slab tr-band" id="band"></div>' + (raw.note ? '<p class="tr-note">' + esc(raw.note) + '</p>' : '');
+    var h = BAND_HTML + (raw.note ? '<p class="tr-note">' + esc(raw.note) + '</p>' : '');
     h += toolbarHtml();
     h += '<div class="ledger" id="ledger" style="--n:' + ST.chars.length + ';--cw:' + cw() + 'px"></div>';
     $('#page').innerHTML = h;
@@ -4474,8 +4526,9 @@ body.solo .lr > .c { min-height: 44px; }
       total += keys.length; all = all.concat(keys);
       if (keys.length) out.push([s, orderedKeys(keys).slice(0, 60)]);
     });
-    var h = '<div class="p-head"><span class="ttl"><span class="kick">Search</span><h2>“' + esc(UI.q) + '”</h2><p class="note">' + total.toLocaleString() + ' match' + (total === 1 ? '' : 'es') + ' in ' + out.length + ' list' + (out.length === 1 ? '' : 's') + (total > 600 ? '; showing the first 60 per list' : '') + '.</p></span></div>';
-    h += '<div class="ledger" id="ledger" style="--n:' + ST.chars.length + ';--cw:' + cw() + 'px">' + '<div class="lr lh" id="lh"><span class="c0">Matches</span>' + headCells(ET.tally(IDX, ST, all)) + '</div>';
+    SEARCH = { keys: all, note: total.toLocaleString() + ' match' + (total === 1 ? '' : 'es') + ' in ' + out.length + ' list' + (out.length === 1 ? '' : 's') + (total > 600 ? '; showing the first 60 per list' : '') + '.' };
+    var h = BAND_HTML;
+    h += '<div class="ledger" id="ledger" style="--n:' + ST.chars.length + ';--cw:' + cw() + 'px">' + headRowHtml(ET.tally(IDX, ST, all));
     out.forEach(function (o) {
       var g = { t: o[0].t, c: '', keys: o[1] };
       GROUP_KEYS.set('find:' + o[0].id + '#0', o[1]);
@@ -4483,6 +4536,7 @@ body.solo .lr > .c { min-height: 44px; }
     });
     if (!out.length) h += '<p class="empty">No entry has that name.</p>';
     $('#page').innerHTML = h + '</div>';
+    fillBand();
   }
 
   // ── updating after a change, without re-rendering the whole list ──
@@ -4507,7 +4561,8 @@ body.solo .lr > .c { min-height: 44px; }
     });
     var lh = $('#lh');
     if (lh && UI.view === 'sec') lh.outerHTML = headRowHtml(tallyOf([UI.sec]));
-    if (UI.view === 'sec') fillBand();
+    if (lh && UI.view === 'search') lh.outerHTML = headRowHtml(ET.tally(IDX, ST, SEARCH.keys));
+    if (UI.view === 'sec' || UI.view === 'search') fillBand();
     queueSide();
     save();
   }

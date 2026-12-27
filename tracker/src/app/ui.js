@@ -255,7 +255,8 @@
   function headCells(t) {
     return ST.chars.map(function (c) {
       var d = t.done[c.id], n = t.totals[c.id];
-      return '<span class="c" title="' + esc(c.name) + (charStart(c) ? ' · ' + esc(charStart(c)) : '') + ': ' + d + ' of ' + n + '"><span class="nm">' + esc(colName(c)) + '</span><span class="pc' + (n && d === n ? ' full' : '') + '">' + (colWidth() < 44 ? (n ? Math.floor(100 * d / n) + '%' : '–') : pctTxt(d, n)) + '</span></span>';
+      var on = ST.chars.length > 1 && c.id === soloId();
+      return '<span class="c' + (on ? ' tr-colhead-on' : '') + '"' + (on ? ' aria-current="true"' : '') + ' title="' + esc(c.name) + (charStart(c) ? ' · ' + esc(charStart(c)) : '') + ': ' + d + ' of ' + n + '"><span class="nm">' + esc(colName(c)) + '</span><span class="pc' + (n && d === n ? ' full' : '') + '">' + (colWidth() < 44 ? (n ? Math.floor(100 * d / n) + '%' : '–') : pctTxt(d, n)) + '</span></span>';
     }).join('');
   }
   function colName(c) { var narrow = colWidth() < 58; return narrow ? String(ST.chars.indexOf(c) + 1) : c.name.split(/\s+/)[0]; }
@@ -524,7 +525,7 @@
       return [d, n];
     });
   }
-  function headRowHtml(t) { return '<div class="lr lh" id="lh"><span class="c0">' + (UI.view === 'sec' ? esc(SEC.get(UI.sec).t) : 'Entry') + '</span>' + headCells(t) + '</div>'; }
+  function headRowHtml(t) { return '<div class="lr lh" id="lh"><span class="c0">' + (UI.view === 'sec' ? esc(SEC.get(UI.sec).t) : UI.view === 'search' ? 'Matches' : 'Entry') + '</span>' + headCells(t) + '</div>'; }
   function groupHtml(sid, gi, g, keys, label) {
     var id = sid + '#' + gi, sec = SEC.get(sid);
     // Groups start closed when a list opens (only their headers and counts show), so a long list reads as a short
@@ -551,6 +552,8 @@
     $('#page').focus({ preventScroll: true }); window.scrollTo(0, 0);
   }
   function render() {
+    var held = document.activeElement && document.activeElement.closest && document.activeElement.closest('#charbar');
+    var heldId = held ? document.activeElement.dataset.solo : '';
     TALLY.clear();
     renderSide();
     if (isLive(UI.view)) LIVE_RENDER[UI.view]();
@@ -559,32 +562,28 @@
     else renderHome();
     $('#page').style.setProperty('--n', ST.chars.length);
     applySolo();
+    var again = heldId && $('#charbar button[data-solo="' + heldId + '"]');
+    if (again) again.focus({ preventScroll: true });
   }
-  // ── phone: one character at a time (owner's choice, 2026-11-10) ──
-  // On a narrow screen the columns of eight characters overlapped, so there a bar of the characters' names sits at the
-  // top and the lists show the chosen character's column only; one tap switches. The choice is kept on this device.
-  // Wider screens are unchanged.
+  // ── one character at a time on a phone (owner's choice, 2026-11-10), chosen in the strip on top of the band ──
+  // On a narrow screen the columns of eight characters overlapped, so the lists show the chosen character's column only.
+  // On a wider screen every column stays and the choice says whose figures the band shows. It is kept on this device.
   var SOLO_MQ = window.matchMedia ? window.matchMedia('(max-width: 700px)') : null;
   function soloOn() { return !!(SOLO_MQ && SOLO_MQ.matches && ST && ST.chars.length > 1); }
   var SOLO_TEMP = null; // shown only because its field was being typed in when the screen changed; never stored
   function soloId() { var has = function (id) { return ST.chars.some(function (c) { return c.id === id; }); }; return has(SOLO_TEMP) ? SOLO_TEMP : has(UI.solo) ? UI.solo : ST.chars[0].id; }
   function applySolo() {
-    var on = soloOn(), bar = $('#charbar');
+    var on = soloOn();
     document.body.classList.toggle('solo', on);
-    if (!bar) {
-      bar = document.createElement('nav'); bar.id = 'charbar'; bar.className = 'charbar'; bar.setAttribute('aria-label', 'Character');
-      $('#page').parentNode.insertBefore(bar, $('#page'));
-      bar.addEventListener('click', function (e) {
-        var b = e.target.closest && e.target.closest('button[data-solo]'); if (!b || (!SOLO_TEMP && b.dataset.solo === soloId())) return;
-        SOLO_TEMP = null; UI.solo = b.dataset.solo; persist(); var y = window.scrollY; render(); window.scrollTo(0, y);
-      });
-    }
-    var id = soloId(), i = ST.chars.findIndex(function (c) { return c.id === id; });
-    bar.innerHTML = on ? ST.chars.map(function (c) { var me = c.id === id; return '<button type="button" data-solo="' + c.id + '" aria-pressed="' + me + '"' + (me ? ' class="on"' : '') + '>' + esc(c.name) + '</button>'; }).join('') : '';
+    var i = ST.chars.findIndex(function (c) { return c.id === soloId(); });
     var st = $('#solo-style');
     if (!st) { st = document.createElement('style'); st.id = 'solo-style'; document.head.appendChild(st); }
     st.textContent = on ? 'body.solo .lr > .c:not(:nth-child(' + (i + 2) + ')){display:none}' : '';
   }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('#charbar button[data-solo]'); if (!b || (!SOLO_TEMP && b.dataset.solo === soloId())) return;
+    SOLO_TEMP = null; UI.solo = b.dataset.solo; persist(); var y = window.scrollY; render(); window.scrollTo(0, y);
+  });
   if (SOLO_MQ) { var soloChange = function () { if (ST) { closeSheet(false); keepTyping(render); } }; if (SOLO_MQ.addEventListener) SOLO_MQ.addEventListener('change', soloChange); else if (SOLO_MQ.addListener) SOLO_MQ.addListener(soloChange); }
   function colWidth() {
     var page = $('#page'), w = page ? page.clientWidth : window.innerWidth, n = soloOn() ? 1 : ST.chars.length;
@@ -622,7 +621,7 @@
   function renderHome() {
     var allIds = IDX.sections.map(function (s) { return s.id; }), tAll = tallyOf(allIds);
     var cells = function (t) { return ST.chars.map(function (c) { var d = t.done[c.id], n = t.totals[c.id], full = n && d === n; return '<span class="c' + (full ? ' full' : '') + '" title="' + esc(c.name) + ': ' + d + ' of ' + n + '">' + pctTxt(d, n) + '<span class="meter"><i style="width:' + ET.percent(d, n) + '%"></i></span></span>'; }).join(''); };
-    var h = '<div class="p-head"><span class="ttl"><h2>Overview</h2><p class="note">Each row is a folder of the menu; each column is a character. Click a row to open it.</p></span></div>';
+    var h = BAND_HTML;
     h += '<div class="ov-table" style="--n:' + ST.chars.length + ';--cw:' + cw() + 'px"><div class="lr lh"><span class="c0">Folder</span>' + headCells(tAll) + '</div>';
     h += '<div class="lr fr tot-row"><span class="c0">Everything</span>' + cells(tAll) + '</div>';
     // achievement points: the points of every ticked achievement, per character
@@ -636,6 +635,7 @@
       });
     });
     $('#page').innerHTML = h + '</div>';
+    fillBand();
   }
   function toolbarHtml() {
     var chip = function (v, l) { return '<button type="button" data-filter="' + v + '" class="' + (UI.filter === v ? 'on' : '') + '">' + l + '</button>'; };
@@ -647,25 +647,66 @@
       '<button type="button" class="opt-btn' + (UI.mode === 'na' ? ' on' : '') + '" data-mode="' + (UI.mode === 'na' ? 'tick' : 'na') + '" title="Mark entries that do not apply to one character">' + (UI.mode === 'na' ? '✓ ' : '') + 'Mark “does not apply”</button>' +
       (UI.mode === 'na' ? '<span class="mode-note">Clicking a box now marks that entry as not applying to that character. Click “Mark does not apply” again to go back to ticking.</span>' : '<span class="mode-note quiet">Click a box: done. Right-click (or press and hold): does not apply. Click a marked box again to clear it.</span>') + '</div>';
   }
-  // the band over a list: where it is, how far the chosen character is, and what the view shows
+  // the strip and the band over the Overview, a list or the search page: where this is, how far the chosen character is,
+  // every character's figure, and what the view shows
+  var BAND_HTML = '<nav id="charbar" class="tr-who" aria-label="Characters"></nav><div class="ol-slab tr-band" id="band"></div>';
+  var SEARCH = { keys: [], note: '' };
   function fillBand() {
-    var el = $('#band');
-    if (!el) return;
-    var sec = SEC.get(UI.sec), mo = menuOf(UI.sec), t = tallyOf([UI.sec]), id = soloId();
+    var el = $('#band'), who = $('#charbar');
+    if (!el || !who) return;
+    var id = soloId(), t, kick, title, view, huge = null, under = charName(id) + ', complete';
+    if (UI.view === 'sec') {
+      var sec = SEC.get(UI.sec), mo = menuOf(UI.sec);
+      t = tallyOf([UI.sec]);
+      kick = (mo[0] ? mo[0].t : '') + (mo[1] && mo[1].t !== (mo[0] && mo[0].t) ? ' › ' + mo[1].t : '');
+      title = sec.t;
+      view = UI.filter === 'missing' ? 'Showing missing entries.' : UI.filter === 'done' ? 'Showing done entries.' : 'Showing all entries.';
+      if (!UI.showX) view += ' Not counted hidden.';
+      if (UI.mode === 'na') view += ' Marking “does not apply”.';
+      if (UI.find) view += ' Finding “' + UI.find + '”.';
+    } else if (UI.view === 'search') {
+      t = ET.tally(IDX, ST, SEARCH.keys);
+      kick = 'Search everything';
+      title = '“' + UI.q + '”';
+      view = SEARCH.note;
+      huge = SEARCH.keys.length.toLocaleString();
+      under = 'matching entries';
+    } else {
+      t = tallyOf(IDX.sections.map(function (x) { return x.id; }));
+      kick = 'Tracker';
+      title = 'Overview';
+      view = 'Each row is a folder of the menu. Click a row to open it.';
+    }
     var done = t.done[id], n = t.totals[id], off = t.marked + t.total - n;
-    var kick = (mo[0] ? mo[0].t : '') + (mo[1] && mo[1].t !== (mo[0] && mo[0].t) ? ' › ' + mo[1].t : '');
-    var view = UI.filter === 'missing' ? 'Showing missing entries.' : UI.filter === 'done' ? 'Showing done entries.' : 'Showing all entries.';
-    if (!UI.showX) view += ' Not counted hidden.';
-    if (UI.mode === 'na') view += ' Marking “does not apply”.';
-    if (UI.find) view += ' Finding “' + UI.find + '”.';
     var block = function (role, num, word) { return '<span class="ol-sb ' + role + '"><b>' + num.toLocaleString() + '</b><i>' + word + '</i></span>'; };
-    el.innerHTML = '<div class="ol-sl-id"><span class="ol-kick">' + esc(kick) + '</span><h1>' + esc(sec.t) + '</h1><span class="ol-sl-sub">' + esc(view) + '</span></div>' +
-      '<div class="tr-huge"><b>' + pctTxt(done, n) + '</b><small>' + esc(charName(id)) + ', complete</small></div>' +
+    el.innerHTML = '<div class="ol-sl-id"><span class="ol-kick">' + esc(kick) + '</span><h1>' + esc(title) + '</h1><span class="ol-sl-sub">' + esc(view) + '</span></div>' +
+      '<div class="tr-huge"><b>' + (huge === null ? pctTxt(done, n) : huge) + '</b><small>' + esc(under) + '</small></div>' +
       '<div class="ol-sl-ans ol-blocks">' + block('ol-r-slab', done, 'Done') + block('ol-r-out', n - done, 'Missing') + block('ol-r-locked ol-hatch', off, 'Not counted') + '</div>';
+    var one = ST.chars.length === 1, sig = ST.chars.map(function (c) { return c.id; }).join(' ');
+    who.style.setProperty('--n', ST.chars.length);
+    who.classList.toggle('tr-many', ST.chars.length >= 6);
+    // the buttons are built once and then only filled in: leaving a level field redraws the figures between the press and
+    // the release of a tap on a name, and a button replaced in that moment would lose the tap
+    if (who.getAttribute('data-sig') !== sig) {
+      var parts = '<span class="tr-who-name"></span><span class="tr-who-pct"></span>';
+      who.innerHTML = ST.chars.map(function (c) { return one ? '<span class="tr-who-one">' + parts + '</span>' : '<button type="button" data-solo="' + c.id + '">' + parts + '</button>'; }).join('');
+      who.setAttribute('data-sig', sig);
+    }
+    ST.chars.forEach(function (c, i) {
+      var d = t.done[c.id], m = t.totals[c.id], me = c.id === id, cell = who.children[i];
+      cell.querySelector('.tr-who-name').textContent = c.name;
+      cell.querySelector('.tr-who-pct').textContent = ST.chars.length >= 6 ? (m ? Math.floor(100 * d / m) + '%' : '–') : pctTxt(d, m);
+      if (one) return;
+      cell.setAttribute('aria-pressed', String(me));
+      cell.setAttribute('aria-label', c.name + ', ' + pctTxt(d, m).replace('%', '') + ' percent');
+      cell.classList.toggle('on', me);
+    });
+    var on = who.querySelector('button.on');
+    if (on && (on.offsetLeft < who.scrollLeft || on.offsetLeft + on.offsetWidth > who.scrollLeft + who.clientWidth)) who.scrollLeft = on.offsetLeft;
   }
   function renderSection(sid) {
     var sec = SEC.get(sid), raw = RAW.get(sid), mo = menuOf(sid);
-    var h = '<div class="ol-slab tr-band" id="band"></div>' + (raw.note ? '<p class="tr-note">' + esc(raw.note) + '</p>' : '');
+    var h = BAND_HTML + (raw.note ? '<p class="tr-note">' + esc(raw.note) + '</p>' : '');
     h += toolbarHtml();
     h += '<div class="ledger" id="ledger" style="--n:' + ST.chars.length + ';--cw:' + cw() + 'px"></div>';
     $('#page').innerHTML = h;
@@ -710,8 +751,9 @@
       total += keys.length; all = all.concat(keys);
       if (keys.length) out.push([s, orderedKeys(keys).slice(0, 60)]);
     });
-    var h = '<div class="p-head"><span class="ttl"><span class="kick">Search</span><h2>“' + esc(UI.q) + '”</h2><p class="note">' + total.toLocaleString() + ' match' + (total === 1 ? '' : 'es') + ' in ' + out.length + ' list' + (out.length === 1 ? '' : 's') + (total > 600 ? '; showing the first 60 per list' : '') + '.</p></span></div>';
-    h += '<div class="ledger" id="ledger" style="--n:' + ST.chars.length + ';--cw:' + cw() + 'px">' + '<div class="lr lh" id="lh"><span class="c0">Matches</span>' + headCells(ET.tally(IDX, ST, all)) + '</div>';
+    SEARCH = { keys: all, note: total.toLocaleString() + ' match' + (total === 1 ? '' : 'es') + ' in ' + out.length + ' list' + (out.length === 1 ? '' : 's') + (total > 600 ? '; showing the first 60 per list' : '') + '.' };
+    var h = BAND_HTML;
+    h += '<div class="ledger" id="ledger" style="--n:' + ST.chars.length + ';--cw:' + cw() + 'px">' + headRowHtml(ET.tally(IDX, ST, all));
     out.forEach(function (o) {
       var g = { t: o[0].t, c: '', keys: o[1] };
       GROUP_KEYS.set('find:' + o[0].id + '#0', o[1]);
@@ -719,6 +761,7 @@
     });
     if (!out.length) h += '<p class="empty">No entry has that name.</p>';
     $('#page').innerHTML = h + '</div>';
+    fillBand();
   }
 
   // ── updating after a change, without re-rendering the whole list ──
@@ -743,7 +786,8 @@
     });
     var lh = $('#lh');
     if (lh && UI.view === 'sec') lh.outerHTML = headRowHtml(tallyOf([UI.sec]));
-    if (UI.view === 'sec') fillBand();
+    if (lh && UI.view === 'search') lh.outerHTML = headRowHtml(ET.tally(IDX, ST, SEARCH.keys));
+    if (UI.view === 'sec' || UI.view === 'search') fillBand();
     queueSide();
     save();
   }
