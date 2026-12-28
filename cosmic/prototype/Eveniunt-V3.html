@@ -209,7 +209,7 @@ main .craft .nextaction{margin:6px 0;gap:5px}main .craft .nextaction img{width:4
 
 .baitbar{caption-side:top;text-align:left;padding:4px 9px;background:var(--w);font-weight:600;color:var(--i);--size:25px;border-top:1px solid var(--l)}.effect{font-size:14px;margin-bottom:6px}.miracle .nextaction{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between}.miracle .nextaction>span:last-child{font-size:14px}.miracle h2{margin:2px 0}.miracle .nextaction b{font-size:20px}.miracle .nextaction>span.skill{flex:none}.miracle #advice p{margin:3px 0}.miracle #advice>div.conditions{gap:5px}
 @media(max-width:650px){.miracle .jobline,.miracle>small{font-size:12px;letter-spacing:0}.miracle .modeHint{font-size:12px}body[data-activity=yes] main .miracle .jobline{font-size:13px}.miracle .meters{margin-block:4px}.miracle .nextaction .skill img{width:38px;height:38px}.miracle #advice>p{font-size:14px}.miracle .nextaction>span:last-child{font-size:13px}.miracle #advice .conditions button{padding:5px 1px;min-height:42px}}
-.reduce *{animation:none!important;transition:none!important;scroll-behavior:auto!important}.contrast :is(input,button,select,summary,a){outline:2px solid currentColor;outline-offset:1px}#sheet details label{display:flex;align-items:center;gap:.4em;margin:.35em 0}#sheet [type=checkbox]{width:auto}#sheet input,#sheet select,#importFile{max-width:100%;min-width:0}#sheet label,#restoreInfo,#msg,#sheet details{overflow-wrap:anywhere;min-width:0}#sheet .save{flex-wrap:wrap}#msg:not(:empty){padding:.4em}#sheet details{margin:.45em 0}#sheet summary{cursor:pointer}</style>
+.reduce *{animation:none!important;transition:none!important;scroll-behavior:auto!important}.contrast :is(input,button,select,summary,a){outline:2px solid currentColor;outline-offset:1px}#sheet details label{display:flex;align-items:center;gap:.4em;margin:.35em 0}#sheet [type=checkbox]{width:auto}#sheet input,#sheet select,#importFile{max-width:100%;min-width:0}#sheet label,#restoreInfo,#msg,#sheet details{overflow-wrap:anywhere;min-width:0}#sheet .save{flex-wrap:wrap}#sheet .save button{width:auto;flex:0 1 auto}#sheet .save span{font-size:13px}#sheet .save{gap:6px}#sheet details .row{flex-wrap:wrap}#sheet details label{flex-wrap:wrap}#sheet fieldset{min-width:0}#sheet summary{min-height:36px;padding:6px 0}#msg:not(:empty){padding:.4em}#sheet details{margin:.45em 0}#sheet summary{cursor:pointer}</style>
 <div class=mast><header></header><nav aria-label="Pages"></nav></div><main tabindex="-1"></main>
 <script>
 /*
@@ -1296,6 +1296,7 @@ function validateState(x){
  if('last'in p){let a=p.last;keysOnly(a,['world','name','page']);requireValid([1,3,4,5].includes(a.page)&&int(a.world,3)&&typeof a.name==='string'&&!!p.runs[a.page+'-'+a.world])}
  }
  requireValid(x.profiles.filter(p=>!p.archived).length<=8&&(x.id===0||x.profiles.some(p=>p.id===x.id&&!p.archived)),'Selected character is missing or archived, or more than eight are active.')
+ requireValid(new Set(x.profiles.map(p=>p.lodestone).filter(Boolean)).size===x.profiles.filter(p=>p.lodestone).length,'Duplicate Lodestone reference.')
  return x
 }
 function migrate(raw){
@@ -1335,7 +1336,10 @@ function transact(raw,recover=false){
  if(broken&&!recover)throw Error('Restore a valid backup in Settings first.')
  if(localStorage.getItem(key)!==baseline)throw Error('Another tab changed this save. Export your work and reload.')
  if(raw===baseline)return
- if(baseline!==null)localStorage.setItem(broken?key+'.damaged':previous,baseline)
+ if(baseline!==null){
+  if(recover&&!broken)localStorage.setItem(key+'.beforeRestore',baseline)
+  localStorage.setItem(broken?key+'.damaged':previous,baseline)
+ }
  localStorage.setItem(key,raw)
  baseline=raw;broken=false
 }
@@ -1347,7 +1351,7 @@ function save(note='',recover=false){
  try{
  if(!navigator.locks)throw Error('This browser cannot lock local storage.')
  await navigator.locks.request(key,()=>transact(raw,recover))
- if(pending===1)warn(note)
+ if(pending===1){warn('');if($('#msg'))$('#msg').textContent=note}
  return true
  }catch(e){warn('Not saved. '+e.message+' Use Settings → Export for a portable copy.');return false}
  finally{pending--}
@@ -1381,15 +1385,16 @@ async function restore(){
  if(!plan||plan.before!==encode(s)||pending)return warn('Save changed. Preview the backup again.')
  if(!confirm('Replace everything listed above? The previous stored copy will be kept.'))return
  let old=s;s=plan.next;restoreDraft=null;draft=null;identityDraft=null
+ document.querySelector('header').inert=true;document.querySelector('nav').inert=true
  document.querySelector('main').inert=true
  if(!await save('Backup restored.',true))s=old
- document.querySelector('main').inert=false;draw()
+ document.querySelector('main').inert=false;document.querySelector('header').inert=false;document.querySelector('nav').inert=false;draw()
 }
 function readCopy(k){try{previewImport(localStorage.getItem(k))}catch(e){warn(e.message)}}
 function recovery(){
  return `<section><h2>Accessibility</h2>${[['reduce','Reduce motion'],['contrast','Stronger outlines']].map(([k,t])=>`<label><input type=checkbox ${s[k]?'checked':''} onchange="s.${k}=this.checked;accessibility();save()">${t}</label>`).join('')}</section>
  <section><h2>Recovery & backups</h2><p>This browser keeps one previous save. Export before changing browsers, moving the HTML file or clearing storage. If storage is blocked, use a JSON export before closing this tab. Keep it private.</p>
- <div class=row><button class=primary onclick="exportNow()">Export backup</button><button onclick="readCopy(previous)">Preview previous save</button><button onclick="readCopy('eveniunt.v3.trial.1')">Preview Trial 8.1</button>${baseline!==null?'<button onclick="download(baseline,\'stored-original.json\')">Download stored original</button>':''}</div>
+ <div class=row><button class=primary onclick="exportNow()">Export backup</button><button onclick="readCopy(previous)">Preview previous save</button><button onclick="readCopy(key+'.beforeRestore')">Before last restore</button><button onclick="readCopy('eveniunt.v3.trial.1')">Preview Trial 8.1</button>${baseline!==null?'<button onclick="download(baseline,\'stored-original.json\')">Download stored original</button>':''}</div>
  <label>Import a V3 or Cosmic V1–5 JSON backup<input id=importFile type=file accept=".json,application/json" onchange="importFileData(this)"></label>
  <p id=restoreInfo role=status style="white-space:pre-line"></p><button disabled id=applyRestore onclick="restore()">Replace from preview</button> <button onclick="restoreDraft=null;draw()">Cancel import</button></section>`
 }
@@ -1414,6 +1419,13 @@ function icon(i){return `<svg width="21" height="21" viewBox="0 0 24 24" fill="n
 function sky(){return `<svg viewBox="0 0 1100 320" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><defs><linearGradient id="dusk" x2="0" y2="1"><stop stop-color="#101930"/><stop offset=".65" stop-color="#336784"/><stop offset="1" stop-color="#fab67c"/></linearGradient><linearGradient id="fog"><stop stop-color="#0e1b30"/><stop offset="1" stop-color="#0e1b30" stop-opacity="0"/></linearGradient></defs><path fill="url(#dusk)" d="M0 0H1100V320H0Z"/>${Array.from({length:140},(_,i)=>`<circle cx="${i*127%1100}" cy="${i*i*11%204}" r="${i%6?.7:1.5}" fill="#ffe4ac"/>`).join('')}<circle cx="883" cy="137" r="105" fill="#ffc78f"/><path d="M788 92Q870 154 986 113M780 128Q883 207 985 157M801 194Q885 231 954 209" fill="none" stroke="#eb9878" stroke-width="12"/><ellipse cx="883" cy="137" rx="211" ry="29" transform="rotate(-23 883 137)" stroke="#fff1c9" stroke-width="5" fill="none"/><path fill="#437181" d="M0 320L475 180 622 244 730 182 806 234 927 185 965 214 1100 129V320Z"/><path fill="#183950" d="M0 320L500 240 610 253 714 227 805 269 945 220 1100 246V320Z"/><path fill="#0e1b30" d="M0 320L681 291 792 304 943 252 1000 252 1100 199V320Z M942 264L951 174H967L976 264Z M925 183H994L974 163H947Z M958 177V96L962 177Z"/><path stroke="#ffdf89" stroke-width="4" d="M947 178H973M954 196H964M955 209H965"/><path fill="url(#fog)" d="M0 0H850V320H0Z"/></svg>`}
 function draw(note=''){
  route=location.hash||url(0);epoch++;rotation=expert=run=items=null;order='';direction=0;view='All targets';chum=false;accessibility();restoreDraft=null
+ let direct=route.match(/^#\/(crafting|mining|botany|fishing)\/([0-3])\/(\d+)$/)
+ if(direct){
+  let target=pages.findIndex(x=>slug(x)===direct[1])
+  if(available(target,+direct[2]).some(m=>m[2]===+direct[3]))s.world=+direct[2]
+  else {note='This mission is not in the sample for that destination.';direct=null;target=0}
+  history.replaceState(null,'',url(target));route=url(target)
+ }
  if(!pages.some((_,i)=>url(i)===route)&&!/^#\/crafting\/miracle-(601|617)$/.test(route)){history.replaceState(null,'',url(0));route=url(0);note='Page unavailable. Choose an activity.'}
 
 const deep=location.hash.match(/^#\/crafting\/miracle-(601|617)$/);if(deep){s.world=1;history.replaceState(null,'',url(1))}
@@ -1422,18 +1434,18 @@ preview=s.theme;mode=s.mode||'Light';paint();document.title=pages[page]+' · Eve
 $('header').innerHTML=`<button class=mobile aria-label="Menu" onclick="document.querySelector('nav').classList.toggle('open')">☰</button><a class=brand href="#/home">✧<span> Eveniunt</span></a><small>Cosmic Exploration · V3 · Milestone 2</small><label>Character<select id=profile onchange="switchTo(this.value)"><option value=0>Guest</option>${s.profiles.filter(x=>!x.archived).map(x=>`<option value=${x.id} ${x==who?'selected':''}>${esc(x.name)}</option>`).join('')}<option value=new>+ Create character</option></select></label><label>Destination<select id=world onchange="changeWorld(this)">${worlds.map((x,i)=>`<option value=${i} ${s.world==i?'selected':''}>${x}</option>`).join('')}</select></label>`;
 $('nav').className='';$('nav').innerHTML=`<button class=dismiss onclick="this.closest('nav').className=''">Close menu</button>`+pages.map((x,i)=>i===2?"":(navSections[x]?'<strong>'+navSections[x]+'</strong>':'')+`<a href="${url(i)}" ${page==i?'class=active aria-current=page':''} onclick="event.preventDefault();navigate(${i})">${icon(i===10?9:i)} ${x}</a>`).join('');
 $('main').innerHTML=`<div id=msg role=status>${esc(fail||note)}</div>`+(page?`<div class=spread><h1>${pages[page]}</h1>${page!=10?'<a href="#/readme" onclick="event.preventDefault();navigate(10)">Readme ↗</a>':''}</div>`:'')+[home,activity,activity,activity,activity,activity,relic,characters,settings,help,readme][page]();;document.body.dataset.activity=page>0&&page<=5?'yes':'no'
-route=location.hash||url(0);if($('#fromProfile'))sourceJobs();if(page>=1&&page<=5)results();if(deep)tryMiracle(+deep[1]);$('main').focus({preventScroll:true});scrollTo(0,0)}
-function navigate(i){$('nav').className='';if(location.hash===url(i))draw();else location.hash=url(i)}
+route=location.hash||url(0);if($('#fromProfile'))sourceJobs();if(page>=1&&page<=5)results();if(direct)pick(+direct[3]);if(deep)tryMiracle(+deep[1]);$('main').focus({preventScroll:true});scrollTo(0,0)}
+function navigate(i){if(!discard())return;$('nav').className='';if(location.hash===url(i))draw();else location.hash=url(i)}
 function switchTo(id){if(!discard()){$('#profile').value=s.id;return}if(id=='new'){location.hash=url(7);draw();$('#newName')?.focus();return}
 s.id=String(id)==='0'?0:s.profiles.find(p=>String(p.id)===String(id)&&!p.archived)?.id;if(s.id===undefined){s.id=who.id||0;return warn('Character unavailable.')}draft=null;dirty=false;save();draw()}
 function resume(){let r=who.last;return r?`<p>${link(r.page,'Resume '+esc(r.name)+' →','').replace('<a ','<a onclick="s.world=who.last.world;who.runs[who.last.page+\'-\'+s.world].q=\'\';save()" ')} · ${worlds[r.world]}</p>`:''}
 function home(){return `<a class=manual href="#/readme">Readme · Start here ↗</a><section class=hero>${sky()}<small>Field journal &nbsp; / &nbsp; ${worlds[s.world]}</small><h1>Cosmic Exploration</h1><p>${who.name?esc(who.name)+' · '+Object.keys(who.stats).length+' of 11 jobs set up.':'Save your job stats once, or explore missions as a guest.'}</p>${link(7,who.name?'Edit job stats':'Create character')} ${!s.skip?'<button onclick="s.skip=true;save();draw()">Skip setup</button>':''}</section>
 <div class=mobileActivities aria-label="Activities">${[1,3,4,5,6].map(i=>link(i,icon(i)+'<span>'+pages[i]+'</span>','activityLink')).join('')}</div>
 <p class=desktopTip>Choose an activity in the ribbon above. Your last search stays with each activity.</p>`}
-function create(e){e.preventDefault();if(s.profiles.filter(p=>!p.archived).length>=8||!discard())return;let name=$('#newName').value.trim();if(!name||s.profiles.some(x=>x.name.toLowerCase()==name.toLowerCase()))return $('#msg').textContent='Choose a unique name.';let next={name,id:'p'+crypto.randomUUID().replaceAll('-',''),stats:{},runs:{},relic:{}};
+function create(e){e.preventDefault();if(s.profiles.filter(p=>!p.archived).length>=8)return;let name=$('#newName').value.trim();if(!validName(name)||s.profiles.some(x=>x.name.toLowerCase()==name.toLowerCase()))return $('#msg').textContent='Choose a unique name.';if(!discard())return;let next={name,id:'p'+crypto.randomUUID().replaceAll('-',''),stats:{},runs:{},relic:{}};
 if(who===s.guest&&who.last){next.last={...who.last};let k=who.last.page+'-'+who.last.world;next.runs[k]={id:who.runs[k].id,q:'',live:{}}}
 s.profiles.push(next);switchTo(s.profiles.at(-1).id);$('#msg').textContent='Character created. Enter your stats below.'}
-function archive(id){if(!discard())return;let x=s.profiles.find(x=>x.id==id);if(x.archived&&s.profiles.filter(x=>!x.archived).length>=8)return alert('Archive one character first.');if(!x.archived&&!confirm('Archive '+x.name+'? You can restore this profile later.'))return;x.archived=!x.archived;switchTo(x.archived?0:id)}
+function archive(id){let x=s.profiles.find(x=>x.id==id);if(x.archived&&s.profiles.filter(x=>!x.archived).length>=8)return alert('Archive one character first.');if(!x.archived&&!confirm('Archive '+x.name+'? You can restore this profile later.'))return;if(!discard())return;x.archived=!x.archived;switchTo(x.archived?0:id)}
 const fields=g=>g?['Level','Gathering','Perception','Max GP']:['Level','Craftsmanship','Control','Max CP'];
 const alphabet=g=>jobs.map((j,i)=>i).filter(i=>(i>=8)===g).sort((a,b)=>names[a].localeCompare(names[b],'en'))
 function characters(){
@@ -1507,6 +1519,7 @@ function commitStats(e){
  if(v&&!match)return $('#status').textContent='Use a numeric Lodestone ID or character URL.'
  for(let j in draft)if(draft[j].includes('')){$('#'+j+draft[j].indexOf('')).focus();$('#status').textContent='Complete or clear '+j;return}
  let changed=jobs.filter(changedJob),lodestone=match?.[1]||''
+ if(lodestone&&s.profiles.some(p=>p!==who&&p.lodestone===lodestone))return $('#status').textContent='Lodestone ID belongs to another profile.'
  if(who.lodestone&&lodestone!==who.lodestone&&!confirm('Replace this profile’s Lodestone reference?'))return
  if(name!==who.name||lodestone!==(who.lodestone||''))changed.push('identity')
  Object.assign(who,{name,lodestone,stats:structuredClone(draft),flags:Object.fromEntries(jobs.map(j=>[j,flagsOf(j)]))})
@@ -1583,7 +1596,7 @@ function activity(){
  if(run.id&&!run.q)run.q='#'+run.id
  return `<div class=lookup><label>Find a mission · ${worlds[s.world]}<input id=q onfocus="this.select()" onclick="if(run.id)this.select()" onbeforeinput="if(run.id&&event.inputType.startsWith('insert'))this.select()" autocomplete=off type=search placeholder="Name, ID${page===5?', fish':page<3?', job or recipe':''}…" value="${esc(run.q)}" oninput="run.q=this.value;delete run.id;save();results()" onkeydown="if(event.key==='Enter')$('.result')?.click()"></label><button onclick="$('#q').value='';$('#q').dispatchEvent(new Event('input'));$('#q').focus()">Clear</button></div>${page===1?lesson():''}<div class=list></div><div id=guide></div>`
 }
-function results(){
+function results(){epoch++;rotation=expert=null;
  const q=run.q.trim().toLowerCase().replace(/^#/,'').replace(/[-']/g,' ')
  const match=items.find(m=>m[2]===run.id)
  const found=!q||match?[]:items.filter(m=>[names[jobs.indexOf(m[1])],m[1],m[2],m[3],...(page<3?[m[5],m[6],miracles[m[2]]&&!m[7]?'material miracle expert conditions':'',...(m[8]||[]).map(id=>catalog.recipes[id].name)]:fish[m[2]]?.fish.map(y=>y[0])||[])].join(' ').toLowerCase().replace(/[-']/g,' ').includes(q))
@@ -1727,7 +1740,7 @@ function readme(){return `<section class=primer><small>Field manual · Milestone
  <h3>Mining & botany</h3><p>Meet each minimum first. Check your live node bonuses and GP before using a yield skill. Use normal gathering if it is locked or unaffordable.</p>
  <h3>Crafting</h3><p>Choose Crafting → #601 Phaenna Glass to try changing from a normal macro to Material Miracle. If you lack eligible Blacksmith stats, the example uses temporary level 100 stats. Tap Effect ended when the buff expires. Set global macro defaults in Settings. Generate a rotation and copy each part. Quality % is simulated bar fill, not HQ chance. P = progress, Q = quality, D = durability. For expert crafts, press the shown action in game, then tap the new condition here. Mark a failed action before tapping. Undo corrects one step.</p>
  <h3>Tools</h3><p>Choose your highest upgrade per job. Earlier stages fill automatically. Select an earlier version to correct a mistake.</p>
- <p>Gold rows are required items or the main Gold route. Green rows are useful alternatives or setup catches. Gold targets only keeps both. Unverified values remain unknown. This trial uses browser-local saves. Use the same browser and website to resume.</p>
+ <p>Gold rows are required items or the main Gold route. Green rows are useful alternatives or setup catches. Gold targets only keeps both. Unverified values remain unknown. The website and downloaded file store separate saves. In Settings, export JSON from one and preview it in the other. Replacement affects all profiles. Use Before last restore to undo it. Trial profiles are available only from their original browser and address. Imported V2 records retain their original observations.</p>
  ${link(9,'Search Help')} ${link(5,'Open Fishing')}<small>Items and duty actions © SQUARE ENIX via XIVAPI. Gathering actions © SQUARE ENIX via Murakumo-JP/FFXIVJobGuideRU.</small></section>`}
 function ledger(m){
  order='';direction=0;view='All targets';chum=false
@@ -2221,11 +2234,11 @@ function settings(){
  <label>Mode<select id=modeChoice onchange="look(preview,this.value)">${['Dark','Light'].map(m=>`<option ${effective===m?'selected':''}>${m}</option>`).join('')}</select></label></div></div>
  <h3 id=theme aria-live=polite>${esc(themes[preview][1])} · ${effective}${mode==='System'?' (following system)':''}</h3>
  <p class=hint>Mission preview · The Lehr · 1,500 points for Gold</p>
- <div class=row><button class=primary onclick="s.theme=preview;s.mode=mode;save('Appearance saved');draw()">Apply</button><button onclick="look(s.theme,s.mode||'Light')">Cancel</button><button onclick="look(0,'Light')">Preview defaults</button></div></section><section><h2>Crafting macros</h2><p>Saved automatically for every recipe on this device.</p><div id=format>${macroForm()}</div></section>${resume()}<details><summary>Advanced appearance</summary>Custom colors and contrast controls are planned. This trial uses fixed palettes.</details>${recovery()}<button onclick="s.skip=false;save();location.hash=url(0)">Show setup again</button>`}
+ <div class=row><button class=primary onclick="s.theme=preview;s.mode=mode;save('Appearance saved');draw()">Apply</button><button onclick="look(s.theme,s.mode||'Light')">Cancel</button><button onclick="look(0,'Light')">Preview defaults</button></div></section><section><h2>Crafting macros</h2><p>Saved automatically for every recipe on this device.</p><div id=format>${macroForm()}</div></section>${resume()}<details><summary>Advanced appearance</summary>Use stronger outlines below for keyboard navigation. Palettes use fixed colors.</details>${recovery()}<button onclick="s.skip=false;save();location.hash=url(0)">Show setup again</button>`}
 
 
 function help(){return `${resume()}<label>Search help<input type=search oninput="for(let d of document.querySelectorAll('details')){d.hidden=!d.textContent.toLowerCase().includes(this.value.toLowerCase());d.open=!!this.value&&!d.hidden}"></label>${[
-['How do I save stats?','Create a practice character in Characters. Enter all four fields for each job you use and save. For shared gatherer stats, choose any completed gatherer as the source and copy to the other two. For shared crafting gear, fill Carpenter first, copy, then edit exceptions. Switching characters discards unsaved edits.'],
+['How do I save stats?','Create a practice character in Characters. Enter all four fields for each job you use and save. For shared gatherer stats, choose any completed gatherer as the source and copy to the other two. For shared crafting gear, fill Carpenter first, copy, then edit exceptions. Confirm or cancel before leaving an edited profile. Save before switching to keep changes.'],
 ['How do I find a mission?','Choose a destination and an activity. Search by name or ID. Only a sample is included. Back returns to the previous page.'],
 ['How do I use gathering guides?','Read the route before you start. Handle GP, bait and score in game. Use the optional in-game echo macro for fishing.'],
 ['How do I try colors?','Open Settings, preview a theme and choose Apply or Cancel. Leaving without applying cancels the preview.'],

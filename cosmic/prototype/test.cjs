@@ -3,6 +3,9 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),url=
 const browser=await chromium.launch(process.env.BIN?{executablePath:process.env.BIN}:{});
 try{
 console.log(browser.version());
+const fs=require('node:fs'),bytes=fs.readFileSync(__dirname+'/Eveniunt-V3.html')
+console.log('V3 HTML',bytes.length,require('node:crypto').createHash('sha256').update(bytes).digest('hex'),process.env.GITHUB_SHA)
+if(process.env.GITHUB_ACTIONS&&fs.existsSync(__dirname+'/../evidence'))fs.writeFileSync(__dirname+'/../evidence/Eveniunt-V3.html',bytes);
 for(const [width,height] of [[1366,768],[360,800],[390,844],[1920,1080]]){
  const p=await browser.newPage({viewport:{width,height},offline:true,hasTouch:width<1051,isMobile:width<1051});
  const errors=[];p.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url())});p.on('pageerror',e=>{console.error(e);errors.push(e.message)});p.setDefaultTimeout(15000);
@@ -85,7 +88,7 @@ for(let version=1;version<=5;version++){
  if(version>=3)p.availability={}
  if(version>=5)Object.assign(p,{contexts:{},lodestone:'12345'})
  let x={app:'eveniunt-cosmic-companion',version,active:'c1',characters:[p]}
- if(version>=4){x.archived=['c2'];x.characters.push({...p,name:'Archived',id:'c2'})}
+ if(version>=4){x.archived=['c2'];x.characters.push({...p,name:'Archived',id:'c2',...(version===5?{lodestone:'54321'}:{})})}
  let b=decode(JSON.stringify(x),true),a=b.profiles[0]
  ok(b.id==='c1'&&a.stats.FSH[3]==='900'&&a.flags.CRP.manipulation&&JSON.stringify(decode(encode(b)))===JSON.stringify(b),'roundtrip '+version)
  if(version>=2)ok(a.toolStage.CRP===20,'tool index')
@@ -108,11 +111,27 @@ async function milestone(browser,url,width,height){
  p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept())
  p.setDefaultTimeout(6000)
  const settled=()=>p.evaluate(async()=>{await queue;if(fail.startsWith('Not saved'))throw Error(fail)})
- await p.goto(url+'#/characters')
+ await p.goto(url+'#/fishing/1/968');await p.waitForSelector('#guide h2');await settled()
+ assert.equal(await p.evaluate(()=>run.id),968)
+ await p.goto(url+'#/characters');await p.waitForSelector('#newName')
  assert.equal(await p.evaluate(fixtures),5)
  async function create(i){await p.fill('#newName','Test '+i);await p.click('form button');await settled()}
  await create(1)
  assert.equal(await p.locator('#sheet fieldset').count(),11)
+ const layout=await p.evaluate(()=>{
+   const rect=el=>{let b=el.getBoundingClientRect();return [b.x,b.y,b.width,b.height].map(Math.round)}
+   const fields=[...document.querySelectorAll('.statfields input')]
+   if(fields.length!==44||fields.some(el=>{let [x,y,w,h]=rect(el);return x<0||x+w>innerWidth+1||w<42||h<20}))throw Error('Stat field geometry')
+   let [x,y,w,h]=rect(document.querySelector('.save'))
+   if(y<0||y+h>innerHeight+2||h>innerHeight*.32)throw Error('Sticky save panel '+[x,y,w,h])
+   return {inputs:fields.length,first:rect(fields[0]),last:rect(fields.at(-1)),save:[x,y,w,h],width:innerWidth,height:innerHeight}
+ })
+ console.log('Rendered profile',JSON.stringify(layout))
+ await p.fill('#editName','Discard me')
+ p.removeAllListeners('dialog');p.once('dialog',d=>d.dismiss())
+ await p.selectOption('#profile','0');assert.equal(await p.inputValue('#editName'),'Discard me')
+ p.on('dialog',d=>d.accept());await p.getByText('Cancel edits',{exact:true}).click()
+ assert.equal(await p.inputValue('#editName'),'Test 1')
  await p.fill('#editName','One');await p.fill('#lodestone','https://na.finalfantasyxiv.com/lodestone/character/12345/')
  for(let [i,v] of [100,4500,4400,600].entries())await p.fill('#CRP'+i,String(v))
  await p.locator('#rowCRP summary').click();await p.check('#CRP_specialist');await p.check('#CRP_manipulation')
@@ -131,6 +150,8 @@ async function milestone(browser,url,width,height){
  assert.equal(await p.evaluate(()=>who.name),'Test 8')
  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
  await p.goto(url+'#/settings');await p.waitForSelector('#applyRestore')
+ await p.locator('input[type=checkbox]').last().check();await settled()
+ assert.equal(await p.evaluate(()=>s.contrast),true)
  const dl=p.waitForEvent('download');await p.getByText('Export backup',{exact:true}).click();let file=await dl
  await p.setInputFiles('#importFile',await file.path());await p.waitForSelector('#applyRestore:enabled');await p.click('#applyRestore');await settled()
  await p.goto(url+'#/obsolete');await p.waitForSelector('.hero');await p.goBack();await p.waitForSelector('#applyRestore');await p.goForward();await p.waitForSelector('.hero')
@@ -144,7 +165,7 @@ async function milestone(browser,url,width,height){
  Storage.prototype.setItem=function(k,v){if(k===key)throw new DOMException('Interrupted',kind);return original.call(this,k,v)}
  try{s.theme=6;return !await save()&&localStorage.getItem(key)===before&&fail.startsWith('Not saved')}finally{Storage.prototype.setItem=original}
  },kind))}
- await p.evaluate(()=>localStorage.setItem(key,'{'));await p.reload();await p.goto(url+'#/settings');await p.waitForSelector('#applyRestore')
+ await p.evaluate(()=>{fail='';localStorage.setItem(key,'{')});await p.reload();await p.goto(url+'#/settings');await p.waitForSelector('#applyRestore')
  await p.getByText('Preview previous save').click();await p.click('#applyRestore');await settled()
  assert.equal(await p.evaluate(()=>s.profiles.length),9)
  assert.deepEqual(errors,[])
