@@ -70,7 +70,84 @@ for(const [width,height] of [[1366,768],[360,800],[390,844],[1920,1080]]){
  if(rows!==738||counts.join()!=='34,56,18,18,157')throw Error(counts+' '+rows)
  return {counts,rows,macros}
  }))
- await check();await p.close()
+ await check();await p.close();await milestone(browser,url,width,height)
 }
 }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})
+
+function fixtures(){
+const ok=(v,label)=>{if(!v)throw Error(label)}
+const refuses=(f,label)=>{try{f()}catch{return}throw Error(label)}
+let count=0
+for(let version=1;version<=5;version++){
+ let p={id:'c1',name:'Synthetic',stats:{FSH:{level:100,gathering:4100,perception:4300,gp:900},CRP:{level:100,craftsmanship:4500,control:4900,cp:630,manipulation:true,quickInnovation:false,heartAndSoul:true,cosmicTool:false}},missions:{},relic:{}}
+ if(version>=2)p.relic.CRP={stage:19,data:Array(7).fill(null)}
+ if(version>=3)p.availability={}
+ if(version>=5)Object.assign(p,{contexts:{},lodestone:'12345'})
+ let x={app:'eveniunt-cosmic-companion',version,active:'c1',characters:[p]}
+ if(version>=4){x.archived=['c2'];x.characters.push({...p,name:'Archived',id:'c2'})}
+ let b=decode(JSON.stringify(x),true),a=b.profiles[0]
+ ok(b.id==='c1'&&a.stats.FSH[3]==='900'&&a.flags.CRP.manipulation&&JSON.stringify(decode(encode(b)))===JSON.stringify(b),'roundtrip '+version)
+ if(version>=2)ok(a.toolStage.CRP===20,'tool index')
+ if(version>=4)ok(b.profiles[1].archived,'archive')
+ count++
+}
+let trial={id:123,theme:0,world:1,guest:{stats:{},runs:{},relic:{}},profiles:[{id:123,name:'Test',stats:{},runs:{},relic:{}}]}
+ok(decode(JSON.stringify(trial),true).id===123,'trial')
+let b=encode(trial)
+for(let bad of ['{',b.slice(0,-1),b.replace('Test','Best'),b.replace('"version":1','"version":2')])refuses(()=>decode(bad),'invalid import')
+for(let change of [x=>x.id=45,x=>x.profiles.push(x.profiles[0]),x=>x.profiles[0].stats.FSH=['101','1','1','1'],x=>x.profiles[0].id='<bad>',x=>x.world=99,x=>x.profiles[0].archived=true]){
+ let a=decode(b);change(a);refuses(()=>encode(a),'invalid profile')
+}
+return count
+}
+async function milestone(browser,url,width,height){
+ const ctx=await browser.newContext({offline:true,viewport:{width,height},hasTouch:width<1000})
+ try{
+ let p=await ctx.newPage(),errors=[]
+ p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept())
+ p.setDefaultTimeout(6000)
+ const settled=()=>p.evaluate(async()=>{await queue;if(fail.startsWith('Not saved'))throw Error(fail)})
+ await p.goto(url+'#/characters')
+ assert.equal(await p.evaluate(fixtures),5)
+ async function create(i){await p.fill('#newName','Test '+i);await p.click('form button');await settled()}
+ await create(1)
+ assert.equal(await p.locator('#sheet fieldset').count(),11)
+ await p.fill('#editName','One');await p.fill('#lodestone','https://na.finalfantasyxiv.com/lodestone/character/12345/')
+ for(let [i,v] of [100,4500,4400,600].entries())await p.fill('#CRP'+i,String(v))
+ await p.locator('#rowCRP summary').click();await p.check('#CRP_specialist');await p.check('#CRP_manipulation')
+ await p.click('.save button');await settled()
+ await p.fill('#CRP0','101');await p.click('.save button');assert(await p.locator('#CRP0:invalid').count());await p.getByText('Cancel edits',{exact:true}).click()
+ await create(2)
+ await p.getByText('Copy from another character or job',{exact:true}).click()
+ await p.selectOption('#fromProfile',{index:0});await p.check('#targets [value=BSM]');await p.getByText('Preview selected jobs').click()
+ assert.equal(await p.inputValue('#BSM3'),'600');await p.click('.save button');await settled()
+ assert(await p.evaluate(()=>!who.flags.BSM.specialist&&s.profiles[0].flags.CRP.specialist&&s.profiles[0].lodestone==='12345'))
+ for(let i=3;i<=8;i++)await create(i)
+ assert(await p.locator('form button').first().isDisabled())
+ await p.getByText('Archive',{exact:true}).click();await settled();await create(9)
+ await p.getByText('Restore Test 8',{exact:true}).click();assert.equal(await p.evaluate(()=>s.profiles.filter(a=>a.archived).length),1)
+ await p.getByText('Archive',{exact:true}).click();await settled();await p.getByText('Restore Test 8',{exact:true}).click();await settled()
+ assert.equal(await p.evaluate(()=>who.name),'Test 8')
+ assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+ await p.goto(url+'#/settings');await p.waitForSelector('#applyRestore')
+ const dl=p.waitForEvent('download');await p.getByText('Export backup',{exact:true}).click();let file=await dl
+ await p.setInputFiles('#importFile',await file.path());await p.waitForSelector('#applyRestore:enabled');await p.click('#applyRestore');await settled()
+ await p.goto(url+'#/obsolete');await p.waitForSelector('.hero');await p.goBack();await p.waitForSelector('#applyRestore');await p.goForward();await p.waitForSelector('.hero')
+ const q=await ctx.newPage();await q.goto(url+'#/home')
+ await p.evaluate(()=>{s.theme=3;return save()});await settled()
+ assert.equal(await q.evaluate(()=>{s.theme=4;return save()}),false)
+ await q.close()
+ for(let kind of ['QuotaExceededError','SecurityError']){
+ assert(await p.evaluate(async kind=>{
+ const before=localStorage.getItem(key),original=Storage.prototype.setItem
+ Storage.prototype.setItem=function(k,v){if(k===key)throw new DOMException('Interrupted',kind);return original.call(this,k,v)}
+ try{s.theme=6;return !await save()&&localStorage.getItem(key)===before&&fail.startsWith('Not saved')}finally{Storage.prototype.setItem=original}
+ },kind))}
+ await p.evaluate(()=>localStorage.setItem(key,'{'));await p.reload();await p.goto(url+'#/settings');await p.waitForSelector('#applyRestore')
+ await p.getByText('Preview previous save').click();await p.click('#applyRestore');await settled()
+ assert.equal(await p.evaluate(()=>s.profiles.length),9)
+ assert.deepEqual(errors,[])
+ console.log('M2 offline recovery, roster, copy, navigation and conflicts passed',width,height)
+ }finally{await ctx.close()}
+}
