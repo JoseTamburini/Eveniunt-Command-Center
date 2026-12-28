@@ -877,6 +877,28 @@ body.solo .lr > .c { min-height: 44px; }
   .gh .c0 .t { font-size: 17px; }
 }
 
+/* ---- the rows of a list (look B): one state colour as a 4 px edge, drawn ticks, no pill ---- */
+.ledger.tr-ledger { border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); }
+.er.tr-row { min-height: 44px; border-bottom: 0; background-image: linear-gradient(var(--f), var(--f)); background-size: 4px 100%; background-repeat: no-repeat; }
+.er.tr-row.ol-r-locked { background-image: var(--hazard); }
+.er.tr-row + .er.tr-row, .det + .er.tr-row { border-top: 1px dashed var(--rule); }
+.er.tr-row .c0 { padding-left: 12px; }
+.er.tr-row .nm { font-size: 15px; }
+.er.tr-row .p { font-size: 13px; color: var(--ink-2); white-space: normal; }
+.er.tr-row.ol-r-locked .nm { color: var(--ink-2); }
+.er .tk { height: 40px; }
+.er .tk i { width: 20px; height: 20px; border: 2px solid var(--ink-3); border-radius: 0; }
+.er .tk.on i { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.er .tk.on i::before { content: ""; width: 5px; height: 10px; margin-top: -2px; border: solid var(--paper); border-width: 0 3px 3px 0; transform: rotate(45deg); }
+.er .tk.na i { width: 12px; height: 2px; border: 0; background: var(--ink-2); }
+.er .tk.na i::before { content: none; }
+.er .tk:hover i { border-color: var(--seal); }
+@media (max-width: 700px) {
+  .er.tr-row { min-height: 48px; }
+  .er.tr-row .p.tr-why { display: inline; }
+  body.solo .er .tk i { width: 22px; height: 22px; }
+}
+
 </style>
 </head>
 <body>
@@ -889,7 +911,7 @@ body.solo .lr > .c { min-height: 44px; }
   <nav class="side tr-rail" id="side" aria-label="Menu"></nav>
   <main class="page" id="page" tabindex="-1"></main>
 </div>
-<p class="foot">Game data © SQUARE ENIX CO., LTD. from xivapi/ffxiv-datamining · Patch labels: FFXIV Teamcraft (MIT) · How to get it and time-limited marks: FFXIV Collect (community data) · Extra lists, desktop-app import map and checked links: FFXIV 100% Completion Checklist / FFXIV Completionist team · Fonts under the SIL Open Font License · Fan-made, not affiliated with Square Enix · Build ee99f928b494</p>
+<p class="foot">Game data © SQUARE ENIX CO., LTD. from xivapi/ffxiv-datamining · Patch labels: FFXIV Teamcraft (MIT) · How to get it and time-limited marks: FFXIV Collect (community data) · Extra lists, desktop-app import map and checked links: FFXIV 100% Completion Checklist / FFXIV Completionist team · Fonts under the SIL Open Font License · Fan-made, not affiliated with Square Enix · Build 76435015aac1</p>
 <dialog id="dlg"></dialog>
 <nav class="tr-bottombar" id="bottombar" aria-label="Tracker views"><button type="button" data-bar="home"><svg class="tr-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span>Overview</span></button><button type="button" data-bar="index"><svg class="tr-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h3M4 12h3M4 18h3M10 6h10M10 12h10M10 18h10"/></svg><span>Index</span></button><button type="button" data-bar="live"><svg class="tr-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 3"/></svg><span>Live</span></button><button type="button" data-bar="search"><svg class="tr-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg><span>Search</span></button></nav>
 <div class="tr-scrim" id="tr-scrim" hidden></div>
@@ -4132,6 +4154,12 @@ body.solo .lr > .c { min-height: 44px; }
     }
     return '<div class="det" data-det="' + k + '">' + bits.join('') + '</div>';
   }
+  // one state per row (look B): not counted, done when every character it applies to has it, missing otherwise
+  function rowRole(k) {
+    var e = IDX.byKey.get(k).e, av = ET.availability(ST, k, e), apply = applying(k, e);
+    if (av.info || av.marked || !apply.length) return 'ol-r-locked ol-hatch';
+    return apply.every(function (c) { return ST.ticks[c.id][k]; }) ? 'ol-r-slab' : 'ol-r-out';
+  }
   function rowHtml(k) {
     var hit = IDX.byKey.get(k), e = hit.e, av = ET.availability(ST, k, e), open = OPEN.has(k);
     var cells = ST.chars.map(function (c) {
@@ -4142,8 +4170,9 @@ body.solo .lr > .c { min-height: 44px; }
       }
       return '<span class="c"><button type="button" class="tk' + (on ? ' on' : '') + (na ? ' na' : '') + '" data-k="' + k + '" data-c="' + c.id + '" aria-pressed="' + on + '" title="' + esc(c.name) + (na ? ': does not apply (' + WHY[na] + ')' : '') + (na && na !== 'manual' ? '' : ' · click: done · right-click: does not apply · click again: clear') + '" aria-label="' + esc(c.name) + (na ? ', does not apply' : '') + '"><i></i></button></span>';
     }).join('');
-    var pill = av.marked ? '<button type="button" class="pill" data-x="' + k + '" title="Not counted. Click to count it anyway.">' + (av.manual === 'x' ? 'Not counted' : markText(hit, av.builtIn, SHORT) || 'Not counted') + '</button>' : '';
-    return '<div class="lr er' + (av.marked ? ' x' : '') + (open ? ' open' : '') + '" data-k="' + k + '"><span class="c0" data-open="' + k + '" tabindex="0" role="button" aria-expanded="' + open + '"><span class="nm">' + esc(e.n) + '</span>' + (TWIN.has(k) && (e.d || e.sc || e.jc) ? '<span class="p">' + esc(e.sc ? 'starting class route' : e.jc ? 'joined later route' : String(e.d).split(' · ')[0]) + '</span>' : '') + (e.p ? '<span class="p">' + esc(e.p) + '</span>' : '') + pill + '</span>' + cells + '</div>' + (open ? detailHtml(k) : '');
+    var why = '';
+    if (av.marked) { var mark = av.manual === 'x' ? '' : markText(hit, av.builtIn, SHORT); why = '<span class="p tr-facts tr-why">Not counted' + (mark ? ': ' + esc(String(mark).toLowerCase()) : '') + '</span>'; }
+    return '<div class="lr er tr-row ' + rowRole(k) + (av.marked ? ' x' : '') + (open ? ' open' : '') + '" data-k="' + k + '"><span class="c0" data-open="' + k + '" tabindex="0" role="button" aria-expanded="' + open + '"><span class="nm tr-name">' + esc(e.n) + '</span>' + (TWIN.has(k) && (e.d || e.sc || e.jc) ? '<span class="p tr-facts">' + esc(e.sc ? 'starting class route' : e.jc ? 'joined later route' : String(e.d).split(' · ')[0]) + '</span>' : '') + (e.p ? '<span class="p tr-facts">' + esc(e.p) + '</span>' : '') + why + '</span>' + cells + '</div>' + (open ? detailHtml(k) : '');
   }
   // ── how to get it: the information window (hover over a name; tap the name on a touch screen for the details) ──
   var INFO = null, INFO_P = null;
@@ -4552,7 +4581,7 @@ body.solo .lr > .c { min-height: 44px; }
     var sec = SEC.get(sid), raw = RAW.get(sid), mo = menuOf(sid);
     var h = BAND_HTML + (raw.note ? '<p class="tr-note">' + esc(raw.note) + '</p>' : '');
     h += toolbarHtml();
-    h += '<div class="ledger" id="ledger" style="--n:' + ST.chars.length + ';--cw:' + cw() + 'px"></div>';
+    h += '<div class="ledger tr-ledger" id="ledger" style="--n:' + ST.chars.length + ';--cw:' + cw() + 'px"></div>';
     $('#page').innerHTML = h;
     renderLedger();
   }
@@ -4597,7 +4626,7 @@ body.solo .lr > .c { min-height: 44px; }
     });
     SEARCH = { keys: all, note: total.toLocaleString() + ' match' + (total === 1 ? '' : 'es') + ' in ' + out.length + ' list' + (out.length === 1 ? '' : 's') + (total > 600 ? '; showing the first 60 per list' : '') + '.' };
     var h = BAND_HTML;
-    h += '<div class="ledger" id="ledger" style="--n:' + ST.chars.length + ';--cw:' + cw() + 'px">' + headRowHtml(ET.tally(IDX, ST, all));
+    h += '<div class="ledger tr-ledger" id="ledger" style="--n:' + ST.chars.length + ';--cw:' + cw() + 'px">' + headRowHtml(ET.tally(IDX, ST, all));
     out.forEach(function (o, at) {
       var g = { t: o[0].t, c: '', keys: o[1] };
       GROUP_KEYS.set('find:' + o[0].id + '#0', o[1]);
@@ -4616,6 +4645,8 @@ body.solo .lr > .c { min-height: 44px; }
       if (!row || !row.isConnected) return;
       if (row.querySelector('.lvl')) { // level rows update in place (the field may still have focus)
         $$('.lvl', row).forEach(function (inp) { inp.classList.toggle('on', !!ST.ticks[inp.dataset.c][k]); });
+        row.classList.remove('ol-r-slab', 'ol-r-out', 'ol-r-locked', 'ol-hatch');
+        rowRole(k).split(' ').forEach(function (c) { row.classList.add(c); });
         return;
       }
       var det = row.nextElementSibling && row.nextElementSibling.classList.contains('det') ? row.nextElementSibling : null;

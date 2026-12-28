@@ -439,3 +439,25 @@ body.solo .lr > .c { min-height: 44px; }
   .gh .c0 .t { font-size: 17px; }
 }
 
+/* ---- the rows of a list (look B): one state colour as a 4 px edge, drawn ticks, no pill ---- */
+.ledger.tr-ledger { border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); }
+.er.tr-row { min-height: 44px; border-bottom: 0; background-image: linear-gradient(var(--f), var(--f)); background-size: 4px 100%; background-repeat: no-repeat; }
+.er.tr-row.ol-r-locked { background-image: var(--hazard); }
+.er.tr-row + .er.tr-row, .det + .er.tr-row { border-top: 1px dashed var(--rule); }
+.er.tr-row .c0 { padding-left: 12px; }
+.er.tr-row .nm { font-size: 15px; }
+.er.tr-row .p { font-size: 13px; color: var(--ink-2); white-space: normal; }
+.er.tr-row.ol-r-locked .nm { color: var(--ink-2); }
+.er .tk { height: 40px; }
+.er .tk i { width: 20px; height: 20px; border: 2px solid var(--ink-3); border-radius: 0; }
+.er .tk.on i { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.er .tk.on i::before { content: ""; width: 5px; height: 10px; margin-top: -2px; border: solid var(--paper); border-width: 0 3px 3px 0; transform: rotate(45deg); }
+.er .tk.na i { width: 12px; height: 2px; border: 0; background: var(--ink-2); }
+.er .tk.na i::before { content: none; }
+.er .tk:hover i { border-color: var(--seal); }
+@media (max-width: 700px) {
+  .er.tr-row { min-height: 48px; }
+  .er.tr-row .p.tr-why { display: inline; }
+  body.solo .er .tk i { width: 22px; height: 22px; }
+}
+

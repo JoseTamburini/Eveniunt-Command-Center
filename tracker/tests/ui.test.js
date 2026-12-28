@@ -81,9 +81,10 @@ test('ticking, the X availability switch both ways, and per-character "does not 
   await page.locator(`.det[data-det="${key}"] [data-x]`).click();
   assert.equal(await tally(page, 'c1'), '0 / ' + (total0 - 1));
   assert.ok(await page.locator(`.er[data-k="${key}"]`).evaluate((e) => e.classList.contains('x')));
-  // the pill on an entry that is not counted counts it again
-  const xrow = page.locator('.er.x').nth(1);
-  await xrow.locator('.pill').click();
+  // the opened row of an entry that is not counted counts it again
+  const xkey = await page.locator('.er.x').nth(1).getAttribute('data-k');
+  await page.locator(`.er[data-k="${xkey}"] .c0`).click();
+  await page.locator(`.det[data-det="${xkey}"] [data-x]`).click();
   assert.equal(await tally(page, 'c1'), '0 / ' + total0);
   // "does not apply" for character 2 only
   await page.click('[data-mode="na"]');
