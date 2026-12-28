@@ -2227,6 +2227,16 @@ function palettes(){
 document.addEventListener('click',e=>{if(!e.target.closest('.picker'))document.querySelectorAll('.picker').forEach(d=>d.open=false)})
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.picker[open]').forEach(d=>{d.open=false;d.querySelector('summary').focus()})})
 function look(i,m){preview=i;mode=m;paint();syncLook()}
+async function applyAppearance(button){
+ button.disabled=true
+ const current=epoch
+ s.theme=preview;s.mode=mode
+ const persisted=await save('Appearance saved')
+ if(current===epoch&&button.isConnected){
+  button.disabled=false
+  if(persisted)draw('Appearance saved')
+ }
+}
 function settings(){
  const effective=mode==='System'?(matchMedia('(prefers-color-scheme: dark)').matches?'Dark':'Light'):mode
  return `<section><h2>Command Center styles</h2><p>Preview both palettes. Apply to save.</p>
@@ -2234,7 +2244,7 @@ function settings(){
  <label>Mode<select id=modeChoice onchange="look(preview,this.value)">${['Dark','Light'].map(m=>`<option ${effective===m?'selected':''}>${m}</option>`).join('')}</select></label></div></div>
  <h3 id=theme aria-live=polite>${esc(themes[preview][1])} · ${effective}${mode==='System'?' (following system)':''}</h3>
  <p class=hint>Mission preview · The Lehr · 1,500 points for Gold</p>
- <div class=row><button class=primary onclick="s.theme=preview;s.mode=mode;save('Appearance saved');draw()">Apply</button><button onclick="look(s.theme,s.mode||'Light')">Cancel</button><button onclick="look(0,'Light')">Preview defaults</button></div></section><section><h2>Crafting macros</h2><p>Saved automatically for every recipe on this device.</p><div id=format>${macroForm()}</div></section>${resume()}<details><summary>Advanced appearance</summary>Use stronger outlines below for keyboard navigation. Palettes use fixed colors.</details>${recovery()}<button onclick="s.skip=false;save();location.hash=url(0)">Show setup again</button>`}
+ <div class=row><button class=primary onclick="applyAppearance(this)">Apply</button><button onclick="look(s.theme,s.mode||'Light')">Cancel</button><button onclick="look(0,'Light')">Preview defaults</button></div></section><section><h2>Crafting macros</h2><p>Saved automatically for every recipe on this device.</p><div id=format>${macroForm()}</div></section>${resume()}<details><summary>Advanced appearance</summary>Use stronger outlines below for keyboard navigation. Palettes use fixed colors.</details>${recovery()}<button onclick="s.skip=false;save();location.hash=url(0)">Show setup again</button>`}
 
 
 function help(){return `${resume()}<label>Search help<input type=search oninput="for(let d of document.querySelectorAll('details')){d.hidden=!d.textContent.toLowerCase().includes(this.value.toLowerCase());d.open=!!this.value&&!d.hidden}"></label>${[
