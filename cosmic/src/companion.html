@@ -1,0 +1,776 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Eveniunt Cosmic Exploration Companion</title>
+<style>{{ATELIERSTYLE}}
+
+/* Cosmic field workbook. Shared Atelier type, theme and components are embedded by build.js.
+   Local rules arrange the standalone workbook; no production assets or save code are modified. */
+*{box-sizing:border-box}
+html{scroll-padding-top:12px}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 var(--f-body);font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+a{color:var(--cosmic-accent-text,var(--seal));text-underline-offset:3px}
+button,input,select,textarea{font:inherit;color:inherit;max-width:100%}
+:focus-visible{outline:3px solid var(--cosmic-accent-text,var(--seal));outline-offset:3px}
+button:disabled{cursor:default;opacity:.55}
+button:not(:disabled){cursor:pointer}
+button:not(.ol-seal),input,select,textarea{border-radius:0}
+header.ol-hdr{border-bottom:var(--line-dbl)}
+.cosmic-mast{gap:24px;justify-content:space-between}
+.cosmic-mast .ol-mark{--lb-a:var(--seal);--lb-b:var(--seal);--lb-c:var(--ochre)}
+.cosmic-mast .ol-mk-word{font-size:48px}
+.cosmic-mast .ol-mk-top{letter-spacing:.45em}
+.cosmic-edition{font:700 11px/1.4 var(--f-kick);letter-spacing:.18em;text-transform:uppercase;color:var(--ink-2);text-align:right}
+.cosmic-nav{display:flex;flex-wrap:wrap;gap:24px;align-items:center;margin-left:auto}
+.cosmic-nav a{font-weight:700;min-height:44px;display:flex;align-items:center;text-decoration:none;border-bottom:3px solid var(--rule);padding:5px 0}
+.cosmic-nav a:hover,.cosmic-nav a:focus-visible{border-color:var(--cosmic-accent-text,var(--seal));color:var(--cosmic-accent-text,var(--seal))}
+main{max-width:var(--content);margin:auto;padding:var(--s4) var(--gut) var(--s6);display:grid;gap:var(--s6);min-width:0}
+main>*{min-width:0}
+.cosmic-band{--lb-a:var(--seal);--lb-b:var(--seal);--lb-c:var(--ochre);min-height:152px;align-items:center}
+.cosmic-band .ol-sl-id{flex:1 1 300px}
+.cosmic-band .ol-sl-sub{max-width:52ch}
+.cosmic-band .ol-numeral{flex:none}
+.cosmic-band .cosmic-counters{display:grid;gap:0;min-width:170px;border-left:1px solid var(--on-slab-2);padding-left:24px}
+.cosmic-counter{display:flex;justify-content:space-between;gap:20px;align-items:baseline;padding:8px 0;border-bottom:1px dashed var(--on-slab-2)}
+.cosmic-counter:last-child{border:0}
+.cosmic-counter span{font-size:13px;color:var(--on-slab-2)}
+.cosmic-counter b{font:600 20px/1 var(--f-data)}
+.cosmic-chapter{margin-bottom:12px}
+.cosmic-chapter .ol-num{min-width:56px}
+.cosmic-chapter .ol-sum{color:var(--ink-2);font-size:13px;text-align:right}
+.cosmic-ledger{border:var(--line-2);background:var(--slip);padding:16px;min-width:0}
+.cosmic-ledger p:first-child{margin-top:0}
+.cosmic-ledger>small{display:block}
+.profile-toolbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:16px;align-items:end}
+.profile-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.profile-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:8px 0;border-bottom:var(--line-row);padding:0 0 8px}
+.profile-meta p{margin:0;color:var(--ink-2)}
+#profiles details{margin:0;border-bottom:var(--line-row);padding:0 0 6px}
+#profiles details:last-of-type{border-bottom:0}
+details[open]{padding-bottom:12px!important}
+summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:700;list-style-position:inside}
+summary:hover{color:var(--cosmic-accent-text,var(--seal))}
+.cosmic-chapter .ol-num{color:var(--cosmic-accent-text,var(--seal))}
+details>p{color:var(--ink-2);font-size:14px}
+#craft{margin:0;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start;gap:16px 24px}
+#craft>section{min-width:0}
+#craft>section:first-child{grid-column:1/-1}
+#craft fieldset{min-width:0;margin:0;border:0;padding:0}
+#craft fieldset legend{padding:0;font:600 20px/1.2 var(--f-serif);margin-bottom:14px;width:100%;border-bottom:var(--line-row);padding-bottom:10px}
+#craft .cosmic-ledger{align-self:start}
+#craft .cosmic-actions{grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+#solve{min-width:min(100%,230px)}
+.cosmic-shortcuts{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:4px 0 10px}
+.cosmic-shortcuts a,.cosmic-actions a{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
+.cosmic-shortcuts button{margin:0}
+#rotation{scroll-margin-top:12px}
+#craft .craft-options{margin:10px 0;border-top:var(--line-row)}
+#craft .craft-options[open]{border-bottom:var(--line-row)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));gap:12px 16px;min-width:0}
+#craft .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#craft #query{grid-column:1/-1}
+label{display:block;font-weight:700;font-size:13px;color:var(--ink-2);min-width:0;margin:7px 0}
+label:has(input[type=checkbox]){display:flex;align-items:center;gap:8px;min-height:40px;font-weight:400;font-size:15px;color:var(--ink)}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--seal);flex:none}
+input:not([type=checkbox]),select,textarea{display:block;width:100%;min-width:0;margin-top:3px;padding:8px 3px;border:0;border-bottom:2px solid var(--ink);background:var(--paper);color:var(--ink);min-height:44px}
+select option,select optgroup{background:var(--paper);color:var(--ink)}
+input[type=number],#profiles input[inputmode=numeric]{font:600 20px/1.2 var(--f-data)}
+textarea{font:400 14px/1.5 var(--f-data);border:1px solid var(--rule);padding:12px;resize:vertical;max-width:100%}
+button:not(.ol-seal){background:transparent;border:2px solid var(--ink);min-height:44px;padding:7px 12px;font-weight:700;margin:3px 6px 3px 0;white-space:normal}
+button:not(.ol-seal):hover:not(:disabled){background:var(--hi)}
+button.ol-btn-q:not(.ol-seal){border:0;text-decoration:underline 2px var(--seal);padding:5px 0}
+#profile-create,#profile-craft-save,#relic-save{border-color:var(--cosmic-accent-text,var(--seal));color:var(--cosmic-accent-text,var(--seal))}
+#status,#profile-status,#craft-save-feedback{border-left:3px solid var(--seal);padding:6px 10px;background:var(--hi);font-weight:700;overflow-wrap:anywhere;margin:8px 0}
+#status:empty,#profile-status:empty,#craft-save-feedback:empty{display:none}
+#summary{font:600 20px/1.3 var(--f-serif);margin:12px 0 0}
+#mission-count,#count,#gather-count{font-weight:700;color:var(--ink-2)}
+#mission-details,#gather-details,#result,#guide-session,#relic-progress{overflow-wrap:anywhere;min-width:0}
+#mission-details>h3,#gather-details>h3,#result h3,#guide-session h3,#relic-progress h3{font:600 22px/1.2 var(--f-serif);margin:16px 0 8px}
+#mission-details>p,#gather-details>p{margin:0;padding:8px 0;border-bottom:var(--line-row)}
+#mission-details>p:last-child,#gather-details>p:last-child{border-bottom:0}
+#mission-details>div,#gather-details>div,#guide-session>div,#relic-progress>div{min-width:0}
+#mission-details ul,#gather-details ul,#result ul,#guide-session ul{padding-left:20px}
+li{margin:5px 0}
+#mission-details details,#gather-details details{border-top:var(--line-row)}
+#result{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+#result>p,#result>h3,#result>h2{grid-column:1/-1}
+#result .card,#guide-session:not(:empty){border:var(--line-2);background:var(--slip);padding:16px;min-width:0}
+#result .card textarea{background:var(--paper-2)}
+.cosmic-work{display:grid;gap:12px}
+.cosmic-work>h2{margin:0}
+.cosmic-gather-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.8fr);gap:24px;align-items:start}
+.cosmic-gather-grid .grid{grid-template-columns:1fr}
+#gather-details{border:var(--line-2);background:var(--slip);padding:16px}
+#gather-details:empty{display:none}
+.cosmic-gather-grid>div{min-width:0}
+h2,h3,h4{line-height:1.2}
+small,footer{font-size:13px;color:var(--ink-2)}
+footer{border-top:var(--line-dbl);padding-top:16px}
+footer details{border-bottom:var(--line-row);margin-bottom:12px}
+@media(max-width:1100px){
+.cosmic-mast{flex-wrap:wrap;gap:8px 16px;padding-block:12px}
+.cosmic-edition{margin-left:auto}
+.cosmic-nav{flex:1 1 100%;justify-content:space-between;margin:0;gap:12px}
+.profile-toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}
+.profile-actions{grid-column:1/-1}
+.cosmic-band .ol-sl-id{flex-basis:180px}
+.cosmic-band .ol-numeral{font-size:72px}
+.cosmic-band .cosmic-counters{min-width:145px;padding-left:16px}
+}
+@media(max-width:700px){
+main{gap:24px}
+.cosmic-mast .ol-mark{margin:0}
+.cosmic-mast .ol-mk-word{font-size:34px}
+.cosmic-edition{font-size:10px;letter-spacing:.08em;max-width:100px}
+.cosmic-nav{gap:8px}
+.cosmic-nav a{font-size:13px;flex:1;justify-content:center;text-align:center}
+.cosmic-band{min-height:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:12px}
+.cosmic-band .ol-sl-id{min-width:0}
+.cosmic-band .ol-numeral{font-size:52px;align-self:center}
+.cosmic-band .ol-numeral small{font-size:10px}
+.cosmic-band .cosmic-counters{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));border:0;border-top:1px solid var(--on-slab-2);padding:8px 0 0;gap:4px 12px;min-width:0}
+.cosmic-counter{gap:4px;display:grid;padding:2px 0;border:0}
+.cosmic-counter span{font-size:12px}
+.cosmic-chapter .ol-num{min-width:28px}
+.cosmic-chapter .ol-sum{font-size:12px;max-width:82px}
+.profile-toolbar,#craft,.cosmic-gather-grid{grid-template-columns:minmax(0,1fr);gap:12px}
+.cosmic-ledger,#gather-details,#result .card,#guide-session:not(:empty){padding:12px}
+#craft .cosmic-actions{gap:8px}
+#craft .grid{gap:8px 12px}
+#craft .cosmic-ledger:first-of-type .grid{grid-template-columns:minmax(0,1fr)}
+#craft .cosmic-ledger:nth-child(2) .grid{grid-template-columns:minmax(0,1fr)}
+#solve{width:100%}
+.profile-actions{grid-column:auto}
+}
+
+/* Settings modal, with existing shared palette and workbook typography. */
+body{padding-bottom:66px}
+#settings-open{position:fixed;z-index:20;bottom:12px;right:12px;background:var(--slip);color:var(--ink);border-color:var(--seal);box-shadow:0 2px 12px var(--rule)}
+#cosmic-settings{width:min(760px,calc(100% - 24px));max-height:calc(100% - 24px);max-width:calc(100% - 24px);padding:0;background:var(--paper);color:var(--ink);border:var(--line-2);overflow:auto;overscroll-behavior:contain}
+#cosmic-settings::backdrop{background:rgba(0,0,0,.65)}
+.settings-head{display:flex;justify-content:space-between;align-items:center;gap:12px;position:sticky;top:0;background:var(--paper);border-bottom:var(--line-dbl);padding:12px 16px;z-index:1}
+.settings-head h2{margin:0;font-family:var(--f-serif)}
+.settings-body{padding:16px;min-width:0}
+.settings-body details{border-bottom:var(--line-row);padding-bottom:8px}
+.settings-body fieldset{min-width:0;margin:12px 0;padding:12px;border:var(--line-2);background:var(--slip)}
+.settings-body legend{font-weight:700}
+.settings-body input[type=color]{padding:4px;max-width:100%;height:44px}
+.settings-body .look-preview{padding:12px;border:3px solid;overflow-wrap:anywhere}
+.settings-body #appearance-status,.settings-body #settings-profile-status{overflow-wrap:anywhere;color:var(--ink)}
+.profile-toolbar{grid-template-columns:minmax(0,1fr)}
+#cosmic-settings textarea,#result .card textarea{font-size:var(--code-size,14px)}
+@media(max-width:480px){.settings-body,.settings-head{padding:10px}.settings-body fieldset{padding:8px}.settings-body .grid{grid-template-columns:minmax(0,1fr)}}
+
+.cosmic-search{display:block;min-width:0;margin-top:6px}
+.cosmic-search input{width:100%;min-width:0}
+.cosmic-search-results{touch-action:pan-y;max-height:260px;overflow:auto;border:var(--line-2);background:var(--paper);color:var(--ink);font-weight:400;overscroll-behavior:contain}
+.cosmic-search-results [role=option]{padding:8px 10px;min-height:44px;cursor:pointer;overflow-wrap:anywhere}
+.cosmic-search-results [aria-selected=true]{outline:2px solid var(--cosmic-accent-text,var(--seal));outline-offset:-2px;background:var(--slip)}
+.cosmic-search-status{display:block;color:var(--ink-2);font-size:.85em;font-weight:400}
+</style></head><body class="ol-page"><header class="ol-hdr"><div class="ol-hdr-in cosmic-mast"><div class="ol-mark" aria-label="Eveniunt Cosmic"><span class="ol-mk-top">Eveniunt</span><span class="ol-mk-word">Cosmic</span><span class="ol-mk-gauge" aria-hidden="true"><i></i><i></i><i></i></span></div><nav class="cosmic-nav" aria-label="Companion sections"><a href="#profiles">Character &amp; relics</a><a href="#craft">Crafting</a><a href="#gather-title">Gathering &amp; fishing</a></nav><span class="cosmic-edition">Field workbook<br>Standalone edition</span></div></header><button id="settings-open" type="button" aria-haspopup="dialog">Settings</button><main>
+<div class="ol-slab cosmic-band"><div class="ol-sl-id"><span class="ol-kick">Cosmic Exploration · Four destinations</span><h1>Stellar mission workbook</h1><span class="ol-sl-sub">Plan the craft. Read the terrain. Record your research.</span></div><div class="ol-numeral">1,699<small>Unique mission records</small></div><div class="cosmic-counters"><div class="cosmic-counter"><span>Crafting</span><b>1,240</b></div><div class="cosmic-counter"><span>Gathering</span><b>475</b></div><div class="cosmic-counter"><span>Shared missions</span><b>16</b></div><div class="cosmic-counter"><span>Jobs</span><b>11</b></div></div></div>
+<section id="profiles"><div class="ol-chap cosmic-chapter"><span class="ol-num" aria-hidden="true">I</span><div><h2>Expedition records</h2><p class="ol-sub">Your character, tools and research</p></div><span class="ol-sum">11 jobs</span></div><div class="cosmic-ledger"><div class="profile-toolbar">
+<label>Active character<select id="profile-select"></select></label></div><div class="profile-meta"><p id="profile-count"></p></div>
+<details><summary>Cosmic relic progress</summary><p>Record the actual tool stage and cumulative Type I–VII research shown in Cosmic Research, separately for each job. Blank means unknown, not zero. Upgrade with Researchingway; the tool need not be equipped to earn research. Tier origins: Sinus Ardorum (Novice), Phaenna (Intermediate), Oizys (Advanced), Auxesia (Expert). Earlier research can also be earned on later destinations. Mission completion does not automatically add research.</p>
+<label>Relic job<select id="relic-job"></select></label><label>Observed tool stage<select id="relic-stage"></select></label><div class="grid"><label>Type I cumulative<input id="relic-data-0" type="text" inputmode="numeric"></label><label>Type II cumulative<input id="relic-data-1" type="text" inputmode="numeric"></label><label>Type III cumulative<input id="relic-data-2" type="text" inputmode="numeric"></label><label>Type IV cumulative<input id="relic-data-3" type="text" inputmode="numeric"></label><label>Type V cumulative<input id="relic-data-4" type="text" inputmode="numeric"></label><label>Type VI cumulative<input id="relic-data-5" type="text" inputmode="numeric"></label><label>Type VII cumulative<input id="relic-data-6" type="text" inputmode="numeric"></label></div><button id="relic-save" type="button">Save relic observation</button><button id="relic-clear" type="button">Clear observation</button><aside aria-label="Equipped tool effects"><strong>Equipped tool check · item level 720</strong><p id="relic-effect" aria-live="polite"></p><small>Check the equipped item’s tooltip for other versions. For the listed reward bonus, keep the tool equipped from mission start to finish. Research accrues separately. Selecting a stage changes no stats or action settings. <a href="https://ffxiv.consolegameswiki.com/wiki/Cosmic_Tools_(IL_720)" target="_blank" rel="noopener noreferrer">Community item descriptions</a></small></aside><div id="relic-progress" aria-live="polite"></div><small>Community cumulative targets (patch 7.51); verify in-game requirements, unlocks and caps. No credit, score, mastery-point or mission-to-data conversion. Sources: <a href="https://ffxiv.consolegameswiki.com/wiki/Cosmic_Tools">Community Wiki</a>, <a href="https://www.icy-veins.com/ffxiv/cosmic-tools">Icy Veins</a>, <a href="https://na.finalfantasyxiv.com/lodestone/topics/detail/c46881a31a2c90d0965493c921b434eca09113f8/">Lodestone 7.51</a>.</small></details>
+<p id="profile-status" role="status"></p><p id="profile-lock-warning" aria-live="polite"></p><small>Storage is local to this browser and location. Where supported, cooperating pages use a write lock; otherwise simultaneous writes cannot be guaranteed safe. Keep backups and avoid editing in multiple pages. Switching characters discards unsaved inputs and live attempts. No shared save or game access.</small></div></section>
+<form id="craft"><section><div class="ol-chap cosmic-chapter"><span class="ol-num" aria-hidden="true">II</span><div><h2>Crafting workbook</h2><p class="ol-sub">Choose a stellar mission and prepare a rotation</p></div><span class="ol-sum">8 crafting jobs</span></div></section><div class="cosmic-ledger"><fieldset><legend>Mission &amp; recipe</legend><div class="grid">
+<label>Planet<select id="planet"><option value="">All planets</option></select></label>
+<label>Crafter<select id="job"><option value="">All crafting jobs</option></select></label>
+<label>Class<select id="rank"><option value="">All classes</option></select></label>
+<label style="grid-column:1/-1">Find by mission or recipe name, recipe ID, or exact mission ID (e.g. mission 1)<input id="query" type="search"></label></div><div class="cosmic-shortcuts"><button id="craft-clear-filters" class="ol-btn-q" type="button">Clear crafting filters</button></div>
+<label>Character mission filter<select id="craft-record-filter"><option value="">All missions</option><option value="completed">Completed</option><option value="gold">Gold recorded</option><option value="unrecorded">Not recorded complete</option><option value="available">Last observed available (manual)</option><option value="low-level">Insufficient level</option><option value="missing-action">Last observed missing required action (manual)</option><option value="unavailable">Last observed unavailable (manual)</option><option value="stats-met">Supported stat requirements met</option><option value="stats-low">Below supported stat requirement</option><option value="unknown">Unknown eligibility</option></select></label><small>Completion uses the active character’s records. Recipe gates do not prove unlocks or medals.</small><p id="craft-filter-note" role="status"></p><label>Crafting mission<select id="mission"><option value="">All matching missions</option></select></label><small id="mission-count"></small>
+<label>Recipe<select id="recipe"></select></label><small id="count"></small><p id="summary"></p>
+<div id="mission-details"></div>
+<label>Quality target<select id="target"></select></label><p id="scaled-tier-note" hidden>Below level 100, the solver uses scaled recipe gauges. Exact scaled tier thresholds are not verified, so only full quality is offered. Check the live crafting gauges.</p>
+</fieldset></div><div class="cosmic-ledger"><fieldset><legend>Effective crafter stats</legend><p>Enter your in-game effective stats with food and medicine applied. Use the actual eligible crafting level and check the displayed recipe gauges after level sync. Food and medicine are not added again by the solver. Defaults are examples, not recommendations.</p>
+<div class="grid">
+<label>Level<input id="level" type="number" min="1" max="100" step="1" value="100" required></label>
+<label>Craftsmanship<input id="craftsmanship" type="number" min="1" max="9999" step="1" value="4900" required></label>
+<label>Control<input id="control" type="number" min="1" max="9999" step="1" value="4800" required></label>
+<label>CP<input id="cp" type="number" min="1" max="2000" step="1" value="620" required></label>
+<label id="iq-label" hidden>Initial quality (HQ materials only)<input id="initialQuality" type="number" min="0" step="1" value="0" required></label></div>
+<details class="craft-options" open><summary>Actions &amp; solver options</summary><label><input id="manipulation" type="checkbox" checked> Manipulation unlocked</label>
+<label><input id="heartAndSoul" type="checkbox"> Heart and Soul available (specialist)</label>
+<label><input id="quickInnovation" type="checkbox"> Quick Innovation available (specialist)</label>
+<label><input id="adversarial" type="checkbox"> Use Raphael adversarial solver mode</label>
+<label><input id="cosmicTool" type="checkbox"> Cosmic tool with Good ×1.75 bonus (manual models and expert replay; not Raphael solving)</label>
+</details><details><summary>Stat guidance &amp; solver limitations</summary><p><small>A community patch 7.21 macro author reported 5408 Craftsmanship, 5216 Control and 630 CP (non-specialist). This dated configuration is not a requirement or current best-in-slot. Material Miracle is not used by macro replay or the tracked expert guide. The separate live-state comparison accepts observed conditions without simulating the duty action. Verify special action charges in game. Historical configuration source: weyway.com/cosmic-exploration/ (patch 7.21). Check actual recipe requirements and effective stats; neither this example nor the solver guarantees a medal.</small></p></details>
+<p id="guide-limit-note" hidden>Manual expert guidance and live-state comparison currently support level 100 only. Eligible lower-level recipes can still use the macro solver.</p><p id="craft-stat-source" role="status"></p><button id="profile-craft-save" type="button" disabled>Save crafter stats</button><p id="craft-save-feedback" role="status"></p></fieldset></div><div class="cosmic-actions"><button id="solve" class="ol-seal" type="submit" disabled>Solve macro</button><button id="start-guide" type="submit" disabled>Start manual expert guide</button><button id="start-snapshot" type="submit" disabled>Compare live crafting state</button><a href="#rotation">View rotation ↓</a></div></form>
+<section class="cosmic-work" id="rotation" tabindex="-1"><div class="ol-chap cosmic-chapter"><span class="ol-num" aria-hidden="true">III</span><div><h2>The rotation</h2><p class="ol-sub">Macro output or manual expert guidance</p></div><span class="ol-sum">Solver</span></div><div><button id="cancel" type="button" disabled>Cancel solve</button><button id="retry" type="button" hidden>Retry loading</button><span class="cosmic-shortcuts"><a href="#craft">Return to mission and stats ↑</a></span></div><p id="status" role="status" aria-live="polite">Starting…</p><div id="result"></div><section id="guide-session" aria-live="polite"></section></section>
+<section aria-labelledby="gather-title"><div class="ol-chap cosmic-chapter"><span class="ol-num" aria-hidden="true">IV</span><div><h2 id="gather-title">Gathering &amp; fishing</h2><p class="ol-sub">Mission objectives, field notes and timing</p></div><span class="ol-sum">3 gathering jobs</span></div><div class="cosmic-gather-grid"><div class="cosmic-ledger"><div class="grid"><label>Planet<select id="gather-planet"><option value="">All planets</option></select></label>
+<label>Gatherer<select id="gather-job"><option value="">All gathering jobs</option></select></label>
+<label>Find by name or exact mission ID<input id="gather-query" type="search"></label></div><div class="cosmic-shortcuts"><button id="gather-clear-filters" class="ol-btn-q" type="button">Clear gathering filters</button></div>
+<label>Character mission filter<select id="gather-record-filter"><option value="">All missions</option><option value="completed">Completed</option><option value="gold">Gold recorded</option><option value="unrecorded">Not recorded complete</option><option value="available">Last observed available (manual)</option><option value="low-level">Insufficient level</option><option value="missing-action">Last observed missing required action (manual)</option><option value="unavailable">Last observed unavailable (manual)</option><option value="stats-met">Supported stat requirements met</option><option value="stats-low">Below supported stat requirement</option><option value="unknown">Unknown eligibility</option></select></label><small>Completion uses the active character’s records. Gathering level/stat gates are not established.</small><p id="gather-filter-note" role="status"></p><label>Gathering mission<select id="gather-mission"></select></label><small>Location and fish-pool search uses pinned source associations, not verified live access or catch availability.</small><p id="gather-count" role="status"></p><small>Source-backed inventory with conditional manual guidance, not guaranteed medals. Shared missions also appear in crafting.</small></div><div id="gather-details"></div></div></section>
+<footer><details><summary>Coverage, sources &amp; limitations</summary><p id="patch-source-status">{{PATCHNOTE}}</p><p>Offline development companion. Mission and recipe catalogs are source-backed. Mission-specific stat thresholds, strategies and bite windows are incomplete; no medal guarantee. All research and completion records are manual. No network sync or game automation.</p></details>Fonts from the pinned Atelier build under the SIL Open Font License. Powered by Raphael (KonaeAkira/raphael-rs, Apache-2.0) and the Eveniunt simulator. Game data © SQUARE ENIX. Data and solver reused from the pinned Atelier build. No game automation or network service.<details id="cosmic-licenses"><summary>Software and font licenses</summary><p>Eveniunt implementation and live guide: Apache License 2.0. Raphael by KonaeAkira and contributors, pinned commit 723b17ea7d1a719bba212944ebd357fe36b4ac08; the pinned Atelier WebAssembly includes raphael-sim, raphael-solver and raphael-data. Cosmic adapts the interface and uses the pinned engine unchanged. Historical upstream notice: Eveniunt Network Command Center, Copyright 2026 SplitzHappen. See repository NOTICE for upstream attribution. The original notice identifies wasm-bindgen-rayon for the multi-core build only; this standalone reuses the pinned single-file Atelier solver, not the hosted multi-core build. This is an unofficial, non-commercial fan project, not endorsed by Square Enix. © SQUARE ENIX. FINAL FANTASY is a registered trademark of Square Enix Holdings Co., Ltd. The software licenses do not license Square Enix materials or third-party community evidence. Distribution rights for extracted game data and community-derived evidence, and the full transitive Wasm notice inventory, remain under review.</p><h3>Apache License 2.0</h3><pre style="white-space:pre-wrap;overflow-wrap:anywhere">                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      "control" means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      "You" (or "Your") shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      "Source" form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      "Object" form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      "Work" shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      "Derivative Works" shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      "Contribution" shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, "submitted"
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as "Not a Contribution."
+
+      "Contributor" shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a "NOTICE" text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an "AS IS" BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+</pre><h3>Embedded font notices and SIL Open Font License 1.1</h3><pre style="white-space:pre-wrap;overflow-wrap:anywhere">The tracker embeds five fonts from the @fontsource packages. Each is licensed under the SIL Open Font License 1.1 (full text below).
+
+- **Fraunces:** Copyright 2020 The Fraunces Project Authors (github.com/undercasetype/Fraunces)
+- **Atkinson Hyperlegible:** Copyright 2020 Braille Institute of America, Inc.
+- **IBM Plex Mono:** Copyright 2017 IBM Corp. All rights reserved.
+- **Big Shoulders Display:** Copyright 2019 The Big Shoulders Project Authors (https://github.com/xotypeco/big_shoulders)
+- **Cinzel:** Copyright 2020 The Cinzel Project Authors (https://github.com/NDISCOVER/Cinzel)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION &amp; CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+</pre></details></footer>
+</main>
+<dialog id="cosmic-settings" aria-labelledby="settings-title"><div class="settings-head"><h2 id="settings-title">Settings</h2><button id="settings-close" type="button" autofocus>Close</button></div><div class="settings-body"><section aria-labelledby="appearance-title"><h3 id="appearance-title">Appearance</h3><p>Matches the Eveniunt theme library. Hosted pages share appearance preferences; this offline file uses its own appearance storage.</p><div id="appearance-controls"></div><details><summary>Theme import, export and reset</summary><label>Appearance JSON<textarea id="appearance-transfer" rows="5" spellcheck="false"></textarea></label><label>Side for an Atelier single-theme import or export<select id="appearance-import-side"><option value="shared">Shared</option><option value="light">Light</option><option value="dark">Dark</option></select></label><button id="appearance-export" type="button">Prepare export</button><button id="appearance-download" type="button">Download appearance</button><button id="appearance-atelier-export" type="button">Prepare Atelier theme export</button><button id="appearance-import" type="button">Import appearance</button><button id="appearance-reset" type="button">Reset appearance</button></details><p id="appearance-status" role="status"></p></section><section aria-labelledby="characters-title"><h3 id="characters-title">Characters</h3><label>Character label (create or rename)<input id="profile-name" maxlength="80"></label><div class="profile-actions"><button id="profile-create" type="button">Create character</button><button id="profile-rename" type="button">Rename active character</button></div><p>Manage the active character selected on the workbook. Up to eight active characters; archive to free a slot without deleting any data. Legacy overflow stays archived, keeping the previously selected character and the earliest other records active.</p><p id="profile-roster-count" role="status"></p><button id="profile-archive" type="button">Archive active character</button><label>Archived character<select id="profile-archived"></select></label><button id="profile-restore" type="button">Restore selected character</button><p>Backups include every archived character. Restore when an active slot is free. The existing 50-total-record compatibility limit is retained.</p><details><summary>Optional Lodestone identity reference</summary><p>Enter the numeric ID from the character's Lodestone page. This is a reference only, not an identity match or statistics source. The page opens only when you follow the link; no data is fetched automatically.</p><label>Lodestone character ID<input id="profile-lodestone" inputmode="numeric" maxlength="12"></label><button id="profile-lodestone-save" type="button">Save Lodestone reference</button><p><a id="profile-lodestone-link" target="_blank" rel="noopener noreferrer" hidden>Open saved character on Lodestone</a></p></details></section><section aria-labelledby="stats-title"><h3 id="stats-title">Job statistics</h3><details><summary>Save effective gathering stats</summary><label>Gathering job<select id="profile-gather-job"></select></label><div class="grid">
+<label>Gatherer level<input id="profile-level" type="number" min="1" max="100" step="1"></label><label>Gathering<input id="profile-gathering" type="number" min="1" max="99999" step="1"></label><label>Perception<input id="profile-perception" type="number" min="1" max="99999" step="1"></label><label>Maximum GP<input id="profile-gp" type="number" min="0" max="99999" step="1"></label></div><button id="profile-gather-save" type="button">Save gathering stats</button><p>Maximum GP is not live available GP. No recommended thresholds are inferred.</p></details>
+<details id="central-stats"><summary>Central job statistics and bulk editing</summary><p>Enter effective in-game values for the selected job. These totals already include any equipped gear and active food bonuses you measured; no bonus is added again. Action flags must be checked in game. Use the workbook to override inputs for an individual attempt.</p><label>Central statistics job<select id="central-job"></select></label><p id="central-note" role="status"></p><div id="central-fields" class="grid"></div><fieldset><legend>Apply these same values to selected compatible jobs</legend><div id="central-targets" class="profile-actions"></div></fieldset><button id="central-save" type="button">Save selected job statistics</button></details><details id="central-copy-section"><summary>Copy selected job statistics from another character</summary><p>Copies only the selected jobs' saved effective values and action flags into the active character. Equipment and unlocks must be verified independently; missions and relics are never copied.</p><label>Central statistics source character<select id="central-source"></select></label><fieldset><legend>Choose saved jobs to copy</legend><div id="central-copy-jobs" class="profile-actions"></div></fieldset><button id="central-copy" type="button">Copy selected saved statistics</button></details><p>Crafter statistics can also be saved from the crafting workbook.</p><details id="stat-context"><summary>Equipment, consumables and observed stat context</summary><p>Record optional permanent and equipped values separately from effective totals. Permanent values are without equipment or temporary effects, if actually known; equipped values are unbuffed. Blank means unknown. These observations, gear and consumable labels are not summed or used to calculate bonuses. Enter current effective totals in the central editor; they are the only numeric values used in gameplay. Maximum GP is not current GP.</p><label>Context job<select id="context-job"></select></label><p id="context-note" role="status"></p><div id="context-fields" class="grid"></div><div class="grid"><label>Equipment configuration<input id="context-equipment" maxlength="160"></label><label>Equipped tool / relic<input id="context-tool" maxlength="160"></label><label>Food configuration<input id="context-food" maxlength="160"></label><label>Medicine configuration<input id="context-medicine" maxlength="160"></label><label>Temporary effects<input id="context-temporary" maxlength="160"></label><label>Observation source<input id="context-source" maxlength="160"></label><label>Specialist status<select id="context-specialist"><option value="unknown">Unknown</option><option value="yes">Specialist observed</option><option value="no">Not specialist observed</option></select></label><label>Basis of saved effective totals<select id="context-basis"><option value="unknown">Unknown / recheck</option><option value="unbuffed">Unbuffed equipped</option><option value="buffed">With observed bonuses</option></select></label></div><button id="context-save" type="button">Save statistics context</button><p>Changing a configuration resets calculations, but does not change effective totals. Re-enter effective stats and check action flags whenever the actual configuration changes. Relic progress is tracked separately; it does not prove which tool is equipped.</p></details><details id="atelier-import-section"><summary>Copy statistics from an Atelier backup</summary><p>Use the Command Center Settings JSON backup. This reads assigned Atelier profiles locally, never writes or accesses the shared Command Center save, and does not match identities by slot number or name. Select the exact source and target yourself. Imports unbuffed equipped stats only; configured food/medicine references are not bonuses. Recheck all values before use.</p><label>Command Center JSON backup<textarea id="atelier-backup" rows="4" spellcheck="false"></textarea></label><label>Load Command Center backup<input id="atelier-file" type="file" accept=".json,application/json"></label><button id="atelier-validate" type="button">Read assigned Atelier profiles</button><label>Atelier source character<select id="atelier-source"></select></label><p id="atelier-note" role="status"></p><fieldset><legend>Crafting jobs to copy</legend><div id="atelier-jobs" class="profile-actions"></div></fieldset><button id="atelier-apply" type="button">Copy selected unbuffed values</button></details></section><section aria-labelledby="backup-title"><h3 id="backup-title">Backups and recovery</h3><details><summary>Backup and restore Cosmic data</summary><p>Export before replacing records. Import replaces the entire Cosmic save only after confirmation. No automatic merge. Keep a separate backup, especially when moving the offline HTML to another location or browser.</p><label>Cosmic backup JSON<textarea id="profile-transfer" rows="5" spellcheck="false"></textarea></label><button id="profile-export" type="button">Prepare export</button><button id="profile-download" type="button">Download JSON backup</button><label>Load backup file for validation<input id="profile-file" type="file" accept=".json,application/json"></label><button id="profile-import" type="button">Validate and import</button></details><button id="profile-reload" class="ol-btn-q" type="button">Reload saved data</button><p id="settings-profile-status" role="status"></p></section><section aria-labelledby="manual-title"><h3 id="manual-title">In-application manual</h3><details id="manual-section"><summary>Open searchable offline manual</summary><label>Search manual<input id="manual-query" type="search" placeholder="e.g. backup, fishing, GP"></label><p id="manual-result" role="status"></p><div id="manual-topics"><section data-manual-topic><h4>Setup and initial configuration</h4><p>Open the standalone HTML in a modern browser, or use the hosted module when released. The catalogs and solver are embedded. No game connection is required. Open Settings, create or select a character, then save each job's current effective values. Guest mode permits manual assistance without saved mission records. Verify your in-game mission, recipe, job and action unlocks before following a result.</p></section><section data-manual-topic><h4>Character administration and job statistics</h4><p>Up to eight active profiles, with up to 50 total legacy-compatible records. Archive frees a slot without removing anything; restore selects that character. Backups contain active and archived records. Old saves keep their selected character and first seven others active. Use central stats for each DoH and DoL job, select compatible jobs for a bulk replacement, or copy selected jobs from another active character. Confirm replacements. Manual effective totals are authoritative; permanent/equipped observations, gear, food, medicine and temporary effects are optional context only. No bonuses are added to effective totals. Recheck actions, specialist status and equipped Cosmic tool separately. Atelier backup import is explicit, assigned-character only, unbuffed, read-only to Command Center, and never matches identities automatically. Lodestone is a link only.</p></section><section data-manual-topic><h4>Crafting</h4><p>Choose planet, job, mission and exact recipe using the searchable lists. Verify recipe/material identity and eligibility, then confirm craftsmanship, control, maximum CP, level and available actions. Workbook edits override saved values for the attempt. Enter any supported initial quality and target. Solve macro for supported recipes; expert guidance and live-state comparison are bounded by their displayed level/recipe conditions. Review macro lines and simulator assumptions, and confirm in-game conditions. Material Miracle is not simulated as an activation by macro or guide. Manual mission completion is your actual result, not an estimate.</p></section><section data-manual-topic><h4>Gathering</h4><p>Select a planet, job and exact mission. Review objectives, target quantity, item/location evidence and scoring limits. Saved stats show level, Gathering, Perception and maximum GP. Enter live available GP, integrity, collectability, boons, chains or other observations in the relevant panels as requested. Never substitute maximum GP for current GP. Use conditional action recommendations only where mission-specific evidence supports them; record the in-game outcome manually.</p></section><section data-manual-topic><h4>Fishing</h4><p>Choose the exact Fisher mission and read its bait, fish and objective evidence. Distinguish quota, variety, size, collectability and sequential stages. Enter observed live GP, time and catches where the mission panel supports them. Follow explicitly documented bait and hookset evidence, not unsupported inferred bite windows; conflicting sources are shown as uncertain. Do not treat a suggestion as a guaranteed catch or Gold result.</p></section><section data-manual-topic><h4>Dual missions</h4><p>Use the linked gathering and crafting stages for the exact mission. Check the relevant job's statistics for each part and keep resource observations and stage completion separate. Follow the displayed handoff and synthesis controls where present. Live GP, CP, gathered materials and actual outcomes are observations, not automatically obtained from the game. Changing character or relevant saved statistics resets prior live assistance.</p></section><section data-manual-topic><h4>Relic progression</h4><p>Select the character and job, record the observed tool stage and cumulative research totals from the exotablet. Unknown totals remain blank. The next-upgrade targets and other-job research bonus estimates are planning aids, not a live unlock or equipment check. Verify actual bonus and upgrade availability in game; do not assume a completed relic is equipped.</p></section><section data-manual-topic><h4>Appearance and Settings</h4><p>Open Settings to choose the Eveniunt theme, light/dark appearance, accents, fonts, motion and contrast. Appearance backup and Atelier single-theme import/export are separate from character backups. Hosted appearance may share Eveniunt preferences; offline appearance is isolated. Character, statistics, context and backup administration are here. Settings does not change gameplay automatically except through explicit saved inputs.</p></section><section data-manual-topic><h4>Recommendations and limitations</h4><p>Mission and recipe identities come from pinned sources. Some mission thresholds, action availability, scoring, exact fishing mechanics and unlocks remain unknown or conditional. Supported crafting gates are evaluated only from pinned recipe data; gathering stat gates are not inferred. Availability observations are historical, per character/job/mission, not live unlocks. No automatic game actions, scraping, live game data or guaranteed optimal route or medal. Use manual observations where evidence is incomplete.</p></section><section data-manual-topic><h4>Troubleshooting</h4><p>If a result looks wrong, check exact mission and recipe, character, job, manual override, effective totals, action flags and live observations. Missing saved stats are shown as unknown, not zero. Re-enter inputs after switching characters or saving relevant stats. For stale or refused writes, export if possible, reload, then retry; do not overwrite from a stale tab. If storage is unavailable, keep a separate backup and use a supported browser. On file locations without write locking, avoid simultaneous edits.</p></section><section data-manual-topic><h4>Backup, recovery, restoration and migration</h4><p>Export a Cosmic JSON backup before moving browsers, devices or file locations, and before importing. Download or copy the JSON to a safe file. Load/validate a backup, inspect its character count, then explicitly confirm whole-save replacement; there is no automatic merge. Versions 1–4 are readable and migrate without writing until an explicit edit. Legacy overflow is archived, not deleted. Malformed storage is not automatically overwritten. Reload if storage changed elsewhere; a valid explicit backup import can replace unreadable bytes. Appearance and Command Center backups are separate formats; Atelier import never replaces the shared save.</p></section></div></details></section><section aria-labelledby="info-title"><h3 id="info-title">Application information</h3><p>Eveniunt Cosmic Exploration Companion · Development version 2.0. Manual assistance only; no game access. See the workbook footer for existing sources and notices.</p></section></div></dialog>
+<script id="cosmic-data" type="application/json">{{DATA}}</script>
+<script id="raphael-glue" type="text/plain">{{GLUE}}</script>
+<script id="raphael-wasm" type="text/plain">{{WASM}}</script>
+<script id="engine" type="text/plain">{{ENGINE}}</script>
+<script id="core">{{CORE}}</script>
+<script id="gather-data" type="application/json">{{GATHERDATA}}</script>
+<script id="fisher-data" type="application/json">{{FISHERDATA}}</script>
+<script id="gather-core">{{GATHER}}</script>
+<script id="cosmic-profiles">{{PROFILES}}</script>
+<script>globalThis.cosmicProfiles=CosmicProfiles.mount(document,JSON.parse(document.getElementById('cosmic-data').textContent).missions,JSON.parse(document.getElementById('gather-data').textContent).missions);</script>
+<script id="cosmic-search">(function(){
+'use strict';
+const primary=new Set(['mission','recipe','gather-mission','profile-select','relic-stage']);
+const attached=new WeakMap();let seq=0;
+function match(o,q){
+ const raw=q.trim().toLowerCase(),id=/^(?:(mission|recipe|item|fish|location)\s+)?#?(\d+)$/.exec(raw);
+ if(id){
+  if(!id[1])return (raw.startsWith('#')?o.value===id[2]:String(o.value).includes(id[2]))||['searchMission','searchRecipe','searchItem','searchFish','searchLocation'].some(k=>String(o.dataset?.[k]||'').split(/\s+/).includes(id[2]));
+  const key='search'+id[1][0].toUpperCase()+id[1].slice(1);
+  return String(o.dataset?.[key]||'').split(/\s+/).includes(id[2]);
+ }
+ const hay=(o.textContent+' '+o.value+' '+(o.dataset?.searchText||'')).toLowerCase();
+ return raw.split(/\s+/).filter(Boolean).every(v=>hay.includes(v));
+}
+// A pinned recipe's mandatory stat/level gates are not mission unlocks.
+// Gathering's normalized inventory does not establish minimum levels or stat gates.
+function eligibility(profile,m,job,recipe){
+ const stats=profile?.stats?.[job];
+ const low=!!stats&&((Number.isInteger(m.minLevel)&&stats.level<m.minLevel)||
+  (!!recipe&&Number.isInteger(recipe.level)&&stats.level<recipe.level&&!(m.synced&&!recipe.expert&&recipe.maxLevelScaling>=stats.level)));
+ const supported=!!stats&&!!recipe&&Number.isInteger(m.minLevel)&&Number.isInteger(recipe.level)&&
+  Number.isFinite(recipe.reqCraftsmanship??0)&&Number.isFinite(recipe.reqControl??0);
+ const met=supported&&!low&&stats.craftsmanship>=(recipe.reqCraftsmanship||0)&&stats.control>=(recipe.reqControl||0);
+ const deficient=supported&&!low&&!met;
+ const observed=profile?.availability?.[job+':'+m.id]?.status;
+ return {low,met,deficient,available:observed==='available',missingAction:observed==='missing-action',unavailable:observed==='unavailable',unknown:!observed&&!low&&!deficient};
+}
+function recordMatches(mode,profile,m,job,recipe){
+ if(!mode)return true;
+ const rec=profile?.missions?.[m.id],e=eligibility(profile,m,job,recipe);
+ if(mode==='completed')return !!rec;
+ if(mode==='gold')return rec?.medal==='gold';
+ if(mode==='unrecorded')return !!profile&&!rec;
+ if(mode==='low-level')return e.low;
+ if(mode==='stats-met')return e.met;
+ if(mode==='stats-low')return e.deficient;
+ if(mode==='available')return e.available;
+ if(mode==='missing-action')return e.missingAction;
+ if(mode==='unavailable')return e.unavailable;
+ if(mode==='unknown')return e.unknown;
+ return false;
+}
+function eligibilityNote(e){return e.low?'Below a known minimum level.':e.deficient?'Below a pinned recipe stat requirement.':e.met?'Pinned recipe level and stat gates met; live mission availability and action requirements remain unknown.':'Eligibility unknown: saved stats or verified requirements are incomplete.';}
+function filterNote(mode){return mode==='available'?'Only last manual observations for this character and job. Prior completion and sufficient stats do not prove availability; recheck in game.':mode==='missing-action'?'Only manual observations of an explicit in-game missing-action requirement; optional strategy actions are not prerequisites.':mode==='unavailable'?'Only last manual observations of unavailability; recheck in game.':mode==='stats-met'||mode==='stats-low'?'Only explicit pinned recipe gates are evaluated; no gathering stat gates or live unlocks are inferred.':'';}
+globalThis.CosmicSearch={recordMatches,match,eligibility,eligibilityNote,filterNote};
+function install(s){
+ if(attached.has(s)||s.multiple)return;
+ const label=s.closest('label'),name=s.getAttribute('aria-label')||Array.from(label?.childNodes||[]).filter(n=>n.nodeType===3).map(n=>n.textContent.trim()).filter(Boolean).join(' ')||s.id||'choices';
+ const semantic=/\b(fish|item|material|location|recipe|mission|character)\b/i.test(name)&&!/completion|filter|medal|outcome|variant/i.test(name);
+ if(!primary.has(s.id)&&!semantic&&s.options.length<8)return;
+ // Dynamic item/fish selectors use source item values, not display positions.
+ function identity(o){
+  if(!/^\d+$/.test(o.value))return;
+  if(s.id==='mission'||s.id==='gather-mission')o.dataset.searchMission=o.value;
+  else if(s.id==='recipe')o.dataset.searchRecipe=o.value;
+  else if(/\bfish\b/i.test(name)&&semantic){o.dataset.searchFish=o.value;o.dataset.searchItem=o.value;}
+  else if(/\bitem\b/i.test(name)&&semantic)o.dataset.searchItem=o.value;
+ }
+ for(const o of s.options)identity(o);
+ const n=++seq,w=document.createElement('span'),input=document.createElement('input'),list=document.createElement('div'),status=document.createElement('span');
+ w.className='cosmic-search';input.type='search';input.dataset.searchFor=s.id||name;
+ input.placeholder='Type to filter…';input.autocomplete='off';input.setAttribute('aria-label','Filter '+name+' choices');input.setAttribute('aria-description',name);input.setAttribute('role','combobox');input.setAttribute('aria-autocomplete','list');input.setAttribute('aria-expanded','false');
+ list.id='cosmic-search-list-'+n;list.className='cosmic-search-results';list.setAttribute('role','listbox');list.setAttribute('aria-label',name+' matching choices');list.hidden=true;input.setAttribute('aria-controls',list.id);
+ status.className='cosmic-search-status';status.setAttribute('role','status');status.hidden=true;w.append(input,list,status);
+ if(label){if(!s.id)s.id='cosmic-choice-'+n;if(!label.htmlFor)label.htmlFor=s.id;if(!s.hasAttribute('aria-label')&&!s.hasAttribute('aria-labelledby'))s.setAttribute('aria-label',name);}
+ s.after(w);
+ let matches=[],active=-1;
+ function close(){list.hidden=status.hidden=true;input.setAttribute('aria-expanded','false');input.removeAttribute('aria-activedescendant');active=-1;input.value='';list.replaceChildren();}
+ function activate(i){
+  if(!matches.length)return;active=Math.max(0,Math.min(matches.length-1,i));
+  for(const node of list.querySelectorAll('[aria-selected=true]'))node.setAttribute('aria-selected','false');
+  const el=list.children[active];el.setAttribute('aria-selected','true');input.setAttribute('aria-activedescendant',el.id);el.scrollIntoView({block:'nearest',inline:'nearest'});
+ }
+ function choose(i){
+  const o=matches[i];if(s.disabled||!o||o.disabled||o.parentElement?.disabled||!Array.from(s.options).includes(o))return;
+  const changed=s.value!==o.value;s.value=o.value;close();
+  if(changed){s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}));}
+  if(input.isConnected&&!input.disabled)input.focus({preventScroll:true});
+ }
+ function render(){
+  if(s.disabled){close();return;}
+  matches=Array.from(s.options).filter(o=>{identity(o);return !o.disabled&&!o.parentElement?.disabled&&match(o,input.value);});
+  list.replaceChildren();const fragment=document.createDocumentFragment();
+  for(let i=0;i<matches.length;i++){const node=document.createElement('div');node.id=list.id+'-'+i;node.setAttribute('role','option');node.setAttribute('aria-selected','false');node.textContent=matches[i].textContent;
+   node.addEventListener('pointerdown',e=>e.preventDefault());node.addEventListener('click',()=>choose(i));fragment.append(node);}
+  list.append(fragment);list.hidden=!matches.length;status.hidden=false;status.textContent=matches.length?matches.length+' matching choices':'No matching choices';input.setAttribute('aria-expanded',String(!!matches.length));
+  active=-1;input.removeAttribute('aria-activedescendant');
+ }
+ function sync(){input.disabled=s.disabled;if(input.disabled)close();else if(!status.hidden)render();}
+ input.addEventListener('input',e=>{e.stopPropagation();render();});
+ input.addEventListener('keydown',e=>{
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();e.stopPropagation();if(status.hidden)render();activate(active<0?(e.key==='ArrowDown'?0:matches.length-1):active+(e.key==='ArrowDown'?1:-1));}
+  else if(e.key==='Enter'){e.preventDefault();e.stopPropagation();if(active>=0)choose(active);else if(matches.length===1&&!status.hidden)choose(0);else if(status.hidden)render();}
+  else if(e.key==='Escape'&&!status.hidden){e.preventDefault();e.stopPropagation();close();}
+ });
+ input.addEventListener('change',e=>e.stopPropagation());
+ w.addEventListener('focusout',()=>queueMicrotask(()=>{if(!w.contains(document.activeElement))close();}));
+ s.addEventListener('change',close);
+ attached.set(s,sync);sync();
+}
+function update(s){if(!s||!s.isConnected)return;install(s);attached.get(s)?.();}
+for(const s of document.querySelectorAll('select'))update(s);
+new MutationObserver(records=>{
+ const pending=new Set();
+ for(const m of records){
+  const target=m.target.nodeType===1?m.target:m.target.parentElement,owner=target?.closest('select');if(owner)pending.add(owner);
+  for(const node of m.addedNodes||[]){if(node.nodeType!==1)continue;if(node.matches('select'))pending.add(node);for(const s of node.querySelectorAll('select'))pending.add(s);}
+ }
+ for(const s of pending)update(s);
+}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['disabled']});
+})();</script>
+<script>{{APP}}</script>
+<script>CosmicGathering.mount(document,JSON.parse(document.getElementById('gather-data').textContent),JSON.parse(document.getElementById('cosmic-data').textContent).missions,JSON.parse(document.getElementById('fisher-data').textContent));</script>
+<script id="cosmic-appearance">
+(function(){
+'use strict';
+const S={theme:'system',look:null},darkMq=window.matchMedia('(prefers-color-scheme: dark)');
+{{APPEARANCE}}
+const $=id=>document.getElementById(id),hosted=/^https?:$/.test(location.protocol);
+const KEY=hosted?'eveniunt-tracker-ui':'eveniunt-cosmic-appearance-v1';
+const object=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+const modes=['system','light','dark'],sides=['shared','light','dark'];
+const finite=(v,min,max,fallback)=>typeof v==='number'&&Number.isFinite(v)&&v>=min&&v<=max?v:fallback;
+function color(v){
+ if(typeof v!=='string')return null;
+ v=v.trim();const m=/^(?:rgb\(\s*)?(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)?$/i.exec(v);
+ if(m&&m.slice(1).every(x=>Number(x)<=255))return rgbHex(m.slice(1).map(Number));
+ const rgb=hexRgb(v);return rgb?rgbHex(rgb):null;
+}
+function contrast(side,mode){const c=resolved(side,mode),a=lum(hexRgb(c[0])),b=lum(hexRgb(c[1]));return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);}
+function safeSide(raw,key){
+ const v=object(raw)?raw:{},r=blankSide();
+ if(THEMES.some(t=>t[0]===v.theme))r.theme=v.theme;
+ if(ACCENTS.some(t=>t[0]===v.accent))r.accent=v.accent;
+ for(const k of ['accentHex','bg','fg'])r[k]=color(v[k]);
+ if((key==='shared'?['light','dark']:[key]).some(m=>contrast(r,m)<4.5)){r.bg=null;r.fg=null;}
+ return r;
+}
+function normalize(raw){
+ const v=object(raw)?raw:{},l=object(v.look)?v.look:{},look=defaultLook();
+ look.separate=l.separate===true;
+ for(const k of sides)look[k]=safeSide(l[k],k);
+ look.uiFont=finite(l.uiFont,11,22,15);look.codeFont=finite(l.codeFont,9,20,12.5);look.contrast=finite(l.contrast,0,100,50);
+ if(['system','on','off'].includes(l.motion))look.motion=l.motion;
+ return {theme:modes.includes(v.theme)?v.theme:'system',look};
+}
+function read(){let raw;try{raw=localStorage.getItem(KEY);}catch{return null;}try{const v=JSON.parse(raw||'null');return object(v)?v:{};}catch{return {};}}
+function backupCorruptAppearance(){
+ const raw=localStorage.getItem(KEY);if(raw===null)return false;
+ try{if(object(JSON.parse(raw)))return false;}catch{}
+ // Preserve malformed bytes before replacing them; denied storage must not erase them.
+ const prefix=KEY+'-corrupt-'+Date.now();let k=prefix,i=0;while(localStorage.getItem(k)!==null)k=prefix+'-'+(++i);
+ localStorage.setItem(k,raw);return true;
+}
+function ratio(a,b){const x=lum(hexRgb(a)),y=lum(hexRgb(b));return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);}
+function readableColor(base,surfaces){
+ const score=c=>Math.min(...surfaces.map(b=>ratio(c,b)));
+ if(score(base)>=4.5)return base;
+ let best=base,step=Infinity;
+ for(const target of ['#000000','#ffffff']){
+  for(let i=1;i<=100;i++){
+   const c=mix(hexRgb(base),hexRgb(target),i/100);
+   if(score(c)>=4.5){if(i<step){best=c;step=i;}break;}
+   if(step===Infinity&&score(c)>score(best))best=c;
+  }
+ }
+ // The requested foreground is guaranteed readable on the corrected surfaces,
+ // including unusual custom palettes where a black/white blend is insufficient.
+ return score(best)>=4.5?best:document.documentElement.style.getPropertyValue('--ink');
+}
+function applyAccessibleLook(){
+ applyLook();const st=document.documentElement.style,get=k=>st.getPropertyValue(k),paper=get('--paper'),ink=get('--ink');
+ // Keep the user's actual foreground/background and authoritative accent. Derived
+ // surfaces may approach the foreground enough to fail with valid boundary colors.
+ function safeSurface(candidate){
+  if(ratio(ink,candidate)>=4.5)return candidate;
+  for(let i=1;i<=100;i++){const c=mix(hexRgb(candidate),hexRgb(paper),i/100);if(ratio(ink,c)>=4.5)return c;}
+  return paper;
+ }
+ for(const key of ['--paper-2','--paper-3','--slip'])st.setProperty(key,safeSurface(get(key)));
+ // An opaque semantic wash avoids different text contrast over nested surfaces.
+ st.setProperty('--hi',safeSurface(mix(hexRgb(paper),hexRgb(get('--seal')),.16)));
+ const surfaces=['--paper','--slip','--paper-2','--paper-3','--hi'].map(get);
+ for(const key of ['--ink-2','--ink-3'])st.setProperty(key,readableColor(get(key),surfaces));
+ st.setProperty('--cosmic-accent-text',readableColor(get('--seal'),surfaces));
+}
+function adopt(v){const n=normalize(v);S.theme=n.theme;S.look=n.look;applyAccessibleLook();}
+function message(t){$('appearance-status').textContent=t;}
+let volatile=false;
+function save(mutator){
+ const old=read(),next=volatile||old===null?{theme:S.theme,look:structuredClone(S.look)}:normalize(old);
+ mutator(next);const clean=normalize(next);
+ if(JSON.stringify(next)!==JSON.stringify(clean)){message('Invalid appearance or insufficient foreground/background contrast. No changes saved.');return false;}
+ adopt(clean);
+ try{
+  if(old===null)throw Error('Cannot read existing preferences safely');
+  const recovered=backupCorruptAppearance();
+  const previous=object(old.look)?old.look:{},look={...previous,...clean.look};
+  for(const k of sides)look[k]={...(object(previous[k])?previous[k]:{}),...clean.look[k]};
+  localStorage.setItem(KEY,JSON.stringify({...old,theme:clean.theme,look}));volatile=false;message(recovered?'Appearance saved. Malformed previous preferences backed up in browser storage.':'Appearance saved.');
+ }catch{volatile=true;message('Appearance applied for this session; browser storage could not be written.');}
+ return true;
+}
+function field(parent,label,el){const l=document.createElement('label');l.textContent=label;l.append(el);parent.append(l);return el;}
+function select(parent,label,id,options,value,change){
+ const el=document.createElement('select');el.id=id;
+ for(const [v,t] of options){const o=document.createElement('option');o.value=v;o.textContent=t;el.append(o);}
+ el.value=value;field(parent,label,el);el.addEventListener('change',()=>{save(n=>change(n,el.value));render(id);});return el;
+}
+function number(parent,label,key,min,max,step){
+ const el=document.createElement('input');el.id='look-'+key;el.type='number';el.min=min;el.max=max;el.step=step;el.value=S.look[key];
+ field(parent,label,el);el.addEventListener('change',()=>{if(el.value===''||!el.checkValidity()){message('Enter a valid value.');el.value=S.look[key];return;}save(n=>n.look[key]=Number(el.value));el.value=S.look[key];});
+}
+function sideEditor(parent,key,mode){
+ const side=S.look[key],colors=resolved(side,mode),box=document.createElement('fieldset'),legend=document.createElement('legend');
+ legend.textContent=key==='shared'?'Shared appearance':key==='light'?'Light appearance':'Dark appearance';box.append(legend);parent.append(box);
+ const grid=document.createElement('div');grid.className='grid';box.append(grid);
+ select(grid,'Theme','look-theme-'+key,THEMES,side.theme,(n,v)=>{const s=n.look[key];s.theme=v;s.bg=null;s.fg=null;if(s.accent==='custom')s.accentHex=null;});
+ select(grid,'Accent','look-accent-'+key,ACCENTS,side.accent,(n,v)=>n.look[key].accent=v);
+ const preview=document.createElement('p');preview.className='look-preview';box.append(preview);
+ const refresh=()=>{const c=resolved(S.look[key],mode);preview.style.background=c[0];preview.style.color=c[1];preview.style.borderColor=c[2];preview.textContent='Theme preview · '+themeOf(S.look[key].theme)[1];};
+ for(const [k,label,current] of [['accentHex','Custom accent',colors[2]],['bg','Background',colors[0]],['fg','Foreground',colors[1]]]){
+  if(k==='accentHex'&&side.accent!=='custom')continue;
+  const group=document.createElement('div');grid.append(group);
+  const el=document.createElement('input');el.id='look-'+k+'-'+key;el.value=side[k]||'';el.placeholder=current;el.autocomplete='off';field(group,label+' (HEX or RGB; blank = theme default)',el);
+  const picker=document.createElement('input');picker.type='color';picker.id=el.id+'-picker';picker.value=current;field(group,label+' color picker',picker);
+  const commit=v=>{const c=v.trim()===''?null:color(v);if(v.trim()!==''&&!c){message('Invalid color. Use HEX or RGB values 0–255.');return;}save(n=>n.look[key][k]=c);el.value=S.look[key][k]||'';picker.value=resolved(S.look[key],mode)[k==='bg'?0:k==='fg'?1:2];refresh();};
+  el.addEventListener('change',()=>commit(el.value));picker.addEventListener('change',()=>commit(picker.value));
+ }
+ refresh();
+}
+function render(focusId){
+ const panel=$('appearance-controls');panel.replaceChildren();
+ const hint=document.createElement('p');hint.textContent='Shared overrides must work in both modes. For mode-specific colors, use separate appearance. Import a complete Atelier theme to change background and foreground together.';panel.append(hint);
+ select(panel,'Appearance mode','look-mode',modes.map(v=>[v,v[0].toUpperCase()+v.slice(1)]),S.theme,(n,v)=>n.theme=v);
+ const sep=document.createElement('input');sep.id='look-separate';sep.type='checkbox';sep.checked=S.look.separate;field(panel,'Separate light and dark appearance',sep);
+ sep.addEventListener('change',()=>{save(n=>{n.look.separate=sep.checked;});render(sep.id);});
+ if(S.look.separate){sideEditor(panel,'light','light');sideEditor(panel,'dark','dark');}else sideEditor(panel,'shared',isDark()?'dark':'light');
+ const advanced=document.createElement('fieldset'),legend=document.createElement('legend');legend.textContent='Advanced appearance';advanced.append(legend);panel.append(advanced);
+ number(advanced,'UI font size (px)','uiFont',11,22,.5);number(advanced,'Code font size (px)','codeFont',9,20,.5);number(advanced,'Contrast','contrast',0,100,1);
+ select(advanced,'Reduce motion','look-motion',[['system','System'],['on','On'],['off','Off']],S.look.motion,(n,v)=>n.look.motion=v);
+ if(focusId&&$(focusId))$(focusId).focus({preventScroll:true});
+}
+function exportValue(){return JSON.stringify({eveniuntAppearance:1,theme:S.theme,look:S.look},null,2);}
+function exportAtelier(key){const mode=key==='dark'||(key==='shared'&&isDark())?'dark':'light',side=S.look[key],c=resolved(side,mode);return JSON.stringify({atelierTheme:1,base:side.theme,accent:c[2],background:c[0],foreground:c[1]},null,2);}
+function importValue(raw,key){
+ let v;try{v=JSON.parse(raw);}catch{throw Error('Invalid JSON.');}
+ if(!object(v))throw Error('Invalid appearance object.');
+ if(v.eveniuntAppearance===1){
+  if(!modes.includes(v.theme)||!object(v.look)||sides.some(k=>!object(v.look[k])))throw Error('Incomplete appearance backup.');
+  const n=normalize(v);
+  for(const k of sides){const a=v.look[k],b=n.look[k];for(const f of Object.keys(b))if(a[f]!==b[f])throw Error('Invalid theme, color or contrast in '+k+'.');}
+  for(const k of ['separate','uiFont','codeFont','motion','contrast'])if(v.look[k]!==n.look[k])throw Error('Invalid '+k+'.');
+  return n;
+ }
+ if(v.atelierTheme===1&&THEMES.some(t=>t[0]===v.base)&&sides.includes(key)){
+  const next={theme:S.theme,look:structuredClone(S.look)},side={theme:v.base,accent:'custom',accentHex:color(v.accent),bg:color(v.background),fg:color(v.foreground)};
+  if(!side.accentHex||!side.bg||!side.fg||JSON.stringify(side)!==JSON.stringify(safeSide(side,key)))throw Error('Invalid Atelier theme or insufficient contrast.');
+  next.look[key]=side;return next;
+ }
+ throw Error('Unsupported theme format.');
+}
+const dialog=$('cosmic-settings'),trigger=$('settings-open'),close=$('settings-close');
+trigger.addEventListener('click',()=>{render();dialog.showModal();close.focus();});
+close.addEventListener('click',()=>dialog.close());
+dialog.addEventListener('close',()=>trigger.focus({preventScroll:true}));
+$('appearance-export').onclick=()=>{$('appearance-transfer').value=exportValue();message('Appearance JSON prepared.');};
+$('appearance-atelier-export').onclick=()=>{$('appearance-transfer').value=exportAtelier($('appearance-import-side').value);message('Atelier-compatible theme JSON prepared.');};
+$('appearance-download').onclick=()=>{const u=URL.createObjectURL(new Blob([exportValue()],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='eveniunt-appearance.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);message('Appearance downloaded.');};
+$('appearance-import').onclick=()=>{try{const n=importValue($('appearance-transfer').value,$('appearance-import-side').value);if(save(v=>{v.theme=n.theme;v.look=n.look;}))render();}catch(e){message('Import refused: '+e.message);}};
+$('appearance-reset').onclick=()=>{if(confirm('Reset appearance preferences? Character records are not affected.')){save(n=>{n.theme='system';n.look=defaultLook();});render();}};
+const manualQuery=$('manual-query'),topics=[...$('manual-topics').querySelectorAll('[data-manual-topic]')];
+function filterManual(){const words=manualQuery.value.toLowerCase().trim().split(/\s+/).filter(Boolean);let count=0;for(const topic of topics){const match=words.every(word=>topic.textContent.toLowerCase().includes(word));topic.hidden=!match;if(match)count++;}$('manual-result').textContent=count?count+' of '+topics.length+' manual topics':'No manual topics match your search.';}
+manualQuery.addEventListener('input',filterManual);filterManual();
+const status=$('profile-status');const mirror=()=>{$('settings-profile-status').textContent=status.textContent;};mirror();new MutationObserver(mirror).observe(status,{childList:true,characterData:true,subtree:true});
+adopt(read());render();
+function systemChange(){applyAccessibleLook();if(dialog.open)render(document.activeElement?.id);}
+if(darkMq.addEventListener)darkMq.addEventListener('change',systemChange);else darkMq.addListener(systemChange);
+window.addEventListener('storage',e=>{if(e.key===KEY||e.key===null){const v=read();if(v!==null){volatile=false;adopt(v);if(dialog.open)render(document.activeElement?.id);}}});
+})();
+</script>
+</body></html>
