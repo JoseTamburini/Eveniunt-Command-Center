@@ -1328,9 +1328,25 @@ function decode(raw,allowOld=false){
 let baseline=null,broken=false,pending=0,queue=Promise.resolve(),restoreDraft,epoch=0,route,identityDraft
 const previous=key+'.previous'
 function warn(msg){fail=msg;if($('#msg'))$('#msg').textContent=msg}
+// Retain only interrupted writes from this tab. Never replay over a different save.
+const journal=key+'.pending'
+let inFlight=null
+addEventListener('pagehide',()=>{
+ if(pending&&inFlight&&!broken){
+  try{sessionStorage.setItem(journal,JSON.stringify({base:baseline,raw:inFlight}))}catch{}
+ }
+})
 function loadState(){
  try{baseline=localStorage.getItem(key);if(baseline!==null)s=decode(baseline)}
- catch(e){broken=true;warn('Save unavailable. '+e.message+' Open Settings → Recovery. Guest mode only until restored.')}
+ catch(e){broken=true;warn('Save unavailable. '+e.message+' Open Settings → Recovery. Guest mode only until restored.');return}
+ try{
+  const entry=JSON.parse(sessionStorage.getItem(journal)||'null')
+  if(entry&&entry.raw!==baseline){
+   if(entry.base===baseline){s=decode(entry.raw);save('Recovered an interrupted save.')}
+   else warn('An interrupted edit conflicts with the current save. Preview it under Settings → Recovery.')
+  }
+  if(entry&&entry.raw===baseline)sessionStorage.removeItem(journal)
+ }catch{warn('Interrupted save unavailable. Use Settings → Recovery.')}
 }
 function transact(raw,recover=false){
  if(broken&&!recover)throw Error('Restore a valid backup in Settings first.')
@@ -1346,7 +1362,7 @@ function transact(raw,recover=false){
 function save(note='',recover=false){
  let raw
  try{raw=encode(s)}catch(e){warn('Not saved. '+e.message);return Promise.resolve(false)}
- pending++;warn('Saving…')
+ inFlight=recover?null:raw;pending++;warn('Saving…')
  queue=queue.then(async()=>{
  try{
  if(!navigator.locks)throw Error('This browser cannot lock local storage.')
@@ -1354,7 +1370,7 @@ function save(note='',recover=false){
  if(pending===1){warn('');if($('#msg'))$('#msg').textContent=note}
  return true
  }catch(e){warn('Not saved. '+e.message+' Use Settings → Export for a portable copy.');return false}
- finally{pending--}
+ finally{pending--;if(!pending){inFlight=null;try{if(JSON.parse(sessionStorage.getItem(journal)||'null')?.raw===baseline)sessionStorage.removeItem(journal)}catch{}}}
  })
  return queue
 }
@@ -1390,11 +1406,12 @@ async function restore(){
  if(!await save('Backup restored.',true))s=old
  document.querySelector('main').inert=false;document.querySelector('header').inert=false;document.querySelector('nav').inert=false;draw()
 }
+function previewInterrupted(){try{previewImport(JSON.parse(sessionStorage.getItem(journal)||'null')?.raw)}catch(e){warn(e.message)}}
 function readCopy(k){try{previewImport(localStorage.getItem(k))}catch(e){warn(e.message)}}
 function recovery(){
  return `<section><h2>Accessibility</h2>${[['reduce','Reduce motion'],['contrast','Stronger outlines']].map(([k,t])=>`<label><input type=checkbox ${s[k]?'checked':''} onchange="s.${k}=this.checked;accessibility();save()">${t}</label>`).join('')}</section>
  <section><h2>Recovery & backups</h2><p>This browser keeps one previous save. Export before changing browsers, moving the HTML file or clearing storage. If storage is blocked, use a JSON export before closing this tab. Keep it private.</p>
- <div class=row><button class=primary onclick="exportNow()">Export backup</button><button onclick="readCopy(previous)">Preview previous save</button><button onclick="readCopy(key+'.beforeRestore')">Before last restore</button><button onclick="readCopy('eveniunt.v3.trial.1')">Preview Trial 8.1</button>${baseline!==null?'<button onclick="download(baseline,\'stored-original.json\')">Download stored original</button>':''}</div>
+ <div class=row><button class=primary onclick="exportNow()">Export backup</button><button onclick="readCopy(previous)">Preview previous save</button><button onclick="previewInterrupted()">Preview interrupted edit</button><button onclick="readCopy(key+'.beforeRestore')">Before last restore</button><button onclick="readCopy('eveniunt.v3.trial.1')">Preview Trial 8.1</button>${baseline!==null?'<button onclick="download(baseline,\'stored-original.json\')">Download stored original</button>':''}</div>
  <label>Import a V3 or Cosmic V1–5 JSON backup<input id=importFile type=file accept=".json,application/json" onchange="importFileData(this)"></label>
  <p id=restoreInfo role=status style="white-space:pre-line"></p><button disabled id=applyRestore onclick="restore()">Replace from preview</button> <button onclick="restoreDraft=null;draw()">Cancel import</button></section>`
 }

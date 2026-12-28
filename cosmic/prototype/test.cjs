@@ -119,6 +119,9 @@ async function milestone(browser,url,width,height){
  assert.equal(await p.evaluate(fixtures),5)
  async function create(i){await p.fill('#newName','Test '+i);await p.click('form button');await settled()}
  await create(1)
+ await p.evaluate(async()=>{await new Promise(ready=>navigator.locks.request(key,()=>new Promise(()=>ready())));s.reduce=true;save()})
+ await p.reload();await settled();assert.equal(await p.evaluate(()=>s.reduce),true)
+ await p.waitForSelector('#sheet')
  assert.equal(await p.locator('#sheet fieldset').count(),11)
  const layout=await p.evaluate(()=>{
    const rect=el=>{let b=el.getBoundingClientRect();return [b.x,b.y,b.width,b.height].map(Math.round)}
