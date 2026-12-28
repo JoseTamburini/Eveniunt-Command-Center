@@ -16,7 +16,7 @@ for(const [width,height] of [[1366,768],[360,800],[390,844],[1920,1080]]){
  async function go(t){if(width<1051)await p.click('.mobile');let anchor=p.locator('nav').getByText(t,{exact:true});if(width<1051)await anchor.tap();else await anchor.click();await p.waitForFunction(t=>document.title.startsWith(t),t);await check()}
  async function shot(n){if(process.env.BIN)await p.screenshot({path:n+width+'.png'})}
  await p.goto(url+'#/crafting/miracle-601');await p.waitForSelector('.conditions');assert.match(await body(),/Demo stats/);await shot('Miracle');assert.equal(await p.locator('.conditions button').count(),6);await p.click('.effect');assert.match(await p.innerText('.conditions'),/Normal/);await p.click('.effect');assert.match(await p.innerText('.conditions'),/Pliant/);await click('Normal macro');assert.match(await body(),/Simulated completion/);await p.goto(url+'#/home');await p.waitForSelector('.hero');await check();await shot('Home');if(width>=1051)assert(await p.evaluate(()=>document.documentElement.scrollHeight<=innerHeight));assert.equal(await p.locator('.activityLink:visible').count(),width<1051?5:0);await click('Skip setup');if(width<1051){await p.locator('.activityLink').filter({hasText:'Fishing'}).tap();await p.waitForSelector('#q')}else await go('Fishing');await fill('q','968');await p.click('.result');await click('Create character');await p.waitForSelector('#newName');await p.goBack();await p.waitForSelector('#guide h2');await flushed();await p.reload();assert.match(await body(),/Missing FSH/);await click('Create character');
- async function create(n){await fill('newName',n);await p.locator('form button').first().click();await check()}
+ async function create(n){if(!await p.isVisible('#newName'))await p.click('#roster summary');await fill('newName',n);await p.locator('form button').first().click();await check()}
  await create('Demo A');for(let [i,v] of [100,4800,4700,920].entries())await fill('FSH'+i,v);
  const hit=async selector=>width<1051?p.tap(selector):p.click(selector)
  await hit('[data-copy=FSH]');assert.equal(await p.inputValue('#MIN3'),'920');assert.equal(await p.inputValue('#BTN1'),'4800')
@@ -117,11 +117,11 @@ async function milestone(browser,url,width,height){
  assert.equal(await p.evaluate(()=>run.id),968)
  await p.goto(url+'#/characters');await p.waitForSelector('#newName')
  assert.equal(await p.evaluate(fixtures),5)
- async function create(i){await p.fill('#newName','Test '+i);await p.click('form button');await settled()}
+ async function create(i){if(!await p.isVisible('#newName'))await p.click('#roster summary');await p.fill('#newName','Test '+i);await p.click('form button');await settled()}
  await create(1)
  await p.evaluate(async()=>{await new Promise(ready=>navigator.locks.request(key,()=>new Promise(()=>ready())));s.reduce=true;save()})
  await p.reload();await settled();assert.equal(await p.evaluate(()=>s.reduce),true)
- await p.waitForSelector('#sheet')
+ await p.waitForSelector('#sheet');await p.reload();await p.waitForSelector('#sheet')
  assert.equal(await p.locator('#sheet fieldset').count(),11)
  const layout=await p.evaluate(()=>{
    const rect=el=>{let b=el.getBoundingClientRect();return [b.x,b.y,b.width,b.height].map(Math.round)}
@@ -131,13 +131,14 @@ async function milestone(browser,url,width,height){
    if(y<0||y+h>innerHeight+2||h>innerHeight*.32)throw Error('Sticky save panel '+[x,y,w,h])
    return {inputs:fields.length,first:rect(fields[0]),last:rect(fields.at(-1)),save:[x,y,w,h],width:innerWidth,height:innerHeight}
  })
- console.log('Rendered profile',JSON.stringify(layout))
- await p.fill('#editName','Discard me')
+ console.log('Rendered profile',JSON.stringify(layout));assert(layout.first[1]+layout.first[3]<=layout.save[1])
+ await p.selectOption('#jobJump','WVR');assert.equal(await p.evaluate(()=>document.activeElement.id),'WVR0')
+ await p.click('#identity summary');await p.fill('#editName','Discard me')
  p.removeAllListeners('dialog');p.once('dialog',d=>d.dismiss())
  await p.selectOption('#profile','0');assert.equal(await p.inputValue('#editName'),'Discard me')
  p.on('dialog',d=>d.accept());await p.getByText('Cancel edits',{exact:true}).click()
  assert.equal(await p.inputValue('#editName'),'Test 1')
- await p.fill('#editName','One');await p.fill('#lodestone','https://na.finalfantasyxiv.com/lodestone/character/12345/')
+ await p.click('#identity summary');await p.fill('#editName','One');await p.fill('#lodestone','https://na.finalfantasyxiv.com/lodestone/character/12345/')
  for(let [i,v] of [100,4500,4400,600].entries())await p.fill('#CRP'+i,String(v))
  await p.locator('#rowCRP summary').click();await p.check('#CRP_specialist');await p.check('#CRP_manipulation')
  await p.click('.save button');await settled()
