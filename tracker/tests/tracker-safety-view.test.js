@@ -48,13 +48,13 @@ for (const width of [1440, 360]) {
     await page.evaluate(() => window.__tracker.setView('sec', 'mounts'));
     await page.locator('.lgroup .gh .c0').first().click();
     assert.ok(await page.locator('.er').count() > 0, 'a group opened');
-    await page.click('[data-openall="1"]');
+    await page.click('.tr-optbtn'); await page.click('[data-openall="1"]');
     assert.equal(await page.locator('.lgroup.folded').count(), 0, 'Open all opened every group');
-    await page.click('[data-openall="0"]');
+    await page.click('.tr-optbtn'); await page.click('[data-openall="0"]');
     await page.click('[data-filter="missing"]');
     await page.click('[data-filter="all"]');
-    await page.click('[data-showx="1"]');
-    await page.click('[data-showx="1"]');
+    await page.click('.tr-optbtn'); await page.click('[data-showx="1"]');
+    await page.click('.tr-optbtn'); await page.click('[data-showx="1"]');
     await page.fill('#find', 'chocobo');
     await page.waitForFunction(() => document.querySelectorAll('.er').length > 0);
     await page.fill('#find', '');

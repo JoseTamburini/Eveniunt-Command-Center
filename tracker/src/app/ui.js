@@ -563,6 +563,7 @@
 
   // ── pages ──
   function setView(view, sec, push) {
+    OPT = null;
     SOLO_TEMP = null; UI.view = view; UI.sec = sec || UI.sec; closeSheet(false); OPEN.clear(); OPENG.clear(); XFOLD.clear(); UI.find = '';
     persist(); render();
     var h = view === 'sec' ? '#/s/' + sec : view === 'search' ? '#/find' : isLive(view) ? '#/live/' + view : '#/';
@@ -600,9 +601,25 @@
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('#charbar button[data-solo]'); if (!b || (!SOLO_TEMP && b.dataset.solo === soloId())) return;
-    SOLO_TEMP = null; UI.solo = b.dataset.solo; persist(); var y = window.scrollY; render(); window.scrollTo(0, y);
+    SOLO_TEMP = null; UI.solo = b.dataset.solo; persist(); keepPlace(render);
   });
   if (SOLO_MQ) { var soloChange = function () { if (ST) { closeSheet(false); keepTyping(render); } }; if (SOLO_MQ.addEventListener) SOLO_MQ.addEventListener('change', soloChange); else if (SOLO_MQ.addListener) SOLO_MQ.addListener(soloChange); }
+  // Redraw and keep the reader's place: the first row (or chapter title) below the strip stays where it was. A scroll
+  // position alone is not enough, because rows off the screen have no real height until they are drawn.
+  function keepPlace(redraw) {
+    var y = window.scrollY, at = null, top = 0;
+    var all = document.querySelectorAll('#page .er[data-k], #page [data-fold]');
+    for (var i = 0; i < all.length && !at; i++) { var r = all[i].getBoundingClientRect(); if (r.height && r.top >= 44) { at = all[i]; top = r.top; } }
+    var sel = at && y > 0 && top < window.innerHeight ? (at.dataset.k !== undefined ? '#page .er[data-k="' + CSS.escape(at.dataset.k) + '"]' : '#page [data-fold="' + CSS.escape(at.dataset.fold) + '"]') : null;
+    redraw();
+    window.scrollTo(0, y);
+    if (!sel) return;
+    var put = function () { var n = document.querySelector(sel); if (n) window.scrollBy(0, n.getBoundingClientRect().top - top); };
+    var n = document.querySelector(sel);
+    if (n) n.scrollIntoView();
+    put();
+    requestAnimationFrame(function () { put(); requestAnimationFrame(put); });
+  }
   function colWidth() {
     var page = $('#page'), w = page ? page.clientWidth : window.innerWidth, n = soloOn() ? 1 : ST.chars.length;
     var nameCol = w < 520 ? 120 : w < 860 ? 170 : 260;
@@ -655,15 +672,30 @@
     $('#page').innerHTML = h + '</div>';
     fillBand();
   }
+  // List options: which list has its panel open (not saved; a redraw nobody asked for keeps it open)
+  var OPT = null;
+  var OPT_ICON = '<svg class="tr-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h10M18 8h2M4 16h2M10 16h10"/><circle cx="16" cy="8" r="2"/><circle cx="8" cy="16" r="2"/></svg>';
+  function showOpts(on, focus) {
+    var b = $('.tr-optbtn'), p = $('.tr-optpanel');
+    OPT = on ? UI.sec : null;
+    if (!b || !p) return;
+    p.hidden = !on; b.setAttribute('aria-expanded', String(on));
+    if (focus) b.focus({ preventScroll: true });
+  }
   function toolbarHtml() {
-    var chip = function (v, l) { return '<button type="button" data-filter="' + v + '" class="' + (UI.filter === v ? 'on' : '') + '">' + l + '</button>'; };
-    return '<div class="bar"><input class="find" id="find" type="search" placeholder="Find in this list" value="' + esc(UI.find) + '" aria-label="Find in this list">' +
-      '<span class="chips" role="group" aria-label="Show">' + chip('all', 'All') + chip('missing', 'Missing') + chip('done', 'Done') + '</span>' +
+    var sec = SEC.get(UI.sec), label = 'Find in ' + sec.t, on = OPT === UI.sec, na = UI.mode === 'na';
+    var seg = function (v, l) { return '<button type="button" data-filter="' + v + '" aria-pressed="' + (UI.filter === v) + '">' + l + '</button>'; };
+    var tog = function (attr, pressed, text, title) { return '<button type="button" class="tr-opt" ' + attr + ' aria-pressed="' + pressed + '" title="' + title + '"><i aria-hidden="true"></i>' + text + '</button>'; };
+    return '<div class="bar tr-tools"><input class="find" id="find" type="search" placeholder="' + esc(label) + '" value="' + esc(UI.find) + '" aria-label="' + esc(label) + '" autocomplete="off">' +
+      '<span class="ol-seg" role="group" aria-label="Show">' + seg('all', 'All') + seg('missing', 'Missing') + seg('done', 'Done') + '</span>' +
       '<span class="grow"></span>' +
-      '<button type="button" class="opt-btn" data-openall="1">Open all</button><button type="button" class="opt-btn" data-openall="0">Close all</button>' +
-      '<button type="button" class="opt-btn' + (UI.showX ? ' on' : '') + '" data-showx="1" title="Entries that are not counted (time-limited, unobtainable or unknown)">' + (UI.showX ? '✓ ' : '') + 'Show not counted</button>' +
-      '<button type="button" class="opt-btn' + (UI.mode === 'na' ? ' on' : '') + '" data-mode="' + (UI.mode === 'na' ? 'tick' : 'na') + '" title="Mark entries that do not apply to one character">' + (UI.mode === 'na' ? '✓ ' : '') + 'Mark “does not apply”</button>' +
-      (UI.mode === 'na' ? '<span class="mode-note">Clicking a box now marks that entry as not applying to that character. Click “Mark does not apply” again to go back to ticking.</span>' : '<span class="mode-note quiet">Click a box: done. Right-click (or press and hold): does not apply. Click a marked box again to clear it.</span>') + '</div>';
+      '<button type="button" class="ol-btn-2 tr-optbtn" aria-expanded="' + on + '" aria-label="List options">' + OPT_ICON + '<span class="tr-optword">List options</span></button>' +
+      '<div class="tr-optpanel" role="group" aria-label="List options"' + (on ? '' : ' hidden') + '>' +
+      '<div class="tr-optrow"><button type="button" class="ol-btn-q" data-openall="1">Open all</button><button type="button" class="ol-btn-q" data-openall="0">Close all</button></div>' +
+      tog('data-showx="1"', UI.showX, 'Show not counted', 'Entries that are not counted (time-limited, unobtainable or unknown)') +
+      tog('data-mode="' + (na ? 'tick' : 'na') + '"', na, 'Mark “does not apply”', 'Mark entries that do not apply to one character') +
+      '<p class="tr-opthelp">Click a box: done. Right-click (or press and hold): does not apply. Click a marked box again to clear it.</p></div>' +
+      (na ? '<span class="mode-note">Clicking a box now marks that entry as not applying to that character. Turn off “Mark does not apply” in List options to go back to ticking.</span>' : '') + '</div>';
   }
   // the strip and the band over the Overview, a list or the search page: where this is, how far the chosen character is,
   // every character's figure, and what the view shows
@@ -951,16 +983,20 @@
     if (xf) { var xid = xf.dataset.xfold; if (XFOLD.has(xid)) XFOLD.delete(xid); else XFOLD.add(xid); renderLedger(); return; }
     var fold = e.target.closest('[data-fold]');
     if (fold) { var id = fold.dataset.fold; if (fold.closest('.lgroup').classList.contains('folded')) OPENG.add(id); else OPENG.delete(id); if (UI.view === 'search') renderSearch(); else renderLedger(); return; }
+    var ob = e.target.closest('.tr-optbtn');
+    if (ob) { showOpts(ob.getAttribute('aria-expanded') !== 'true'); return; }
     var oa = e.target.closest('[data-openall]');
-    if (oa) { if (oa.dataset.openall === '1') SEC.get(UI.sec).groups.forEach(function (g, gi) { OPENG.add(UI.sec + '#' + gi); }); else OPENG.clear(); renderLedger(); return; }
+    if (oa) { if (oa.dataset.openall === '1') SEC.get(UI.sec).groups.forEach(function (g, gi) { OPENG.add(UI.sec + '#' + gi); }); else OPENG.clear(); showOpts(false, true); renderLedger(); return; }
     var fl = e.target.closest('[data-filter]');
-    if (fl) { UI.filter = fl.dataset.filter; persist(); $$('[data-filter]').forEach(function (b) { b.classList.toggle('on', b === fl); }); renderLedger(); return; }
+    if (fl) { UI.filter = fl.dataset.filter; persist(); $$('[data-filter]').forEach(function (b) { b.setAttribute('aria-pressed', String(b === fl)); }); renderLedger(); return; }
     var sx = e.target.closest('[data-showx]');
-    if (sx) { UI.showX = !UI.showX; persist(); renderSection(UI.sec); return; }
+    if (sx) { UI.showX = !UI.showX; persist(); OPT = null; renderSection(UI.sec); showOpts(false, true); return; }
     var md = e.target.closest('[data-mode]');
-    if (md) { UI.mode = md.dataset.mode; persist(); renderSection(UI.sec); return; }
+    if (md) { UI.mode = md.dataset.mode; persist(); OPT = null; renderSection(UI.sec); showOpts(false, true); return; }
   });
   document.addEventListener('toggle', function (e) { if (e.target.classList && e.target.classList.contains('nav-folder')) { UI.open[e.target.dataset.key] = e.target.open; persist(); } }, true);
+  document.addEventListener('click', function (e) { if (OPT && !(e.target.closest && e.target.closest('.tr-tools'))) showOpts(false); });
+  document.addEventListener('keydown', function (e) { if (OPT && e.key === 'Escape') { e.preventDefault(); showOpts(false, true); } });
   var findTimer = null;
   document.addEventListener('input', function (e) {
     if (e.target.classList && e.target.classList.contains('lvl')) noteTyping(e.target);
@@ -1079,7 +1115,7 @@
     var shown = !!$(sel, $('#page')), belongs = passes(k, norm(UI.find)) || (!!DRAFT && DRAFT.k === k);
     if (shown !== belongs) redrawList();
     if (document.activeElement !== document.body) return;
-    var spare = Array.prototype.slice.call($('#page').querySelectorAll('#ledger [data-open], #ledger [data-fold], [data-filter].on'));
+    var spare = Array.prototype.slice.call($('#page').querySelectorAll('#ledger [data-open], #ledger [data-fold], [data-filter][aria-pressed="true"]'));
     var to = [$(sel + ' [data-open]', $('#page'))].concat(spare).filter(onScreen)[0];
     if (to) to.focus({ preventScroll: true });
   }

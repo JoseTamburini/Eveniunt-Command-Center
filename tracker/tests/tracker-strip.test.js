@@ -162,13 +162,14 @@ test('on a phone all eight cells are in view, the strip stays at the top while s
   await page.waitForTimeout(300);
   s = await strip(page);
   assert.ok(Math.abs(s.top) <= 1, 'pinned at the top, at ' + s.top);
-  const y = await page.evaluate(() => window.scrollY);
+  const first = await page.evaluate(() => { const r = [...document.querySelectorAll('#ledger .er')].find((e) => e.getBoundingClientRect().top >= 120); return { k: r.dataset.k, top: r.getBoundingClientRect().top }; });
   await page.click('#charbar button[data-solo="c3"]');
   await page.waitForTimeout(500);
   s = await strip(page);
   assert.deepEqual(chosen(s), ['c3']);
   assert.equal(s.shownHeads, 1);
-  assert.ok(Math.abs((await page.evaluate(() => window.scrollY)) - y) <= 2, 'the page did not jump');
+  const now = await page.evaluate((k) => document.querySelector('#ledger .er[data-k="' + k + '"]').getBoundingClientRect().top, first.k);
+  assert.ok(Math.abs(now - first.top) <= 2, 'the page did not jump: ' + first.top + ' to ' + now);
   assert.deepEqual(errors, []);
   await ctx.close();
 });

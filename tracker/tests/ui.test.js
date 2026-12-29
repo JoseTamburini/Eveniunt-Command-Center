@@ -87,13 +87,13 @@ test('ticking, the X availability switch both ways, and per-character "does not 
   await page.locator(`.det[data-det="${xkey}"] [data-x]`).click();
   assert.equal(await tally(page, 'c1'), '0 / ' + total0);
   // "does not apply" for character 2 only
-  await page.click('[data-mode="na"]');
+  await page.click('.tr-optbtn'); await page.click('[data-mode="na"]');
   await page.waitForSelector('.mode-note');
   const other = page.locator('.er:not(.x)').nth(2);
   await other.locator('.tk[data-c="c2"]').click();
   assert.equal(await tally(page, 'c2'), '0 / ' + (total0 - 1));
   assert.equal(await tally(page, 'c3'), '0 / ' + total0);
-  await page.click('[data-mode="tick"]');
+  await page.click('.tr-optbtn'); await page.click('[data-mode="tick"]');
   // the state survives a reload (IndexedDB)
   await page.waitForTimeout(700);
   await page.reload(); await page.waitForSelector('.page');
@@ -660,9 +660,9 @@ test('a list opens with every group closed; a group header opens it; Open all an
   await page.locator('.lgroup .gh .c0').first().click();
   assert.equal(await page.locator('.lgroup.folded').count(), groups - 1);
   assert.ok(await page.locator('.er').count() > 0);
-  await page.click('[data-openall="1"]');
+  await page.click('.tr-optbtn'); await page.click('[data-openall="1"]');
   assert.equal(await page.locator('.lgroup.folded').count(), 0);
-  await page.click('[data-openall="0"]');
+  await page.click('.tr-optbtn'); await page.click('[data-openall="0"]');
   assert.equal(await page.locator('.lgroup.folded').count(), groups);
   await page.fill('#find', 'chocobo');
   await page.waitForFunction(() => document.querySelectorAll('.er').length > 0);
@@ -948,7 +948,7 @@ test('TL-1 the Lists link is on open crafting-log groups only, not in the downlo
   await page.locator('.lgroup .gh .c0').first().click();
   assert.equal(await page.locator('[data-mklist]').count(), 1, 'the one open group shows it');
   assert.equal(await page.textContent('[data-mklist]'), 'Make a list from what is missing');
-  await page.click('[data-openall="1"]');
+  await page.click('.tr-optbtn'); await page.click('[data-openall="1"]');
   const groups = await page.locator('.lgroup').count();
   assert.equal(await page.locator('[data-mklist]').count(), groups);
   assert.equal(await page.evaluate(() => document.querySelectorAll('[role="button"] [data-mklist], [data-mklist][role="button"]').length), 0, 'never inside a role=button element');

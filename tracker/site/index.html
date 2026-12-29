@@ -487,13 +487,7 @@ body { font-family: var(--f-body); }
 .bar { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; padding: 10px 0; position: sticky; top: 0; z-index: 6; background: var(--paper); }
 .bar .find { width: 240px; min-height: 34px; border: 1px solid var(--rule); border-radius: 8px; background: var(--paper); padding: 5px 10px; font: 400 14px var(--f-body); }
 .bar .find:focus { outline: none; border-color: var(--seal); }
-.chips { display: inline-flex; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; }
-.chips button { border: 0; background: transparent; padding: 6px 12px; cursor: pointer; font: 600 13px var(--f-body); color: var(--ink-2); }
-.chips button + button { border-left: 1px solid var(--rule); }
-.chips button.on { background: var(--hi); color: var(--ink); }
 .bar .grow { flex: 1; }
-.bar .opt-btn { border: 0; background: none; cursor: pointer; font: 600 13px var(--f-body); color: var(--ink-2); padding: 6px 4px; }
-.bar .opt-btn.on { color: var(--seal); }
 .mode-note { flex-basis: 100%; font: 600 13px var(--f-body); color: var(--seal); }
 .mode-note.quiet { font-weight: 400; color: var(--ink-3); }
 
@@ -899,6 +893,32 @@ body.solo .lr > .c { min-height: 44px; }
   body.solo .er .tk i { width: 22px; height: 22px; }
 }
 
+/* ---- the toolbar over a list (look B): find, All / Missing / Done, List options ---- */
+.bar.tr-tools { gap: 10px 12px; padding: 7px 0; }
+.bar.tr-tools .find { height: 40px; border: 0; border-bottom: 2px solid var(--ink); border-radius: 0; padding: 0 2px; font-size: 15px; }
+.bar.tr-tools .find:focus { outline: 2px solid var(--seal); outline-offset: 2px; }
+.bar.tr-tools .tr-optbtn { min-height: 40px; min-width: 40px; }
+.bar.tr-tools .ol-seg button { min-width: 40px; }
+.tr-optbtn .tr-ic { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; }
+.tr-optpanel { position: absolute; right: 0; top: 100%; z-index: 4; box-sizing: border-box; width: 340px; max-width: 100%; padding: 12px; display: grid; gap: 4px; background: var(--paper); border: 2px solid var(--ink); }
+.tr-optpanel[hidden] { display: none; }
+.tr-optrow { display: flex; gap: 16px; }
+.tr-optpanel .ol-btn-q { min-height: 40px; cursor: pointer; }
+.tr-opt { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0; border: 0; background: none; color: var(--ink); font: 400 15px/1.2 var(--f-body); text-align: left; cursor: pointer; }
+.tr-opt i { box-sizing: border-box; flex: none; display: grid; place-items: center; width: 18px; height: 18px; border: 2px solid var(--ink); }
+.tr-opt[aria-pressed="true"] i { background: var(--seal); border-color: var(--seal); }
+.tr-opt[aria-pressed="true"] i::before { content: ""; width: 4px; height: 9px; margin-top: -2px; border: solid var(--on-seal); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.tr-opthelp { margin: 4px 0 0; font: 400 13px/1.4 var(--f-body); color: var(--ink-2); }
+@media (max-width: 700px) {
+  .bar.tr-tools { flex-wrap: wrap; gap: 4px 6px; padding: 4px 0; top: 44px; }
+  .tr-ledger .lh { position: static; }
+  .bar.tr-tools .find { flex: 1 1 0; width: auto; min-width: 0; }
+  .bar.tr-tools .grow { display: none; }
+  .bar.tr-tools .ol-seg button { padding: 0 5px; }
+  .bar.tr-tools .tr-optbtn { padding: 0 8px; }
+  .bar.tr-tools .tr-optword { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+
 </style>
 </head>
 <body>
@@ -911,7 +931,7 @@ body.solo .lr > .c { min-height: 44px; }
   <nav class="side tr-rail" id="side" aria-label="Menu"></nav>
   <main class="page" id="page" tabindex="-1"></main>
 </div>
-<p class="foot">Game data © SQUARE ENIX CO., LTD. from xivapi/ffxiv-datamining · Patch labels: FFXIV Teamcraft (MIT) · How to get it and time-limited marks: FFXIV Collect (community data) · Extra lists, desktop-app import map and checked links: FFXIV 100% Completion Checklist / FFXIV Completionist team · Fonts under the SIL Open Font License · Fan-made, not affiliated with Square Enix · Build 76435015aac1</p>
+<p class="foot">Game data © SQUARE ENIX CO., LTD. from xivapi/ffxiv-datamining · Patch labels: FFXIV Teamcraft (MIT) · How to get it and time-limited marks: FFXIV Collect (community data) · Extra lists, desktop-app import map and checked links: FFXIV 100% Completion Checklist / FFXIV Completionist team · Fonts under the SIL Open Font License · Fan-made, not affiliated with Square Enix · Build 258ff598c4a2</p>
 <dialog id="dlg"></dialog>
 <nav class="tr-bottombar" id="bottombar" aria-label="Tracker views"><button type="button" data-bar="home"><svg class="tr-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span>Overview</span></button><button type="button" data-bar="index"><svg class="tr-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h3M4 12h3M4 18h3M10 6h10M10 12h10M10 18h10"/></svg><span>Index</span></button><button type="button" data-bar="live"><svg class="tr-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 3"/></svg><span>Live</span></button><button type="button" data-bar="search"><svg class="tr-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg><span>Search</span></button></nav>
 <div class="tr-scrim" id="tr-scrim" hidden></div>
@@ -4393,6 +4413,7 @@ body.solo .lr > .c { min-height: 44px; }
 
   // ── pages ──
   function setView(view, sec, push) {
+    OPT = null;
     SOLO_TEMP = null; UI.view = view; UI.sec = sec || UI.sec; closeSheet(false); OPEN.clear(); OPENG.clear(); XFOLD.clear(); UI.find = '';
     persist(); render();
     var h = view === 'sec' ? '#/s/' + sec : view === 'search' ? '#/find' : isLive(view) ? '#/live/' + view : '#/';
@@ -4430,9 +4451,25 @@ body.solo .lr > .c { min-height: 44px; }
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('#charbar button[data-solo]'); if (!b || (!SOLO_TEMP && b.dataset.solo === soloId())) return;
-    SOLO_TEMP = null; UI.solo = b.dataset.solo; persist(); var y = window.scrollY; render(); window.scrollTo(0, y);
+    SOLO_TEMP = null; UI.solo = b.dataset.solo; persist(); keepPlace(render);
   });
   if (SOLO_MQ) { var soloChange = function () { if (ST) { closeSheet(false); keepTyping(render); } }; if (SOLO_MQ.addEventListener) SOLO_MQ.addEventListener('change', soloChange); else if (SOLO_MQ.addListener) SOLO_MQ.addListener(soloChange); }
+  // Redraw and keep the reader's place: the first row (or chapter title) below the strip stays where it was. A scroll
+  // position alone is not enough, because rows off the screen have no real height until they are drawn.
+  function keepPlace(redraw) {
+    var y = window.scrollY, at = null, top = 0;
+    var all = document.querySelectorAll('#page .er[data-k], #page [data-fold]');
+    for (var i = 0; i < all.length && !at; i++) { var r = all[i].getBoundingClientRect(); if (r.height && r.top >= 44) { at = all[i]; top = r.top; } }
+    var sel = at && y > 0 && top < window.innerHeight ? (at.dataset.k !== undefined ? '#page .er[data-k="' + CSS.escape(at.dataset.k) + '"]' : '#page [data-fold="' + CSS.escape(at.dataset.fold) + '"]') : null;
+    redraw();
+    window.scrollTo(0, y);
+    if (!sel) return;
+    var put = function () { var n = document.querySelector(sel); if (n) window.scrollBy(0, n.getBoundingClientRect().top - top); };
+    var n = document.querySelector(sel);
+    if (n) n.scrollIntoView();
+    put();
+    requestAnimationFrame(function () { put(); requestAnimationFrame(put); });
+  }
   function colWidth() {
     var page = $('#page'), w = page ? page.clientWidth : window.innerWidth, n = soloOn() ? 1 : ST.chars.length;
     var nameCol = w < 520 ? 120 : w < 860 ? 170 : 260;
@@ -4485,15 +4522,30 @@ body.solo .lr > .c { min-height: 44px; }
     $('#page').innerHTML = h + '</div>';
     fillBand();
   }
+  // List options: which list has its panel open (not saved; a redraw nobody asked for keeps it open)
+  var OPT = null;
+  var OPT_ICON = '<svg class="tr-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h10M18 8h2M4 16h2M10 16h10"/><circle cx="16" cy="8" r="2"/><circle cx="8" cy="16" r="2"/></svg>';
+  function showOpts(on, focus) {
+    var b = $('.tr-optbtn'), p = $('.tr-optpanel');
+    OPT = on ? UI.sec : null;
+    if (!b || !p) return;
+    p.hidden = !on; b.setAttribute('aria-expanded', String(on));
+    if (focus) b.focus({ preventScroll: true });
+  }
   function toolbarHtml() {
-    var chip = function (v, l) { return '<button type="button" data-filter="' + v + '" class="' + (UI.filter === v ? 'on' : '') + '">' + l + '</button>'; };
-    return '<div class="bar"><input class="find" id="find" type="search" placeholder="Find in this list" value="' + esc(UI.find) + '" aria-label="Find in this list">' +
-      '<span class="chips" role="group" aria-label="Show">' + chip('all', 'All') + chip('missing', 'Missing') + chip('done', 'Done') + '</span>' +
+    var sec = SEC.get(UI.sec), label = 'Find in ' + sec.t, on = OPT === UI.sec, na = UI.mode === 'na';
+    var seg = function (v, l) { return '<button type="button" data-filter="' + v + '" aria-pressed="' + (UI.filter === v) + '">' + l + '</button>'; };
+    var tog = function (attr, pressed, text, title) { return '<button type="button" class="tr-opt" ' + attr + ' aria-pressed="' + pressed + '" title="' + title + '"><i aria-hidden="true"></i>' + text + '</button>'; };
+    return '<div class="bar tr-tools"><input class="find" id="find" type="search" placeholder="' + esc(label) + '" value="' + esc(UI.find) + '" aria-label="' + esc(label) + '" autocomplete="off">' +
+      '<span class="ol-seg" role="group" aria-label="Show">' + seg('all', 'All') + seg('missing', 'Missing') + seg('done', 'Done') + '</span>' +
       '<span class="grow"></span>' +
-      '<button type="button" class="opt-btn" data-openall="1">Open all</button><button type="button" class="opt-btn" data-openall="0">Close all</button>' +
-      '<button type="button" class="opt-btn' + (UI.showX ? ' on' : '') + '" data-showx="1" title="Entries that are not counted (time-limited, unobtainable or unknown)">' + (UI.showX ? '✓ ' : '') + 'Show not counted</button>' +
-      '<button type="button" class="opt-btn' + (UI.mode === 'na' ? ' on' : '') + '" data-mode="' + (UI.mode === 'na' ? 'tick' : 'na') + '" title="Mark entries that do not apply to one character">' + (UI.mode === 'na' ? '✓ ' : '') + 'Mark “does not apply”</button>' +
-      (UI.mode === 'na' ? '<span class="mode-note">Clicking a box now marks that entry as not applying to that character. Click “Mark does not apply” again to go back to ticking.</span>' : '<span class="mode-note quiet">Click a box: done. Right-click (or press and hold): does not apply. Click a marked box again to clear it.</span>') + '</div>';
+      '<button type="button" class="ol-btn-2 tr-optbtn" aria-expanded="' + on + '" aria-label="List options">' + OPT_ICON + '<span class="tr-optword">List options</span></button>' +
+      '<div class="tr-optpanel" role="group" aria-label="List options"' + (on ? '' : ' hidden') + '>' +
+      '<div class="tr-optrow"><button type="button" class="ol-btn-q" data-openall="1">Open all</button><button type="button" class="ol-btn-q" data-openall="0">Close all</button></div>' +
+      tog('data-showx="1"', UI.showX, 'Show not counted', 'Entries that are not counted (time-limited, unobtainable or unknown)') +
+      tog('data-mode="' + (na ? 'tick' : 'na') + '"', na, 'Mark “does not apply”', 'Mark entries that do not apply to one character') +
+      '<p class="tr-opthelp">Click a box: done. Right-click (or press and hold): does not apply. Click a marked box again to clear it.</p></div>' +
+      (na ? '<span class="mode-note">Clicking a box now marks that entry as not applying to that character. Turn off “Mark does not apply” in List options to go back to ticking.</span>' : '') + '</div>';
   }
   // the strip and the band over the Overview, a list or the search page: where this is, how far the chosen character is,
   // every character's figure, and what the view shows
@@ -4781,16 +4833,20 @@ body.solo .lr > .c { min-height: 44px; }
     if (xf) { var xid = xf.dataset.xfold; if (XFOLD.has(xid)) XFOLD.delete(xid); else XFOLD.add(xid); renderLedger(); return; }
     var fold = e.target.closest('[data-fold]');
     if (fold) { var id = fold.dataset.fold; if (fold.closest('.lgroup').classList.contains('folded')) OPENG.add(id); else OPENG.delete(id); if (UI.view === 'search') renderSearch(); else renderLedger(); return; }
+    var ob = e.target.closest('.tr-optbtn');
+    if (ob) { showOpts(ob.getAttribute('aria-expanded') !== 'true'); return; }
     var oa = e.target.closest('[data-openall]');
-    if (oa) { if (oa.dataset.openall === '1') SEC.get(UI.sec).groups.forEach(function (g, gi) { OPENG.add(UI.sec + '#' + gi); }); else OPENG.clear(); renderLedger(); return; }
+    if (oa) { if (oa.dataset.openall === '1') SEC.get(UI.sec).groups.forEach(function (g, gi) { OPENG.add(UI.sec + '#' + gi); }); else OPENG.clear(); showOpts(false, true); renderLedger(); return; }
     var fl = e.target.closest('[data-filter]');
-    if (fl) { UI.filter = fl.dataset.filter; persist(); $$('[data-filter]').forEach(function (b) { b.classList.toggle('on', b === fl); }); renderLedger(); return; }
+    if (fl) { UI.filter = fl.dataset.filter; persist(); $$('[data-filter]').forEach(function (b) { b.setAttribute('aria-pressed', String(b === fl)); }); renderLedger(); return; }
     var sx = e.target.closest('[data-showx]');
-    if (sx) { UI.showX = !UI.showX; persist(); renderSection(UI.sec); return; }
+    if (sx) { UI.showX = !UI.showX; persist(); OPT = null; renderSection(UI.sec); showOpts(false, true); return; }
     var md = e.target.closest('[data-mode]');
-    if (md) { UI.mode = md.dataset.mode; persist(); renderSection(UI.sec); return; }
+    if (md) { UI.mode = md.dataset.mode; persist(); OPT = null; renderSection(UI.sec); showOpts(false, true); return; }
   });
   document.addEventListener('toggle', function (e) { if (e.target.classList && e.target.classList.contains('nav-folder')) { UI.open[e.target.dataset.key] = e.target.open; persist(); } }, true);
+  document.addEventListener('click', function (e) { if (OPT && !(e.target.closest && e.target.closest('.tr-tools'))) showOpts(false); });
+  document.addEventListener('keydown', function (e) { if (OPT && e.key === 'Escape') { e.preventDefault(); showOpts(false, true); } });
   var findTimer = null;
   document.addEventListener('input', function (e) {
     if (e.target.classList && e.target.classList.contains('lvl')) noteTyping(e.target);
@@ -4909,7 +4965,7 @@ body.solo .lr > .c { min-height: 44px; }
     var shown = !!$(sel, $('#page')), belongs = passes(k, norm(UI.find)) || (!!DRAFT && DRAFT.k === k);
     if (shown !== belongs) redrawList();
     if (document.activeElement !== document.body) return;
-    var spare = Array.prototype.slice.call($('#page').querySelectorAll('#ledger [data-open], #ledger [data-fold], [data-filter].on'));
+    var spare = Array.prototype.slice.call($('#page').querySelectorAll('#ledger [data-open], #ledger [data-fold], [data-filter][aria-pressed="true"]'));
     var to = [$(sel + ' [data-open]', $('#page'))].concat(spare).filter(onScreen)[0];
     if (to) to.focus({ preventScroll: true });
   }

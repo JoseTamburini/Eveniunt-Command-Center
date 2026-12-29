@@ -102,10 +102,10 @@ test('the state line says what the view shows', async () => {
   await page.click('[data-filter="missing"]');
   await page.waitForTimeout(200);
   assert.equal((await band(page)).state, 'Showing missing entries.');
-  await page.click('[data-showx]');
+  await page.click('.tr-optbtn'); await page.click('[data-showx]');
   await page.waitForTimeout(200);
   assert.equal((await band(page)).state, 'Showing missing entries. Not counted hidden.');
-  await page.click('[data-mode]');
+  await page.click('.tr-optbtn'); await page.click('[data-mode]');
   await page.waitForTimeout(200);
   assert.equal((await band(page)).state, 'Showing missing entries. Not counted hidden. Marking “does not apply”.');
   await page.click('[data-filter="all"]');
