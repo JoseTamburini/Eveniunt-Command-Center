@@ -655,20 +655,27 @@
   var REDRAWING = false; // while true, a field the redraw removes must not save what was typed so far
   function renderHome() {
     var allIds = IDX.sections.map(function (s) { return s.id; }), tAll = tallyOf(allIds);
-    var cells = function (t) { return ST.chars.map(function (c) { var d = t.done[c.id], n = t.totals[c.id], full = n && d === n; return '<span class="c' + (full ? ' full' : '') + '" title="' + esc(c.name) + ': ' + d + ' of ' + n + '">' + pctTxt(d, n) + '<span class="meter"><i style="width:' + ET.percent(d, n) + '%"></i></span></span>'; }).join(''); };
+    var cells = function (t) { return ST.chars.map(function (c) { var d = t.done[c.id], n = t.totals[c.id], full = n && d === n; return '<span class="c' + (full ? ' full' : '') + '" title="' + esc(c.name) + ': ' + d + ' of ' + n + '">' + pctTxt(d, n) + '</span>'; }).join(''); };
+    // a folder's state: done when every character has all of it, missing otherwise
+    var role = function (t) {
+      if (!ST.chars.some(function (c) { return t.totals[c.id]; })) return 'ol-r-locked ol-hatch';
+      return ST.chars.every(function (c) { return t.done[c.id] === t.totals[c.id]; }) ? 'ol-r-slab' : 'ol-r-out';
+    };
+    var named = function (text) { return '<span class="c0"><span class="tr-name">' + esc(text) + '</span><span class="tr-lead" aria-hidden="true"></span></span>'; };
     var h = BAND_HTML;
     h += '<div class="ov-table" style="--n:' + ST.chars.length + ';--cw:' + cw() + 'px"><div class="lr lh"><span class="c0">Folder</span>' + headCells(tAll) + '</div>';
-    h += '<div class="lr fr tot-row"><span class="c0">Everything</span>' + cells(tAll) + '</div>';
     // achievement points: the points of every ticked achievement, per character
     var ptsAll = 0, ptsBy = {}; ST.chars.forEach(function (c) { ptsBy[c.id] = 0; });
     IDX.sections.forEach(function (s) { if (s.id.indexOf('ach-') !== 0) return; s.groups.forEach(function (g) { g.keys.forEach(function (k) { var p = IDX.byKey.get(k).e.pts || 0; ptsAll += p; ST.chars.forEach(function (c) { if (ST.ticks[c.id][k]) ptsBy[c.id] += p; }); }); }); });
-    h += '<div class="lr fr ach-pts"><span class="c0">Achievement points</span>' + ST.chars.map(function (c) { return '<span class="c" title="' + esc(c.name) + ': ' + ptsBy[c.id].toLocaleString() + ' of ' + ptsAll.toLocaleString() + ' achievement points">' + ptsBy[c.id].toLocaleString() + '</span>'; }).join('') + '</div>';
-    MENUS.forEach(function (m) {
-      h += '<div class="lr mh"><span class="c0">' + esc(m.t) + '</span></div>';
+    MENUS.forEach(function (m, mi) {
+      h += '<section class="ov-chap"><div class="ol-chap"><span class="ol-num" aria-hidden="true">' + roman(mi + 1) + '</span><h2>' + esc(m.t) + '</h2></div><div class="tr-ledger ov-ledger">';
       m.folders.forEach(function (f) {
-        h += '<div class="lr fr" data-act="sec" data-id="' + f.secs[0] + '" role="link" tabindex="0"><span class="c0">' + esc(f.t) + '</span>' + cells(tallyOf(f.secs)) + '</div>';
+        var t = tallyOf(f.secs);
+        h += '<div class="lr fr tr-row ' + role(t) + '" data-act="sec" data-id="' + f.secs[0] + '" role="link" tabindex="0">' + named(f.t) + cells(t) + '</div>';
       });
+      h += '</div></section>';
     });
+    h += '<div class="tr-ledger ov-ledger ov-pts"><div class="lr tr-row ach-pts">' + named('Achievement points') + ST.chars.map(function (c) { return '<span class="c" title="' + esc(c.name) + ': ' + ptsBy[c.id].toLocaleString() + ' of ' + ptsAll.toLocaleString() + ' achievement points">' + ptsBy[c.id].toLocaleString() + '</span>'; }).join('') + '</div></div>';
     $('#page').innerHTML = h + '</div>';
     fillBand();
   }

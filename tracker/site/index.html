@@ -540,19 +540,7 @@ body { font-family: var(--f-body); }
 .empty { padding: 30px 8px; font: 400 15px var(--f-body); color: var(--ink-2); }
 
 /* ── overview: folders against characters ── */
-.ov-table { margin-top: 8px; border-top: 1px solid var(--rule); }
-.ov-table .lr { min-height: 38px; }
-.ov-table .mh { background: var(--paper-2); border-bottom: 1px solid var(--rule); }
-.ov-table .mh .c0 { padding: 9px 8px; font: 700 12px var(--f-body); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); }
-.ov-table .fr { border-bottom: 1px solid color-mix(in srgb, var(--rule) 55%, transparent); cursor: pointer; }
-.ov-table .fr:hover { background: var(--paper-2); }
-.ov-table .fr .c0 { padding: 8px 8px 8px 16px; font: 400 14.5px var(--f-body); }
-.ov-table .fr .c { font: 400 13px var(--f-body); color: var(--ink-2); }
-.ov-table .fr .c.full { color: var(--seal); font-weight: 700; }
-.ov-table .tot-row .c0 { font-weight: 700; }
-.ov-table .tot-row .c { font-weight: 700; color: var(--ink); }
-.meter { display: block; width: 70%; height: 3px; border-radius: 2px; background: var(--paper-3); margin-top: 3px; overflow: hidden; }
-.meter i { display: block; height: 100%; background: var(--seal); }
+.ov-table { margin-top: 8px; }
 
 /* ── dialogs ── */
 dialog { width: min(760px, 96vw); border-radius: 12px; border-color: var(--rule); }
@@ -919,6 +907,35 @@ body.solo .lr > .c { min-height: 44px; }
   .bar.tr-tools .tr-optword { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
 
+/* ---- the Overview (look B): menus as chapters, one row per folder with a leader and a percent per character ---- */
+.ov-chap { margin-top: 16px; }
+.ov-table .lh { top: 0; }
+.ov-ledger { border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); }
+.ov-chap .ov-ledger { border-top: 0; }
+.ov-pts { margin-top: 16px; }
+.ov-table .lr.tr-row { min-height: 44px; }
+.ov-table .lr.tr-row + .lr.tr-row { border-top: 1px dashed var(--rule); }
+.ov-table .fr { cursor: pointer; background-image: linear-gradient(var(--f), var(--f)); background-size: 4px 100%; background-repeat: no-repeat; }
+.ov-table .fr.ol-r-locked { background-image: var(--hazard); }
+.ov-table .fr:hover { background-color: var(--paper-2); }
+.ov-table .tr-row .c0 { display: flex; align-items: center; gap: 6px; min-width: 0; padding: 4px 8px 4px 12px; }
+.ov-table .tr-row .tr-name { font: 400 15px/1.3 var(--f-body); overflow-wrap: anywhere; }
+.ov-table .tr-lead { flex: 1 1 0; min-width: 0; height: 14px; background: var(--leader); }
+.ov-table .tr-row .c { font: 600 17px/1 var(--f-data); color: var(--ink); }
+.ov-table .tr-row .c.full { font-weight: 800; text-decoration: underline 2px var(--ink); text-underline-offset: 4px; }
+@media (max-width: 1100px) {
+  .ov-table .tr-row .c { font-size: 13px; }
+  .ov-table .tr-row .tr-name { font-size: 14px; line-height: 1.2; }
+  .ov-table .tr-row .c0 { padding-top: 2px; padding-bottom: 2px; }
+}
+@media (max-width: 700px) {
+  .ov-table .lh { display: none; }
+  .ov-table .lr.tr-row { grid-template-columns: minmax(0, 1fr) !important; min-height: 48px; padding: 4px 0; }
+  .ov-table .tr-row .c0 { padding-top: 0; padding-bottom: 0; }
+  .ov-table .tr-lead { display: none; }
+  .ov-table .lr.tr-row > .c { justify-items: start; min-height: 0; padding: 2px 8px 0 12px; }
+}
+
 </style>
 </head>
 <body>
@@ -931,7 +948,7 @@ body.solo .lr > .c { min-height: 44px; }
   <nav class="side tr-rail" id="side" aria-label="Menu"></nav>
   <main class="page" id="page" tabindex="-1"></main>
 </div>
-<p class="foot">Game data © SQUARE ENIX CO., LTD. from xivapi/ffxiv-datamining · Patch labels: FFXIV Teamcraft (MIT) · How to get it and time-limited marks: FFXIV Collect (community data) · Extra lists, desktop-app import map and checked links: FFXIV 100% Completion Checklist / FFXIV Completionist team · Fonts under the SIL Open Font License · Fan-made, not affiliated with Square Enix · Build 258ff598c4a2</p>
+<p class="foot">Game data © SQUARE ENIX CO., LTD. from xivapi/ffxiv-datamining · Patch labels: FFXIV Teamcraft (MIT) · How to get it and time-limited marks: FFXIV Collect (community data) · Extra lists, desktop-app import map and checked links: FFXIV 100% Completion Checklist / FFXIV Completionist team · Fonts under the SIL Open Font License · Fan-made, not affiliated with Square Enix · Build b0f7add51834</p>
 <dialog id="dlg"></dialog>
 <nav class="tr-bottombar" id="bottombar" aria-label="Tracker views"><button type="button" data-bar="home"><svg class="tr-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span>Overview</span></button><button type="button" data-bar="index"><svg class="tr-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h3M4 12h3M4 18h3M10 6h10M10 12h10M10 18h10"/></svg><span>Index</span></button><button type="button" data-bar="live"><svg class="tr-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 3"/></svg><span>Live</span></button><button type="button" data-bar="search"><svg class="tr-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg><span>Search</span></button></nav>
 <div class="tr-scrim" id="tr-scrim" hidden></div>
@@ -4505,20 +4522,27 @@ body.solo .lr > .c { min-height: 44px; }
   var REDRAWING = false; // while true, a field the redraw removes must not save what was typed so far
   function renderHome() {
     var allIds = IDX.sections.map(function (s) { return s.id; }), tAll = tallyOf(allIds);
-    var cells = function (t) { return ST.chars.map(function (c) { var d = t.done[c.id], n = t.totals[c.id], full = n && d === n; return '<span class="c' + (full ? ' full' : '') + '" title="' + esc(c.name) + ': ' + d + ' of ' + n + '">' + pctTxt(d, n) + '<span class="meter"><i style="width:' + ET.percent(d, n) + '%"></i></span></span>'; }).join(''); };
+    var cells = function (t) { return ST.chars.map(function (c) { var d = t.done[c.id], n = t.totals[c.id], full = n && d === n; return '<span class="c' + (full ? ' full' : '') + '" title="' + esc(c.name) + ': ' + d + ' of ' + n + '">' + pctTxt(d, n) + '</span>'; }).join(''); };
+    // a folder's state: done when every character has all of it, missing otherwise
+    var role = function (t) {
+      if (!ST.chars.some(function (c) { return t.totals[c.id]; })) return 'ol-r-locked ol-hatch';
+      return ST.chars.every(function (c) { return t.done[c.id] === t.totals[c.id]; }) ? 'ol-r-slab' : 'ol-r-out';
+    };
+    var named = function (text) { return '<span class="c0"><span class="tr-name">' + esc(text) + '</span><span class="tr-lead" aria-hidden="true"></span></span>'; };
     var h = BAND_HTML;
     h += '<div class="ov-table" style="--n:' + ST.chars.length + ';--cw:' + cw() + 'px"><div class="lr lh"><span class="c0">Folder</span>' + headCells(tAll) + '</div>';
-    h += '<div class="lr fr tot-row"><span class="c0">Everything</span>' + cells(tAll) + '</div>';
     // achievement points: the points of every ticked achievement, per character
     var ptsAll = 0, ptsBy = {}; ST.chars.forEach(function (c) { ptsBy[c.id] = 0; });
     IDX.sections.forEach(function (s) { if (s.id.indexOf('ach-') !== 0) return; s.groups.forEach(function (g) { g.keys.forEach(function (k) { var p = IDX.byKey.get(k).e.pts || 0; ptsAll += p; ST.chars.forEach(function (c) { if (ST.ticks[c.id][k]) ptsBy[c.id] += p; }); }); }); });
-    h += '<div class="lr fr ach-pts"><span class="c0">Achievement points</span>' + ST.chars.map(function (c) { return '<span class="c" title="' + esc(c.name) + ': ' + ptsBy[c.id].toLocaleString() + ' of ' + ptsAll.toLocaleString() + ' achievement points">' + ptsBy[c.id].toLocaleString() + '</span>'; }).join('') + '</div>';
-    MENUS.forEach(function (m) {
-      h += '<div class="lr mh"><span class="c0">' + esc(m.t) + '</span></div>';
+    MENUS.forEach(function (m, mi) {
+      h += '<section class="ov-chap"><div class="ol-chap"><span class="ol-num" aria-hidden="true">' + roman(mi + 1) + '</span><h2>' + esc(m.t) + '</h2></div><div class="tr-ledger ov-ledger">';
       m.folders.forEach(function (f) {
-        h += '<div class="lr fr" data-act="sec" data-id="' + f.secs[0] + '" role="link" tabindex="0"><span class="c0">' + esc(f.t) + '</span>' + cells(tallyOf(f.secs)) + '</div>';
+        var t = tallyOf(f.secs);
+        h += '<div class="lr fr tr-row ' + role(t) + '" data-act="sec" data-id="' + f.secs[0] + '" role="link" tabindex="0">' + named(f.t) + cells(t) + '</div>';
       });
+      h += '</div></section>';
     });
+    h += '<div class="tr-ledger ov-ledger ov-pts"><div class="lr tr-row ach-pts">' + named('Achievement points') + ST.chars.map(function (c) { return '<span class="c" title="' + esc(c.name) + ': ' + ptsBy[c.id].toLocaleString() + ' of ' + ptsAll.toLocaleString() + ' achievement points">' + ptsBy[c.id].toLocaleString() + '</span>'; }).join('') + '</div></div>';
     $('#page').innerHTML = h + '</div>';
     fillBand();
   }
