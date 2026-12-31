@@ -521,3 +521,15 @@ body.solo .lr > .c { min-height: 44px; }
 /* ---- an empty part of a list: one dashed line that says what to do ---- */
 .ledger.tr-ledger .empty { box-sizing: border-box; display: flex; align-items: center; min-height: 48px; margin: 8px 0; padding: 8px 12px; border: 2px dashed var(--ink-2); }
 
+/* ---- the opened row (look B): each character's state in words, and quiet buttons ---- */
+.tr-states { list-style: none; margin: 0; padding: 0; display: grid; }
+.tr-states li { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; min-height: 40px; border-top: 1px dashed var(--rule); }
+.tr-st-name { flex: 0 0 12ch; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; color: var(--ink); }
+.tr-st-word { flex: 0 1 28ch; min-width: 0; color: var(--ink); }
+.det .ol-btn-q { min-height: 40px; cursor: pointer; }
+@media (max-width: 700px) {
+  .tr-states li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; padding: 2px 0; }
+  .tr-st-name, .tr-st-word { grid-column: 1; }
+  .tr-states .ol-btn-q { grid-column: 2; grid-row: 1 / span 2; justify-self: end; }
+}
+

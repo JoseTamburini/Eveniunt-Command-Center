@@ -272,6 +272,19 @@
   // the checklist workbook pre-excludes rows that do not exist or no longer can be done (for example a second mount
   // speed increase in a zone that has only one), so its mark is worded for both cases
   function markText(hit, code, table) { if (code === 'gone' && RAW.get(hit.s.id).src === 'checklist') return table === SHORT ? 'Not applicable' : 'Not applicable or no longer obtainable (the checklist lists no such step)'; return table[code] || ''; }
+  // each character's state in words, and the same "does not apply" mark as press and hold. A character who has finished
+  // the entry has no button: nothing here can hide or remove a tick.
+  function statesHtml(k, e) {
+    var rows = ST.chars.map(function (c) {
+      var why = ET.notApplicable(ST, c, k, e), done = !!ST.ticks[c.id][k], word = done ? 'Done' : 'Missing', btn = '';
+      if (e.val) { var v = ET.getValue(ST, c.id, k); if (v != null && v !== '') word += ', ' + (e.unit || 'level') + ' ' + v; }
+      if (why) word = 'Does not apply: ' + WHY[why];
+      var na = why === 'manual';
+      if (na || (!why && !done)) btn = '<button type="button" class="ol-btn-q" data-na="' + k + '" data-c="' + c.id + '" aria-label="' + esc((na ? 'Applies again to ' : 'Does not apply to ') + c.name + ': ' + e.n) + '">' + (na ? 'Applies again' : 'Does not apply') + '</button>';
+      return '<li><span class="tr-st-name">' + esc(c.name) + '</span><span class="tr-st-word">' + esc(word) + '</span>' + btn + '</li>';
+    });
+    return '<ul class="tr-states" aria-label="Each character">' + rows.join('') + '</ul>';
+  }
   function detailHtml(k) {
     var hit = IDX.byKey.get(k), e = hit.e, av = ET.availability(ST, k, e), bits = [];
     if (e.d && infoLines(k).join(' ').indexOf(e.d) < 0) bits.push('<div>' + esc(e.d) + '</div>');
@@ -316,11 +329,10 @@
       if (part.length) lines.push('<b>Counts toward:</b> ' + esc(nameList(part, 3, hit.s.id)));
       if (lines.length) bits.push('<div class="links">' + lines.map(function (l) { return '<div>' + l + '</div>'; }).join('') + '</div>');
     }
-    var na = ST.chars.map(function (c) { var w = ET.notApplicable(ST, c, k, e); return w ? esc(c.name) + ' (' + WHY[w] + ')' : null; }).filter(Boolean);
-    if (na.length) bits.push('<div><b>Does not apply to:</b> ' + na.join(', ') + '</div>');
+    bits.push(statesHtml(k, e));
     if (!av.info) {
       var status = av.counted ? (av.manual === 'ok' ? 'Counted (your choice; normally: ' + esc(markText(hit, av.builtIn, MARK)) + ')' : 'Counted in totals') : (av.manual === 'x' ? 'Not counted: you marked it unobtainable' : 'Not counted: ' + esc(markText(hit, av.builtIn, MARK)));
-      bits.push('<div class="row"><span><b>Status:</b> ' + status + '</span><button type="button" class="btn sm" data-x="' + k + '">' + (av.counted ? 'Mark unobtainable (stop counting)' : 'Count it anyway') + '</button>' + (av.manual ? '<button type="button" class="btn sm ghost" data-xauto="' + k + '">Back to the default</button>' : '') + '</div>');
+      bits.push('<div class="row"><span><b>Status:</b> ' + status + '</span><button type="button" class="ol-btn-q" data-x="' + k + '">' + (av.counted ? 'Mark unobtainable (stop counting)' : 'Count it anyway') + '</button>' + (av.manual ? '<button type="button" class="ol-btn-q" data-xauto="' + k + '">Back to the default</button>' : '') + '</div>');
     }
     return '<div class="det" data-det="' + k + '">' + bits.join('') + '</div>';
   }
@@ -856,6 +868,8 @@
         $$('.lvl', row).forEach(function (inp) { inp.classList.toggle('on', !!ST.ticks[inp.dataset.c][k]); });
         row.classList.remove('ol-r-slab', 'ol-r-out', 'ol-r-locked', 'ol-hatch');
         rowRole(k).split(' ').forEach(function (c) { row.classList.add(c); });
+        var st = row.nextElementSibling && row.nextElementSibling.querySelector('.tr-states');
+        if (st) st.outerHTML = statesHtml(k, IDX.byKey.get(k).e);
         return;
       }
       var det = row.nextElementSibling && row.nextElementSibling.classList.contains('det') ? row.nextElementSibling : null;
@@ -958,6 +972,17 @@
     if (SHEET && (e.target.id === 'tr-scrim' || e.target.closest('.tr-close'))) { closeSheet(true); return; }
     var tk = e.target.closest('.tk');
     if (tk) { if (Date.now() - longPressAt < 700) return; boxAction(tk, 'left'); return; }
+    var nb = e.target.closest('[data-na]');
+    if (nb) {
+      var nk = nb.dataset.na, nc = nb.dataset.c, on = !ET.isExcluded(ST, nc, nk);
+      var redo = function (value) {
+        ET.setExcluded(ST, nc, nk, value); refreshAfter([nk]);
+        var again = $('.det[data-det="' + CSS.escape(nk) + '"] [data-na][data-c="' + nc + '"]', $('#page')); if (again) again.focus({ preventScroll: true });
+      };
+      redo(on);
+      toastAction(on ? 'Marked as not applying to ' + charName(nc) : 'Applies to ' + charName(nc) + ' again', 'Undo', function () { redo(!on); toast('Undone'); });
+      return;
+    }
     var xa = e.target.closest('[data-xauto]');
     if (xa) { ET.setAvailability(ST, xa.dataset.xauto, 'auto'); toast('Back to the default'); refreshAfter([xa.dataset.xauto]); return; }
     var xb = e.target.closest('[data-x]');
