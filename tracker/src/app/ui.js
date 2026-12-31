@@ -548,7 +548,7 @@
     var id = sid + '#' + gi, sec = SEC.get(sid);
     // Groups start closed when a list opens (only their headers and counts show), so a long list reads as a short
     // table of contents. A list with one group, a search inside the list and the global search show rows directly.
-    var folded = !(OPENG.has(id) || UI.find || sid.indexOf('find:') === 0 || (sec && sec.groups.length === 1));
+    var folded = sid.indexOf('find:') === 0 ? ((no > 3) !== OPENG.has(id)) : !(OPENG.has(id) || UI.find || (sec && sec.groups.length === 1));
     var cnt = groupCounts(g.keys);
     // the Command Center's Lists page can make a list from what is missing in an open crafting-log group (a link, never a save write)
     var mk = '', job = ['craft-carpenter', 'craft-blacksmith', 'craft-armorer', 'craft-goldsmith', 'craft-leatherworker', 'craft-weaver', 'craft-alchemist', 'craft-culinarian'].indexOf(sid);
@@ -738,7 +738,7 @@
     var block = function (role, num, word) { return '<span class="ol-sb ' + role + '"><b>' + num.toLocaleString() + '</b><i>' + word + '</i></span>'; };
     el.innerHTML = '<div class="ol-sl-id"><span class="ol-kick">' + esc(kick) + '</span><h1>' + esc(title) + '</h1><span class="ol-sl-sub">' + esc(view) + '</span></div>' +
       '<div class="tr-huge"><b>' + (huge === null ? pctTxt(done, n) : huge) + '</b><small>' + esc(under) + '</small></div>' +
-      '<div class="ol-sl-ans ol-blocks">' + block('ol-r-slab', done, 'Done') + block('ol-r-out', n - done, 'Missing') + block('ol-r-locked ol-hatch', off, 'Not counted') + '</div>';
+      '<div class="ol-sl-ans ol-blocks">' + block('ol-r-slab', done, 'Done') + block('ol-r-out', n - done, 'Missing') + (UI.view === 'search' ? '' : block('ol-r-locked ol-hatch', off, 'Not counted')) + '</div>';
     var one = ST.chars.length === 1, sig = ST.chars.map(function (c) { return c.id; }).join(' ');
     who.style.setProperty('--n', ST.chars.length);
     who.classList.toggle('tr-many', ST.chars.length >= 6);
@@ -841,7 +841,7 @@
       GROUP_KEYS.set('find:' + o[0].id + '#0', o[1]);
       h += groupHtml('find:' + o[0].id, 0, g, o[1], o[0].t, at + 1);
     });
-    if (!out.length) h += '<p class="empty">No entry has that name.</p>';
+    if (!out.length) h += '<p class="empty">No entry has that name. Try fewer letters or another spelling.</p>';
     $('#page').innerHTML = h + '</div>';
     fillBand();
   }
@@ -989,7 +989,14 @@
     var xf = e.target.closest('[data-xfold]');
     if (xf) { var xid = xf.dataset.xfold; if (XFOLD.has(xid)) XFOLD.delete(xid); else XFOLD.add(xid); renderLedger(); return; }
     var fold = e.target.closest('[data-fold]');
-    if (fold) { var id = fold.dataset.fold; if (fold.closest('.lgroup').classList.contains('folded')) OPENG.add(id); else OPENG.delete(id); if (UI.view === 'search') renderSearch(); else renderLedger(); return; }
+    if (fold) {
+      var id = fold.dataset.fold;
+      if (UI.view !== 'search') { if (fold.closest('.lgroup').classList.contains('folded')) OPENG.add(id); else OPENG.delete(id); renderLedger(); return; }
+      if (OPENG.has(id)) OPENG.delete(id); else OPENG.add(id); // on the search page the set holds the lists that were flipped
+      keepPlace(renderSearch);
+      var again = $('#page [data-fold="' + CSS.escape(id) + '"]'); if (again) again.focus({ preventScroll: true });
+      return;
+    }
     var ob = e.target.closest('.tr-optbtn');
     if (ob) { showOpts(ob.getAttribute('aria-expanded') !== 'true'); return; }
     var oa = e.target.closest('[data-openall]');

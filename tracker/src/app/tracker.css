@@ -518,3 +518,6 @@ body.solo .lr > .c { min-height: 44px; }
   .er .lvl { width: 72px; max-width: 72px; height: 40px; text-align: left; font-size: 17px; }
 }
 
+/* ---- an empty part of a list: one dashed line that says what to do ---- */
+.ledger.tr-ledger .empty { box-sizing: border-box; display: flex; align-items: center; min-height: 48px; margin: 8px 0; padding: 8px 12px; border: 2px dashed var(--ink-2); }
+
