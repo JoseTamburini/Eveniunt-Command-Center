@@ -342,7 +342,7 @@
     }).join('');
     var why = '';
     if (av.marked) { var mark = av.manual === 'x' ? '' : markText(hit, av.builtIn, SHORT); why = '<span class="p tr-facts tr-why">Not counted' + (mark ? ': ' + esc(String(mark).toLowerCase()) : '') + '</span>'; }
-    return '<div class="lr er tr-row ' + rowRole(k) + (av.marked ? ' x' : '') + (open ? ' open' : '') + '" data-k="' + k + '"><span class="c0" data-open="' + k + '" tabindex="0" role="button" aria-expanded="' + open + '"><span class="nm tr-name">' + esc(e.n) + '</span>' + (TWIN.has(k) && (e.d || e.sc || e.jc) ? '<span class="p tr-facts">' + esc(e.sc ? 'starting class route' : e.jc ? 'joined later route' : String(e.d).split(' · ')[0]) + '</span>' : '') + (e.p ? '<span class="p tr-facts">' + esc(e.p) + '</span>' : '') + why + '</span>' + cells + '</div>' + (open ? detailHtml(k) : '');
+    return '<div class="lr er tr-row ' + rowRole(k) + (e.val ? ' tr-has-fig' : '') + (av.marked ? ' x' : '') + (open ? ' open' : '') + '" data-k="' + k + '"><span class="c0" data-open="' + k + '" tabindex="0" role="button" aria-expanded="' + open + '"><span class="nm tr-name">' + esc(e.n) + '</span>' + (TWIN.has(k) && (e.d || e.sc || e.jc) ? '<span class="p tr-facts">' + esc(e.sc ? 'starting class route' : e.jc ? 'joined later route' : String(e.d).split(' · ')[0]) + '</span>' : '') + (e.p ? '<span class="p tr-facts">' + esc(e.p) + '</span>' : '') + why + (e.val ? '<span class="tr-lead" aria-hidden="true"></span>' : '') + '</span>' + cells + '</div>' + (open ? detailHtml(k) : '');
   }
   // ── how to get it: the information window (hover over a name; tap the name on a touch screen for the details) ──
   var INFO = null, INFO_P = null;
@@ -693,7 +693,7 @@
     var sec = SEC.get(UI.sec), label = 'Find in ' + sec.t, on = OPT === UI.sec, na = UI.mode === 'na';
     var seg = function (v, l) { return '<button type="button" data-filter="' + v + '" aria-pressed="' + (UI.filter === v) + '">' + l + '</button>'; };
     var tog = function (attr, pressed, text, title) { return '<button type="button" class="tr-opt" ' + attr + ' aria-pressed="' + pressed + '" title="' + title + '"><i aria-hidden="true"></i>' + text + '</button>'; };
-    return '<div class="bar tr-tools"><input class="find" id="find" type="search" placeholder="' + esc(label) + '" value="' + esc(UI.find) + '" aria-label="' + esc(label) + '" autocomplete="off">' +
+    return '<div class="bar tr-tools"><input class="find" id="find" type="search" placeholder="' + esc(SOLO_MQ && SOLO_MQ.matches && label.length > 15 ? 'Find in list' : label) + '" value="' + esc(UI.find) + '" aria-label="' + esc(label) + '" autocomplete="off">' +
       '<span class="ol-seg" role="group" aria-label="Show">' + seg('all', 'All') + seg('missing', 'Missing') + seg('done', 'Done') + '</span>' +
       '<span class="grow"></span>' +
       '<button type="button" class="ol-btn-2 tr-optbtn" aria-expanded="' + on + '" aria-label="List options">' + OPT_ICON + '<span class="tr-optword">List options</span></button>' +
