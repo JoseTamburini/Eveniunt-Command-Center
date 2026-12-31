@@ -1,0 +1,519 @@
+{
+  "schema": 1,
+  "repository": "https://github.com/xivapi/ffxiv-datamining",
+  "baseline": {
+    "patch": "7.57h1",
+    "commit": "44948e4cda5846eab0baa9872122a888fcc4f1b1",
+    "tree": "7391fdeaec9c503db112a89f265d5716b6255a2f"
+  },
+  "reviewed": {
+    "patch": "7.58h1",
+    "commit": "5d45773d35a859bf2ea25c20616554cb508bc5ae",
+    "tree": "04d741759512d2b61de5aabf6b43463884aae790"
+  },
+  "scope": "All English WKS sheets plus selected recipe, action, gathering, fishing, item and supporting sheets; not every game sheet.",
+  "comparison": {
+    "commits": 3,
+    "files": 205,
+    "changedRows": [
+      {
+        "sheet": "Action",
+        "ids": [
+          48565
+        ],
+        "additions": 1,
+        "deletions": 1,
+        "disposition": "Unmooring Melody action row, not a Cosmic crafting/gathering action; check against numeric mission action identities."
+      },
+      {
+        "sheet": "Item",
+        "ids": [
+          46786,
+          51268,
+          52661
+        ],
+        "additions": 9,
+        "deletions": 3,
+        "disposition": "New minion, gift and story-skip item rows; check against embedded Cosmic item identities."
+      }
+    ]
+  },
+  "sheets": [
+    {
+      "name": "Action",
+      "baseline": "b2bce6f79cc0f7e4e8da0f526e2c995ba57329ae",
+      "reviewed": "515b673829eedcefb61a2f1a9439393c9890ae5a"
+    },
+    {
+      "name": "ActionTransient",
+      "baseline": "a89cfb6dd8cd998931a7c04b0e813a5c01c7d049",
+      "reviewed": "a89cfb6dd8cd998931a7c04b0e813a5c01c7d049"
+    },
+    {
+      "name": "BaseParam",
+      "baseline": "e55072764d95f3d3b47240388fe732d2017ca8e9",
+      "reviewed": "e55072764d95f3d3b47240388fe732d2017ca8e9"
+    },
+    {
+      "name": "ClassJob",
+      "baseline": "1851105639f48d46dfba0ea95b384c4cebdfc163",
+      "reviewed": "1851105639f48d46dfba0ea95b384c4cebdfc163"
+    },
+    {
+      "name": "ClassJobCategory",
+      "baseline": "19adb5aef7e5a5d35ae562da0cc3c8770bd63a79",
+      "reviewed": "19adb5aef7e5a5d35ae562da0cc3c8770bd63a79"
+    },
+    {
+      "name": "CraftAction",
+      "baseline": "3bb54f12258d5bb5fa84066d958d08eb8e7b3089",
+      "reviewed": "3bb54f12258d5bb5fa84066d958d08eb8e7b3089"
+    },
+    {
+      "name": "FishParameter",
+      "baseline": "7b7a2bca5f11f12c8f33e907a9119d8ebef53d31",
+      "reviewed": "7b7a2bca5f11f12c8f33e907a9119d8ebef53d31"
+    },
+    {
+      "name": "FishingRecordType",
+      "baseline": "b7eed35d24fbaab88d5c0ccecf3ae83c681035b0",
+      "reviewed": "b7eed35d24fbaab88d5c0ccecf3ae83c681035b0"
+    },
+    {
+      "name": "FishingSpot",
+      "baseline": "288b46bf688f3e203a69e3d6470081921db70f6d",
+      "reviewed": "288b46bf688f3e203a69e3d6470081921db70f6d"
+    },
+    {
+      "name": "GathererCrafterLvAdjustTable",
+      "baseline": "6563b66cb7f95cf38935abddddb4eef00e4e53e7",
+      "reviewed": "6563b66cb7f95cf38935abddddb4eef00e4e53e7"
+    },
+    {
+      "name": "GatheringCondition",
+      "baseline": "cfc6cb6ff2551b18f70d03c11dc8d088ca04e749",
+      "reviewed": "cfc6cb6ff2551b18f70d03c11dc8d088ca04e749"
+    },
+    {
+      "name": "GatheringItem",
+      "baseline": "93082de783cfb73883f1be0c86a9420abf499320",
+      "reviewed": "93082de783cfb73883f1be0c86a9420abf499320"
+    },
+    {
+      "name": "GatheringItemPoint",
+      "baseline": "5a37942d8ba7f97ddc55026fd27b097ba6181981",
+      "reviewed": "5a37942d8ba7f97ddc55026fd27b097ba6181981"
+    },
+    {
+      "name": "GatheringPoint",
+      "baseline": "e9b9a558042a55fcea0720a75274699614d611b6",
+      "reviewed": "e9b9a558042a55fcea0720a75274699614d611b6"
+    },
+    {
+      "name": "GatheringPointBase",
+      "baseline": "15ff75e0c0768d4a0547772fba264292ec381831",
+      "reviewed": "15ff75e0c0768d4a0547772fba264292ec381831"
+    },
+    {
+      "name": "GatheringPointBonus",
+      "baseline": "3cc6f93502052a25c7457deedf59efb33db4747e",
+      "reviewed": "3cc6f93502052a25c7457deedf59efb33db4747e"
+    },
+    {
+      "name": "GatheringPointBonusType",
+      "baseline": "f269659d181bd345abfa61a754d39ee33b6f88a9",
+      "reviewed": "f269659d181bd345abfa61a754d39ee33b6f88a9"
+    },
+    {
+      "name": "GatheringRarePopTimeTable",
+      "baseline": "dc08c997accdf70aa5010ef2b942175f52769cc0",
+      "reviewed": "dc08c997accdf70aa5010ef2b942175f52769cc0"
+    },
+    {
+      "name": "GatheringSubCategory",
+      "baseline": "e3bf848e2470b21fdbf860f184c18bae98350ece",
+      "reviewed": "e3bf848e2470b21fdbf860f184c18bae98350ece"
+    },
+    {
+      "name": "GatheringType",
+      "baseline": "60eff2153837e91fb87b959b2023283202b58477",
+      "reviewed": "60eff2153837e91fb87b959b2023283202b58477"
+    },
+    {
+      "name": "Item",
+      "baseline": "7ba78567b60c763375f2f0596119cd5aff149229",
+      "reviewed": "40b6d77a89ba2ab3f69aa39b9f4772af6f9a10be"
+    },
+    {
+      "name": "ItemFood",
+      "baseline": "5b96d8f49dd72d9858db8b0e896dc54923d38a31",
+      "reviewed": "5b96d8f49dd72d9858db8b0e896dc54923d38a31"
+    },
+    {
+      "name": "ItemLevel",
+      "baseline": "8b0b9c870a13c0ca6ea283515474ecea73b5e355",
+      "reviewed": "8b0b9c870a13c0ca6ea283515474ecea73b5e355"
+    },
+    {
+      "name": "PlaceName",
+      "baseline": "6aa722ea3608c64484e64942887c569950423aeb",
+      "reviewed": "6aa722ea3608c64484e64942887c569950423aeb"
+    },
+    {
+      "name": "Recipe",
+      "baseline": "6bf2fc85f2a70240f42c36ebf059a644120a46df",
+      "reviewed": "6bf2fc85f2a70240f42c36ebf059a644120a46df"
+    },
+    {
+      "name": "RecipeLevelTable",
+      "baseline": "ca1c9fdf0dfc53f7d354ac5cc67890261503d917",
+      "reviewed": "ca1c9fdf0dfc53f7d354ac5cc67890261503d917"
+    },
+    {
+      "name": "Status",
+      "baseline": "7ee2272db8cbb331b817f72f1539173614f62d19",
+      "reviewed": "7ee2272db8cbb331b817f72f1539173614f62d19"
+    },
+    {
+      "name": "TerritoryType",
+      "baseline": "2edbcb88f95721b72f10d3a941294225992fdea7",
+      "reviewed": "2edbcb88f95721b72f10d3a941294225992fdea7"
+    },
+    {
+      "name": "WKSAchievement",
+      "baseline": "e5c1d8199b72f2b391962e59b321cc44da771399",
+      "reviewed": "e5c1d8199b72f2b391962e59b321cc44da771399"
+    },
+    {
+      "name": "WKSAchievementDailyDefine",
+      "baseline": "bfaa725c8e8e83caa7e306fe104a10ea232147cb",
+      "reviewed": "bfaa725c8e8e83caa7e306fe104a10ea232147cb"
+    },
+    {
+      "name": "WKSAchievementRewardItem",
+      "baseline": "c0919e7878ac9b18a116bb9431d0461f82adf899",
+      "reviewed": "c0919e7878ac9b18a116bb9431d0461f82adf899"
+    },
+    {
+      "name": "WKSAethernet",
+      "baseline": "d98cbbf2882ac00f23350c332c5aad95151ca352",
+      "reviewed": "d98cbbf2882ac00f23350c332c5aad95151ca352"
+    },
+    {
+      "name": "WKSAetheryte",
+      "baseline": "9b19fec5f42291f27c0c49b33847c3c0bdea5491",
+      "reviewed": "9b19fec5f42291f27c0c49b33847c3c0bdea5491"
+    },
+    {
+      "name": "WKSAetheryteList",
+      "baseline": "2bb8bfd060c95bdf0721d33ba607d4192cf5ace6",
+      "reviewed": "2bb8bfd060c95bdf0721d33ba607d4192cf5ace6"
+    },
+    {
+      "name": "WKSAetheryteObjectGroup",
+      "baseline": "6af0e3960d9525c29f2602068e34a71950bb7903",
+      "reviewed": "6af0e3960d9525c29f2602068e34a71950bb7903"
+    },
+    {
+      "name": "WKSCosmoToolClass",
+      "baseline": "3637beaf03644623c8f2e909f05660db52cae425",
+      "reviewed": "3637beaf03644623c8f2e909f05660db52cae425"
+    },
+    {
+      "name": "WKSCosmoToolCommonLevel",
+      "baseline": "bc6ee6018cbb16aebfc4949b6e2994fe7108f480",
+      "reviewed": "bc6ee6018cbb16aebfc4949b6e2994fe7108f480"
+    },
+    {
+      "name": "WKSCosmoToolDataAmount",
+      "baseline": "d8a017f27dcbd58f888b24fc8566f1f27bedcb51",
+      "reviewed": "d8a017f27dcbd58f888b24fc8566f1f27bedcb51"
+    },
+    {
+      "name": "WKSCosmoToolName",
+      "baseline": "71545c53ff7a49f7bc08d264aa72aa99fbd8f728",
+      "reviewed": "71545c53ff7a49f7bc08d264aa72aa99fbd8f728"
+    },
+    {
+      "name": "WKSCosmoToolPassiveBuff",
+      "baseline": "4dca65f5f4f34687bb57bd0fc547caa2c386048a",
+      "reviewed": "4dca65f5f4f34687bb57bd0fc547caa2c386048a"
+    },
+    {
+      "name": "WKSCosmoToolUIRandomMsg",
+      "baseline": "21a1cc98f414e6be44da1a65fd3823f260a70e11",
+      "reviewed": "21a1cc98f414e6be44da1a65fd3823f260a70e11"
+    },
+    {
+      "name": "WKSDevGrade",
+      "baseline": "2fb1ba8862cd089b5119f4b969fcfd9aeafe3f73",
+      "reviewed": "2fb1ba8862cd089b5119f4b969fcfd9aeafe3f73"
+    },
+    {
+      "name": "WKSDevGradeBGSet",
+      "baseline": "8e3988f8ddfc75895d82262c61a3eb7a04ca6b3f",
+      "reviewed": "8e3988f8ddfc75895d82262c61a3eb7a04ca6b3f"
+    },
+    {
+      "name": "WKSEmergencyInfo",
+      "baseline": "61a0a270a1a9a53026251969800fa655a444e642",
+      "reviewed": "61a0a270a1a9a53026251969800fa655a444e642"
+    },
+    {
+      "name": "WKSEmergencyInfoText",
+      "baseline": "8976a549cfb321a9ba2661e426761cdab5f404c0",
+      "reviewed": "8976a549cfb321a9ba2661e426761cdab5f404c0"
+    },
+    {
+      "name": "WKSEmergencyMission",
+      "baseline": "32181dc5a9e1a30ae0b7253f1b7c8e2be9c27aed",
+      "reviewed": "32181dc5a9e1a30ae0b7253f1b7c8e2be9c27aed"
+    },
+    {
+      "name": "WKSEmergencyMissionGroup",
+      "baseline": "83a7df46606b5b2baf380fb504856c56d9226fc1",
+      "reviewed": "83a7df46606b5b2baf380fb504856c56d9226fc1"
+    },
+    {
+      "name": "WKSEmergencyProblem",
+      "baseline": "a9bfac544d4a135955ee0d1af93ff9eccce76b15",
+      "reviewed": "a9bfac544d4a135955ee0d1af93ff9eccce76b15"
+    },
+    {
+      "name": "WKSFateControl",
+      "baseline": "3a3e2ddb91c2f79a185709bbff652ae7a264500b",
+      "reviewed": "3a3e2ddb91c2f79a185709bbff652ae7a264500b"
+    },
+    {
+      "name": "WKSFortunePatternUIColorSet",
+      "baseline": "73974018d407667b4e7cbca365bd80dca305c214",
+      "reviewed": "73974018d407667b4e7cbca365bd80dca305c214"
+    },
+    {
+      "name": "WKSFortunePatternUIPlace",
+      "baseline": "d4d22fb71211171d3df40eb1bc22765584b42862",
+      "reviewed": "d4d22fb71211171d3df40eb1bc22765584b42862"
+    },
+    {
+      "name": "WKSFortunePrizeGrade",
+      "baseline": "16fa39e313326c79360161474e183eb2be6f52b9",
+      "reviewed": "16fa39e313326c79360161474e183eb2be6f52b9"
+    },
+    {
+      "name": "WKSFortuneSPPatternUIPlace",
+      "baseline": "13414013e500c4b1c04dbac7d39884a0ecca7c49",
+      "reviewed": "13414013e500c4b1c04dbac7d39884a0ecca7c49"
+    },
+    {
+      "name": "WKSFunction",
+      "baseline": "dfade78e8775920bbbd83df8a671f10f31fab9e7",
+      "reviewed": "dfade78e8775920bbbd83df8a671f10f31fab9e7"
+    },
+    {
+      "name": "WKSItemInfo",
+      "baseline": "fcd8736a6898c7b9b2f428c971738f9311d1e725",
+      "reviewed": "fcd8736a6898c7b9b2f428c971738f9311d1e725"
+    },
+    {
+      "name": "WKSItemSubCategory",
+      "baseline": "5c5d94f1f51b280ced1042e718184bc8194d9d9c",
+      "reviewed": "5c5d94f1f51b280ced1042e718184bc8194d9d9c"
+    },
+    {
+      "name": "WKSMechaEventData",
+      "baseline": "50b198cbd9b8380074e75412370b34f9c24cd103",
+      "reviewed": "50b198cbd9b8380074e75412370b34f9c24cd103"
+    },
+    {
+      "name": "WKSMechaEventObject",
+      "baseline": "856cf1b17248408370eb6ade038c4187c9a5c644",
+      "reviewed": "856cf1b17248408370eb6ade038c4187c9a5c644"
+    },
+    {
+      "name": "WKSMechaEventObjectGroup",
+      "baseline": "d1c6d33fa040ab892b77ac21699effe8e91d0ab6",
+      "reviewed": "d1c6d33fa040ab892b77ac21699effe8e91d0ab6"
+    },
+    {
+      "name": "WKSMechaEventRewardUI",
+      "baseline": "a34fb7318da3b7c99466f04b50f7b5a9f96b72e4",
+      "reviewed": "a34fb7318da3b7c99466f04b50f7b5a9f96b72e4"
+    },
+    {
+      "name": "WKSMechaFieldSearcher",
+      "baseline": "84b902eb33e183cd714c464bf21f7ed16f50da5b",
+      "reviewed": "84b902eb33e183cd714c464bf21f7ed16f50da5b"
+    },
+    {
+      "name": "WKSMechaLivelyActorGroup",
+      "baseline": "3893670aad551adcabd4578db5f052bf0fb30d9e",
+      "reviewed": "3893670aad551adcabd4578db5f052bf0fb30d9e"
+    },
+    {
+      "name": "WKSMechaTank",
+      "baseline": "b5d95632a688c3814fbb7dfddfbd8271bf1008cd",
+      "reviewed": "b5d95632a688c3814fbb7dfddfbd8271bf1008cd"
+    },
+    {
+      "name": "WKSMissionInfo",
+      "baseline": "d6dab013b85d68f8d4ca36d177bb130497e42e53",
+      "reviewed": "d6dab013b85d68f8d4ca36d177bb130497e42e53"
+    },
+    {
+      "name": "WKSMissionLotteryCond",
+      "baseline": "c19ae1bd77951e6c9b2f7bbc65797f6bda044643",
+      "reviewed": "c19ae1bd77951e6c9b2f7bbc65797f6bda044643"
+    },
+    {
+      "name": "WKSMissionLotterySpecialCond",
+      "baseline": "e8f8dba73150b0572c85918db8c9102bd96bedd2",
+      "reviewed": "e8f8dba73150b0572c85918db8c9102bd96bedd2"
+    },
+    {
+      "name": "WKSMissionMapMarker",
+      "baseline": "b9790eb55da4cdd84f339d1c91182f20933406b8",
+      "reviewed": "b9790eb55da4cdd84f339d1c91182f20933406b8"
+    },
+    {
+      "name": "WKSMissionPromotionCondition",
+      "baseline": "9b246e336c02c31abafbf675b6eb9379b767ed08",
+      "reviewed": "9b246e336c02c31abafbf675b6eb9379b767ed08"
+    },
+    {
+      "name": "WKSMissionRecipe",
+      "baseline": "c4db6ddaa1daf525220ac5f9a6b3778a41df2155",
+      "reviewed": "c4db6ddaa1daf525220ac5f9a6b3778a41df2155"
+    },
+    {
+      "name": "WKSMissionReward",
+      "baseline": "3b202547ef4a6b00ca569ec615c5f4ac565effcb",
+      "reviewed": "3b202547ef4a6b00ca569ec615c5f4ac565effcb"
+    },
+    {
+      "name": "WKSMissionSupplyItem",
+      "baseline": "49c53539b757c841ee744464aa3586dd92b0cb69",
+      "reviewed": "49c53539b757c841ee744464aa3586dd92b0cb69"
+    },
+    {
+      "name": "WKSMissionText",
+      "baseline": "5b040d8c54e02fcb8f5b89825493b91e3bc00116",
+      "reviewed": "5b040d8c54e02fcb8f5b89825493b91e3bc00116"
+    },
+    {
+      "name": "WKSMissionToDo",
+      "baseline": "14540b1145062404c9ab18ff64d3d9378afec7ca",
+      "reviewed": "14540b1145062404c9ab18ff64d3d9378afec7ca"
+    },
+    {
+      "name": "WKSMissionToDoEvalutionItem",
+      "baseline": "d79b2a542c0ec0206941136b53bad87bdbaf6b91",
+      "reviewed": "d79b2a542c0ec0206941136b53bad87bdbaf6b91"
+    },
+    {
+      "name": "WKSMissionToDoEvalutionRefin",
+      "baseline": "7a140e7e0b65d72283b7009c5f8c36675c5bc863",
+      "reviewed": "7a140e7e0b65d72283b7009c5f8c36675c5bc863"
+    },
+    {
+      "name": "WKSMissionToDoRecover",
+      "baseline": "d59004e6499eeafadc2c9c0220581bd994e85352",
+      "reviewed": "d59004e6499eeafadc2c9c0220581bd994e85352"
+    },
+    {
+      "name": "WKSMissionToDoSuccessType",
+      "baseline": "cd6019f52ff581dc43b9cb073056201e6fdd8609",
+      "reviewed": "cd6019f52ff581dc43b9cb073056201e6fdd8609"
+    },
+    {
+      "name": "WKSMissionUnit",
+      "baseline": "93020b56aa6a64a6baa36176f99b43c474fa3b7f",
+      "reviewed": "93020b56aa6a64a6baa36176f99b43c474fa3b7f"
+    },
+    {
+      "name": "WKSNextPlanetGuidance",
+      "baseline": "a76a4f3ebcedf3597773cb0327a29b8fd872c70f",
+      "reviewed": "a76a4f3ebcedf3597773cb0327a29b8fd872c70f"
+    },
+    {
+      "name": "WKSParam",
+      "baseline": "7b12580738052f48c4969343963a22dc029649e6",
+      "reviewed": "7b12580738052f48c4969343963a22dc029649e6"
+    },
+    {
+      "name": "WKSPioneeringTrail",
+      "baseline": "81dba9beb5cfd44f7f68f693db7e64ac8f6e8102",
+      "reviewed": "81dba9beb5cfd44f7f68f693db7e64ac8f6e8102"
+    },
+    {
+      "name": "WKSPioneeringTrailString",
+      "baseline": "a31aa9700110c4078ad519199e573b9310803ac0",
+      "reviewed": "a31aa9700110c4078ad519199e573b9310803ac0"
+    },
+    {
+      "name": "WKSPlanetSelect",
+      "baseline": "f65dca31ac34c6895087f2f15a11bf8f9e432d46",
+      "reviewed": "f65dca31ac34c6895087f2f15a11bf8f9e432d46"
+    },
+    {
+      "name": "WKSPraiseHologram",
+      "baseline": "4b140d69355dcd3c3268e01ca966218f42632023",
+      "reviewed": "4b140d69355dcd3c3268e01ca966218f42632023"
+    },
+    {
+      "name": "WKSPraiseUI",
+      "baseline": "21c3cd98b22add321bfc210154ecc4208656bc19",
+      "reviewed": "21c3cd98b22add321bfc210154ecc4208656bc19"
+    },
+    {
+      "name": "WKSScoreList",
+      "baseline": "ed2e0f36f81b832dabc32c0c63a9b249ed1b79a3",
+      "reviewed": "ed2e0f36f81b832dabc32c0c63a9b249ed1b79a3"
+    },
+    {
+      "name": "WKSSharedGroup",
+      "baseline": "9b08dbd9a83d3887c1561c84f8d6cc0d586c46ab",
+      "reviewed": "9b08dbd9a83d3887c1561c84f8d6cc0d586c46ab"
+    },
+    {
+      "name": "WKSTerritoryInfo",
+      "baseline": "1effd01de4eaa349bdf268453af149b14826b296",
+      "reviewed": "1effd01de4eaa349bdf268453af149b14826b296"
+    },
+    {
+      "name": "WKSText",
+      "baseline": "fe9f8039d7b917ccc586a70266647de46817cb5c",
+      "reviewed": "fe9f8039d7b917ccc586a70266647de46817cb5c"
+    },
+    {
+      "name": "WKSTreasure",
+      "baseline": "d1453ae6f15b7db0b11a41a96bb9ce6251a98e71",
+      "reviewed": "d1453ae6f15b7db0b11a41a96bb9ce6251a98e71"
+    },
+    {
+      "name": "WKSTreasureInfo",
+      "baseline": "5dbf78a727389e79ae0958d243919566b9431e41",
+      "reviewed": "5dbf78a727389e79ae0958d243919566b9431e41"
+    },
+    {
+      "name": "WKSWarp",
+      "baseline": "ff0ffd203aca3f332d499e0a47a2021c795d8b69",
+      "reviewed": "ff0ffd203aca3f332d499e0a47a2021c795d8b69"
+    },
+    {
+      "name": "WKSZoneFloorCollision",
+      "baseline": "d7b8d9dda9ce9de72d5bb2a5d965c96d252c4e7b",
+      "reviewed": "d7b8d9dda9ce9de72d5bb2a5d965c96d252c4e7b"
+    },
+    {
+      "name": "Weather",
+      "baseline": "641ad9731695a48a22114e15cf774e92d4d8ec5f",
+      "reviewed": "641ad9731695a48a22114e15cf774e92d4d8ec5f"
+    }
+  ],
+  "limitations": [
+    "Blob identities establish source equality, not empirical gameplay correctness.",
+    "Changed rows assessed using the complete GitHub comparison patch; changed CSV files not independently downloaded and rehashed.",
+    "Pinned Atelier/Raphael remains unchanged; dependency modernization and empirical research remain separate work.",
+    "Lodestone identity reference only; manual effective statistics authoritative."
+  ]
+}

@@ -33,6 +33,10 @@ jobs:
           cp -r tracker/site/. _site/tracker/
           # the Cosmic Exploration guides, one offline page per destination
           cp crafting/dist/cosmic-*.html _site/cosmic/
+          node cosmic/build.js
+          node cosmic/tools/stage-site.js
+          test -s _site/cosmic/companion/index.html
+          test -s _site/cosmic/companion/sw.js
           touch _site/.nojekyll
           # the root must be the Command Center and every module must be in place, or the publish stops here
           grep -q 'Eveniunt Command Center' _site/index.html
