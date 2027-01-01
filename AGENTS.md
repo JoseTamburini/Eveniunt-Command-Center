@@ -28,6 +28,8 @@ Give each reviewer the actual files and evidence, never your summaries of them. 
 
 If the council subagents are not available in this environment (for example, the repository was not trusted, or this is a sandboxed session), run the same review perspectives yourself in a single model, iterate by the same rules, and disclose plainly in the Stress Test section's residual-risk line that the cross-model check did not happen.
 
+In a Claude Code session, the internal fix loop of `docs/model-tiers.md` (section 3, item 9) takes the place of these council iterations; The Stress Test section still applies.
+
 Deliver with a visible end-of-turn section titled "The Stress Test", separated from the answer by a horizontal rule (---), with two sub-sections. Every substantive answer, verdict, or code change gets the section; trivial or mechanical replies skip it.
 
 ### The Council
