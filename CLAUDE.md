@@ -52,6 +52,9 @@ per-task permission from the owner:
 - `reviewer` (Opus): independent review and debugging, read-only.
 
 Do small work (about three tool calls) yourself. Plan once. Escalate clerk, then builder, then reviewer, then architect.
+Planning and review judgement never fall to Sonnet or Haiku, the orchestrator included. Before any outside review,
+findings go back to the building side and a new blind `reviewer` reviews again, until no BLOCKER, MAJOR or MINOR finding
+is left or five rounds are done (`docs/model-tiers.md`, section 3, items 8 and 9).
 Keep briefs under 6,000 characters and results to a few lines. A Claude review of Claude-built work is same-family,
 never called independent. The plan (max or pro) follows `.claude/model-plan.json` and drops to pro on a Sonnet or Haiku
 start. `.claude/hooks/tier_guard.py` refuses any other launch.
