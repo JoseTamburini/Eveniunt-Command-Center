@@ -2,8 +2,8 @@
 
 Owner mandate, 2026-12-10: every plan sent to Vibe (the outside builder) must be much more detailed and thorough, with
 clear steps of what is expected, so the chances of it being right are higher. This standard applies to **every brief
-sent to Vibe in the three repositories: Eveniunt Command Center, Continuity and MedFlow**. It is written for the
-orchestrator (the Claude session that writes briefs) and checked before the owner starts Vibe.
+sent to Vibe in the Eveniunt Command Center and Continuity**. It is written for the orchestrator (the Claude session
+that writes briefs) and checked before the owner starts Vibe.
 
 Who reads a brief: Mistral Vibe Code running the model the owner chose at the start of the project (Claude cannot
 observe it).
@@ -37,9 +37,8 @@ either.
 8. **House rules copied in, short:** public repository (no personal data, keys or tokens); offline-first (no outside
    request added); the app never reads or automates the game and never invents game data; the shared save stays
    compatible; no background work (timers, watchers, schedules); never merge, never push to `main`, never force-push.
-9. **MedFlow.** Briefs for MedFlow work follow this standard **and** MedFlow's own rules. This standard reaches MedFlow
-   with the MedFlow amendment of the owner's ruling 2 (Continuity governance change of 2026-12-10); MedFlow's own files
-   are not edited by this standard.
+9. **MedFlow.** No MedFlow work goes to Vibe. The owner withdrew on 2027-01-01 the 2026-12-10 ruling that would have
+   allowed it, and MedFlow's own rules stay in force.
 
 ## 2. Required sections, in this order
 
@@ -173,7 +172,7 @@ file with that commit as 'Head commit'." The acceptance line that lists changed 
 - [ ] Every acceptance command has its exact expected output.
 - [ ] Self-check list, when-stuck rule, result file format, commit form and re-run rule present.
 - [ ] No banned word (rule 3), no ambiguity, no personal data, keys or tokens.
-- [ ] House rules (rule 8) copied in; MedFlow rule (rule 9) applied if MedFlow is touched.
+- [ ] House rules (rule 8) copied in; the brief touches no MedFlow work (rule 9).
 - [ ] Verification by the orchestrator lists what will be checked.
 - [ ] The brief is committed and pushed on the branch and checked on GitHub before the owner gets the pointer.
 
@@ -186,4 +185,4 @@ file with that commit as 'Head commit'." The acceptance line that lists changed 
 3. After Vibe reports, the orchestrator runs the brief's section 15 before any code review: head commit, changed paths,
    acceptance commands at that head. A brief that let Vibe go wrong is fixed in the next brief, and the gap is noted here.
 4. Where this file lives: here for the Eveniunt Command Center; Continuity carries the same text at
-   `standards/vibe-brief.md` (to be created by its governance change); MedFlow receives it with the amendment of ruling 2.
+   `standards/vibe-brief.md` (to be created by its governance change).
