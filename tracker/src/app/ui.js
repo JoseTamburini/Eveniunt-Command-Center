@@ -354,7 +354,7 @@
     }).join('');
     var why = '';
     if (av.marked) { var mark = av.manual === 'x' ? '' : markText(hit, av.builtIn, SHORT); why = '<span class="p tr-facts tr-why">Not counted' + (mark ? ': ' + esc(String(mark).toLowerCase()) : '') + '</span>'; }
-    return '<div class="lr er tr-row ' + rowRole(k) + (e.val ? ' tr-has-fig' : '') + (av.marked ? ' x' : '') + (open ? ' open' : '') + '" data-k="' + k + '"><span class="c0" data-open="' + k + '" tabindex="0" role="button" aria-expanded="' + open + '"><span class="nm tr-name">' + esc(e.n) + '</span>' + (TWIN.has(k) && (e.d || e.sc || e.jc) ? '<span class="p tr-facts">' + esc(e.sc ? 'starting class route' : e.jc ? 'joined later route' : String(e.d).split(' · ')[0]) + '</span>' : '') + (e.p ? '<span class="p tr-facts">' + esc(e.p) + '</span>' : '') + why + (e.val ? '<span class="tr-lead" aria-hidden="true"></span>' : '') + '</span>' + cells + '</div>' + (open ? detailHtml(k) : '');
+    return '<div class="lr er tr-row ' + rowRole(k) + (e.val ? ' tr-has-fig' : '') + (av.marked ? ' x' : '') + (open ? ' open' : '') + '" data-k="' + k + '"><span class="c0" data-open="' + k + '" tabindex="0" role="button" aria-expanded="' + open + '"><span class="nm tr-name">' + esc(e.n) + '</span>' + (TWIN.has(k) && (e.d || e.sc || e.jc) ? '<span class="p tr-facts">' + esc(e.sc ? 'starting class route' : e.jc ? 'joined later route' : String(e.d).split(' · ')[0]) + '</span>' : '') + (e.p ? '<span class="p tr-facts">Patch ' + esc(e.p) + '</span>' : '') + why + (e.val ? '<span class="tr-lead" aria-hidden="true"></span>' : '') + '</span>' + cells + '</div>' + (open ? detailHtml(k) : '');
   }
   // ── how to get it: the information window (hover over a name; tap the name on a touch screen for the details) ──
   var INFO = null, INFO_P = null;
@@ -547,6 +547,14 @@
       return [d, n];
     });
   }
+  // the name over the one column a phone shows; the counts already carry it for a screen reader
+  function whoHtml() {
+    if (ST.chars.length < 2) return '';
+    var id = soloId(), me = ST.chars.find(function (c) { return c.id === id; }), first = function (c) { return c.name.split(' ')[0]; };
+    // the first name, unless another character has the same one
+    var shared = ST.chars.some(function (c) { return c !== me && first(c) === first(me); });
+    return '<span class="tr-colname" aria-hidden="true">' + esc(shared ? me.name : first(me)) + '</span>';
+  }
   function headRowHtml(t) { return '<div class="lr lh" id="lh"><span class="c0">' + (UI.view === 'sec' ? esc(SEC.get(UI.sec).t) : UI.view === 'search' ? 'Matches' : 'Entry') + '</span>' + headCells(t) + '</div>'; }
   // each group of a list is a numbered chapter (look B); the number is the group's place in the list, so a filter that
   // hides a group does not renumber the others
@@ -566,7 +574,7 @@
     var mk = '', job = ['craft-carpenter', 'craft-blacksmith', 'craft-armorer', 'craft-goldsmith', 'craft-leatherworker', 'craft-weaver', 'craft-alchemist', 'craft-culinarian'].indexOf(sid);
     if (IN_CC && job >= 0 && !folded && g.keys.length && cnt.some(function (x) { return x[0] < x[1]; }))
       mk = '<div class="lr mk"><a class="mk-list" data-mklist href="' + esc(new URL('../lists/', location.href).href + '#from=' + job + '.' + g.keys[0].slice(sid.length + 1) + (ST.chars.length === 1 ? '&char=' + ST.chars[0].id : '')) + '">Make a list from what is missing</a></div>';
-    return '<div class="lgroup' + (folded ? ' folded' : '') + '" data-g="' + sid + '#' + gi + '"><div class="lr gh ol-chap' + (folded ? ' ol-closed' : '') + '"><h2 class="ch-h"><span class="c0" data-fold="' + sid + '#' + gi + '" tabindex="0" role="button" aria-expanded="' + !folded + '"><span class="ol-num" aria-hidden="true">' + CHEV + roman(no || gi + 1) + '</span><span class="ch-name"><span class="t">' + esc(label || g.t) + '</span>' + (g.c ? '<span class="k">' + esc(g.c) + '</span>' : '') + '</span></span></h2>' +
+    return '<div class="lgroup' + (folded ? ' folded' : '') + '" data-g="' + sid + '#' + gi + '"><div class="lr gh ol-chap' + (folded ? ' ol-closed' : '') + '"><h2 class="ch-h"><span class="c0" data-fold="' + sid + '#' + gi + '" tabindex="0" role="button" aria-expanded="' + !folded + '"><span class="ol-num" aria-hidden="true">' + CHEV + roman(no || gi + 1) + '</span><span class="ch-name"><span class="t">' + esc(label || g.t) + '</span>' + (g.c ? '<span class="k">' + esc(g.c) + '</span>' : '') + '</span>' + whoHtml() + '</span></h2>' +
       ST.chars.map(function (c, i) { var full = cnt[i][1] && cnt[i][0] === cnt[i][1]; return '<span class="c' + (full ? ' full' : '') + '" data-gc="' + c.id + '" data-gk="' + sid + '#' + gi + '" tabindex="0" role="button" title="' + esc(c.name) + ': ' + cnt[i][0] + ' of ' + cnt[i][1] + '. Click to tick or clear the whole group.">' + (cnt[i][1] ? (full ? '✓' : colWidth() < 44 ? String(cnt[i][0]) : cnt[i][0] + '/' + cnt[i][1]) : '–') + '</span>'; }).join('') + '</div>' + mk +
       (folded ? '' : keys.map(rowHtml).join('')) + '</div>';
   }
@@ -680,7 +688,7 @@
     var ptsAll = 0, ptsBy = {}; ST.chars.forEach(function (c) { ptsBy[c.id] = 0; });
     IDX.sections.forEach(function (s) { if (s.id.indexOf('ach-') !== 0) return; s.groups.forEach(function (g) { g.keys.forEach(function (k) { var p = IDX.byKey.get(k).e.pts || 0; ptsAll += p; ST.chars.forEach(function (c) { if (ST.ticks[c.id][k]) ptsBy[c.id] += p; }); }); }); });
     MENUS.forEach(function (m, mi) {
-      h += '<section class="ov-chap"><div class="ol-chap"><span class="ol-num" aria-hidden="true">' + roman(mi + 1) + '</span><h2>' + esc(m.t) + '</h2></div><div class="tr-ledger ov-ledger">';
+      h += '<section class="ov-chap"><div class="ol-chap"><span class="ol-num" aria-hidden="true">' + roman(mi + 1) + '</span><h2>' + esc(m.t) + '</h2>' + whoHtml() + '</div><div class="tr-ledger ov-ledger">';
       m.folders.forEach(function (f) {
         var t = tallyOf(f.secs);
         h += '<div class="lr fr tr-row ' + role(t) + '" data-act="sec" data-id="' + f.secs[0] + '" role="link" tabindex="0">' + named(f.t) + cells(t) + '</div>';
