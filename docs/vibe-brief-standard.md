@@ -180,7 +180,7 @@ file with that commit as 'Head commit'." The acceptance line that lists changed 
 
 1. The orchestrator checks each brief against section 6 before telling the owner to start Vibe, and says in its message
    to the owner that the checklist passed (or which line did not, and why).
-2. For a large or risky job, the orchestrator may ask the Sonnet `reviewer` to check the brief against this standard
+2. For a large or risky job, the orchestrator may ask the `reviewer` (Opus) to check the brief against this standard
    (read-only); that check is same-family and is reported as such.
 3. After Vibe reports, the orchestrator runs the brief's section 15 before any code review: head commit, changed paths,
    acceptance commands at that head. A brief that let Vibe go wrong is fixed in the next brief, and the gap is noted here.
