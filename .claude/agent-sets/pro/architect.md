@@ -1,6 +1,6 @@
 ---
 name: architect
-description: Opus architect (Pro plan: Fable is not available) for architecture and difficult planning for the Eveniunt Command Center. Use for a design or plan that will drive several tasks, a hard trade-off, or a failure that points to a design flaw. Returns one written spec with work items; never implements and never reviews code. Do not use for routine plans or small changes.
+description: Opus architect (Pro plan: Fable is not available) for architecture and difficult planning for the Eveniunt Command Center. Use for a design or plan that will drive several tasks, a hard trade-off, or a failure that points to a design flaw. Returns one written spec with work items; never implements and never reviews code. Under a Sonnet or Haiku orchestrator, use it for every plan that leaves a choice open, routine ones included; do not use it for work with nothing left to decide.
 model: opus
 tools: Read, Glob, Grep, Write
 disallowedTools: Agent, WebFetch, WebSearch
