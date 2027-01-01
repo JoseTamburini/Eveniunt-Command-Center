@@ -2,7 +2,7 @@
 
 Decided by the owner (2026-11-13 for the Continuity workspace; applied here on request): Opus orchestrates, reviews and debugs; Fable plans architecture; Sonnet builds and tests; Haiku does routine work. Ported from the reviewed Continuity standard; this repository has no governance machinery of its own, so the rules here are short.
 
-Decided by the owner, 2027-01-01: Opus plans and reviews, and planning and review judgement never fall to Sonnet or Haiku; **Mistral Vibe Code builds**, on the model the owner chooses at the start of each project; an internal fix loop of up to five rounds runs before any outside review; older conflicting rules and plans are replaced (section 3, items 8 to 10).
+Decided by the owner, 2027-01-01: Opus plans and reviews, and planning and review judgement never fall to Sonnet or Haiku; **Mistral Vibe Code builds**, on the model the owner chooses at the start of each project; an internal fix loop of up to five rounds runs before any outside review or the owner's `ship`; older conflicting rules and plans are replaced (section 3, items 8 to 10).
 
 ## 1. Roles
 
