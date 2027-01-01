@@ -34,7 +34,7 @@ const list = async (page, sid) => {
   await page.waitForTimeout(400);
 };
 const chapters = (page) => page.evaluate(() => {
-  const lh = [...document.querySelectorAll('#lh .c')].filter((c) => getComputedStyle(c).display !== 'none').map((c) => { const r = c.getBoundingClientRect(); return r.left + r.width / 2; });
+  const lh = [...document.querySelectorAll('#lh .c')].filter((c) => c.getBoundingClientRect().width > 0).map((c) => { const r = c.getBoundingClientRect(); return r.left + r.width / 2; });
   return [...document.querySelectorAll('#ledger .lgroup')].map((g) => {
     const h = g.querySelector('.gh'), box = h.getBoundingClientRect(), num = h.querySelector('.ol-num'), t = h.querySelector('h2 .t');
     const counts = [...h.querySelectorAll(':scope > .c')].filter((c) => getComputedStyle(c).display !== 'none').map((c) => c.getBoundingClientRect());
@@ -42,7 +42,7 @@ const chapters = (page) => page.evaluate(() => {
     return {
       chapter: h.classList.contains('ol-chap'), closed: h.classList.contains('ol-closed'), folded: g.classList.contains('folded'), num: num ? num.textContent.trim() : '',
       title: t ? t.textContent : '', serif: t ? getComputedStyle(t).fontFamily : '', height: box.height, texts: [...h.querySelectorAll(':scope > .c')].map((c) => c.textContent),
-      aligned: counts.length === lh.length && counts.every((r, i) => Math.abs(r.left + r.width / 2 - lh[i]) <= 1),
+      aligned: (innerWidth <= 700 && !lh.length) || counts.length === lh.length && counts.every((r, i) => Math.abs(r.left + r.width / 2 - lh[i]) <= 1),
       tall: counts.every((r) => r.height >= 40), shown: counts.length,
       numIn: !!n && n.left >= box.left - 0.5 && n.right <= box.right + 0.5,
       clear: !!title && !!counts.length && (title.right <= counts[0].left + 0.5 || title.bottom <= counts[0].top + 0.5) && title.width >= 40 && title.height <= 48

@@ -115,7 +115,7 @@ test('on a phone the percent is under the name, without a leader or a column hea
     assert.ok(r.figTop >= r.nameBottom - 1, 'under the name: ' + r.name);
     assert.ok(r.h >= 48 && r.h <= 96, r.name + ' ' + r.h);
   }
-  assert.ok(!(await page.locator('.ov-table .lh').isVisible()));
+  assert.equal(await page.locator('.ov-table .lh:visible').count(), 0);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
   await page.evaluate(() => {
     const t = window.__tracker, f = t.MENUS[0].folders[0];
@@ -143,9 +143,9 @@ test('eight finished figures in a narrow window do not touch, and the column hea
   });
   assert.equal(gaps.length, 7);
   assert.ok(gaps.every((g) => g[0] >= 4 && g[1] === '100%'), JSON.stringify(gaps));
-  await page.evaluate(() => window.scrollTo(0, 1400));
+  await page.evaluate(() => window.scrollTo(0, document.querySelectorAll('.ov-table .ov-chap')[1].querySelectorAll('.tr-row')[4].getBoundingClientRect().top + window.scrollY));
   await page.waitForTimeout(400);
-  const top = await page.evaluate(() => Math.round(document.querySelector('.ov-table .lh').getBoundingClientRect().top));
+  const top = await page.evaluate(() => Math.round(document.querySelectorAll('.ov-table .ov-chap')[1].querySelector('.lh').getBoundingClientRect().top));
   assert.ok(Math.abs(top) <= 1, 'pinned at ' + top);
   assert.deepEqual(errors, []);
   await ctx.close();

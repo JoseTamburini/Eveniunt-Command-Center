@@ -546,3 +546,10 @@ body.solo .lr > .c { min-height: 44px; }
   .ov-chap .ol-chap .tr-colname { max-width: 16ch; }
 }
 
+/* ---- the column head inside each chapter (look B); a phone names the column in the chapter head instead ---- */
+@media (max-width: 700px) {
+  .tr-ledger .lh, .ov-table .lh { display: none; }
+  .gh .c0 .tr-colname { flex: none; }
+  .gh .c0 .t { min-width: 40px; font-size: 16px; }
+}
+

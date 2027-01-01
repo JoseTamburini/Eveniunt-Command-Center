@@ -553,9 +553,21 @@
     var id = soloId(), me = ST.chars.find(function (c) { return c.id === id; }), first = function (c) { return c.name.split(' ')[0]; };
     // the first name, unless another character has the same one
     var shared = ST.chars.some(function (c) { return c !== me && first(c) === first(me); });
-    return '<span class="tr-colname" aria-hidden="true">' + esc(shared ? me.name : first(me)) + '</span>';
+    var name = shared ? me.name : first(me);
+    return '<span class="tr-colname" aria-hidden="true" data-name="' + esc(name) + '">' + esc(name) + '</span>';
   }
-  function headRowHtml(t) { return '<div class="lr lh" id="lh"><span class="c0">' + (UI.view === 'sec' ? esc(SEC.get(UI.sec).t) : UI.view === 'search' ? 'Matches' : 'Entry') + '</span>' + headCells(t) + '</div>'; }
+  function headRowHtml(t) { return '<div class="lr lh"><span class="c0">Entry</span>' + headCells(t) + '</div>'; }
+  // the column head sits in each open chapter; with every chapter closed one stays at the top, to name the counts
+  function placeHeads(t) {
+    var led = $('#ledger');
+    if (!led) return;
+    $$('.lh', led).forEach(function (h) { h.remove(); });
+    var html = headRowHtml(t);
+    var rows = $$('.lgroup:not(.folded)', led).map(function (g) { return $('.er', g); }).filter(Boolean);
+    if (!rows.length) led.insertAdjacentHTML('afterbegin', html);
+    else rows.forEach(function (r) { r.insertAdjacentHTML('beforebegin', html); });
+    var top = $('.lh', led); if (top) top.id = 'lh';
+  }
   // each group of a list is a numbered chapter (look B); the number is the group's place in the list, so a filter that
   // hides a group does not renumber the others
   function roman(n) {
@@ -683,12 +695,12 @@
     };
     var named = function (text) { return '<span class="c0"><span class="tr-name">' + esc(text) + '</span><span class="tr-lead" aria-hidden="true"></span></span>'; };
     var h = BAND_HTML;
-    h += '<div class="ov-table" style="--n:' + ST.chars.length + ';--cw:' + cw() + 'px"><div class="lr lh"><span class="c0">Folder</span>' + headCells(tAll) + '</div>';
+    h += '<div class="ov-table" style="--n:' + ST.chars.length + ';--cw:' + cw() + 'px">';
     // achievement points: the points of every ticked achievement, per character
     var ptsAll = 0, ptsBy = {}; ST.chars.forEach(function (c) { ptsBy[c.id] = 0; });
     IDX.sections.forEach(function (s) { if (s.id.indexOf('ach-') !== 0) return; s.groups.forEach(function (g) { g.keys.forEach(function (k) { var p = IDX.byKey.get(k).e.pts || 0; ptsAll += p; ST.chars.forEach(function (c) { if (ST.ticks[c.id][k]) ptsBy[c.id] += p; }); }); }); });
     MENUS.forEach(function (m, mi) {
-      h += '<section class="ov-chap"><div class="ol-chap"><span class="ol-num" aria-hidden="true">' + roman(mi + 1) + '</span><h2>' + esc(m.t) + '</h2>' + whoHtml() + '</div><div class="tr-ledger ov-ledger">';
+      h += '<section class="ov-chap"><div class="ol-chap"><span class="ol-num" aria-hidden="true">' + roman(mi + 1) + '</span><h2>' + esc(m.t) + '</h2>' + whoHtml() + '</div>' + headRowHtml(tAll) + '<div class="tr-ledger ov-ledger">';
       m.folders.forEach(function (f) {
         var t = tallyOf(f.secs);
         h += '<div class="lr fr tr-row ' + role(t) + '" data-act="sec" data-id="' + f.secs[0] + '" role="link" tabindex="0">' + named(f.t) + cells(t) + '</div>';
@@ -804,6 +816,11 @@
       var n = i % ST.chars.length;
       el.textContent = number[n] ? String(n + 1) : colName(ST.chars[n]);
     });
+    var id = soloId(), me = ST.chars.findIndex(function (c) { return c.id === id; });
+    [].forEach.call(document.querySelectorAll('#page .tr-colname'), function (el) {
+      var want = number[me] ? String(me + 1) : el.getAttribute('data-name');
+      if (el.textContent !== want) el.textContent = want;
+    });
   }
   if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', fitNames);
   function renderSection(sid) {
@@ -824,7 +841,7 @@
   }
   function renderLedger() {
     var sid = UI.sec, sec = SEC.get(sid), q = norm(UI.find), any = false;
-    var h = headRowHtml(tallyOf([sid]));
+    var h = '';
     var layered = sec.groups.some(function (g) { return g.xp; }), xp = null;
     sec.groups.forEach(function (g, gi) {
       GROUP_KEYS.set(sid + '#' + gi, g.keys);
@@ -844,6 +861,7 @@
     });
     if (!any) h += '<p class="empty">Nothing to show. Clear the search, choose All, or turn on “Show not counted”.</p>';
     $('#ledger').innerHTML = h;
+    placeHeads(tallyOf([sid]));
     fillBand();
   }
   function renderSearch() {
@@ -855,7 +873,7 @@
     });
     SEARCH = { keys: all, note: total.toLocaleString() + ' match' + (total === 1 ? '' : 'es') + ' in ' + out.length + ' list' + (out.length === 1 ? '' : 's') + (total > 600 ? '; showing the first 60 per list' : '') + '.' };
     var h = BAND_HTML;
-    h += '<div class="ledger tr-ledger" id="ledger" style="--n:' + ST.chars.length + ';--cw:' + cw() + 'px">' + headRowHtml(ET.tally(IDX, ST, all));
+    h += '<div class="ledger tr-ledger" id="ledger" style="--n:' + ST.chars.length + ';--cw:' + cw() + 'px">';
     out.forEach(function (o, at) {
       var g = { t: o[0].t, c: '', keys: o[1] };
       GROUP_KEYS.set('find:' + o[0].id + '#0', o[1]);
@@ -863,6 +881,7 @@
     });
     if (!out.length) h += '<p class="empty">No entry has that name. Try fewer letters or another spelling.</p>';
     $('#page').innerHTML = h + '</div>';
+    placeHeads(ET.tally(IDX, ST, all));
     fillBand();
   }
 
@@ -917,9 +936,8 @@
       paintCells($$('.c', head).filter(function (c) { return !c.classList.contains('c0'); }), all, function (name, d, n) { return name + ', ' + xp + ': ' + d + ' of ' + n; });
     });
     if (UI.view === 'home') renderHome(); // an Undo can be pressed after the player has gone back to the Overview
-    var lh = $('#lh');
-    if (lh && UI.view === 'sec') lh.outerHTML = headRowHtml(tallyOf([UI.sec]));
-    if (lh && UI.view === 'search') lh.outerHTML = headRowHtml(ET.tally(IDX, ST, SEARCH.keys));
+    if (UI.view === 'sec') placeHeads(tallyOf([UI.sec]));
+    if (UI.view === 'search') placeHeads(ET.tally(IDX, ST, SEARCH.keys));
     if (UI.view === 'sec' || UI.view === 'search') fillBand();
     queueSide();
     save();

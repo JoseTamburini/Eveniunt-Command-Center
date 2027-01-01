@@ -210,6 +210,9 @@ test('with eight characters each strip figure is the figure of its column head, 
 const names = (page) => page.locator('#charbar .tr-who-name').allTextContents();
 const headName = (page) => page.evaluate(() => [...document.querySelectorAll('#page .lh .c')].filter((c) => getComputedStyle(c).display !== 'none').map((c) => c.querySelector('.nm').textContent));
 
+// a phone names its one column in the chapter heads
+const chapName = (page) => page.evaluate(() => [...new Set([...document.querySelectorAll('#page .gh .tr-colname')].map((e) => e.textContent))]);
+
 test('on a computer eight characters wrap onto more rows: every full name in view, nothing to scroll', async () => {
   for (const width of [1440, 900]) {
     const { ctx, page, errors } = await open(width, 8);
@@ -228,14 +231,14 @@ test('on a computer eight characters wrap onto more rows: every full name in vie
   }
 });
 
-test('on a phone eight unnamed characters show their numbers, in the strip and in the column head', async () => {
+test('on a phone eight unnamed characters show their numbers, in the strip and in the chapter heads', async () => {
   const { ctx, page, errors } = await open(360, 8, null);
   await show(page, 'mounts');
   assert.deepEqual(await names(page), ['1', '2', '3', '4', '5', '6', '7', '8']);
-  assert.deepEqual(await headName(page), ['1']);
+  assert.deepEqual(await chapName(page), ['1']);
   await page.click('#charbar button[data-solo="c3"]');
   await page.waitForTimeout(500);
-  assert.deepEqual(await headName(page), ['3']);
+  assert.deepEqual(await chapName(page), ['3']);
   assert.ok((await page.locator('#charbar button[data-solo="c3"]').getAttribute('aria-label')).startsWith('Character 3, '), 'the full name is still said');
   assert.deepEqual(errors, []);
   await ctx.close();
@@ -246,7 +249,7 @@ test('on a phone only the names that would look the same become numbers', async 
   const { ctx, page, errors } = await open(360, 8, list);
   await show(page, 'mounts');
   assert.deepEqual(await names(page), ['1', '2'].concat(NAMES.slice(2)));
-  assert.deepEqual(await headName(page), ['1']);
+  assert.deepEqual(await chapName(page), ['1']);
   assert.deepEqual(errors, []);
   await ctx.close();
 });
