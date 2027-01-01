@@ -57,10 +57,10 @@ Do small look-ups and records (about three tool calls) yourself. Plan once. Esca
 architect. Planning and review judgement never fall to Sonnet or Haiku, the orchestrator included. Before any outside
 review, findings go back to Vibe and a new blind `reviewer` reviews again, until no BLOCKER, MAJOR or MINOR finding is
 left and a closing check confirms the earlier fixes, or five rounds are done (`docs/model-tiers.md`, section 3, items 8
-to 10), which replaces every older conflicting rule or plan. Keep briefs under 6,000 characters and results to a few
-lines. A Claude review of Claude-written work is same-family, never called independent. The plan (max or pro) follows
-`.claude/model-plan.json` and drops to pro on a Sonnet or Haiku start. `.claude/hooks/tier_guard.py` refuses any other
-launch.
+to 10), which replaces every older conflicting rule or plan. Keep briefs for Claude agents under 6,000
+characters and results to a few lines; Vibe briefs follow their own standard. A Claude review of Claude-written work is
+same-family, never called independent. The plan (max or pro) follows `.claude/model-plan.json` and drops to pro on a
+Sonnet or Haiku start. `.claude/hooks/tier_guard.py` refuses any other launch.
 
 ## Rules
 
