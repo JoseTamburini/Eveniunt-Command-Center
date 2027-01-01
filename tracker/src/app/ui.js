@@ -859,29 +859,56 @@
   }
 
   // ── updating after a change, without re-rendering the whole list ──
+  // which box or button in the list has the keyboard, so that it can be given back after its row is drawn again
+  function focusMark() {
+    var a = document.activeElement;
+    if (!a || !$('#page').contains(a)) return null;
+    var sel = ['data-k', 'data-c', 'data-x', 'data-xauto', 'data-na', 'data-open'].filter(function (n) { return a.hasAttribute(n); }).map(function (n) { return '[' + n + '="' + CSS.escape(a.getAttribute(n)) + '"]'; }).join('');
+    var gone = a.getAttribute('data-xauto');
+    return sel ? { el: a, sel: sel, other: gone ? '[data-x="' + CSS.escape(gone) + '"]' : null } : null;
+  }
+  // the count cells of a chapter or an expansion heading: figure, full mark and the words behind them
+  function paintCells(cells, keys, words) {
+    var cnt = groupCounts(keys);
+    cells.forEach(function (cell, i) {
+      var f = !!cnt[i][1] && cnt[i][0] === cnt[i][1];
+      cell.textContent = cnt[i][1] ? (f ? '✓' : colWidth() < 44 ? String(cnt[i][0]) : cnt[i][0] + '/' + cnt[i][1]) : '–';
+      cell.classList.toggle('full', f);
+      cell.title = words(ST.chars[i].name, cnt[i][0], cnt[i][1]);
+    });
+  }
   function refreshAfter(keys) {
     staleTallies(keys);
+    var had = focusMark();
     keys.forEach(function (k) {
       var row = $('.er[data-k="' + CSS.escape(k) + '"]', $('#page'));
       if (!row || !row.isConnected) return;
+      var det = row.nextElementSibling && row.nextElementSibling.classList.contains('det') ? row.nextElementSibling : null;
       if (row.querySelector('.lvl')) { // level rows update in place (the field may still have focus)
+        var drawn = document.createElement('div'); drawn.innerHTML = rowHtml(k);
+        row.className = drawn.firstChild.className;
+        row.querySelector('.c0').innerHTML = drawn.firstChild.querySelector('.c0').innerHTML;
         $$('.lvl', row).forEach(function (inp) { inp.classList.toggle('on', !!ST.ticks[inp.dataset.c][k]); });
-        row.classList.remove('ol-r-slab', 'ol-r-out', 'ol-r-locked', 'ol-hatch');
-        rowRole(k).split(' ').forEach(function (c) { row.classList.add(c); });
-        var st = row.nextElementSibling && row.nextElementSibling.querySelector('.tr-states');
-        if (st) st.outerHTML = statesHtml(k, IDX.byKey.get(k).e);
+        if (det && drawn.children[1]) det.replaceWith(drawn.children[1]);
         return;
       }
-      var det = row.nextElementSibling && row.nextElementSibling.classList.contains('det') ? row.nextElementSibling : null;
       if (det) det.remove();
       row.outerHTML = rowHtml(k);
     });
+    if (had && !had.el.isConnected) {
+      var back = $(had.sel, $('#page')) || (had.other && $(had.other, $('#page')));
+      if (back) back.focus({ preventScroll: true });
+    }
     $$('.lgroup', $('#page')).forEach(function (gEl) {
       var full = GROUP_KEYS.get(gEl.dataset.g);
-      if (!full) return;
-      var cnt = groupCounts(full);
-      $$('.gh .c', gEl).forEach(function (cell, i) { var f = !!cnt[i][1] && cnt[i][0] === cnt[i][1]; cell.textContent = cnt[i][1] ? (f ? '✓' : colWidth() < 44 ? String(cnt[i][0]) : cnt[i][0] + '/' + cnt[i][1]) : '–'; cell.classList.toggle('full', f); });
+      if (full) paintCells($$('.gh .c', gEl), full, function (name, d, n) { return name + ': ' + d + ' of ' + n + '. Click to tick or clear the whole group.'; });
     });
+    if (UI.view === 'sec') $$('.gx', $('#page')).forEach(function (head) {
+      var id = head.querySelector('[data-xfold]').dataset.xfold, all = [], xp = id.slice(id.indexOf('|') + 1);
+      SEC.get(UI.sec).groups.forEach(function (g) { if ((g.xp || 'Other') === xp) all = all.concat(g.keys); });
+      paintCells($$('.c', head).filter(function (c) { return !c.classList.contains('c0'); }), all, function (name, d, n) { return name + ', ' + xp + ': ' + d + ' of ' + n; });
+    });
+    if (UI.view === 'home') renderHome(); // an Undo can be pressed after the player has gone back to the Overview
     var lh = $('#lh');
     if (lh && UI.view === 'sec') lh.outerHTML = headRowHtml(tallyOf([UI.sec]));
     if (lh && UI.view === 'search') lh.outerHTML = headRowHtml(ET.tally(IDX, ST, SEARCH.keys));

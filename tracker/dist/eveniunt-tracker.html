@@ -983,7 +983,7 @@ body.solo .lr > .c { min-height: 44px; }
   <nav class="side tr-rail" id="side" aria-label="Menu"></nav>
   <main class="page" id="page" tabindex="-1"></main>
 </div>
-<p class="foot">Game data © SQUARE ENIX CO., LTD. from xivapi/ffxiv-datamining · Patch labels: FFXIV Teamcraft (MIT) · How to get it and time-limited marks: FFXIV Collect (community data) · Extra lists, desktop-app import map and checked links: FFXIV 100% Completion Checklist / FFXIV Completionist team · Fonts under the SIL Open Font License · Fan-made, not affiliated with Square Enix · Build a740d4ebf653</p>
+<p class="foot">Game data © SQUARE ENIX CO., LTD. from xivapi/ffxiv-datamining · Patch labels: FFXIV Teamcraft (MIT) · How to get it and time-limited marks: FFXIV Collect (community data) · Extra lists, desktop-app import map and checked links: FFXIV 100% Completion Checklist / FFXIV Completionist team · Fonts under the SIL Open Font License · Fan-made, not affiliated with Square Enix · Build 0a420444d6ee</p>
 <dialog id="dlg"></dialog>
 <nav class="tr-bottombar" id="bottombar" aria-label="Tracker views"><button type="button" data-bar="home"><svg class="tr-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span>Overview</span></button><button type="button" data-bar="index"><svg class="tr-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h3M4 12h3M4 18h3M10 6h10M10 12h10M10 18h10"/></svg><span>Index</span></button><button type="button" data-bar="live"><svg class="tr-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 3"/></svg><span>Live</span></button><button type="button" data-bar="search"><svg class="tr-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg><span>Search</span></button></nav>
 <div class="tr-scrim" id="tr-scrim" hidden></div>
@@ -4761,29 +4761,56 @@ body.solo .lr > .c { min-height: 44px; }
   }
 
   // ── updating after a change, without re-rendering the whole list ──
+  // which box or button in the list has the keyboard, so that it can be given back after its row is drawn again
+  function focusMark() {
+    var a = document.activeElement;
+    if (!a || !$('#page').contains(a)) return null;
+    var sel = ['data-k', 'data-c', 'data-x', 'data-xauto', 'data-na', 'data-open'].filter(function (n) { return a.hasAttribute(n); }).map(function (n) { return '[' + n + '="' + CSS.escape(a.getAttribute(n)) + '"]'; }).join('');
+    var gone = a.getAttribute('data-xauto');
+    return sel ? { el: a, sel: sel, other: gone ? '[data-x="' + CSS.escape(gone) + '"]' : null } : null;
+  }
+  // the count cells of a chapter or an expansion heading: figure, full mark and the words behind them
+  function paintCells(cells, keys, words) {
+    var cnt = groupCounts(keys);
+    cells.forEach(function (cell, i) {
+      var f = !!cnt[i][1] && cnt[i][0] === cnt[i][1];
+      cell.textContent = cnt[i][1] ? (f ? '✓' : colWidth() < 44 ? String(cnt[i][0]) : cnt[i][0] + '/' + cnt[i][1]) : '–';
+      cell.classList.toggle('full', f);
+      cell.title = words(ST.chars[i].name, cnt[i][0], cnt[i][1]);
+    });
+  }
   function refreshAfter(keys) {
     staleTallies(keys);
+    var had = focusMark();
     keys.forEach(function (k) {
       var row = $('.er[data-k="' + CSS.escape(k) + '"]', $('#page'));
       if (!row || !row.isConnected) return;
+      var det = row.nextElementSibling && row.nextElementSibling.classList.contains('det') ? row.nextElementSibling : null;
       if (row.querySelector('.lvl')) { // level rows update in place (the field may still have focus)
+        var drawn = document.createElement('div'); drawn.innerHTML = rowHtml(k);
+        row.className = drawn.firstChild.className;
+        row.querySelector('.c0').innerHTML = drawn.firstChild.querySelector('.c0').innerHTML;
         $$('.lvl', row).forEach(function (inp) { inp.classList.toggle('on', !!ST.ticks[inp.dataset.c][k]); });
-        row.classList.remove('ol-r-slab', 'ol-r-out', 'ol-r-locked', 'ol-hatch');
-        rowRole(k).split(' ').forEach(function (c) { row.classList.add(c); });
-        var st = row.nextElementSibling && row.nextElementSibling.querySelector('.tr-states');
-        if (st) st.outerHTML = statesHtml(k, IDX.byKey.get(k).e);
+        if (det && drawn.children[1]) det.replaceWith(drawn.children[1]);
         return;
       }
-      var det = row.nextElementSibling && row.nextElementSibling.classList.contains('det') ? row.nextElementSibling : null;
       if (det) det.remove();
       row.outerHTML = rowHtml(k);
     });
+    if (had && !had.el.isConnected) {
+      var back = $(had.sel, $('#page')) || (had.other && $(had.other, $('#page')));
+      if (back) back.focus({ preventScroll: true });
+    }
     $$('.lgroup', $('#page')).forEach(function (gEl) {
       var full = GROUP_KEYS.get(gEl.dataset.g);
-      if (!full) return;
-      var cnt = groupCounts(full);
-      $$('.gh .c', gEl).forEach(function (cell, i) { var f = !!cnt[i][1] && cnt[i][0] === cnt[i][1]; cell.textContent = cnt[i][1] ? (f ? '✓' : colWidth() < 44 ? String(cnt[i][0]) : cnt[i][0] + '/' + cnt[i][1]) : '–'; cell.classList.toggle('full', f); });
+      if (full) paintCells($$('.gh .c', gEl), full, function (name, d, n) { return name + ': ' + d + ' of ' + n + '. Click to tick or clear the whole group.'; });
     });
+    if (UI.view === 'sec') $$('.gx', $('#page')).forEach(function (head) {
+      var id = head.querySelector('[data-xfold]').dataset.xfold, all = [], xp = id.slice(id.indexOf('|') + 1);
+      SEC.get(UI.sec).groups.forEach(function (g) { if ((g.xp || 'Other') === xp) all = all.concat(g.keys); });
+      paintCells($$('.c', head).filter(function (c) { return !c.classList.contains('c0'); }), all, function (name, d, n) { return name + ', ' + xp + ': ' + d + ' of ' + n; });
+    });
+    if (UI.view === 'home') renderHome(); // an Undo can be pressed after the player has gone back to the Overview
     var lh = $('#lh');
     if (lh && UI.view === 'sec') lh.outerHTML = headRowHtml(tallyOf([UI.sec]));
     if (lh && UI.view === 'search') lh.outerHTML = headRowHtml(ET.tally(IDX, ST, SEARCH.keys));
