@@ -47,17 +47,19 @@ summary. It delegates only to these tier agents (`.claude/agents/`, generated fr
 per-task permission from the owner:
 
 - `architect` (Fable; Opus on the pro plan): architecture and difficult planning; one written spec.
-- `builder` (Sonnet): implementation and testing of a fully specified item.
-- `clerk` (Haiku): routine and repetitive work, file discovery, log reading.
+- `clerk` (Haiku): routine and repetitive work that changes no app file, file discovery, log reading.
 - `reviewer` (Opus): independent review and debugging, read-only.
+- Builder: Mistral Vibe Code, outside Claude, on the model the owner chooses at the start of each project; one brief at
+  a time (`docs/vibe-brief-standard.md`), which the owner starts. No Claude session or agent builds, however small the
+  change.
 
-Do small work (about three tool calls) yourself. Plan once. Escalate clerk, then builder, then reviewer, then architect.
-Planning and review judgement never fall to Sonnet or Haiku, the orchestrator included. Before any outside review,
-findings go back to the building side and a new blind `reviewer` reviews again, until no BLOCKER, MAJOR or MINOR finding
-is left or five rounds are done (`docs/model-tiers.md`, section 3, items 8 and 9).
-Keep briefs under 6,000 characters and results to a few lines. A Claude review of Claude-built work is same-family,
-never called independent. The plan (max or pro) follows `.claude/model-plan.json` and drops to pro on a Sonnet or Haiku
-start. `.claude/hooks/tier_guard.py` refuses any other launch.
+Do small look-ups and records (about three tool calls) yourself. Plan once. Escalate to the reviewer, then the
+architect. Planning and review judgement never fall to Sonnet or Haiku, the orchestrator included. Before any outside
+review, findings go back to Vibe and a new blind `reviewer` reviews again, until no BLOCKER, MAJOR or MINOR finding is
+left or five rounds are done (`docs/model-tiers.md`, section 3, items 8 to 10), which replaces every older conflicting
+rule or plan. Keep briefs under 6,000 characters and results to a few lines. A Claude review of Claude-written work is
+same-family, never called independent. The plan (max or pro) follows `.claude/model-plan.json` and drops to pro on a
+Sonnet or Haiku start. `.claude/hooks/tier_guard.py` refuses any other launch.
 
 ## Rules
 

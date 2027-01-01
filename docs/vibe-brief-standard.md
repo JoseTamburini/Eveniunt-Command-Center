@@ -5,7 +5,8 @@ clear steps of what is expected, so the chances of it being right are higher. Th
 sent to Vibe in the three repositories: Eveniunt Command Center, Continuity and MedFlow**. It is written for the
 orchestrator (the Claude session that writes briefs) and checked before the owner starts Vibe.
 
-Who reads a brief: Vibe Code running a model the owner selects (named DeepSeek V4.1 Flash; Claude cannot observe it).
+Who reads a brief: Mistral Vibe Code running the model the owner chose at the start of the project (Claude cannot
+observe it).
 Write for a reader that follows literal steps well, does not guess house rules, may skip long documents, loses track in
 large jobs, may say "done" without running a check, and cannot ask a question mid-job. Every rule below follows from that.
 

@@ -46,6 +46,8 @@ council-premortem's failure scenarios as bullets: the chain of events, the evide
 
 ## 3. Building: the code workflow
 
+This section applies to Mistral Vibe Code, which builds in this repository. A Claude Code session does not build; it writes the brief and reviews (`docs/model-tiers.md`).
+
 Write the code with the session's selected model, and test it once with that same model as part of the normal process. Actually run it: the test suite, the command, the build. Never claim a test passed without its fresh output in this session.
 
 Then the iterative red-teaming and pre-mortem of the code run through the council, following section 2. Fix what they find, re-run the tests after each fix, and repeat until an iteration returns nothing material.

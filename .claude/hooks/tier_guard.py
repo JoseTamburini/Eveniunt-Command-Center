@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Keep subagent launches inside the model tiers of `docs/model-tiers.md`.
 
-PreToolUse (Agent or Task): allow only the four tier agents, refuse a per-call
+PreToolUse (Agent or Task): allow only the tier agents that do not build, refuse a per-call
 `model` override (it would beat the model pinned in the agent file), refuse `name`, `team_name` and `effort` (routes to a teammate session or an effort change), refuse remote isolation
 and oversized briefs, and repair stale agent files. SubagentStop: append one line to a local
 ledger. `tier_guard.py --report` summarises the ledger. A strong check, not a proof.
@@ -43,8 +43,10 @@ def pre_tool_use(event: dict[str, Any]) -> dict[str, Any] | None:
     if not isinstance(args, dict):
         return deny("the launch has no readable arguments.")
     kind = args.get("subagent_type")
+    if kind == "builder":
+        return deny("no Claude agent builds in this repository: Mistral Vibe Code is the builder. Write a brief (docs/vibe-brief-standard.md) for the owner to start.")
     if kind not in ALLOWED:
-        return deny(f"subagent_type {kind!r} is not a tier agent. Use one of {', '.join(ALLOWED)}.")
+        return deny(f"subagent_type {kind!r} is not a tier agent. Use one of architect, clerk, reviewer.")
     if args.get("model"):
         return deny("do not pass `model` on the call: it would override the model pinned in the agent file. Choose the agent instead.")
     for key in ("name", "team_name", "effort"):
