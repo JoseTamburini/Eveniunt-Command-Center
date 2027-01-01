@@ -9183,6 +9183,35 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
     };
     const LOOKB_ATELIER = [['start', AT_MAP_LIST], ['solved', AT_MAP_WORK], ['expert', AT_MAP_WORK], ['guide', AT_MAP_GUIDE], ['saved', AT_MAP_SAVED]].map(([n, m]) => ['atelier-' + n, LB_ATELIER, m, AT_SCREENS[n]]);
     const LOOKB_MOVED = ['lists', 'get', 'craft', 'wanted', 'combined', 'combined-craft', 'log'].map((n) => ['lists-' + n, LB_LISTS, LB_MAP, lbScreen(n)]).concat(LOOKB_ATELIER);
+    // The Tracker's four screens (look B, part 2b): the hosted page, two new characters, the screen's first chapter opened
+    const TR_MAP = { wrap: '.lgroup, .ov-chap', top: '#charbar', ledger: '.tr-ledger', row: '.tr-row:not(.ach-pts)', fig: '.ov-table .tr-row > .c', lead: '.tr-lead', huge: '.tr-huge > b' };
+    const TR_URL = ROOT6 + 'tracker/site/index.html';
+    const trSetup = (go) => async (page) => {
+      await page.waitForSelector('#dlg[open]', { timeout: 30000 });
+      await page.selectOption('#nchars', '2'); await page.click('#go'); await page.waitForSelector('.ov-table');
+      const notice = page.locator('button:has-text("Got it")'); if (await notice.count()) await notice.first().click();
+      await go(page);
+      await page.evaluate(() => { window.scrollTo(0, 0); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); });
+    };
+    const trList = (sid) => async (page) => { await page.evaluate((s) => window.__tracker.setView('sec', s), sid); await page.waitForSelector('#ledger .gh'); await page.locator('#ledger .gh .c0').first().click(); await page.waitForSelector('#ledger .er'); };
+    const TR_SCREENS = {
+      overview: async () => {},
+      section: trList('mounts'),
+      levels: trList('levels'),
+      search: async (page) => { if (!(await page.locator('#q').isVisible())) await page.click('[data-bar="search"]'); await page.fill('#q', 'chocobo'); await page.waitForSelector('#page h1:has-text("chocobo")'); }
+    };
+    const LOOKB_TRACKER = Object.keys(TR_SCREENS).map((n) => ['tracker-' + n, TR_URL, TR_MAP, trSetup(TR_SCREENS[n])]);
+    LOOKB_MOVED.push(...LOOKB_TRACKER);
+    // one broken copy of a Tracker screen per rule: its own layout names must be able to fail
+    const TR_BROKEN = [
+      { rule: 'C6', screen: 'section', width: 1440, css: '.gh.ol-chap > h2.ch-h{text-transform:uppercase!important}' },
+      { rule: 'C7', screen: 'overview', width: 1440, css: '.ov-ledger{border-top:0!important}' },
+      { rule: 'C7', screen: 'overview', width: 1440, css: '.ov-table .tr-lead{background:none!important}' },
+      { rule: 'T7', screen: 'overview', width: 360, css: '.ov-table .tr-row .c{font-size:13px!important}' },
+      { rule: 'K9', screen: 'section', width: 1440, dom: () => { document.querySelector('.tr-row').classList.add('ol-r-market'); } },
+      { rule: 'C8', screen: 'section', width: 1440, css: '.tr-huge>b{font-size:48px!important}' },
+      { rule: 'P3a', screen: 'section', width: 360, css: '.ol-slab{margin-bottom:150px!important}' }
+    ];
     const LOOKB_CHOICES = [['default light', null, 'light'], ['azure-dragoon dark', { theme: 'dark', look: { shared: { theme: 'azure-dragoon' } } }, 'dark']];
     const LOOKB_BROKEN = [
       { rule: 'C6', width: 1440, css: '.ol-chap{background:var(--slab)!important;color:var(--on-slab)!important}.ol-chap h2{font-family:var(--f-disp)!important;text-transform:uppercase!important}' },
@@ -9225,7 +9254,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       for (const h2 of all('h2', document.querySelector('main') || document.body)) if (!h2.closest('.ol-chap')) V.C6.push(name(h2) + ' is a section title outside an .ol-chap');
       // C7
       const rowsOf = (wrap) => all(map.row, wrap);
-      for (const wrap of all('.ol-chap-wrap')) {
+      for (const wrap of all(map.wrap || '.ol-chap-wrap')) {
         const rows = rowsOf(wrap); if (!rows.length) continue;
         const ledgers = new Set(rows.map((r) => r.closest(map.ledger)));
         if (ledgers.size !== 1 || ledgers.has(null)) { V.C7.push('rows of ' + name(wrap.querySelector('h2') || wrap) + ' are not in one ledger (' + ledgers.size + ')'); continue; }
@@ -9279,7 +9308,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       const slab = document.querySelector('.ol-slab');
       if (!slab) V.C8.push('no .ol-slab');
       else {
-        const gap = slab.getBoundingClientRect().top - hb;
+        const gap = ((map.top && document.querySelector(map.top)) || slab).getBoundingClientRect().top - hb; // the Tracker's names strip is the top of its band
         if (gap < 0 || gap > 24) V.C8.push('answer band is ' + Math.round(gap) + ' px under the header');
         const hg = document.querySelector(map.huge);
         if (!hg) V.C8.push('no huge figure');
@@ -9350,6 +9379,16 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         await page.waitForTimeout(100);
         const V = await page.evaluate(lookbMeter, map0);
         broken.push({ rule: b.rule, width: b.width, how: b.css || String(b.dom).slice(0, 60), count: V[b.rule].length, first: V[b.rule].slice(0, 2) });
+        errs.push(...errors.filter((e) => !/Failed to load resource|favicon|net::ERR/.test(e)));
+        await page.context().close();
+      }
+      for (const b of TR_BROKEN) {
+        const { errors, page } = await open(TR_URL, b.width, b.width > 700 ? 1000 : 800, null, 'light', trSetup(TR_SCREENS[b.screen]));
+        if (b.css) await page.addStyleTag({ content: b.css });
+        if (b.dom) await page.evaluate(b.dom);
+        await page.waitForTimeout(100);
+        const V = await page.evaluate(lookbMeter, TR_MAP);
+        broken.push({ rule: b.rule, width: b.width, how: 'tracker ' + b.screen + ': ' + (b.css || String(b.dom).slice(0, 60)), count: V[b.rule].length, first: V[b.rule].slice(0, 2) });
         errs.push(...errors.filter((e) => !/Failed to load resource|favicon|net::ERR/.test(e)));
         await page.context().close();
       }

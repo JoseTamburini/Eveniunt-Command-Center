@@ -553,3 +553,15 @@ body.solo .lr > .c { min-height: 44px; }
   .gh .c0 .t { min-width: 40px; font-size: 16px; }
 }
 
+/* ---- the six look-B rules (C197 to C202) on the Tracker's screens ---- */
+.gh.ol-chap > h2.ch-h { font: 600 22px/1.15 var(--f-serif); text-transform: none; }
+.ov-chap .ov-ledger { border-top: 2px solid var(--ink); }
+@media (max-width: 700px) {
+  .ov-table .tr-row .c { font-size: 15px; }
+  /* the top of a phone screen is the names strip and the band, so that the first rows are in view */
+  .page:has(#charbar) { padding-top: 0; }
+  .tr-band .ol-kick { display: none; }
+  .page:has(> .tr-note) { display: flex; flex-direction: column; }
+  .page > .tr-note { order: 1; margin: 12px 0 0; }
+}
+
