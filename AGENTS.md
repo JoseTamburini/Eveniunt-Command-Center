@@ -28,7 +28,7 @@ Give each reviewer the actual files and evidence, never your summaries of them. 
 
 If the council subagents are not available in this environment (for example, the repository was not trusted, or this is a sandboxed session), run the same review perspectives yourself in a single model, iterate by the same rules, and disclose plainly in the Stress Test section's residual-risk line that the cross-model check did not happen.
 
-In a Claude Code session, the internal fix loop of `docs/model-tiers.md` (section 3, item 9), with its blind `reviewer` and five-round stop, takes the place of the council iterations wherever this file asks for them, and of the open pass count in section 1 for a change under review. The Stress Test section still applies.
+In a Claude Code session, the internal fix loop of `docs/model-tiers.md` (section 3, item 9), with its blind `reviewer` and five-round stop, takes the place of the council iterations wherever this file asks for them, and of the open pass count in section 1 for a change under review. The Stress Test section still applies there and is filled from the loop: The Council lists each round and the closing check, with what was found, changed or overturned; the President's ruling gives the round count and why the loop stopped; The Pre-Mortem gives failure scenarios and says whether the last reviewer or the session itself wrote them; the council agents are named once as not used in this kind of session. If no round ran, the section says so.
 
 Deliver with a visible end-of-turn section titled "The Stress Test", separated from the answer by a horizontal rule (---), with two sub-sections. Every substantive answer, verdict, or code change gets the section; trivial or mechanical replies skip it.
 
@@ -44,7 +44,7 @@ council-premortem's failure scenarios as bullets: the chain of events, the evide
 
 **Residual risk:** what the council could not resolve, and whether the cross-model check happened.
 
-## 3. Building: the code workflow
+## 3. Building: the code workflow (Mistral Vibe Code sessions only)
 
 This section applies to Mistral Vibe Code, which builds in this repository. A Claude Code session does not build; it writes the brief and reviews (`docs/model-tiers.md`).
 

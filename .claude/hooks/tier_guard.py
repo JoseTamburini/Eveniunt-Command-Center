@@ -16,7 +16,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-ALLOWED = ("architect", "builder", "clerk", "reviewer")
+ALLOWED = ("architect", "clerk", "reviewer")
 MAX_BRIEF_CHARS = 6000
 STANDARD = "docs/model-tiers.md"
 
