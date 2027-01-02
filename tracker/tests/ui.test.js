@@ -405,7 +405,7 @@ test('hosted site over HTTP: installable, works offline after the first visit', 
   const root = base.replace(/tracker\/$/, ''); // the site root, where the shell lives
   assert.equal(await page.getAttribute('a[data-cc-back]', 'href'), root, 'the header link points at the shell');
   assert.match(await page.textContent('[data-handover]'), /The Tracker is now part of the Eveniunt Command Center[\s\S]*same save/);
-  assert.equal(await page.getAttribute('[data-handover] a.btn', 'href'), root);
+  assert.equal(await page.getAttribute('[data-handover] a.ol-btn-2', 'href'), root);
   await page.click('[data-handover-ok]');
   assert.equal(await page.$('[data-handover]'), null);
   assert.ok(await page.evaluate(() => JSON.parse(localStorage.getItem('eveniunt-command-center-device')).handoverSeen > 0));

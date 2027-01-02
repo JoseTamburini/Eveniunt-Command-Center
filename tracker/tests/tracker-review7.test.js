@@ -97,7 +97,7 @@ const asked = (page) => page.waitForSelector('#dlg[open] #lvl-mine', { timeout: 
 const question = (page) => page.locator('#dlg').textContent();
 const dialogs = (page) => page.locator('#dlg[open]').count();
 const ticks = (page) => page.evaluate(() => Object.keys(window.__tracker.ST.ticks.c1).sort());
-const keep = '#dlg[open] [data-close].btn';
+const keep = '#dlg[open] [data-close].tr-keep';
 
 // both windows hold 55; this one types 90, the other saves 60, and a moment later this one presses Enter
 async function race() {

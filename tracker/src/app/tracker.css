@@ -629,3 +629,13 @@ dialog > .tr-sheet-head .dlg-x { position: static; flex: none; border: 2px solid
   .tr-set .ol-btn-q { white-space: normal; text-align: left; }
 }
 
+/* ---- the other windows (look B): the same sheet; lists inside them scroll, choices are one control ---- */
+.tr-set .report { margin: 0; }
+.tr-set .conf .ol-seg { flex-wrap: wrap; }
+.tr-set .ol-seg button { min-height: 40px; }
+.tr-set label.check { display: flex; align-items: center; gap: 8px; min-height: 40px; }
+.handover a.ol-btn-2 { text-decoration: none; }
+@media (max-width: 700px) {
+  .tr-set .conf, .tr-set .files .f { grid-template-columns: minmax(0, 1fr); }
+}
+

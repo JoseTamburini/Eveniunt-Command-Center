@@ -97,7 +97,7 @@ const asked = (page) => page.waitForSelector('#dlg[open] #lvl-mine', { timeout: 
 const question = (page) => page.locator('#dlg').textContent();
 const dialogs = (page) => page.locator('#dlg[open]').count();
 const ticks = (page) => page.evaluate(() => Object.keys(window.__tracker.ST.ticks.c1).sort());
-const keep = '#dlg[open] [data-close].btn';
+const keep = '#dlg[open] [data-close].tr-keep';
 
 // the ticks a player gets by entering 55 and then the given level, with nobody else saving
 async function cleanTicks(value) {

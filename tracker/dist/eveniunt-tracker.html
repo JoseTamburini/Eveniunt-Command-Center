@@ -1067,6 +1067,16 @@ dialog > .tr-sheet-head .dlg-x { position: static; flex: none; border: 2px solid
   .tr-set .ol-btn-q { white-space: normal; text-align: left; }
 }
 
+/* ---- the other windows (look B): the same sheet; lists inside them scroll, choices are one control ---- */
+.tr-set .report { margin: 0; }
+.tr-set .conf .ol-seg { flex-wrap: wrap; }
+.tr-set .ol-seg button { min-height: 40px; }
+.tr-set label.check { display: flex; align-items: center; gap: 8px; min-height: 40px; }
+.handover a.ol-btn-2 { text-decoration: none; }
+@media (max-width: 700px) {
+  .tr-set .conf, .tr-set .files .f { grid-template-columns: minmax(0, 1fr); }
+}
+
 </style>
 </head>
 <body>
@@ -1079,7 +1089,7 @@ dialog > .tr-sheet-head .dlg-x { position: static; flex: none; border: 2px solid
   <nav class="side tr-rail" id="side" aria-label="Menu"></nav>
   <main class="page" id="page" tabindex="-1"></main>
 </div>
-<p class="foot">Game data © SQUARE ENIX CO., LTD. from xivapi/ffxiv-datamining · Patch labels: FFXIV Teamcraft (MIT) · How to get it and time-limited marks: FFXIV Collect (community data) · Extra lists, desktop-app import map and checked links: FFXIV 100% Completion Checklist / FFXIV Completionist team · Fonts under the SIL Open Font License · Fan-made, not affiliated with Square Enix · Build f6f24fc79237</p>
+<p class="foot">Game data © SQUARE ENIX CO., LTD. from xivapi/ffxiv-datamining · Patch labels: FFXIV Teamcraft (MIT) · How to get it and time-limited marks: FFXIV Collect (community data) · Extra lists, desktop-app import map and checked links: FFXIV 100% Completion Checklist / FFXIV Completionist team · Fonts under the SIL Open Font License · Fan-made, not affiliated with Square Enix · Build 30dcda34e993</p>
 <dialog id="dlg"></dialog>
 <nav class="tr-bottombar" id="bottombar" aria-label="Tracker views"><button type="button" data-bar="home"><svg class="tr-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span>Overview</span></button><button type="button" data-bar="index"><svg class="tr-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h3M4 12h3M4 18h3M10 6h10M10 12h10M10 18h10"/></svg><span>Index</span></button><button type="button" data-bar="live"><svg class="tr-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 3"/></svg><span>Live</span></button><button type="button" data-bar="search"><svg class="tr-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg><span>Search</span></button></nav>
 <div class="tr-scrim" id="tr-scrim" hidden></div>
@@ -5183,8 +5193,8 @@ dialog > .tr-sheet-head .dlg-x { position: static; flex: none; border: 2px solid
     var now = savedText(d.c, d.k);
     if (d.v === now || !ST.chars.some(function (c) { return c.id === d.c; })) { closeDialog(); answered(d); return; }
     var word = function (v) { return esc(v === '' ? 'empty' : v); };
-    openDialog('<h3>Which level should be kept?</h3><p class="help">' + esc(charName(d.c)) + ', ' + esc(IDX.byKey.get(d.k).e.n) + ': another window or device saved <b>' + word(now) + '</b> while you were typing <b>' + word(d.v) + '</b>. Closing this keeps ' + word(now) + '.</p>' +
-      '<div class="row" style="margin-top:16px"><button type="button" class="btn" data-close>Keep ' + word(now) + '</button><button type="button" class="btn ghost" id="lvl-mine">Use ' + word(d.v) + '</button></div>', function () {
+    openDialog(sheetHtml('Which level should be kept?', '<p class="help">' + esc(charName(d.c)) + ', ' + esc(IDX.byKey.get(d.k).e.n) + ': another window or device saved <b>' + word(now) + '</b> while you were typing <b>' + word(d.v) + '</b>. Closing this keeps ' + word(now) + '.</p>' +
+      '<div class="row" style="margin-top:16px"><button type="button" class="ol-btn-p tr-keep" data-close>Keep ' + word(now) + '</button><button type="button" class="ol-btn-2" id="lvl-mine">Use ' + word(d.v) + '</button></div>'), function () {
       ASKING = { d: d, now: now };
       $('#lvl-mine').onclick = function () {
         if (savedText(d.c, d.k) !== now) { openQuestion(d); return; }
@@ -5259,6 +5269,9 @@ dialog > .tr-sheet-head .dlg-x { position: static; flex: none; border: 2px solid
 
   // ── dialogs ──
   var dlg = $('#dlg');
+  function sheetHtml(title, body, close) {
+    return '<div class="tr-sheet-head"><h2 class="tr-sheet-t">' + title + '</h2>' + (close ? '<button type="button" class="ol-btn-2 dlg-x" data-close>Close</button>' : '') + '</div><div class="tr-win tr-set">' + body + '</div>';
+  }
   function openDialog(html, bind) { dlg.innerHTML = html; if (!dlg.open) dlg.showModal(); if (bind) bind(dlg); }
   function closeDialog() { if (dlg.open) dlg.close(); }
   // Automatic prompts (online-refresh differences, cloud-sync conflicts) wait until the window is free, so one never
@@ -5271,6 +5284,7 @@ dialog > .tr-sheet-head .dlg-x { position: static; flex: none; border: 2px solid
   dlg.addEventListener('close', function () { if (dlg.open || !ASKING) return; var d = ASKING.d; ASKING = null; answered(d); });
   dlg.addEventListener('cancel', function (e) { if (!ST && ET.loadProblem) e.preventDefault(); });
   dlg.addEventListener('close', function () { if (!ST && !ET.loadProblem) noCharsPage(); });
+  dlg.addEventListener('close', function () { if (!ST && ET.loadProblem && !dlg.open) loadProblemDialog(); });
   function noCharsPage() {
     var b = $('#boot'); if (b) b.remove();
     var pg = $('#page'); if (!pg || ST) return;
@@ -5402,9 +5416,9 @@ dialog > .tr-sheet-head .dlg-x { position: static; flex: none; border: 2px solid
       per.push({ c: c, added: added, top: Object.keys(bySec).map(function (t) { return [t, bySec[t]]; }).sort(function (a, b) { return b[1] - a[1]; }) });
     });
     var total = per.reduce(function (a, p) { return a + p.added.length; }, 0);
-    openDialog('<h3>Fill in what your ticks prove</h3><p class="help">' + (total ? total.toLocaleString() + ' entries would be ticked. You can undo this right after.' : 'Nothing to add: your ticks already include everything they prove.') + '</p><div class="report">' +
+    openDialog(sheetHtml('Fill in what your ticks prove', '<p class="help">' + (total ? total.toLocaleString() + ' entries would be ticked. You can undo this right after.' : 'Nothing to add: your ticks already include everything they prove.') + '</p><div class="report">' +
       per.filter(function (p) { return p.added.length; }).map(function (p) { return '<p class="help"><b>' + esc(p.c.name) + ': ' + p.added.length.toLocaleString() + '</b><br><small class="dim">' + p.top.slice(0, 6).map(function (x) { return esc(x[0]) + ' ' + x[1]; }).join(' · ') + '</small></p>'; }).join('') + '</div>' +
-      '<div class="row" style="margin-top:14px">' + (total ? '<button type="button" class="btn" id="do-fill">Tick them</button>' : '') + '<button type="button" class="btn ghost" data-close>' + (total ? 'Cancel' : 'Close') + '</button></div>', function (d) {
+      '<div class="row" style="margin-top:14px">' + (total ? '<button type="button" class="ol-btn-p" id="do-fill">Tick them</button>' : '') + '<button type="button" class="' + (total ? 'ol-btn-q' : 'ol-btn-p') + '" data-close>' + (total ? 'Cancel' : 'Close') + '</button></div>'), function (d) {
       var b = $('#do-fill', d); if (!b) return;
       b.onclick = function () {
         var done = per.map(function (p) { return { c: p.c.id, added: ET.fillLinks(LX, IDX, ST, p.c.id, { gold: ST.settings.gold !== false }) }; });
@@ -5502,13 +5516,13 @@ dialog > .tr-sheet-head .dlg-x { position: static; flex: none; border: 2px solid
       var hit = ST.chars.find(function (c) { return norm(c.name) === nm; });
       return hit ? hit.id : (ST.chars[i] || ST.chars[0]).id;
     };
-    openDialog('<h3>Import desktop-app saves</h3><p class="help">Choose the column for each file. “Add” keeps ticks already in that column; “Replace” clears that column first.</p><div class="files">' + files.map(function (f, i) {
+    openDialog(sheetHtml('Import desktop-app saves', '<p class="help">Choose the column for each file. “Add” keeps ticks already in that column; “Replace” clears that column first.</p><div class="files">' + files.map(function (f, i) {
       return '<div class="f"><span><b>' + esc(ET.nameFromDesktopFile(f.name) || f.name) + '</b><br><small class="dim">' + esc(f.name) + '</small></span><select class="inp" data-file="' + i + '"><option value="">Skip</option>' + ST.chars.map(function (c) { return '<option value="' + c.id + '"' + (c.id === guess(f, i) ? ' selected' : '') + '>' + esc(c.name) + '</option>'; }).join('') + '</select></div>';
     }).join('') + '</div><div class="row" style="margin-top:10px"><label class="check"><input type="checkbox" id="rename" checked> Rename the column to the file’s character name</label></div>' +
-      '<div class="row" style="margin-top:6px"><span class="seg2" id="imode"><button type="button" class="on" data-im="add">Add</button><button type="button" data-im="replace">Replace</button></span></div>' +
-      '<div class="row" style="margin-top:14px"><button type="button" class="btn" id="do-import">Import</button><button type="button" class="btn ghost" data-close>Cancel</button></div>', function (d) {
+      '<div class="row" style="margin-top:6px"><span class="ol-seg" id="imode"><button type="button" class="on" aria-pressed="true" data-im="add">Add</button><button type="button" aria-pressed="false" data-im="replace">Replace</button></span></div>' +
+      '<div class="row" style="margin-top:14px"><button type="button" class="ol-btn-p" id="do-import">Import</button><button type="button" class="ol-btn-q" data-close>Cancel</button></div>'), function (d) {
       var mode = 'add';
-      $$('[data-im]', d).forEach(function (b) { b.onclick = function () { mode = b.dataset.im; $$('[data-im]', d).forEach(function (x) { x.classList.toggle('on', x === b); }); }; });
+      $$('[data-im]', d).forEach(function (b) { b.onclick = function () { mode = b.dataset.im; $$('[data-im]', d).forEach(function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); }); }; });
       $('#do-import', d).onclick = function () {
         var results = [];
         $$('[data-file]', d).forEach(function (sel) {
@@ -5529,10 +5543,10 @@ dialog > .tr-sheet-head .dlg-x { position: static; flex: none; border: 2px solid
     results.forEach(function (x) { x.r.missed.forEach(function (m) { rows.push([x.who, m.kind === 'level' ? 'Level ' + m.value : m.kind === 'exclusion' ? '“X” mark' : 'Tick', m.area, m.path + ' #' + m.id]); }); });
     // a cell starting with = + - @ would run as a formula in a spreadsheet: it gets a leading apostrophe (the values come from the save file)
     var csv = 'Character,Type,Area,Where in the desktop app\n' + rows.map(function (r) { return r.map(function (v) { v = String(v); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; }).join(','); }).join('\n');
-    openDialog('<h3>Import finished</h3>' + results.map(function (x) {
+    openDialog(sheetHtml('Import finished', results.map(function (x) {
       return '<p class="help"><b>' + esc(x.who) + ':</b> ' + x.r.placed.toLocaleString() + ' of ' + x.r.done.toLocaleString() + ' ticks imported (' + pctTxt(x.r.placed, x.r.done) + '), ' + Object.keys(x.r.excl).length + ' “does not apply” marks' + (x.r.linked ? ', ' + x.r.linked.toLocaleString() + ' more ticked by links (what those ticks prove)' : '') + '; ' + x.r.missed.filter(function (m) { return m.kind !== 'level'; }).length + ' to do by hand, ' + x.r.missed.filter(function (m) { return m.kind === 'level'; }).length + ' level values not imported.</p>';
-    }).join('') + (rows.length ? '<div class="report"><table>' + rows.slice(0, 300).map(function (r) { return '<tr>' + r.map(function (v) { return '<td>' + esc(v) + '</td>'; }).join('') + '</tr>'; }).join('') + '</table></div><div class="row"><button type="button" class="btn sm" id="dl-report">Download the full list</button></div>' : '') +
-      '<div class="row" style="margin-top:14px"><button type="button" class="btn" data-close>Done</button></div>', function (d) {
+    }).join('') + (rows.length ? '<div class="report"><table>' + rows.slice(0, 300).map(function (r) { return '<tr>' + r.map(function (v) { return '<td>' + esc(v) + '</td>'; }).join('') + '</tr>'; }).join('') + '</table></div><div class="row"><button type="button" class="ol-btn-2" id="dl-report">Download the full list</button></div>' : '') +
+      '<div class="row" style="margin-top:14px"><button type="button" class="ol-btn-p" data-close>Done</button></div>'), function (d) {
       var b = $('#dl-report', d); if (b) b.onclick = function () { download('tracker-import-not-merged.csv', csv, 'text/csv'); };
     });
   }
@@ -5607,12 +5621,12 @@ dialog > .tr-sheet-head .dlg-x { position: static; flex: none; border: 2px solid
     if (onCancel) dlg.addEventListener('close', function once() { dlg.removeEventListener('close', once); if (!applied) onCancel(); });
     items.forEach(function (it) { choice[it.id] = 'local'; });
     var draw = function () {
-      openDialog('<h3>' + esc(title) + '</h3><p class="help">' + esc(help) + '</p><div class="row"><button type="button" class="btn sm" data-all="remote">' + esc(otherLabel) + ' is right for all</button><button type="button" class="btn sm" data-all="local">This device is right for all</button></div><div class="report" style="max-height:50vh">' +
+      openDialog(sheetHtml(esc(title), '<p class="help">' + esc(help) + '</p><div class="row"><button type="button" class="ol-btn-2" data-all="remote">' + esc(otherLabel) + ' is right for all</button><button type="button" class="ol-btn-2" data-all="local">This device is right for all</button></div><div class="report" style="max-height:50vh">' +
         items.map(function (it) {
-          return '<div class="conf"><span class="w">' + (it.who ? esc(it.who) + ': ' : '') + esc(it.what) + '<small>' + esc(otherLabel) + ': ' + esc(it.remote) + ' · This device: ' + esc(it.local) + '</small></span><span class="seg2"><button type="button" data-pick="' + esc(it.id) + '" data-v="remote" class="' + (choice[it.id] === 'remote' ? 'on' : '') + '">' + esc(otherLabel) + '</button><button type="button" data-pick="' + esc(it.id) + '" data-v="local" class="' + (choice[it.id] === 'local' ? 'on' : '') + '">This device</button></span></div>';
-        }).join('') + '</div><div class="row" style="margin-top:14px"><button type="button" class="btn" id="apply">Apply</button></div>', function (d) {
+          return '<div class="conf"><span class="w">' + (it.who ? esc(it.who) + ': ' : '') + esc(it.what) + '<small>' + esc(otherLabel) + ': ' + esc(it.remote) + ' · This device: ' + esc(it.local) + '</small></span><span class="ol-seg"><button type="button" data-pick="' + esc(it.id) + '" data-v="remote" aria-pressed="' + (choice[it.id] === 'remote') + '" class="' + (choice[it.id] === 'remote' ? 'on' : '') + '">' + esc(otherLabel) + '</button><button type="button" data-pick="' + esc(it.id) + '" data-v="local" aria-pressed="' + (choice[it.id] === 'local') + '" class="' + (choice[it.id] === 'local' ? 'on' : '') + '">This device</button></span></div>';
+        }).join('') + '</div><div class="row" style="margin-top:14px"><button type="button" class="ol-btn-p" id="apply">Apply</button></div>', true), function (d) {
         $$('[data-all]', d).forEach(function (b) { b.onclick = function () { items.forEach(function (it) { choice[it.id] = b.dataset.all; }); draw(); }; });
-        $$('[data-pick]', d).forEach(function (b) { b.onclick = function () { choice[b.dataset.pick] = b.dataset.v; $$('[data-pick="' + CSS.escape(b.dataset.pick) + '"]', d).forEach(function (x) { x.classList.toggle('on', x === b); }); }; });
+        $$('[data-pick]', d).forEach(function (b) { b.onclick = function () { choice[b.dataset.pick] = b.dataset.v; $$('[data-pick="' + CSS.escape(b.dataset.pick) + '"]', d).forEach(function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); }); }; });
         $('#apply', d).onclick = function () { applied = true; closeDialog(); done(choice); };
       });
     };
@@ -5767,16 +5781,16 @@ dialog > .tr-sheet-head .dlg-x { position: static; flex: none; border: 2px solid
   // Saved data that could not be read is offered for download before anything new is saved over it.
   function loadProblemDialog() {
     var p = ET.loadProblem;
-    openDialog('<h3>Saved data could not be read</h3><p class="help">The tracker found saved data on this device but could not read it (' + esc(p.message) + '). A copy has been kept. Download it first so nothing is lost, then load a backup, use cloud sync, or start fresh.</p>' +
-      '<div class="row"><button type="button" class="btn" id="dl-bad">Download the unreadable data</button><button type="button" class="btn ghost" id="go-on">Continue</button></div>', function (d) {
+    openDialog(sheetHtml('Saved data could not be read', '<p class="help">The tracker found saved data on this device but could not read it (' + esc(p.message) + '). A copy has been kept. Download it first so nothing is lost, then load a backup, use cloud sync, or start fresh.</p>' +
+      '<div class="row"><button type="button" class="ol-btn-p" id="dl-bad">Download the unreadable data</button><button type="button" class="ol-btn-2" id="go-on">Continue</button></div>'), function (d) {
       $('#dl-bad', d).onclick = function () { download('eveniunt-tracker-unreadable-' + new Date().toISOString().slice(0, 10) + '.json', p.raw); };
       $('#go-on', d).onclick = function () { setupDialog(); };
     });
   }
   applyTheme();
   function moveProblemDialog() {
-    openDialog('<h3>Your save could not be moved safely</h3><p class="help">This version keeps your data in the Command Center’s shared save. Copying your save there did not match exactly (' + esc(ET.moveProblem.what) + '), so nothing more is saved on this device for now. Your save from before the move is unchanged. Save a backup file now, then reload the page; if this message comes back, send the backup to the site owner.</p>' +
-      '<div class="row"><button type="button" class="btn" id="mp-backup">Save a backup file</button><button type="button" class="btn ghost" id="mp-close">Continue</button></div>', function (d) {
+    openDialog(sheetHtml('Your save could not be moved safely', '<p class="help">This version keeps your data in the Command Center’s shared save. Copying your save there did not match exactly (' + esc(ET.moveProblem.what) + '), so nothing more is saved on this device for now. Your save from before the move is unchanged. Save a backup file now, then reload the page; if this message comes back, send the backup to the site owner.</p>' +
+      '<div class="row"><button type="button" class="ol-btn-p" id="mp-backup">Save a backup file</button><button type="button" class="ol-btn-2" id="mp-close">Continue</button></div>'), function (d) {
       $('#mp-backup', d).onclick = function () { download('eveniunt-tracker-backup-' + new Date().toISOString().slice(0, 10) + '.json', ET.exportFile(ST)); };
       $('#mp-close', d).onclick = function () { closeDialog(); };
     });
@@ -5807,7 +5821,7 @@ dialog > .tr-sheet-head .dlg-x { position: static; flex: none; border: 2px solid
     el.innerHTML = '<p><b>The ' + esc(name) + ' is now part of the Eveniunt Command Center:</b> one installable app for the Tracker, the Atelier and the modules to come. ' +
       'It reads the same save as this page, so nothing needs to move, and this icon keeps working.' +
       (ios ? ' On this device, each installed app keeps its own copy of the save: before you remove an icon, move your data with a transfer code, a backup or cloud sync.' : '') +
-      '</p><p class="handover-acts"><a class="btn sm" href="' + esc(home) + '">Open the Command Center</a><button type="button" class="btn sm ghost" data-handover-ok="1">Got it</button></p>';
+      '</p><p class="handover-acts"><a class="ol-btn-2" href="' + esc(home) + '">Open the Command Center</a><button type="button" class="ol-btn-q" data-handover-ok="1">Got it</button></p>';
     el.querySelector('[data-handover-ok]').addEventListener('click', function () {
       el.remove();
       try { var n = ccDevice(); n.handoverSeen = Date.now(); localStorage.setItem(CC_DEVICE, JSON.stringify(n)); } catch (e) { /* private window: shown again next time */ }

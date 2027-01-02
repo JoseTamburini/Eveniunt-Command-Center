@@ -103,7 +103,7 @@ test('the same after the redraw: put back to the old value, the newer one still 
 });
 
 const answers = [
-  ['keeping the saved value', async (page) => page.click('#dlg[open] [data-close].btn'), 88],
+  ['keeping the saved value', async (page) => page.click('#dlg[open] [data-close].tr-keep'), 88],
   ['using the typed value', async (page) => page.click('#lvl-mine'), 78],
   ['closing the question', async (page) => page.keyboard.press('Escape'), 88]
 ];
