@@ -98,7 +98,7 @@ async function third(x, value) {
   await x.page.waitForTimeout(300);
 }
 
-for (const [name, button, want] of [['keeping', '#dlg[open] [data-close].btn', 99], ['using the typed value', '#lvl-mine', 78]]) {
+for (const [name, button, want] of [['keeping', '#dlg[open] [data-close].tr-keep', 99], ['using the typed value', '#lvl-mine', 78]]) {
   test('a third value saved while the question is open is shown before anything is chosen: ' + name, async () => {
     const x = await asking();
     await third(x, '99');
@@ -125,7 +125,7 @@ test('the question goes away when the other window saves the very value that was
 });
 
 // the other window saves first and this one a moment later, before it has heard about it
-for (const [name, button, want] of [['keeping the saved value', '#dlg[open] [data-close].btn', 88], ['using the typed value', '#lvl-mine', 78]]) {
+for (const [name, button, want] of [['keeping the saved value', '#dlg[open] [data-close].tr-keep', 88], ['using the typed value', '#lvl-mine', 78]]) {
   test('two saves a moment apart ask too, and ' + name + ' gives ' + want, async () => {
     const { ctx, page, other, errors } = await open(800, 900, true);
     await show(page, 'levels');

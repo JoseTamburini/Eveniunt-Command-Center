@@ -9183,6 +9183,35 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
     };
     const LOOKB_ATELIER = [['start', AT_MAP_LIST], ['solved', AT_MAP_WORK], ['expert', AT_MAP_WORK], ['guide', AT_MAP_GUIDE], ['saved', AT_MAP_SAVED]].map(([n, m]) => ['atelier-' + n, LB_ATELIER, m, AT_SCREENS[n]]);
     const LOOKB_MOVED = ['lists', 'get', 'craft', 'wanted', 'combined', 'combined-craft', 'log'].map((n) => ['lists-' + n, LB_LISTS, LB_MAP, lbScreen(n)]).concat(LOOKB_ATELIER);
+    // The Tracker's four screens (look B, part 2b): the hosted page, two new characters, the screen's first chapter opened
+    const TR_MAP = { wrap: '.lgroup, .ov-chap', top: '#charbar', ledger: '.tr-ledger', row: '.tr-row:not(.ach-pts)', fig: '.ov-table .tr-row > .c', lead: '.tr-lead', huge: '.tr-huge > b' };
+    const TR_URL = ROOT6 + 'tracker/site/index.html';
+    const trSetup = (go) => async (page) => {
+      await page.waitForSelector('#dlg[open]', { timeout: 30000 });
+      await page.selectOption('#nchars', '2'); await page.click('#go'); await page.waitForSelector('.ov-table');
+      const notice = page.locator('button:has-text("Got it")'); if (await notice.count()) await notice.first().click();
+      await go(page);
+      await page.evaluate(() => { window.scrollTo(0, 0); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); });
+    };
+    const trList = (sid) => async (page) => { await page.evaluate((s) => window.__tracker.setView('sec', s), sid); await page.waitForSelector('#ledger .gh'); await page.locator('#ledger .gh .c0').first().click(); await page.waitForSelector('#ledger .er'); };
+    const TR_SCREENS = {
+      overview: async () => {},
+      section: trList('mounts'),
+      levels: trList('levels'),
+      search: async (page) => { if (!(await page.locator('#q').isVisible())) await page.click('[data-bar="search"]'); await page.fill('#q', 'chocobo'); await page.waitForSelector('#page h1:has-text("chocobo")'); }
+    };
+    const LOOKB_TRACKER = Object.keys(TR_SCREENS).map((n) => ['tracker-' + n, TR_URL, TR_MAP, trSetup(TR_SCREENS[n])]);
+    LOOKB_MOVED.push(...LOOKB_TRACKER);
+    // one broken copy of a Tracker screen per rule: its own layout names must be able to fail
+    const TR_BROKEN = [
+      { rule: 'C6', screen: 'section', width: 1440, css: '.gh.ol-chap > h2.ch-h{text-transform:uppercase!important}' },
+      { rule: 'C7', screen: 'overview', width: 1440, css: '.ov-ledger{border-top:0!important}' },
+      { rule: 'C7', screen: 'overview', width: 1440, css: '.ov-table .tr-lead{background:none!important}' },
+      { rule: 'T7', screen: 'overview', width: 360, css: '.ov-table .tr-row .c{font-size:13px!important}' },
+      { rule: 'K9', screen: 'section', width: 1440, dom: () => { document.querySelector('.tr-row').classList.add('ol-r-market'); } },
+      { rule: 'C8', screen: 'section', width: 1440, css: '.tr-huge>b{font-size:48px!important}' },
+      { rule: 'P3a', screen: 'section', width: 360, css: '.ol-slab{margin-bottom:150px!important}' }
+    ];
     const LOOKB_CHOICES = [['default light', null, 'light'], ['azure-dragoon dark', { theme: 'dark', look: { shared: { theme: 'azure-dragoon' } } }, 'dark']];
     const LOOKB_BROKEN = [
       { rule: 'C6', width: 1440, css: '.ol-chap{background:var(--slab)!important;color:var(--on-slab)!important}.ol-chap h2{font-family:var(--f-disp)!important;text-transform:uppercase!important}' },
@@ -9225,7 +9254,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       for (const h2 of all('h2', document.querySelector('main') || document.body)) if (!h2.closest('.ol-chap')) V.C6.push(name(h2) + ' is a section title outside an .ol-chap');
       // C7
       const rowsOf = (wrap) => all(map.row, wrap);
-      for (const wrap of all('.ol-chap-wrap')) {
+      for (const wrap of all(map.wrap || '.ol-chap-wrap')) {
         const rows = rowsOf(wrap); if (!rows.length) continue;
         const ledgers = new Set(rows.map((r) => r.closest(map.ledger)));
         if (ledgers.size !== 1 || ledgers.has(null)) { V.C7.push('rows of ' + name(wrap.querySelector('h2') || wrap) + ' are not in one ledger (' + ledgers.size + ')'); continue; }
@@ -9279,7 +9308,7 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       const slab = document.querySelector('.ol-slab');
       if (!slab) V.C8.push('no .ol-slab');
       else {
-        const gap = slab.getBoundingClientRect().top - hb;
+        const gap = ((map.top && document.querySelector(map.top)) || slab).getBoundingClientRect().top - hb; // the Tracker's names strip is the top of its band
         if (gap < 0 || gap > 24) V.C8.push('answer band is ' + Math.round(gap) + ' px under the header');
         const hg = document.querySelector(map.huge);
         if (!hg) V.C8.push('no huge figure');
@@ -9350,6 +9379,16 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         await page.waitForTimeout(100);
         const V = await page.evaluate(lookbMeter, map0);
         broken.push({ rule: b.rule, width: b.width, how: b.css || String(b.dom).slice(0, 60), count: V[b.rule].length, first: V[b.rule].slice(0, 2) });
+        errs.push(...errors.filter((e) => !/Failed to load resource|favicon|net::ERR/.test(e)));
+        await page.context().close();
+      }
+      for (const b of TR_BROKEN) {
+        const { errors, page } = await open(TR_URL, b.width, b.width > 700 ? 1000 : 800, null, 'light', trSetup(TR_SCREENS[b.screen]));
+        if (b.css) await page.addStyleTag({ content: b.css });
+        if (b.dom) await page.evaluate(b.dom);
+        await page.waitForTimeout(100);
+        const V = await page.evaluate(lookbMeter, TR_MAP);
+        broken.push({ rule: b.rule, width: b.width, how: 'tracker ' + b.screen + ': ' + (b.css || String(b.dom).slice(0, 60)), count: V[b.rule].length, first: V[b.rule].slice(0, 2) });
         errs.push(...errors.filter((e) => !/Failed to load resource|favicon|net::ERR/.test(e)));
         await page.context().close();
       }
@@ -13119,6 +13158,47 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
         await done(ctx, errors, k);
       }
       { const { ctx, page, errors } = await openTr(360, 8, true); const m = await colsM(page); ck['no sideways scroll 360 x8'] = m.wide <= 0; if (m.wide > 0) det['scroll 360'] = m; await done(ctx, errors, 'scroll 360'); }
+      // (7) the strip of characters (docs/tracker-move/build-plan-2.md, job 13): eight characters, every cell in view, at
+      // most 44 px high on a phone and pinned at the top while scrolling, no figure clipped, each figure that of its column head
+      const stripTr = async (w) => {
+        const o = await openTr(w, 8, true);
+        await o.page.evaluate(() => { window.__tracker.setView('sec', 'mounts'); window.__tracker.openAll(); });
+        await o.page.waitForSelector('.gh .c[data-gc="c1"]');
+        await o.page.locator('.gh .c[data-gc="c1"]').first().click();
+        await o.page.waitForTimeout(600);
+        return o;
+      };
+      const stripM = (page) => page.evaluate(() => {
+        const s = document.querySelector('#charbar'), box = s.getBoundingClientRect();
+        const heads = [...document.querySelectorAll('#lh .c')];
+        const cells = [...s.querySelectorAll('button')].map((b, i) => {
+          const r = b.getBoundingClientRect(), pc = b.querySelector('.tr-who-pct'), p = pc.getBoundingClientRect(), seen = !!heads[i] && getComputedStyle(heads[i]).display !== 'none';
+          return { name: b.querySelector('.tr-who-name').textContent, pct: pc.textContent, head: seen ? heads[i].querySelector('.pc').textContent : null, h: Math.round(r.height), inside: r.left >= box.left - 0.5 && r.right <= box.right + 0.5, fits: p.left >= r.left - 0.5 && p.right <= r.right + 0.5 };
+        });
+        return { n: cells.length, h: Math.round(box.height), wide: document.documentElement.scrollWidth - innerWidth, cells };
+      });
+      const stripGood = (m, w) => m.n === 8 && m.wide <= 0 && m.cells[0].pct !== '0%' && m.cells.filter((c) => c.head !== null).length === (w <= 700 ? 1 : 8) && m.cells.every((c) => (c.head === null || c.pct === c.head) && c.h >= (w <= 700 ? 40 : 36)) && m.cells.every((c) => c.inside) && (w > 700 || (m.h <= 44 && m.cells.every((c, i) => c.fits && c.name === String(i + 1))));
+      for (const w of [360, 390, 1440]) {
+        const { ctx, page, errors } = await stripTr(w);
+        const m = await stripM(page); const k = 'strip ' + w + ' x8'; ck[k] = stripGood(m, w); if (!ck[k]) det[k] = m;
+        if (w <= 700) {
+          await page.evaluate(() => window.scrollTo(0, 3000)); await page.waitForTimeout(200);
+          const top = await page.evaluate(() => Math.round(document.querySelector('#charbar').getBoundingClientRect().top));
+          if (Math.abs(top) > 1) { ck[k] = false; det[k] = { pinnedAt: top }; }
+        }
+        await done(ctx, errors, k);
+      }
+      const stripBroken = async (name, spoil, w = 360) => {
+        const { ctx, page } = await stripTr(w);
+        await spoil(page); await page.waitForTimeout(150);
+        const good = stripGood(await stripM(page), w); await ctx.close();
+        ck[name + ' SeenFailing'] = !good;
+      };
+      await stripBroken('strip wrap', (p) => p.addStyleTag({ content: '.tr-who { flex-wrap: nowrap !important; overflow-x: auto !important; }' }), 1440);
+      await stripBroken('strip names', (p) => p.evaluate(() => { document.querySelector('#charbar .tr-who-name').textContent = 'Char'; }));
+      await stripBroken('strip height', (p) => p.addStyleTag({ content: '.tr-who { padding-bottom: 12px !important; }' }));
+      await stripBroken('strip clipped', (p) => p.addStyleTag({ content: '.tr-who .tr-who-pct { font-size: 22px !important; }' }));
+      await stripBroken('strip figure', (p) => p.evaluate(() => { document.querySelector('#lh .c .pc').textContent = '99%'; }));
       // seen failing: one rule broken by an added style on each copy
       const broken = async (name, w, n, css, test) => {
         const { ctx, page, errors } = await openTr(w, n, true);
@@ -13146,8 +13226,145 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       await removed('rail percent removed', 1440, '#side [data-act="sec"] .pc', async (p, q) => { await takeOut(p, q); return railGood(await railM(p)); });
       await removed('sheet line removed', 360, '#tr-sheet [data-act="sec"]', async (p, q) => { await p.click('[data-bar="index"]'); await p.waitForTimeout(150); await takeOut(p, q); return sheetLinksShown(p); });
       await broken('sheet', 360, 2, '#tr-scrim { pointer-events: none !important; }', async (p) => { const s = await sheetWays(p, 360); return !!(s.opens && s.button && s.escape && s.outside); });
-      record('C245', 'The Tracker in look B, navigation (hosted page, real clicks): the rail from 701 px (701, 768, 1,100, 1,440) with a percent per line; the bottom bar up to 700 px (700, 390, 360) with its four items; the Index sheet closing by button, outside tap and Escape; every Live view reachable from the rail and from the sheet; the status line (edge, text link, above the bar); no Unicode icon in them; every tick column at least 36 px with 1, 2 and 8 characters at six widths; no sideways scroll; thirteen of the results are copies with one rule broken, each seen failing; the rest are plain measurements',
-        Object.values(ck).every(Boolean) && Object.keys(ck).length === 62 && errAll.length === 0, { failing: Object.keys(ck).filter((k) => !ck[k]), count: Object.keys(ck).length, errors: errAll.slice(0, 3), det });
+      record('C245', 'The Tracker in look B, navigation and character strip (hosted page, real clicks): the rail from 701 px (701, 768, 1,100, 1,440) with a percent per line; the bottom bar up to 700 px (700, 390, 360) with its four items; the Index sheet closing by button, outside tap and Escape; every Live view reachable from the rail and from the sheet; the status line (edge, text link, above the bar); no Unicode icon in them; every tick column at least 36 px with 1, 2 and 8 characters at six widths; no sideways scroll; eighteen of the results are copies with one rule broken, each seen failing; the rest are plain measurements',
+        Object.values(ck).every(Boolean) && Object.keys(ck).length === 70 && errAll.length === 0, { failing: Object.keys(ck).filter((k) => !ck[k]), count: Object.keys(ck).length, errors: errAll.slice(0, 3), det });
+      void server;
+    });
+
+    // ── C246 (look B, part 2b, rows; docs/tracker-move/build-plan-2.md, job 24) The hosted Tracker, two new characters, at 1,440 and 360 px: the Overview, a list, the level list, the search page and an opened row.
+    //    A1 at most one primary in a row, the band, the toolbar or a chapter head; A2 a row has at most the tick group (counted as one) and one opener; A6 every control at least 36 px (phone: 40 px high);
+    //    F1 the only fields at rest are the two searches and the level fields; P4 at 1,440 no row at rest over 64 px and at least 8 rows in view on a list and on the search page; P2 on a phone no row over 96 px,
+    //    an opened row at most 360 px; T2 the data face holds figures only. The shared header's module links are not measured here (C240 measures the header). Each rule is seen failing on a broken copy.
+    await guard('C246', async () => {
+      const server = await start(PORT5), TR = ROOT5 + 'tracker/', seen = {}, bad = [], errAll = [];
+      const meter = () => {
+        const vis = (e) => { const r = e.getBoundingClientRect(), c = getComputedStyle(e); return r.width > 0 && r.height > 0 && c.visibility !== 'hidden' && c.display !== 'none'; };
+        const all = (sel, root) => [...(root || document).querySelectorAll(sel)].filter(vis);
+        const W = innerWidth, CTL = 'button, a[href], input, select, textarea, summary, [role=button]';
+        const V = { A1: [], A2: [], A6: [], F1: [], P4: [], P2: [], T2: [] };
+        const word = (e) => (e.textContent || e.getAttribute('aria-label') || e.id || e.className || e.tagName).trim().slice(0, 24);
+        for (const s of all('.tr-row, .ol-slab, .bar.tr-tools, .gh')) if (all('.ol-btn-p', s).length > 1) V.A1.push(word(s) + ': ' + all('.ol-btn-p', s).length + ' primaries');
+        for (const r of all('.tr-row')) {
+          const c = all(CTL, r).concat(r.matches(CTL) ? [r] : []), ticks = c.filter((x) => x.matches('.tk, .lvl')), n = c.length - ticks.length + (ticks.length ? 1 : 0);
+          if (n > 2) V.A2.push(word(r) + ': ' + n + ' controls');
+        }
+        for (const x of all(CTL)) {
+          if (x.closest('.ol-hdr nav')) continue;
+          const b = x.getBoundingClientRect();
+          if (W <= 700 ? b.height < 39.5 : (b.width < 35.5 || b.height < 35.5)) V.A6.push(word(x) + ' ' + Math.round(b.width) + 'x' + Math.round(b.height));
+        }
+        for (const e of all('input:not([type=checkbox]):not([type=radio]), select, textarea')) if (!(e.id === 'q' || e.id === 'find' || e.classList.contains('lvl'))) V.F1.push(word(e) + ' is a field at rest');
+        for (const r of all('.tr-row')) { const h = r.getBoundingClientRect().height, max = W > 700 ? 64 : 96; if (h > max + 0.5) (W > 700 ? V.P4 : V.P2).push(word(r) + ' row ' + Math.round(h) + ' px'); }
+        for (const d of all('.det')) { const h = d.getBoundingClientRect().height; if (W <= 700 && h > 360) V.P2.push('opened row ' + Math.round(h) + ' px'); }
+        for (const e of all('body *')) {
+          const own = [...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.nodeValue).join('').trim();
+          if (!own || getComputedStyle(e).fontFamily.split(',')[0].replace(/["']/g, '') !== 'IBM Plex Mono') continue;
+          if ((own.length > 1 && !/[0-9]/.test(own)) || e.closest('label, select, h1, h2, h3')) V.T2.push(e.tagName + ' "' + own.slice(0, 20) + '" in the data face');
+        }
+        const hb = document.querySelector('.ol-hdr').getBoundingClientRect().bottom;
+        V.inView = all('.tr-row').filter((r) => { const b = r.getBoundingClientRect(); return b.top >= hb - 0.5 && b.bottom <= innerHeight + 0.5; }).length;
+        return V;
+      };
+      const list = async (page, sid) => { await page.evaluate((s) => window.__tracker.setView('sec', s), sid); await page.waitForSelector('#ledger .gh'); await page.locator('#ledger .gh .c0').first().click(); await page.waitForSelector('#ledger .er'); };
+      const SCREENS = {
+        overview: async () => {},
+        section: (page) => list(page, 'mounts'),
+        levels: (page) => list(page, 'levels'),
+        search: async (page) => { if (!(await page.locator('#q').isVisible())) await page.click('[data-bar="search"]'); await page.fill('#q', 'chocobo'); await page.waitForSelector('#page h1:has-text("chocobo")'); },
+        opened: async (page) => { await list(page, 'mounts'); await page.locator('#ledger .er .c0').nth(1).click(); await page.waitForSelector('.det .tr-states'); }
+      };
+      const look = async (name, w, css, dom) => {
+        const { ctx, errors } = await context({ serviceWorkers: 'block', viewport: { width: w, height: w > 700 ? 1000 : 800 } });
+        const page = await ctx.newPage();
+        await page.goto(TR);
+        await page.waitForSelector('#dlg[open]', { timeout: 30000 });
+        await page.selectOption('#nchars', '2'); await page.click('#go'); await page.waitForSelector('.ov-table');
+        const notice = page.locator('button:has-text("Got it")'); if (await notice.count()) await notice.first().click();
+        await SCREENS[name](page);
+        if (css) await page.addStyleTag({ content: css });
+        if (dom) await page.evaluate(dom);
+        await page.evaluate(() => { window.scrollTo(0, 0); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); });
+        await page.evaluate(() => document.fonts.ready);
+        await page.waitForTimeout(700);
+        const V = await page.evaluate(meter);
+        await ctx.close();
+        errAll.push(...real(errors));
+        return V;
+      };
+      for (const w of [1440, 360]) for (const name of Object.keys(SCREENS)) {
+        const V = await look(name, w);
+        seen[name + ' ' + w] = { inView: V.inView };
+        for (const rule of ['A1', 'A2', 'A6', 'F1', 'P4', 'P2', 'T2']) if (V[rule].length) bad.push({ rule, screen: name, width: w, first: V[rule].slice(0, 3), count: V[rule].length });
+        if (w === 1440 && (name === 'section' || name === 'search') && V.inView < 8) bad.push({ rule: 'P4', screen: name, width: w, first: ['only ' + V.inView + ' rows in view'] });
+      }
+      const BROKEN = [
+        { rule: 'A1', width: 1440, dom: () => { document.querySelector('.tr-row').insertAdjacentHTML('beforeend', '<button class="ol-btn-p">One</button><button class="ol-btn-p">Two</button>'); } },
+        { rule: 'A2', width: 360, dom: () => { document.querySelector('.tr-row').insertAdjacentHTML('beforeend', '<button style="min-width:40px;min-height:40px">x</button><button style="min-width:40px;min-height:40px">y</button>'); } },
+        { rule: 'A6', width: 1440, css: '.er.tr-row .c0{align-self:center!important;min-height:0!important;height:20px!important}' },
+        { rule: 'F1', width: 360, dom: () => { document.querySelector('.bar.tr-tools').insertAdjacentHTML('beforeend', '<select style="height:40px"><option>all</option></select>'); } },
+        { rule: 'P4', width: 1440, css: '.er.tr-row{min-height:80px!important}' },
+        { rule: 'P2', width: 360, css: '.det{min-height:400px!important}', screen: 'opened' },
+        { rule: 'T2', width: 1440, css: '.er .tr-name{font-family:var(--f-data)!important}' }
+      ];
+      const broken = [];
+      for (const b of BROKEN) { const V = await look(b.screen || 'section', b.width, b.css, b.dom); broken.push({ rule: b.rule, count: V[b.rule].length }); }
+      // agreement: the band's figure, the names strip and the column heads say the same, after a change of character and after a tick
+      const figures = () => {
+        const text = (sel) => [...document.querySelectorAll(sel)].map((e) => e.textContent.trim());
+        const strip = text('#charbar .tr-who-pct'), on = [...document.querySelectorAll('#charbar button[data-solo]')].findIndex((b) => b.getAttribute('aria-pressed') === 'true');
+        const heads = [...document.querySelectorAll('#page .lh')].map((h) => [...h.querySelectorAll('.c .pc')].map((e) => e.textContent.trim()));
+        return { strip, on, huge: text('.tr-huge b')[0], heads };
+      };
+      const disagree = (f) => {
+        const out = [];
+        if (f.strip.length !== 2 || !(f.on >= 0)) out.push('no strip of two characters with one pressed');
+        else if (f.huge !== f.strip[f.on]) out.push('band ' + f.huge + ' is not the pressed cell ' + f.strip[f.on]);
+        if (!f.heads.length) out.push('no column head');
+        for (const h of f.heads) if (h.join() !== f.strip.join()) out.push('column head ' + h.join(' ') + ' is not the strip ' + f.strip.join(' '));
+        return out;
+      };
+      const agreement = async (w, spoil) => {
+        const { ctx, errors } = await context({ serviceWorkers: 'block', viewport: { width: w, height: w > 700 ? 1000 : 800 } });
+        const page = await ctx.newPage(), out = [];
+        await page.goto(TR);
+        await page.waitForSelector('#dlg[open]', { timeout: 30000 });
+        await page.selectOption('#nchars', '2'); await page.click('#go'); await page.waitForSelector('.ov-table');
+        const notice = page.locator('button:has-text("Got it")'); if (await notice.count()) await notice.first().click();
+        const step = async (what) => {
+          await page.waitForTimeout(700);
+          if (spoil && spoil.at === what) await page.evaluate(spoil.dom);
+          const f = await page.evaluate(figures);
+          for (const x of disagree(f)) out.push(what + ': ' + x);
+          return f;
+        };
+        await step('overview');
+        await list(page, 'mounts');
+        await page.locator('#ledger .gh .c0').nth(1).click();
+        await step('list');
+        await page.click('#charbar button[data-solo="c2"]');
+        const before = await step('after the toggle');
+        if (before.on !== 1) out.push('the toggle did not press the second character');
+        await page.locator('#ledger .er:not(.x) .tk[data-c="c2"]').first().click();
+        const after = await step('after a tick');
+        if (after.strip[1] === before.strip[1]) out.push("the ticked character's cell did not move");
+        if (after.strip[0] !== before.strip[0]) out.push("the other character's cell moved");
+        await ctx.close();
+        errAll.push(...real(errors));
+        return out;
+      };
+      const apart = [];
+      for (const w of [1440, 360]) for (const x of await agreement(w)) apart.push(w + ' ' + x);
+      const SPOILT = [
+        { name: 'band', at: 'after a tick', dom: () => { document.querySelector('.tr-huge b').textContent = '99%'; } },
+        { name: 'strip', at: 'after the toggle', dom: () => { document.querySelector('#charbar .tr-who-pct').textContent = '99%'; } },
+        { name: 'column head', at: 'list', dom: () => { const h = document.querySelectorAll('#page .lh'); h[h.length - 1].querySelector('.c .pc').textContent = '99%'; } },
+        { name: 'other cell', at: 'after a tick', dom: () => { document.querySelector('#charbar .tr-who-pct').textContent = '98%'; document.querySelectorAll('#page .lh .c:first-of-type .pc').forEach((e) => { e.textContent = '98%'; }); } }
+      ];
+      const spoilt = [];
+      for (const b of SPOILT) spoilt.push({ name: b.name, count: (await agreement(1440, b)).length });
+
+      record('C246', 'The Tracker in look B, rows (hosted page, real data, 1,440 and 360 px: Overview, a list, the level list, search and an opened row): at most one primary (A1), a tick group and one opener per row (A2), every control at least 36 px and 40 px high on a phone (A6), only purpose fields at rest (F1), rows at most 64 px with 8 in view at 1,440 (P4), rows at most 96 px and an opened row at most 360 px on a phone (P2), figures only in the data face (T2); the band figure, the names strip and the column heads agree after a change of character and after a tick, and only the ticked character moves; each rule is seen failing on a broken copy',
+        bad.length === 0 && broken.length === 7 && broken.every((b) => b.count >= 1) && apart.length === 0 && spoilt.length === 4 && spoilt.every((b) => b.count >= 1) && errAll.length === 0, { violations: bad.slice(0, 8), broken, apart: apart.slice(0, 8), spoilt, seen, errors: errAll.slice(0, 3) });
       void server;
     });
 

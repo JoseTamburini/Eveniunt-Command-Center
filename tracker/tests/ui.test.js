@@ -81,18 +81,19 @@ test('ticking, the X availability switch both ways, and per-character "does not 
   await page.locator(`.det[data-det="${key}"] [data-x]`).click();
   assert.equal(await tally(page, 'c1'), '0 / ' + (total0 - 1));
   assert.ok(await page.locator(`.er[data-k="${key}"]`).evaluate((e) => e.classList.contains('x')));
-  // the pill on an entry that is not counted counts it again
-  const xrow = page.locator('.er.x').nth(1);
-  await xrow.locator('.pill').click();
+  // the opened row of an entry that is not counted counts it again
+  const xkey = await page.locator('.er.x').nth(1).getAttribute('data-k');
+  await page.locator(`.er[data-k="${xkey}"] .c0`).click();
+  await page.locator(`.det[data-det="${xkey}"] [data-x]`).click();
   assert.equal(await tally(page, 'c1'), '0 / ' + total0);
   // "does not apply" for character 2 only
-  await page.click('[data-mode="na"]');
+  await page.click('.tr-optbtn'); await page.click('[data-mode="na"]');
   await page.waitForSelector('.mode-note');
   const other = page.locator('.er:not(.x)').nth(2);
   await other.locator('.tk[data-c="c2"]').click();
   assert.equal(await tally(page, 'c2'), '0 / ' + (total0 - 1));
   assert.equal(await tally(page, 'c3'), '0 / ' + total0);
-  await page.click('[data-mode="tick"]');
+  await page.click('.tr-optbtn'); await page.click('[data-mode="tick"]');
   // the state survives a reload (IndexedDB)
   await page.waitForTimeout(700);
   await page.reload(); await page.waitForSelector('.page');
@@ -269,11 +270,11 @@ test('transfer code round trip through the interface', async () => {
 
 // Owner's choice (2026-11-10): on a phone the eight columns overlapped; a bar of names at the top picks the one
 // character shown, with one tap, kept on the device. A wide screen keeps every column and shows no bar.
-test('phone: one character at a time, picked from the names bar at the top; the computer keeps every column', async () => {
+test('phone: one character at a time, picked from the strip at the top; the computer keeps every column', async () => {
   const { ctx, page, errors } = await open({ context: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 } });
   const shown = () => page.evaluate(() => [...document.querySelectorAll('.lr.lh')[0].querySelectorAll('.c')].filter((c) => getComputedStyle(c).display !== 'none').map((c) => c.textContent));
-  assert.deepEqual(await page.locator('#charbar button').allTextContents(), NAMES, 'every character in the bar, full names');
-  assert.equal(await page.locator('#charbar button.on').textContent(), NAMES[0]);
+  assert.deepEqual(await page.locator('#charbar .tr-who-name').allTextContents(), NAMES, 'every character in the bar, full names');
+  assert.equal(await page.locator('#charbar button.on .tr-who-name').textContent(), NAMES[0]);
   await go(page, 'minions'); await page.waitForSelector('.er');
   assert.equal((await shown()).length, 1, 'one column in the list');
   assert.match((await shown())[0], /Alba/, 'its real name, not a number');
@@ -281,7 +282,7 @@ test('phone: one character at a time, picked from the names bar at the top; the 
   assert.ok((await visibleTicks()).every((c) => c === 'c1'));
   // a tap on a name switches, with no trip to Settings
   await page.click('#charbar button:has-text("Cara Eveniunt")');
-  assert.equal(await page.locator('#charbar button.on').textContent(), 'Cara Eveniunt');
+  assert.equal(await page.locator('#charbar button.on .tr-who-name').textContent(), 'Cara Eveniunt');
   assert.ok((await visibleTicks()).every((c) => c === 'c3'));
   const k = await page.locator('.er:not(.x) .tk[data-c="c3"]:not(.on)').first().getAttribute('data-k');
   await page.locator('.er:not(.x) .tk[data-c="c3"][data-k="' + k + '"]').click();
@@ -292,10 +293,10 @@ test('phone: one character at a time, picked from the names bar at the top; the 
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth) <= 390);
   // the choice is kept on the device
   await page.reload(); await page.waitForSelector('#charbar button.on');
-  assert.equal(await page.locator('#charbar button.on').textContent(), 'Cara Eveniunt');
-  // a wide screen: no bar, every column
+  assert.equal(await page.locator('#charbar button.on .tr-who-name').textContent(), 'Cara Eveniunt');
+  // a wide screen: the strip stays, every column
   await page.setViewportSize({ width: 1440, height: 1000 }); await page.waitForTimeout(300);
-  assert.equal(await page.locator('#charbar button').count(), 0);
+  assert.equal(await page.locator('#charbar button').count(), 8);
   assert.equal(await page.evaluate(() => [...document.querySelector('.lr.lh').querySelectorAll('.c')].filter((c) => getComputedStyle(c).display !== 'none').length), 8);
   assert.deepEqual(errors, []);
   await ctx.close();
@@ -404,7 +405,7 @@ test('hosted site over HTTP: installable, works offline after the first visit', 
   const root = base.replace(/tracker\/$/, ''); // the site root, where the shell lives
   assert.equal(await page.getAttribute('a[data-cc-back]', 'href'), root, 'the header link points at the shell');
   assert.match(await page.textContent('[data-handover]'), /The Tracker is now part of the Eveniunt Command Center[\s\S]*same save/);
-  assert.equal(await page.getAttribute('[data-handover] a.btn', 'href'), root);
+  assert.equal(await page.getAttribute('[data-handover] a.ol-btn-2', 'href'), root);
   await page.click('[data-handover-ok]');
   assert.equal(await page.$('[data-handover]'), null);
   assert.ok(await page.evaluate(() => JSON.parse(localStorage.getItem('eveniunt-command-center-device')).handoverSeen > 0));
@@ -659,9 +660,9 @@ test('a list opens with every group closed; a group header opens it; Open all an
   await page.locator('.lgroup .gh .c0').first().click();
   assert.equal(await page.locator('.lgroup.folded').count(), groups - 1);
   assert.ok(await page.locator('.er').count() > 0);
-  await page.click('[data-openall="1"]');
+  await page.click('.tr-optbtn'); await page.click('[data-openall="1"]');
   assert.equal(await page.locator('.lgroup.folded').count(), 0);
-  await page.click('[data-openall="0"]');
+  await page.click('.tr-optbtn'); await page.click('[data-openall="0"]');
   assert.equal(await page.locator('.lgroup.folded').count(), groups);
   await page.fill('#find', 'chocobo');
   await page.waitForFunction(() => document.querySelectorAll('.er').length > 0);
@@ -947,7 +948,7 @@ test('TL-1 the Lists link is on open crafting-log groups only, not in the downlo
   await page.locator('.lgroup .gh .c0').first().click();
   assert.equal(await page.locator('[data-mklist]').count(), 1, 'the one open group shows it');
   assert.equal(await page.textContent('[data-mklist]'), 'Make a list from what is missing');
-  await page.click('[data-openall="1"]');
+  await page.click('.tr-optbtn'); await page.click('[data-openall="1"]');
   const groups = await page.locator('.lgroup').count();
   assert.equal(await page.locator('[data-mklist]').count(), groups);
   assert.equal(await page.evaluate(() => document.querySelectorAll('[role="button"] [data-mklist], [data-mklist][role="button"]').length), 0, 'never inside a role=button element');

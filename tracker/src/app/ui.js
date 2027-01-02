@@ -252,10 +252,14 @@
   function queueSide() { if (sideQueued) return; sideQueued = true; requestAnimationFrame(function () { sideQueued = false; renderSide(); }); }
 
   // ── per-character progress (shown in the column headers) ──
+  // one figure for a character, the same in the column head and in the strip: whole numbers where the cell is narrow
+  // (a column under 44 px, or a strip of six or more on a phone)
+  function figTxt(d, n) { var narrow = soloOn() ? ST.chars.length >= 6 : colWidth() < 44; return narrow ? (n ? Math.floor(100 * d / n) + '%' : '–') : pctTxt(d, n); }
   function headCells(t) {
     return ST.chars.map(function (c) {
       var d = t.done[c.id], n = t.totals[c.id];
-      return '<span class="c" title="' + esc(c.name) + (charStart(c) ? ' · ' + esc(charStart(c)) : '') + ': ' + d + ' of ' + n + '"><span class="nm">' + esc(colName(c)) + '</span><span class="pc' + (n && d === n ? ' full' : '') + '">' + (colWidth() < 44 ? (n ? Math.floor(100 * d / n) + '%' : '–') : pctTxt(d, n)) + '</span></span>';
+      var on = ST.chars.length > 1 && c.id === soloId();
+      return '<span class="c' + (on ? ' tr-colhead-on' : '') + '"' + (on ? ' aria-current="true"' : '') + ' title="' + esc(c.name) + (charStart(c) ? ' · ' + esc(charStart(c)) : '') + ': ' + d + ' of ' + n + '"><span class="nm">' + esc(colName(c)) + '</span><span class="pc' + (n && d === n ? ' full' : '') + '">' + figTxt(d, n) + '</span></span>';
     }).join('');
   }
   function colName(c) { var narrow = colWidth() < 58; return narrow ? String(ST.chars.indexOf(c) + 1) : c.name.split(/\s+/)[0]; }
@@ -268,6 +272,19 @@
   // the checklist workbook pre-excludes rows that do not exist or no longer can be done (for example a second mount
   // speed increase in a zone that has only one), so its mark is worded for both cases
   function markText(hit, code, table) { if (code === 'gone' && RAW.get(hit.s.id).src === 'checklist') return table === SHORT ? 'Not applicable' : 'Not applicable or no longer obtainable (the checklist lists no such step)'; return table[code] || ''; }
+  // each character's state in words, and the same "does not apply" mark as press and hold. A character who has finished
+  // the entry has no button: nothing here can hide or remove a tick.
+  function statesHtml(k, e) {
+    var rows = ST.chars.map(function (c) {
+      var why = ET.notApplicable(ST, c, k, e), done = !!ST.ticks[c.id][k], word = done ? 'Done' : 'Missing', btn = '';
+      if (e.val) { var v = ET.getValue(ST, c.id, k); if (v != null && v !== '') word += ', ' + (e.unit || 'level') + ' ' + v; }
+      if (why) word = 'Does not apply: ' + WHY[why];
+      var na = why === 'manual';
+      if (na || (!why && !done)) btn = '<button type="button" class="ol-btn-q" data-na="' + k + '" data-c="' + c.id + '" aria-label="' + esc((na ? 'Applies again to ' : 'Does not apply to ') + c.name + ': ' + e.n) + '">' + (na ? 'Applies again' : 'Does not apply') + '</button>';
+      return '<li><span class="tr-st-name">' + esc(c.name) + '</span><span class="tr-st-word">' + esc(word) + '</span>' + btn + '</li>';
+    });
+    return '<ul class="tr-states" aria-label="Each character">' + rows.join('') + '</ul>';
+  }
   function detailHtml(k) {
     var hit = IDX.byKey.get(k), e = hit.e, av = ET.availability(ST, k, e), bits = [];
     if (e.d && infoLines(k).join(' ').indexOf(e.d) < 0) bits.push('<div>' + esc(e.d) + '</div>');
@@ -312,13 +329,18 @@
       if (part.length) lines.push('<b>Counts toward:</b> ' + esc(nameList(part, 3, hit.s.id)));
       if (lines.length) bits.push('<div class="links">' + lines.map(function (l) { return '<div>' + l + '</div>'; }).join('') + '</div>');
     }
-    var na = ST.chars.map(function (c) { var w = ET.notApplicable(ST, c, k, e); return w ? esc(c.name) + ' (' + WHY[w] + ')' : null; }).filter(Boolean);
-    if (na.length) bits.push('<div><b>Does not apply to:</b> ' + na.join(', ') + '</div>');
+    bits.push(statesHtml(k, e));
     if (!av.info) {
       var status = av.counted ? (av.manual === 'ok' ? 'Counted (your choice; normally: ' + esc(markText(hit, av.builtIn, MARK)) + ')' : 'Counted in totals') : (av.manual === 'x' ? 'Not counted: you marked it unobtainable' : 'Not counted: ' + esc(markText(hit, av.builtIn, MARK)));
-      bits.push('<div class="row"><span><b>Status:</b> ' + status + '</span><button type="button" class="btn sm" data-x="' + k + '">' + (av.counted ? 'Mark unobtainable (stop counting)' : 'Count it anyway') + '</button>' + (av.manual ? '<button type="button" class="btn sm ghost" data-xauto="' + k + '">Back to the default</button>' : '') + '</div>');
+      bits.push('<div class="row"><span><b>Status:</b> ' + status + '</span><button type="button" class="ol-btn-q" data-x="' + k + '">' + (av.counted ? 'Mark unobtainable (stop counting)' : 'Count it anyway') + '</button>' + (av.manual ? '<button type="button" class="ol-btn-q" data-xauto="' + k + '">Back to the default</button>' : '') + '</div>');
     }
     return '<div class="det" data-det="' + k + '">' + bits.join('') + '</div>';
+  }
+  // one state per row (look B): not counted, done when every character it applies to has it, missing otherwise
+  function rowRole(k) {
+    var e = IDX.byKey.get(k).e, av = ET.availability(ST, k, e), apply = applying(k, e);
+    if (av.info || av.marked || !apply.length) return 'ol-r-locked ol-hatch';
+    return apply.every(function (c) { return ST.ticks[c.id][k]; }) ? 'ol-r-slab' : 'ol-r-out';
   }
   function rowHtml(k) {
     var hit = IDX.byKey.get(k), e = hit.e, av = ET.availability(ST, k, e), open = OPEN.has(k);
@@ -330,8 +352,9 @@
       }
       return '<span class="c"><button type="button" class="tk' + (on ? ' on' : '') + (na ? ' na' : '') + '" data-k="' + k + '" data-c="' + c.id + '" aria-pressed="' + on + '" title="' + esc(c.name) + (na ? ': does not apply (' + WHY[na] + ')' : '') + (na && na !== 'manual' ? '' : ' · click: done · right-click: does not apply · click again: clear') + '" aria-label="' + esc(c.name) + (na ? ', does not apply' : '') + '"><i></i></button></span>';
     }).join('');
-    var pill = av.marked ? '<button type="button" class="pill" data-x="' + k + '" title="Not counted. Click to count it anyway.">' + (av.manual === 'x' ? 'Not counted' : markText(hit, av.builtIn, SHORT) || 'Not counted') + '</button>' : '';
-    return '<div class="lr er' + (av.marked ? ' x' : '') + (open ? ' open' : '') + '" data-k="' + k + '"><span class="c0" data-open="' + k + '" tabindex="0" role="button" aria-expanded="' + open + '"><span class="nm">' + esc(e.n) + '</span>' + (TWIN.has(k) && (e.d || e.sc || e.jc) ? '<span class="p">' + esc(e.sc ? 'starting class route' : e.jc ? 'joined later route' : String(e.d).split(' · ')[0]) + '</span>' : '') + (e.p ? '<span class="p">' + esc(e.p) + '</span>' : '') + pill + '</span>' + cells + '</div>' + (open ? detailHtml(k) : '');
+    var why = '';
+    if (av.marked) { var mark = av.manual === 'x' ? '' : markText(hit, av.builtIn, SHORT); why = '<span class="p tr-facts tr-why">Not counted' + (mark ? ': ' + esc(String(mark).toLowerCase()) : '') + '</span>'; }
+    return '<div class="lr er tr-row ' + rowRole(k) + (e.val ? ' tr-has-fig' : '') + (av.marked ? ' x' : '') + (open ? ' open' : '') + '" data-k="' + k + '"><span class="c0" data-open="' + k + '" tabindex="0" role="button" aria-expanded="' + open + '"><span class="nm tr-name">' + esc(e.n) + '</span>' + (TWIN.has(k) && (e.d || e.sc || e.jc) ? '<span class="p tr-facts">' + esc(e.sc ? 'starting class route' : e.jc ? 'joined later route' : String(e.d).split(' · ')[0]) + '</span>' : '') + (e.p ? '<span class="p tr-facts">Patch ' + esc(e.p) + '</span>' : '') + why + (e.val ? '<span class="tr-lead" aria-hidden="true"></span>' : '') + '</span>' + cells + '</div>' + (open ? detailHtml(k) : '');
   }
   // ── how to get it: the information window (hover over a name; tap the name on a touch screen for the details) ──
   var INFO = null, INFO_P = null;
@@ -524,18 +547,46 @@
       return [d, n];
     });
   }
-  function headRowHtml(t) { return '<div class="lr lh" id="lh"><span class="c0">' + (UI.view === 'sec' ? esc(SEC.get(UI.sec).t) : 'Entry') + '</span>' + headCells(t) + '</div>'; }
-  function groupHtml(sid, gi, g, keys, label) {
+  // the name over the one column a phone shows; the counts already carry it for a screen reader
+  function whoHtml() {
+    if (ST.chars.length < 2) return '';
+    var id = soloId(), me = ST.chars.find(function (c) { return c.id === id; }), first = function (c) { return c.name.split(' ')[0]; };
+    // the first name, unless another character has the same one
+    var shared = ST.chars.some(function (c) { return c !== me && first(c) === first(me); });
+    var name = shared ? me.name : first(me);
+    return '<span class="tr-colname" aria-hidden="true" data-name="' + esc(name) + '">' + esc(name) + '</span>';
+  }
+  function headRowHtml(t) { return '<div class="lr lh"><span class="c0">Entry</span>' + headCells(t) + '</div>'; }
+  // the column head sits in each open chapter; with every chapter closed one stays at the top, to name the counts
+  function placeHeads(t) {
+    var led = $('#ledger');
+    if (!led) return;
+    $$('.lh', led).forEach(function (h) { h.remove(); });
+    var html = headRowHtml(t);
+    var rows = $$('.lgroup:not(.folded)', led).map(function (g) { return $('.er', g); }).filter(Boolean);
+    if (!rows.length) led.insertAdjacentHTML('afterbegin', html);
+    else rows.forEach(function (r) { r.insertAdjacentHTML('beforebegin', html); });
+    var top = $('.lh', led); if (top) top.id = 'lh';
+  }
+  // each group of a list is a numbered chapter (look B); the number is the group's place in the list, so a filter that
+  // hides a group does not renumber the others
+  function roman(n) {
+    var out = '';
+    [[100, 'C'], [90, 'XC'], [50, 'L'], [40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']].forEach(function (p) { while (n >= p[0]) { out += p[1]; n -= p[0]; } });
+    return out;
+  }
+  var CHEV = '<svg class="ol-chev fold" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+  function groupHtml(sid, gi, g, keys, label, no) {
     var id = sid + '#' + gi, sec = SEC.get(sid);
     // Groups start closed when a list opens (only their headers and counts show), so a long list reads as a short
     // table of contents. A list with one group, a search inside the list and the global search show rows directly.
-    var folded = !(OPENG.has(id) || UI.find || sid.indexOf('find:') === 0 || (sec && sec.groups.length === 1));
+    var folded = sid.indexOf('find:') === 0 ? ((no > 3) !== OPENG.has(id)) : !(OPENG.has(id) || UI.find || (sec && sec.groups.length === 1));
     var cnt = groupCounts(g.keys);
     // the Command Center's Lists page can make a list from what is missing in an open crafting-log group (a link, never a save write)
     var mk = '', job = ['craft-carpenter', 'craft-blacksmith', 'craft-armorer', 'craft-goldsmith', 'craft-leatherworker', 'craft-weaver', 'craft-alchemist', 'craft-culinarian'].indexOf(sid);
     if (IN_CC && job >= 0 && !folded && g.keys.length && cnt.some(function (x) { return x[0] < x[1]; }))
       mk = '<div class="lr mk"><a class="mk-list" data-mklist href="' + esc(new URL('../lists/', location.href).href + '#from=' + job + '.' + g.keys[0].slice(sid.length + 1) + (ST.chars.length === 1 ? '&char=' + ST.chars[0].id : '')) + '">Make a list from what is missing</a></div>';
-    return '<div class="lgroup' + (folded ? ' folded' : '') + '" data-g="' + sid + '#' + gi + '"><div class="lr gh"><span class="c0" data-fold="' + sid + '#' + gi + '" tabindex="0" role="button" aria-expanded="' + !folded + '"><span class="fold">▾</span><span class="t">' + esc(label || g.t) + '</span>' + (g.c ? '<span class="k">' + esc(g.c) + '</span>' : '') + '</span>' +
+    return '<div class="lgroup' + (folded ? ' folded' : '') + '" data-g="' + sid + '#' + gi + '"><div class="lr gh ol-chap' + (folded ? ' ol-closed' : '') + '"><h2 class="ch-h"><span class="c0" data-fold="' + sid + '#' + gi + '" tabindex="0" role="button" aria-expanded="' + !folded + '"><span class="ol-num" aria-hidden="true">' + CHEV + roman(no || gi + 1) + '</span><span class="ch-name"><span class="t">' + esc(label || g.t) + '</span>' + (g.c ? '<span class="k">' + esc(g.c) + '</span>' : '') + '</span>' + whoHtml() + '</span></h2>' +
       ST.chars.map(function (c, i) { var full = cnt[i][1] && cnt[i][0] === cnt[i][1]; return '<span class="c' + (full ? ' full' : '') + '" data-gc="' + c.id + '" data-gk="' + sid + '#' + gi + '" tabindex="0" role="button" title="' + esc(c.name) + ': ' + cnt[i][0] + ' of ' + cnt[i][1] + '. Click to tick or clear the whole group.">' + (cnt[i][1] ? (full ? '✓' : colWidth() < 44 ? String(cnt[i][0]) : cnt[i][0] + '/' + cnt[i][1]) : '–') + '</span>'; }).join('') + '</div>' + mk +
       (folded ? '' : keys.map(rowHtml).join('')) + '</div>';
   }
@@ -544,6 +595,7 @@
 
   // ── pages ──
   function setView(view, sec, push) {
+    OPT = null;
     SOLO_TEMP = null; UI.view = view; UI.sec = sec || UI.sec; closeSheet(false); OPEN.clear(); OPENG.clear(); XFOLD.clear(); UI.find = '';
     persist(); render();
     var h = view === 'sec' ? '#/s/' + sec : view === 'search' ? '#/find' : isLive(view) ? '#/live/' + view : '#/';
@@ -551,6 +603,8 @@
     $('#page').focus({ preventScroll: true }); window.scrollTo(0, 0);
   }
   function render() {
+    var held = document.activeElement && document.activeElement.closest && document.activeElement.closest('#charbar');
+    var heldId = held ? document.activeElement.dataset.solo : '';
     TALLY.clear();
     renderSide();
     if (isLive(UI.view)) LIVE_RENDER[UI.view]();
@@ -559,33 +613,45 @@
     else renderHome();
     $('#page').style.setProperty('--n', ST.chars.length);
     applySolo();
+    var again = heldId && $('#charbar button[data-solo="' + heldId + '"]');
+    if (again) again.focus({ preventScroll: true });
   }
-  // ── phone: one character at a time (owner's choice, 2026-11-10) ──
-  // On a narrow screen the columns of eight characters overlapped, so there a bar of the characters' names sits at the
-  // top and the lists show the chosen character's column only; one tap switches. The choice is kept on this device.
-  // Wider screens are unchanged.
+  // ── one character at a time on a phone (owner's choice, 2026-11-10), chosen in the strip on top of the band ──
+  // On a narrow screen the columns of eight characters overlapped, so the lists show the chosen character's column only.
+  // On a wider screen every column stays and the choice says whose figures the band shows. It is kept on this device.
   var SOLO_MQ = window.matchMedia ? window.matchMedia('(max-width: 700px)') : null;
   function soloOn() { return !!(SOLO_MQ && SOLO_MQ.matches && ST && ST.chars.length > 1); }
   var SOLO_TEMP = null; // shown only because its field was being typed in when the screen changed; never stored
   function soloId() { var has = function (id) { return ST.chars.some(function (c) { return c.id === id; }); }; return has(SOLO_TEMP) ? SOLO_TEMP : has(UI.solo) ? UI.solo : ST.chars[0].id; }
   function applySolo() {
-    var on = soloOn(), bar = $('#charbar');
+    var on = soloOn();
     document.body.classList.toggle('solo', on);
-    if (!bar) {
-      bar = document.createElement('nav'); bar.id = 'charbar'; bar.className = 'charbar'; bar.setAttribute('aria-label', 'Character');
-      $('#page').parentNode.insertBefore(bar, $('#page'));
-      bar.addEventListener('click', function (e) {
-        var b = e.target.closest && e.target.closest('button[data-solo]'); if (!b || (!SOLO_TEMP && b.dataset.solo === soloId())) return;
-        SOLO_TEMP = null; UI.solo = b.dataset.solo; persist(); var y = window.scrollY; render(); window.scrollTo(0, y);
-      });
-    }
-    var id = soloId(), i = ST.chars.findIndex(function (c) { return c.id === id; });
-    bar.innerHTML = on ? ST.chars.map(function (c) { var me = c.id === id; return '<button type="button" data-solo="' + c.id + '" aria-pressed="' + me + '"' + (me ? ' class="on"' : '') + '>' + esc(c.name) + '</button>'; }).join('') : '';
+    var i = ST.chars.findIndex(function (c) { return c.id === soloId(); });
     var st = $('#solo-style');
     if (!st) { st = document.createElement('style'); st.id = 'solo-style'; document.head.appendChild(st); }
     st.textContent = on ? 'body.solo .lr > .c:not(:nth-child(' + (i + 2) + ')){display:none}' : '';
   }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('#charbar button[data-solo]'); if (!b || (!SOLO_TEMP && b.dataset.solo === soloId())) return;
+    SOLO_TEMP = null; UI.solo = b.dataset.solo; persist(); keepPlace(render);
+  });
   if (SOLO_MQ) { var soloChange = function () { if (ST) { closeSheet(false); keepTyping(render); } }; if (SOLO_MQ.addEventListener) SOLO_MQ.addEventListener('change', soloChange); else if (SOLO_MQ.addListener) SOLO_MQ.addListener(soloChange); }
+  // Redraw and keep the reader's place: the first row (or chapter title) below the strip stays where it was. A scroll
+  // position alone is not enough, because rows off the screen have no real height until they are drawn.
+  function keepPlace(redraw) {
+    var y = window.scrollY, at = null, top = 0;
+    var all = document.querySelectorAll('#page .er[data-k], #page [data-fold]');
+    for (var i = 0; i < all.length && !at; i++) { var r = all[i].getBoundingClientRect(); if (r.height && r.top >= 44) { at = all[i]; top = r.top; } }
+    var sel = at && y > 0 && top < window.innerHeight ? (at.dataset.k !== undefined ? '#page .er[data-k="' + CSS.escape(at.dataset.k) + '"]' : '#page [data-fold="' + CSS.escape(at.dataset.fold) + '"]') : null;
+    redraw();
+    window.scrollTo(0, y);
+    if (!sel) return;
+    var put = function () { var n = document.querySelector(sel); if (n) window.scrollBy(0, n.getBoundingClientRect().top - top); };
+    var n = document.querySelector(sel);
+    if (n) n.scrollIntoView();
+    put();
+    requestAnimationFrame(function () { put(); requestAnimationFrame(put); });
+  }
   function colWidth() {
     var page = $('#page'), w = page ? page.clientWidth : window.innerWidth, n = soloOn() ? 1 : ST.chars.length;
     var nameCol = w < 520 ? 120 : w < 860 ? 170 : 260;
@@ -621,38 +687,147 @@
   var REDRAWING = false; // while true, a field the redraw removes must not save what was typed so far
   function renderHome() {
     var allIds = IDX.sections.map(function (s) { return s.id; }), tAll = tallyOf(allIds);
-    var cells = function (t) { return ST.chars.map(function (c) { var d = t.done[c.id], n = t.totals[c.id], full = n && d === n; return '<span class="c' + (full ? ' full' : '') + '" title="' + esc(c.name) + ': ' + d + ' of ' + n + '">' + pctTxt(d, n) + '<span class="meter"><i style="width:' + ET.percent(d, n) + '%"></i></span></span>'; }).join(''); };
-    var h = '<div class="p-head"><span class="ttl"><h2>Overview</h2><p class="note">Each row is a folder of the menu; each column is a character. Click a row to open it.</p></span></div>';
-    h += '<div class="ov-table" style="--n:' + ST.chars.length + ';--cw:' + cw() + 'px"><div class="lr lh"><span class="c0">Folder</span>' + headCells(tAll) + '</div>';
-    h += '<div class="lr fr tot-row"><span class="c0">Everything</span>' + cells(tAll) + '</div>';
+    var cells = function (t) { return ST.chars.map(function (c) { var d = t.done[c.id], n = t.totals[c.id], full = n && d === n; return '<span class="c' + (full ? ' full' : '') + '" title="' + esc(c.name) + ': ' + d + ' of ' + n + '">' + pctTxt(d, n) + '</span>'; }).join(''); };
+    // a folder's state: done when every character has all of it, missing otherwise
+    var role = function (t) {
+      if (!ST.chars.some(function (c) { return t.totals[c.id]; })) return 'ol-r-locked ol-hatch';
+      return ST.chars.every(function (c) { return t.done[c.id] === t.totals[c.id]; }) ? 'ol-r-slab' : 'ol-r-out';
+    };
+    var named = function (text) { return '<span class="c0"><span class="tr-name">' + esc(text) + '</span><span class="tr-lead" aria-hidden="true"></span></span>'; };
+    var h = BAND_HTML;
+    h += '<div class="ov-table" style="--n:' + ST.chars.length + ';--cw:' + cw() + 'px">';
     // achievement points: the points of every ticked achievement, per character
     var ptsAll = 0, ptsBy = {}; ST.chars.forEach(function (c) { ptsBy[c.id] = 0; });
     IDX.sections.forEach(function (s) { if (s.id.indexOf('ach-') !== 0) return; s.groups.forEach(function (g) { g.keys.forEach(function (k) { var p = IDX.byKey.get(k).e.pts || 0; ptsAll += p; ST.chars.forEach(function (c) { if (ST.ticks[c.id][k]) ptsBy[c.id] += p; }); }); }); });
-    h += '<div class="lr fr ach-pts"><span class="c0">Achievement points</span>' + ST.chars.map(function (c) { return '<span class="c" title="' + esc(c.name) + ': ' + ptsBy[c.id].toLocaleString() + ' of ' + ptsAll.toLocaleString() + ' achievement points">' + ptsBy[c.id].toLocaleString() + '</span>'; }).join('') + '</div>';
-    MENUS.forEach(function (m) {
-      h += '<div class="lr mh"><span class="c0">' + esc(m.t) + '</span></div>';
+    MENUS.forEach(function (m, mi) {
+      h += '<section class="ov-chap"><div class="ol-chap"><span class="ol-num" aria-hidden="true">' + roman(mi + 1) + '</span><h2>' + esc(m.t) + '</h2>' + whoHtml() + '</div>' + headRowHtml(tAll) + '<div class="tr-ledger ov-ledger">';
       m.folders.forEach(function (f) {
-        h += '<div class="lr fr" data-act="sec" data-id="' + f.secs[0] + '" role="link" tabindex="0"><span class="c0">' + esc(f.t) + '</span>' + cells(tallyOf(f.secs)) + '</div>';
+        var t = tallyOf(f.secs);
+        h += '<div class="lr fr tr-row ' + role(t) + '" data-act="sec" data-id="' + f.secs[0] + '" role="link" tabindex="0">' + named(f.t) + cells(t) + '</div>';
       });
+      h += '</div></section>';
     });
+    h += '<div class="tr-ledger ov-ledger ov-pts"><div class="lr tr-row ach-pts">' + named('Achievement points') + ST.chars.map(function (c) { return '<span class="c" title="' + esc(c.name) + ': ' + ptsBy[c.id].toLocaleString() + ' of ' + ptsAll.toLocaleString() + ' achievement points">' + ptsBy[c.id].toLocaleString() + '</span>'; }).join('') + '</div></div>';
     $('#page').innerHTML = h + '</div>';
+    fillBand();
+  }
+  // List options: which list has its panel open (not saved; a redraw nobody asked for keeps it open)
+  var OPT = null;
+  var OPT_ICON = '<svg class="tr-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h10M18 8h2M4 16h2M10 16h10"/><circle cx="16" cy="8" r="2"/><circle cx="8" cy="16" r="2"/></svg>';
+  function showOpts(on, focus) {
+    var b = $('.tr-optbtn'), p = $('.tr-optpanel');
+    OPT = on ? UI.sec : null;
+    if (!b || !p) return;
+    p.hidden = !on; b.setAttribute('aria-expanded', String(on));
+    if (focus) b.focus({ preventScroll: true });
   }
   function toolbarHtml() {
-    var chip = function (v, l) { return '<button type="button" data-filter="' + v + '" class="' + (UI.filter === v ? 'on' : '') + '">' + l + '</button>'; };
-    return '<div class="bar"><input class="find" id="find" type="search" placeholder="Find in this list" value="' + esc(UI.find) + '" aria-label="Find in this list">' +
-      '<span class="chips" role="group" aria-label="Show">' + chip('all', 'All') + chip('missing', 'Missing') + chip('done', 'Done') + '</span>' +
+    var sec = SEC.get(UI.sec), label = 'Find in ' + sec.t, on = OPT === UI.sec, na = UI.mode === 'na';
+    var seg = function (v, l) { return '<button type="button" data-filter="' + v + '" aria-pressed="' + (UI.filter === v) + '">' + l + '</button>'; };
+    var tog = function (attr, pressed, text, title) { return '<button type="button" class="tr-opt" ' + attr + ' aria-pressed="' + pressed + '" title="' + title + '"><i aria-hidden="true"></i>' + text + '</button>'; };
+    return '<div class="bar tr-tools"><input class="find" id="find" type="search" placeholder="' + esc(SOLO_MQ && SOLO_MQ.matches && label.length > 15 ? 'Find in list' : label) + '" value="' + esc(UI.find) + '" aria-label="' + esc(label) + '" autocomplete="off">' +
+      '<span class="ol-seg" role="group" aria-label="Show">' + seg('all', 'All') + seg('missing', 'Missing') + seg('done', 'Done') + '</span>' +
       '<span class="grow"></span>' +
-      '<button type="button" class="opt-btn" data-openall="1">Open all</button><button type="button" class="opt-btn" data-openall="0">Close all</button>' +
-      '<button type="button" class="opt-btn' + (UI.showX ? ' on' : '') + '" data-showx="1" title="Entries that are not counted (time-limited, unobtainable or unknown)">' + (UI.showX ? '✓ ' : '') + 'Show not counted</button>' +
-      '<button type="button" class="opt-btn' + (UI.mode === 'na' ? ' on' : '') + '" data-mode="' + (UI.mode === 'na' ? 'tick' : 'na') + '" title="Mark entries that do not apply to one character">' + (UI.mode === 'na' ? '✓ ' : '') + 'Mark “does not apply”</button>' +
-      (UI.mode === 'na' ? '<span class="mode-note">Clicking a box now marks that entry as not applying to that character. Click “Mark does not apply” again to go back to ticking.</span>' : '<span class="mode-note quiet">Click a box: done. Right-click (or press and hold): does not apply. Click a marked box again to clear it.</span>') + '</div>';
+      '<button type="button" class="ol-btn-2 tr-optbtn" aria-expanded="' + on + '" aria-label="List options">' + OPT_ICON + '<span class="tr-optword">List options</span></button>' +
+      '<div class="tr-optpanel" role="group" aria-label="List options"' + (on ? '' : ' hidden') + '>' +
+      '<div class="tr-optrow"><button type="button" class="ol-btn-q" data-openall="1">Open all</button><button type="button" class="ol-btn-q" data-openall="0">Close all</button></div>' +
+      tog('data-showx="1"', UI.showX, 'Show not counted', 'Entries that are not counted (time-limited, unobtainable or unknown)') +
+      tog('data-mode="' + (na ? 'tick' : 'na') + '"', na, 'Mark “does not apply”', 'Mark entries that do not apply to one character') +
+      '<p class="tr-opthelp">Click a box: done. Right-click (or press and hold): does not apply. Click a marked box again to clear it.</p></div>' +
+      (na ? '<span class="mode-note">Clicking a box now marks that entry as not applying to that character. Turn off “Mark does not apply” in List options to go back to ticking.</span>' : '') + '</div>';
   }
+  // the strip and the band over the Overview, a list or the search page: where this is, how far the chosen character is,
+  // every character's figure, and what the view shows
+  var BAND_HTML = '<nav id="charbar" class="tr-who" aria-label="Characters"></nav><div class="ol-slab tr-band" id="band"></div>';
+  var SEARCH = { keys: [], note: '' };
+  function fillBand() {
+    var el = $('#band'), who = $('#charbar');
+    if (!el || !who) return;
+    var id = soloId(), t, kick, title, view, huge = null, under = charName(id) + ', complete';
+    if (UI.view === 'sec') {
+      var sec = SEC.get(UI.sec), mo = menuOf(UI.sec);
+      t = tallyOf([UI.sec]);
+      kick = (mo[0] ? mo[0].t : '') + (mo[1] && mo[1].t !== (mo[0] && mo[0].t) ? ' › ' + mo[1].t : '');
+      title = sec.t;
+      view = UI.filter === 'missing' ? 'Showing missing entries.' : UI.filter === 'done' ? 'Showing done entries.' : 'Showing all entries.';
+      if (!UI.showX) view += ' Not counted hidden.';
+      if (UI.mode === 'na') view += ' Marking “does not apply”.';
+      if (UI.find) view += ' Finding “' + UI.find + '”.';
+    } else if (UI.view === 'search') {
+      t = ET.tally(IDX, ST, SEARCH.keys);
+      kick = 'Search everything';
+      title = '“' + UI.q + '”';
+      view = SEARCH.note;
+      huge = SEARCH.keys.length.toLocaleString();
+      under = 'matching entries';
+    } else {
+      t = tallyOf(IDX.sections.map(function (x) { return x.id; }));
+      kick = 'Tracker';
+      title = 'Overview';
+      view = 'Each row is a folder of the menu. Click a row to open it.';
+    }
+    var done = t.done[id], n = t.totals[id], off = t.marked + t.total - n;
+    var block = function (role, num, word) { return '<span class="ol-sb ' + role + '"><b>' + num.toLocaleString() + '</b><i>' + word + '</i></span>'; };
+    el.innerHTML = '<div class="ol-sl-id"><span class="ol-kick">' + esc(kick) + '</span><h1>' + esc(title) + '</h1><span class="ol-sl-sub">' + esc(view) + '</span></div>' +
+      '<div class="tr-huge"><b>' + (huge === null ? pctTxt(done, n) : huge) + '</b><small>' + esc(under) + '</small></div>' +
+      '<div class="ol-sl-ans ol-blocks">' + block('ol-r-slab', done, 'Done') + block('ol-r-out', n - done, 'Missing') + (UI.view === 'search' ? '' : block('ol-r-locked ol-hatch', off, 'Not counted')) + '</div>';
+    var one = ST.chars.length === 1, sig = ST.chars.map(function (c) { return c.id; }).join(' ');
+    who.style.setProperty('--n', ST.chars.length);
+    who.classList.toggle('tr-many', ST.chars.length >= 6);
+    // the buttons are built once and then only filled in: leaving a level field redraws the figures between the press and
+    // the release of a tap on a name, and a button replaced in that moment would lose the tap
+    if (who.getAttribute('data-sig') !== sig) {
+      var parts = '<span class="tr-who-name"></span><span class="tr-who-pct"></span>';
+      who.innerHTML = ST.chars.map(function (c) { return one ? '<span class="tr-who-one">' + parts + '</span>' : '<button type="button" data-solo="' + c.id + '">' + parts + '</button>'; }).join('');
+      who.setAttribute('data-sig', sig);
+    }
+    ST.chars.forEach(function (c, i) {
+      var d = t.done[c.id], m = t.totals[c.id], me = c.id === id, cell = who.children[i];
+      cell.querySelector('.tr-who-pct').textContent = figTxt(d, m);
+      if (one) return;
+      cell.setAttribute('aria-pressed', String(me));
+      cell.setAttribute('aria-label', c.name + ', ' + pctTxt(d, m).replace('%', '') + ' percent');
+      cell.classList.toggle('on', me);
+    });
+    fitNames();
+  }
+  // the names in the strip. On a phone, names that would be cut to the same letters give way to the character's number
+  // (owner's choice, 2026-12-27), there and in the column head; all are measured in the heavier face of the pressed one,
+  // so that choosing a character changes no name
+  function fitNames() {
+    var who = $('#charbar'); if (!who || !ST || who.children.length !== ST.chars.length) return;
+    var cells = [].slice.call(who.children), number = {};
+    if (soloOn() && cells[0].clientWidth > 2) {
+      var face = getComputedStyle(cells[0].querySelector('.tr-who-name')), pen = document.createElement('canvas').getContext('2d');
+      pen.font = face.fontStyle + ' 600 ' + face.fontSize + ' ' + face.fontFamily;
+      var room = cells[0].clientWidth - 2, seen = Object.create(null);
+      ST.chars.forEach(function (c, i) {
+        var text = c.name;
+        if (pen.measureText(text).width > room) { while (text && pen.measureText(text + '…').width > room) text = text.slice(0, -1); }
+        text = text.trim();
+        if (seen[text] === undefined) seen[text] = i; else number[i] = number[seen[text]] = true;
+      });
+    }
+    ST.chars.forEach(function (c, i) {
+      var el = cells[i].querySelector('.tr-who-name'), want = number[i] ? String(i + 1) : c.name;
+      if (el.textContent !== want) el.textContent = want;
+    });
+    [].forEach.call(document.querySelectorAll('#page .lh .c .nm'), function (el, i) {
+      var n = i % ST.chars.length;
+      el.textContent = number[n] ? String(n + 1) : colName(ST.chars[n]);
+    });
+    var id = soloId(), me = ST.chars.findIndex(function (c) { return c.id === id; });
+    [].forEach.call(document.querySelectorAll('#page .tr-colname'), function (el) {
+      var want = number[me] ? String(me + 1) : el.getAttribute('data-name');
+      if (el.textContent !== want) el.textContent = want;
+    });
+  }
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', fitNames);
   function renderSection(sid) {
     var sec = SEC.get(sid), raw = RAW.get(sid), mo = menuOf(sid);
-    var t = tallyOf([sid]);
-    var h = '<div class="p-head"><span class="ttl"><span class="kick">' + esc((mo[0] ? mo[0].t : '') + (mo[1] && mo[1].t !== (mo[0] && mo[0].t) ? ' › ' + mo[1].t : '')) + '</span><h2>' + esc(sec.t) + '</h2>' + (raw.note ? '<p class="note">' + esc(raw.note) + '</p>' : '') + '</span><span class="tot">' + t.total.toLocaleString() + ' entries' + (t.marked ? ' · ' + t.marked.toLocaleString() + ' not counted' : '') + '</span></div>';
+    var h = BAND_HTML + (raw.note ? '<p class="tr-note">' + esc(raw.note) + '</p>' : '');
     h += toolbarHtml();
-    h += '<div class="ledger" id="ledger" style="--n:' + ST.chars.length + ';--cw:' + cw() + 'px"></div>';
+    h += '<div class="ledger tr-ledger" id="ledger" style="--n:' + ST.chars.length + ';--cw:' + cw() + 'px"></div>';
     $('#page').innerHTML = h;
     renderLedger();
   }
@@ -661,12 +836,12 @@
   var XFOLD = new Set(); // "sid|expansion" folded in the current visit
   function expansionHtml(sid, xp, keys) {
     var id = sid + '|' + xp, folded = XFOLD.has(id) && !UI.find, cnt = groupCounts(keys);
-    return '<div class="lr gx' + (folded ? ' folded' : '') + '"><span class="c0" data-xfold="' + esc(id) + '" tabindex="0" role="button" aria-expanded="' + !folded + '"><span class="fold">▾</span><span class="t">' + esc(xp) + '</span></span>' +
+    return '<div class="lr gx' + (folded ? ' folded' : '') + '"><span class="c0" data-xfold="' + esc(id) + '" tabindex="0" role="button" aria-expanded="' + !folded + '">' + CHEV + '<span class="t">' + esc(xp) + '</span></span>' +
       ST.chars.map(function (c, i) { var full = cnt[i][1] && cnt[i][0] === cnt[i][1]; return '<span class="c' + (full ? ' full' : '') + '" title="' + esc(c.name) + ', ' + esc(xp) + ': ' + cnt[i][0] + ' of ' + cnt[i][1] + '">' + (cnt[i][1] ? (full ? '✓' : colWidth() < 44 ? String(cnt[i][0]) : cnt[i][0] + '/' + cnt[i][1]) : '–') + '</span>'; }).join('') + '</div>';
   }
   function renderLedger() {
     var sid = UI.sec, sec = SEC.get(sid), q = norm(UI.find), any = false;
-    var h = headRowHtml(tallyOf([sid]));
+    var h = '';
     var layered = sec.groups.some(function (g) { return g.xp; }), xp = null;
     sec.groups.forEach(function (g, gi) {
       GROUP_KEYS.set(sid + '#' + gi, g.keys);
@@ -686,6 +861,8 @@
     });
     if (!any) h += '<p class="empty">Nothing to show. Clear the search, choose All, or turn on “Show not counted”.</p>';
     $('#ledger').innerHTML = h;
+    placeHeads(tallyOf([sid]));
+    fillBand();
   }
   function renderSearch() {
     var q = norm(UI.q), out = [], total = 0, all = [];
@@ -694,39 +871,74 @@
       total += keys.length; all = all.concat(keys);
       if (keys.length) out.push([s, orderedKeys(keys).slice(0, 60)]);
     });
-    var h = '<div class="p-head"><span class="ttl"><span class="kick">Search</span><h2>“' + esc(UI.q) + '”</h2><p class="note">' + total.toLocaleString() + ' match' + (total === 1 ? '' : 'es') + ' in ' + out.length + ' list' + (out.length === 1 ? '' : 's') + (total > 600 ? '; showing the first 60 per list' : '') + '.</p></span></div>';
-    h += '<div class="ledger" id="ledger" style="--n:' + ST.chars.length + ';--cw:' + cw() + 'px">' + '<div class="lr lh" id="lh"><span class="c0">Matches</span>' + headCells(ET.tally(IDX, ST, all)) + '</div>';
-    out.forEach(function (o) {
+    SEARCH = { keys: all, note: total.toLocaleString() + ' match' + (total === 1 ? '' : 'es') + ' in ' + out.length + ' list' + (out.length === 1 ? '' : 's') + (total > 600 ? '; showing the first 60 per list' : '') + '.' };
+    var h = BAND_HTML;
+    h += '<div class="ledger tr-ledger" id="ledger" style="--n:' + ST.chars.length + ';--cw:' + cw() + 'px">';
+    out.forEach(function (o, at) {
       var g = { t: o[0].t, c: '', keys: o[1] };
       GROUP_KEYS.set('find:' + o[0].id + '#0', o[1]);
-      h += groupHtml('find:' + o[0].id, 0, g, o[1], o[0].t);
+      h += groupHtml('find:' + o[0].id, 0, g, o[1], o[0].t, at + 1);
     });
-    if (!out.length) h += '<p class="empty">No entry has that name.</p>';
+    if (!out.length) h += '<p class="empty">No entry has that name. Try fewer letters or another spelling.</p>';
     $('#page').innerHTML = h + '</div>';
+    placeHeads(ET.tally(IDX, ST, all));
+    fillBand();
   }
 
   // ── updating after a change, without re-rendering the whole list ──
+  // which box or button in the list has the keyboard, so that it can be given back after its row is drawn again
+  function focusMark() {
+    var a = document.activeElement;
+    if (!a || !$('#page').contains(a)) return null;
+    var sel = ['data-k', 'data-c', 'data-x', 'data-xauto', 'data-na', 'data-open'].filter(function (n) { return a.hasAttribute(n); }).map(function (n) { return '[' + n + '="' + CSS.escape(a.getAttribute(n)) + '"]'; }).join('');
+    var gone = a.getAttribute('data-xauto');
+    return sel ? { el: a, sel: sel, other: gone ? '[data-x="' + CSS.escape(gone) + '"]' : null } : null;
+  }
+  // the count cells of a chapter or an expansion heading: figure, full mark and the words behind them
+  function paintCells(cells, keys, words) {
+    var cnt = groupCounts(keys);
+    cells.forEach(function (cell, i) {
+      var f = !!cnt[i][1] && cnt[i][0] === cnt[i][1];
+      cell.textContent = cnt[i][1] ? (f ? '✓' : colWidth() < 44 ? String(cnt[i][0]) : cnt[i][0] + '/' + cnt[i][1]) : '–';
+      cell.classList.toggle('full', f);
+      cell.title = words(ST.chars[i].name, cnt[i][0], cnt[i][1]);
+    });
+  }
   function refreshAfter(keys) {
     staleTallies(keys);
+    var had = focusMark();
     keys.forEach(function (k) {
       var row = $('.er[data-k="' + CSS.escape(k) + '"]', $('#page'));
       if (!row || !row.isConnected) return;
+      var det = row.nextElementSibling && row.nextElementSibling.classList.contains('det') ? row.nextElementSibling : null;
       if (row.querySelector('.lvl')) { // level rows update in place (the field may still have focus)
+        var drawn = document.createElement('div'); drawn.innerHTML = rowHtml(k);
+        row.className = drawn.firstChild.className;
+        row.querySelector('.c0').innerHTML = drawn.firstChild.querySelector('.c0').innerHTML;
         $$('.lvl', row).forEach(function (inp) { inp.classList.toggle('on', !!ST.ticks[inp.dataset.c][k]); });
+        if (det && drawn.children[1]) det.replaceWith(drawn.children[1]);
         return;
       }
-      var det = row.nextElementSibling && row.nextElementSibling.classList.contains('det') ? row.nextElementSibling : null;
       if (det) det.remove();
       row.outerHTML = rowHtml(k);
     });
+    if (had && !had.el.isConnected) {
+      var back = $(had.sel, $('#page')) || (had.other && $(had.other, $('#page')));
+      if (back) back.focus({ preventScroll: true });
+    }
     $$('.lgroup', $('#page')).forEach(function (gEl) {
       var full = GROUP_KEYS.get(gEl.dataset.g);
-      if (!full) return;
-      var cnt = groupCounts(full);
-      $$('.gh .c', gEl).forEach(function (cell, i) { var f = !!cnt[i][1] && cnt[i][0] === cnt[i][1]; cell.textContent = cnt[i][1] ? (f ? '✓' : colWidth() < 44 ? String(cnt[i][0]) : cnt[i][0] + '/' + cnt[i][1]) : '–'; cell.classList.toggle('full', f); });
+      if (full) paintCells($$('.gh .c', gEl), full, function (name, d, n) { return name + ': ' + d + ' of ' + n + '. Click to tick or clear the whole group.'; });
     });
-    var lh = $('#lh');
-    if (lh && UI.view === 'sec') lh.outerHTML = headRowHtml(tallyOf([UI.sec]));
+    if (UI.view === 'sec') $$('.gx', $('#page')).forEach(function (head) {
+      var id = head.querySelector('[data-xfold]').dataset.xfold, all = [], xp = id.slice(id.indexOf('|') + 1);
+      SEC.get(UI.sec).groups.forEach(function (g) { if ((g.xp || 'Other') === xp) all = all.concat(g.keys); });
+      paintCells($$('.c', head).filter(function (c) { return !c.classList.contains('c0'); }), all, function (name, d, n) { return name + ', ' + xp + ': ' + d + ' of ' + n; });
+    });
+    if (UI.view === 'home') renderHome(); // an Undo can be pressed after the player has gone back to the Overview
+    if (UI.view === 'sec') placeHeads(tallyOf([UI.sec]));
+    if (UI.view === 'search') placeHeads(ET.tally(IDX, ST, SEARCH.keys));
+    if (UI.view === 'sec' || UI.view === 'search') fillBand();
     queueSide();
     save();
   }
@@ -813,6 +1025,17 @@
     if (SHEET && (e.target.id === 'tr-scrim' || e.target.closest('.tr-close'))) { closeSheet(true); return; }
     var tk = e.target.closest('.tk');
     if (tk) { if (Date.now() - longPressAt < 700) return; boxAction(tk, 'left'); return; }
+    var nb = e.target.closest('[data-na]');
+    if (nb) {
+      var nk = nb.dataset.na, nc = nb.dataset.c, on = !ET.isExcluded(ST, nc, nk);
+      var redo = function (value) {
+        ET.setExcluded(ST, nc, nk, value); refreshAfter([nk]);
+        var again = $('.det[data-det="' + CSS.escape(nk) + '"] [data-na][data-c="' + nc + '"]', $('#page')); if (again) again.focus({ preventScroll: true });
+      };
+      redo(on);
+      toastAction(on ? 'Marked as not applying to ' + charName(nc) : 'Applies to ' + charName(nc) + ' again', 'Undo', function () { redo(!on); toast('Undone'); });
+      return;
+    }
     var xa = e.target.closest('[data-xauto]');
     if (xa) { ET.setAvailability(ST, xa.dataset.xauto, 'auto'); toast('Back to the default'); refreshAfter([xa.dataset.xauto]); return; }
     var xb = e.target.closest('[data-x]');
@@ -844,17 +1067,28 @@
     var xf = e.target.closest('[data-xfold]');
     if (xf) { var xid = xf.dataset.xfold; if (XFOLD.has(xid)) XFOLD.delete(xid); else XFOLD.add(xid); renderLedger(); return; }
     var fold = e.target.closest('[data-fold]');
-    if (fold) { var id = fold.dataset.fold; if (fold.closest('.lgroup').classList.contains('folded')) OPENG.add(id); else OPENG.delete(id); if (UI.view === 'search') renderSearch(); else renderLedger(); return; }
+    if (fold) {
+      var id = fold.dataset.fold;
+      if (UI.view !== 'search') { if (fold.closest('.lgroup').classList.contains('folded')) OPENG.add(id); else OPENG.delete(id); renderLedger(); return; }
+      if (OPENG.has(id)) OPENG.delete(id); else OPENG.add(id); // on the search page the set holds the lists that were flipped
+      keepPlace(renderSearch);
+      var again = $('#page [data-fold="' + CSS.escape(id) + '"]'); if (again) again.focus({ preventScroll: true });
+      return;
+    }
+    var ob = e.target.closest('.tr-optbtn');
+    if (ob) { showOpts(ob.getAttribute('aria-expanded') !== 'true'); return; }
     var oa = e.target.closest('[data-openall]');
-    if (oa) { if (oa.dataset.openall === '1') SEC.get(UI.sec).groups.forEach(function (g, gi) { OPENG.add(UI.sec + '#' + gi); }); else OPENG.clear(); renderLedger(); return; }
+    if (oa) { if (oa.dataset.openall === '1') SEC.get(UI.sec).groups.forEach(function (g, gi) { OPENG.add(UI.sec + '#' + gi); }); else OPENG.clear(); showOpts(false, true); renderLedger(); return; }
     var fl = e.target.closest('[data-filter]');
-    if (fl) { UI.filter = fl.dataset.filter; persist(); $$('[data-filter]').forEach(function (b) { b.classList.toggle('on', b === fl); }); renderLedger(); return; }
+    if (fl) { UI.filter = fl.dataset.filter; persist(); $$('[data-filter]').forEach(function (b) { b.setAttribute('aria-pressed', String(b === fl)); }); renderLedger(); return; }
     var sx = e.target.closest('[data-showx]');
-    if (sx) { UI.showX = !UI.showX; persist(); renderSection(UI.sec); return; }
+    if (sx) { UI.showX = !UI.showX; persist(); OPT = null; renderSection(UI.sec); showOpts(false, true); return; }
     var md = e.target.closest('[data-mode]');
-    if (md) { UI.mode = md.dataset.mode; persist(); renderSection(UI.sec); return; }
+    if (md) { UI.mode = md.dataset.mode; persist(); OPT = null; renderSection(UI.sec); showOpts(false, true); return; }
   });
   document.addEventListener('toggle', function (e) { if (e.target.classList && e.target.classList.contains('nav-folder')) { UI.open[e.target.dataset.key] = e.target.open; persist(); } }, true);
+  document.addEventListener('click', function (e) { if (OPT && !(e.target.closest && e.target.closest('.tr-tools'))) showOpts(false); });
+  document.addEventListener('keydown', function (e) { if (OPT && e.key === 'Escape') { e.preventDefault(); showOpts(false, true); } });
   var findTimer = null;
   document.addEventListener('input', function (e) {
     if (e.target.classList && e.target.classList.contains('lvl')) noteTyping(e.target);
@@ -951,8 +1185,8 @@
     var now = savedText(d.c, d.k);
     if (d.v === now || !ST.chars.some(function (c) { return c.id === d.c; })) { closeDialog(); answered(d); return; }
     var word = function (v) { return esc(v === '' ? 'empty' : v); };
-    openDialog('<h3>Which level should be kept?</h3><p class="help">' + esc(charName(d.c)) + ', ' + esc(IDX.byKey.get(d.k).e.n) + ': another window or device saved <b>' + word(now) + '</b> while you were typing <b>' + word(d.v) + '</b>. Closing this keeps ' + word(now) + '.</p>' +
-      '<div class="row" style="margin-top:16px"><button type="button" class="btn" data-close>Keep ' + word(now) + '</button><button type="button" class="btn ghost" id="lvl-mine">Use ' + word(d.v) + '</button></div>', function () {
+    openDialog(sheetHtml('Which level should be kept?', '<p class="help">' + esc(charName(d.c)) + ', ' + esc(IDX.byKey.get(d.k).e.n) + ': another window or device saved <b>' + word(now) + '</b> while you were typing <b>' + word(d.v) + '</b>. Closing this keeps ' + word(now) + '.</p>' +
+      '<div class="row" style="margin-top:16px"><button type="button" class="ol-btn-p tr-keep" data-close>Keep ' + word(now) + '</button><button type="button" class="ol-btn-2" id="lvl-mine">Use ' + word(d.v) + '</button></div>'), function () {
       ASKING = { d: d, now: now };
       $('#lvl-mine').onclick = function () {
         if (savedText(d.c, d.k) !== now) { openQuestion(d); return; }
@@ -973,7 +1207,7 @@
     var shown = !!$(sel, $('#page')), belongs = passes(k, norm(UI.find)) || (!!DRAFT && DRAFT.k === k);
     if (shown !== belongs) redrawList();
     if (document.activeElement !== document.body) return;
-    var spare = Array.prototype.slice.call($('#page').querySelectorAll('#ledger [data-open], #ledger [data-fold], [data-filter].on'));
+    var spare = Array.prototype.slice.call($('#page').querySelectorAll('#ledger [data-open], #ledger [data-fold], [data-filter][aria-pressed="true"]'));
     var to = [$(sel + ' [data-open]', $('#page'))].concat(spare).filter(onScreen)[0];
     if (to) to.focus({ preventScroll: true });
   }
@@ -1015,7 +1249,7 @@
     }
   });
   var resizeTimer = null;
-  window.addEventListener('resize', function () { clearTimeout(resizeTimer); resizeTimer = setTimeout(function () { var l = $('#ledger'); if (l) { l.style.setProperty('--cw', cw() + 'px'); if (UI.view === 'sec') keepTyping(renderLedger); } }, 200); });
+  window.addEventListener('resize', function () { clearTimeout(resizeTimer); resizeTimer = setTimeout(function () { fitNames(); var l = $('#ledger'); if (l) { l.style.setProperty('--cw', cw() + 'px'); if (UI.view === 'sec') keepTyping(renderLedger); } }, 200); });
   function route() {
     var m = location.hash.match(/^#\/s\/(.+)$/);
     if (m && SEC.has(m[1])) setView('sec', m[1], false);
@@ -1027,6 +1261,9 @@
 
   // ── dialogs ──
   var dlg = $('#dlg');
+  function sheetHtml(title, body, close) {
+    return '<div class="tr-sheet-head"><h2 class="tr-sheet-t">' + title + '</h2>' + (close ? '<button type="button" class="ol-btn-2 dlg-x" data-close>Close</button>' : '') + '</div><div class="tr-win tr-set">' + body + '</div>';
+  }
   function openDialog(html, bind) { dlg.innerHTML = html; if (!dlg.open) dlg.showModal(); if (bind) bind(dlg); }
   function closeDialog() { if (dlg.open) dlg.close(); }
   // Automatic prompts (online-refresh differences, cloud-sync conflicts) wait until the window is free, so one never
@@ -1039,11 +1276,17 @@
   dlg.addEventListener('close', function () { if (dlg.open || !ASKING) return; var d = ASKING.d; ASKING = null; answered(d); });
   dlg.addEventListener('cancel', function (e) { if (!ST && ET.loadProblem) e.preventDefault(); });
   dlg.addEventListener('close', function () { if (!ST && !ET.loadProblem) noCharsPage(); });
+  dlg.addEventListener('close', function () { if (!ST && ET.loadProblem && !dlg.open) loadProblemDialog(); });
   function noCharsPage() {
     var b = $('#boot'); if (b) b.remove();
     var pg = $('#page'); if (!pg || ST) return;
-    pg.innerHTML = '<section class="empty-start"><h2>No characters yet</h2><p class="help">Add your characters to start tracking: here, or in the Command Center’s Settings (⌂ Command Center, then Settings), where you can also add each character’s free company.</p>' +
-      '<p class="row"><button type="button" class="btn" id="start-setup">Set up characters</button><a class="btn ghost" href="../#settings">Open the Command Center’s Settings</a></p></section>';
+    pg.innerHTML = '<section class="tr-empty"><div class="tr-empty-copy"><p class="ol-kick">Tracker</p><h1 class="tr-empty-h">No characters yet</h1>' +
+      '<p class="tr-empty-s">Add your characters to start tracking: here, or in the Command Center’s Settings, where you can also add each character’s free company.</p>' +
+      '<ol class="tr-steps"><li>Add your characters</li><li>Choose what counts</li><li>Tick what you have</li></ol>' +
+      '<p class="tr-empty-acts"><button type="button" class="ol-btn-p" id="start-setup">Set up characters</button><a class="ol-btn-q" href="../#settings">Open the Command Center’s Settings</a></p></div>' +
+      '<div class="tr-deco" aria-hidden="true"><svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">' +
+      [50, 90, 130, 170, 210, 250].map(function (y) { return '<path d="M0 ' + y + ' H400" stroke="var(--rule)" stroke-width="2" stroke-dasharray="14 12" fill="none"/>'; }).join('') +
+      [30, 76, 122, 168, 214, 260, 306, 352].map(function (x) { return '<rect x="' + x + '" y="30" width="26" height="26" fill="none" stroke="var(--seal)" stroke-width="3"/>'; }).join('') + '</svg></div>' + '</section>';
     $('#start-setup').onclick = function () { setupDialog(); };
   }
 
@@ -1060,15 +1303,19 @@
   function setupDialog() {
     var n = 1, rowsState = [];
     var draw = function () {
-      var rows = '<div class="ch head"><span></span><span>Name</span><span>Starting class</span><span>Grand Company</span></div>';
+      var rows = '';
+      var field = function (id, label, control) { return '<div class="ol-fld"><label class="ol-lbl" for="' + id + '">' + label + '</label>' + control + '</div>'; };
+      var choice = function (id, select) { return '<span class="ol-sel">' + select.replace('<select class="inp" ', '<select id="' + id + '" ') + '</span>'; };
       for (var i = 0; i < n; i++) {
         var r = rowsState[i] || {};
-        rows += '<div class="ch"><b>' + (i + 1) + '</b><input class="inp" data-name="' + i + '" placeholder="Character ' + (i + 1) + '" value="' + esc(r.name || '') + '" aria-label="Character ' + (i + 1) + ' name">' + classSelect('data-cls', i, r.cls) + gcSelect('data-gcs', i, r.gc) + '</div>';
+        rows += '<div class="tr-charrow">' + field('su-n' + i, 'Character ' + (i + 1) + ' name', '<input id="su-n' + i + '" type="text" data-name="' + i + '" placeholder="Character ' + (i + 1) + '" value="' + esc(r.name || '') + '" autocomplete="off">') +
+          field('su-c' + i, 'Starting class', choice('su-c' + i, classSelect('data-cls', i, r.cls))) + field('su-g' + i, 'Grand Company', choice('su-g' + i, gcSelect('data-gcs', i, r.gc))) + '</div>';
       }
-      openDialog('<button type="button" class="dlg-x" data-close aria-label="Close">×</button><h3>Welcome to the Eveniunt Tracker</h3><p class="help"><b>Already use it on another device?</b> <a href="../#settings">Sign in to cloud sync</a> in the Command Center\u2019s Settings and your characters arrive by themselves. Otherwise, add them here.</p><p class="help">Track up to eight characters side by side. The starting class decides which city’s opening quests apply, the Grand Company which company quests. You can change all of this later in Settings.</p>' +
-        '<div class="row"><label class="help" for="nchars">How many characters</label><select id="nchars" class="inp" style="width:auto">' + [1, 2, 3, 4, 5, 6, 7, 8].map(function (k) { return '<option' + (k === n ? ' selected' : '') + '>' + k + '</option>'; }).join('') + '</select></div>' +
-        '<div class="chars setup" style="margin-top:10px">' + rows + '</div>' +
-        '<div class="row" style="margin-top:16px"><button type="button" class="btn" id="go">Start tracking</button><button type="button" class="btn ghost" id="load-backup">Load a backup or import saves instead</button></div>', function (d) {
+      openDialog('<div class="tr-sheet-head"><h2 class="tr-sheet-t">Welcome to the Eveniunt Tracker</h2><button type="button" class="ol-btn-2 dlg-x" data-close>Close</button></div><div class="tr-win">' +
+        '<p class="tr-win-p"><b>Already use it on another device?</b> Sign in to cloud sync in the Command Center’s Settings and your characters arrive by themselves. Otherwise, add them here.</p><p><a class="ol-btn-q" href="../#settings">Open cloud sync settings</a></p>' +
+        '<p class="tr-win-p">Track up to eight characters side by side. The starting class decides which city’s opening quests apply, the Grand Company which company quests. You can change all of this later in Settings.</p>' +
+        field('nchars', 'How many characters', '<span class="ol-sel"><select id="nchars">' + [1, 2, 3, 4, 5, 6, 7, 8].map(function (k) { return '<option' + (k === n ? ' selected' : '') + '>' + k + '</option>'; }).join('') + '</select></span>') +
+        rows + '<p class="tr-acts"><button type="button" class="ol-btn-p" id="go">Start tracking</button><button type="button" class="ol-btn-q" id="load-backup">Load a backup or import saves instead</button></p></div>', function (d) {
         $('#nchars', d).onchange = function (e) { keep(); n = +e.target.value; draw(); };
         var make = function () {
           keep();
@@ -1093,8 +1340,12 @@
     if (tab) setTab = tab;
     var tabs = [['chars', 'Characters'], ['count', 'Counting'], ['data', 'Import and backup'], ['online', 'Online refresh'], ['cloud', 'Cloud sync'], ['look', 'Appearance'], ['about', 'About']];
     var body = { chars: charsTab, count: countTab, data: dataTab, online: onlineTab, cloud: cloudTab, look: function () { return '<div id="s-appearance" class="appearance">' + appearanceHtml() + '</div>'; }, about: aboutTab }[setTab]();
-    openDialog('<h3>Settings</h3><nav class="set-nav">' + tabs.map(function (t) { return '<button type="button" data-tab="' + t[0] + '" class="' + (setTab === t[0] ? 'on' : '') + '">' + t[1] + '</button>'; }).join('') + '</nav>' + body + '<div class="row" style="margin-top:18px"><button type="button" class="btn sm" data-close>Close</button></div>', function (d) {
+    openDialog('<div class="tr-sheet-head"><h2 class="tr-sheet-t">Tracker settings</h2><button type="button" class="ol-btn-2 dlg-x" data-close>Close</button></div><div class="tr-win tr-set">' +
+      '<nav class="ol-seg tr-tabs" aria-label="Settings sections">' + tabs.map(function (t) { return '<button type="button" data-tab="' + t[0] + '" aria-pressed="' + (setTab === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</nav>' + body +
+      // the characters are kept by their own button, so that is the main action there; the other tabs apply at once
+      (setTab === 'chars' ? '' : '<p class="tr-acts"><button type="button" class="ol-btn-p tr-done" data-close>Done</button></p>') + '</div>', function (d) {
       $$('[data-tab]', d).forEach(function (b) { b.onclick = function () { openSettings(b.dataset.tab); }; });
+      if (tab) { var on = d.querySelector('[data-tab="' + setTab + '"]'); if (on) on.focus(); }
       if (setTab === 'look') bindAppearance(d);
       ({ chars: bindChars, count: bindCount, data: bindData, online: bindOnline, cloud: bindCloud }[setTab] || function () {})(d);
     });
@@ -1106,11 +1357,14 @@
       (missing.length ? '<p class="help"><b>Choose a starting class for:</b> ' + esc(missing.join(', ')) + '. Until then, all three cities’ opening quests and both versions of the first class quests count for them.</p>' : '') +
       (noGc.length ? '<p class="help"><b>Choose a Grand Company for:</b> ' + esc(noGc.join(', ')) + ' (once they have joined one). Until then, all three companies’ quests, ranks and hunting logs count for them.</p>' : '') +
       '<div class="row"><label class="help" for="cn">How many characters</label><select id="cn" class="inp" style="width:auto">' + [1, 2, 3, 4, 5, 6, 7, 8].map(function (k) { return '<option' + (k === ST.chars.length ? ' selected' : '') + '>' + k + '</option>'; }).join('') + '</select></div>' +
-      '<div class="chars" style="margin-top:10px"><div class="ch head"><span></span><span>Name and Lodestone number</span><span>Starting class</span><span>Grand Company</span></div>' + ST.chars.map(function (c, i) {
-        return '<div class="ch"><b>' + (i + 1) + '</b><span style="display:grid;gap:4px"><input class="inp" data-cname="' + c.id + '" value="' + esc(c.name) + '" aria-label="Name of character ' + (i + 1) + '"><input class="inp" data-lode="' + c.id + '" value="' + esc(c.lodestone || '') + '" placeholder="Lodestone number (optional)" aria-label="Lodestone number of character ' + (i + 1) + '"></span>' +
-          classSelect('data-ccls', c.id, c.cls || (c.city ? 'city:' + c.city : '')) + gcSelect('data-cgc', c.id, c.gc) + '</div>';
-      }).join('') + '</div>' +
-      '<div class="row" style="margin-top:12px"><button type="button" class="btn sm" id="save-chars">Save characters</button></div>';
+      ST.chars.map(function (c, i) {
+        var field = function (id, label, control) { return '<div class="ol-fld"><label class="ol-lbl" for="' + id + '">' + label + '</label>' + control + '</div>'; };
+        var choice = function (id, select) { return '<span class="ol-sel">' + select.replace('<select class="inp" ', '<select id="' + id + '" ') + '</span>'; };
+        return '<div class="tr-charrow tr-four">' + field('sc-n' + i, 'Name', '<input id="sc-n' + i + '" type="text" data-cname="' + c.id + '" value="' + esc(c.name) + '" aria-label="Name of character ' + (i + 1) + '">') +
+          field('sc-l' + i, 'Lodestone number', '<input id="sc-l' + i + '" type="text" data-lode="' + c.id + '" value="' + esc(c.lodestone || '') + '" placeholder="Optional" aria-label="Lodestone number of character ' + (i + 1) + '">') +
+          field('sc-c' + i, 'Starting class', choice('sc-c' + i, classSelect('data-ccls', c.id, c.cls || (c.city ? 'city:' + c.city : '')))) + field('sc-g' + i, 'Grand Company', choice('sc-g' + i, gcSelect('data-cgc', c.id, c.gc))) + '</div>';
+      }).join('') +
+      '<p class="tr-acts"><button type="button" class="ol-btn-p" id="save-chars">Save characters</button></p>';
   }
   function bindChars(d) {
     $('#cn', d).onchange = function (e) {
@@ -1139,11 +1393,11 @@
       sw('countGone', 'Count entries that are no longer obtainable', 'Legacy achievements, retired items and rows the checklist excludes') +
       sw('countUnknown', 'Count entries of unknown availability', 'Mostly FATEs not placed in any zone') + '</div>' +
       '<h4>Order</h4><div class="look-card">' + sw('gameOrder', 'Keep the game\'s order', 'Lists, folders and entries are sorted A to Z. Switch this on to see them in the order the game uses (story order for quests, level order for recipes and leves, release order for expansions)') + '</div>' +
-      '<div class="row" style="margin-top:12px"><span class="help">' + manual + ' entr' + (manual === 1 ? 'y has' : 'ies have') + ' your own ✕ choice.</span>' + (manual ? '<button type="button" class="btn sm ghost" id="clear-avail">Clear my ✕ choices</button>' : '') + '</div>' +
+      '<div class="row" style="margin-top:12px"><span class="help">' + manual + ' entr' + (manual === 1 ? 'y has' : 'ies have') + ' your own ✕ choice.</span>' + (manual ? '<button type="button" class="ol-btn-q" id="clear-avail">Clear my ✕ choices</button>' : '') + '</div>' +
       '<h4>Links between entries</h4><p class="help">Built from the game’s own data (' + (LX ? LX.count.toLocaleString() : 0) + ' links). They only ever add ticks: unticking something never unticks anything else, and nothing that does not apply to a character is ticked.</p><div class="look-card">' +
       sw('links', 'Tick what an entry proves', 'When you tick something, also tick what it proves: the earlier quests it needs, the achievement and title it earns, the aether current or reward a quest gives, earlier ranks and relic stages, master recipe books, and more') +
       sw('gold', 'Assume a gold rating for FATE achievements', 'Ticking a FATE that has its own achievement also ticks that achievement (the game awards it for the highest rating)') + '</div>' +
-      '<div class="row" style="margin-top:12px"><button type="button" class="btn sm" id="fill-links"' + (LX ? '' : ' disabled') + '>Fill in what your current ticks prove</button></div>';
+      '<div class="row" style="margin-top:12px"><button type="button" class="ol-btn-2" id="fill-links"' + (LX ? '' : ' disabled') + '>Fill in what your current ticks prove</button></div>';
   }
   function fillLinksDialog() {
     var copy = JSON.parse(JSON.stringify(ST)), per = [];
@@ -1154,9 +1408,9 @@
       per.push({ c: c, added: added, top: Object.keys(bySec).map(function (t) { return [t, bySec[t]]; }).sort(function (a, b) { return b[1] - a[1]; }) });
     });
     var total = per.reduce(function (a, p) { return a + p.added.length; }, 0);
-    openDialog('<h3>Fill in what your ticks prove</h3><p class="help">' + (total ? total.toLocaleString() + ' entries would be ticked. You can undo this right after.' : 'Nothing to add: your ticks already include everything they prove.') + '</p><div class="report">' +
+    openDialog(sheetHtml('Fill in what your ticks prove', '<p class="help">' + (total ? total.toLocaleString() + ' entries would be ticked. You can undo this right after.' : 'Nothing to add: your ticks already include everything they prove.') + '</p><div class="report">' +
       per.filter(function (p) { return p.added.length; }).map(function (p) { return '<p class="help"><b>' + esc(p.c.name) + ': ' + p.added.length.toLocaleString() + '</b><br><small class="dim">' + p.top.slice(0, 6).map(function (x) { return esc(x[0]) + ' ' + x[1]; }).join(' · ') + '</small></p>'; }).join('') + '</div>' +
-      '<div class="row" style="margin-top:14px">' + (total ? '<button type="button" class="btn" id="do-fill">Tick them</button>' : '') + '<button type="button" class="btn ghost" data-close>' + (total ? 'Cancel' : 'Close') + '</button></div>', function (d) {
+      '<div class="row" style="margin-top:14px">' + (total ? '<button type="button" class="ol-btn-p" id="do-fill">Tick them</button>' : '') + '<button type="button" class="' + (total ? 'ol-btn-q' : 'ol-btn-p') + '" data-close>' + (total ? 'Cancel' : 'Close') + '</button></div>'), function (d) {
       var b = $('#do-fill', d); if (!b) return;
       b.onclick = function () {
         var done = per.map(function (p) { return { c: p.c.id, added: ET.fillLinks(LX, IDX, ST, p.c.id, { gold: ST.settings.gold !== false }) }; });
@@ -1187,17 +1441,17 @@
     var checked = c.same ? ' The copy was checked: ' + (c.chars || 0) + ' characters and ' + (c.ticks || 0).toLocaleString() + ' ticks, with every mark, level, starting class, Grand Company and Lodestone number, match.' : '';
     if (mv.confirmed) return h + '<p class="help">On ' + esc(when) + ', your tracker data was copied into the Command Center’s shared save, which the Atelier and the coming modules also use. You confirmed it on ' + esc(new Date(mv.confirmed).toLocaleDateString()) + '. Your save from before the move is still kept on this device.</p>';
     return h + '<p class="help">' + (mv.wentBack ? 'On ' + esc(new Date(mv.wentBack).toLocaleDateString()) + ', you went back to your save from before the move.' : 'On ' + esc(when) + ', your tracker data was copied into the Command Center’s shared save, which the Atelier and the coming modules also use.') + checked + ' Your save from before the move is kept unchanged on this device.</p>' +
-      '<div class="row"><button type="button" class="btn sm" id="move-ok">It looks right</button><button type="button" class="btn sm ghost" id="move-back">Go back to my save from before the move</button></div>';
+      '<div class="row"><button type="button" class="ol-btn-2" id="move-ok">It looks right</button><button type="button" class="ol-btn-q" id="move-back">Go back to my save from before the move</button></div>';
   }
   function dataTab() {
     return sharedSaveHtml() + '<h4>Import from the FFXIV Completionist desktop app</h4><p class="help">Choose one or more character files saved by the desktop app (JSON). You then pick which column each file goes into. Ticks and its “X” marks (does not apply to that character) are imported; anything that cannot be placed exactly is listed so you can do it by hand.</p>' +
       '<div class="row"><input type="file" id="desk-files" accept=".json,application/json" multiple></div>' +
       '<h4>Backup file</h4><p class="help">Everything in one file: characters, ticks, “does not apply” marks and your ✕ choices, plus the Atelier’s crafter stats and saved macros.</p>' +
-      '<div class="row"><button type="button" class="btn sm" id="save-backup">Save a backup file</button><label class="btn sm ghost">Load a backup file<input type="file" id="load-file" accept=".json,application/json" hidden></label></div>' +
+      '<div class="row"><button type="button" class="ol-btn-2" id="save-backup">Save a backup file</button><label class="ol-btn-q">Load a backup file<input type="file" id="load-file" accept=".json,application/json" hidden></label></div>' +
       '<h4>Transfer code</h4><p class="help">A pasteable code with everything in it, to move to another device without files.</p>' +
-      '<div class="row"><button type="button" class="btn sm" id="make-code">Make a transfer code</button></div><textarea class="inp code" id="code" rows="4" placeholder="Paste a transfer code here to load it"></textarea>' +
-      '<div class="row"><button type="button" class="btn sm ghost" id="copy-code">Copy</button><button type="button" class="btn sm ghost" id="read-code">Load this code</button></div>' +
-      '<h4>Start over</h4><div class="row"><button type="button" class="btn sm ghost" id="wipe">Erase everything on this device</button></div>';
+      '<div class="row"><button type="button" class="ol-btn-2" id="make-code">Make a transfer code</button></div><textarea class="inp code" id="code" rows="4" placeholder="Paste a transfer code here to load it"></textarea>' +
+      '<div class="row"><button type="button" class="ol-btn-q" id="copy-code">Copy</button><button type="button" class="ol-btn-q" id="read-code">Load this code</button></div>' +
+      '<h4>Start over</h4><div class="row"><button type="button" class="ol-btn-q" id="wipe">Erase everything on this device</button></div>';
   }
   function bindData(d) {
     var ok = $('#move-ok', d), back = $('#move-back', d);
@@ -1254,13 +1508,13 @@
       var hit = ST.chars.find(function (c) { return norm(c.name) === nm; });
       return hit ? hit.id : (ST.chars[i] || ST.chars[0]).id;
     };
-    openDialog('<h3>Import desktop-app saves</h3><p class="help">Choose the column for each file. “Add” keeps ticks already in that column; “Replace” clears that column first.</p><div class="files">' + files.map(function (f, i) {
+    openDialog(sheetHtml('Import desktop-app saves', '<p class="help">Choose the column for each file. “Add” keeps ticks already in that column; “Replace” clears that column first.</p><div class="files">' + files.map(function (f, i) {
       return '<div class="f"><span><b>' + esc(ET.nameFromDesktopFile(f.name) || f.name) + '</b><br><small class="dim">' + esc(f.name) + '</small></span><select class="inp" data-file="' + i + '"><option value="">Skip</option>' + ST.chars.map(function (c) { return '<option value="' + c.id + '"' + (c.id === guess(f, i) ? ' selected' : '') + '>' + esc(c.name) + '</option>'; }).join('') + '</select></div>';
     }).join('') + '</div><div class="row" style="margin-top:10px"><label class="check"><input type="checkbox" id="rename" checked> Rename the column to the file’s character name</label></div>' +
-      '<div class="row" style="margin-top:6px"><span class="seg2" id="imode"><button type="button" class="on" data-im="add">Add</button><button type="button" data-im="replace">Replace</button></span></div>' +
-      '<div class="row" style="margin-top:14px"><button type="button" class="btn" id="do-import">Import</button><button type="button" class="btn ghost" data-close>Cancel</button></div>', function (d) {
+      '<div class="row" style="margin-top:6px"><span class="ol-seg" id="imode"><button type="button" class="on" aria-pressed="true" data-im="add">Add</button><button type="button" aria-pressed="false" data-im="replace">Replace</button></span></div>' +
+      '<div class="row" style="margin-top:14px"><button type="button" class="ol-btn-p" id="do-import">Import</button><button type="button" class="ol-btn-q" data-close>Cancel</button></div>'), function (d) {
       var mode = 'add';
-      $$('[data-im]', d).forEach(function (b) { b.onclick = function () { mode = b.dataset.im; $$('[data-im]', d).forEach(function (x) { x.classList.toggle('on', x === b); }); }; });
+      $$('[data-im]', d).forEach(function (b) { b.onclick = function () { mode = b.dataset.im; $$('[data-im]', d).forEach(function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); }); }; });
       $('#do-import', d).onclick = function () {
         var results = [];
         $$('[data-file]', d).forEach(function (sel) {
@@ -1281,10 +1535,10 @@
     results.forEach(function (x) { x.r.missed.forEach(function (m) { rows.push([x.who, m.kind === 'level' ? 'Level ' + m.value : m.kind === 'exclusion' ? '“X” mark' : 'Tick', m.area, m.path + ' #' + m.id]); }); });
     // a cell starting with = + - @ would run as a formula in a spreadsheet: it gets a leading apostrophe (the values come from the save file)
     var csv = 'Character,Type,Area,Where in the desktop app\n' + rows.map(function (r) { return r.map(function (v) { v = String(v); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; }).join(','); }).join('\n');
-    openDialog('<h3>Import finished</h3>' + results.map(function (x) {
+    openDialog(sheetHtml('Import finished', results.map(function (x) {
       return '<p class="help"><b>' + esc(x.who) + ':</b> ' + x.r.placed.toLocaleString() + ' of ' + x.r.done.toLocaleString() + ' ticks imported (' + pctTxt(x.r.placed, x.r.done) + '), ' + Object.keys(x.r.excl).length + ' “does not apply” marks' + (x.r.linked ? ', ' + x.r.linked.toLocaleString() + ' more ticked by links (what those ticks prove)' : '') + '; ' + x.r.missed.filter(function (m) { return m.kind !== 'level'; }).length + ' to do by hand, ' + x.r.missed.filter(function (m) { return m.kind === 'level'; }).length + ' level values not imported.</p>';
-    }).join('') + (rows.length ? '<div class="report"><table>' + rows.slice(0, 300).map(function (r) { return '<tr>' + r.map(function (v) { return '<td>' + esc(v) + '</td>'; }).join('') + '</tr>'; }).join('') + '</table></div><div class="row"><button type="button" class="btn sm" id="dl-report">Download the full list</button></div>' : '') +
-      '<div class="row" style="margin-top:14px"><button type="button" class="btn" data-close>Done</button></div>', function (d) {
+    }).join('') + (rows.length ? '<div class="report"><table>' + rows.slice(0, 300).map(function (r) { return '<tr>' + r.map(function (v) { return '<td>' + esc(v) + '</td>'; }).join('') + '</tr>'; }).join('') + '</table></div><div class="row"><button type="button" class="ol-btn-2" id="dl-report">Download the full list</button></div>' : '') +
+      '<div class="row" style="margin-top:14px"><button type="button" class="ol-btn-p" data-close>Done</button></div>'), function (d) {
       var b = $('#dl-report', d); if (b) b.onclick = function () { download('tracker-import-not-merged.csv', csv, 'text/csv'); };
     });
   }
@@ -1294,7 +1548,7 @@
     var withId = ST.chars.filter(function (c) { return c.lodestone; });
     return '<p class="help">Reads public character data from FFXIV Collect (a community site) for characters with a Lodestone number: mounts, minions, orchestrion rolls, emotes, hairstyles, barding, fashion accessories, facewear, Blue Magic, armoire, outfit glamours, Triple Triad cards and opponents, levequests and achievements (mounts, minions, emotes, facewear and achievements come from the Lodestone itself; the rest is what the player recorded on FFXIV Collect). It runs when the tracker opens with internet, and never changes anything you changed yourself without asking. Nothing is sent except the Lodestone number.</p>' +
       '<div class="report"><table>' + ST.chars.map(function (c) { var s = ST.sync.fc[c.id]; return '<tr><td><b>' + esc(c.name) + '</b></td><td>' + (c.lodestone ? esc(c.lodestone) : '<span class="dim">no Lodestone number</span>') + '</td><td>' + (s ? 'Last refresh ' + esc(new Date(s.at).toLocaleString()) + (s.unavailable && Object.keys(s.unavailable).length ? '<br><small class="dim">Not available: ' + esc(Object.keys(s.unavailable).join(', ')) + '</small>' : '') : '<span class="dim">never</span>') + '</td></tr>'; }).join('') + '</table></div>' +
-      '<div class="row"><button type="button" class="btn sm" id="fc-now"' + (withId.length ? '' : ' disabled') + '>Refresh now</button><button type="button" class="btn sm ghost" data-tab-go="chars">Add Lodestone numbers</button></div>';
+      '<div class="row"><button type="button" class="ol-btn-2" id="fc-now"' + (withId.length ? '' : ' disabled') + '>Refresh now</button><button type="button" class="ol-btn-q" data-tab-go="chars">Add Lodestone numbers</button></div>';
   }
   function bindOnline(d) {
     var b = $('#fc-now', d); if (b) b.onclick = function () { closeDialog(); refreshOnline(true); };
@@ -1359,12 +1613,12 @@
     if (onCancel) dlg.addEventListener('close', function once() { dlg.removeEventListener('close', once); if (!applied) onCancel(); });
     items.forEach(function (it) { choice[it.id] = 'local'; });
     var draw = function () {
-      openDialog('<h3>' + esc(title) + '</h3><p class="help">' + esc(help) + '</p><div class="row"><button type="button" class="btn sm" data-all="remote">' + esc(otherLabel) + ' is right for all</button><button type="button" class="btn sm" data-all="local">This device is right for all</button></div><div class="report" style="max-height:50vh">' +
+      openDialog(sheetHtml(esc(title), '<p class="help">' + esc(help) + '</p><div class="row"><button type="button" class="ol-btn-2" data-all="remote">' + esc(otherLabel) + ' is right for all</button><button type="button" class="ol-btn-2" data-all="local">This device is right for all</button></div><div class="report" style="max-height:50vh">' +
         items.map(function (it) {
-          return '<div class="conf"><span class="w">' + (it.who ? esc(it.who) + ': ' : '') + esc(it.what) + '<small>' + esc(otherLabel) + ': ' + esc(it.remote) + ' · This device: ' + esc(it.local) + '</small></span><span class="seg2"><button type="button" data-pick="' + esc(it.id) + '" data-v="remote" class="' + (choice[it.id] === 'remote' ? 'on' : '') + '">' + esc(otherLabel) + '</button><button type="button" data-pick="' + esc(it.id) + '" data-v="local" class="' + (choice[it.id] === 'local' ? 'on' : '') + '">This device</button></span></div>';
-        }).join('') + '</div><div class="row" style="margin-top:14px"><button type="button" class="btn" id="apply">Apply</button></div>', function (d) {
+          return '<div class="conf"><span class="w">' + (it.who ? esc(it.who) + ': ' : '') + esc(it.what) + '<small>' + esc(otherLabel) + ': ' + esc(it.remote) + ' · This device: ' + esc(it.local) + '</small></span><span class="ol-seg"><button type="button" data-pick="' + esc(it.id) + '" data-v="remote" aria-pressed="' + (choice[it.id] === 'remote') + '" class="' + (choice[it.id] === 'remote' ? 'on' : '') + '">' + esc(otherLabel) + '</button><button type="button" data-pick="' + esc(it.id) + '" data-v="local" aria-pressed="' + (choice[it.id] === 'local') + '" class="' + (choice[it.id] === 'local' ? 'on' : '') + '">This device</button></span></div>';
+        }).join('') + '</div><div class="row" style="margin-top:14px"><button type="button" class="ol-btn-p" id="apply">Apply</button></div>', true), function (d) {
         $$('[data-all]', d).forEach(function (b) { b.onclick = function () { items.forEach(function (it) { choice[it.id] = b.dataset.all; }); draw(); }; });
-        $$('[data-pick]', d).forEach(function (b) { b.onclick = function () { choice[b.dataset.pick] = b.dataset.v; $$('[data-pick="' + CSS.escape(b.dataset.pick) + '"]', d).forEach(function (x) { x.classList.toggle('on', x === b); }); }; });
+        $$('[data-pick]', d).forEach(function (b) { b.onclick = function () { choice[b.dataset.pick] = b.dataset.v; $$('[data-pick="' + CSS.escape(b.dataset.pick) + '"]', d).forEach(function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); }); }; });
         $('#apply', d).onclick = function () { applied = true; closeDialog(); done(choice); };
       });
     };
@@ -1382,7 +1636,7 @@
       : cs.device ? '<p class="help"><b>This device is signed in' + (cs.since ? ' since ' + esc(new Date(cs.since).toLocaleDateString()) : '') + ':</b> it syncs by itself when the Tracker opens, when it comes back to the front, and after every change, with nothing to tap. ' + (s ? 'Last sync: ' + esc(new Date(s.at).toLocaleString()) + '.' : 'Not synced yet.') + (CLOUD.last ? ' ' + esc(CLOUD.last) : '') + '</p>'
       : '<p class="help"><b>This device is not signed in.</b> Signing in opens Microsoft’s sign-in page once; after that this device syncs by itself for good (until you sign out here or in your Microsoft account). ' + (s ? 'It synced before (last: ' + esc(new Date(s.at).toLocaleString()) + ').' : '') + '</p>';
     return '<p class="help">Keeps a private copy in your own OneDrive (the app’s own folder, which is all this tracker can see) and merges changes from your other devices. A change made on two devices to the same entry asks you which is right. Free; nothing goes anywhere else. On an iPhone or iPad, each installed app signs in separately once.</p>' + what +
-      '<div class="row">' + (cs.device ? '<button type="button" class="btn sm" id="sync-now">Sync now</button><button type="button" class="btn sm ghost" id="sync-out">Sign out on this device</button>' : '<button type="button" class="btn sm" id="sync-in"' + (ok ? '' : ' disabled') + '>Sign in with Microsoft</button>') + '</div>';
+      '<div class="row">' + (cs.device ? '<button type="button" class="ol-btn-2" id="sync-now">Sync now</button><button type="button" class="ol-btn-q" id="sync-out">Sign out on this device</button>' : '<button type="button" class="ol-btn-2" id="sync-in"' + (ok ? '' : ' disabled') + '>Sign in with Microsoft</button>') + '</div>';
   }
   function bindCloud(d) {
     var b = $('#sync-now', d); if (b) b.onclick = function () { closeDialog(); syncCloud(true); };
@@ -1519,16 +1773,16 @@
   // Saved data that could not be read is offered for download before anything new is saved over it.
   function loadProblemDialog() {
     var p = ET.loadProblem;
-    openDialog('<h3>Saved data could not be read</h3><p class="help">The tracker found saved data on this device but could not read it (' + esc(p.message) + '). A copy has been kept. Download it first so nothing is lost, then load a backup, use cloud sync, or start fresh.</p>' +
-      '<div class="row"><button type="button" class="btn" id="dl-bad">Download the unreadable data</button><button type="button" class="btn ghost" id="go-on">Continue</button></div>', function (d) {
+    openDialog(sheetHtml('Saved data could not be read', '<p class="help">The tracker found saved data on this device but could not read it (' + esc(p.message) + '). A copy has been kept. Download it first so nothing is lost, then load a backup, use cloud sync, or start fresh.</p>' +
+      '<div class="row"><button type="button" class="ol-btn-p" id="dl-bad">Download the unreadable data</button><button type="button" class="ol-btn-2" id="go-on">Continue</button></div>'), function (d) {
       $('#dl-bad', d).onclick = function () { download('eveniunt-tracker-unreadable-' + new Date().toISOString().slice(0, 10) + '.json', p.raw); };
       $('#go-on', d).onclick = function () { setupDialog(); };
     });
   }
   applyTheme();
   function moveProblemDialog() {
-    openDialog('<h3>Your save could not be moved safely</h3><p class="help">This version keeps your data in the Command Center’s shared save. Copying your save there did not match exactly (' + esc(ET.moveProblem.what) + '), so nothing more is saved on this device for now. Your save from before the move is unchanged. Save a backup file now, then reload the page; if this message comes back, send the backup to the site owner.</p>' +
-      '<div class="row"><button type="button" class="btn" id="mp-backup">Save a backup file</button><button type="button" class="btn ghost" id="mp-close">Continue</button></div>', function (d) {
+    openDialog(sheetHtml('Your save could not be moved safely', '<p class="help">This version keeps your data in the Command Center’s shared save. Copying your save there did not match exactly (' + esc(ET.moveProblem.what) + '), so nothing more is saved on this device for now. Your save from before the move is unchanged. Save a backup file now, then reload the page; if this message comes back, send the backup to the site owner.</p>' +
+      '<div class="row"><button type="button" class="ol-btn-p" id="mp-backup">Save a backup file</button><button type="button" class="ol-btn-2" id="mp-close">Continue</button></div>'), function (d) {
       $('#mp-backup', d).onclick = function () { download('eveniunt-tracker-backup-' + new Date().toISOString().slice(0, 10) + '.json', ET.exportFile(ST)); };
       $('#mp-close', d).onclick = function () { closeDialog(); };
     });
@@ -1559,7 +1813,7 @@
     el.innerHTML = '<p><b>The ' + esc(name) + ' is now part of the Eveniunt Command Center:</b> one installable app for the Tracker, the Atelier and the modules to come. ' +
       'It reads the same save as this page, so nothing needs to move, and this icon keeps working.' +
       (ios ? ' On this device, each installed app keeps its own copy of the save: before you remove an icon, move your data with a transfer code, a backup or cloud sync.' : '') +
-      '</p><p class="handover-acts"><a class="btn sm" href="' + esc(home) + '">Open the Command Center</a><button type="button" class="btn sm ghost" data-handover-ok="1">Got it</button></p>';
+      '</p><p class="handover-acts"><a class="ol-btn-2" href="' + esc(home) + '">Open the Command Center</a><button type="button" class="ol-btn-q" data-handover-ok="1">Got it</button></p>';
     el.querySelector('[data-handover-ok]').addEventListener('click', function () {
       el.remove();
       try { var n = ccDevice(); n.handoverSeen = Date.now(); localStorage.setItem(CC_DEVICE, JSON.stringify(n)); } catch (e) { /* private window: shown again next time */ }
