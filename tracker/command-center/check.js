@@ -13308,8 +13308,63 @@ const SHOT = BROWSER === 'chromium'; // screenshots come from the Chromium run o
       ];
       const broken = [];
       for (const b of BROKEN) { const V = await look(b.screen || 'section', b.width, b.css, b.dom); broken.push({ rule: b.rule, count: V[b.rule].length }); }
-      record('C246', 'The Tracker in look B, rows (hosted page, real data, 1,440 and 360 px: Overview, a list, the level list, search and an opened row): at most one primary (A1), a tick group and one opener per row (A2), every control at least 36 px and 40 px high on a phone (A6), only purpose fields at rest (F1), rows at most 64 px with 8 in view at 1,440 (P4), rows at most 96 px and an opened row at most 360 px on a phone (P2), figures only in the data face (T2); each rule is seen failing on a broken copy',
-        bad.length === 0 && broken.length === 7 && broken.every((b) => b.count >= 1) && errAll.length === 0, { violations: bad.slice(0, 8), broken, seen, errors: errAll.slice(0, 3) });
+      // agreement: the band's figure, the names strip and the column heads say the same, after a change of character and after a tick
+      const figures = () => {
+        const text = (sel) => [...document.querySelectorAll(sel)].map((e) => e.textContent.trim());
+        const strip = text('#charbar .tr-who-pct'), on = [...document.querySelectorAll('#charbar button[data-solo]')].findIndex((b) => b.getAttribute('aria-pressed') === 'true');
+        const heads = [...document.querySelectorAll('#page .lh')].map((h) => [...h.querySelectorAll('.c .pc')].map((e) => e.textContent.trim()));
+        return { strip, on, huge: text('.tr-huge b')[0], heads };
+      };
+      const disagree = (f) => {
+        const out = [];
+        if (f.strip.length !== 2 || !(f.on >= 0)) out.push('no strip of two characters with one pressed');
+        else if (f.huge !== f.strip[f.on]) out.push('band ' + f.huge + ' is not the pressed cell ' + f.strip[f.on]);
+        if (!f.heads.length) out.push('no column head');
+        for (const h of f.heads) if (h.join() !== f.strip.join()) out.push('column head ' + h.join(' ') + ' is not the strip ' + f.strip.join(' '));
+        return out;
+      };
+      const agreement = async (w, spoil) => {
+        const { ctx, errors } = await context({ serviceWorkers: 'block', viewport: { width: w, height: w > 700 ? 1000 : 800 } });
+        const page = await ctx.newPage(), out = [];
+        await page.goto(TR);
+        await page.waitForSelector('#dlg[open]', { timeout: 30000 });
+        await page.selectOption('#nchars', '2'); await page.click('#go'); await page.waitForSelector('.ov-table');
+        const notice = page.locator('button:has-text("Got it")'); if (await notice.count()) await notice.first().click();
+        const step = async (what) => {
+          await page.waitForTimeout(700);
+          if (spoil && spoil.at === what) await page.evaluate(spoil.dom);
+          const f = await page.evaluate(figures);
+          for (const x of disagree(f)) out.push(what + ': ' + x);
+          return f;
+        };
+        await step('overview');
+        await list(page, 'mounts');
+        await page.locator('#ledger .gh .c0').nth(1).click();
+        await step('list');
+        await page.click('#charbar button[data-solo="c2"]');
+        const before = await step('after the toggle');
+        if (before.on !== 1) out.push('the toggle did not press the second character');
+        await page.locator('#ledger .er:not(.x) .tk[data-c="c2"]').first().click();
+        const after = await step('after a tick');
+        if (after.strip[1] === before.strip[1]) out.push("the ticked character's cell did not move");
+        if (after.strip[0] !== before.strip[0]) out.push("the other character's cell moved");
+        await ctx.close();
+        errAll.push(...real(errors));
+        return out;
+      };
+      const apart = [];
+      for (const w of [1440, 360]) for (const x of await agreement(w)) apart.push(w + ' ' + x);
+      const SPOILT = [
+        { name: 'band', at: 'after a tick', dom: () => { document.querySelector('.tr-huge b').textContent = '99%'; } },
+        { name: 'strip', at: 'after the toggle', dom: () => { document.querySelector('#charbar .tr-who-pct').textContent = '99%'; } },
+        { name: 'column head', at: 'list', dom: () => { const h = document.querySelectorAll('#page .lh'); h[h.length - 1].querySelector('.c .pc').textContent = '99%'; } },
+        { name: 'other cell', at: 'after a tick', dom: () => { document.querySelector('#charbar .tr-who-pct').textContent = '98%'; document.querySelectorAll('#page .lh .c:first-of-type .pc').forEach((e) => { e.textContent = '98%'; }); } }
+      ];
+      const spoilt = [];
+      for (const b of SPOILT) spoilt.push({ name: b.name, count: (await agreement(1440, b)).length });
+
+      record('C246', 'The Tracker in look B, rows (hosted page, real data, 1,440 and 360 px: Overview, a list, the level list, search and an opened row): at most one primary (A1), a tick group and one opener per row (A2), every control at least 36 px and 40 px high on a phone (A6), only purpose fields at rest (F1), rows at most 64 px with 8 in view at 1,440 (P4), rows at most 96 px and an opened row at most 360 px on a phone (P2), figures only in the data face (T2); the band figure, the names strip and the column heads agree after a change of character and after a tick, and only the ticked character moves; each rule is seen failing on a broken copy',
+        bad.length === 0 && broken.length === 7 && broken.every((b) => b.count >= 1) && apart.length === 0 && spoilt.length === 4 && spoilt.every((b) => b.count >= 1) && errAll.length === 0, { violations: bad.slice(0, 8), broken, apart: apart.slice(0, 8), spoilt, seen, errors: errAll.slice(0, 3) });
       void server;
     });
 
