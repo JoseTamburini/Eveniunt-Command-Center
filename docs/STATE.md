@@ -7,16 +7,18 @@ Last updated: 2027-01-02.
 - **Who plans, builds and reviews, and the internal fix loop** (shipped 2027-01-02, owner's `ship` of 2027-01-01; pull
   request 31, squash merge `6917c0b` at head `b403652`, every check green there). Mistral Vibe Code builds, on the model the
   owner chooses at the start of each project; Opus plans and reviews; before any outside review or the owner's `ship`,
-  findings go back to Vibe and a new blind reviewer reviews again, for up to five rounds, with a closing check
+  findings on built work go back to Vibe and a new blind reviewer reviews again, for up to five rounds, with a closing check
   (`docs/model-tiers.md`, section 3, items 8 to 10). A Vibe review of work Vibe built counts as independent only when the
   owner picks a model of a different family. No MedFlow work goes to Vibe. Nothing on the website changed. Codex checked
   the rules twice and Vibe once; the text added after the second Codex check had no outside review, and one small wording
   fix (`docs/vibe-brief-standard.md`, rule 9) has no separate reviewer's confirmation. The owner shipped knowing both.
+  Next: every new piece of work follows these rules; work already handed to a builder finishes under its old ones.
 - **Check C108 at the turn of the year** (shipped 2027-01-02, owner's `ship` of 2027-01-01; pull request 32, squash merge
   `38c8d2e` at head `891eb55`, every check green there). On 1 to 3 January the Log rightly shows last year on a day
   heading three days old; the check expected no year. Built by Mistral Vibe as job B2-22 for pull request 30, which still
   carries the same change. Left open: the check does not test the year on the heading five days old, nor which year is
   shown, and it fails just after the clocks go forward in a time zone with daylight saving (GitHub's runs use UTC).
+  Next: open; no job is planned for these.
 - **Tracker move, part 1 of 4: safety tests and the "Keep the game's order" fix** (owner's `ship` 2026-12-16; pull
   request 26, squash merge `7790d55`; the website published from it and the live Tracker page is byte for byte the
   built `tracker/site/index.html`, read 2026-12-17). The Tracker's move into look B is split into four pull
