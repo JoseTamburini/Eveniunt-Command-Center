@@ -612,3 +612,20 @@ dialog > .tr-sheet-head .dlg-x { position: static; flex: none; border: 2px solid
   .tr-win .ol-btn-q { min-height: 40px; white-space: normal; text-align: left; }
 }
 
+/* ---- the Tracker settings window (look B) ---- */
+.tr-set { gap: 10px; }
+.tr-set .tr-tabs { display: flex; flex-wrap: wrap; justify-self: start; max-width: 100%; }
+.tr-set .tr-tabs button { min-height: 40px; }
+.tr-four { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); }
+.tr-set h4 { margin: 8px 0 0; font: 700 15px/1.3 var(--f-body); }
+.tr-set .inp { min-height: 40px; border: 0; border-bottom: 2px solid var(--ink); border-radius: 0; background: transparent; color: var(--ink); }
+.tr-set textarea.inp { border: 2px solid var(--ink); }
+.tr-set .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.tr-set label.ol-btn-q, .tr-set label.ol-btn-2 { min-height: 40px; }
+.tr-set .appearance button, .tr-set .appearance select { min-height: 40px; }
+@media (max-width: 700px) {
+  .tr-four { grid-template-columns: minmax(0, 1fr); }
+  .tr-set .tr-acts .ol-btn-p { width: 100%; min-height: 48px; }
+  .tr-set .ol-btn-q { white-space: normal; text-align: left; }
+}
+

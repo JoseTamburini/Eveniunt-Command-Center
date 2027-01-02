@@ -1336,8 +1336,12 @@
     if (tab) setTab = tab;
     var tabs = [['chars', 'Characters'], ['count', 'Counting'], ['data', 'Import and backup'], ['online', 'Online refresh'], ['cloud', 'Cloud sync'], ['look', 'Appearance'], ['about', 'About']];
     var body = { chars: charsTab, count: countTab, data: dataTab, online: onlineTab, cloud: cloudTab, look: function () { return '<div id="s-appearance" class="appearance">' + appearanceHtml() + '</div>'; }, about: aboutTab }[setTab]();
-    openDialog('<h3>Settings</h3><nav class="set-nav">' + tabs.map(function (t) { return '<button type="button" data-tab="' + t[0] + '" class="' + (setTab === t[0] ? 'on' : '') + '">' + t[1] + '</button>'; }).join('') + '</nav>' + body + '<div class="row" style="margin-top:18px"><button type="button" class="btn sm" data-close>Close</button></div>', function (d) {
+    openDialog('<div class="tr-sheet-head"><h2 class="tr-sheet-t">Tracker settings</h2><button type="button" class="ol-btn-2 dlg-x" data-close>Close</button></div><div class="tr-win tr-set">' +
+      '<nav class="ol-seg tr-tabs" aria-label="Settings sections">' + tabs.map(function (t) { return '<button type="button" data-tab="' + t[0] + '" aria-pressed="' + (setTab === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</nav>' + body +
+      // the characters are kept by their own button, so that is the main action there; the other tabs apply at once
+      (setTab === 'chars' ? '' : '<p class="tr-acts"><button type="button" class="ol-btn-p tr-done" data-close>Done</button></p>') + '</div>', function (d) {
       $$('[data-tab]', d).forEach(function (b) { b.onclick = function () { openSettings(b.dataset.tab); }; });
+      if (tab) { var on = d.querySelector('[data-tab="' + setTab + '"]'); if (on) on.focus(); }
       if (setTab === 'look') bindAppearance(d);
       ({ chars: bindChars, count: bindCount, data: bindData, online: bindOnline, cloud: bindCloud }[setTab] || function () {})(d);
     });
@@ -1349,11 +1353,14 @@
       (missing.length ? '<p class="help"><b>Choose a starting class for:</b> ' + esc(missing.join(', ')) + '. Until then, all three cities’ opening quests and both versions of the first class quests count for them.</p>' : '') +
       (noGc.length ? '<p class="help"><b>Choose a Grand Company for:</b> ' + esc(noGc.join(', ')) + ' (once they have joined one). Until then, all three companies’ quests, ranks and hunting logs count for them.</p>' : '') +
       '<div class="row"><label class="help" for="cn">How many characters</label><select id="cn" class="inp" style="width:auto">' + [1, 2, 3, 4, 5, 6, 7, 8].map(function (k) { return '<option' + (k === ST.chars.length ? ' selected' : '') + '>' + k + '</option>'; }).join('') + '</select></div>' +
-      '<div class="chars" style="margin-top:10px"><div class="ch head"><span></span><span>Name and Lodestone number</span><span>Starting class</span><span>Grand Company</span></div>' + ST.chars.map(function (c, i) {
-        return '<div class="ch"><b>' + (i + 1) + '</b><span style="display:grid;gap:4px"><input class="inp" data-cname="' + c.id + '" value="' + esc(c.name) + '" aria-label="Name of character ' + (i + 1) + '"><input class="inp" data-lode="' + c.id + '" value="' + esc(c.lodestone || '') + '" placeholder="Lodestone number (optional)" aria-label="Lodestone number of character ' + (i + 1) + '"></span>' +
-          classSelect('data-ccls', c.id, c.cls || (c.city ? 'city:' + c.city : '')) + gcSelect('data-cgc', c.id, c.gc) + '</div>';
-      }).join('') + '</div>' +
-      '<div class="row" style="margin-top:12px"><button type="button" class="btn sm" id="save-chars">Save characters</button></div>';
+      ST.chars.map(function (c, i) {
+        var field = function (id, label, control) { return '<div class="ol-fld"><label class="ol-lbl" for="' + id + '">' + label + '</label>' + control + '</div>'; };
+        var choice = function (id, select) { return '<span class="ol-sel">' + select.replace('<select class="inp" ', '<select id="' + id + '" ') + '</span>'; };
+        return '<div class="tr-charrow tr-four">' + field('sc-n' + i, 'Name', '<input id="sc-n' + i + '" type="text" data-cname="' + c.id + '" value="' + esc(c.name) + '" aria-label="Name of character ' + (i + 1) + '">') +
+          field('sc-l' + i, 'Lodestone number', '<input id="sc-l' + i + '" type="text" data-lode="' + c.id + '" value="' + esc(c.lodestone || '') + '" placeholder="Optional" aria-label="Lodestone number of character ' + (i + 1) + '">') +
+          field('sc-c' + i, 'Starting class', choice('sc-c' + i, classSelect('data-ccls', c.id, c.cls || (c.city ? 'city:' + c.city : '')))) + field('sc-g' + i, 'Grand Company', choice('sc-g' + i, gcSelect('data-cgc', c.id, c.gc))) + '</div>';
+      }).join('') +
+      '<p class="tr-acts"><button type="button" class="ol-btn-p" id="save-chars">Save characters</button></p>';
   }
   function bindChars(d) {
     $('#cn', d).onchange = function (e) {
@@ -1382,11 +1389,11 @@
       sw('countGone', 'Count entries that are no longer obtainable', 'Legacy achievements, retired items and rows the checklist excludes') +
       sw('countUnknown', 'Count entries of unknown availability', 'Mostly FATEs not placed in any zone') + '</div>' +
       '<h4>Order</h4><div class="look-card">' + sw('gameOrder', 'Keep the game\'s order', 'Lists, folders and entries are sorted A to Z. Switch this on to see them in the order the game uses (story order for quests, level order for recipes and leves, release order for expansions)') + '</div>' +
-      '<div class="row" style="margin-top:12px"><span class="help">' + manual + ' entr' + (manual === 1 ? 'y has' : 'ies have') + ' your own ✕ choice.</span>' + (manual ? '<button type="button" class="btn sm ghost" id="clear-avail">Clear my ✕ choices</button>' : '') + '</div>' +
+      '<div class="row" style="margin-top:12px"><span class="help">' + manual + ' entr' + (manual === 1 ? 'y has' : 'ies have') + ' your own ✕ choice.</span>' + (manual ? '<button type="button" class="ol-btn-q" id="clear-avail">Clear my ✕ choices</button>' : '') + '</div>' +
       '<h4>Links between entries</h4><p class="help">Built from the game’s own data (' + (LX ? LX.count.toLocaleString() : 0) + ' links). They only ever add ticks: unticking something never unticks anything else, and nothing that does not apply to a character is ticked.</p><div class="look-card">' +
       sw('links', 'Tick what an entry proves', 'When you tick something, also tick what it proves: the earlier quests it needs, the achievement and title it earns, the aether current or reward a quest gives, earlier ranks and relic stages, master recipe books, and more') +
       sw('gold', 'Assume a gold rating for FATE achievements', 'Ticking a FATE that has its own achievement also ticks that achievement (the game awards it for the highest rating)') + '</div>' +
-      '<div class="row" style="margin-top:12px"><button type="button" class="btn sm" id="fill-links"' + (LX ? '' : ' disabled') + '>Fill in what your current ticks prove</button></div>';
+      '<div class="row" style="margin-top:12px"><button type="button" class="ol-btn-2" id="fill-links"' + (LX ? '' : ' disabled') + '>Fill in what your current ticks prove</button></div>';
   }
   function fillLinksDialog() {
     var copy = JSON.parse(JSON.stringify(ST)), per = [];
@@ -1430,17 +1437,17 @@
     var checked = c.same ? ' The copy was checked: ' + (c.chars || 0) + ' characters and ' + (c.ticks || 0).toLocaleString() + ' ticks, with every mark, level, starting class, Grand Company and Lodestone number, match.' : '';
     if (mv.confirmed) return h + '<p class="help">On ' + esc(when) + ', your tracker data was copied into the Command Center’s shared save, which the Atelier and the coming modules also use. You confirmed it on ' + esc(new Date(mv.confirmed).toLocaleDateString()) + '. Your save from before the move is still kept on this device.</p>';
     return h + '<p class="help">' + (mv.wentBack ? 'On ' + esc(new Date(mv.wentBack).toLocaleDateString()) + ', you went back to your save from before the move.' : 'On ' + esc(when) + ', your tracker data was copied into the Command Center’s shared save, which the Atelier and the coming modules also use.') + checked + ' Your save from before the move is kept unchanged on this device.</p>' +
-      '<div class="row"><button type="button" class="btn sm" id="move-ok">It looks right</button><button type="button" class="btn sm ghost" id="move-back">Go back to my save from before the move</button></div>';
+      '<div class="row"><button type="button" class="ol-btn-2" id="move-ok">It looks right</button><button type="button" class="ol-btn-q" id="move-back">Go back to my save from before the move</button></div>';
   }
   function dataTab() {
     return sharedSaveHtml() + '<h4>Import from the FFXIV Completionist desktop app</h4><p class="help">Choose one or more character files saved by the desktop app (JSON). You then pick which column each file goes into. Ticks and its “X” marks (does not apply to that character) are imported; anything that cannot be placed exactly is listed so you can do it by hand.</p>' +
       '<div class="row"><input type="file" id="desk-files" accept=".json,application/json" multiple></div>' +
       '<h4>Backup file</h4><p class="help">Everything in one file: characters, ticks, “does not apply” marks and your ✕ choices, plus the Atelier’s crafter stats and saved macros.</p>' +
-      '<div class="row"><button type="button" class="btn sm" id="save-backup">Save a backup file</button><label class="btn sm ghost">Load a backup file<input type="file" id="load-file" accept=".json,application/json" hidden></label></div>' +
+      '<div class="row"><button type="button" class="ol-btn-2" id="save-backup">Save a backup file</button><label class="ol-btn-q">Load a backup file<input type="file" id="load-file" accept=".json,application/json" hidden></label></div>' +
       '<h4>Transfer code</h4><p class="help">A pasteable code with everything in it, to move to another device without files.</p>' +
-      '<div class="row"><button type="button" class="btn sm" id="make-code">Make a transfer code</button></div><textarea class="inp code" id="code" rows="4" placeholder="Paste a transfer code here to load it"></textarea>' +
-      '<div class="row"><button type="button" class="btn sm ghost" id="copy-code">Copy</button><button type="button" class="btn sm ghost" id="read-code">Load this code</button></div>' +
-      '<h4>Start over</h4><div class="row"><button type="button" class="btn sm ghost" id="wipe">Erase everything on this device</button></div>';
+      '<div class="row"><button type="button" class="ol-btn-2" id="make-code">Make a transfer code</button></div><textarea class="inp code" id="code" rows="4" placeholder="Paste a transfer code here to load it"></textarea>' +
+      '<div class="row"><button type="button" class="ol-btn-q" id="copy-code">Copy</button><button type="button" class="ol-btn-q" id="read-code">Load this code</button></div>' +
+      '<h4>Start over</h4><div class="row"><button type="button" class="ol-btn-q" id="wipe">Erase everything on this device</button></div>';
   }
   function bindData(d) {
     var ok = $('#move-ok', d), back = $('#move-back', d);
@@ -1537,7 +1544,7 @@
     var withId = ST.chars.filter(function (c) { return c.lodestone; });
     return '<p class="help">Reads public character data from FFXIV Collect (a community site) for characters with a Lodestone number: mounts, minions, orchestrion rolls, emotes, hairstyles, barding, fashion accessories, facewear, Blue Magic, armoire, outfit glamours, Triple Triad cards and opponents, levequests and achievements (mounts, minions, emotes, facewear and achievements come from the Lodestone itself; the rest is what the player recorded on FFXIV Collect). It runs when the tracker opens with internet, and never changes anything you changed yourself without asking. Nothing is sent except the Lodestone number.</p>' +
       '<div class="report"><table>' + ST.chars.map(function (c) { var s = ST.sync.fc[c.id]; return '<tr><td><b>' + esc(c.name) + '</b></td><td>' + (c.lodestone ? esc(c.lodestone) : '<span class="dim">no Lodestone number</span>') + '</td><td>' + (s ? 'Last refresh ' + esc(new Date(s.at).toLocaleString()) + (s.unavailable && Object.keys(s.unavailable).length ? '<br><small class="dim">Not available: ' + esc(Object.keys(s.unavailable).join(', ')) + '</small>' : '') : '<span class="dim">never</span>') + '</td></tr>'; }).join('') + '</table></div>' +
-      '<div class="row"><button type="button" class="btn sm" id="fc-now"' + (withId.length ? '' : ' disabled') + '>Refresh now</button><button type="button" class="btn sm ghost" data-tab-go="chars">Add Lodestone numbers</button></div>';
+      '<div class="row"><button type="button" class="ol-btn-2" id="fc-now"' + (withId.length ? '' : ' disabled') + '>Refresh now</button><button type="button" class="ol-btn-q" data-tab-go="chars">Add Lodestone numbers</button></div>';
   }
   function bindOnline(d) {
     var b = $('#fc-now', d); if (b) b.onclick = function () { closeDialog(); refreshOnline(true); };
@@ -1625,7 +1632,7 @@
       : cs.device ? '<p class="help"><b>This device is signed in' + (cs.since ? ' since ' + esc(new Date(cs.since).toLocaleDateString()) : '') + ':</b> it syncs by itself when the Tracker opens, when it comes back to the front, and after every change, with nothing to tap. ' + (s ? 'Last sync: ' + esc(new Date(s.at).toLocaleString()) + '.' : 'Not synced yet.') + (CLOUD.last ? ' ' + esc(CLOUD.last) : '') + '</p>'
       : '<p class="help"><b>This device is not signed in.</b> Signing in opens Microsoft’s sign-in page once; after that this device syncs by itself for good (until you sign out here or in your Microsoft account). ' + (s ? 'It synced before (last: ' + esc(new Date(s.at).toLocaleString()) + ').' : '') + '</p>';
     return '<p class="help">Keeps a private copy in your own OneDrive (the app’s own folder, which is all this tracker can see) and merges changes from your other devices. A change made on two devices to the same entry asks you which is right. Free; nothing goes anywhere else. On an iPhone or iPad, each installed app signs in separately once.</p>' + what +
-      '<div class="row">' + (cs.device ? '<button type="button" class="btn sm" id="sync-now">Sync now</button><button type="button" class="btn sm ghost" id="sync-out">Sign out on this device</button>' : '<button type="button" class="btn sm" id="sync-in"' + (ok ? '' : ' disabled') + '>Sign in with Microsoft</button>') + '</div>';
+      '<div class="row">' + (cs.device ? '<button type="button" class="ol-btn-2" id="sync-now">Sync now</button><button type="button" class="ol-btn-q" id="sync-out">Sign out on this device</button>' : '<button type="button" class="ol-btn-2" id="sync-in"' + (ok ? '' : ' disabled') + '>Sign in with Microsoft</button>') + '</div>';
   }
   function bindCloud(d) {
     var b = $('#sync-now', d); if (b) b.onclick = function () { closeDialog(); syncCloud(true); };
