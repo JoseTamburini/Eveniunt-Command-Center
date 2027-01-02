@@ -1014,6 +1014,42 @@ body.solo .lr > .c { min-height: 44px; }
   .ol-hdr [data-act="settings"], .ol-hdr .search input, .ol-hdr .clock { min-height: 40px; }
 }
 
+/* ---- the page with no characters (look B): the full empty state ---- */
+.tr-empty { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; padding: 24px 0; border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); }
+.tr-empty-copy { display: grid; gap: 12px; align-content: start; justify-items: start; }
+.tr-empty-copy p, .tr-empty-h { margin: 0; }
+.tr-empty-h { font: 900 56px/.9 var(--f-disp); text-transform: uppercase; }
+.tr-empty-s { max-width: 46ch; font: 400 15px/1.5 var(--f-body); }
+.tr-steps { margin: 0; padding-left: 20px; font: 700 15px/1.7 var(--f-body); }
+.tr-empty-acts, .tr-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin: 0; }
+.tr-deco { min-height: 220px; border: 2px solid var(--ink); }
+.tr-deco svg { display: block; width: 100%; height: 100%; }
+/* with no characters there is no menu, so the page takes the whole width */
+.shell:has(.tr-empty) { grid-template-columns: minmax(0, 1fr); }
+.shell:has(.tr-empty) > .side { display: none; }
+
+/* ---- the first-run window (look B): a square sheet with labelled fields ---- */
+dialog:has(> .tr-sheet-head) { box-sizing: border-box; width: 640px; max-width: calc(100vw - 24px); padding: 16px 20px 20px; border: 2px solid var(--ink); border-radius: 0; background: var(--paper); }
+dialog > .tr-sheet-head .dlg-x { position: static; flex: none; border: 2px solid var(--ink); font: 700 14px/1 var(--f-body); color: var(--ink); padding: 0 var(--s3); }
+.tr-win { display: grid; gap: 12px; }
+.tr-win p { margin: 0; }
+.tr-win-p { font: 400 14px/1.45 var(--f-body); color: var(--ink-2); }
+.tr-win-p b { color: var(--ink); }
+.tr-charrow { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); gap: 12px; padding-top: 8px; border-top: 1px dashed var(--rule); }
+.tr-charrow .ol-sel, .tr-win .ol-sel { display: block; }
+@media (max-width: 700px) {
+  .tr-empty { grid-template-columns: minmax(0, 1fr); }
+  .tr-empty-h { font-size: 40px; }
+  .tr-empty .ol-btn-p { width: 100%; min-height: 48px; }
+  .tr-empty .ol-btn-q { min-height: 40px; white-space: normal; }
+  .tr-deco { min-height: 120px; }
+  dialog:has(> .tr-sheet-head) { width: 100%; max-width: 100%; max-height: 85vh; margin: auto 0 0; padding: 12px; border-width: 2px 0 0; }
+  dialog > .tr-sheet-head .dlg-x { min-height: 40px; }
+  .tr-charrow { grid-template-columns: minmax(0, 1fr); }
+  .tr-win .ol-btn-p { width: 100%; min-height: 48px; }
+  .tr-win .ol-btn-q { min-height: 40px; white-space: normal; text-align: left; }
+}
+
 </style>
 </head>
 <body>
@@ -1026,7 +1062,7 @@ body.solo .lr > .c { min-height: 44px; }
   <nav class="side tr-rail" id="side" aria-label="Menu"></nav>
   <main class="page" id="page" tabindex="-1"></main>
 </div>
-<p class="foot">Game data © SQUARE ENIX CO., LTD. from xivapi/ffxiv-datamining · Patch labels: FFXIV Teamcraft (MIT) · How to get it and time-limited marks: FFXIV Collect (community data) · Extra lists, desktop-app import map and checked links: FFXIV 100% Completion Checklist / FFXIV Completionist team · Fonts under the SIL Open Font License · Fan-made, not affiliated with Square Enix · Build ffdbae7cc607</p>
+<p class="foot">Game data © SQUARE ENIX CO., LTD. from xivapi/ffxiv-datamining · Patch labels: FFXIV Teamcraft (MIT) · How to get it and time-limited marks: FFXIV Collect (community data) · Extra lists, desktop-app import map and checked links: FFXIV 100% Completion Checklist / FFXIV Completionist team · Fonts under the SIL Open Font License · Fan-made, not affiliated with Square Enix · Build cfe8b4b7c63c</p>
 <dialog id="dlg"></dialog>
 <nav class="tr-bottombar" id="bottombar" aria-label="Tracker views"><button type="button" data-bar="home"><svg class="tr-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span>Overview</span></button><button type="button" data-bar="index"><svg class="tr-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h3M4 12h3M4 18h3M10 6h10M10 12h10M10 18h10"/></svg><span>Index</span></button><button type="button" data-bar="live"><svg class="tr-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 3"/></svg><span>Live</span></button><button type="button" data-bar="search"><svg class="tr-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg><span>Search</span></button></nav>
 <div class="tr-scrim" id="tr-scrim" hidden></div>
@@ -5221,8 +5257,13 @@ body.solo .lr > .c { min-height: 44px; }
   function noCharsPage() {
     var b = $('#boot'); if (b) b.remove();
     var pg = $('#page'); if (!pg || ST) return;
-    pg.innerHTML = '<section class="empty-start"><h2>No characters yet</h2><p class="help">Add your characters to start tracking: here, or in the Command Center’s Settings (⌂ Command Center, then Settings), where you can also add each character’s free company.</p>' +
-      '<p class="row"><button type="button" class="btn" id="start-setup">Set up characters</button><a class="btn ghost" href="../#settings">Open the Command Center’s Settings</a></p></section>';
+    pg.innerHTML = '<section class="tr-empty"><div class="tr-empty-copy"><p class="ol-kick">Tracker</p><h1 class="tr-empty-h">No characters yet</h1>' +
+      '<p class="tr-empty-s">Add your characters to start tracking: here, or in the Command Center’s Settings, where you can also add each character’s free company.</p>' +
+      '<ol class="tr-steps"><li>Add your characters</li><li>Choose what counts</li><li>Tick what you have</li></ol>' +
+      '<p class="tr-empty-acts"><button type="button" class="ol-btn-p" id="start-setup">Set up characters</button><a class="ol-btn-q" href="../#settings">Open the Command Center’s Settings</a></p></div>' +
+      '<div class="tr-deco" aria-hidden="true"><svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">' +
+      [50, 90, 130, 170, 210, 250].map(function (y) { return '<path d="M0 ' + y + ' H400" stroke="var(--rule)" stroke-width="2" stroke-dasharray="14 12" fill="none"/>'; }).join('') +
+      [30, 76, 122, 168, 214, 260, 306, 352].map(function (x) { return '<rect x="' + x + '" y="30" width="26" height="26" fill="none" stroke="var(--seal)" stroke-width="3"/>'; }).join('') + '</svg></div>' + '</section>';
     $('#start-setup').onclick = function () { setupDialog(); };
   }
 
@@ -5239,15 +5280,19 @@ body.solo .lr > .c { min-height: 44px; }
   function setupDialog() {
     var n = 1, rowsState = [];
     var draw = function () {
-      var rows = '<div class="ch head"><span></span><span>Name</span><span>Starting class</span><span>Grand Company</span></div>';
+      var rows = '';
+      var field = function (id, label, control) { return '<div class="ol-fld"><label class="ol-lbl" for="' + id + '">' + label + '</label>' + control + '</div>'; };
+      var choice = function (id, select) { return '<span class="ol-sel">' + select.replace('<select class="inp" ', '<select id="' + id + '" ') + '</span>'; };
       for (var i = 0; i < n; i++) {
         var r = rowsState[i] || {};
-        rows += '<div class="ch"><b>' + (i + 1) + '</b><input class="inp" data-name="' + i + '" placeholder="Character ' + (i + 1) + '" value="' + esc(r.name || '') + '" aria-label="Character ' + (i + 1) + ' name">' + classSelect('data-cls', i, r.cls) + gcSelect('data-gcs', i, r.gc) + '</div>';
+        rows += '<div class="tr-charrow">' + field('su-n' + i, 'Character ' + (i + 1) + ' name', '<input id="su-n' + i + '" type="text" data-name="' + i + '" placeholder="Character ' + (i + 1) + '" value="' + esc(r.name || '') + '" autocomplete="off">') +
+          field('su-c' + i, 'Starting class', choice('su-c' + i, classSelect('data-cls', i, r.cls))) + field('su-g' + i, 'Grand Company', choice('su-g' + i, gcSelect('data-gcs', i, r.gc))) + '</div>';
       }
-      openDialog('<button type="button" class="dlg-x" data-close aria-label="Close">×</button><h3>Welcome to the Eveniunt Tracker</h3><p class="help"><b>Already use it on another device?</b> <a href="../#settings">Sign in to cloud sync</a> in the Command Center\u2019s Settings and your characters arrive by themselves. Otherwise, add them here.</p><p class="help">Track up to eight characters side by side. The starting class decides which city’s opening quests apply, the Grand Company which company quests. You can change all of this later in Settings.</p>' +
-        '<div class="row"><label class="help" for="nchars">How many characters</label><select id="nchars" class="inp" style="width:auto">' + [1, 2, 3, 4, 5, 6, 7, 8].map(function (k) { return '<option' + (k === n ? ' selected' : '') + '>' + k + '</option>'; }).join('') + '</select></div>' +
-        '<div class="chars setup" style="margin-top:10px">' + rows + '</div>' +
-        '<div class="row" style="margin-top:16px"><button type="button" class="btn" id="go">Start tracking</button><button type="button" class="btn ghost" id="load-backup">Load a backup or import saves instead</button></div>', function (d) {
+      openDialog('<div class="tr-sheet-head"><h2 class="tr-sheet-t">Welcome to the Eveniunt Tracker</h2><button type="button" class="ol-btn-2 dlg-x" data-close>Close</button></div><div class="tr-win">' +
+        '<p class="tr-win-p"><b>Already use it on another device?</b> Sign in to cloud sync in the Command Center’s Settings and your characters arrive by themselves. Otherwise, add them here.</p><p><a class="ol-btn-q" href="../#settings">Open cloud sync settings</a></p>' +
+        '<p class="tr-win-p">Track up to eight characters side by side. The starting class decides which city’s opening quests apply, the Grand Company which company quests. You can change all of this later in Settings.</p>' +
+        field('nchars', 'How many characters', '<span class="ol-sel"><select id="nchars">' + [1, 2, 3, 4, 5, 6, 7, 8].map(function (k) { return '<option' + (k === n ? ' selected' : '') + '>' + k + '</option>'; }).join('') + '</select></span>') +
+        rows + '<p class="tr-acts"><button type="button" class="ol-btn-p" id="go">Start tracking</button><button type="button" class="ol-btn-q" id="load-backup">Load a backup or import saves instead</button></p></div>', function (d) {
         $('#nchars', d).onchange = function (e) { keep(); n = +e.target.value; draw(); };
         var make = function () {
           keep();

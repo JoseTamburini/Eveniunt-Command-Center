@@ -576,3 +576,39 @@ body.solo .lr > .c { min-height: 44px; }
   .ol-hdr [data-act="settings"], .ol-hdr .search input, .ol-hdr .clock { min-height: 40px; }
 }
 
+/* ---- the page with no characters (look B): the full empty state ---- */
+.tr-empty { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; padding: 24px 0; border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); }
+.tr-empty-copy { display: grid; gap: 12px; align-content: start; justify-items: start; }
+.tr-empty-copy p, .tr-empty-h { margin: 0; }
+.tr-empty-h { font: 900 56px/.9 var(--f-disp); text-transform: uppercase; }
+.tr-empty-s { max-width: 46ch; font: 400 15px/1.5 var(--f-body); }
+.tr-steps { margin: 0; padding-left: 20px; font: 700 15px/1.7 var(--f-body); }
+.tr-empty-acts, .tr-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin: 0; }
+.tr-deco { min-height: 220px; border: 2px solid var(--ink); }
+.tr-deco svg { display: block; width: 100%; height: 100%; }
+/* with no characters there is no menu, so the page takes the whole width */
+.shell:has(.tr-empty) { grid-template-columns: minmax(0, 1fr); }
+.shell:has(.tr-empty) > .side { display: none; }
+
+/* ---- the first-run window (look B): a square sheet with labelled fields ---- */
+dialog:has(> .tr-sheet-head) { box-sizing: border-box; width: 640px; max-width: calc(100vw - 24px); padding: 16px 20px 20px; border: 2px solid var(--ink); border-radius: 0; background: var(--paper); }
+dialog > .tr-sheet-head .dlg-x { position: static; flex: none; border: 2px solid var(--ink); font: 700 14px/1 var(--f-body); color: var(--ink); padding: 0 var(--s3); }
+.tr-win { display: grid; gap: 12px; }
+.tr-win p { margin: 0; }
+.tr-win-p { font: 400 14px/1.45 var(--f-body); color: var(--ink-2); }
+.tr-win-p b { color: var(--ink); }
+.tr-charrow { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); gap: 12px; padding-top: 8px; border-top: 1px dashed var(--rule); }
+.tr-charrow .ol-sel, .tr-win .ol-sel { display: block; }
+@media (max-width: 700px) {
+  .tr-empty { grid-template-columns: minmax(0, 1fr); }
+  .tr-empty-h { font-size: 40px; }
+  .tr-empty .ol-btn-p { width: 100%; min-height: 48px; }
+  .tr-empty .ol-btn-q { min-height: 40px; white-space: normal; }
+  .tr-deco { min-height: 120px; }
+  dialog:has(> .tr-sheet-head) { width: 100%; max-width: 100%; max-height: 85vh; margin: auto 0 0; padding: 12px; border-width: 2px 0 0; }
+  dialog > .tr-sheet-head .dlg-x { min-height: 40px; }
+  .tr-charrow { grid-template-columns: minmax(0, 1fr); }
+  .tr-win .ol-btn-p { width: 100%; min-height: 48px; }
+  .tr-win .ol-btn-q { min-height: 40px; white-space: normal; text-align: left; }
+}
+

@@ -1276,8 +1276,13 @@
   function noCharsPage() {
     var b = $('#boot'); if (b) b.remove();
     var pg = $('#page'); if (!pg || ST) return;
-    pg.innerHTML = '<section class="empty-start"><h2>No characters yet</h2><p class="help">Add your characters to start tracking: here, or in the Command Center’s Settings (⌂ Command Center, then Settings), where you can also add each character’s free company.</p>' +
-      '<p class="row"><button type="button" class="btn" id="start-setup">Set up characters</button><a class="btn ghost" href="../#settings">Open the Command Center’s Settings</a></p></section>';
+    pg.innerHTML = '<section class="tr-empty"><div class="tr-empty-copy"><p class="ol-kick">Tracker</p><h1 class="tr-empty-h">No characters yet</h1>' +
+      '<p class="tr-empty-s">Add your characters to start tracking: here, or in the Command Center’s Settings, where you can also add each character’s free company.</p>' +
+      '<ol class="tr-steps"><li>Add your characters</li><li>Choose what counts</li><li>Tick what you have</li></ol>' +
+      '<p class="tr-empty-acts"><button type="button" class="ol-btn-p" id="start-setup">Set up characters</button><a class="ol-btn-q" href="../#settings">Open the Command Center’s Settings</a></p></div>' +
+      '<div class="tr-deco" aria-hidden="true"><svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">' +
+      [50, 90, 130, 170, 210, 250].map(function (y) { return '<path d="M0 ' + y + ' H400" stroke="var(--rule)" stroke-width="2" stroke-dasharray="14 12" fill="none"/>'; }).join('') +
+      [30, 76, 122, 168, 214, 260, 306, 352].map(function (x) { return '<rect x="' + x + '" y="30" width="26" height="26" fill="none" stroke="var(--seal)" stroke-width="3"/>'; }).join('') + '</svg></div>' + '</section>';
     $('#start-setup').onclick = function () { setupDialog(); };
   }
 
@@ -1294,15 +1299,19 @@
   function setupDialog() {
     var n = 1, rowsState = [];
     var draw = function () {
-      var rows = '<div class="ch head"><span></span><span>Name</span><span>Starting class</span><span>Grand Company</span></div>';
+      var rows = '';
+      var field = function (id, label, control) { return '<div class="ol-fld"><label class="ol-lbl" for="' + id + '">' + label + '</label>' + control + '</div>'; };
+      var choice = function (id, select) { return '<span class="ol-sel">' + select.replace('<select class="inp" ', '<select id="' + id + '" ') + '</span>'; };
       for (var i = 0; i < n; i++) {
         var r = rowsState[i] || {};
-        rows += '<div class="ch"><b>' + (i + 1) + '</b><input class="inp" data-name="' + i + '" placeholder="Character ' + (i + 1) + '" value="' + esc(r.name || '') + '" aria-label="Character ' + (i + 1) + ' name">' + classSelect('data-cls', i, r.cls) + gcSelect('data-gcs', i, r.gc) + '</div>';
+        rows += '<div class="tr-charrow">' + field('su-n' + i, 'Character ' + (i + 1) + ' name', '<input id="su-n' + i + '" type="text" data-name="' + i + '" placeholder="Character ' + (i + 1) + '" value="' + esc(r.name || '') + '" autocomplete="off">') +
+          field('su-c' + i, 'Starting class', choice('su-c' + i, classSelect('data-cls', i, r.cls))) + field('su-g' + i, 'Grand Company', choice('su-g' + i, gcSelect('data-gcs', i, r.gc))) + '</div>';
       }
-      openDialog('<button type="button" class="dlg-x" data-close aria-label="Close">×</button><h3>Welcome to the Eveniunt Tracker</h3><p class="help"><b>Already use it on another device?</b> <a href="../#settings">Sign in to cloud sync</a> in the Command Center\u2019s Settings and your characters arrive by themselves. Otherwise, add them here.</p><p class="help">Track up to eight characters side by side. The starting class decides which city’s opening quests apply, the Grand Company which company quests. You can change all of this later in Settings.</p>' +
-        '<div class="row"><label class="help" for="nchars">How many characters</label><select id="nchars" class="inp" style="width:auto">' + [1, 2, 3, 4, 5, 6, 7, 8].map(function (k) { return '<option' + (k === n ? ' selected' : '') + '>' + k + '</option>'; }).join('') + '</select></div>' +
-        '<div class="chars setup" style="margin-top:10px">' + rows + '</div>' +
-        '<div class="row" style="margin-top:16px"><button type="button" class="btn" id="go">Start tracking</button><button type="button" class="btn ghost" id="load-backup">Load a backup or import saves instead</button></div>', function (d) {
+      openDialog('<div class="tr-sheet-head"><h2 class="tr-sheet-t">Welcome to the Eveniunt Tracker</h2><button type="button" class="ol-btn-2 dlg-x" data-close>Close</button></div><div class="tr-win">' +
+        '<p class="tr-win-p"><b>Already use it on another device?</b> Sign in to cloud sync in the Command Center’s Settings and your characters arrive by themselves. Otherwise, add them here.</p><p><a class="ol-btn-q" href="../#settings">Open cloud sync settings</a></p>' +
+        '<p class="tr-win-p">Track up to eight characters side by side. The starting class decides which city’s opening quests apply, the Grand Company which company quests. You can change all of this later in Settings.</p>' +
+        field('nchars', 'How many characters', '<span class="ol-sel"><select id="nchars">' + [1, 2, 3, 4, 5, 6, 7, 8].map(function (k) { return '<option' + (k === n ? ' selected' : '') + '>' + k + '</option>'; }).join('') + '</select></span>') +
+        rows + '<p class="tr-acts"><button type="button" class="ol-btn-p" id="go">Start tracking</button><button type="button" class="ol-btn-q" id="load-backup">Load a backup or import saves instead</button></p></div>', function (d) {
         $('#nchars', d).onchange = function (e) { keep(); n = +e.target.value; draw(); };
         var make = function () {
           keep();
