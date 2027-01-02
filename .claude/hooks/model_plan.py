@@ -102,7 +102,7 @@ def session_start(event: dict[str, Any]) -> dict[str, Any]:
         return {"systemMessage": f"Model plan {plan} chosen ({reason}) but .claude/agents could not be updated: {exc}"}
     orch = "Opus" if plan == "max" else "Sonnet"
     arch = "Fable" if plan == "max" else "Opus"
-    note = f"Continuity model plan: {plan} ({reason}). Orchestrator {orch}; architect {arch}; builder Sonnet; clerk Haiku; reviewer Opus. Routing: docs/model-tiers.md."
+    note = f"Continuity model plan: {plan} ({reason}). Orchestrator {orch}; architect {arch}; builder Mistral Vibe Code (outside Claude; the owner starts it); clerk Haiku; reviewer Opus. Routing: docs/model-tiers.md."
     if changed:
         note += f" Agent files switched: {', '.join(changed)}."
     return {"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": note}}
