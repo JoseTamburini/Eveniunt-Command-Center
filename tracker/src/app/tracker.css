@@ -565,3 +565,14 @@ body.solo .lr > .c { min-height: 44px; }
   .page > .tr-note { order: 1; margin: 12px 0 0; }
 }
 
+/* ---- tap sizes (A6): the name of a row opens it over the whole row, and no control is under size ---- */
+.er.tr-row .c0 { align-self: stretch; align-content: center; }
+.er.tr-row:not(.tr-has-fig) .c0 { min-height: 44px; }
+.tr-rail button, .tr-rail a, .tr-rail summary { min-height: 36px; }
+.ol-hdr [data-act="settings"] { min-height: 36px; }
+@media (max-width: 700px) {
+  .er.tr-row.tr-has-fig { padding-bottom: 0; }
+  .er.tr-row.tr-has-fig .c0 { box-sizing: border-box; min-height: 40px; padding-top: 0; margin-bottom: -1px; }
+  .ol-hdr [data-act="settings"], .ol-hdr .search input, .ol-hdr .clock { min-height: 40px; }
+}
+
